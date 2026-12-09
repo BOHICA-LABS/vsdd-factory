@@ -990,12 +990,56 @@ def _done_or_descoped(root, cycle: str, story: str) -> bool:
     return bool((closure.get("delivery") or {}).get("merged_sha"))
 
 
+def _open_story_clause(root, cycle: str, story: str) -> str:
+    """The fast routes' refusal clause for one open admitted story
+    (ORCH-1695, ruled way (a), words): the story named and — where the
+    story's own run answers, the story survey handing the unit — the step
+    that works there; where a decision of the story stands open to be
+    settled, that decision's own descope, named by its id (a merge decision
+    has no descope verb, and is offered none); where the story's blocking
+    decision is settled ``rejected`` — a descope or a merge ``reject`` the
+    person typed — the story's own run refuses a descoped story and the
+    verify survey is refused at its first row, so the clause names no step
+    and says that no step of the cycle takes the story out (ORCH-1695's
+    settled cell); and on a cycle whose kind is ``hotfix`` no story run is
+    built, and the clause says so. The row's verdict moves in no world: the
+    survey is refused on, the line only says where to go."""
+    from .cycles import cycle_read
+    from .story_unit import unit_decisions
+
+    head = (f"story {story} is admitted to the cycle and neither delivered "
+            f"nor descoped: ")
+    blocking = unit_decisions(root, cycle, story)["blocking"]
+    if (blocking is not None and blocking["status"] == "open"
+            and str(blocking.get("kind", "") or "")
+            in ("spec-gap", "blocked", "finding")):
+        offer = f", or descope it (vsdd decide {blocking['id']} descope)"
+    else:
+        offer = ""
+    if blocking is not None and blocking["status"] == "rejected":
+        # the person's answer is settled: the story's own run refuses a
+        # descoped story and the verify survey is refused at its first row,
+        # so no step of the cycle takes the story out and none is named
+        # (ORCH-1695's settled cell; the round's differential holds it)
+        return head + (f"its decision {blocking['id']} is settled, and no"
+                       " step of this cycle takes the story out")
+    if str((cycle_read(root, cycle) or {}).get("kind", "") or "") == "hotfix":
+        # the story survey refuses a hotfix cycle outright: no run is named
+        # where none runs (ORCH-1834, cell 2; the round's differential
+        # holds it)
+        return head + ("the hotfix cycle is not built yet, and no step of"
+                       " it takes the story out") + offer
+    return head + f"run /vsdd-factory:story {story}" + offer
+
+
 def _row_verify_ready(root, cycle: str, subject: str) -> tuple[bool, str]:
     """Row 17's first clause (3.6): a ``standard`` product or feature cycle
     with its plan and every wave closed; or — route ``trivial``, ``bugfix``
     or ``hotfix``, or kind ``maintenance`` — a story admitted, each admitted
     one delivered or descoped. And the release decision absent, ``stale`` or
-    ``revise``: an approved one is row 18's."""
+    ``revise``: an approved one is row 18's. On the fast routes the refusal
+    names each open story and the step that works there (ORCH-1695, ruled
+    way (a), words); the row's verdict moves in no world."""
     del subject
     from .cycles import cycle_read
     from .decisions import decision_status
@@ -1021,8 +1065,10 @@ def _row_verify_ready(root, cycle: str, subject: str) -> tuple[bool, str]:
                 _done_or_descoped(root, cycle, story) for story in units)
             detail = "" if units else "no story is admitted to the cycle"
             if units and not met:
-                detail = ("a story admitted to the cycle is neither delivered "
-                          "nor descoped")
+                detail = "; ".join(
+                    _open_story_clause(root, cycle, story)
+                    for story in units
+                    if not _done_or_descoped(root, cycle, story))
         if not met:
             return False, detail
         from .store import StoreRefused

@@ -1617,6 +1617,176 @@ def test_the_kept_stop_carries_what_the_survey_gathered(tmp_path, monkeypatch):
     assert closure2.get("descoped") == f"blocked.S-8.01@{CYCLE}", closure2
 
 
+# ----------------------- r3-C2-1 at the close-out: one rule, one predicate
+#
+# (co-final-product-299-r3-C2-1, ridden by the round of
+# co-final-product-418): the close decides from the predicate's blocking
+# decision alone — state/story_unit.py::unit_decisions(...)["blocking"].
+
+
+def _played_close(root, monkeypatch, head):
+    """One verify run, its round passed, its close asked: the answer."""
+    code, survey, err = _survey(root)
+    assert code == 0, (err, survey)
+    run = survey["run_id"]
+    support.store_pass(root, run, head, "", workflow="verify",
+                       method="review-system",
+                       agent_type="vsdd-factory:adversary", pass_=1,
+                       name="review-adversary-l1-p1", findings=[])
+    support.use_rounds(monkeypatch, [_round(run, head)], workflow="release")
+    code, data, err = _checkpoint(root, run)
+    return data
+
+
+def test_the_close_hands_an_open_decision_of_another_kind(tmp_path, monkeypatch):
+    """(r3-C2-1, the pointer's cell) the story's ``finding`` decision stands
+    open and the story closure's pointer names it: the close hands
+    ``finding.S-9.02``, opens no ``blocked`` decision beside it, and the
+    line names the finding decision's own descope; typed as printed it
+    exits 0, and the next survey takes the story out with the finding
+    decision's id. Red before the close-out's round: the close opened
+    ``blocked.S-9.02`` beside the open finding decision and named the
+    blocked command, which settles a decision no survey then reads."""
+    root = _prepare(tmp_path, monkeypatch)
+    _ended_verify_run(root)
+    _write_fix_story(root)
+    from tests.unit.story_ready import run_vsdd
+    from vsdd.state.cycles import closure_read, closure_update
+    from vsdd.state.surveys.packet import open_unit_decision
+
+    open_unit_decision(
+        root, cycle=CYCLE, kind="finding", unit=FIX,
+        detail={"id": f"finding.{FIX}",
+                "summary": f"story {FIX} answers its finding",
+                "detail": f"story {FIX} was admitted for its finding"},
+        run="",
+    )
+    closure_update(root, CYCLE, "story", FIX,
+                   lambda record: record.update({"decision": f"finding.{FIX}"}))
+    head = sbp.head_of(root)
+
+    data = _played_close(root, monkeypatch, head)
+    assert data["ok"] is False, data
+    ids = [d.get("id") for d in data.get("decisions") or []]
+    assert ids == [f"finding.{FIX}"], data
+    line = data["error"]
+    assert f"vsdd decide finding.{FIX} descope" in line, line
+    assert f"vsdd decide blocked.{FIX}" not in line, line
+    # typed as printed: exit 0
+    code_typed, out, err_typed = run_vsdd(
+        root, "decide", f"finding.{FIX}", "descope", "--json",
+        environ={"HOME": str(root.parent)})
+    assert code_typed == 0, (out, err_typed)
+
+    # the next survey takes the story out with the finding decision's id
+    time.sleep(1.05)  # the second run's start behind the first's
+    code2, survey2, err2 = _survey(root)
+    assert code2 == 0, (code2, survey2, err2)
+    assert [u.get("id") for u in survey2.get("units") or []] == [], survey2
+    closure = closure_read(root, CYCLE, "story", FIX) or {}
+    assert closure.get("descoped") == f"finding.{FIX}@{CYCLE}", closure
+
+
+def test_the_close_names_the_first_open_kinds_own_descope(tmp_path, monkeypatch):
+    """(r3-C2-1, the order's cell) a ``spec-gap`` decision of the story
+    stands open beside the person's settled ``descope`` of the ``blocked``
+    one, no pointer: the admission reads the spec-gap first, so the close
+    hands ``spec-gap.S-9.02`` and names its own descope — the person types
+    it, and the next survey takes the story out with the spec-gap
+    decision's id. Red before the close-out's round: the close read the
+    settled ``blocked`` decision, handed nothing and named no command."""
+    root = _prepare(tmp_path, monkeypatch)
+    _ended_verify_run(root)
+    _write_fix_story(root)
+    _settle_blocked_descope(root)
+    from tests.unit.story_ready import run_vsdd
+    from vsdd.state.cycles import closure_read
+    from vsdd.state.surveys.packet import open_unit_decision
+
+    open_unit_decision(
+        root, cycle=CYCLE, kind="spec-gap", unit=FIX,
+        detail={"id": f"spec-gap.{FIX}",
+                "summary": f"story {FIX} closes its specification gap",
+                "detail": f"story {FIX} was admitted over a specification"
+                          " gap"},
+        run="",
+    )
+    head = sbp.head_of(root)
+
+    data = _played_close(root, monkeypatch, head)
+    assert data["ok"] is False, data
+    ids = [d.get("id") for d in data.get("decisions") or []]
+    assert ids == [f"spec-gap.{FIX}"], data
+    line = data["error"]
+    assert f"vsdd decide spec-gap.{FIX} descope" in line, line
+    code_typed, out, err_typed = run_vsdd(
+        root, "decide", f"spec-gap.{FIX}", "descope", "--json",
+        environ={"HOME": str(root.parent)})
+    assert code_typed == 0, (out, err_typed)
+
+    time.sleep(1.05)  # the second run's start behind the first's
+    code2, survey2, err2 = _survey(root)
+    assert code2 == 0, (code2, survey2, err2)
+    assert [u.get("id") for u in survey2.get("units") or []] == [], survey2
+    closure = closure_read(root, CYCLE, "story", FIX) or {}
+    assert closure.get("descoped") == f"spec-gap.{FIX}@{CYCLE}", closure
+
+
+def test_the_limits_cell_leaves_the_persons_answer_settled(tmp_path, monkeypatch):
+    """(r3-C2-1, the limit's cell) the story closure's pointer names a
+    decision settled with another choice — a ``spec-gap`` answered
+    ``amend`` — and the person's ``descope`` of the ``blocked`` decision
+    stands behind it: the first close opens the ``blocked`` decision and
+    asks, and the second, after the person's answer, hands nothing and
+    names no command — no survey reads that descope, the round's limit said
+    on rewrite/spec/workflows/verify.md. Red before the close-out's guards
+    are kept: the second close opens the person's decision again, in a
+    loop."""
+    root = _prepare(tmp_path, monkeypatch)
+    _ended_verify_run(root)
+    _write_fix_story(root)
+    from tests.unit.story_ready import run_vsdd
+    from vsdd.state.cycles import closure_update
+    from vsdd.state.decisions import decision_read
+    from vsdd.state.surveys.packet import open_unit_decision
+
+    open_unit_decision(
+        root, cycle=CYCLE, kind="spec-gap", unit=FIX,
+        detail={"id": f"spec-gap.{FIX}",
+                "summary": f"story {FIX} closes its specification gap",
+                "detail": f"story {FIX} was admitted over a specification"
+                          " gap"},
+        run="",
+    )
+    answered, out, err = run_vsdd(root, "decide", f"spec-gap.{FIX}", "amend",
+                                  "--json", environ={"HOME": str(root.parent)})
+    assert answered == 0, (out, err)
+    closure_update(root, CYCLE, "story", FIX,
+                   lambda record: record.update({"decision": f"spec-gap.{FIX}"}))
+    head = sbp.head_of(root)
+
+    data = _played_close(root, monkeypatch, head)
+    assert data["ok"] is False, data
+    assert [d.get("id") for d in data.get("decisions") or []] == \
+        [f"blocked.{FIX}"], data
+    assert f"vsdd decide blocked.{FIX} descope" in data["error"], data
+    # the person's answer, typed as the line prints it
+    _type_every_decide(root, data["error"])
+    settled = decision_read(root, f"blocked.{FIX}@{CYCLE}") or {}
+    assert (settled.get("status"), settled.get("choice")) == \
+        ("rejected", "descope"), settled
+
+    # the close is asked again: the person's answer stands, nothing is
+    # opened or handed, and the line names no command
+    time.sleep(1.05)  # the second run's start behind the first's
+    data2 = _played_close(root, monkeypatch, head)
+    assert data2["ok"] is False, data2
+    assert [d.get("id") for d in data2.get("decisions") or []] == [], data2
+    assert "vsdd decide" not in data2["error"], data2
+    settled2 = decision_read(root, f"blocked.{FIX}@{CYCLE}") or {}
+    assert settled2.get("status") == "rejected", settled2
+
+
 # ------------------------------------------------------ the queue's key rule
 
 
@@ -1628,3 +1798,53 @@ def test_the_caller_key_is_carried(tmp_path, monkeypatch):
     assert code == 0, (err, survey)
     assert survey.get("cycle") == CYCLE, survey
     assert caller_key(root), "no caller key: the survey answered [origin/unjudged]"
+
+
+def test_the_second_close_hands_the_standing_open_decision(tmp_path,
+                                                           monkeypatch):
+    """(co-final-product-418-C1-2) the limit cell's second close before the
+    person answers: the closure's pointer names the ``spec-gap`` decision
+    settled ``amend``, the first close opened ``blocked.<story>`` and handed
+    it, and the second close hands the same record as it stands — its
+    ``opened`` stamp unchanged — where the store's opener would have
+    replaced it. Red before the round: the branch was reached by no test,
+    and taken out the opener replaced the record under the person's eye."""
+    root = _prepare(tmp_path, monkeypatch)
+    _ended_verify_run(root)
+    _write_fix_story(root)
+    from tests.unit.story_ready import run_vsdd
+    from vsdd.state.cycles import closure_update
+    from vsdd.state.decisions import decision_read
+    from vsdd.state.surveys.packet import open_unit_decision
+
+    open_unit_decision(
+        root, cycle=CYCLE, kind="spec-gap", unit=FIX,
+        detail={"id": f"spec-gap.{FIX}",
+                "summary": f"story {FIX} closes its specification gap",
+                "detail": f"story {FIX} was admitted over a specification"
+                          " gap"},
+        run="",
+    )
+    answered, out, err = run_vsdd(root, "decide", f"spec-gap.{FIX}", "amend",
+                                  "--json", environ={"HOME": str(root.parent)})
+    assert answered == 0, (out, err)
+    closure_update(root, CYCLE, "story", FIX,
+                   lambda record: record.update({"decision": f"spec-gap.{FIX}"}))
+    head = sbp.head_of(root)
+
+    data = _played_close(root, monkeypatch, head)
+    assert data["ok"] is False, data
+    assert [d.get("id") for d in data.get("decisions") or []] == \
+        [f"blocked.{FIX}"], data
+    first = decision_read(root, f"blocked.{FIX}@{CYCLE}") or {}
+
+    # the close is asked again before the person answers: the standing
+    # record is handed as it stands, its `opened` stamp unchanged
+    time.sleep(1.05)  # the second run's start behind the first's
+    data2 = _played_close(root, monkeypatch, head)
+    assert data2["ok"] is False, data2
+    assert [d.get("id") for d in data2.get("decisions") or []] == \
+        [f"blocked.{FIX}"], data2
+    second = decision_read(root, f"blocked.{FIX}@{CYCLE}") or {}
+    assert second.get("opened") == first.get("opened"), (first, second)
+    assert second.get("status") == "open", second

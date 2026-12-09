@@ -152,11 +152,25 @@ instead of admitted, and the taking-out's answer names, in the survey's notes, t
 cycle that name the taken-out one as a dependency; where a taking-out is kept, the survey stops
 with the kept answer's own sentence and its answer carries, in its `errors`, what the same
 survey's earlier takings-out named. The verification's close refuses, with the story's id and the
-person's way out, while a story unit a run admitted to the cycle stands open and not descoped. On
+person's way out, while a story unit a run admitted to the cycle stands open and not descoped:
+the close reads the story's blocking decision, the one the admission reads, so an open decision
+of any kind is handed with its own descope command, a decision stored `rejected` opens nothing
+and the way out names the verification's first step, which takes the story out, and otherwise
+the story's `blocked` decision is opened and asked. One limit stands: where the story closure's
+`decision` names a decision settled with another choice, the person's descope of the `blocked`
+decision is read by no survey — the pointer's decision is settled, and answering it again
+answers `not_open`; the next verification hands the story into its run again and its close
+asks nothing, and the gate and the release frame's close keep refusing until the story is
+delivered. On
 the other routes of 1.0 — a cycle whose route is bugfix, hotfix or trivial, or whose kind is
-maintenance — an undelivered fix story stops the verification at its first step, `verify_ready: a
-story admitted to the cycle is neither delivered nor descoped`: the line names no story and no
-step, and `/vsdd-factory:story <id>` runs the story whose own survey hands it.
+maintenance — an undelivered fix story stops the verification at its first row, `verify_ready`:
+the refusal names the story and, where the story's own run answers, the step that works there
+— `/vsdd-factory:story <id>`, whose survey hands the unit — or the open decision's own descope
+where a decision of the story stands to be settled; where the story's blocking decision is
+settled `descope`, the run refuses a descoped story and the refusal names no step: it says
+that the decision is settled and that no step of the cycle takes the story out; on a cycle
+whose kind is `hotfix` no story run is built, and the refusal says so; and no verify survey
+begins on those routes while the story stands.
 
 Required checks by the cycle's route ([[table:routes]]): standard and first release, all that apply; a
 maintenance cycle (no route), all that apply, in delta scope; `trivial`, the suite and traceability

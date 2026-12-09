@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-418-C1-1",
+  "origin": "co-final-product-418, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/workflows/verify.md",
+  "problem": "The fix left two pieces of wording wrong. (1) rewrite/spec/workflows/verify.md, the limit sentence: the gate and the release frame's close keep refusing 'until the decision the pointer names is answered or the story is delivered'. In the limit cell that decision is already answered. The confirmer measured it on an export of the mark 3807676a, with spec-gap.S-9.02 settled amend and the pointer naming it: vsdd decide spec-gap.S-9.02 descope exits 1 with not_open, \"'spec-gap.S-9.02' is approved, not open\". The first way out the sentence names therefore does not exist. What does happen: the next vsdd survey verify hands the story into its run again (units [S-9.02]), and the release close says 'run /vsdd-factory:verify: its close asks you about the story', while that close asks nothing. (2) next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py::_story_way_out: the comment '# the person has answered: the line the gate and the release frame's close print for a settled decision, no command (r3)' now sits directly above `if opens: return f\"descope it (vsdd decide blocked.{story} descope) or deliver it\"`. The rejected check it described was moved above it, so the comment says 'no command' over the line that returns one. Caused by the fix.",
+  "proposed_resolution": "(1) Make the limit sentence say what the cell does: the next verification hands the story into its run again and its close asks nothing; the gate and the release frame's close refuse until the story is delivered; the pointer's decision is settled and answers not_open. Keep spec lint at 0 problems and keep the page under its 16,384-byte cap. (2) Move the comment onto the rejected guard it describes, or delete it. No test is needed for a page sentence or a comment.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-418-C1-2",
+  "origin": "co-final-product-418, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "problem": "In verify.py::_open_stuck_decisions, no test reaches the branch `if standing is not None and standing.get(\"status\") == \"open\": ctx.opened.append(standing); continue`. Its break row close-hands-no-standing-open-decision (next/tests/unit/co_final_product_299_breaks.json) was re-anchored onto the new open-blocking block, and nothing has guarded the branch since. The confirmer took the branch out in a scratch tree of the mark 3807676a and ran tests/unit/test_co_final_product_418_round.py and tests/unit/test_co_final_product_299_round.py: both stay green (29 passed). After the fix the branch is reached only where the closure's pointer names a decision settled with another choice and blocked.<story> reads open, which is the limit cell's second close before the person answers. There the opener would replace the record instead of handing it as it stands. Caused by the fix.",
+  "proposed_resolution": "Add a test to tests/unit/test_co_final_product_299_round.py. In the limit cell (the pointer names spec-gap.<story> settled amend), run the first close, then a second close before the person answers. The second close must hand the same blocked.<story> record: its `opened` stamp is unchanged, so the record was not replaced through the opener. Add a break row to next/tests/unit/co_final_product_299_breaks.json that takes the branch out and names that test. The other option is to remove the branch and add a word on what the opener answers in that cell.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]

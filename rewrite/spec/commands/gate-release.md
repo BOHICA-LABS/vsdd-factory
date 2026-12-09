@@ -90,15 +90,31 @@ descoped`), asked again where the gate would otherwise pass. The gate spares a s
 live run's own fix round admitted — the story closure's `admitted_by` is the asking run; a story
 an earlier run admitted, which the survey handed into the run, is refused for until it is
 delivered, a run with `only=` among the forms. A person's descope
-(`vsdd decide blocked.<story> descope`) is the way out; the refusal's line takes one of three
-forms by the state of `blocked.<story>` and `merge.<story>`: the descope command where the
-blocked decision reads open (the verification's close having opened it, and opened it again
-when a person settled it while the story still stands open); the merge decision's own two
-verbs (`vsdd decide merge.<story> approve`, `vsdd decide merge.<story> reject`) where a merge
-decision of the story reads open; and, where no decision of the story stands, the step that
-works at the gate and at the release frame's close, which open nothing: `run
-/vsdd-factory:verify: its close asks you about the story`. The plan's own wave stories stay
-the wave gate's police. At a member, that member's stories alone are judged.
+(`vsdd decide <kind>.<story> descope`) is the way out; the refusal's line takes one of three
+forms by the state of the story's blocking decision — the one the verification's admission
+reads, the story closure's `decision` or the first of `spec-gap.<story>`, `blocked.<story>` and
+`finding.<story>` that stands open or settled rejected — and of `merge.<story>`: the merge
+decision's own two verbs (`vsdd decide merge.<story> approve`, `vsdd decide merge.<story>
+reject`) where a merge decision of the story reads open; the blocking decision's own descope
+command (`vsdd decide <kind>.<story> descope`) where it reads open, of any kind, no `blocked`
+decision being opened beside it; and, where the blocking decision reads `rejected` — a person
+has answered, and the command alone takes no story out — `run /vsdd-factory:verify: its first
+step takes the story out`, or, where no decision of the story stands, or one is settled while
+the story still stands open, the step that works at the gate and at the release frame's close,
+which open nothing: `run /vsdd-factory:verify: its close asks you about the story`. On a fast
+route — `trivial`, `bugfix` or `hotfix`, or kind `maintenance` — the verify survey is refused
+at its first row, and every line of these forms that would name the verify step names the
+story's own run instead (`run /vsdd-factory:story <story>`) where that run answers: no
+decision of the story stands, or its blocking decision is settled with a choice that is no
+descope and no reject. Where the story's blocking decision is settled `descope` — or its merge
+decision `reject` — the story's own run refuses a descoped story too, and the line names no
+step: it says that the decision is settled and that no step of the cycle takes the story out.
+On a cycle whose kind is `hotfix` no story run is built, and the line says that in the step's
+place. The gate and the release frame's close keep refusing until the story is out of the
+cycle: on a standard cycle a typed descope settles the decision and the next verification's
+first step takes the story out; on a fast route the story's own run delivers it, and where
+the line names no step, no step of the cycle takes the story out. The plan's own wave stories
+stay the wave gate's police. At a member, that member's stories alone are judged.
 
 Coverage is never measured: a floor in `coverage.min` fails the baseline with the remedy to remove it
 (decision D10, D40 answer 5). A scan result is severe when its SARIF level is `error`; the baseline's

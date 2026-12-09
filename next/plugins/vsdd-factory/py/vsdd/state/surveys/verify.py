@@ -394,14 +394,18 @@ def close_rule(ctx) -> bool:
     # out, while a story unit the cycle admitted is open and not descoped —
     # the same reader the verification's start asks, asked again here,
     # where the release decision opens. Each story's decision is handed in
-    # the close's answer: an open ``blocked`` decision whoever opened it, a
-    # settled one opened again through the store's own opener when the
-    # person's answer was no descope (a descope that was kept and one no
-    # survey has tried yet read alike, and neither is undone — the next
-    # survey's admission takes the story up), and an open ``merge``
-    # decision of the story in its place — so the person's
-    # ``vsdd decide blocked.<story> descope`` settles a decision that
-    # exists and reads open.
+    # the close's answer, read from the one predicate the admission reads
+    # (:func:`state.story_unit.unit_decisions`): an open decision of any
+    # kind is handed as it stands — an open ``merge`` decision of the story
+    # in the merge decision's place, and no ``blocked`` decision opened
+    # beside an open one of another kind; a settled one is opened again
+    # through the store's own opener when the person's answer was no
+    # descope (a descope that was kept and one no survey has tried yet read
+    # alike, and neither is undone — the next survey's admission takes the
+    # story up); a decision stored ``rejected`` is left settled and handed
+    # to no answer. The commonest case of all: no blocked record of the
+    # story stands, and no merge decision — one is opened, reason
+    # ``stuck``.
     open_units = _open_admitted_units(ctx.root, ctx.cycle)
     for story in open_units:
         lines.append(
@@ -418,32 +422,79 @@ def close_rule(ctx) -> bool:
 
 #: The step that works where a refusal opens no decision (ORCH-1694): the
 #: gate's and the release frame's close's way out for a story whose
-#: ``blocked`` decision does not stand or is settled — the verify close's
-#: own, which opens the story's decision and asks.
+#: blocking decision does not stand, or is settled while the story's
+#: closure's pointer names it — the verify close's own, which opens the
+#: story's decision and asks.
 _WAY_OUT_VERIFY = "run /vsdd-factory:verify: its close asks you about the story"
+
+#: The step that works where a decision of the story is settled (r2-C1-2,
+#: 3a): a descope the person typed, or a merge decision settled ``reject``,
+#: takes no story out by the command — the verification's first step, the
+#: survey's units, does. The close asks nothing there: no decision is
+#: handed.
+_WAY_OUT_FIRST_STEP = "run /vsdd-factory:verify: its first step takes the story out"
+
+#: The hotfix kind's limit (ORCH-1834, cell 2): the story survey refuses a
+#: hotfix cycle outright and the verify survey is refused at its first row
+#: while the story stands, so no step of the cycle takes the story out and
+#: the line names none. Held by the round's differential test
+#: (tests/unit/test_co_final_product_418_round.py::
+#: test_every_named_step_answers), whose hotfix legs assert it.
+_HOTFIX_LIMIT = ("the hotfix cycle is not built yet, and no step of it"
+                 " takes the story out")
 
 
 def _story_way_out(root, cycle: str, story: str, *, opens: bool) -> str:
     """The way out a refusal names for the open story ``story`` (ORCH-1694),
-    from the state of the story's blocking decision and ``merge.<story>``:
-    the blocked decision reads open — the descope command the person can
-    settle; a merge decision of the story reads open — the merge decision's
-    own two verbs, and no command of a blocked decision, which does not
-    stand beside it; the story's blocking decision — the one predicate the
-    admission reads, :func:`state.story_unit.unit_decisions`, any kind of
-    the four (a spec-gap, a blocked, a finding or a merge decision; the
-    merge decision's reject among them) — reads ``rejected``: the person
-    has answered, and the line is the gate's and the release frame's
-    close's line for a settled decision, the verify step and no command
-    (r3); no decision stands, or it is settled while the story still
-    stands open — at the verify close, which opens the story's decision
-    (again), the line is the descope command; at the gate and at the
-    release frame's close, which open nothing, the line names the step that
-    works there and no command the same tree answers ``unknown`` or
-    ``not_open``."""
+    read from the one predicate the admission reads,
+    :func:`state.story_unit.unit_decisions`, and ``merge.<story>``: a merge
+    decision of the story reads open — the merge decision's own two verbs,
+    and no command of a blocked decision, which does not stand beside it;
+    the story's blocking decision, of any kind (a spec-gap, a blocked, a
+    finding or a merge decision), reads open — that decision is handed as
+    it stands, no ``blocked`` decision is opened beside it, and the line
+    names its own descope command (r3, co-final-product-299-r3-C2-1); it
+    reads ``rejected`` — the person has answered: on a standard cycle the
+    line is the verification's first step, which takes the story out
+    (r2-C1-2, 3a), and on a fast route no step of the cycle takes the story
+    out (the story's own run refuses a descoped story, the verify survey is
+    refused at its first row beside it) and the line names none and says so
+    (ORCH-1834, cell 1); the story's closure's pointer names a decision
+    settled with another choice while the person's descope of the
+    ``blocked`` decision stands — no survey reads that descope, the
+    round's limit said on ``rewrite/spec/workflows/verify.md``, and the
+    line is the settled decision's, no command; no decision stands, or one
+    is settled while the story still stands open — at the verify close,
+    which opens the story's ``blocked`` decision (again), the line is its
+    descope command; at the gate and at the release frame's close, which
+    open nothing, the line names the step that works there and no command
+    the same tree answers ``unknown`` or ``not_open``. On a fast route — a
+    cycle whose route is bugfix, hotfix or trivial, or whose kind is
+    maintenance — the verify survey is refused at its first row
+    (ORCH-1695), so every line that would name the verify step names the
+    story's own run, whose survey hands the unit (ORCH-1834) — none where
+    the kind is ``hotfix``, whose stories no survey runs, where the line
+    says the hotfix cycle's limit; on a standard product or feature cycle
+    every line stands as before."""
+    from ..cycles import cycle_read
     from ..decisions import decision_read
     from ..store import StoreRefused
     from ..story_unit import unit_decisions
+
+    record = cycle_read(root, cycle) or {}
+    route = str(record.get("route", "standard") or "standard")
+    kind = str(record.get("kind", "") or "")
+    fast = not (kind in ("product", "feature") and route == "standard")
+
+    def step_line(verify_line: str) -> str:
+        if not fast:
+            return verify_line
+        if kind == "hotfix":
+            # the story survey refuses a hotfix cycle outright: no run is
+            # named where none runs (ORCH-1834, cell 2; the differential's
+            # hotfix legs hold it)
+            return _HOTFIX_LIMIT
+        return f"run /vsdd-factory:story {story}"
 
     try:
         merge = decision_read(root, f"merge.{story}@{cycle}")
@@ -453,21 +504,31 @@ def _story_way_out(root, cycle: str, story: str, *, opens: bool) -> str:
         return (f"merge it (vsdd decide merge.{story} approve) or "
                 f"descope it (vsdd decide merge.{story} reject)")
     blocking = unit_decisions(root, cycle, story)["blocking"]
+    if blocking is not None and blocking["status"] == "open":
+        return (f"descope it (vsdd decide {blocking['id']} descope)"
+                " or deliver it")
     if blocking is not None and blocking["status"] == "rejected":
-        return _WAY_OUT_VERIFY
+        # the person's answer is settled: the story's own run refuses a
+        # descoped story, and on a fast route the verify survey is refused
+        # at its first row beside it, so on a fast route no step of the
+        # cycle takes the story out and the line names none (ORCH-1834,
+        # cell 1; the differential's settled legs hold it)
+        if fast:
+            return (f"its decision {blocking['id']} is settled, and no step"
+                    " of this cycle takes the story out")
+        return _WAY_OUT_FIRST_STEP
     try:
         blocked = decision_read(root, f"blocked.{story}@{cycle}")
     except StoreRefused:
         blocked = None
-    if blocked is not None and blocked.get("status") == "open":
-        return f"descope it (vsdd decide blocked.{story} descope) or deliver it"
-    # the person has answered: the line the gate and the release
-    # frame's close print for a settled decision, no command (r3)
     if blocked is not None and blocked.get("status") == "rejected":
-        return _WAY_OUT_VERIFY
+        # the round's limit: the closure's pointer names a decision settled
+        # with another choice, so no survey reads the person's descope of
+        # the blocked decision (rewrite/spec/workflows/verify.md)
+        return step_line(_WAY_OUT_VERIFY)
     if opens:
         return f"descope it (vsdd decide blocked.{story} descope) or deliver it"
-    return _WAY_OUT_VERIFY
+    return step_line(_WAY_OUT_VERIFY)
 
 
 def _open_stuck_decisions(ctx, stories: list) -> None:
@@ -486,7 +547,10 @@ def _open_stuck_decisions(ctx, stories: list) -> None:
     four keeps the person's answer: the person's descope of the blocked
     decision, the merge decision's reject and the finding decision's
     descope among them, where the first pass read ``blocked.<story>`` alone
-    (co-final-product-299 r3, ORCH-1903). A close cannot tell a descope
+    (co-final-product-299 r3, ORCH-1903). The close decides from the
+    predicate's blocking decision alone (co-final-product-299-r3-C2-1): an
+    open decision of any kind is handed as it stands and no ``blocked``
+    decision is opened beside it. A close cannot tell a descope
     that was kept from one no survey has tried yet, and neither is undone;
     a decision settled with another choice is opened again as today."""
     from ..decisions import decision_read
@@ -502,10 +566,21 @@ def _open_stuck_decisions(ctx, stories: list) -> None:
         if merge is not None and merge.get("status") == "open":
             ctx.opened.append(merge)
             continue
-        # the one predicate the admission reads (P11): where the story's
-        # blocking decision of any kind reads rejected, the person has
-        # answered — nothing is opened or handed (r3's second pass)
+        # the one predicate the admission reads (P11): the close decides
+        # from the story's blocking decision alone (r3's cure). An open
+        # decision of any kind is handed as it stands, and no ``blocked``
+        # decision is opened beside it
+        # (co-final-product-299-r3-C2-1); where it reads rejected, the
+        # person has answered — nothing is opened or handed (r3's second
+        # pass)
         blocking = unit_decisions(ctx.root, ctx.cycle, story)["blocking"]
+        if blocking is not None and blocking["status"] == "open":
+            try:
+                ctx.opened.append(decision_read(
+                    ctx.root, f"{blocking['id']}@{ctx.cycle}"))
+            except StoreRefused:
+                pass
+            continue
         if blocking and blocking["status"] == "rejected":
             continue
         try:

@@ -244,8 +244,8 @@
  {
   "id": "close-hands-no-standing-open-decision",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
-  "old": "        if standing is not None and standing.get(\"status\") == \"open\":\n            ctx.opened.append(standing)\n            continue",
-  "new": "        if standing is not None and standing.get(\"status\") == \"open\":\n            continue",
+  "old": "        if blocking is not None and blocking[\"status\"] == \"open\":\n            try:\n                ctx.opened.append(decision_read(\n                    ctx.root, f\"{blocking['id']}@{ctx.cycle}\"))\n            except StoreRefused:\n                pass\n            continue\n",
+  "new": "        if blocking is not None and blocking[\"status\"] == \"open\":\n            continue\n",
   "tests": [
    "tests/unit/test_co_final_product_299_round.py::test_the_close_hands_the_standing_blocked_decision"
   ],
@@ -265,8 +265,8 @@
  {
   "id": "close-opens-nothing-yet-names-the-command",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
-  "old": "    if opens:\n        return f\"descope it (vsdd decide blocked.{story} descope) or deliver it\"\n    return _WAY_OUT_VERIFY",
-  "new": "    if opens:\n        return _WAY_OUT_VERIFY\n    return _WAY_OUT_VERIFY",
+  "old": "    if opens:\n        return f\"descope it (vsdd decide blocked.{story} descope) or deliver it\"\n    return step_line(_WAY_OUT_VERIFY)",
+  "new": "    if opens:\n        return _WAY_OUT_VERIFY\n    return step_line(_WAY_OUT_VERIFY)",
   "tests": [
    "tests/unit/test_co_final_product_299_round.py::test_the_way_out_descopes_through_the_persons_command"
   ],
@@ -275,7 +275,7 @@
  {
   "id": "helper-spares-the-open-blocked-line",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
-  "old": "    if blocked is not None and blocked.get(\"status\") == \"open\":\n        return f\"descope it (vsdd decide blocked.{story} descope) or deliver it\"",
+  "old": "    if blocking is not None and blocking[\"status\"] == \"open\":\n        return (f\"descope it (vsdd decide {blocking['id']} descope)\"\n                \" or deliver it\")",
   "new": "",
   "tests": [
    "tests/unit/test_co_final_product_299_round.py::test_the_release_gate_refuses_while_a_story_is_open"
@@ -339,8 +339,8 @@
  {
   "id": "open-blocked-line-names-a-verb-the-decision-lacks",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
-  "old": "    if blocked is not None and blocked.get(\"status\") == \"open\":\n        return f\"descope it (vsdd decide blocked.{story} descope) or deliver it\"\n",
-  "new": "    if blocked is not None and blocked.get(\"status\") == \"open\":\n        return f\"descope it (vsdd decide blocked.{story} drop) or deliver it\"\n",
+  "old": "    if blocking is not None and blocking[\"status\"] == \"open\":\n        return (f\"descope it (vsdd decide {blocking['id']} descope)\"\n                \" or deliver it\")\n",
+  "new": "    if blocking is not None and blocking[\"status\"] == \"open\":\n        return (f\"descope it (vsdd decide {blocking['id']} drop)\"\n                \" or deliver it\")\n",
   "tests": [
    "tests/unit/test_co_final_product_299_round.py::test_the_close_hands_the_standing_blocked_decision"
   ],
@@ -513,8 +513,8 @@
  {
   "id": "verify-close-reopens-a-rejected-decision",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
-  "old": "        blocking = unit_decisions(ctx.root, ctx.cycle, story)[\"blocking\"]\n        if blocking and blocking[\"status\"] == \"rejected\":\n            continue\n",
-  "new": "        blocking = unit_decisions(ctx.root, ctx.cycle, story)[\"blocking\"]\n        if blocking and blocking[\"status\"] == \"kept\":\n            continue\n",
+  "old": "        if blocking and blocking[\"status\"] == \"rejected\":\n            continue\n",
+  "new": "        if blocking and blocking[\"status\"] == \"kept\":\n            continue\n",
   "tests": [
    "tests/unit/test_co_final_product_299_round.py::test_the_merge_reject_the_host_keeps_is_not_undone",
    "tests/unit/test_co_final_product_299_round.py::test_the_finding_descope_the_close_leaves_settled"
@@ -524,8 +524,8 @@
  {
   "id": "verify-rejected-decisions-way-out-names-the-decide-command",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
-  "old": "    blocking = unit_decisions(root, cycle, story)[\"blocking\"]\n    if blocking is not None and blocking[\"status\"] == \"rejected\":\n        return _WAY_OUT_VERIFY\n",
-  "new": "    blocking = unit_decisions(root, cycle, story)[\"blocking\"]\n    if blocking is not None and blocking[\"status\"] == \"kept\":\n        return _WAY_OUT_VERIFY\n",
+  "old": "    if blocking is not None and blocking[\"status\"] == \"rejected\":\n        # the person's answer is settled: the story's own run refuses a\n        # descoped story, and on a fast route the verify survey is refused\n        # at its first row beside it, so on a fast route no step of the\n        # cycle takes the story out and the line names none (ORCH-1834,\n        # cell 1; the differential's settled legs hold it)\n        if fast:\n            return (f\"its decision {blocking['id']} is settled, and no step\"\n                    \" of this cycle takes the story out\")\n        return _WAY_OUT_FIRST_STEP\n",
+  "new": "    if blocking is not None and blocking[\"status\"] == \"kept\":\n        # the person's answer is settled: the story's own run refuses a\n        # descoped story, and on a fast route the verify survey is refused\n        # at its first row beside it, so on a fast route no step of the\n        # cycle takes the story out and the line names none (ORCH-1834,\n        # cell 1; the differential's settled legs hold it)\n        if fast:\n            return (f\"its decision {blocking['id']} is settled, and no step\"\n                    \" of this cycle takes the story out\")\n        return _WAY_OUT_FIRST_STEP\n",
   "tests": [
    "tests/unit/test_co_final_product_299_round.py::test_the_merge_reject_the_host_keeps_is_not_undone",
    "tests/unit/test_co_final_product_299_round.py::test_the_finding_descope_the_close_leaves_settled"
@@ -591,5 +591,55 @@
    "tests/unit/test_co_final_product_299_round.py::test_the_close_hands_the_standing_blocked_decision"
   ],
   "why": "the verify close spares a story whose blocked decision a person settled `direct` (ORCH-1870, the reviewer's CV, the forbidden kind): the next run's close passes and opens the release decision over the open story. The third close turns behind the typed `direct`: its answer reads ok where the refusal is asserted"
+ },
+ {
+  "id": "close-opens-a-blocked-beside-an-open-decision-of-another-kind",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "        if blocking is not None and blocking[\"status\"] == \"open\":\n            try:\n                ctx.opened.append(decision_read(\n                    ctx.root, f\"{blocking['id']}@{ctx.cycle}\"))\n            except StoreRefused:\n                pass\n            continue\n",
+  "new": "        if False:  # an open decision of another kind is passed by: a blocked decision opens beside it\n            continue\n",
+  "tests": [
+   "tests/unit/test_co_final_product_299_round.py::test_the_close_hands_an_open_decision_of_another_kind"
+  ],
+  "why": "the close reads the blocking decision's openness no more: beside an open finding decision the close opens and hands blocked.<story>, which the person's descope settles while no survey reads it, for the admission stays on the open finding (co-final-product-299-r3-C2-1 b)"
+ },
+ {
+  "id": "open-blocking-lines-names-the-blocked-command",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "    if blocking is not None and blocking[\"status\"] == \"open\":\n        return (f\"descope it (vsdd decide {blocking['id']} descope)\"\n                \" or deliver it\")\n",
+  "new": "    if blocking is not None and blocking[\"status\"] == \"open\":\n        return (f\"descope it (vsdd decide blocked.{story} descope)\"\n                \" or deliver it\")\n",
+  "tests": [
+   "tests/unit/test_co_final_product_299_round.py::test_the_close_hands_an_open_decision_of_another_kind"
+  ],
+  "why": "the line of an open decision of another kind names the blocked decision's command again: typed as printed it settles a decision the admission does not read, and the next survey admits the story all the same (co-final-product-299-r3-C2-1, the line row)"
+ },
+ {
+  "id": "limit-guard-spares-nothing-in-the-opener",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "        if standing is not None and standing.get(\"status\") == \"rejected\":\n            continue\n",
+  "new": "        if False:  # the limit's guard out: the person's answered decision opens again\n            continue\n",
+  "tests": [
+   "tests/unit/test_co_final_product_299_round.py::test_the_limits_cell_leaves_the_persons_answer_settled"
+  ],
+  "why": "the limit's cell reopens the person's answered decision: where the closure's pointer names a decision settled with another choice, the close opens the descoped blocked decision again, in a loop, and the person is asked what they have already answered"
+ },
+ {
+  "id": "limit-guard-line-names-the-command",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "    if blocked is not None and blocked.get(\"status\") == \"rejected\":\n        # the round's limit: the closure's pointer names a decision settled\n        # with another choice, so no survey reads the person's descope of\n        # the blocked decision (rewrite/spec/workflows/verify.md)\n        return step_line(_WAY_OUT_VERIFY)\n",
+  "new": "    if False:  # the limit's guard out: the line names the command again\n        return step_line(_WAY_OUT_VERIFY)\n",
+  "tests": [
+   "tests/unit/test_co_final_product_299_round.py::test_the_limits_cell_leaves_the_persons_answer_settled"
+  ],
+  "why": "the limit's second close names the descope command again: the person's answer stands behind the pointer's decision, the command settles nothing any survey reads, and the line would send them round once more"
+ },
+ {
+  "id": "second-close-hands-no-standing-open-decision",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "        if standing is not None and standing.get(\"status\") == \"open\":\n            ctx.opened.append(standing)\n            continue\n",
+  "new": "        if False:  # the standing open decision is not handed: the opener replaces it\n            continue\n",
+  "tests": [
+   "tests/unit/test_co_final_product_299_round.py::test_the_second_close_hands_the_standing_open_decision"
+  ],
+  "why": "the second close of the limit cell replaces the standing open decision instead of handing it as it stands (co-final-product-418-C1-2): the store's opener rewrites the record and its `opened` stamp moves while the person is still reading the first close's answer"
  }
 ]
