@@ -9522,3 +9522,14 @@ co-final-product-286  hunk next/plugins/vsdd-factory/schemas/run-record.schema.j
 co-final-product-286  hunk rewrite/spec/records/run.md
 co-final-product-286  hunk rewrite/spec/topics/run-lock.md
 co-final-product-286  hunk next/tests/unit/test_co_final_product_105_round.py
+
+# The round co-final-product-381 (2026-12-08; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-381  own  rewrite/findings/outcomes/co-final-product-381*.json
+co-final-product-381  own  next/tests/unit/test_co_final_product_381_round.py
+co-final-product-381  own  next/tests/unit/co_final_product_381_breaks.json
+co-final-product-381  hunk next/plugins/vsdd-factory/py/vsdd/rules/decisions.py
+co-final-product-381  hunk next/tests/unit/test_co_final_product_356_round.py
+co-final-product-381  hunk next/tests/unit/co_final_product_356_breaks.json
+co-final-product-381  hunk rewrite/spec/commands/decide.md
+co-final-product-381  hunk rewrite/spec/rules/decisions.md
