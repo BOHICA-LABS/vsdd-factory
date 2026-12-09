@@ -10261,3 +10261,9 @@ co-final-product-428  hunk rewrite/spec/workflows/verify.md
 # alone, in the file's own format; the breaks tool holds it: 1 of 1) and unit.sh scope names the file OUTSIDE. Both holders are landed or stacked.
 # The line leaves again if a ruling asks the clause where GD6's anchored lines stay as they stand.
 co-final-product-424  hunk next/tests/hooks/git_directory_door_breaks.json
+
+# co-final-product-425, ONE PATH LINE, OWED IF THE TWO ROWS STAY AS ANCHORED (the report's fork, 2026-12-09; the proposed pass's (T5), (Q4) way (i)): the run's second
+# fixer anchored the rows fsvt-typed-reading-dropped and fsvt-r2-mv-sources-dropped of next/tests/hooks/fix_shell_variable_targets_breaks.json again (their `old`
+# and `new` alone gain the word `empty`; id, why and tests stand; 123 rows on the base and on the mark); no line of the unit names the file and unit.sh scope names it
+# OUTSIDE (the one outside file). co-final-product-424 holds the same table by a hunk line and co-final-product-357 (stacked) by another. NOT OWED under (Q4) way (ii).
+co-final-product-425  hunk next/tests/hooks/fix_shell_variable_targets_breaks.json
