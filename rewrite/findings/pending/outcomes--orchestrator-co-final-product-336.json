@@ -1,0 +1,80 @@
+[
+ {
+  "id": "ORCH-1706",
+  "outcome": "fixed",
+  "what_was_done": "The prelude's cap of 400 counts code lines alone: next/tools/check.py::prelude_respects_platform_constraints counts the lines of the stripped body that are neither blank nor a whole-line comment and says `code lines` in its message; packaging/build-step.md, topics/prelude.md and the prelude's header say the same. Measured by the report: 400 code lines pass and the 401st is refused with its count; no other check of the tool answers differently in seventeen worlds; the prelude stands at 388 code lines of 400 (431 by the old rule). THE WHOLE SUITE OF THE JOINED TREE 5e7c3563308156083f0c1a7cac40a77d5dbc4fc9 (co-final-product-336-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 28075, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/tools/check.py; rewrite/spec/packaging/build-step.md; rewrite/spec/topics/prelude.md; next/workflow-lib/prelude.js (header); next/tests/unit/test_co_final_product_336_round.py; next/tests/unit/co_final_product_336_breaks.json"
+ },
+ {
+  "id": "co-final-product-270-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "What co-final-product-270's second fixer took is put back: the two joined lines of withStoppedWords stand as two each, and of the fourteen whole-line comments it deleted thirteen stand word for word as the mark 9af177d2c44869f7ea5e10cb5ba177ec859fc633 holds them (the eleven doc comments, the one on step among them, and two inside withStoppedWords); the fourteenth, the kept-branch comment, is said again as the ruling's (Y2)(c) allows; the walled path-reading clause stands again in topics/prelude-converge.md. THE WHOLE SUITE OF THE JOINED TREE 5e7c3563308156083f0c1a7cac40a77d5dbc4fc9 (co-final-product-336-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 28075, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/workflow-lib/prelude.js; rewrite/spec/topics/prelude-converge.md"
+ },
+ {
+  "id": "co-final-product-270-r3-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The script's own run-again sentence is the summary's last sentence and nothing before it, and the result never passes 600 characters by one exit: built in withStoppedWords and held by p17 cases and rows; measured by the report: no summary over 600 characters in the 2,392 landed runs and in fourteen fault plans. What no test holds of it (the fallback's bound, the lookahead) is co-final-product-336-C2-2's. THE WHOLE SUITE OF THE JOINED TREE 5e7c3563308156083f0c1a7cac40a77d5dbc4fc9 (co-final-product-336-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 28075, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/workflow-lib/prelude.js::withStoppedWords; next/tests/workflows/prelude.test.mjs; next/tests/unit/co_final_product_270_breaks.json"
+ },
+ {
+  "id": "co-final-product-270-r3-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "Tests alone: three p17 cases (a done-kind next says nothing new; the function applied twice gives what it gives once; a blankless summary of 600 characters stays within the cap with the mark) with their break rows, each held by the breaks tool (36 of 36 on the 270 table). THE WHOLE SUITE OF THE JOINED TREE 5e7c3563308156083f0c1a7cac40a77d5dbc4fc9 (co-final-product-336-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 28075, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/tests/workflows/prelude.test.mjs; next/tests/unit/co_final_product_270_breaks.json"
+ },
+ {
+  "id": "co-final-product-270-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The two parts of the ruled tests that were not built stand: the route's half of `hub: multi at a stage` by the landed builders (the status answers {multi, {stage: synthesize}}), and the typed case reads the driver's step 2 and asserts the request ids before the line's words (36 asserts on the base, 43 on the mark; nothing weakened). THE WHOLE SUITE OF THE JOINED TREE 5e7c3563308156083f0c1a7cac40a77d5dbc4fc9 (co-final-product-336-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 28075, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_270_round.py"
+ },
+ {
+  "id": "co-final-product-336-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The three defects of the retry block the first pass wrote are cured and held: the refusal's sentence carries its full stop; a usable result clears it, so an attempt after a spike is not told of it again; a dead agent and a result that names another step say different sentences. The report's mutants of each are red. THE WHOLE SUITE OF THE JOINED TREE 5e7c3563308156083f0c1a7cac40a77d5dbc4fc9 (co-final-product-336-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 28075, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/workflow-lib/prelude.js::step; next/tests/workflows/prelude.test.mjs"
+ },
+ {
+  "id": "ORCH-1552",
+  "outcome": "fixed",
+  "what_was_done": "A step whose agent ended without a recorded result is never passed over in silence: the next attempt's task carries one line that says the last attempt was refused and why, in a sentence the script can know (`the agent ended without a recorded result.`, or `the result the agent returned does not name this step.`); the loss record carries the attempt and that sentence; story.js's six ends name the step, the attempt and the cause. FIXED IN THE READING OF THE ORCHESTRATING SESSION'S WORD OF 17:33 ON 2026-12-08, (Q1) WAY (b): (S3)'s `the last refusal's sentence` is the sentence the script can know: on the platform the store's refusal is a hook block the agent itself reads and an ended agent arrives as nothing, so a script never holds the store's own sentence; the store's half (the store recording its sentence and a relay before each retry) is not built in 1.0, and the page says so. Measured by the report: the base's 776 tests pass over the round's scripts; of 2,392 landed runs two summaries move, by the named end; under fourteen fault plans no refused result is taken, no status moves, and the line reaches only the same step's next attempt of the same agent type. THE WHOLE SUITE OF THE JOINED TREE 5e7c3563308156083f0c1a7cac40a77d5dbc4fc9 (co-final-product-336-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 28075, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/workflow-lib/prelude.js::step; next/plugins/vsdd-factory/workflows/story.js; rewrite/spec/topics/prelude-steps.md; next/tests/workflows/prelude.test.mjs; next/tests/workflows/story.test.mjs; next/tests/workflows/story_scenario.mjs; next/tests/unit/co_final_product_336_breaks.json"
+ },
+ {
+  "id": "co-final-product-270-r3-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "The round's records say what is measured and nothing more, brought level in words alone by the report's fork (the mark co-final-product-336-words): thirteen of the fourteen comments stand word for word and the kept-branch comment is said again; 434 counted lines by the old rule where `about 424` stood; the function's longest line as measured (157); 388 code lines of 400 and 45 whole-line comments; no line the close-out wrote anew passes 160 characters. THE WHOLE SUITE OF THE JOINED TREE 5e7c3563308156083f0c1a7cac40a77d5dbc4fc9 (co-final-product-336-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 28075, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "rewrite/findings/outcomes/co-final-product-336.json; rewrite/findings/outcomes/co-final-product-336-2.json; rewrite/findings/outcomes/co-final-product-270-r3.json; next/tests/unit/co_final_product_336_breaks.json (one why)"
+ },
+ {
+  "id": "co-final-product-336-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "The three comment lines the round wrote over 160 characters stand as two lines each with their words kept (105 and 59, 118 and 98, 152 and 68 characters), brought level in words alone by the report's fork (the mark co-final-product-336-words): the sixteen generated files made again by tools/build.py (each script grew by the prelude's own 15 bytes; code lines the same sequence in every node file), the listing of topics/prelude-steps.md level with the code. THE WHOLE SUITE OF THE JOINED TREE 5e7c3563308156083f0c1a7cac40a77d5dbc4fc9 (co-final-product-336-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 28075, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/workflow-lib/prelude.js (lines 3 to 4, 4313 to 4314 and 4476 to 4477 on the words mark); the sixteen generated files; rewrite/spec/topics/prelude-steps.md"
+ },
+ {
+  "id": "co-final-product-336-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "The two node test files the second pass changed off the round's lines, and the page the first pass changed, stand on the round's lines by three path lines the orchestrating session added on 2026-12-08 (nobody at work held one of the three; unit.sh scope answers nothing); no file moved for it. THE WHOLE SUITE OF THE JOINED TREE 5e7c3563308156083f0c1a7cac40a77d5dbc4fc9 (co-final-product-336-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 28075, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/tests/workflows/story.test.mjs; next/tests/workflows/story_scenario.mjs; rewrite/spec/topics/prelude-steps.md; rewrite/plans/widen/wave-3/paths.txt"
+ },
+ {
+  "id": "co-final-product-336-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not built: a dead arm at the end of withStoppedWords; no test holds the fallback's bound or the last-sentence lookahead; two rows of the 270 table measure one break and one row turns red by a TypeError; the stop check of step's error-key arm is reached by no test. BY THE ORCHESTRATING SESSION'S WORD ((Q2) way (a)) it is one small product round behind the unit, with ORCH-1851, by the rider rider-co-final-product-336-c2-2-with-orch-1851-..., placed at the stacking. THE WHOLE SUITE OF THE JOINED TREE 5e7c3563308156083f0c1a7cac40a77d5dbc4fc9 (co-final-product-336-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 28075, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/workflow-lib/prelude.js::withStoppedWords and ::step; next/tests/workflows/prelude.test.mjs; next/tests/unit/co_final_product_270_breaks.json"
+ },
+ {
+  "id": "ORCH-1851",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not built: the error-key arm of step takes the `error` text of a result that names another step as the refusal's sentence; no test sends that form (the arm taken out, and a result of that form taken as done, each leave every test passing), and a text of any length is laid whole into the next attempt's task. The line reaches only the same step's next attempt of the same agent type, so no wall is weaker by it. BY THE ORCHESTRATING SESSION'S WORD ((Q2) way (a)) the arm is taken out or cut to the prelude's own bound and held by tests in the round of the rider it shares with co-final-product-336-C2-2. THE WHOLE SUITE OF THE JOINED TREE 5e7c3563308156083f0c1a7cac40a77d5dbc4fc9 (co-final-product-336-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 28075, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/workflow-lib/prelude.js::step; next/tests/workflows/prelude.test.mjs; rewrite/spec/topics/prelude-steps.md"
+ },
+ {
+  "id": "ORCH-1852",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not built and not taken into 1.0 for itself (the orchestrating session's word, (Q4)): feature.js, plan.js, spec.js and multi.js end a run that lost a step with the bare sentence and no step named, as on the base; every status is the base's and the owner's entry says it. Its rider is placed at the stacking and waits for a word. THE WHOLE SUITE OF THE JOINED TREE 5e7c3563308156083f0c1a7cac40a77d5dbc4fc9 (co-final-product-336-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 28075, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/workflows/feature.js; plan.js; spec.js; multi.js"
+ }
+]
