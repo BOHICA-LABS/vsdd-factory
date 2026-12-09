@@ -1,0 +1,26 @@
+[
+ {
+  "id": "WR-agents-product-F1-1",
+  "outcome": "fixed",
+  "what_was_done": "The gate guard's refusal of a tool-only caller's call (the four planners and the clerk) names the quoting the rule accepts: the Instead line of gate-guard/tool_only reads `Run it alone: vsdd -C <dir> <subcommand> ..., an argument holding a space or any character other than A-Z, a-z, 0-9 and _@%+=:,./- in single quotes (a double-quoted argument is refused); no cd, pipe or redirect.` where the base read `Run it alone: vsdd -C <dir> <subcommand> ..., no cd, pipe or redirect.` ONE STRING OF THE PRODUCT MOVED AND NO VERDICT: measured by the report through the real hook with the whole registry on one export each of the base f37e9911 and of the round's last mark: 8,848 cells (seven callers, eleven roots, six spellings of the -C value, nineteen subcommand forms and ten further shapes): exit code and block codes equal in every cell, 4,723 cells equal whole, 4,125 moved in that one sentence alone, all of them tool_only refusals; the 138 cases of the landed rule tables: 137 equal, one moved in the sentence alone. Through the shipped launcher and bin/vsdd, under dash and bash: 80 plays of the forms the line names as accepted (roots with a space, a single quote, a dollar sign, a backslash, a non-ASCII letter, a command substitution, a backtick, a semicolon, a double quote; a plain root bare): every one allowed, the command the hook hands back ends with the typed text, the tool answers for the named project, nothing else runs (no marker file, nothing left behind). The round's two tests hold the words through the real hook for the five callers; one break row restores the base's words and is held. THE WHOLE SUITE OF THE JOINED TREE 505cbba9cf526975df06f931b052d4247311b55e (co-final-product-408-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30164, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py::_FIX_LINES; next/tests/unit/test_co_final_product_408_round.py; next/tests/unit/co_final_product_408_breaks.json"
+ },
+ {
+  "id": "co-final-product-408-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The first pass's line named the space alone; the argument grammar also refuses a bare word that holds no space and another character outside its bare-word set (a non-ASCII letter, a dollar sign). The second pass's line names the whole set, as hooks/caller.py::_SAFE holds it; a third test plays a bare root with a non-ASCII letter for the five callers (refused tool_only with the line word for word; its single-quoted twin taken) and a root with a dollar sign for the clerk. Confirmed by the second confirmer and by the report's grid (the roots with a dollar sign, a backslash and a non-ASCII letter: bare refused, single-quoted taken, equal on base and mark). THE WHOLE SUITE OF THE JOINED TREE 505cbba9cf526975df06f931b052d4247311b55e (co-final-product-408-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30164, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py::_FIX_LINES; next/tests/unit/test_co_final_product_408_round.py"
+ },
+ {
+  "id": "co-final-product-408-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not changed: a test's strength alone. The line restates by hand the bare-word set that hooks/caller.py::_SAFE defines; no test ties the two (with a character dropped from _SAFE the round's file still passes: the second confirmer's measure). The product is right today and nobody is misled. Its rider: U/.orch/co-final-product-408-join/after-1-0/rider-co-final-product-408-c2-1-no-test-ties-the-set-the-fix-line-names-to-the-argument-grammar.txt. THE WHOLE SUITE OF THE JOINED TREE 505cbba9cf526975df06f931b052d4247311b55e (co-final-product-408-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30164, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_408_round.py; next/plugins/vsdd-factory/py/vsdd/hooks/caller.py::_SAFE"
+ },
+ {
+  "id": "co-final-product-408-C2-X1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not changed, and not on the round's lines: the methods' two shared sentences on how a planner types the tool's call name `a path with a space in single quotes` alone, where the refusal now names the whole set; the sentences are true of every path they speak of and are pinned by next/tests/lint/test_agents_product_files.py. Its rider: U/.orch/co-final-product-408-join/after-1-0/rider-co-final-product-408-c2-x1-the-methods-sentences-on-quoting-name-the-space-alone.txt. THE WHOLE SUITE OF THE JOINED TREE 505cbba9cf526975df06f931b052d4247311b55e (co-final-product-408-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30164, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/methods/*.md; next/tests/lint/test_agents_product_files.py"
+ }
+]

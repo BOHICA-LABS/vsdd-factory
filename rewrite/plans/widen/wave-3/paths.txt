@@ -10069,3 +10069,41 @@ co-final-product-423  own  next/tests/unit/test_co_final_product_423_round.py
 co-final-product-423  own  next/tests/unit/co_final_product_423_breaks.json
 co-final-product-423  hunk rewrite/spec/commands/gate-wave.md
 co-final-product-423  hunk next/tests/unit/test_co_final_product_235_round.py
+
+# The round co-final-spec-32 (2026-12-09; a last round of the close-out, cut from the stack's top): sentences of rewrite/spec that say what 1.0 is: the read walls' named limits, the latency bound said once, and what the riders of this hour give; no product line and no test.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-spec-32  own  rewrite/findings/outcomes/co-final-spec-32*.json
+co-final-spec-32  hunk rewrite/spec/tables/decision-kinds.toml
+co-final-spec-32  hunk rewrite/spec/topics/human-stops.md
+co-final-spec-32  hunk rewrite/spec/workflows/feature.md
+co-final-spec-32  hunk rewrite/spec/rules/auto-allow.md
+co-final-spec-32  hunk rewrite/spec/packaging/proof-brownfield.md
+co-final-spec-32  hunk rewrite/spec/packaging/proof-greenfield.md
+
+# The round co-final-product-376 (2026-12-09; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-376  own  rewrite/findings/outcomes/co-final-product-376*.json
+co-final-product-376  own  next/tests/unit/test_co_final_product_376_round.py
+co-final-product-376  own  next/tests/unit/co_final_product_376_breaks.json
+co-final-product-376  hunk next/workflow-lib/prelude.js
+co-final-product-376  hunk next/plugins/vsdd-factory/workflows/*.js
+co-final-product-376  hunk next/tests/workflows/toys/*.js
+co-final-product-376  hunk next/tests/workflows/prelude.test.mjs
+co-final-product-376  hunk next/tests/unit/co_final_product_270_breaks.json
+co-final-product-376  hunk next/tests/unit/co_final_product_336_breaks.json
+co-final-product-376  hunk rewrite/spec/topics/prelude-steps.md
+
+# The round co-final-product-379 (2026-12-09; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+# BUT, RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-418: this round changes next/tests/unit/test_co_final_product_299_round.py, next/tests/unit/co_final_product_299_breaks.json in the lines its notes name and no other; whichever is joined second is replayed over the other.
+co-final-product-379  own  rewrite/findings/outcomes/co-final-product-379*.json
+co-final-product-379  own  next/tests/unit/test_co_final_product_379_round.py
+co-final-product-379  own  next/tests/unit/co_final_product_379_breaks.json
+co-final-product-379  hunk next/tests/unit/test_co_final_product_299_round.py
+co-final-product-379  hunk next/tests/unit/co_final_product_299_breaks.json
+
+# co-final-product-250, PATH LINES OWED BEFORE THE CUT OF co-final-product-250-r2 (written by the fork that prepared the pass; add them with add_paths.py 3, then rename this file paths-added-by-the-preparation.txt).
+co-final-product-250  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py
+co-final-product-250  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py
+co-final-product-250  hunk next/tests/unit/co_final_product_299_breaks.json
+co-final-product-250  hunk next/tests/unit/packet_sections_breaks.json
