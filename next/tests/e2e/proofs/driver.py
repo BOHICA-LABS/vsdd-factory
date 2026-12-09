@@ -247,12 +247,28 @@ class Driver:
         again by the resume."""
         return (Path(attempt_dir) / "pid").is_file()
 
-    def _say_command_alone(self, n: int) -> None:
-        """The one line the recovery says, on stderr, for an attempt whose
-        session was never started (ORCH-1569): the same line over the
-        folder loops of ``recover_killed``."""
-        print(f"attempt-{n} holds the command alone: no pid, the session "
-              f"was never started; its row is typed again", file=sys.stderr)
+    def _say_command_alone(self, n: int, exit_code: int | None = None,
+                           recovered: bool = False) -> None:
+        """The line the recovery says, on stderr, for an attempt whose
+        folder holds no pid -- said only where this resume types the
+        attempt's row, the caller gating the call on ``_command_row``
+        naming a row that is not done (co-final-product-315-C2-2). The
+        folder loop says the command-alone line (ORCH-1569); a turn the
+        record already recovered says what was read, that the turn stays
+        ``recovered`` (co-final-product-315-C2-2); an entry that holds an
+        exit code says the session was started and ended before its pid
+        was written (ORCH-1751)."""
+        if exit_code is not None:
+            print(f"attempt-{n} was started and ended before its pid was "
+                  f"written (exit {exit_code}); its row is typed again",
+                  file=sys.stderr)
+        elif recovered:
+            print(f"attempt-{n}: no pid, the session was never started; "
+                  f"the turn stays recovered", file=sys.stderr)
+        else:
+            print(f"attempt-{n} holds the command alone: no pid, the "
+                  f"session was never started; its row is typed again",
+                  file=sys.stderr)
 
     def recover_killed(self) -> None:
         """A session killed together with the driver (the launcher's clock, a
@@ -271,11 +287,16 @@ class Driver:
         where the session was started: ``attempt-<n>/pid`` stands
         (ORCH-1569) -- run_attempt writes it right behind the start, and a
         folder that holds the command alone is left out of the turns, its
-        row typed again by this resume, said in one line. The same gate
+        row typed again by this resume, said in one line where this resume
+        types the row. The same gate
         holds over a turn the record already recovered: one whose folder
         holds no pid is not named by its command either, it stays
         ``recovered`` in the phase being played, and the opening row is
-        typed again (co-final-product-315-C1-1). The phase being
+        typed again (co-final-product-315-C1-1). The line the recovery
+        says for such a folder is said once, only where this resume in
+        fact types the row, and an entry that holds an exit code names the
+        session started and ended before its pid was written
+        (co-final-product-315-C2-2, ORCH-1751). The phase being
         played is kept, so the opening row reads done for the purpose of
         not typing it again, while the loop's drive row takes up the run
         the status names (ORCH-677)."""
@@ -283,6 +304,8 @@ class Driver:
 
         entries = pb.run_record(self.run_dir).get("attempts") or []
         entry_ns = {entry.get("n") for entry in entries if isinstance(entry, dict)}
+        entry_codes = {entry.get("n"): entry.get("exit_code")
+                       for entry in entries if isinstance(entry, dict)}
         seen = {turn.get("attempt") for turn in self.turns
                 if turn.get("attempt") is not None}
         # The phase being played is the record's last turn that is not a
@@ -307,7 +330,16 @@ class Driver:
             # the phase being played, and the opening row is typed again.
             started = self._session_started(attempt_dir)
             if not started:
-                self._say_command_alone(turn["attempt"])
+                # co-final-product-315-C2-2: the line is said only where
+                # this resume types the attempt's row -- _command_row names
+                # an opening row that is not done; a row typed since, or a
+                # prompt that names no opening row, says nothing.
+                row_named, _row_phase = self._command_row(
+                    attempt_dir, playing, done)
+                if row_named:
+                    self._say_command_alone(
+                        turn["attempt"], recovered=True,
+                        exit_code=entry_codes.get(turn["attempt"]))
                 if playing and turn.get("phase") != playing:
                     turn["phase"] = playing
                     changed = True
@@ -330,8 +362,13 @@ class Driver:
                 # ORCH-1569: command.json is written before the session is
                 # started and the pid right behind the start; a folder that
                 # holds the command alone is no turn that happened -- its
-                # row is typed again by this resume, and the driver says so.
-                self._say_command_alone(n)
+                # row is typed again by this resume, and the driver says so
+                # where this resume in fact types the row
+                # (co-final-product-315-C2-2).
+                candidate, _phase = self._command_row(
+                    attempt_dir, playing, done)
+                if candidate:
+                    self._say_command_alone(n)
                 continue
             self.turns.append(self._recovered_turn(attempt_dir, n, playing, done))
             changed = True

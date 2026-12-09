@@ -2,11 +2,31 @@
  {
   "id": "co-final-product-315-recovery-silent",
   "file": "next/tests/e2e/proofs/driver.py",
-  "old": "                self._say_command_alone(n)",
+  "old": "                candidate, _phase = self._command_row(\n                    attempt_dir, playing, done)\n                if candidate:\n                    self._say_command_alone(n)",
   "new": "                pass",
   "tests": [
    "tests/unit/test_co_final_product_315_round.py::test_recovery_says_once_that_the_command_alone_is_no_turn"
   ],
   "why": "the driver says nothing for the folder that holds the command alone: the resume is not told why the attempt is not a turn (ORCH-1569)"
+ },
+ {
+  "id": "co-final-product-315-command-alone-said-at-every-resume",
+  "file": "next/tests/e2e/proofs/driver.py",
+  "old": "                row_named, _row_phase = self._command_row(\n                    attempt_dir, playing, done)\n                if row_named:",
+  "new": "                if True:",
+  "tests": [
+   "tests/unit/test_co_final_product_315_round.py::test_the_recovered_turns_line_is_not_said_after_its_row_stands"
+  ],
+  "why": "the recovery's line is said again at every later resume, after the attempt's opening row stands done, of a turn the record already recovered (co-final-product-315-C2-2)"
+ },
+ {
+  "id": "co-final-product-315-started-and-ended-read-as-never-started",
+  "file": "next/tests/e2e/proofs/driver.py",
+  "old": "        if exit_code is not None:\n            print(f\"attempt-{n} was started and ended before its pid was \"\n                  f\"written (exit {exit_code}); its row is typed again\",\n                  file=sys.stderr)\n        elif recovered:",
+  "new": "        if recovered:",
+  "tests": [
+   "tests/unit/test_co_final_product_315_round.py::test_an_entry_with_an_exit_code_was_started_and_ended"
+  ],
+  "why": "an entry that holds an exit code and no pid is said `the session was never started`, though the record holds the session's start and its end (ORCH-1751)"
  }
 ]
