@@ -9553,3 +9553,17 @@ co-final-product-383  hunk next/tests/unit/co_final_product_275_breaks.json
 # co-final-product-326, THE PATH LINE (T4) OF THE THIRD PASS'S RULING OWES (the fork that made the pass's generator, 21:53 on 2026-12-08), in add_paths.py's form: python3 -B U/.orch/add_paths.py 3 U/.orch/co-final-product-326-join/r3/paths-owed-r3.txt ; then rename this file paths-added-r3.txt.
 # THE PAGE STATES WHICH RECORDS A VERDICT READS (line 70 on the label seal: `takes the unit's records from every run`), so (T4) asks one sentence there. HOLDERS READ FIRST (holders_of.py): co-final-product-161 (its path line; its worktree changes line 89 of the page, the settle's paragraph, 19 lines below; its round co-final-product-161-r2 is at work); the page is the same blob on the unit's seal, on 161's onto and on the list's top. The generator measures 161's change of the page at every run and refuses one within three lines of line 70.
 co-final-product-326  hunk rewrite/spec/topics/verdicts.md
+
+# The round co-final-product-384 (2026-12-08; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+# BUT, RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-144: this round changes next/plugins/vsdd-factory/py/vsdd/state/status_report.py in the lines its notes name and no other; whichever is joined second is replayed over the other. RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-373: this round changes rewrite/spec/topics/walled-findings.md in the lines its notes name and no other; whichever is joined second is replayed over the other.
+co-final-product-384  own  rewrite/findings/outcomes/co-final-product-384*.json
+co-final-product-384  own  next/tests/unit/test_co_final_product_384_round.py
+co-final-product-384  own  next/tests/unit/co_final_product_384_breaks.json
+co-final-product-384  hunk next/plugins/vsdd-factory/py/vsdd/state/status_report.py
+co-final-product-384  hunk next/plugins/vsdd-factory/py/vsdd/state/status_checks.py
+co-final-product-384  hunk next/plugins/vsdd-factory/py/vsdd/state/artifacts.py
+co-final-product-384  hunk next/plugins/vsdd-factory/py/vsdd/state/cmd_validate.py
+co-final-product-384  hunk next/plugins/vsdd-factory/py/vsdd/state/spikes.py
+co-final-product-384  hunk next/plugins/vsdd-factory/py/vsdd/gates/planlib.py
+co-final-product-384  hunk rewrite/spec/topics/walled-findings.md
