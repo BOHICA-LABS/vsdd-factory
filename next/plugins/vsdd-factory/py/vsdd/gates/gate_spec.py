@@ -834,17 +834,25 @@ def _metrics(scope: str, only: str, files: int, warnings: int, walled: int) -> d
             "walled": walled}
 
 
-def items(project, workflow, subject) -> list[str] | None:
+def items(project, workflow, subject, cycle: str = "") -> list[str] | None:
     """P8: the sorted paths of the files in the ``spec`` gate's scope now; a
     ``subject`` that is a part name gives that part, any other every part
-    but ``scenarios``. ``None`` when the list cannot be read."""
+    but ``scenarios``. ``None`` when the list cannot be read. ``cycle``
+    names the cycle the verdict judges: the read is that cycle's, so a
+    hotfix cycle open beside the judged one does not leave the list
+    unreadable (fix-feature-close-packet-C2-1). A named cycle whose record
+    is closed reads ``None``: the checkpoint of a run in a closed cycle
+    holds, as it did when the one open cycle was the only read (ORCH-1811)."""
     from ..config import load
+    from ..state.cycles import cycle_read
     from ..state.store import root_of
 
     try:
         root = Path(root_of(project))
         config = load(root / ".factory" / "factory.toml")
-        cycle_id = PL.cycle_of(root)
+        cycle_id = PL.cycle_of(root, cycle=cycle)
+        if cycle and (cycle_read(root, cycle) or {}).get("closed"):
+            return None  # ORCH-1811: a closed cycle is judged by no read
         # ORCH-832: a folder of the scope that exists and cannot be listed
         # or entered is not an empty part. The reader answers None when the
         # folder can hide a file of the asked part — the list cannot be

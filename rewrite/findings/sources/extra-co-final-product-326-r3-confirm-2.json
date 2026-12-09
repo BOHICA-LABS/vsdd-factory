@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-326-r3-C2-1",
+  "origin": "co-final-product-326-r3, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py",
+  "problem": "Caused by the fix of co-final-product-326-r3-C1-3 (1). ::_compute's empty path now returns a rebuild where a cycle is named and records were skipped or held. ::summary answers None only when that rebuild is None, so on this path it now returns a closure form. Two texts are now false: its docstring ('None exactly when the unit has no counted reviewer record in any run; the closure then keeps what it has') and the new comment in ::_compute ('summary answers None on this path either way (PL4-4)'). Measured on the mark in a scratch export, in the plan world of test_the_empty_read_carries_the_cycle_skip (the judged plan run holds no record, a hotfix is open, and a plan run naming no cycle holds one clean pass): verdicts.summary(root, '', workflow='plan', cycle=<judged>) = {outcome: failed, passes: 0, rounds_used: 1, perimeter: plan, head: '', ...}. It answers the same with that run in the hotfix cycle. On the previous mark 8a5c72f3 the rebuild was None there, so summary answered None. Read in the code, not played: the one caller that names a cycle, state/surveys/packet.py::store_review_verdict, writes summary's form into the closure whenever the close closed and the form is not None. So a close that closes with no counted pass of its own (a feature fast route runs no review) beside a second cycle's reviewer records would store a failed verdict, where its one-cycle twin stores none.",
+  "proposed_resolution": "Keep ::summary's PL4-4 contract. Give the carried rebuild to ::rebuilt alone: ::_compute(..., carry_empty=False) returns (empty, None) on the empty path unless carry_empty is set, and ::rebuilt passes carry_empty=True. Leave summary, verdict, public_verdict, covering and rounds_used as they are. Correct the comment. Add a test in test_co_final_product_326_round.py with the plan world above: summary(root, '', workflow='plan', cycle=<judged>) is None, and rebuilt(...) still carries the 'cycle' skip and the hold. Add a break row that drops the keyword (rebuild carried for every caller), red by that test.",
+  "packages": ["E3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-326-r3-C2-2",
+  "origin": "co-final-product-326-r3, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/topics/verdicts.md",
+  "problem": "Caused by the fix of co-final-product-326-r3-C1-1. The page owns the fact but does not say that the waivers a judged cycle counts are scoped. Its Waivers bullet (line 90) says 'the keys and coverage items of settled finding decisions for the unit', and the ORCH-1906 sentence (lines 71 to 74) scopes only the records. Where a cycle is named, the code now counts only the approved finding.<subject> decisions of the judged cycle, of the closed cycles and of _standing: ::_compute calls ::waivers_in_cycle. A waiver settled in another open cycle is left out. Nothing on the page states this, so the page no longer says what the code does.",
+  "proposed_resolution": "Within the page's one ruled sentence (the notes hold the page to it), add one clause before ', with these inputs:': '; its waivers are those settled in that cycle, in a closed cycle or in _standing, never in another open one'. Move no other line. Then check wc -c against 16,384 and run spec_lint (0 problems). If the orchestrating session holds the sentence as it stands, put the same clause into the Waivers bullet when it rules.",
+  "packages": ["E3"],
+  "on_slice_path": false
+ }
+]

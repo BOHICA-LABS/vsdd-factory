@@ -1,0 +1,266 @@
+[
+ {
+  "id": "c2-1-the-judged-cycle-dropped-from-the-item-read",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py",
+  "old": "        cycle_id = PL.cycle_of(root, cycle=cycle)\n",
+  "new": "        cycle_id = PL.cycle_of(root)\n",
+  "tests": [
+   "tests/unit/test_co_final_product_326_round.py::test_a_standard_feature_cycle_closes_while_a_hotfix_cycle_is_open"
+  ],
+  "why": "The item read asks the cycle with none named: with a hotfix cycle open beside the judged one planlib.cycle_of refuses (several cycles are open), items answers None, the review pass does not count and the verdict turns from converged to failed (no_result) \u2014 a standard feature cycle cannot close while a hotfix cycle is open (finding fix-feature-close-packet-C2-1, clause 1)."
+ },
+ {
+  "id": "c2-1-the-verdicts-own-problems-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "old": "        problems = \"; \".join(dict.fromkeys(\n            [str(one) for one in verdict.get(\"problems\") or []]\n            + [str(one) for one in rebuilt.get(\"problems\") or []]))\n",
+  "new": "        problems = \"; \".join(\n            str(one) for one in rebuilt.get(\"problems\") or [])\n",
+  "tests": [
+   "tests/unit/test_survey_build_verdict_merge_routes.py::test_stages_judge_the_verdict_not_the_step_record"
+  ],
+  "why": "The verdict's own problems dropped from the hold: a verdict carrying its row's own whys ('round source missing: the reviewer file is gone') held the close with the whys unnamed, the hold saying only 'the review verdict is no_result (no_result)' (finding co-final-product-326-C1-1, part 1)."
+ },
+ {
+  "id": "c2-1-the-holds-causes-left-unnamed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "old": "        problems = \"; \".join(dict.fromkeys(\n            [str(one) for one in verdict.get(\"problems\") or []]\n            + [str(one) for one in rebuilt.get(\"problems\") or []]))\n",
+  "new": "        problems = \"\"\n",
+  "tests": [
+   "tests/unit/test_co_final_product_326_round.py::test_the_hold_names_the_items_problem"
+  ],
+  "why": "The hold names no cause: the verdict's own problems and the rebuilt read's are both dropped, and the hold reads a bare 'the review verdict is failed (no_result)' where it must name the whys the items could not be read, without repeats (finding fix-feature-close-packet-C2-1, clause 2; co-final-product-326-C2-2, the clause-2 row restored)."
+ },
+ {
+  "id": "c2-1-the-holds-cycle-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "old": "        rebuilt = verdicts.rebuilt(ctx.root, read_at,\n                                   workflow=ctx.frame.workflow, cycle=ctx.cycle)\n",
+  "new": "        rebuilt = verdicts.rebuilt(ctx.root, read_at,\n                                   workflow=ctx.frame.workflow)\n",
+  "tests": [
+   "tests/unit/test_co_final_product_326_round.py::test_the_hold_blames_no_items_where_the_pass_does_not_count"
+  ],
+  "why": "The hold's rebuilt read asked the cycle with none named: with a hotfix cycle open beside the judged one the items read fails and the hold names the false cause 'no items for spec: ...' where the verdict failed because a pass did not count (finding co-final-product-326-C1-2, part 2)."
+ },
+ {
+  "id": "c2-1-the-close-reviews-cycle-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+  "old": "            verdict = verdicts.verdict(ctx.root, read_at, workflow=workflow,\n                                       waivers_from=waivers_at,\n                                       **_cycle_kw(ctx))\n",
+  "new": "            verdict = verdicts.verdict(ctx.root, read_at, workflow=workflow,\n                                       waivers_from=waivers_at)\n",
+  "tests": [
+   "tests/unit/test_co_final_product_326_round.py::test_a_standard_feature_cycle_closes_while_a_hotfix_cycle_is_open"
+  ],
+  "why": "The close's packet read the verdict with no cycle named: with a hotfix cycle open beside the judged one the packet's review lines read 'failed (no_result)' while the judged close converged \u2014 'the specification's review ended failed (no_result) with 0 findings open' beside a converged closure (finding co-final-product-326-C1-2, part 1)."
+ },
+ {
+  "id": "c2-1-the-loop-owed-cycle-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "old": "    items = gate_items(ctx.root, ctx.frame.workflow, read_at, **_cycle_kw(ctx))\n",
+  "new": "    items = gate_items(ctx.root, ctx.frame.workflow, read_at)\n",
+  "tests": [
+   "tests/unit/test_co_final_product_326_round.py::test_a_feature_close_with_no_scenario_pass_closes_while_a_hotfix_cycle_is_open",
+   "tests/unit/test_co_final_product_326_round.py::test_a_spec_close_with_one_clean_pass_closes_while_a_hotfix_cycle_is_open"
+  ],
+  "why": "The loop's item read asked the cycle with none named: with a hotfix cycle open beside the judged one planlib.cycle_of refuses, the read answers None and a close whose judged cycle holds no hidden scenario is held with the false cause 'the scenarios items cannot be read: the scenarios review is owed its end; ... the next run runs the scenario review' (ruling (Y2) of co-final-product-326-r2; finding co-final-product-326-C2-1)."
+ },
+ {
+  "id": "c2-1-the-store-read-cycle-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+  "old": "        stored = verdicts.summary(ctx.root, read_at, workflow=ctx.frame.workflow,\n                                  **_cycle_kw(ctx))\n",
+  "new": "        stored = verdicts.summary(ctx.root, read_at, workflow=ctx.frame.workflow)\n",
+  "tests": [
+   "tests/unit/test_co_final_product_326_round.py::test_a_standard_feature_cycle_closes_while_a_hotfix_cycle_is_open"
+  ],
+  "why": "The closure's stored verdict read the one open cycle: with a hotfix cycle open beside the judged one the stored verdict is the hotfix's, not the judged close's (finding co-final-product-326-C2-2, the second confirmer's row a)."
+ },
+ {
+  "id": "c2-1-the-stages-read-cycle-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "old": "                                   waivers_from=waivers_at, **_cycle_kw(ctx))\n    except (StoreError, ValueError) as exc:  # 5.1: the fault is named\n",
+  "new": "                                   waivers_from=waivers_at)\n    except (StoreError, ValueError) as exc:  # 5.1: the fault is named\n",
+  "tests": [
+   "tests/unit/test_co_final_product_326_round.py::test_a_standard_feature_cycle_closes_while_a_hotfix_cycle_is_open"
+  ],
+  "why": "The stages row's verdict read asked the cycle with none named: with a hotfix cycle open beside the judged one the review stage is judged by the wrong cycle's verdict (finding co-final-product-326-C2-2, the second confirmer's row b)."
+ },
+ {
+  "id": "c2-1-the-other-loops-cycle-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "old": "                                           waivers_from=waivers_at,\n                                           **_cycle_kw(ctx))))\n",
+  "new": "                                           waivers_from=waivers_at)))\n",
+  "tests": [
+   "tests/unit/test_co_final_product_326_round.py::test_a_standard_feature_cycle_closes_while_a_hotfix_cycle_is_open"
+  ],
+  "why": "The other loops' verdict read asked the cycle with none named: with a hotfix cycle open beside the judged one the scenario loop is judged by the wrong cycle's verdict (finding co-final-product-326-C2-2, the second confirmer's row c)."
+ },
+ {
+  "id": "c2-1-the-verdict-read-cycle-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "old": "                                   waivers_from=waivers_at, **_cycle_kw(ctx))\n    except (StoreError, ValueError) as exc:  # 5.1: named, never silent\n",
+  "new": "                                   waivers_from=waivers_at)\n    except (StoreError, ValueError) as exc:  # 5.1: named, never silent\n",
+  "tests": [
+   "tests/unit/test_co_final_product_326_round.py::test_a_standard_feature_cycle_closes_while_a_hotfix_cycle_is_open"
+  ],
+  "why": "The close's own verdict read asked the cycle with none named: with a hotfix cycle open beside the judged one the close is judged by the wrong cycle's verdict (finding co-final-product-326-C2-2, the second confirmer's row d)."
+ },
+ {
+  "id": "c2-1-the-cycle-judged-by-count",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py",
+  "old": "        return \"cycle\" in inspect.signature(function).parameters\n",
+  "new": "        return False\n",
+  "tests": [
+   "tests/unit/test_co_final_product_326_round.py::test_a_standard_feature_cycle_closes_while_a_hotfix_cycle_is_open"
+  ],
+  "why": "No items source is handed the judged cycle at all: every read falls back to the one open cycle and a standard feature cycle cannot close while a hotfix cycle is open (finding co-final-product-326-C2-2, the second confirmer's row e)."
+ },
+ {
+  "id": "orch-1809-the-plan-rows-cycle-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+  "old": "        if cycle:\n            record = cycle_read(root, cycle)\n            if record is None or record.get(\"closed\"):\n                return None\n            cycle_id = cycle\n        else:\n            open_cycles = cycles_open(root)\n            if len(open_cycles) != 1:\n                return None\n            cycle_id = str(open_cycles[0].get(\"id\", \"\"))\n",
+  "new": "        open_cycles = cycles_open(root)\n        if len(open_cycles) != 1:\n            return None\n        cycle_id = str(open_cycles[0].get(\"id\", \"\"))\n",
+  "tests": [
+   "tests/unit/test_co_final_product_326_round.py::test_the_plan_close_closes_while_a_hotfix_cycle_is_open"
+  ],
+  "why": "The plan row's items source reads the one open cycle again: with a hotfix cycle open beside the judged one it answers None, the review passes do not count and the plan's verdict reads failed (no_result) \u2014 a feature cycle that passes its feature checkpoint beside a hotfix cycle is held at its plan checkpoint (finding ORCH-1809, ruling (Y3) of co-final-product-326-r2)."
+ },
+ {
+  "id": "orch-1810-the-cycle-taken-by-count",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py",
+  "old": "        return \"cycle\" in inspect.signature(function).parameters\n",
+  "new": "        return len(inspect.signature(function).parameters) >= 4\n",
+  "tests": [
+   "tests/unit/test_co_final_product_326_round.py::test_a_source_whose_fourth_parameter_is_not_the_cycle_is_called_with_three"
+  ],
+  "why": "The protocol of the judged cycle counts parameters again and passes the cycle by position: a source whose fourth parameter is any other option is called with four positionals and fails, where the base called it with three and took its list (finding ORCH-1810, ruling (Y4) of co-final-product-326-r2)."
+ },
+ {
+  "id": "orch-1812-m18-the-one-open-cycle-taken-where-it-succeeds",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py",
+  "old": "        cycle_id = PL.cycle_of(root, cycle=cycle)\n",
+  "new": "        try:\n            cycle_id = PL.cycle_of(root)\n        except Exception:  # noqa: BLE001\n            cycle_id = PL.cycle_of(root, cycle=cycle)\n",
+  "tests": [
+   "tests/unit/test_co_final_product_326_round.py::test_an_ingest_close_closes_while_a_hotfix_cycle_is_open"
+  ],
+  "why": "The report's eighteenth mutant, word for word: the items read takes the one open cycle wherever the read with no cycle named succeeds, and the named cycle only where that read refuses \u2014 the ingest close (whose own cycle is _standing, the hotfix the one open cycle) takes the hotfix cycle's items for the standing close's verdict and is held (finding ORCH-1812, ruling (Y5) of co-final-product-326-r2)."
+ },
+ {
+  "id": "orch-1811-the-closed-cycle-read-as-open",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py",
+  "old": "        if cycle and (cycle_read(root, cycle) or {}).get(\"closed\"):\n            return None  # ORCH-1811: a closed cycle is judged by no read\n",
+  "new": "        if False:\n            return None  # ORCH-1811: a closed cycle is judged by no read\n",
+  "tests": [
+   "tests/unit/test_co_final_product_326_round.py::test_a_closed_judged_cycle_holds_its_checkpoint",
+   "tests/unit/test_co_final_product_326_round.py::test_a_closed_judged_cycle_with_a_hotfix_beside_holds_too"
+  ],
+  "why": "A named cycle whose record is closed is read as an open one: with the judged cycle's record stamped closed and its run still standing the checkpoint lets the close through, where the base held it (finding ORCH-1811, ruling (Y6) of co-final-product-326-r2)."
+ },
+ {
+  "id": "orch-1811-the-plan-rows-closed-cycle-read-as-open",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+  "old": "            if record is None or record.get(\"closed\"):\n                return None\n",
+  "new": "            if record is None:\n                return None\n",
+  "tests": [
+   "tests/unit/test_co_final_product_326_round.py::test_a_closed_judged_cycle_holds_the_plan_checkpoint"
+  ],
+  "why": "The plan row's items source reads a named cycle whose record is closed: the plan checkpoint of a run in a closed cycle is let through where it is held (finding ORCH-1811 with ruling (Y3), the careful direction of (Y6) of co-final-product-326-r2)."
+ },
+ {
+  "id": "r2-c1-1-the-plan-guards-named-cycle-condition-flipped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+  "old": "            if record is None or record.get(\"closed\"):\n",
+  "new": "            if record is not None and record.get(\"closed\"):\n",
+  "tests": [
+   "tests/unit/test_co_final_product_326_round.py::test_the_plan_items_read_answers_none_for_a_cycle_without_a_record"
+  ],
+  "why": "The named-cycle guard's answers are swapped: a named cycle whose record cannot be read is walked as an open one, the read answers an empty list where it must answer None, and a plan verdict whose named cycle has no record would be judged over no items (finding co-final-product-326-r2-C1-1, part 1; the guard of ruling (Y3) of co-final-product-326-r2)."
+ },
+ {
+  "id": "r2-c1-1-the-cycle-handed-by-position",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py",
+  "old": "                got = function(project, workflow, subject, cycle=cycle)\n",
+  "new": "                got = function(project, workflow, subject, cycle)\n",
+  "tests": [
+   "tests/unit/test_co_final_product_326_round.py::test_a_source_taking_the_cycle_has_it_handed_by_keyword"
+  ],
+  "why": "The judged cycle is handed to a source by position again: a source whose cycle parameter is keyword-only fails with 'takes 3 positional arguments but 4 were given', its list is not taken and the verdict's read loses it, where the base handed the cycle by keyword and took the list (finding co-final-product-326-r2-C1-1, part 2; ruling (Y4) of co-final-product-326-r2)."
+ },
+ {
+  "id": "orch-1906-the-records-of-another-cycle-read-again",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py",
+  "old": "        if named == cycle or (not named and not another):\n",
+  "new": "        if True:  # the break: every record reads, whoever the run belongs to\n",
+  "tests": [
+   "tests/unit/test_co_final_product_326_round.py::test_a_second_cycle_clean_pass_holds_the_judged_review",
+   "tests/unit/test_co_final_product_326_round.py::test_a_second_cycle_blocking_pass_holds_nothing"
+  ],
+  "why": "The scoping dropped: the verdict reads the reviewer records of every run of the workflow and subject again, whatever cycle the run belongs to, so a hotfix cycle's later clean pass closes the judged cycle over its own blocking finding and the hotfix's blocking pass holds its clean one \u2014 in both directions the close answers what the base answers beside a second cycle, not what it answers with the judged cycle alone (ORCH-1906, rulings (N1) and (T2))."
+ },
+ {
+  "id": "orch-1906-the-record-of-no-cycle-converges",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py",
+  "old": "        if named and named != cycle:\n",
+  "new": "        if False and named != cycle:\n",
+  "tests": [
+   "tests/unit/test_co_final_product_326_round.py::test_a_record_of_no_cycle_never_converges_beside_a_second_cycle"
+  ],
+  "why": "The (N3) arm dropped: a run record that names no cycle is never taken for another cycle's, `another` never stands, and a reviewer record whose run record cannot be told to a cycle reads as it does in a one-cycle store even beside a second cycle \u2014 its clean pass converges the judged cycle, where the ruling holds the verdict and names the record in the hold's sentence (ORCH-1906, ruling (N3))."
+ },
+ {
+  "id": "orch-1906-the-closed-cycle-runs-read-as-judged",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py",
+  "old": "        cycles[run_id] = named\n",
+  "new": "        cycles[run_id] = cycle\n",
+  "tests": [
+   "tests/unit/test_co_final_product_326_round.py::test_a_closed_second_cycle_standing_clean_pass_holds",
+   "tests/unit/test_co_final_product_326_round.py::test_a_closed_second_cycle_standing_blocking_pass_holds_nothing"
+  ],
+  "why": "The closed cycle's standing runs are read as the judged cycle's own: the map of which run belongs to which cycle is written from the judged cycle's name instead of the run record's own, so a closed cycle's standing clean pass closes the judged cycle over its own blocking finding and a standing blocking pass holds its clean one \u2014 the closed cycle's runs are another cycle's runs (ORCH-1906, the ruling behind the closing marker line)."
+ },
+ {
+  "id": "r3-c1-1-the-open-cycles-waivers-read-again",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py",
+  "old": "        waived=waivers_in_cycle(project, waivers_from or subject, cycle)\n        if cycle else waivers(project, waivers_from or subject),\n",
+  "new": "        waived=waivers(project, waivers_from or subject),\n",
+  "tests": [
+   "tests/unit/test_co_final_product_326_round.py::test_an_open_hotfixs_waiver_does_not_close_the_judged_cycle"
+  ],
+  "why": "The waiver read of a judged cycle takes every cycle's settled finding decisions again: a waiver the person settles on finding.feature in the hotfix cycle open beside the judged one waives the judged cycle's own blocking finding and the close goes through, where the scoping reads the judged cycle's and the closed cycles' decisions only (finding co-final-product-326-r3-C1-1, the (N4) read ruled under (N1)'s rule)."
+ },
+ {
+  "id": "r3-c1-2-the-id-less-run-record-reads",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py",
+  "old": "        if not run_id:\n            continue\n",
+  "new": "        if False:  # the break: an id-less run record names its cycle\n            continue\n",
+  "tests": [
+   "tests/unit/test_co_final_product_326_round.py::test_an_id_less_run_record_names_no_other_cycle"
+  ],
+  "why": "An id-less run record entered the scope's map of run cycles: the record whose step.run is empty was told to the cycle the id-less record names and no hold named it, where the guard keeps an id-less record out of the map and out of another \u2014 the empty run stays a record nobody can tell to a cycle, skipped and held beside another cycle's run (finding co-final-product-326-r3-C1-2, part 1)."
+ },
+ {
+  "id": "r3-c1-2-the-skipped-order-mixed-spaces",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py",
+  "old": "    merged_skipped = classified[\"skipped\"]\n    if cycle_skipped:\n        merged_skipped = classified[\"skipped\"] = _merge_skipped(\n            classified[\"skipped\"], cycle_skipped, kept_at)\n",
+  "new": "    merged_skipped = classified[\"skipped\"]\n    if cycle_skipped:\n        merged_skipped = [*classified[\"skipped\"], *cycle_skipped]\n",
+  "tests": [
+   "tests/unit/test_co_final_product_326_round.py::test_the_skipped_entries_are_ordered_by_the_records_order"
+  ],
+  "why": "The rebuilt read's skipped entries sorted two index spaces against one another: _classify counts the kept records while the cycle scope counts the full record list, so a kept entry's index was not translated back and the ownerless entry landed among the cycle's, the order not the records' order (finding co-final-product-326-r3-C1-2, part 2)."
+ },
+ {
+  "id": "r3-c1-3-the-empty-path-rebuild-lost",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py",
+  "old": "        if cycle_skipped or cycle_holds:\n",
+  "new": "        if False:  # the break: the empty path carries no rebuild\n",
+  "tests": [
+   "tests/unit/test_co_final_product_326_round.py::test_the_empty_read_carries_the_cycle_skip"
+  ],
+  "why": "The empty path of the scoped read returned the empty verdict with no rebuild: the fallback below ::rebuilt computed again over the unscoped records, the skipped entry was not named with its why, the stray pass was used and no (N3) sentence stood in the problems or in the checkpoint's error (finding co-final-product-326-r3-C1-3, part 1)."
+ },
+ {
+  "id": "r3-c1-3-the-blocked-cap-closes",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py",
+  "old": "        if verdict_closes(rebuilt_[\"verdict\"], row.name):\n",
+  "new": "        if rebuilt_[\"verdict\"].get(\"outcome\") == \"converged\":\n",
+  "tests": [
+   "tests/unit/test_co_final_product_326_round.py::test_a_record_of_no_cycle_holds_a_blocked_cap_close"
+  ],
+  "why": "The hold flipped only a converged verdict: a blocked cap the row's own rule closes at the specification closed the judged cycle beside a record nobody can tell to a cycle, where the record never lets the judged cycle through \u2014 the blocked cap is held, its answer failed (no_result) with the record named (finding co-final-product-326-r3-C1-3, part 2)."
+ }
+]

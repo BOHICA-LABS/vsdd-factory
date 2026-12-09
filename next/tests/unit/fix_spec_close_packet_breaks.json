@@ -25,8 +25,8 @@
   {
     "id": "FSCP-3",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
-    "old": "            verdict = verdicts.verdict(ctx.root, read_at, workflow=workflow,\n                                       waivers_from=waivers_at)\n",
-    "new": "            verdict = verdicts.verdict(ctx.root, read_at, workflow=workflow,\n                                       waivers_from=\"\")\n",
+    "old": "            verdict = verdicts.verdict(ctx.root, read_at, workflow=workflow,\n                                       waivers_from=waivers_at,\n                                       **_cycle_kw(ctx))",
+    "new": "            verdict = verdicts.verdict(ctx.root, read_at, workflow=workflow,\n                                       waivers_from=\"\",\n                                       **_cycle_kw(ctx))",
     "tests": [
       "tests/unit/test_fix_spec_close_packet.py::test_a_waived_finding_is_not_printed_as_blocking",
       "tests/unit/test_fix_spec_close_packet.py::test_the_close_reads_the_loops_the_stages_row_reads"

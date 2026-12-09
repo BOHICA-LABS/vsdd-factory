@@ -148,6 +148,15 @@ def _fast_route_no_decision(ctx) -> bool:
     return kind_fn is not None and kind_fn(ctx) == ""
 
 
+def _cycle_kw(ctx) -> dict:
+    """The judged-cycle keyword of the frame's verdict reads: the cycle is
+    named only where the ctx carries one, so a double written to the base's
+    signature, and a reader whose ctx has no cycle, read as the base read —
+    the one open cycle (fix-feature-close-packet-C2-1)."""
+    cycle = getattr(ctx, "cycle", "")
+    return {"cycle": cycle} if cycle else {}
+
+
 def _stages_row(ctx) -> None:
     """``review`` is done — and counts for the close — by the tool's
     verdict of every review loop of the frame (ORCH-754), the unit's own
@@ -170,7 +179,7 @@ def _stages_row(ctx) -> None:
         # workflow name itself finds no record — and the waivers are the
         # decision unit's (WR-wf-ingest-C2-3; topics/verdicts.md).
         verdict = verdicts.verdict(ctx.root, read_at, workflow=ctx.frame.workflow,
-                                   waivers_from=waivers_at)
+                                   waivers_from=waivers_at, **_cycle_kw(ctx))
     except (StoreError, ValueError) as exc:  # 5.1: the fault is named
         ctx.errors.append(f"the review verdict cannot be read: {exc}")
         return
@@ -216,7 +225,8 @@ def _other_loops(ctx, faults: list) -> list:
             loops.append((loop, read_at,
                           verdicts.verdict(ctx.root, read_at,
                                            workflow=ctx.frame.workflow,
-                                           waivers_from=waivers_at)))
+                                           waivers_from=waivers_at,
+                                           **_cycle_kw(ctx))))
         except (StoreError, ValueError) as exc:  # 5.1: the fault is named
             faults.append(f"the {loop} review verdict cannot be read: {exc}")
     return loops
@@ -233,7 +243,7 @@ def _loop_owed(ctx, verdict, read_at: str, faults: list) -> bool:
         return True
     from ...gates.gate_spec import items as gate_items
 
-    items = gate_items(ctx.root, ctx.frame.workflow, read_at)
+    items = gate_items(ctx.root, ctx.frame.workflow, read_at, **_cycle_kw(ctx))
     if items is None:
         faults.append(f"the {read_at} items cannot be read: the {read_at} "
                       "review is owed its end")
@@ -313,9 +323,10 @@ def _review_verdict(ctx) -> None:
     unit = waivers_at  # the one rule's decision unit (r4-C1-5)
     try:
         # at the records' subject, with the decision unit's waivers, as
-        # _stages_row (WR-wf-ingest-C2-3)
+        # _stages_row (WR-wf-ingest-C2-3); the items read the judged cycle,
+        # not the one open cycle (fix-feature-close-packet-C2-1)
         verdict = verdicts.verdict(ctx.root, read_at, workflow=ctx.frame.workflow,
-                                   waivers_from=waivers_at)
+                                   waivers_from=waivers_at, **_cycle_kw(ctx))
     except (StoreError, ValueError) as exc:  # 5.1: named, never silent
         ctx.hold.append(f"the review verdict cannot be read: {exc}")
         return
@@ -341,7 +352,18 @@ def _review_verdict(ctx) -> None:
             f"{cycle_dir(ctx.root, ctx.cycle) / 'decisions' / (ident + '.md')}"
         )
         return
-    problems = "; ".join(str(problem) for problem in verdict.get("problems", []))
+    try:
+        # the whys of the read, named: the verdict's own problems first,
+        # then the rebuilt read's, without repeats — the computed verdict
+        # carries none of the rebuilt whys, so the rebuilt read is asked
+        # here too (5.1; fix-feature-close-packet-C2-1)
+        rebuilt = verdicts.rebuilt(ctx.root, read_at,
+                                   workflow=ctx.frame.workflow, cycle=ctx.cycle)
+        problems = "; ".join(dict.fromkeys(
+            [str(one) for one in verdict.get("problems") or []]
+            + [str(one) for one in rebuilt.get("problems") or []]))
+    except (StoreError, ValueError) as exc:  # 5.1: named, never silent
+        problems = f"the problems cannot be read: {exc}"
     uncounted = _uncounted(ctx.root, read_at, ctx.frame.workflow)
     ctx.hold.append(
         f"the review verdict is {verdict.get('outcome', '')} "

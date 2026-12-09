@@ -22,8 +22,8 @@
  {
   "id": "ORCH-754-owed-clause-widened-to-every-loop-with-no-pass",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
-  "old": "    items = gate_items(ctx.root, ctx.frame.workflow, read_at)",
-  "new": "    return True\n    items = gate_items(ctx.root, ctx.frame.workflow, read_at)",
+  "old": "    items = gate_items(ctx.root, ctx.frame.workflow, read_at, **_cycle_kw(ctx))",
+  "new": "    return True\n    items = gate_items(ctx.root, ctx.frame.workflow, read_at, **_cycle_kw(ctx))",
   "tests": [
    "tests/unit/test_fix_spec_closes_on_failed_scenarios.py::test_no_scenario_pass_and_no_hidden_scenario_closes_as_today"
   ],

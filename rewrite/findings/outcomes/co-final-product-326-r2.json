@@ -1,0 +1,44 @@
+[
+ {
+  "id": "co-final-product-326-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Part (2), the pin of round 78 (part (1) was fixed and confirmed in the round): next/tests/unit/test_co_final_product_78_round.py::test_a_folder_above_a_stem_is_walked is turned by the proposed hunk and by nothing else in that file — the first arm is now the exact sentence 'the review verdict is failed (no_result): no items for spec: vsdd.gates.gate_spec.items returned nothing' and the second arm ('the ux items cannot be read') stands; no prefix, no 'in', no 'startswith'. Red on `since` (measured through the queue: 1 failed, 1792 passed, 13 skipped, this test and no other), green after.",
+  "where": "next/tests/unit/test_co_final_product_78_round.py::test_a_folder_above_a_stem_is_walked"
+ },
+ {
+  "id": "co-final-product-326-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "state/surveys/row_stages.py::_loop_owed's item read takes the judged cycle (read_at, **_cycle_kw(ctx)), as the three other reads of the file do (ruling (Y2)). Red first through the real checkpoint in both worlds: the feature close with no scenario pass beside a hotfix cycle and the spec close with one clean pass beside a hotfix cycle each now close as with one cycle (exit 0, ok true, needs_human, [spec]), and the sentence 'the next run runs the scenario review' is no longer said where the judged cycle holds no hidden scenario. One break row added (the cycle dropped from ::_loop_owed's read).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py::_loop_owed; next/tests/unit/test_co_final_product_326_round.py::test_a_feature_close_with_no_scenario_pass_closes_while_a_hotfix_cycle_is_open and ::test_a_spec_close_with_one_clean_pass_closes_while_a_hotfix_cycle_is_open; next/tests/unit/co_final_product_326_breaks.json::c2-1-the-loop-owed-cycle-dropped"
+ },
+ {
+  "id": "ORCH-1809",
+  "outcome": "fixed",
+  "what_was_done": "gates/gate_plan.py::items takes the judged cycle as an optional fourth parameter named `cycle` (the stories of that cycle where it is named; the one open cycle where it is not, as today; None where it cannot be read); nothing else is threaded — verdicts._items_from_sources hands it over by the round's own protocol (ruling (Y3)). Red first through the real checkpoint: the plan checkpoint of a standard cycle with two clean passes beside a hotfix cycle answers as with one cycle (exit 0, ok true, the decision [plan]). One break row added.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py::items; next/tests/unit/test_co_final_product_326_round.py::test_the_plan_close_closes_while_a_hotfix_cycle_is_open; next/tests/unit/co_final_product_326_breaks.json::orch-1809-the-plan-rows-cycle-dropped"
+ },
+ {
+  "id": "ORCH-1810",
+  "outcome": "fixed",
+  "what_was_done": "verdicts.py::_takes_cycle answers true for a source with a parameter NAMED `cycle` and ::_items_from_sources passes it by keyword (function(project, workflow, subject, cycle=cycle)); a source with any other fourth parameter is called with three, as the base called it (ruling (Y4)). One test with a stand-in source (project, workflow, subject, *, full=False): its list is taken. One break row added.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py::_takes_cycle and ::_items_from_sources; next/tests/unit/test_co_final_product_326_round.py::test_a_source_whose_fourth_parameter_is_not_the_cycle_is_called_with_three; next/tests/unit/co_final_product_326_breaks.json::orch-1810-the-cycle-taken-by-count"
+ },
+ {
+  "id": "co-final-product-326-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "The clause-2 row stands again in next/tests/unit/co_final_product_326_breaks.json with its id (c2-1-the-holds-causes-left-unnamed), its why, its test (::test_the_hold_names_the_items_problem) and its old and new on the lines of ::_review_verdict that name the problems as the label seal holds them, beside c2-1-the-verdicts-own-problems-dropped; and each changed product line of the round and of this pass has a row that a named test turns red — the second confirmer's five among them (rows a to e: packet.store_review_verdict's read on verdicts.summary, _stages_row's read, _other_loops' read, _review_verdict's read, and verdicts._takes_cycle), plus one row each for this pass's product lines (ruling (Y5)). The fourth landed table's row ORCH-754-owed-clause-widened-to-every-loop-with-no-pass is anchored again on the line (Y2) rewrote, old and new alone, its id, why and tests standing.",
+  "where": "next/tests/unit/co_final_product_326_breaks.json (rows c2-1-the-holds-causes-left-unnamed, c2-1-the-store-read-cycle-dropped, c2-1-the-stages-read-cycle-dropped, c2-1-the-other-loops-cycle-dropped, c2-1-the-verdict-read-cycle-dropped, c2-1-the-cycle-judged-by-count); next/tests/unit/fix_spec_closes_on_failed_scenarios_breaks.json::ORCH-754-owed-clause-widened-to-every-loop-with-no-pass"
+ },
+ {
+  "id": "ORCH-1812",
+  "outcome": "fixed",
+  "what_was_done": "One test through the real checkpoint of the ingest close with a hotfix cycle beside — the body of the landed ingest builder with the product's own cycle_open opening the hotfix before the checkpoint; the close answers as with no hotfix (exit 0, ok true, needs_human, [spec]). Its break row is the report's eighteenth mutant word for word: in gates/gate_spec.py the line 'cycle_id = PL.cycle_of(root, cycle=cycle)' becomes the try/except four lines (the one open cycle taken where the read with none named succeeds, the named cycle only where it refuses); the line itself stays as it stands (ruling (Y5)).",
+  "where": "next/tests/unit/test_co_final_product_326_round.py::test_an_ingest_close_closes_while_a_hotfix_cycle_is_open (world helper ::_ingest_close_world); next/tests/unit/co_final_product_326_breaks.json::orch-1812-m18-the-one-open-cycle-taken-where-it-succeeds"
+ },
+ {
+  "id": "ORCH-1811",
+  "outcome": "fixed",
+  "what_was_done": "gates/gate_spec.py::items — and gates/gate_plan.py::items, (Y3) being taken — answers None for a NAMED cycle whose record is closed (the careful direction: the checkpoint of a run in a closed cycle with no other cycle open is held as on the base, and with another cycle open beside it, which the base let through by the other cycle's items, is held too). Red first on the two hand-made worlds (the judged cycle's record stamped closed before the checkpoint, alone and with a hotfix beside: exit 1 in both) and on the plan row's closed world; the hold's own sentence is kept. Two break rows added.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py::items and next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py::items; next/tests/unit/test_co_final_product_326_round.py::test_a_closed_judged_cycle_holds_its_checkpoint, ::test_a_closed_judged_cycle_with_a_hotfix_beside_holds_too, ::test_a_closed_judged_cycle_holds_the_plan_checkpoint; next/tests/unit/co_final_product_326_breaks.json::orch-1811-the-closed-cycle-read-as-open and ::orch-1811-the-plan-rows-closed-cycle-read-as-open"
+ }
+]

@@ -1,0 +1,14 @@
+[
+ {
+  "id": "co-final-product-326-r3-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "LEVELLED IN WORDS ALONE by the fork that took the pass's report (the syntax tree without docstrings and the code tokens without comments are the same before and after): the two texts the second confirmer found false now say what the code does. The comment in ::_compute's empty path no longer says that ::summary answers None there either way: it says that ::summary answers None where no record was skipped or held and the empty verdict's closure form where one was. The docstring of ::summary no longer says `None exactly when the unit has no counted reviewer record in any run`: it says None when no counted record stands and, where a cycle is named, no record was skipped for another cycle's run or held; else the form of the empty verdict. NOT CHANGED: what ::summary answers on that path (the one caller that names a cycle is state/surveys/packet.py::store_review_verdict, which runs only where the close closed; the feature frame's fast route returns before it: state/surveys/feature.py::checkpoint_closure); the rider of the report asks whether that answer should be None again.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py::_compute (the comment of the empty path) and ::summary (its docstring)"
+ },
+ {
+  "id": "co-final-product-326-r3-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "LEVELLED IN WORDS ALONE by the fork that took the pass's report: the page's one ruled sentence on a judged cycle gains the clause the second confirmer proposed, `; its waivers are those settled in that cycle, in a closed cycle or in _standing, never in another open one`, before `, with these inputs:`; no other line of the page moved (10,767 to 10,876 bytes of 16,384; spec_lint 0 problems). It says what ::waivers_in_cycle does: the approved finding decisions of the judged cycle, of every cycle that is not open and of _standing.",
+  "where": "rewrite/spec/topics/verdicts.md, the sentence of ORCH-1906 (lines 71 to 75)"
+ }
+]

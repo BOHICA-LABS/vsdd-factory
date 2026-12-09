@@ -1,0 +1,8 @@
+[
+ {
+  "id": "co-final-product-326-C1-1",
+  "outcome": "not-fixed",
+  "what_was_done": "Part (1) is fixed: the hold of row_stages._review_verdict names the verdict's own problems first, then the rebuilt read's, without repeats (dict.fromkeys). tests/unit/test_survey_build_verdict_merge_routes.py passes whole on the tree, and row c2-1-the-verdicts-own-problems-dropped is held (measured by hand in a scratch export of the mark and by the breaks tool). Part (2) is NOT fixed, and the outcome 'fixed' is not true of it. tests/unit/test_co_final_product_78_round.py::test_a_folder_above_a_stem_is_walked is red on the tree, measured through the queue: AssertionError at line 652, error 'the review verdict is failed (no_result): no items for spec: vsdd.gates.gate_spec.items returned nothing' (1 failed, 130 passed in a narrow line of the landed files that pin the hold's words). The fixer left the file alone because it is on no line of the round, and the orchestrating session has not ruled. So the full check of the landing commit is still red.",
+  "where": "next/tests/unit/test_co_final_product_78_round.py (line 652); next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py (_review_verdict, the hold line)"
+ }
+]

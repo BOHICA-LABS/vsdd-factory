@@ -68,7 +68,11 @@ claims carry different subjects.
 Loops are numbered within a run: loop 1 reviews the unit's whole diff, and each later loop reviews only the
 commits added since the loop before it converged (the story's review after a delivery repair). The tool
 takes the unit's records from every run, ordered by the start of the run, then `loop`, then `pass`, and
-replays `converge()` ([[topic:prelude-converge]]) over each loop with these inputs:
+replays `converge()` ([[topic:prelude-converge]]) over each loop; where a cycle is judged, the records
+read are those of runs whose run record names that cycle, and a record whose run record names no cycle
+or cannot be read is read as before only while no run record names another cycle, else it holds the
+verdict and the hold names it (ORCH-1906); its waivers are those settled in that cycle, in a closed
+cycle or in `_standing`, never in another open one, with these inputs:
 
 - **A pass** is the review records that share a run, a loop and a pass number. Its findings, claim checks
   and coverage are theirs joined in the row's method order; its head is their `reviewed_sha`, which must be

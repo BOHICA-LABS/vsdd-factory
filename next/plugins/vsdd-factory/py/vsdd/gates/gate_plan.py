@@ -1519,18 +1519,28 @@ def _admit(root, cycle: str, story: str, run: str, run_record: dict):
     return unit, True
 
 
-def items(project, workflow, subject) -> list[str] | None:
+def items(project, workflow, subject, cycle: str = "") -> list[str] | None:
     """P8: the sorted ids of one open cycle's stories; ``None`` when no one
-    cycle is open."""
-    from ..state.cycles import cycles_open
+    cycle is open. ``cycle`` names the cycle the verdict judges: the read is
+    that cycle's stories, so a hotfix cycle open beside the judged one
+    leaves the list readable (ORCH-1809). A named cycle whose record is
+    closed reads ``None``: the checkpoint of a run in a closed cycle holds,
+    as it did when the one open cycle was the only read (ORCH-1811)."""
+    from ..state.cycles import cycle_read, cycles_open
     from ..state.store import root_of
 
     try:
         root = Path(root_of(project))
-        open_cycles = cycles_open(root)
-        if len(open_cycles) != 1:
-            return None
-        cycle_id = str(open_cycles[0].get("id", ""))
+        if cycle:
+            record = cycle_read(root, cycle)
+            if record is None or record.get("closed"):
+                return None
+            cycle_id = cycle
+        else:
+            open_cycles = cycles_open(root)
+            if len(open_cycles) != 1:
+                return None
+            cycle_id = str(open_cycles[0].get("id", ""))
         return sorted(one["id"] for one in PL.stories_of(root, cycle_id))
     except Exception:  # noqa: BLE001 - P8 answers None, it never raises
         return None

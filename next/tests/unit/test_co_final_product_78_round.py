@@ -648,8 +648,12 @@ def test_a_folder_above_a_stem_is_walked(tmp_path):
         assert close_data["status"] == "failed", close_data
         assert [row["id"] for row in close_data["decisions"]] == [], close_data
         # the close's words are the rider's (the report's fourth finding,
-        # not this pass's): the folder reaches the gate alone
-        assert close_data["error"] == "the review verdict is failed (no_result)" \
+        # not this pass's): the folder reaches the gate alone; since
+        # co-final-product-326 the hold names why the items could not be
+        # read (fix-feature-close-packet-C2-1, clause 2)
+        assert close_data["error"] == (
+            "the review verdict is failed (no_result): no items for spec: "
+            "vsdd.gates.gate_spec.items returned nothing") \
             or "the ux items cannot be read" in close_data["error"], close_data
     finally:
         os.chmod(ux, 0o755)

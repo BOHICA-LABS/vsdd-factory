@@ -678,6 +678,7 @@ def close_review(ctx, noun: str) -> tuple[str, list[str]]:
     decision."""
     from .. import verdicts
     from ..store import StoreError
+    from .row_stages import _cycle_kw
 
     workflow = ctx.frame.workflow
     lines: list[str] = []
@@ -689,7 +690,8 @@ def close_review(ctx, noun: str) -> tuple[str, list[str]]:
         named = f"{loop} review" if loop else "review"
         try:
             verdict = verdicts.verdict(ctx.root, read_at, workflow=workflow,
-                                       waivers_from=waivers_at)
+                                       waivers_from=waivers_at,
+                                       **_cycle_kw(ctx))
             open_ = [(position, finding) for position in ("blocking", "deferred")
                      for finding in (verdict.get(position) or [])]
             # The loop's own mask for every finding line the loop prints
@@ -835,10 +837,12 @@ def store_review_verdict(ctx) -> None:
     from .. import verdicts
     from ..cycles import closure_update
     from ..store import StoreError
+    from .row_stages import _cycle_kw
 
     _loop, read_at, _waivers_at = loops[0]
     try:
-        stored = verdicts.summary(ctx.root, read_at, workflow=ctx.frame.workflow)
+        stored = verdicts.summary(ctx.root, read_at, workflow=ctx.frame.workflow,
+                                  **_cycle_kw(ctx))
         if stored is None:
             return
 

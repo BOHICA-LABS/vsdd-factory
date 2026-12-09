@@ -1,0 +1,42 @@
+[
+ {
+  "id": "co-final-product-326-C1-1",
+  "origin": "co-final-product-326, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py (_review_verdict, the fall-through hold line)",
+  "problem": "CAUSED BY THE FIX (clause 2 of fix-feature-close-packet-C2-1). The new hold line turns two landed tests red. Both pass alone on the base 841177c3 and fail alone on this tree, through the queue. So the full check of the landing commit is red on them, and the round is not done (every check must pass). (1) NOT REPORTED BY THE FIXER: tests/unit/test_survey_build_verdict_merge_routes.py::test_stages_judge_the_verdict_not_the_step_record (line 179). A stand-in verdict that carries problems ['round source missing: the reviewer file is gone'] must have its problems named in the hold. The fix replaced the base read of verdict.get('problems') with verdicts.rebuilt(...)['problems'] alone, so that read is dropped. Measured: ctx.hold == ['the review verdict is no_result (no_result)'], and the assertion any('round source missing' in line ...) fails. (2) REPORTED BY THE FIXER, WORDING KEPT ANYWAY (the launch notes' ruling (3) makes such a pin a stop for that wording): tests/unit/test_co_final_product_78_round.py::test_a_folder_above_a_stem_is_walked (line 652) pins close_data['error'] == 'the review verdict is failed (no_result)' or 'the ux items cannot be read' in close_data['error']. The error is now 'the review verdict is failed (no_result): no items for spec: vsdd.gates.gate_spec.items returned nothing'.",
+  "proposed_resolution": "(1) Inside the round's lines, in row_stages._review_verdict, the hold names both lists, without repeats: first the verdict's own problems (verdict.get('problems') or []), then the rebuilt read's problems, joined with '; '. Example: problems = '; '.join(dict.fromkeys([*(str(p) for p in verdict.get('problems') or []), *(str(p) for p in rebuilt_problems)])). Add a row to next/tests/unit/co_final_product_326_breaks.json that drops the verdict's own list. It must turn test_stages_judge_the_verdict_not_the_step_record red. (2) Needs the orchestrating session. Either it adds a hunk line for next/tests/unit/test_co_final_product_78_round.py, and the next fixer changes line 652 to assert close_data['error'].startswith('the review verdict is failed (no_result)') and ('no items for spec:' in close_data['error'] or 'the ux items cannot be read' in close_data['error']). The entry's clause (2) says the bare hold is wrong, which is the exception that ruling (3) allows. Or it rules clause 2's wording stopped, and that clause goes to S3 as left-for-builder with this same resolution.",
+  "packages": ["S3", "G5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-326-C1-2",
+  "origin": "co-final-product-326, confirmation",
+  "severity": "major",
+  "where": "next/tests/unit/test_co_final_product_326_round.py; next/tests/unit/co_final_product_326_breaks.json (guards for packet.close_review and for row_stages._review_verdict's rebuilt read)",
+  "problem": "Two parts of the fix have no test that fails without them. The code is right today. (1) packet.close_review's judged cycle, which clause (1) of the entry names. I broke it in a scratch export of the mark: the **_cycle_kw(ctx) of close_review's verdicts.verdict call was dropped. Both tests of the round still pass. In the hotfix world the checkpoint still answers exit 0, needs_human, decisions [spec], and the closure stores converged. But the person's packet .factory/cycles/feature-1/decisions/spec.md then reads 'the specification's review ended failed (no_result) with 0 findings open', with 'the review failed (no_result): 1 pass, 1 round used' and 'the scenario review failed (no_result): 1 pass, 1 round used'. A regression would mislead the person who settles the decision, and no test would see it. (2) The cycle=ctx.cycle of the hold's verdicts.rebuilt read in row_stages._review_verdict. With it dropped, both tests of the round still pass: test 2's world has one open cycle, and test 1 never reaches the hold. Without it, in a two-cycle world whose verdict fails for another reason, the hold would name the false cause 'no items for spec: vsdd.gates.gate_spec.items returned nothing'.",
+  "proposed_resolution": "(1) In test_a_standard_feature_cycle_closes_while_a_hotfix_cycle_is_open, read the packet .factory/cycles/<cycle>/decisions/spec.md. Assert that it holds 'the specification is ready to approve', 'the review converged (clean): 1 pass, 1 round used' and 'the scenario review converged (clean): 1 pass, 1 round used'. Add a row to co_final_product_326_breaks.json. Its old is close_review's call: '            verdict = verdicts.verdict(ctx.root, read_at, workflow=workflow,\\n                                       waivers_from=waivers_at,\\n                                       **_cycle_kw(ctx))'. Its new is the same call without **_cycle_kw(ctx). That turns the packet assertion red. (2) Add a two-cycle case: a hotfix cycle open, and the feature verdict failed for a reason other than its items (for example a pass that does not count). Assert that the hold does not name 'no items for spec:'. Add a row that drops cycle=ctx.cycle from the hold's verdicts.rebuilt call.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-326-C1-3",
+  "origin": "co-final-product-326, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/wf_feature_breaks.json; next/tests/unit/fix_spec_close_packet_breaks.json; next/tests/unit/survey_build_breaks.json",
+  "problem": "Three breaks tables outside the round's lines in wave-3/paths.txt were changed. The fixer named four re-anchored rows: n1-close-verdict, FSCP-3, wf-c2-3-subject and wf-c2-3-waivers. Each still holds: I applied each in a scratch export, and its named tests turned red. But the tables were also rewritten whole, and the account does not say so. wf_feature_breaks.json went from its compact rows to json.dump with indent 1 (+434/-202 lines). fix_spec_close_packet_breaks.json went from indent 2 to indent 1 (all 576 lines). In survey_build_breaks.json every em dash of a 'why' became \\u2014. Semantically only the four rows' old/new differ from the base; ids, tests and why are equal. The churn makes a join conflict likely with any other round that edits these tables.",
+  "proposed_resolution": "Restore each table's base bytes (841177c3). Then re-apply only the four rows' old/new by a string replacement inside the file, in its own formatting, so that git diff 841177c3 -- <table> shows only those rows' lines. The orchestrating session rules whether the three tables join the round's lines as hunk lines. Their re-anchoring is needed, because the fix moves the anchored product text.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-326-C1-4",
+  "origin": "co-final-product-326, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py (_cycle_kw); next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py (_cycle_kw)",
+  "problem": "One home [K8]: the fix adds the same helper _cycle_kw(ctx), with the same body and docstring, in both packet.py (line 636) and row_stages.py (line 151). They agree today. packet.py already reads row_stages lazily (from .row_stages import _judge_subject, line 611).",
+  "proposed_resolution": "Keep the one definition in row_stages.py. Delete packet._cycle_kw, and have close_review and store_review_verdict import it lazily (from .row_stages import _cycle_kw), as review_loops imports _judge_subject. Re-anchor FSCP-3 and the C1-2 row if their old moves.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]

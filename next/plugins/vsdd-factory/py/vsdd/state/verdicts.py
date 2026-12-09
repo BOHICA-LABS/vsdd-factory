@@ -16,6 +16,7 @@ skipping it could turn an open loop into a converged one.
 from __future__ import annotations
 
 import importlib
+import inspect
 import re
 from dataclasses import dataclass, field
 
@@ -1110,11 +1111,24 @@ def waivers(project, subject: str) -> list[str]:
     ``values['key']`` and ``waive-coverage`` gives ``coverage:<subject>:<item>``
     for each word of ``values['item']`` (PL4-5: this one builder of
     ``waived``)."""
+    return _waivers_named(project, subject)
+
+
+def _waivers_named(project, subject: str, names=None) -> list[str]:
+    """The read :func:`waivers` makes — the approved ``finding.<subject>``
+    decisions of every cycle's, or of the ``names`` of cycles only, in the
+    same order either way (one body for both, PL4-5)."""
     from .decisions import decisions_list
 
     wanted = f"finding.{subject}"
     out: list[str] = []
-    for _qualified, record in decisions_list(project, kind="finding"):
+    if names is None:
+        pairs = decisions_list(project, kind="finding")
+    else:
+        pairs = []
+        for name in names:
+            pairs.extend(decisions_list(project, cycle=name, kind="finding"))
+    for _qualified, record in pairs:
         if record.get("id") != wanted or record.get("status") != "approved":
             continue
         choice = record.get("choice", "")
@@ -1125,6 +1139,22 @@ def waivers(project, subject: str) -> list[str]:
             if item and item not in out:
                 out.append(item)
     return out
+
+
+def waivers_in_cycle(project, subject: str, cycle: str) -> list[str]:
+    """The settled waivers the cycle the verdict judges may count (finding
+    co-final-product-326-r3-C1-1: the read of another cycle's records ruled
+    under (N1)'s rule): the approved ``finding.<subject>`` decisions of the
+    judged cycle and of the closed cycles. A waiver settled in another cycle
+    stands with that cycle while it is open — the judged cycle does not
+    close over it — and speaks for the defect once that cycle has closed."""
+    from .cycles import cycles_open
+    from .decisions import _cycle_names
+
+    open_names = {str(record.get("id", "") or "") for record in cycles_open(project)}
+    names = [name for name in _cycle_names(project)
+             if name == cycle or name not in open_names]
+    return _waivers_named(project, subject, names)
 
 
 def walled_key(key) -> str:
@@ -1173,9 +1203,23 @@ def items(project, workflow: str, subject: str) -> list[str] | None:
     return values
 
 
-def _items_from_sources(project, workflow: str, subject: str):
+def _takes_cycle(function) -> bool:
+    """Whether an items source takes the judged cycle (N2's optional fourth
+    parameter): a source with a parameter named ``cycle`` takes it, and the
+    cycle is passed by keyword (ORCH-1810); a source written before it keeps
+    the three-parameter call, and its read stays the one open cycle's
+    (fix-feature-close-packet-C2-1)."""
+    try:
+        return "cycle" in inspect.signature(function).parameters
+    except (TypeError, ValueError):  # a callable without a readable signature
+        return False
+
+
+def _items_from_sources(project, workflow: str, subject: str, cycle: str = ""):
     """:func:`items` with the whys of a ``None`` answer beside it, for
-    :func:`rebuilt`'s ``problems``."""
+    :func:`rebuilt`'s ``problems``. ``cycle`` names the cycle the verdict
+    judges: a source that takes it reads the judged cycle, not the one open
+    cycle (fix-feature-close-packet-C2-1)."""
     row = _row_of(workflow)
     problems: list = []
     joined: list = []
@@ -1189,7 +1233,10 @@ def _items_from_sources(project, workflow: str, subject: str):
         try:
             module = importlib.import_module(module_name)
             function = getattr(module, function_name)
-            got = function(project, workflow, subject)
+            if _takes_cycle(function):
+                got = function(project, workflow, subject, cycle=cycle)
+            else:
+                got = function(project, workflow, subject)
         except ArtifactError:
             # The story row's error is the store's (as built): the story
             # file is gone. Another row's source that cannot read its
@@ -1436,20 +1483,106 @@ def _story_acs(root, subject: str) -> list[str]:
     return acs(load_artifact(root, subject).body)
 
 
+def _cycle_scope(project, records, cycle: str):
+    """The reviewer records of the judged cycle's runs alone (ORCH-1906,
+    rulings (N1) and (T2)): where ``cycle`` names the cycle the verdict
+    judges, a record whose run record names another cycle is unread — named
+    in the rebuilt read's skipped list with ``cycle`` — so a second cycle's
+    later pass neither closes the judged cycle over its own blocking finding
+    nor holds its clean one back. The one definition of which run belongs to
+    which cycle is the run record's own ``cycle``. A record whose run record
+    cannot be read or names no cycle reads as today where no run record of
+    the store names another cycle than the judged one — the one-cycle world,
+    the base's read; where one does, it never converges the judged cycle
+    (ruling (N3)): it is held back, and its hold sentence names it. An
+    id-less run record is no run's record: it names no cycle for the scope,
+    and it does not make the store a several-cycle one. Returns the kept
+    records, their places in ``records``, the skipped entries and the hold
+    sentences."""
+    from .runs import runs_list
+
+    cycles: dict = {}
+    another = False
+    for record in runs_list(project):
+        run_id = str(record.get("id", "") or "")
+        named = str(record.get("cycle", "") or "")
+        if not run_id:
+            continue
+        cycles[run_id] = named
+        if named and named != cycle:
+            another = True
+
+    kept: list = []
+    kept_at: list = []
+    skipped: list = []
+    holds: list = []
+    for index, record in enumerate(records):
+        step = record.get("step") or {}
+        run_id = str(step.get("run", "") or "")
+        named = cycles.get(run_id)
+        if named == cycle or (not named and not another):
+            # The run record names the judged cycle; or it cannot be read or
+            # names no cycle and no other cycle stands in the store ((N3)):
+            # read as today.
+            kept.append(record)
+            kept_at.append(index)
+            continue
+        key = f"{step.get('name', '')}.{step.get('attempt', 0)}"
+        skipped.append({"index": index, "run": run_id, "step": key, "why": "cycle"})
+        if not named:
+            # Beside another cycle, a record whose run record cannot be read
+            # or names no cycle never converges the judged cycle ((N3)): it
+            # is held back, and its hold sentence names it.
+            holds.append(
+                "the verdict is held: the reviewer record "
+                f"{key} of run {run_id} cannot be told to the judged cycle"
+            )
+    return kept, kept_at, skipped, holds
+
+
+def _merge_skipped(classified_skipped, cycle_skipped, kept_at) -> list:
+    """The rebuilt read's skipped entries in the records' order: _classify
+    counts the kept records while the cycle scope counts the full record
+    list, so a kept entry's index is translated back to its record's place
+    before the two lists merge (finding co-final-product-326-r3-C1-2)."""
+    if kept_at is not None:
+        classified_skipped = [
+            dict(entry, index=kept_at[entry["index"]])
+            for entry in classified_skipped
+        ]
+    merged = [*classified_skipped, *cycle_skipped]
+    merged.sort(key=lambda entry: entry["index"])
+    return merged
+
+
 def _compute(project, subject: str, workflow: str = "story",
-             waivers_from: str = "") -> tuple[dict, dict | None]:
+             waivers_from: str = "", cycle: str = "") -> tuple[dict, dict | None]:
     """The verdict and its rebuild, or ``(empty, None)`` when no counted
     reviewer record exists and, for a measured row, no round does.
     ``waivers_from`` names the unit whose settled ``finding.`` decision
     carries the waivers when it is not the subject read — a judged frame's
     project run is read at the subject its records carry (``''``), while
     the person's waivers sit on ``finding.<workflow>`` (plan widen/wave-3
-    survey-build.md 3.8; WR-wf-ingest-C2-3)."""
+    survey-build.md 3.8; WR-wf-ingest-C2-3). ``cycle`` names the cycle the
+    verdict judges: its items read that cycle
+    (fix-feature-close-packet-C2-1), and its reviewer records are the
+    records of that cycle's runs — another cycle's run is unread, and a
+    record whose run record cannot be told to a cycle never converges the
+    judged cycle (ORCH-1906); the waivers it reads are the judged cycle's
+    and the closed cycles' decisions (finding
+    co-final-product-326-r3-C1-1)."""
     from . import steps
     from .store import root_of
+    from .unit_outcome import verdict_closes
 
     row = _row_of(workflow)
     records = steps.steps_list(project, workflow=workflow, subject=subject)
+    cycle_skipped: list = []
+    cycle_holds: list = []
+    kept_at: list | None = None
+    if cycle:
+        records, kept_at, cycle_skipped, cycle_holds = _cycle_scope(
+            project, records, cycle)
     classified = _classify(
         records,
         subject,
@@ -1458,24 +1591,51 @@ def _compute(project, subject: str, workflow: str = "story",
         scores=row.scores,
         arbiter=row.arbiter,
     )
+    merged_skipped = classified["skipped"]
+    if cycle_skipped:
+        merged_skipped = classified["skipped"] = _merge_skipped(
+            classified["skipped"], cycle_skipped, kept_at)
     root = root_of(project)
     if row.measured:
         rounds, round_problems = _rounds_from_sources(project, workflow, subject)
     else:
         rounds, round_problems = None, []
     if not classified["reviews"] and not (row.measured and rounds):
-        # No counted record and no round: the empty verdict, and ``None``
-        # for the rebuild — ``summary`` answers None on this path (PL4-4).
-        # The whys of a failed round source are the fallback's (``rebuilt``).
-        return dict(_EMPTY_VERDICT, perimeter=row.name, subject=subject), None
+        # No counted record and no round: the empty verdict. With a cycle
+        # named and records skipped or held, the rebuild carries them — the
+        # fallback below ::rebuilt reads the unscoped records, and it must
+        # not answer for a judged cycle's skipped and held ones (finding
+        # co-final-product-326-r3-C1-3). ``summary`` answers None on this
+        # path (PL4-4) where no record was skipped or held; where one was,
+        # the rebuild below is not ``None`` and ``summary`` answers the
+        # empty verdict's closure form (finding co-final-product-326-r3-C2-1);
+        # the whys of a failed round source are the fallback's (``rebuilt``).
+        empty = dict(_EMPTY_VERDICT, perimeter=row.name, subject=subject)
+        if cycle_skipped or cycle_holds:
+            return empty, {
+                "verdict": dict(empty),
+                "loops": [],
+                "skipped": [
+                    {"run": entry["run"], "step": entry["step"], "why": entry["why"]}
+                    for entry in merged_skipped],
+                "chain": False,
+                "passes_used": len({
+                    (pair_run, pass_no)
+                    for (pair_run, pair_loop, pass_no, _method, _reviewer)
+                    in classified["reviews"] if pair_loop == 1}),
+                "walled": classified["walled"],
+                "problems": list(round_problems) + list(cycle_holds),
+            }
+        return empty, None
     # One items read for every row: the story row through ITEM_SOURCES too,
     # a measured row's ``[]`` (R8).
-    acs, item_problems = _items_from_sources(project, workflow, subject)
+    acs, item_problems = _items_from_sources(project, workflow, subject, cycle)
     rebuilt_ = _rebuild(
         classified,
         subject=subject,
         cap=cap_of(project, workflow),
-        waived=waivers(project, waivers_from or subject),
+        waived=waivers_in_cycle(project, waivers_from or subject, cycle)
+        if cycle else waivers(project, waivers_from or subject),
         acs=acs,
         changed=lambda since, head: changed_files(project, since, head),
         row=row,
@@ -1488,11 +1648,22 @@ def _compute(project, subject: str, workflow: str = "story",
     rebuilt_["problems"] = (
         list(item_problems) + list(round_problems) + list(rebuilt_.get("problems") or [])
     )
+    if cycle_holds:
+        # (N3): a record whose run cannot be told to a cycle never lets the
+        # judged cycle through — what the row's own rule would close
+        # (converged everywhere, a blocked cap at the specification, any
+        # blocked verdict at the release) is held instead; a blocked
+        # outcome the rule does not close keeps its decision open (finding
+        # co-final-product-326-r3-C1-3).
+        rebuilt_["problems"].extend(cycle_holds)
+        if verdict_closes(rebuilt_["verdict"], row.name):
+            rebuilt_["verdict"] = dict(
+                rebuilt_["verdict"], outcome="failed", reason="no_result")
     return rebuilt_["verdict"], rebuilt_
 
 
 def verdict(project, subject: str, *, workflow: str = "story",
-            waivers_from: str = "") -> dict:
+            waivers_from: str = "", cycle: str = "") -> dict:
     """The verdict of the unit's last loop, valid against
     ``verdict.schema.json``; findings keep their stored ``grounded`` mark.
 
@@ -1504,19 +1675,26 @@ def verdict(project, subject: str, *, workflow: str = "story",
     story file is gone. A workflow of no row raises ``bad_perimeter``;
     without one, any id is read as a story id. ``waivers_from`` names the
     unit whose settled ``finding.`` decision carries the waivers when it is
-    not the subject read (a judged frame's project run, WR-wf-ingest-C2-3)."""
+    not the subject read (a judged frame's project run, WR-wf-ingest-C2-3).
+    ``cycle`` names the cycle the verdict judges — the caller's cycle, that
+    its items read the judged cycle and not the one open cycle, and its
+    reviewer records are the records of the judged cycle's runs
+    (fix-feature-close-packet-C2-1; ORCH-1906)."""
     computed, _rebuilt = _compute(project, subject, workflow,
-                                  waivers_from=waivers_from)
+                                  waivers_from=waivers_from, cycle=cycle)
     return computed
 
 
-def rebuilt(project, subject: str, *, workflow: str = "story") -> dict:
+def rebuilt(project, subject: str, *, workflow: str = "story",
+            cycle: str = "") -> dict:
     """``{verdict, loops, skipped, chain, passes_used, walled, problems}``:
     what :func:`verdict` computes, with the loops' inputs, the reasons a
     record was left out, the walled findings' keys (decision D12) and the
     whys of sources that could not be read — on the empty path a round
-    source that failed or is missing is named here too (5.1)."""
-    computed, rebuilt_ = _compute(project, subject, workflow)
+    source that failed or is missing is named here too (5.1). ``cycle``
+    names the cycle the verdict judges: its items and its reviewer records
+    read that cycle's (fix-feature-close-packet-C2-1; ORCH-1906)."""
+    computed, rebuilt_ = _compute(project, subject, workflow, cycle=cycle)
     if rebuilt_ is not None:
         return rebuilt_
     classified = _classify(_records(project, subject, workflow), subject, **_row_kwargs(workflow))
@@ -1594,11 +1772,19 @@ def public_verdict(project, subject: str, *, workflow: str = "story") -> dict:
     return out
 
 
-def summary(project, subject: str, *, workflow: str = "story") -> dict | None:
+def summary(project, subject: str, *, workflow: str = "story",
+            cycle: str = "") -> dict | None:
     """The closure form of the computed verdict — what the checkpoint stores
-    as the closure's ``verdict``. ``None`` exactly when the unit has no
-    counted reviewer record in any run; the closure then keeps what it has."""
-    computed, rebuilt_ = _compute(project, subject, workflow)
+    as the closure's ``verdict``. ``None`` when the unit has no counted
+    reviewer record in any run and, where a cycle is named, no record was
+    skipped for another cycle's run or held; the closure then keeps what it
+    has. ``cycle`` names the cycle the verdict judges: its items and its
+    reviewer records read that cycle's
+    (fix-feature-close-packet-C2-1; ORCH-1906); where it is named, no
+    counted record of its own stands and a record was skipped or is held,
+    the form of the empty verdict is answered
+    (finding co-final-product-326-r3-C2-1)."""
+    computed, rebuilt_ = _compute(project, subject, workflow, cycle=cycle)
     if rebuilt_ is None:
         return None
     return _closure_form(project, subject, computed, workflow)

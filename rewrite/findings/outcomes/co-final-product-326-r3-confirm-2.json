@@ -1,0 +1,14 @@
+[
+ {
+  "id": "co-final-product-326-r3-C1-2",
+  "outcome": "not-fixed",
+  "what_was_done": "Part (1): the guard is kept and its map half is held (the row r3-c1-2-the-id-less-run-record-reads is red), but its other half, the docstring's 'it does not make the store a several-cycle one', is held by no test: moving the guard below the `another` assignment in ::_cycle_scope leaves 101 of 101 tests passing (the round file, test_verdicts.py, test_fix_feature_close_packet.py, test_survey_build_verdict_merge_routes.py) in a scratch export of the mark. Part (2): the index translation the finding named is untested. Breaking `if kept_at is not None:` to `if False:` in ::_merge_skipped (sort kept, translation dropped) leaves test_the_skipped_entries_are_ordered_by_the_records_order passing. In that test's world the cycle-skipped indexes are 0..3, kept_at is [4..13], and the agent_type entry's kept index is 9 (full index 13), so the order comes out the same with or without the translation. Only the row that drops the whole merge, sort included, is red.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py"
+ },
+ {
+  "id": "co-final-product-326-r3-C1-3",
+  "outcome": "not-fixed",
+  "what_was_done": "Part (2) is fixed and held (the row r3-c1-3-the-blocked-cap-closes and my own break, verdict_closes at the 'feature' perimeter, are both red). Part (1)'s skip-only arm is held by no test. Every held record is also skipped, so `if cycle_skipped or cycle_holds:` is the same as `if cycle_skipped:`, and no test plays a world with skipped records and no hold. Breaking the condition to `if cycle_holds:` leaves 101 of 101 tests passing. Measured on the mark: the judged plan run holds no record and the hotfix cycle's plan run holds one clean pass; rebuilt answers skipped [{the hotfix run, why 'cycle'}], passes_used 0, problems []. With the break the fallback recomputes over the unscoped records. The fix also brought a new problem, co-final-product-326-r3-C2-1: ::summary is no longer None on this path.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py"
+ }
+]

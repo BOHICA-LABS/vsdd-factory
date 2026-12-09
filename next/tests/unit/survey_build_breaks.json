@@ -247,8 +247,8 @@
  {
   "id": "wf-c2-3-subject",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
-  "old": "# decision unit's (WR-wf-ingest-C2-3; topics/verdicts.md).\n        verdict = verdicts.verdict(ctx.root, read_at, workflow=ctx.frame.workflow,\n                                   waivers_from=waivers_at)",
-  "new": "# decision unit's (WR-wf-ingest-C2-3; topics/verdicts.md).\n        verdict = verdicts.verdict(ctx.root, ctx.frame.workflow,\n                                   workflow=ctx.frame.workflow)",
+  "old": "# decision unit's (WR-wf-ingest-C2-3; topics/verdicts.md).\n        verdict = verdicts.verdict(ctx.root, read_at, workflow=ctx.frame.workflow,\n                                   waivers_from=waivers_at, **_cycle_kw(ctx))",
+  "new": "# decision unit's (WR-wf-ingest-C2-3; topics/verdicts.md).\n        verdict = verdicts.verdict(ctx.root, ctx.frame.workflow,\n                                   workflow=ctx.frame.workflow, **_cycle_kw(ctx))",
   "tests": [
    "tests/unit/test_survey_build_frames.py::test_stages_row_reads_the_verdict_at_the_records_subject",
    "tests/unit/test_survey_build_frames.py::test_the_spec_checkpoint_closes_through_the_real_verdict",
@@ -290,8 +290,8 @@
  {
   "id": "wf-c2-3-waivers",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
-  "old": "        # _stages_row (WR-wf-ingest-C2-3)\n        verdict = verdicts.verdict(ctx.root, read_at, workflow=ctx.frame.workflow,\n                                   waivers_from=waivers_at)",
-  "new": "        # _stages_row (WR-wf-ingest-C2-3)\n        verdict = verdicts.verdict(ctx.root, read_at, workflow=ctx.frame.workflow)",
+  "old": "        # _stages_row (WR-wf-ingest-C2-3); the items read the judged cycle,\n        # not the one open cycle (fix-feature-close-packet-C2-1)\n        verdict = verdicts.verdict(ctx.root, read_at, workflow=ctx.frame.workflow,\n                                   waivers_from=waivers_at, **_cycle_kw(ctx))",
+  "new": "        # _stages_row (WR-wf-ingest-C2-3); the items read the judged cycle,\n        # not the one open cycle (fix-feature-close-packet-C2-1)\n        verdict = verdicts.verdict(ctx.root, read_at, workflow=ctx.frame.workflow,\n                                   **_cycle_kw(ctx))",
   "tests": [
    "tests/unit/test_survey_build_frames.py::test_a_waived_cap_verdict_closes_the_plan_checkpoint"
   ],
