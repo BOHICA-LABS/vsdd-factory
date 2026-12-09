@@ -844,10 +844,12 @@ def test_the_window_holds_on_an_ingest_baseline(tmp_path):
 
 def _standing_baseline(root: Path, kind: str) -> None:
     """The standing baseline of ``kind``, ``import`` or ``ingest``, written as
-    test_fix_feature_baseline_resurvey._standing_ingest writes the ingest
-    and tests/cross/test_baseline__survey_plan.py the import: the toolchain's
-    flags table, the standing ``spec`` decision approved, the baseline
-    gate's record, the standing closure closed."""
+    test_fix_feature_baseline_resurvey._standing_ingest writes the ingest —
+    the toolchain's flags table included, which the import of
+    tests/cross/test_baseline__survey_plan.py does not write — and as
+    tests/cross/test_baseline__survey_plan.py builds the import for the
+    rest: the standing ``spec`` decision approved, the baseline gate's
+    record, the standing closure closed."""
     from vsdd.config import load
     from vsdd.gates.baseline import create
     from vsdd.state.cycles import STANDING, closure_update
@@ -988,6 +990,223 @@ def test_the_window_holds_on_a_release_between_cycles_closed_with_no_version(
         "", "1.0.0", ""], closed
     assert baseline_of(root) == "1.0.0", baseline_of(root)
     _assert_the_window_and_its_command(root, cid)
+
+
+def test_a_hotfix_window_beside_an_open_cycle_names_the_survey_on_a_buried_release(
+        tmp_path):
+    """The baseline reading held where the cure still asks it (the check's
+    break co-final-product-362-C1-1): a hotfix opened beside an open
+    feature cycle, on a release that lies between cycles closed with no
+    version — c-1 closed with no version, product-0 released at 1.0.0, a
+    first feature cycle closed with no version by the command its refusal
+    names, a second feature cycle open beside the hotfix. Two cycles stand
+    open, so the survey of the hotfix asks ``baseline_exists`` and the
+    baseline is asked here: the close names the survey with the hotfix's
+    own request, plain and --json, exit 2, and the command taken from the
+    refusal closes the hotfix with no version while the feature cycle stays
+    open — ``baseline_of`` answers the buried release. Red with the
+    newest-closed-cycle or the oldest-closed-cycle narrowing laid with the
+    cure kept (the rows' breaks): the narrowing answers no baseline here,
+    and the close falls back to the version sentence, whose typed command
+    is refused (ORCH-1592's dead end)."""
+    from vsdd.state.cycles import cycles_open, cycle_open, cycle_read, \
+        cycle_write
+    from vsdd.state.requests import request_new
+    from vsdd.state.surveys.feature import baseline_of
+    from . import survey_plan_project
+    from .story_ready import make_project as make_story_project
+    from .survey_build_project import close_cycle, open_hotfix
+
+    root = make_story_project(tmp_path / "hotfix-between")
+    close_cycle(root, "c-1")  # closed in 2000, no version
+    survey_plan_project.release_baseline(root, "1.0.0")
+    first = _window_cycle(root, fde.STORY)
+    _assert_the_window_and_its_command(root, first)  # feature-1: closed, ''
+
+    request = request_new(root, title="The second change",
+                          body="A change request\n")
+    record = cycle_open(root, kind="feature", title="The second change",
+                        request=str(request["id"]))
+    cid = str(record["id"])
+    written = dict(cycle_read(root, cid))
+    written["route"] = "trivial"
+    cycle_write(root, written)
+
+    hot = open_hotfix(root)
+    fde._second_story(root, hot, fde.SECOND_STORY)
+    fde._block(root, hot, choice="descope")
+
+    open_ids = sorted(str(one.get("id", "")) for one in cycles_open(root))
+    assert open_ids == sorted([cid, hot]), open_ids
+    assert baseline_of(root) == "1.0.0", baseline_of(root)
+
+    refused = _person_close(root, hot, "--json")
+    assert refused.returncode == 2, (refused.stdout, refused.stderr)
+    assert _survey_remedy(root, hot) in refused.stdout, (
+        refused.stdout, refused.stderr)
+    plain = _person_close(root, hot)
+    assert plain.returncode == 2, (plain.stdout, plain.stderr)
+    assert _survey_remedy(root, hot) in plain.stderr, (
+        plain.stdout, plain.stderr)
+
+    answer = json.loads(refused.stdout)
+    command = _command_from_refusal(str(answer["error"]))
+    typed = _typed_survey(root, command)
+    assert typed.returncode == 1, (typed.stdout, typed.stderr)
+    assert "descoped" in str(json.loads(typed.stdout).get("error", "")), typed
+    hot_record = cycle_read(root, hot) or {}
+    assert hot_record.get("closed") and hot_record.get("version", "") == "", hot_record
+    feature_record = cycle_read(root, cid) or {}
+    assert not feature_record.get("closed"), feature_record
+
+
+def test_a_single_open_hotfix_cycle_without_a_baseline_answers_the_base(tmp_path):
+    """The kind conjunct of the cure's ``own_open`` held (the check's break
+    co-final-product-362-C1-1, part (2)): a helper-made window whose one
+    open cycle is the hotfix — c-1 closed with no version, the hotfix
+    opened beside nothing, a story admitted, the descope settled — and no
+    baseline at all. The survey of an open hotfix cycle asks
+    ``baseline_exists`` (only the frame's one open feature cycle asks
+    ``cycle_open`` in its place), so the close keeps the base's version
+    sentence, plain and --json, exit 2, and the survey typed with the
+    hotfix's own request answers ``baseline_exists`` and closes nothing.
+    Red with the kind conjunct widened to ``in ("feature", "hotfix")``
+    (the row's break): there the close names the survey here, whose typed
+    answer is the refusal — the forbidden direction."""
+    from vsdd.state.cycles import cycles_open, cycle_read
+    from vsdd.state.surveys.feature import baseline_of
+    from .story_ready import make_project as make_story_project
+    from .survey_build_project import close_cycle, open_hotfix
+
+    root = make_story_project(tmp_path / "hotfix-no-baseline")
+    close_cycle(root, "c-1")
+    hot = open_hotfix(root)
+    fde._second_story(root, hot, fde.SECOND_STORY)
+    fde._block(root, hot, choice="descope")
+
+    open_pairs = [(str(one.get("id", "")), str(one.get("kind", "")))
+                  for one in cycles_open(root)]
+    assert open_pairs == [(hot, "hotfix")], open_pairs
+    assert baseline_of(root) == "", baseline_of(root)
+
+    _assert_version_remedy(_person_close(root, hot, "--json"))
+    _assert_version_remedy(_person_close(root, hot))
+
+    request = str((cycle_read(root, hot) or {}).get("request", ""))
+    typed = _typed_survey(root, f"{COMMAND} {request}")
+    assert typed.returncode == 1, (typed.stdout, typed.stderr)
+    assert "baseline_exists" in str(
+        json.loads(typed.stdout).get("error", "")), typed
+    record = cycle_read(root, hot) or {}
+    assert not record.get("closed"), record
+
+
+# ------------------------------- the standing spec gone stale (ORCH-1753) ---
+#
+# The window's world ORCH-1753 measured: a standing ingest or import
+# baseline whose standing ``spec`` decision reads ``stale`` (the cycle's own
+# evolve, or a person's hand with a contract file) reads ``baseline_of`` empty,
+# and the close with no version answered the version sentence, whose typed
+# command is refused, while the survey typed with the cycle's own request
+# closes the cycle. The cure's ruling (way (a)): the baseline is asked only
+# where the survey itself asks ``baseline_exists`` — not for the frame's one
+# open feature cycle, whose survey asks ``cycle_open`` (ORCH-198).
+
+
+def _stale_standing_world(tmp_path: Path, kind: str, *, closed: bool):
+    """The window on a standing baseline whose standing ``spec`` decision
+    reads ``stale``, in the closed-cycle shape (a cycle closed with no
+    version beside the baseline, the shape story_ready leaves) and in the
+    no-closed-cycle shape (the shape an import or an ingest leaves); ``kind``
+    the standing baseline's kind. The world's own readings are asserted
+    here: the standing decision stale, ``baseline_of`` empty, and the
+    window's cycle the frame's one open cycle."""
+    from vsdd.state.cycles import cycles_open
+    from vsdd.state.decisions import decision_status
+    from vsdd.state.surveys.feature import baseline_of
+    from . import survey_plan_project
+    from .story_ready import make_project as make_story_project
+    from .survey_build_project import close_cycle
+    from .test_fix_feature_baseline_resurvey import (
+        _evolve_specification, _seed_specification)
+
+    shape = f"{kind}-{'closed' if closed else 'nocycle'}"
+    if closed:
+        root = make_story_project(tmp_path / shape)
+        close_cycle(root, "c-1")
+    else:
+        root = survey_plan_project.make(tmp_path / shape, brief=False,
+                                        with_cycle=False)
+    _seed_specification(root)
+    _standing_baseline(root, kind)
+    cid = _window_cycle(root, fde.STORY)
+    _evolve_specification(root)
+    assert decision_status(root, "spec@_standing") == "stale", (
+        decision_status(root, "spec@_standing"))
+    assert baseline_of(root) == "", baseline_of(root)
+    open_cycles = cycles_open(root)
+    assert [(str(one.get("id", "")), str(one.get("kind", "")))
+            for one in open_cycles] == [(cid, "feature")], open_cycles
+    return root, cid
+
+
+def test_the_window_holds_when_the_standing_spec_reads_stale_beside_a_closed_cycle(
+        tmp_path):
+    """The stale world beside a closed cycle (ORCH-1753, ingest and import
+    alike: one cycle closed with no version by a helper, the standing spec
+    decision stale under the baseline): the close names the survey with the
+    cycle's own request, plain and --json, exit 2, and the command taken
+    from the refusal closes the cycle with no version. Red first (measured
+    on the mark, 2026-12-08): with the baseline question asked of the one
+    open feature cycle, the close answered the version sentence here, whose
+    typed command is refused."""
+    for kind in ("ingest", "import"):
+        root, cid = _stale_standing_world(tmp_path, kind, closed=True)
+        _assert_the_window_and_its_command(root, cid)
+
+
+def test_the_window_holds_when_the_standing_spec_reads_stale_with_no_closed_cycle(
+        tmp_path):
+    """The stale world in the shape an import or an ingest leaves — no
+    closed cycle at all (ORCH-1753, ingest and import alike). The close
+    names the survey and the command taken from the refusal closes the
+    cycle with no version. Red first, as the closed-cycle shape is."""
+    for kind in ("ingest", "import"):
+        root, cid = _stale_standing_world(tmp_path, kind, closed=False)
+        _assert_the_window_and_its_command(root, cid)
+
+
+def test_a_second_cycle_open_beside_keeps_the_version_sentence(tmp_path):
+    """The boundary the cure keeps (the reviewer's too-broad reason, made
+    exact): a no-baseline world of two open cycles — a hotfix the helper
+    opened beside the window's feature cycle, c-1 closed with no version
+    beside both. Two cycles stand open, so the survey of the window's cycle
+    asks ``baseline_exists``, not ``cycle_open``: the close keeps the base's
+    version sentence, plain and --json, exit 2, and the survey typed with
+    the cycle's own request answers ``baseline_exists`` and closes nothing —
+    the version sentence names the base's own answer here. Green on the
+    mark and after the cure: a pin on the kept boundary."""
+    from vsdd.state.cycles import cycles_open, cycle_read
+    from vsdd.state.surveys.feature import baseline_of
+    from .story_ready import make_project as make_story_project
+    from .survey_build_project import close_cycle, open_hotfix
+
+    root = make_story_project(tmp_path / "two-open")
+    close_cycle(root, "c-1")
+    cid = _window_cycle(root, fde.STORY)
+    hot = open_hotfix(root)
+    open_ids = sorted(str(one.get("id", "")) for one in cycles_open(root))
+    assert open_ids == sorted([cid, hot]), open_ids
+    assert baseline_of(root) == "", baseline_of(root)
+
+    _assert_version_remedy(_person_close(root, cid, "--json"))
+    _assert_version_remedy(_person_close(root, cid))
+    typed = _typed_survey(root, f"{COMMAND} "
+                                 f"{str((cycle_read(root, cid) or {})['request'])}")
+    assert typed.returncode == 1, (typed.stdout, typed.stderr)
+    assert "baseline_exists" in str(json.loads(typed.stdout).get("error", "")), typed
+    record = cycle_read(root, cid) or {}
+    assert not record.get("closed"), record
 
 
 # ----------------------------------------- the predicate, guard by guard ---

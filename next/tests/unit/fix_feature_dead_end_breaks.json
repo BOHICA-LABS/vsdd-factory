@@ -32,8 +32,8 @@
   {
     "id": "ORCH-504-descoped-error-dropped",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
-    "old": "        if answer.get(\"error\"):\n            # WR-survey-build-14: a worktree the removal could not take is\n            # loud, as the story and row surveys make it — the whole error\n            # reaches config.notes on the merged path and rides the stop's\n            # fields on the close path (co-final-product-8-C1-2), while the\n            # sentence names the standing worktree shortly, so the next\n            # request's naming stays inside the script's first 600\n            # characters (fix-feature-dead-end-C2-2). The sentence carries\n            # the fixed reason in the product's own words (ORCH-689): the\n            # worktree stands with files in it, and /vsdd-factory:status is\n            # where the product names it — git's whole message travels in\n            # ctx.errors.\n            ctx.errors.append(str(answer[\"error\"]))\n            standing.append(f\"the worktree of {story} stands with files in \"\n                            \"it; /vsdd-factory:status names it\")\n",
-    "new": "        if answer.get(\"error\"):\n            # WR-survey-build-14: a worktree the removal could not take is\n            # loud, as the story and row surveys make it — the whole error\n            # reaches config.notes on the merged path and rides the stop's\n            # fields on the close path (co-final-product-8-C1-2), while the\n            # sentence names the standing worktree shortly, so the next\n            # request's naming stays inside the script's first 600\n            # characters (fix-feature-dead-end-C2-2). The sentence carries\n            # the fixed reason in the product's own words (ORCH-689): the\n            # worktree stands with files in it, and /vsdd-factory:status is\n            # where the product names it — git's whole message travels in\n            # ctx.errors.\n            pass\n",
+    "old": "        if answer.get(\"error\"):\n            # WR-survey-build-14: a worktree the removal could not take is\n            # loud, as the story and row surveys make it \u2014 the whole error\n            # reaches config.notes on the merged path and rides the stop's\n            # fields on the close path (co-final-product-8-C1-2), while the\n            # sentence names the standing worktree shortly, so the next\n            # request's naming stays inside the script's first 600\n            # characters (fix-feature-dead-end-C2-2). The sentence carries\n            # the fixed reason in the product's own words (ORCH-689): the\n            # worktree stands with files in it, and /vsdd-factory:status is\n            # where the product names it \u2014 git's whole message travels in\n            # ctx.errors.\n            ctx.errors.append(str(answer[\"error\"]))\n            standing.append(f\"the worktree of {story} stands with files in \"\n                            \"it; /vsdd-factory:status names it\")\n",
+    "new": "        if answer.get(\"error\"):\n            # WR-survey-build-14: a worktree the removal could not take is\n            # loud, as the story and row surveys make it \u2014 the whole error\n            # reaches config.notes on the merged path and rides the stop's\n            # fields on the close path (co-final-product-8-C1-2), while the\n            # sentence names the standing worktree shortly, so the next\n            # request's naming stays inside the script's first 600\n            # characters (fix-feature-dead-end-C2-2). The sentence carries\n            # the fixed reason in the product's own words (ORCH-689): the\n            # worktree stands with files in it, and /vsdd-factory:status is\n            # where the product names it \u2014 git's whole message travels in\n            # ctx.errors.\n            pass\n",
     "tests": [
       "tests/unit/test_fix_feature_dead_end.py::test_a_worktree_the_removal_could_not_take_is_named_in_the_answer"
     ],
@@ -42,7 +42,7 @@
   {
     "id": "ORCH-504-next-request-not-named",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
-    "old": "        sentence = (f\"{sentence}; next: {ident} — /vsdd-factory:feature {ident}\")\n",
+    "old": "        sentence = (f\"{sentence}; next: {ident} \u2014 /vsdd-factory:feature {ident}\")\n",
     "new": "        sentence = sentence\n",
     "tests": [
       "tests/unit/test_fix_feature_dead_end.py::test_a_request_typed_before_the_descope_starts_after_it"
@@ -72,7 +72,7 @@
   {
     "id": "ORCH-504-cycle-close-page-sentence-reverted",
     "file": "rewrite/spec/commands/cycle-close.md",
-    "old": "`drop`; or — ORCH-504 — a cycle of the feature workflow, kind\n`feature` or `hotfix`, whose route is a fast one\nor not yet written, whose `blocked.feature` decision is stored `rejected` (the person's `descope`),\nwhose every story closure is descoped and none of whose stories is merged: the cycle's whole work was\ndescoped out of it, so it closes with no version too. The close does not itself take the stories out —\nthe survey does — so a close typed between the person's `descope` and the next feature survey, where\nno story of the cycle is merged — a single project's window: at a hub the survey there closes nothing\nand the version remedy stands — refuses with a remedy that works there: `the descope is settled; the\nfeature survey takes the stories out and closes the cycle, or names what still stands in its way:\n/vsdd-factory:feature <request>`, `<request>` the change request the cycle record names. The computed\nstatus is never read here: it would turn",
+    "old": "`drop`; or \u2014 ORCH-504 \u2014 a cycle of the feature workflow, kind\n`feature` or `hotfix`, whose route is a fast one\nor not yet written, whose `blocked.feature` decision is stored `rejected` (the person's `descope`),\nwhose every story closure is descoped and none of whose stories is merged: the cycle's whole work was\ndescoped out of it, so it closes with no version too. The close does not itself take the stories out \u2014\nthe survey does \u2014 so a close typed between the person's `descope` and the next feature survey, where\nno story of the cycle is merged \u2014 a single project's window: at a hub the survey there closes nothing\nand the version remedy stands \u2014 refuses with a remedy that works there: `the descope is settled; the\nfeature survey takes the stories out and closes the cycle, or names what still stands in its way:\n/vsdd-factory:feature <request>`, `<request>` the change request the cycle record names. The remedy is\nasked beside the survey's own preconditions: for the frame's one open feature cycle its survey asks the\nopen cycle in the baseline's place (ORCH-198), and every other window's survey asks `baseline_exists`, so\nthe window holds there only where the project holds a baseline \u2014 a release, an ingest or an import \u2014 as\nthe survey reads one (ORCH-1592, ORCH-1753). The computed\nstatus is never read here: it would turn",
     "new": "`drop`. The computed status is never read here: it would turn",
     "tests": [
       "tests/unit/test_fix_feature_dead_end.py::test_the_pages_state_the_dead_end_rule"
@@ -82,7 +82,7 @@
   {
     "id": "ORCH-504-cycles-page-sentence-reverted",
     "file": "rewrite/spec/topics/cycles.md",
-    "old": "When the person descopes the change out of a fast-route cycle of the feature workflow, kind\n`feature` or `hotfix` — the frame's `blocked.feature`\ndecision stored `rejected` — the feature survey closes the cycle itself when no story is left that is\nneither merged nor descoped and none is merged, with no version: the close fields carry an empty\n`version`, and the request the record names reads `dropped`, not `done` (a request that was not\ndelivered; ORCH-504).\n\n",
+    "old": "When the person descopes the change out of a fast-route cycle of the feature workflow, kind\n`feature` or `hotfix` \u2014 the frame's `blocked.feature`\ndecision stored `rejected` \u2014 the feature survey closes the cycle itself when no story is left that is\nneither merged nor descoped and none is merged, with no version: the close fields carry an empty\n`version`, and the request the record names reads `dropped`, not `done` (a request that was not\ndelivered; ORCH-504).\n\n",
     "new": "",
     "tests": [
       "tests/unit/test_fix_feature_dead_end.py::test_the_pages_state_the_dead_end_rule"
@@ -102,7 +102,7 @@
   {
     "id": "ORCH-504-feature-page-sentence-reverted",
     "file": "rewrite/spec/workflows/feature.md",
-    "old": "([[topic:human-stops]], [[topic:amendments]]). A person's `descope` on the frame's `blocked.feature`\ndecision, stored `rejected`, takes the cycle's undelivered stories out by the story rule on a fast\nroute, or where the route was never written; a cycle with no story left that is neither merged nor\ndescoped, and none merged, is closed by the survey itself with no release — decision D39's close,\nthe next queued request named in the answer ([[topic:cycles]], [[command:cycle-close]]).\nThe close is judged by the tool's verdict, never by",
+    "old": "([[topic:human-stops]], [[topic:amendments]]). A person's `descope` on the frame's `blocked.feature`\ndecision, stored `rejected`, takes the cycle's undelivered stories out by the story rule on a fast\nroute, or where the route was never written; a cycle with no story left that is neither merged nor\ndescoped, and none merged, is closed by the survey itself with no release \u2014 decision D39's close,\nthe next queued request named in the answer ([[topic:cycles]], [[command:cycle-close]]).\nThe close is judged by the tool's verdict, never by",
     "new": "([[topic:human-stops]], [[topic:amendments]]). The close is judged by the tool's verdict, never by",
     "tests": [
       "tests/unit/test_fix_feature_dead_end.py::test_the_pages_state_the_dead_end_rule"
@@ -122,12 +122,12 @@
   {
     "id": "ORCH-504-request-naming-after-the-reasons",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
-    "old": "    queued = requests_list(ctx.root, kind=\"change\", status=\"queued\")\n    if queued:\n        ident = str(queued[0][\"id\"])\n        sentence = (f\"{sentence}; next: {ident} — /vsdd-factory:feature {ident}\")\n    for reason in standing or []:\n        sentence = f\"{sentence}; {reason}\"\n    return sentence",
-    "new": "    for reason in standing or []:\n        sentence = f\"{sentence}; {reason}\"\n    queued = requests_list(ctx.root, kind=\"change\", status=\"queued\")\n    if queued:\n        ident = str(queued[0][\"id\"])\n        sentence = (f\"{sentence}; next: {ident} — /vsdd-factory:feature {ident}\")\n    return sentence",
+    "old": "    queued = requests_list(ctx.root, kind=\"change\", status=\"queued\")\n    if queued:\n        ident = str(queued[0][\"id\"])\n        sentence = (f\"{sentence}; next: {ident} \u2014 /vsdd-factory:feature {ident}\")\n    for reason in standing or []:\n        sentence = f\"{sentence}; {reason}\"\n    return sentence",
+    "new": "    for reason in standing or []:\n        sentence = f\"{sentence}; {reason}\"\n    queued = requests_list(ctx.root, kind=\"change\", status=\"queued\")\n    if queued:\n        ident = str(queued[0][\"id\"])\n        sentence = (f\"{sentence}; next: {ident} \u2014 /vsdd-factory:feature {ident}\")\n    return sentence",
     "tests": [
       "tests/unit/test_fix_feature_dead_end.py::test_the_next_request_is_named_inside_the_scripts_first_600_characters"
     ],
-    "why": "the next request's naming moves back behind the standing-worktree reasons, away from the base sentence, and the case's order assertion — the naming before the first reason, inside the script's 600 characters — fails"
+    "why": "the next request's naming moves back behind the standing-worktree reasons, away from the base sentence, and the case's order assertion \u2014 the naming before the first reason, inside the script's 600 characters \u2014 fails"
   },
   {
     "id": "ORCH-504-whole-worktree-error-back-in-the-sentence",
@@ -137,7 +137,7 @@
     "tests": [
       "tests/unit/test_fix_feature_dead_end.py::test_a_worktree_the_removal_could_not_take_is_named_in_the_answer"
     ],
-    "why": "the whole WorktreeError text — git's message three times over at a test's temp path — is back in the dead-end sentence: the sentence no longer names the standing worktree shortly, and the answer case, which reads the short naming (survey-upkeep repairs it), fails"
+    "why": "the whole WorktreeError text \u2014 git's message three times over at a test's temp path \u2014 is back in the dead-end sentence: the sentence no longer names the standing worktree shortly, and the answer case, which reads the short naming (survey-upkeep repairs it), fails"
   },
   {
     "id": "co-final-product-8-errors-append-dropped",
@@ -148,7 +148,7 @@
       "tests/unit/test_fix_feature_dead_end.py::test_the_close_answer_carries_the_whole_worktree_error",
       "tests/unit/test_fix_feature_dead_end.py::test_the_notes_hold_the_worktree_error_on_the_merged_path"
     ],
-    "why": "the ctx.errors append taken out (co-final-product-8-C1-2): the whole WorktreeError reaches neither the close path's stop fields nor config.notes on the merged path — the close answer carries no errors key worth the name and the merged survey's notes say nothing of the standing worktree"
+    "why": "the ctx.errors append taken out (co-final-product-8-C1-2): the whole WorktreeError reaches neither the close path's stop fields nor config.notes on the merged path \u2014 the close answer carries no errors key worth the name and the merged survey's notes say nothing of the standing worktree"
   },
   {
     "id": "ORCH-689-survey-upkeep-words-back",

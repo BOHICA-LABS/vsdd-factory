@@ -72,7 +72,11 @@ the survey does — so a close typed between the person's `descope` and the next
 no story of the cycle is merged — a single project's window: at a hub the survey there closes nothing
 and the version remedy stands — refuses with a remedy that works there: `the descope is settled; the
 feature survey takes the stories out and closes the cycle, or names what still stands in its way:
-/vsdd-factory:feature <request>`, `<request>` the change request the cycle record names. The computed
+/vsdd-factory:feature <request>`, `<request>` the change request the cycle record names. The remedy is
+asked beside the survey's own preconditions: for the frame's one open feature cycle its survey asks the
+open cycle in the baseline's place (ORCH-198), and every other window's survey asks `baseline_exists`, so
+the window holds there only where the project holds a baseline — a release, an ingest or an import — as
+the survey reads one (ORCH-1592, ORCH-1753). The computed
 status is never read here: it would turn
 `stale` with the release's own merge or tag commit. A version typed at a close these two rows permit is
 taken as any release close's: it stands in the record, and the request the record names reads `done`;

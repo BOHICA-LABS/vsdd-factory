@@ -501,16 +501,29 @@ def feature_survey_pending(project, cycle: str) -> str:
     (co-final-product-273-r2-C2-1): a close outside the window reads no
     configuration, and where the configuration does not load the window
     does not hold either — the close answers the base's bytes there,
-    inside the window and outside it. Held only where the survey's own
-    baseline holds too (ORCH-1592): :func:`surveys.feature.baseline_of`
-    answers the project's baseline, and where it answers empty the survey
-    typed there refuses ``baseline_exists`` before anything else, so the
-    predicate answers empty and the close says the version remedy the base
-    says — a read of cycle and closure records alone, never of the
+    inside the window and outside it. The baseline question stands beside
+    the survey's own preconditions (ORCH-1753, cured as its ruling's way
+    (a)): it is asked only where the survey typed as named itself asks
+    ``baseline_exists`` — not for the frame's one open feature cycle, whose
+    survey asks ``cycle_open`` in its place
+    (:func:`surveys.feature.precondition_rows`, ORCH-198: the baseline was
+    judged when the cycle opened and the cycle stored it) — so there the
+    close's sentence names the survey, whose command takes the stories out
+    and closes the cycle whatever became of the standing ``spec`` decision
+    after the opening (measured end to end through the real commands,
+    2026-12-08). Where the window's cycle is a hotfix, or a second cycle
+    stands open beside it, the survey asks ``baseline_exists``, and the
+    question is asked here: :func:`surveys.feature.baseline_of` answers the
+    project's baseline — closed cycle records, the standing closure, the
+    standing ``spec`` decision and the baseline gate's record — and where
+    it answers empty the survey typed there refuses ``baseline_exists``
+    before anything else, so the predicate answers empty and the close says
+    the version remedy the base says: never a step the typed survey would
+    refuse. A read of records and decisions, never of the
     configuration."""
     from .decisions import decision_read
     from .requests import REQUEST_ID_RE
-    from .store import StoreRefused
+    from .store import StoreError, StoreRefused
     from .surveys.feature import baseline_of
 
     record = cycle_read(project, cycle)
@@ -535,14 +548,27 @@ def feature_survey_pending(project, cycle: str) -> str:
         (closure.get("delivery") or {}).get("merged_sha") for closure in stories
     ):
         return ""
-    # ORCH-1592: the survey the sentence names runs behind the
-    # baseline_exists precondition (surveys.feature's baseline_of), so
-    # where the project holds no baseline the survey typed as named refuses
-    # `baseline_exists` before anything else and the close answers the
-    # base's version sentence. The read touches cycle and closure records
-    # alone — never the configuration, so a factory.toml that does not
-    # load keeps answering the base's bytes (co-final-product-273-r2-C2-1).
-    if not baseline_of(root_of(project)):
+    # ORCH-1753 (way (a) of its cure): the survey typed as named refuses
+    # `baseline_exists` where the project's baseline as
+    # surveys.feature.baseline_of reads it answers empty (ORCH-1592), and
+    # its own rows ask `cycle_open` in `baseline_exists`'s place for the
+    # frame's one open feature cycle (surveys.feature's
+    # precondition_rows, ORCH-198). The question is asked only where the
+    # survey itself asks `baseline_exists`; the read touches cycle and
+    # closure records, the clone record (cycles_open's order), the
+    # standing spec decision and the baseline gate's record — never the
+    # configuration, so a factory.toml that does not load keeps answering
+    # the base's bytes (co-final-product-273-r2-C2-1).
+    try:
+        open_cycles = cycles_open(root_of(project))
+    except StoreError:
+        open_cycles = []
+    own_open = (
+        len(open_cycles) == 1
+        and str(open_cycles[0].get("kind", "")) == "feature"
+        and str(open_cycles[0].get("id", "")) == cycle
+    )
+    if not own_open and not baseline_of(root_of(project)):
         return ""
     # fix-feature-dead-end-C2-3, the hub, asked last
     # (co-final-product-273-r2-C2-1): the survey the sentence names closes
