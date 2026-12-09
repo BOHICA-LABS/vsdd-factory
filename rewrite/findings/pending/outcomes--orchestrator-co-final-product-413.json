@@ -1,0 +1,26 @@
+[
+ {
+  "id": "ORCH-1025",
+  "outcome": "fixed",
+  "what_was_done": "FIXED, confirmed by both confirmers and played again by the report: the ingest's decision packet says, beside `- tests: exit`, in words of its own, what a tests part measured by a failing exit will do at the gates: a positive status N: the failures are excused at the green gate and the wave gate while the suite exits N; a death by signal in either shape the record holds one (the runner's negative value, the shell's 129 up to 128 + the highest signal) and a cannot-start code (126, 127): every failing case of a story is new; in each form: a story's green gate measures the part again once it has kept a readable report of the suite at that story's base; what the command said at the base is kept. NO GATE'S VERDICT MOVED (gates/ byte-equal to the base). THE REPORT'S MEASURE on exports of the base and of the last mark 05b26c2f1e91a6da57feb4b85c6e4f4b7fa0996b: eight worlds through the real take and the real spec decision: the taken parts equal, the packet one line longer where the tests part reads exit with a failing status and byte for byte the base's elsewhere; 22 recorded statuses against the judge (202 answers) and 24 cells of a story's real green gate: where the sentence says excused the gate excuses for the recorded status alone, where it says every failing case is new the gate refuses whatever the suite exits: 0 cells disagree. The landed test test_packet_tests_part_never_gets_the_line was turned by the ruling to test_packet_tests_part_gets_its_own_exit_line (old: the tests' line is absent; new: the tests' own sentence stands and the finding parts' sentence does not). One world is said under ORCH-2158 and RULED IN by the orchestrating session's word on the report (word-on-the-report.txt, (W1)): the last mark is the unit. SEALED as dd44b78fe1e5ccfaebb01bb48ac02bb840e765d8 (one signed commit on 2666f89dfb4e0b819ed13f8580f2d618ee29d001; its tree under next/ and rewrite/spec is the last mark). THE WHOLE SUITE OF THE JOINED TREE c07198628e28e3ea194026e9bac730fa9dda50b9 (co-final-product-413-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30798, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py; next/tests/unit/test_co_final_product_413_round.py; next/tests/unit/co_final_product_413_breaks.json; next/tests/unit/test_fix_baseline_exit.py; next/tests/unit/fix_baseline_exit_breaks.json; rewrite/spec/records/baseline.md"
+ },
+ {
+  "id": "co-final-product-413-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "FIXED by the second pass and confirmed: the guard `if words:` that could never be false left ::baseline_parts; the three rows of the round's table keep their breaks and say what they leave (a line without its words); 3 of 3 held by the breaks tool on the worktree. THE WHOLE SUITE OF THE JOINED TREE c07198628e28e3ea194026e9bac730fa9dda50b9 (co-final-product-413-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30798, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py; next/tests/unit/co_final_product_413_breaks.json"
+ },
+ {
+  "id": "co-final-product-413-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT FIXED (off the round's lines; it stood in the first confirmer's sources file alone and reached no fixer): the close step of rewrite/spec/workflows/ingest.md names the packet's part lines at the mode-none clause alone. Read by the report: the page is SILENT about the exit lines (the finding parts' since ORCH-481, the tests part's since this round), not untrue; rewrite/spec/records/baseline.md says the tests' line. A spec entry: the rider in for-leftovers/ of the join folder (the page holds 14,802 of 16,384 bytes). THE WHOLE SUITE OF THE JOINED TREE c07198628e28e3ea194026e9bac730fa9dda50b9 (co-final-product-413-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30798, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/workflows/ingest.md"
+ },
+ {
+  "id": "ORCH-2158",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT FIXED (found by the report; minor; off the path of ordinary use): where commands.test_report is taken out after the take, the packet's line still says the failures are excused at the gates, and a story's green gate there refuses outright for the key (played: exit 1, passed false, `commands.test_report must be junit:<path inside the worktree>`); with the key back the sentence holds. RULED IN for the unit and AFTER 1.0 by the orchestrating session's word on the report ((W1), (W2)): no gate is weaker, the gate's own refusal names the key, and with the key back the sentence holds (the rider: after-1-0/ of the join folder). THE WHOLE SUITE OF THE JOINED TREE c07198628e28e3ea194026e9bac730fa9dda50b9 (co-final-product-413-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30798, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py::baseline_parts; next/tests/unit/test_fix_baseline_exit.py"
+ }
+]

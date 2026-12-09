@@ -1,0 +1,44 @@
+[
+ {
+  "id": "ORCH-1813",
+  "outcome": "fixed",
+  "what_was_done": "The table of decision kinds says the measured sentence of `direct` under `blocked` (the frame from its first stage, the story with every stage it has delivered kept, the passes already used still count toward the cap); the stops page says the packet's own line (`runs the unit once more with your note in every task of the run that follows`); the old sentence, false for a story, stands nowhere under rewrite/spec or next/plugins. Played by the report through the real launcher and survey on the stack's top: a story keeps its delivered stages and carries the note; a frame owes its stages again from the first and its passes are not set back. THE WHOLE SUITE OF THE JOINED TREE 71f773ab0a9ebe4c1a54380313646984594cbbbe (co-final-spec-32-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30798, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/tables/decision-kinds.toml (kind `blocked`, the note's last line); rewrite/spec/topics/human-stops.md (lines 106 to 107)"
+ },
+ {
+  "id": "ORCH-2061",
+  "outcome": "fixed",
+  "what_was_done": "The feature workflow's page says the named limit H77 in one sentence beside the line on `revise stage=evolve`: the checkpoint does not check that a run entered the stages a revise cleared. Played by the report on the stack's top through the real survey, checkpoint and settle (five worlds: exit 0, needs_human, `spec` opened). THE WHOLE SUITE OF THE JOINED TREE 71f773ab0a9ebe4c1a54380313646984594cbbbe (co-final-spec-32-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30798, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/workflows/feature.md (lines 131 to 133)"
+ },
+ {
+  "id": "ORCH-2078",
+  "outcome": "fixed",
+  "what_was_done": "The auto-allow page says again that a row's `commands` may hold `*` in a family's place, at the three places where the rule takes it (the git form's bullet, the `core` git bullet, the builder's scratch file), and that a git write's folder is the folder such a call runs in, read as typed and resolved with no link followed (that sentence was levelled in words alone after the first look, which found a write through a link approved). Room was made with the page's own words and punctuation; the page stands at 16,384 of 16,384 bytes, its cap. Played by the report through the real hook on the stack's top (25 cells, and the same 25 on a made-up table that gives a plugin agent the star). THE WHOLE SUITE OF THE JOINED TREE 71f773ab0a9ebe4c1a54380313646984594cbbbe (co-final-spec-32-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30798, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/rules/auto-allow.md (lines 97 to 107, 138, 155)"
+ },
+ {
+  "id": "ORCH-839",
+  "outcome": "fixed",
+  "what_was_done": "Already made before this round and recorded with the evidence: both proof pages say that an effect check holds one fact of the released tree and that a stub that defines the name meets the ingest run's feature effect (the named limit E10); no script and no digest moved. Played by the report on the stack's top: the judge's effect check answers met for a stub. THE WHOLE SUITE OF THE JOINED TREE 71f773ab0a9ebe4c1a54380313646984594cbbbe (co-final-spec-32-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30798, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/packaging/proof-brownfield.md (lines 52 to 55); rewrite/spec/packaging/proof-greenfield.md (lines 40 to 44); both unchanged"
+ },
+ {
+  "id": "co-final-spec-32-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Two untrue sentences of the round's own outcome record were set right (the third place where the rule reads a row's `commands`, where a star does not count; the line of the feature survey that names the `spec` decision). No page changed for it. THE WHOLE SUITE OF THE JOINED TREE 71f773ab0a9ebe4c1a54380313646984594cbbbe (co-final-spec-32-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30798, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "rewrite/findings/outcomes/co-final-spec-32.json"
+ },
+ {
+  "id": "ORCH-2138",
+  "outcome": "left-for-builder",
+  "what_was_done": "Found by the report and left for a spec round: the approval topic's page still names the `-C` folder alone where the rule reads the folder a git write runs in (a `-C` folder as typed and resolved, a leading `cd`; no link followed), as the rule's page says since this unit. Words alone; the product is right; the page has room. Its rider stands in for-leftovers/ of the join folder and is placed by the stacking. THE WHOLE SUITE OF THE JOINED TREE 71f773ab0a9ebe4c1a54380313646984594cbbbe (co-final-spec-32-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30798, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/topics/tool-call-approval.md (lines 199 to 202 on the stack: `nor does the -C folder, case-folded`)"
+ },
+ {
+  "id": "ORCH-2150",
+  "outcome": "left-for-builder",
+  "what_was_done": "Found by the first look and left after 1.0 by the orchestrating session's word of 13:00 on 2026-12-09: the approval rule reads the folder of a git write by its text alone, so a write with no operand through a link into a folder named `.git` in another case is approved where the same write typed with the folder's own name gets a prompt. The rule's page says so since this unit (`no link followed`). Only the prompt is lost: a write a gate refuses is refused through the link as well (played under the whole registry). Its rider stands in after-1-0/ of the join folder, with the wording for the next spec round on the page. THE WHOLE SUITE OF THE JOINED TREE 71f773ab0a9ebe4c1a54380313646984594cbbbe (co-final-spec-32-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30798, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py::_git_table_form with next/plugins/vsdd-factory/py/vsdd/hooks/shell.py::_resolve"
+ }
+]
