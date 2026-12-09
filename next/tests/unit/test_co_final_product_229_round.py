@@ -482,12 +482,53 @@ class _LsofAnswer:
     its argv and env and passes nothing on to any system call but the pipe.
     """
 
-    def __init__(self, text: str | None, returncode: int = 0, keep_open: bool = False):
+    def __init__(
+        self,
+        text: str | None,
+        returncode: int = 0,
+        keep_open: bool = False,
+        still_running: bool = False,
+        delay: float = 0.0,
+    ):
         self._returncode = returncode
-        read_side, write_side = os.pipe()
-        self._write_side = None
+        self._still_running = still_running
+        #: every timeout ``wait`` is given, in order: the record the `closes'
+        #: case reads the wait's bound back from (r2-C2-2)
+        self.waits: list[float | None] = []
+        #: the monotonic time of the answer's start and of every ``wait''
+        #: call, beside ``waits'': the `closes' case holds each wait's
+        #: timeout to end inside the one deadline they all share
+        #: (co-final-product-407-C1-1)
+        self.opened_at = time.monotonic()
+        self.wait_at: list[float] = []
+        self._closing = threading.Lock()  # one closer at a time: the write
+        read_side, write_side = os.pipe()  # end is closed by the reader's
+        self._write_side = None  # end or by the delayed answer, never twice
         if text is None:
             self._write_side = write_side  # held open: the reader waits out its bound
+        elif delay > 0:
+            # the answer on its way: a daemon thread says the text at once
+            # and closes the write end after the delay, so the reader reads
+            # the answer soon and waits for the answer's end against the
+            # deadline's last part - the remainder its wait is given must be
+            # computed fresh there, not before a select that then blocked
+            # (r2-C2-2; co-final-product-407-C1-1)
+            self._write_side = write_side
+
+            def _answer_later(answer=self, write=write_side, keep=keep_open, pause=delay):
+                # the text first, while the end is still the answer's own:
+                # the reader's end of the with-block may have closed it, and
+                # the number may be another pipe's by now, so write and close
+                # only an end that was never handed over
+                # (co-final-product-407-r2-C1-2)
+                with answer._closing:
+                    if answer._write_side is not None:
+                        os.write(write, text.encode("utf-8"))
+                time.sleep(pause)
+                if not keep:
+                    answer._close_write_side()
+
+            threading.Thread(target=_answer_later, daemon=True).start()
         else:
             os.write(write_side, text.encode("utf-8"))
             if keep_open:
@@ -498,10 +539,29 @@ class _LsofAnswer:
                 os.close(write_side)
         self.stdout = os.fdopen(read_side, "rb")
 
+    def _close_write_side(self) -> None:
+        """Close the write end once: the delayed answer's thread and the
+        reader's end of the with-block race for it, and a double close of
+        the descriptor the other closer took is a bad descriptor (the 3.11
+        leg of the run read exactly that off the unlocked pair)."""
+        with self._closing:
+            if self._write_side is not None:
+                os.close(self._write_side)
+                self._write_side = None
+
     def kill(self) -> None:
         pass
 
-    def wait(self) -> int:
+    def wait(self, timeout: float | None = None) -> int:
+        self.wait_at.append(time.monotonic())  # beside the timeout: when it was asked
+        self.waits.append(timeout)  # on the record, before anything it decides
+        if self._still_running:
+            # the tool closed its output and keeps running (r2-C2-2): the
+            # bounded wait of the product meets the deadline and is refused;
+            # a reader without its bound - the bare wait - waits for ever
+            if timeout is None:
+                threading.Event().wait()
+            raise subprocess.TimeoutExpired("lsof", timeout)
         return self._returncode
 
     def __enter__(self):
@@ -509,23 +569,32 @@ class _LsofAnswer:
 
     def __exit__(self, *exc):
         self.stdout.close()
-        if self._write_side is not None:
-            os.close(self._write_side)
+        self._close_write_side()
         return False
 
 
 def _lsof_stand_in(
     monkeypatch: pytest.MonkeyPatch, text, returncode: int = 0, absent=False,
-    keep_open: bool = False,
+    keep_open: bool = False, still_running: bool = False, delay: float = 0.0,
 ):
-    """subprocess.Popen stood in for the tool: records argv and env, answers text."""
+    """subprocess.Popen stood in for the tool: records argv and env, answers
+    text, and keeps the stand-in itself on the record under ``answer`` (the
+    `closes' case reads the wait's timeouts back from it). With a ``delay``
+    the answer is said at once and its end (the close of the write end)
+    comes that many seconds past the tool's start."""
     calls: list[dict] = []
 
     def popen(argv, **kwargs):
-        calls.append({"argv": list(argv), "env": kwargs.get("env")})
+        answer = None
+        if not absent:
+            answer = _LsofAnswer(
+                text, returncode=returncode, keep_open=keep_open,
+                still_running=still_running, delay=delay,
+            )
+        calls.append({"argv": list(argv), "env": kwargs.get("env"), "answer": answer})
         if absent:
             raise FileNotFoundError(argv[0])
-        return _LsofAnswer(text, returncode=returncode, keep_open=keep_open)
+        return answer
 
     monkeypatch.setattr(subprocess, "Popen", popen)
     return calls
@@ -568,6 +637,32 @@ def _lsof_endless(monkeypatch: pytest.MonkeyPatch, text: str) -> list:
 
     monkeypatch.setattr(subprocess, "Popen", popen)
     return made
+
+
+def test_the_delayed_answer_never_touches_a_closed_write_end():
+    """The delayed answer writes and closes only an end still its own.
+
+    The reader's end of the with-block closes the write end before the
+    delay runs out; the interpreter then hands the number to the next pipe
+    it makes. A thread that keeps the raw number and writes it after its
+    sleep writes the answer into that unrelated pipe (measured on the
+    helper before the guard: os.pipe() took the old write end's number and
+    held the answer's text), so the write and the close ask first whether
+    the end is still the answer's own (co-final-product-407-r2-C1-2)."""
+    answer = _LsofAnswer("p4242\ng4343\nf3\n", delay=0.3)
+    answer.__exit__()  # the reader gives up at once: both its ends closed
+    read_end, write_end = os.pipe()  # the freed numbers, the old write end among them
+    try:
+        time.sleep(0.6)  # past the delay: the thread has woken and decided
+        os.set_blocking(read_end, False)
+        try:
+            leaked = os.read(read_end, 4096)
+        except BlockingIOError:
+            leaked = b""
+        assert leaked == b"", leaked  # nothing of the answer on the new pipe
+    finally:
+        os.close(read_end)
+        os.close(write_end)
 
 
 def _ps_answers_only_for(monkeypatch: pytest.MonkeyPatch, holder: int):
@@ -667,6 +762,34 @@ def test_the_tool_telling_a_holder_of_another_group_admits_nothing(
     assert signal_recorder.nothing_for(SOUND_ID), signal_recorder.calls_for(SOUND_ID)
 
 
+#: the ASCII characters at which ``str.splitlines`` parts a line, read from
+#: the interpreter itself rather than listed by hand (ORCH-2080): the ``f''
+#: shapes below hold one inside the ``f'' line - the line kind whose value
+#: the reader does not read - with a known and an unknown piece behind it
+#: (the ruling's (T5)).
+_LINE_PARTING_SEPS = [
+    c for c in map(chr, range(128))
+    if c != "\n" and len(("a" + c + "b").splitlines()) > 1
+]
+_SEP_NAMES = {
+    "\x0b": "vertical-tab",
+    "\x0c": "form-feed",
+    "\r": "carriage-return",
+    "\x1c": "file-separator",
+    "\x1d": "group-separator",
+    "\x1e": "record-separator",
+}
+#: the ``f''-line shapes this round adds, one per parting character the
+#: round's first shapes did not hold: the carriage return and the form feed
+#: have theirs already (``f-carriage-return'', ``f-form-feed'')
+#: (co-final-product-407-r2-C1-1)
+_F_SEP_SHAPES = {
+    f"f-sep-{_SEP_NAMES[c]}": c
+    for c in _LINE_PARTING_SEPS
+    if _SEP_NAMES[c] not in ("form-feed", "carriage-return")
+}
+
+
 @pytest.mark.parametrize(
     "shape",
     [
@@ -684,6 +807,19 @@ def test_the_tool_telling_a_holder_of_another_group_admits_nothing(
         "partial",  # part of the answer said, then the tool holds its peace (C1-1)
         "floating-f",  # an `f' line with no `p' line above it (r2-C2-1)
         "endless",  # an answer that never ends: the bound between chunks (r2-C2-2)
+        "closes",  # the answer said, its end closed, the tool still running (r2-C2-2)
+        "long-p",  # a `p' line of five thousand digits (ORCH-1560)
+        "long-g",  # a `g' line of five thousand digits (ORCH-1560)
+        "eleven-digits",  # a `p' line padded to eleven digits: the cap (ORCH-1560)
+        "eleven-digits-g",  # a `g' line padded to eleven digits: the cap on `g' (ORCH-1560)
+        "form-feeds",  # the answer parted by form feeds (ORCH-1560)
+        "carriage-returns",  # the answer parted by carriage returns (ORCH-1560)
+        "f-carriage-return",  # a carriage return inside an `f' line, junk behind it (ORCH-2080)
+        "f-form-feed",  # a form feed at the end of an `f' line (ORCH-2080)
+        "f-other-group",  # a carriage return inside an `f' line, another group behind it (ORCH-2080)
+        *sorted(_F_SEP_SHAPES),  # a vertical tab, a file/group/record separator, read from the interpreter (r2-C1-1)
+        "f-as-holder",  # an `f' value that is a living pid, behind a holder gone (r2 reviewer)
+        "endless-soon",  # the seconds bound pinned: a refusal a second late reads red (r2 reviewer)
     ],
 )
 def test_the_tool_not_answering_admits_nothing(
@@ -736,6 +872,87 @@ def test_the_tool_not_answering_admits_nothing(
         # the seconds bound asked between chunks alone ends it (r2-C2-2)
         monkeypatch.setattr(jobs, "_LSOF_MAX_BYTES", 1 << 40)
         endless = _lsof_endless(monkeypatch, _MAC_ANSWER)
+    elif shape == "closes":
+        # the answer said and its end closed, while the tool itself still
+        # counts as running: the wait for the tool's end must meet the same
+        # deadline and refuse, or the stop hangs on it (r2-C2-2). The bound
+        # is the case's own 1.0 s and the answer's end comes half a second in, so the
+        # wait's timeout names what is left of the deadline, not the whole
+        # bound (co-final-product-407-C1-1, the second confirmer's measure)
+        monkeypatch.setattr(jobs, "_LSOF_TIMEOUT", 1.0)
+        closes_calls = _lsof_stand_in(
+            monkeypatch, _MAC_ANSWER, still_running=True, delay=0.5,
+        )
+    elif shape == "long-p":
+        # a `p' line of five thousand sound-looking digits: a line the
+        # reader does not know, not an integer to build (ORCH-1560)
+        _lsof_stand_in(monkeypatch, f"p{'9' * 5000}\ng{SOUND_ID}\n")
+    elif shape == "long-g":
+        # a `g' line of five thousand sound-looking digits under a living
+        # holder: a line the reader does not know, not an integer to build
+        # (ORCH-1560)
+        _lsof_stand_in(monkeypatch, f"p{SOUND_ID + 3}\ng{'9' * 5000}\nf3\n")
+    elif shape == "eleven-digits":
+        # the living holder's pid padded with zeros to eleven digits: a cap
+        # above ten would build the line as an integer, admit the holder and
+        # signal the recorded group (ORCH-1560)
+        _lsof_stand_in(monkeypatch, f"p{SOUND_ID + 3:011d}\ng{SOUND_ID}\nf3\n")
+    elif shape == "eleven-digits-g":
+        # the recorded group padded with zeros to eleven digits under a
+        # living holder: a cap above ten on the `g' letter would build the
+        # line as an integer, admit the pair and signal the recorded group
+        # (ORCH-1560)
+        _lsof_stand_in(monkeypatch, f"p{SOUND_ID + 3}\ng{SOUND_ID:011d}\nf3\n")
+    elif shape == "form-feeds":
+        # the answer parted by form feeds: parted at the line feed alone it
+        # is one line, and not a known one (ORCH-1560)
+        _lsof_stand_in(monkeypatch, _MAC_ANSWER.replace("\n", "\x0c"))
+    elif shape == "carriage-returns":
+        # the answer parted by carriage returns: one line, not a known one
+        # (ORCH-1560)
+        _lsof_stand_in(monkeypatch, _MAC_ANSWER.replace("\n", "\r"))
+    elif shape == "f-carriage-return":
+        # the holder's lines, then an `f' line that carries a carriage
+        # return with an unknown piece behind it: the line is no known line
+        # and spoils the whole answer, where a reader that swallows what
+        # stands behind the carriage return admits the holder and signals
+        # the recorded group (ORCH-2080)
+        _lsof_stand_in(monkeypatch, f"p{SOUND_ID + 3}\ng{SOUND_ID}\nf3\rjunk\n")
+    elif shape == "f-form-feed":
+        # a form feed at the end of the `f' line, before the line feed: one
+        # line the reader does not know, where the base parted there and
+        # refused the empty piece behind it (ORCH-2080)
+        _lsof_stand_in(monkeypatch, f"p{SOUND_ID + 3}\ng{SOUND_ID}\nf3\x0c\n")
+    elif shape == "f-other-group":
+        # a carriage return inside the `f' line and another group's `g'
+        # line behind it, inside the same line: the base parted there and
+        # read the other group, a reader that swallows the line reads the
+        # first group - a known line refuses the answer whole (ORCH-2080)
+        _lsof_stand_in(monkeypatch, f"p{SOUND_ID + 3}\ng{SOUND_ID}\nf3\rg{SOUND_ID_2}\n")
+    elif shape in _F_SEP_SHAPES:
+        # one of the characters str.splitlines parts at, standing inside the
+        # `f' line with junk behind it: the carriage return and the form
+        # feed have their own shapes, this holds the rest - a vertical tab
+        # and the file, group and record separators, read from the
+        # interpreter itself. The line is no known line and spoils the whole
+        # answer, where a reader that swallows what stands behind the
+        # character admits the holder and signals the recorded group
+        # (co-final-product-407-r2-C1-1)
+        sep = _F_SEP_SHAPES[shape]
+        _lsof_stand_in(monkeypatch, f"p{SOUND_ID + 3}\ng{SOUND_ID}\nf3{sep}junk\n")
+    elif shape == "f-as-holder":
+        # the tool's holder is unknown to the process table, and an `f' line
+        # names a descriptor whose number is a living process's pid: the
+        # descriptor's value is no holder of its own (the reviewer's break,
+        # r2; red where the reader takes it for one)
+        _lsof_stand_in(monkeypatch, f"p{SOUND_ID + 7}\ng{SOUND_ID}\nf{SOUND_ID + 3}\n")
+    elif shape == "endless-soon":
+        # the endless answer again, under a join that pins the bound: the
+        # reader with its bound refuses inside 0.6 s; a bound loosened by a
+        # second refuses a second late and reads red here (the reviewer's
+        # break, r2)
+        monkeypatch.setattr(jobs, "_LSOF_MAX_BYTES", 1 << 40)
+        endless = _lsof_endless(monkeypatch, _MAC_ANSWER)
     else:  # "gone": the tool's holder is not a living process any more
         _lsof_stand_in(monkeypatch, _MAC_ANSWER)
     if shape == "gone":
@@ -752,20 +969,47 @@ def test_the_tool_not_answering_admits_nothing(
         with _hold(store / f"{key}.lock"):
             outcome["answer"] = env_module.stop(root_of(tmp_path), None, terminal=True)
 
-    if shape in ("partial", "endless"):
+    if shape in ("partial", "endless", "closes", "endless-soon"):
         # run in a thread, joined with a timeout: a reader that waits for the
         # tool's end past its bound reads red here and does not hang (C1-1)
         worker = threading.Thread(target=_the_stop, daemon=True)
         worker.start()
-        worker.join(timeout=5.0)
+        worker.join(timeout=0.6 if shape == "endless-soon" else 5.0)
         waited = worker.is_alive()
-        if shape == "endless":
+        if shape in ("endless", "endless-soon"):
             for answer_ in endless:
                 answer_.ended = True  # a reader still at it reads a refusing line, then the end
             worker.join(timeout=10.0)  # the stop is over before the recorder leaves
         assert not waited, "the stop waited on the tool past its bound"
     else:
         _the_stop()
+    if shape == "closes":
+        # the wait for the tool's end was given a timeout, and it is at most
+        # the bound this test set: the case's refusal alone does not tell
+        # what the wait was given, so the timeouts are read back off the
+        # stand-in - a wait pinned to any other number, or a bare wait, reads
+        # red here (r2-C2-2, the wait on the read's deadline)
+        waits = closes_calls[0]["answer"].waits
+        given = [one for one in waits if one is not None]
+        assert given, waits  # a timeout was given: no bare wait for the tool's end
+        assert max(given) <= jobs._LSOF_TIMEOUT, waits
+        # the deadline is one and the answer spent 0.5 s of it on the pipe:
+        # the wait was given the remainder, not the whole bound (a wait
+        # pinned to _LSOF_TIMEOUT reads 1.0 here and turns the case red,
+        # co-final-product-407-C1-1)
+        assert max(given) <= jobs._LSOF_TIMEOUT - 0.5 + 0.1, waits
+        # and every wait was given a timeout that ends inside the deadline
+        # itself, however late the wait was asked: a timeout computed before
+        # a select that then blocked - a stale remainder of the deadline -
+        # carries the blocked time twice and overshoots here as in its value
+        # (the stale-remainder row, co-final-product-407-C1-1)
+        record = closes_calls[0]["answer"]
+        ends = [
+            at + one
+            for at, one in zip(record.wait_at, record.waits)
+            if one is not None
+        ]
+        assert max(ends) <= record.opened_at + jobs._LSOF_TIMEOUT + 0.05, ends
     answer, code = outcome["answer"]
     lock = str(store / f"{key}.lock")
     assert answer == {"ok": False, "stopped": [], "error": SENTENCE_FOR.format(lock=lock)}
@@ -1033,8 +1277,9 @@ def test_the_workers_lost_orphan_kills_where_both_checks_admit(
             marks=pytest.mark.skipif(
                 not Path("/proc").is_dir(),
                 reason="the case's second look is the system's own walk of /proc; where "
-                "no /proc stands that look answers True and the start answers ok "
-                "(ORCH-1626; the product's fault there is ORCH-1669)",
+                "no /proc stands the walk the case exercises is not the one that "
+                "runs, and since co-final-product-335 (the cure of ORCH-1669) the "
+                "start refuses this world there too",
             ),
         ),
     ],
@@ -1054,9 +1299,12 @@ def test_the_next_start_refuses_with_the_sentence(
     then the second look, ``group_has_live_member``, which walks /proc where
     a system keeps one and answers True where it keeps none); the cases
     differ in which step says it (ORCH-1626). In the first three a stand-in
-    of the test says it: on a system without /proc those cases are green
-    only because the stand-in says so, while on a system with /proc the
-    system's own walk says the same of the made-up id. In the fourth nothing
+    of the test says it, while on a system with /proc the system's own walk
+    says the same of the made-up id. Since co-final-product-335 each case
+    holds the start's refusal whatever the second look says - the start's
+    row 2 refuses a record whose living group nothing holds to be the
+    product's - and the second look's own guards are held by
+    test_co_late_tools_plugin.py's two zombie tests. In the fourth nothing
     is stood in:
 
     ``the-systems``: the probe answers that no group has the id
@@ -1065,33 +1313,42 @@ def test_the_next_start_refuses_with_the_sentence(
 
     ``none-as-without-proc``: the same probe, and the second look stood in
     by what it answers where no /proc stands (True). With the product as
-    written that stand-in is never reached: the case holds only that the
-    probe's answer alone decides, and it plays no real macOS. It turns red
-    where the probe's answer stops standing.
+    written that stand-in is never reached: the case holds that the start
+    refuses whatever the second look says, and it plays no real macOS. That
+    the probe's answer alone decides is held by no case: with the probe
+    swallowed the start gives the same refusal through its row 2, the check
+    of the product's group, so the probe's row left the table (ORCH-2081).
 
     ``no-live-member-as-with-proc``: the probe is left to the recorder's
     swallow, as this test first had it (a group answers the probe), and the
     second look is stood in by what /proc tells of a group without a living
-    member (False): here the second look decides. It turns red where the
-    second look is dropped.
+    member (False): the case holds the start's refusal whatever the second
+    look says, and the second look's dropping is held by
+    test_co_late_tools_plugin.py::
+    test_a_zombie_is_not_a_live_process_or_group, which turns red under it.
 
     ``the-base-world-with-proc``: this test as it first stood, kept for a
     system with /proc and skipped where /proc is no folder: the probe is
     left to the recorder's swallow and the second look is the system's own
-    walk of /proc, which finds no member of the made-up group. It turns red
-    where that walk answers that a member lives, or is dropped.
+    walk of /proc, which finds no member of the made-up group. The case
+    holds the start's refusal whatever that walk says, and the walk's own
+    guard is held by test_co_late_tools_plugin.py::
+    test_a_live_group_with_a_zombie_member_is_live, which turns red under
+    the walk's break.
 
     NO CASE REACHES ROW 2 OF THE START'S LOOP (the row that answers ok for a
-    product that reads as running), SO THE HOSTED macOS LEG READS GREEN
-    WHILE ORCH-1669 STANDS. No case says anything of a recorded id whose
-    group lives: a living process that leads its own group and was born
-    after the record's mark (a process id come round since). There the start
-    as written answers ok, exit 0, where the page of env stop says it
-    refuses with this sentence (ORCH-1669). That answer is what the
-    hosted macOS leg of the run 48047563029 read from this test as it first
-    stood: the swallowed probe, and without /proc a second look that answers
-    True, made the made-up group read as alive. A test of that world is not
-    this test."""
+    product that reads as running), SO THE HOSTED macOS LEG READS GREEN. No
+    case says anything of a recorded id whose group lives: a living process
+    that leads its own group and was born after the record's mark (a process
+    id come round since). Since co-final-product-335, the cure of ORCH-1669,
+    the start's row 2 answers ok over a running record only where its living
+    group is held to be the product's by the stop's own judgement, and
+    refuses with this sentence otherwise. The hosted macOS leg of the run
+    48047563029 read from this test as it first stood a start that answered
+    ok over a record whose group nothing held to be the product's: the
+    swallowed probe, and without /proc a second look that answers True, made
+    the made-up group read as alive. A test of that world is not this
+    test."""
     if second_look == "the-base-world-with-proc":
         pass  # nothing stood in: the recorder's swallow, the system's own walk
     elif second_look == "no-live-member-as-with-proc":

@@ -82,8 +82,8 @@
   {
     "id": "co-final-product-229-ORCH-1401-fd-field",
     "file": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
-    "old": "        elif line.startswith(\"f\") and current is not None:\n            pass  # one open descriptor of the holder above; its value unread\n",
-    "new": "        elif line.startswith(\"f\") and current is not None and False:\n            pass  # one open descriptor of the holder above; its value unread\n",
+    "old": "        elif line.startswith(\"f\") and current is not None and line.isprintable():\n            pass  # one open descriptor of the holder above; its value unread\n",
+    "new": "        elif line.startswith(\"f\") and current is not None and line.isprintable() and False:\n            pass  # one open descriptor of the holder above; its value unread\n",
     "tests": [
       "tests/unit/test_co_final_product_229_round.py::test_the_tool_tells_a_living_holder_of_the_recorded_group"
     ],
@@ -112,8 +112,8 @@
   {
     "id": "co-final-product-229-r2-C1-2-exit-status",
     "file": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
-    "old": "            if proc.wait() != 0:\n                return None\n",
-    "new": "            proc.wait()\n",
+    "old": "                if proc.wait(timeout=max(end - time.monotonic(), 0)) != 0:\n                    return None\n",
+    "new": "                proc.wait(timeout=max(end - time.monotonic(), 0))\n",
     "tests": [
       "tests/unit/test_co_final_product_229_round.py::test_the_tool_not_answering_admits_nothing"
     ],
@@ -132,8 +132,8 @@
   {
     "id": "co-final-product-229-r2-C1-2-g-without-p",
     "file": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
-    "old": "        elif line.startswith(\"g\") and line[1:].isdigit() and current is not None:\n",
-    "new": "        elif line.startswith(\"g\") and line[1:].isdigit():\n",
+    "old": "        elif line.startswith(\"g\") and _known_id(line[1:]) and current is not None:\n",
+    "new": "        elif line.startswith(\"g\") and _known_id(line[1:]):\n",
     "tests": [
       "tests/unit/test_co_final_product_229_round.py::test_the_tool_not_answering_admits_nothing"
     ],
@@ -152,7 +152,7 @@
   {
     "id": "co-final-product-229-r2-C1-2-p-digits",
     "file": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
-    "old": "        if line.startswith(\"p\") and line[1:].isdigit():\n",
+    "old": "        if line.startswith(\"p\") and _known_id(line[1:]):\n",
     "new": "        if line.startswith(\"p\"):\n",
     "tests": [
       "tests/unit/test_co_final_product_229_round.py::test_the_tool_not_answering_admits_nothing"
@@ -162,8 +162,8 @@
   {
     "id": "co-final-product-229-r2-C2-1-floating-f",
     "file": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
-    "old": "        elif line.startswith(\"f\") and current is not None:\n",
-    "new": "        elif line.startswith(\"f\"):\n",
+    "old": "        elif line.startswith(\"f\") and current is not None and line.isprintable():\n",
+    "new": "        elif line.startswith(\"f\") and line.isprintable():\n",
     "tests": [
       "tests/unit/test_co_final_product_229_round.py::test_the_tool_not_answering_admits_nothing[floating-f]"
     ],
@@ -187,17 +187,7 @@
     "tests": [
       "tests/unit/test_env_head_cli.py::test_story_unchanged"
     ],
-    "why": "ORCH-1310, a landed test the unit's rounds missed: the row-1 test of the env start pins the product record's keys - eighteen with the start mark a start writes; a start that writes no mark leaves the base's seventeen and the test's key set and count turn red"
-  },
-  {
-    "id": "orch-1626-the-probe-swallowed-again",
-    "file": "next/tests/unit/test_co_final_product_229_round.py",
-    "old": "        if pid == gone and sig == 0:\n            raise ProcessLookupError(errno.ESRCH, \"No such process\")",
-    "new": "        if pid == gone and sig == 0:\n            return  # swallowed again, as the recorder alone answers",
-    "tests": [
-      "tests/unit/test_co_final_product_229_round.py::test_the_next_start_refuses_with_the_sentence[none-as-without-proc]"
-    ],
-    "why": "ORCH-1626: the start-loop test says at the signal-zero probe that the recorded group has no member; with the probe only swallowed again and the product's second look answering as it does where no /proc stands, the made-up group reads as alive, the start answers the recorded product with exit 0 (row 2 of its loop) and the case that plays a system without /proc turns red on every machine, as the hosted macOS leg of the run 48047563029 read the test before the repair"
+    "why": "ORCH-1310, a landed test the unit's rounds missed: the row-1 test of the env start pins the product record's keys - eighteen, where _product_record builds seventeen and the start's launch write adds the eighteenth (the mark); a start that writes no mark leaves the base's seventeen and the test's key-set line turns red (the count line is never reached)"
   },
   {
     "id": "orch-1626-J3-the-second-look-dropped",
@@ -205,9 +195,10 @@
     "old": "    return group_has_live_member(pid)",
     "new": "    return True  # the second look dropped: the probe's answer alone",
     "tests": [
-      "tests/unit/test_co_final_product_229_round.py::test_the_next_start_refuses_with_the_sentence[no-live-member-as-with-proc]"
+      "tests/unit/test_co_late_tools_plugin.py::test_a_zombie_is_not_a_live_process_or_group",
+      "tests/unit/test_co_late_tools_plugin.py::test_a_live_group_with_a_zombie_member_is_live"
     ],
-    "why": "ORCH-1626, the mutant J3 of the repair's independent reviewer: ::_group_alive's second look is dropped, so a group that answers the signal-zero probe reads as alive although no member of it lives; the start then answers the recorded product with exit 0 (row 2 of its loop) where it refuses with the sentence, and the case that leaves the probe to the recorder's swallow and stands the second look in by what /proc tells of a group without a living member turns red by its own `assert code == 1`, as the test held it before the probe was made to answer"
+    "why": "ORCH-1626, the mutant J3 of the repair's independent reviewer: ::_group_alive's second look is dropped, so a group that answers the signal-zero probe reads as alive although no member of it lives. Held since co-final-product-335 (the cure of ORCH-1669: a start over a running record refuses unless its living group is held to be the product's by the stop's own judgement) by the two landed zombie tests, both red under this break (ORCH-2081's check measured each): without the second look the all-zombie group reads live and the tests that decline it turn red, while the round file's [no-live-member-as-with-proc] case passes under the break - the start refuses whatever the second look says"
   },
   {
     "id": "orch-1626-G1-the-walk-ends-true",
@@ -215,9 +206,10 @@
     "old": "        if member and fields[0] != b\"Z\":\n            return True\n    return False",
     "new": "        if member and fields[0] != b\"Z\":\n            return True\n    return True  # the walk ends True: a group without a living member reads as live",
     "tests": [
-      "tests/unit/test_co_final_product_229_round.py::test_the_next_start_refuses_with_the_sentence[the-base-world-with-proc]"
+      "tests/unit/test_co_late_tools_plugin.py::test_a_live_group_with_a_zombie_member_is_live",
+      "tests/unit/test_co_late_tools_plugin.py::test_a_zombie_is_not_a_live_process_or_group"
     ],
-    "why": "ORCH-1626, the mutant G1 of the repair's independent reviewer: the walk of /proc that ::group_has_live_member makes ends True where it found no living member, so a group that answers the signal-zero probe and has no living member reads as alive and the start answers the recorded product with exit 0 (row 2 of its loop) where it refuses with the sentence; the case that stands nothing in (the recorder's swallow, the system's own walk: the test as it first stood) turns red by its own `assert code == 1`"
+    "why": "ORCH-1626, the mutant G1 of the repair's independent reviewer: the walk of /proc that ::group_has_live_member makes ends True where it found no living member, so a group that answers the signal-zero probe and has no living member reads as alive. Held since co-final-product-335 (the cure of ORCH-1669: a start over a running record refuses unless its living group is held to be the product's by the stop's own judgement) by the two landed zombie tests, both red under this break (ORCH-2081's check measured each): the walk that ends True reads the all-zombie group live and the tests that decline it turn red, while the round file's [the-base-world-with-proc] case passes under the break - the start refuses whatever the walk says"
   },
   {
     "id": "orch-1626-R1-the-base-words-branch-answers-ok",
@@ -228,5 +220,139 @@
       "tests/unit/test_co_final_product_229_round.py::test_the_next_start_refuses_where_the_mark_says_the_products_and_no_group_lives"
     ],
     "why": "ORCH-1626, the mutant R1 of the repair's independent reviewer: the refusing row's other branch (the record's group held to be the product's, or no record) answers ok for a record instead of refusing, so a start beside a held lock whose recorded group does not live answers the recorded product with exit 0; the start test whose leader's mark is the record's and whose probe answers that no such group lives turns red by its own `assert code == 1`"
+  },
+  {
+    "id": "co-final-product-229-r2-C2-2-bounded-wait",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
+    "old": "                if proc.wait(timeout=max(end - time.monotonic(), 0)) != 0:\n",
+    "new": "                if proc.wait() != 0:\n",
+    "tests": [
+      "tests/unit/test_co_final_product_229_round.py::test_the_tool_not_answering_admits_nothing[closes]"
+    ],
+    "why": "co-final-product-229-r2-C2-2, its first part: the wait for the tool's end out from under the deadline - the 'closes' shape's tool says its answer, closes its output and keeps running, and the bare wait of the reader does not come back (the stop's joined thread is still alive when the join gives up), where the product refuses at the bound, so the test turns red"
+  },
+  {
+    "id": "orch-1560-the-ten-digit-cap",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
+    "old": "        if line.startswith(\"p\") and _known_id(line[1:]):\n",
+    "new": "        if line.startswith(\"p\") and line[1:].isdigit():\n",
+    "tests": [
+      "tests/unit/test_co_final_product_229_round.py::test_the_tool_not_answering_admits_nothing[long-p]"
+    ],
+    "why": "ORCH-1560: the ten-digit cap lifted from a known line - the 'long-p' shape's p line of five thousand sound-looking digits is built as an integer again, the interpreter's bound on an integer's text raises the ValueError out of the reader and out of the stop, and the test errors instead of answering the sentence at exit 1"
+  },
+  {
+    "id": "orch-1560-the-line-feed-alone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
+    "old": "    if text.endswith(\"\\n\"):\n        text = text[:-1]  # the tool's last line ends with the line feed it owes\n    for line in text.split(\"\\n\"):\n",
+    "new": "    for line in bytes(out).decode(\"ascii\", errors=\"replace\").splitlines():\n",
+    "tests": [
+      "tests/unit/test_co_final_product_229_round.py::test_the_tool_not_answering_admits_nothing[form-feeds]",
+      "tests/unit/test_co_final_product_229_round.py::test_the_tool_not_answering_admits_nothing[carriage-returns]"
+    ],
+    "why": "ORCH-1560: the answer parted the way str.splitlines parts it again - a form feed or a carriage return parts lines as a line feed does, the 'form-feeds' and 'carriage-returns' shapes' one-line answers are read as holder lines and their holder is admitted, so the recorder records the TERM and the KILL and the tests turn red"
+  },
+  {
+    "id": "co-final-product-229-r2-reviewer-f-as-holder",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
+    "old": "        elif line.startswith(\"f\") and current is not None and line.isprintable():\n            pass  # one open descriptor of the holder above; its value unread\n",
+    "new": "        elif line.startswith(\"f\") and current is not None and line.isprintable():\n            holders[int(line[1:])] = holders[current]\n",
+    "tests": [
+      "tests/unit/test_co_final_product_229_round.py::test_the_tool_not_answering_admits_nothing[f-as-holder]"
+    ],
+    "why": "the reviewer's break on the unit's tests-only repair (r2): an `f` line's value read as a holder's pid with the group above it - the 'f-as-holder' shape's descriptor number is a living process's pid behind a holder the process table does not know, so the living pid is admitted as the holder and the recorder records the TERM and the KILL, turning the test red"
+  },
+  {
+    "id": "co-final-product-229-r2-reviewer-bound-pinned",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
+    "old": "                if left <= 0:\n                    proc.kill()  # past the seconds bound: not a known answer\n                    return None\n",
+    "new": "                if left <= -1.0:\n                    proc.kill()  # past the seconds bound: not a known answer\n                    return None\n",
+    "tests": [
+      "tests/unit/test_co_final_product_229_round.py::test_the_tool_not_answering_admits_nothing[endless-soon]"
+    ],
+    "why": "the reviewer's break on the unit's tests-only repair (r2): the seconds bound loosened by one second, which 'endless' alone does not see - the reader then refuses about a second past its deadline, outside the 'endless-soon' case's 0.6 s join, so the case's `not waited` assertion turns red; the bound at its letter refuses inside the join and the case pins the bound"
+  },
+  {
+    "id": "orch-1560-the-g-line-cap",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
+    "old": "        elif line.startswith(\"g\") and _known_id(line[1:]) and current is not None:\n",
+    "new": "        elif line.startswith(\"g\") and line[1:].isdigit() and current is not None:\n",
+    "tests": [
+      "tests/unit/test_co_final_product_229_round.py::test_the_tool_not_answering_admits_nothing[long-g]"
+    ],
+    "why": "ORCH-1560: the ten-digit cap lifted from a known `g' line - the 'long-g' shape's g line of five thousand sound-looking digits, under a living holder, is built as an integer again, the interpreter's bound on an integer's text raises the ValueError out of the reader and out of the stop, and the test errors instead of answering the sentence at exit 1"
+  },
+  {
+    "id": "orch-1560-ten-is-the-cap",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
+    "old": "_LSOF_ID_DIGITS = 10\n",
+    "new": "_LSOF_ID_DIGITS = 4300\n",
+    "tests": [
+      "tests/unit/test_co_final_product_229_round.py::test_the_tool_not_answering_admits_nothing[eleven-digits]"
+    ],
+    "why": "ORCH-1560: the cap of ten unpinned - with the limit at 4,300 the 'eleven-digits' shape's p line, the living holder's pid padded with zeros to eleven digits, is a known line again, its holder is admitted and the recorded group is signalled, so the recorder records the TERM and the KILL and the test turns red"
+  },
+  {
+    "id": "co-final-product-229-r2-C2-2-wait-on-the-deadline",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
+    "old": "                if proc.wait(timeout=max(end - time.monotonic(), 0)) != 0:\n",
+    "new": "                if proc.wait(timeout=60) != 0:\n",
+    "tests": [
+      "tests/unit/test_co_final_product_229_round.py::test_the_tool_not_answering_admits_nothing[closes]"
+    ],
+    "why": "co-final-product-229-r2-C2-2, the wait tied to the read's deadline: the `closes' case refuses at any bound the wait is given, so the refusal alone does not show what the wait was given - the stand-in records every timeout wait takes, the case reads them back and holds that one was given and it is at most the case's own bound of 0.2 s, so a wait pinned to 60 instead of what is left of the deadline turns the case red"
+  },
+  {
+    "id": "orch-2080-the-f-line-known-printable",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
+    "old": "        elif line.startswith(\"f\") and current is not None and line.isprintable():\n",
+    "new": "        elif line.startswith(\"f\") and current is not None:\n",
+    "tests": [
+      "tests/unit/test_co_final_product_229_round.py::test_the_tool_not_answering_admits_nothing[f-carriage-return]"
+    ],
+    "why": "ORCH-2080's cure taken back: an f line taken without the printable test swallows a carriage return, a form feed, a vertical tab or one of the separators 0x1c to 0x1e together with what stands behind it, the holder of the lines above is admitted and the stop signals the recorded group where the cured reader answers the sentence at exit 1 - the [f-carriage-return] shape's recorder then records the TERM and the KILL"
+  },
+  {
+    "id": "co-final-product-229-r2-C2-2-wait-on-what-is-left",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
+    "old": "                if proc.wait(timeout=max(end - time.monotonic(), 0)) != 0:\n",
+    "new": "                if proc.wait(timeout=_LSOF_TIMEOUT) != 0:\n",
+    "tests": [
+      "tests/unit/test_co_final_product_229_round.py::test_the_tool_not_answering_admits_nothing[closes]"
+    ],
+    "why": "co-final-product-229-r2-C2-2, the wait tied to what is left of the read's one deadline (the unit's second confirmer's measure, co-final-product-407-C1-1): the `closes' case plays under a bound of 1.0 s with the answer's end half a second in, so the deadline's remainder is about 0.5 s - the stand-in records the timeout the wait takes, and a wait pinned to the whole bound reads 1.0 against the case's 0.6 and turns it red beside the refusal the two first assertions still hold"
+  },
+  {
+    "id": "orch-1560-the-g-line-cap-at-ten",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
+    "old": "        elif line.startswith(\"g\") and _known_id(line[1:]) and current is not None:\n",
+    "new": "        elif line.startswith(\"g\") and line[1:].isdigit() and len(line[1:]) <= 20 and current is not None:\n",
+    "tests": [
+      "tests/unit/test_co_final_product_229_round.py::test_the_tool_not_answering_admits_nothing[eleven-digits-g]"
+    ],
+    "why": "ORCH-1560, the cap on the `g' letter beside the `p' letter's: a g line of eleven digits under a living holder reads as a known line where the cap is loosened, the pair of holder and group is admitted and the stop signals the recorded group - the [eleven-digits-g] shape's recorder then records the TERM and the KILL"
+  },
+  {
+    "id": "co-final-product-407-r2-wait-on-a-stale-remainder",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
+    "old": "                if proc.wait(timeout=max(end - time.monotonic(), 0)) != 0:\n",
+    "new": "                if proc.wait(timeout=left) != 0:\n",
+    "tests": [
+      "tests/unit/test_co_final_product_229_round.py::test_the_tool_not_answering_admits_nothing[closes]"
+    ],
+    "why": "co-final-product-407-C1-1, the wait given a remainder computed before the reader's last select blocked: with the stand-in's answer saying its text at once and closing its end after the delay (the real tool's shape), the select that waits for the answer's end holds the reader while the stale remainder keeps its old size, so the wait carries the blocked time twice and outlives the deadline - the [closes] case reads the overshoot out of the stand-in's wait record (each wait's end against the one deadline) and its timeouts' values, and turns red"
+  },
+  {
+    "id": "orch-2080-the-f-line-two-characters-listed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
+    "old": "        elif line.startswith(\"f\") and current is not None and line.isprintable():\n",
+    "new": "        elif line.startswith(\"f\") and current is not None and \"\\r\" not in line and \"\\x0c\" not in line:\n",
+    "tests": [
+      "tests/unit/test_co_final_product_229_round.py::test_the_tool_not_answering_admits_nothing[f-sep-vertical-tab]",
+      "tests/unit/test_co_final_product_229_round.py::test_the_tool_not_answering_admits_nothing[f-sep-file-separator]",
+      "tests/unit/test_co_final_product_229_round.py::test_the_tool_not_answering_admits_nothing[f-sep-group-separator]",
+      "tests/unit/test_co_final_product_229_round.py::test_the_tool_not_answering_admits_nothing[f-sep-record-separator]"
+    ],
+    "why": "ORCH-2080's cure narrowed to a list of two characters: a test that refuses the carriage return and the form feed alone admits the vertical tab and the separators 0x1c to 0x1e, the characters str.splitlines parts at beside them, and swallows what stands behind each - the four [f-sep-*] shapes' holders are admitted and the stop signals the recorded group where the cured reader answers the sentence at exit 1, so each shape's case turns red"
   }
 ]

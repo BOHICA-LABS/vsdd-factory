@@ -517,6 +517,21 @@ _LSOF_BIN = "/usr/sbin/lsof"
 #: admits nothing.
 _LSOF_TIMEOUT = 5.0
 _LSOF_MAX_BYTES = 1_048_576
+#: The longest run of digits a ``p`` or ``g`` line of the tool's answer may
+#: carry and still be a known line (ORCH-1560): a pid or a group id fits in
+#: ten, so the interpreter's limit on an integer's text (4,300 digits) is
+#: never met. The round file's ``long-p`` and ``long-g`` shapes hold a line
+#: past the cap refused on either letter, and its ``eleven-digits`` shape
+#: holds the cap itself at ten
+#: (tests/unit/test_co_final_product_229_round.py).
+_LSOF_ID_DIGITS = 10
+
+
+def _known_id(digits: str) -> bool:
+    """One to ten ASCII digits: the body of a ``p`` or ``g`` line the reader
+    of the tool's answer knows (ORCH-1560). Anything else - letters, an
+    empty rest, a longer run of digits - is no known line."""
+    return digits.isdigit() and len(digits) <= _LSOF_ID_DIGITS
 
 
 def _ps_start(pid: int) -> int | None:
@@ -653,11 +668,20 @@ def _lsof_holders(lock_path: Path) -> dict[int, int] | None:
     standard output within ``_LSOF_TIMEOUT`` seconds - each chunk taken
     with ``read1``, so the seconds bound is checked between chunks and a
     tool that says part of its answer and then holds its peace is still
-    refused at the bound - standard output alone. ``None`` wherever the
-    answer is not exactly that - the tool absent, failed (a non-zero
-    status), timed out, past the byte bound, or a line the reader does not
-    know (an ``f`` line with no holder above it among them) - and clause
-    (b) then admits nothing (ORCH-1401).
+    refused at the bound - standard output alone. The wait for the tool's
+    end is bounded by the same deadline: a tool that says its answer, ends
+    its output and outlives the bound is refused with the rest (the round
+    file's ``closes`` shape). The answer is parted at the line feed alone -
+    a carriage return or a form feed stands inside the line it separates
+    (``form-feeds``, ``carriage-returns``) - and a ``p`` or ``g`` line is
+    known only as one to ten ASCII digits (``long-p``, ``eleven-digits-g``;
+    ORCH-1560).
+    ``None`` wherever the answer is not exactly that - the tool absent,
+    failed (a non-zero status), timed out, past the byte bound, or a line
+    the reader does not know (an ``f`` line with no holder above it, and an
+    ``f`` line that carries a control character, ``f-carriage-return`` among
+    the shapes, among them) - and clause (b) then admits nothing
+    (ORCH-1401; ORCH-2080).
     """
     try:
         proc = subprocess.Popen(
@@ -692,18 +716,25 @@ def _lsof_holders(lock_path: Path) -> dict[int, int] | None:
                 if len(out) > _LSOF_MAX_BYTES:
                     proc.kill()  # past the bytes bound: not a known answer
                     return None
-            if proc.wait() != 0:
+            try:
+                if proc.wait(timeout=max(end - time.monotonic(), 0)) != 0:
+                    return None
+            except subprocess.TimeoutExpired:
+                proc.kill()  # the tool outlived its seconds bound: no answer
                 return None
         finally:
             watcher.close()
     holders: dict[int, int] = {}
     current: int | None = None
-    for line in bytes(out).decode("ascii", errors="replace").splitlines():
-        if line.startswith("p") and line[1:].isdigit():
+    text = bytes(out).decode("ascii", errors="replace")
+    if text.endswith("\n"):
+        text = text[:-1]  # the tool's last line ends with the line feed it owes
+    for line in text.split("\n"):
+        if line.startswith("p") and _known_id(line[1:]):
             current = int(line[1:])
-        elif line.startswith("g") and line[1:].isdigit() and current is not None:
+        elif line.startswith("g") and _known_id(line[1:]) and current is not None:
             holders[current] = int(line[1:])
-        elif line.startswith("f") and current is not None:
+        elif line.startswith("f") and current is not None and line.isprintable():
             pass  # one open descriptor of the holder above; its value unread
         else:
             return None  # a line the reader does not know

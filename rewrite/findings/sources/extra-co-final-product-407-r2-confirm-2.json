@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-407-r2-C2-1",
+    "origin": "co-final-product-407-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_229_round.py::_LsofAnswer.__init__ (_answer_later, the guard `if answer._write_side is not None:` at line 525); ::test_the_delayed_answer_never_touches_a_closed_write_end",
+    "problem": "Introduced by the fix of co-final-product-407-r2-C1-2. The fix added one new condition: the at-once write in _answer_later runs only while answer._write_side is not None. No test turns red when that condition is broken. Measured in a scratch copy of the mark, through the queue: with the write left under the lock but the condition dropped, ::test_the_delayed_answer_never_touches_a_closed_write_end reads 1 passed in 5 runs of 5. The test is red only on the old helper, which wrote after its sleep (3 failed of 3, b'p4242\\ng4343\\nf3\\n' found on the new pipe). The write now happens as soon as the thread starts, and Thread.start returns only after the thread is running, so in practice the thread writes before the test's __exit__. The test therefore never reaches the race the condition exists for: __exit__ closes the end, the number is reused, and only then does the thread write. The fixer's account says the test is red on the unguarded helper. That holds only for the helper as the check found it, not for the current helper with the guard removed.",
+    "proposed_resolution": "Tests only. Add a test that runs the thread's body only after the reader's end, so the race is deterministic. Stand threading.Thread in with a class whose __init__ keeps target= and whose start() runs nothing, and stand time.sleep in with a no-op (monkeypatch both). Then build _LsofAnswer('p4242\\ng4343\\nf3\\n', delay=0.3), call __exit__(), make os.pipe(), call the kept target, and assert the new pipe's read end holds nothing (non-blocking read, BlockingIOError meaning empty). Measured in the scratch copy: 3 passed of 3 on the mark, and 2 failed of 2 with the condition dropped (the new pipe held the answer's text). Add the break row co-final-product-407-r2-the-delayed-write-unguarded to co_final_product_229_breaks.json. Its file is the round file; old is the three lines `with answer._closing:` / `if answer._write_side is not None:` / `os.write(write, text.encode(\"utf-8\"))`; new is the same with the if line removed and the write dedented under the with. It is red by the new test. Run the table whole.",
+    "packages": ["E1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-407-r2-C2-2",
+    "origin": "co-final-product-407-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_229_round.py::_lsof_stand_in (docstring, line 583) and ::test_the_tool_not_answering_admits_nothing (the [closes] comment, line 878); next/tests/unit/co_final_product_229_breaks.json (row co-final-product-229-r2-C2-2-wait-on-what-is-left, its why, line 323)",
+    "problem": "Introduced by the fix of co-final-product-407-C1-1. That fix reordered the delayed answer: it now says its text at once and closes the write end after the delay. Three texts still describe the old order, in which the text arrived after the delay. (1) _lsof_stand_in's docstring: 'A ``delay`` puts the answer's arrival that many seconds past the tool's start.' (2) The [closes] comment: 'the answer is half a second in'. (3) The why of row co-final-product-229-r2-C2-2-wait-on-what-is-left: 'with the answer half a second in'. With the current helper the text reaches the reader at once, and only the end of the answer comes 0.5 s in. A reader of these lines would build a case on the wrong shape. The stale-remainder row's own why states the new order correctly.",
+    "proposed_resolution": "Words only; no code, assertion or row's old/new moves. (1) _lsof_stand_in: 'A ``delay`` says the answer's text at once and keeps its end open that many seconds past the tool's start.' (2) the [closes] comment: 'the answer's end is half a second in'. (3) the row's why: 'with the answer's end half a second in'. Then run the table whole; it should still read every row held.",
+    "packages": ["E1"],
+    "on_slice_path": false
+  }
+]

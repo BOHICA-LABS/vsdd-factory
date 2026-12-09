@@ -1,0 +1,8 @@
+[
+  {
+    "id": "ORCH-1560",
+    "outcome": "not-fixed",
+    "what_was_done": "Fixed in code, not held by tests in one part. Played directly on _lsof_holders in a git-archive export of the mark 9894668d, with stand-in tools of my own at _LSOF_BIN: on the base a 5,000-digit p line and a 5,000-digit g line both raise ValueError, and answers parted by FF, CR, CRLF, VT or 0x1c are admitted as {100: 200}. On the mark all of them answer None. Rows orch-1560-the-ten-digit-cap and orch-1560-the-line-feed-alone are red ([long-p]; [form-feeds] and [carriage-returns]). STILL OPEN: (1) The g half of part (1) is held by no test. The product line the fix changed for it, jobs.py:730 (`elif line.startswith(\"g\") and _known_id(line[1:]) and current is not None:`), put back to `line[1:].isdigit()` leaves the whole round file green (57 passed). Under that break a direct play of the answer `p100\\ng<5,000 nines>\\nf3\\n` raises ValueError again. This breaks the round's ruling (5): every product line changed needs a test that fails without it and a row of breaks. (2) The ten-digit cap itself is pinned by no test. With `_LSOF_ID_DIGITS = 4300` the parametrized test stays green (20 passed), yet the comment at jobs.py:520-524 says the long-p shape 'holds the cap'. It holds only that a 5,000-digit line is refused.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py::_lsof_holders (line 730) and the _LSOF_ID_DIGITS comment (lines 520-524); next/tests/unit/test_co_final_product_229_round.py::test_the_tool_not_answering_admits_nothing; next/tests/unit/co_final_product_229_breaks.json"
+  }
+]

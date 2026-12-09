@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-407-C1-1",
+    "origin": "co-final-product-407, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_229_round.py::_LsofAnswer.wait and ::test_the_tool_not_answering_admits_nothing[closes]",
+    "problem": "Introduced with the fix of co-final-product-229-r2-C2-2. The 'closes' case does not tie the wait's bound to the read's deadline. When still_running is set, the stand-in's wait raises subprocess.TimeoutExpired at once for any timeout that is not None: [closes] runs in 0.00 s. So a reader whose wait carries some other bound stays green. Measured in a git-archive export of the mark 9894668d: with `proc.wait(timeout=60)` in place of `proc.wait(timeout=max(end - time.monotonic(), 0))`, [closes] passes (1 passed in 0.67 s). Under the same break, a direct play of _lsof_holders with _LSOF_TIMEOUT = 1.0 and a real stand-in tool of my own waits 3.01 s and returns {100: 200}, which is the defect of r2-C2-2 part (1) back. The tool prints `p100\\ng200\\nf3\\n`, closes its output and runs `exec sleep 3`. The cured product answers None at 1.00 s. The case holds that the wait has some timeout, not the rider's 'one deadline bounds every blocking step'.",
+    "proposed_resolution": "In _LsofAnswer, record every timeout that wait is given, for example in a list on the stand-in returned through _lsof_stand_in. In the 'closes' branch of ::test_the_tool_not_answering_admits_nothing, assert that a timeout was given and that it is at most the test's own bound, 0.2 s (`jobs._LSOF_TIMEOUT` as the test sets it). Add a row to next/tests/unit/co_final_product_229_breaks.json, co-final-product-229-r2-C2-2-wait-on-the-deadline. Its old is `                if proc.wait(timeout=max(end - time.monotonic(), 0)) != 0:\\n` and its new is `                if proc.wait(timeout=60) != 0:\\n`. Its test is [closes], and it must be red. No product line changes.",
+    "packages": ["E1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-407-X1",
+    "origin": "co-final-product-407, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_env_head_cli.py:46-48 (the comment over PRODUCT_KEYS)",
+    "problem": "This is outside co-final-product-407's lines, so it is not this unit's. Point (3) of the independent reviewer, laid to the rider at 03:37 on 2026-12-08, asked for the two wordings to be brought level. Only the record-keys row's why was brought level. The fixer named this one and left it, since the file is outside the round's lines. The comment still reads 'The eighteen keys of ``_product_record``', but env.py::_product_record builds seventeen keys (counted on the mark) and the start's launch write adds the eighteenth (leader_start). The test's assertions, `set(record) == PRODUCT_KEYS` at line 83 and `len(record) == 18` at line 84, are right.",
+    "proposed_resolution": "In next/tests/unit/test_env_head_cli.py, reword the comment over PRODUCT_KEYS: the eighteen keys of a started product's record are the seventeen that _product_record builds and leader_start, which the start's launch write adds. The comment is text only, with no assertion, test or row to change. The round that owns a hunk of this file at the close-out makes the change.",
+    "packages": ["E1"],
+    "on_slice_path": false
+  }
+]

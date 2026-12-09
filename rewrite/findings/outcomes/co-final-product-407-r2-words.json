@@ -1,0 +1,14 @@
+[
+ {
+  "id": "ORCH-2081",
+  "outcome": "fixed",
+  "what_was_done": "WORDS ALONE, by the fork of the orchestrating session that took the report of the unit's last pass (13:16 on 2026-12-09), on the one part the second confirmer of that pass returned not fixed: the paragraph `none-as-without-proc` of the docstring of ::test_the_next_start_refuses_with_the_sentence no longer says that the case holds that the probe's answer alone decides; it says that the case holds the start's refusal whatever the second look says and that the probe's answer alone deciding is held by no case, because with the probe swallowed the start gives the same refusal through its row 2 (the second confirmer's measure: 4 passed with the removed probe row's break applied), which is why the probe's row left the table by (N3) of the ruling of 09:27. No assertion, no mark, no row moved; the syntax tree of the file without docstrings is the same before and after.",
+  "where": "next/tests/unit/test_co_final_product_229_round.py"
+ },
+ {
+  "id": "co-final-product-407-r2-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "WORDS ALONE, by the same fork (13:16 on 2026-12-09): the three texts that still described the delayed answer's old order say what the helper does since the second pass (the text is said at once; the answer's END, the close of the write end, comes the delay later): the docstring of ::_lsof_stand_in, the comment of the `closes` shape, and the why of the unit's own row co-final-product-229-r2-C2-2-wait-on-what-is-left (a row this unit added: its id, file, tests, old and new stand as they were). The syntax tree without docstrings is the same; the table parses, 35 rows, every row held by the breaks tool behind the change (35 of 35).",
+  "where": "next/tests/unit/test_co_final_product_229_round.py; next/tests/unit/co_final_product_229_breaks.json"
+ }
+]

@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-final-product-407-C1-1",
+    "outcome": "not-fixed",
+    "what_was_done": "The class is not closed. The fix was built as proposed, and the row it asked for is red: with proc.wait(timeout=60), [closes] fails on `assert 60 <= 0.2`. The landed bare-wait row is still red beside it. But the new assertion, max(waits) <= jobs._LSOF_TIMEOUT, only holds that the wait's timeout is at most the whole bound. It does not hold that the timeout is what is left of the read's one deadline. The stand-in's answer is on the pipe before the read starts, so the remainder and the whole bound are the same number to this assertion. My own break beside the row, proc.wait(timeout=_LSOF_TIMEOUT) in place of proc.wait(timeout=max(end - time.monotonic(), 0)), leaves the whole round file green (59 passed). Under that break I called _lsof_holders directly in a git-archive export of the mark, with _LSOF_TIMEOUT = 1.0 and a stand-in tool of my own at _LSOF_BIN. The tool prints `p100\\n`, sleeps 0.8 s, prints `g200\\nf3\\n`, closes its output, runs `exec /bin/sleep 0.5` and exits 0. The holder is admitted as {100: 200} at 1.32 s. The mark answers None at 1.00 s, and the base admitted it at 1.31 s. That is the defect of r2-C2-2 part (1), a holder admitted past the bound, back in a bounded form.",
+    "where": "next/tests/unit/test_co_final_product_229_round.py (_LsofAnswer, _lsof_stand_in, ::test_the_tool_not_answering_admits_nothing[closes]); next/tests/unit/co_final_product_229_breaks.json"
+  }
+]

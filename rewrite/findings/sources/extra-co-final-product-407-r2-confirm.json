@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-407-r2-C1-1",
+    "origin": "co-final-product-407-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_229_round.py::test_the_tool_not_answering_admits_nothing (the f-line shapes of ORCH-2080); next/tests/unit/co_final_product_229_breaks.json",
+    "problem": "The shapes hold the cure's rule for two of the six characters at which str.splitlines parts an ASCII line. A carriage return is held in f-carriage-return and f-other-group, and a form feed in f-form-feed. A vertical tab (0x0b), a file separator (0x1c), a group separator (0x1d) and a record separator (0x1e) inside an f line are held by no shape. The cure's rule is that an f line is known only where it is printable. Measured in an export of the mark: with the f branch's `line.isprintable()` replaced by `\"\\r\" not in line and \"\\x0c\" not in line` (a list of characters in the rule's place, which the ruling forbids in the product), the round file reads 63 passed. The product is right. On the mark the report's second set of 26 answers reads 0 forbidden (16 equal, 10 admit less, as its cure). Through the stop, X-01 to X-04 answer the sentence at exit 1 and send no signal, and X-00 signals as the base. The fix's product line did not cause this; its shapes left the class open.",
+    "proposed_resolution": "Tests only. In ::test_the_tool_not_answering_admits_nothing, add one shape for each separator not yet held, each expecting the sentence, exit 1 and nothing signalled: `p{SOUND_ID + 3}\\ng{SOUND_ID}\\nf3<sep>junk\\n` for each of 0x0b, 0x1c, 0x1d and 0x1e. The class is better held by a list read from the interpreter: [c for c in map(chr, range(128)) if c != '\\n' and len(('a' + c + 'b').splitlines()) > 1]. Measured in the export with four such shapes: the cured tree passes them; the two-character break reads 4 failed; since's f line (row orch-2080-the-f-line-known-printable) reads 7 failed. Add the row orch-2080-the-f-line-two-characters-listed: old `        elif line.startswith(\"f\") and current is not None and line.isprintable():\\n`, new `        elif line.startswith(\"f\") and current is not None and \"\\r\" not in line and \"\\x0c\" not in line:\\n`, red by the new shapes. Run the table whole with the breaks tool.",
+    "packages": ["E1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-407-r2-C1-2",
+    "origin": "co-final-product-407-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_229_round.py::_LsofAnswer (the delayed answer's _answer_later and ::_close_write_side)",
+    "problem": "The fix of co-final-product-407-C1-1 introduced this. The delayed answer's daemon thread keeps the write end's raw number. After its sleep it writes the text to that number without asking whether the end is still its own: the lock of _close_write_side covers the close alone. If the reader's with-block ends first, __exit__ closes the write end and the next descriptor the process opens can take the number. The thread then writes the answer into that unrelated descriptor and raises nothing. Measured in an export of the mark with the unit's interpreter: _LsofAnswer('p4242\\ng4343\\nf3\\n', delay=0.3), then __exit__ at once, then os.pipe() gives (3, 4), the old write end being 4. After 0.6 s the new pipe holds b'p4242\\ng4343\\nf3\\n', and the thread recorded no error. In the round file this needs the thread to wake more than 0.5 s late in [closes], past the reader's 1.0 s bound (a window under load only). [closes] then already reads red by `assert given`, but the bytes land in whatever descriptor of the pytest process holds the number.",
+    "proposed_resolution": "In _LsofAnswer._answer_later, after the sleep, take answer._closing and write and close only while answer._write_side is not None. The write and the close stand under the one lock, so a write end the reader has closed is never written. Add a test of the stand-in itself: __exit__ first, then a new os.pipe(), wait past the delay, and assert nothing is on the new pipe. It is red on the current helper. Tests only.",
+    "packages": ["E1"],
+    "on_slice_path": false
+  }
+]
