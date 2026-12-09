@@ -58,13 +58,36 @@ in a file classed as `source` does not count." (Story kinds without a red gate: 
   cannot be told is not named; a base case's `file` attribute is read against the base tree's
   own files, an absolute path naming its holder by its one ending, else by the classname rule,
   never against the story's worktree); where the classname rule finds several files, the holder
-  is one of them and counts as changed when any of them is in the step's diff. A holder the
+  is one of them, counts as changed when any of them is in the step's diff, and has the
+  excuse counted over all of them. A holder the
   step changed or deleted excuses its gone tests only up to the number of the step's red,
   counted, non-exempt new tests in it — a fix story's regression test takes the base test's
   place in its own file, one for one (ORCH-727) — and the gone tests beyond that number are
-  named, in the base report's order. A holder the step did not change excuses its gone tests
-  when the head's report holds a build or harness error of the holder's module, or a new
-  identity in that same holder; otherwise the gone test is named (ORCH-728). A base test the
+  named, in the base report's order; the excuse is counted per file and spent once, a gone
+  test taking one unspent red new test from the first of its candidates that has one,
+  whatever the candidate sets (ORCH-1507). Where the holder is one of several files, a red,
+  counted, non-exempt new test the report tells with no file — two files and more answer its
+  classname, read against the base tree's own files — whose classname answers the same
+  several files is spent on a gone test of those candidates before a red new test told in
+  one of those files, once (ORCH-1734), and only within what the base counted: no more gone
+  tests of those candidates are excused than red, counted, non-exempt new tests are told in
+  those files. What stays refused under a report with no file names is a replaced test of a
+  file whose classname a like-named file also answers, where no red new test is told in
+  either file; a person answers it with a report that carries file attributes. A holder the
+  step did not change excuses its gone tests one for one, up to the number of new identities
+  the head's report holds in it,
+  spent in the base report's order (ORCH-1478; a run-dependent name the shape of it: one
+  identity gone, one new, ORCH-728), and when the head's report holds the holder's module as
+  not imported — the import break, the loader's `unittest.loader._FailedTest.<module>` case
+  of that module, or, with pytest as the runner, its collection-error case, the classname
+  empty and the module read whole as the case's name: the case's own file where the report
+  gives one, else the module read whole from the case's identity (its name, under pytest),
+  compared for equality with the holder's dotted path and never by a bare tail (ORCH-1479;
+  co-final-product-301-C1-1); an erroring test of the holder's own file, the holder's other
+  tests having run, is no build error of the module (ORCH-1540). pytest's collection error
+  stops its run, so the base tests of the modules that did import are named beside the build
+  error, a limit of 1.0. Otherwise the gone test is
+  named. A base test the
   head's report holds as skipped, when the base's report held it unskipped, is named
   `red by removal: <identity>: a test of the story's base is skipped`. A flag story's moved
   test is not gone.

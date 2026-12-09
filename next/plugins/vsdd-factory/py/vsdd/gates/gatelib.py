@@ -928,11 +928,29 @@ def _red(ctx, spec: dict, report_rel: str, outputs: list[str]):
     # deleted excuses its gone tests only up to the number of red, counted,
     # non-exempt new tests of the step in it (ORCH-727, one for one): a fix
     # story's regression test takes the base test's place in its own file,
-    # and the gone tests beyond that number are named. A holder the step did
-    # not change excuses its gone tests when the head's report holds a build
-    # or harness error of the holder's module, or a new identity in that
-    # same holder (a run-dependent name: one identity gone, one new,
-    # ORCH-728); otherwise the gone test is named. A base identity the
+    # and the gone tests beyond that number are named; the excuse is
+    # counted per file and spent once, whatever the candidate sets
+    # (ORCH-1507). Where the holder is one of several files, a red, counted,
+    # non-exempt new test of no file -- two files and more answer its
+    # classname, read against the base tree's own files -- whose classname
+    # answers the same several files is spent on a gone test of those
+    # candidates before a red new test told in one of those files
+    # (ORCH-1734), and only within what the base counted: no more gone
+    # tests of those candidates are excused than red, counted, non-exempt
+    # new tests are told in those files. What stays refused under a report
+    # with no file names: a replaced test of a file whose classname a
+    # like-named file also answers, where no red new test is told in either
+    # file -- a person answers it with a report that carries file
+    # attributes. A holder the step did not change excuses its gone tests
+    # one for one, up to the number of new identities the head's report
+    # holds in it, spent in the base report's order (ORCH-1478; a
+    # run-dependent name the shape of it: one identity gone, one new,
+    # ORCH-728), and when the head's report holds the holder's module as
+    # not imported -- the import break, the loader's failed-import case of
+    # that module, read whole (ORCH-1479); an erroring test of the holder's
+    # own file, the holder's other tests having run, is no build error of
+    # the module (ORCH-1540). Otherwise the gone test is named. A base
+    # identity the
     # head's report holds as skipped, when the base's report did not, is
     # named `red by removal: <identity>: a test of the story's base is
     # skipped`. The removal lines come after the build or harness errors,
@@ -971,16 +989,38 @@ def _red(ctx, spec: dict, report_rel: str, outputs: list[str]):
         return []
 
     def _error_of_module(case, candidates: list[str]) -> bool:
-        # A build or harness error of the holder's module: the error case's
-        # own file, else its identity's module path ending the holder's (a
-        # failed import is the loader's `unittest.loader._FailedTest.<module>`
-        # case, with the holder's module path at its tail).
+        # The build-error excuse is the import break's and nothing wider
+        # (ORCH-1540): the head's report holds the holder's module as not
+        # imported -- the loader's `unittest.loader._FailedTest.<module>`
+        # case, an error of a type no not-implemented stub raises -- and
+        # not where one test of the holder errors while others of it ran.
+        # The module is read whole (ORCH-1479): the case's own file where
+        # the report gives one, else the text after the prefix, compared
+        # for equality with the holder's dotted path, never a bare tail (a
+        # module whose dotted path merely ends as the holder's is another
+        # module's).
+        if case.harness_error and not case.classname:
+            # pytest's collection-error case of the same import break: the
+            # classname empty, the module read whole as the case's name, an
+            # error of no type. The name is compared for equality with the
+            # holder's dotted path, never by a tail, and the case's own
+            # file where the report gives one names the holder too.
+            if _file_of(case, tree, tests_files) in candidates:
+                return True
+            module = case.name
+            return any(module == Path(one).with_suffix("").as_posix().replace("/", ".")
+                       for one in candidates)
+        if not case.harness_error:
+            return False
+        prefix = "unittest.loader._FailedTest."
+        dotted = case.identity.replace("::", ".")
+        if not dotted.startswith(prefix):
+            return False
         if _file_of(case, tree, tests_files) in candidates:
             return True
-        dotted = case.identity.replace("::", ".")
-        return any(dotted.endswith(
-            Path(one).with_suffix("").as_posix().replace("/", "."))
-            for one in candidates)
+        module = dotted[len(prefix):]
+        return any(module == Path(one).with_suffix("").as_posix().replace("/", ".")
+                   for one in candidates)
 
     move_key = flags.scope.k if flags is not None else ""
     if move_key:
@@ -1093,14 +1133,96 @@ def _red(ctx, spec: dict, report_rel: str, outputs: list[str]):
         if one and project_mod.path_class(
             tree / one, root=tree, config=config) == "tests"
     ]
-    # ORCH-727, one for one: a holder's gone tests are excused only up to
-    # the red, counted, non-exempt new tests of the step the holder holds;
-    # the excuse is spent on the gone tests in the base report's order.
+    # ORCH-727 and ORCH-1478, one for one in both legs of the removal rule:
+    # every gone test of a holder is excused by one new test of its own and
+    # by no test that already excuses another, in a holder the step changed
+    # and in one it did not, whatever the candidate sets (ORCH-1507). The
+    # stock is counted per file and the spent excuses beside it; a gone
+    # test takes its excuse from the first of its candidates that still has
+    # one, and the gone tests are walked and spent in the base report's
+    # order. One place: the green gate's round lifts the whole of it
+    # (ORCH-1498). The stock of a holder the step changed is the red,
+    # counted, non-exempt new tests of the step in it; the stock of a
+    # holder it did not change is the new identities the head's report
+    # holds in it, keyed by the file the report tells -- a new test of no
+    # file (two candidates answer its classname, the reviewer's O3) stands
+    # in no holder.
     red_in_file: dict = {}
     for case, place in counted:
         if case.red and not case.exempt:
             red_in_file[place] = red_in_file.get(place, 0) + 1
-    used: dict = {}
+    new_in_file: dict = {}
+    for case, place in counted:
+        new_in_file[place] = new_in_file.get(place, 0) + 1
+    # ORCH-1734: the red, counted, non-exempt new tests the report tells
+    # with no file -- two files and more answer their classname -- by the
+    # several files the classname rule gives them, read against the base
+    # tree's own files, as a gone test's holder is read; the ones already
+    # spent; and, per several set of candidates, the gone tests of it
+    # already excused, the bound of what the base counted for the set.
+    fileless_by_key: dict = {}
+    for case, place in counted:
+        if place or not case.red or case.exempt:
+            continue
+        own = _classname_candidates(case.classname, base_tests_files)
+        if len(own) > 1:
+            fileless_by_key.setdefault(tuple(sorted(own)), []).append(
+                case.identity)
+    spent_fileless: set = set()
+    taken_by_tuple: dict = {}
+    spent: dict = {}
+
+    def spare(candidates: list[str], stock_in_file: dict) -> bool:
+        # The leg of a holder the step changed (the stock is the red one)
+        # spends a red, counted, non-exempt new test of no file whose
+        # classname answers the same several candidates BEFORE a red new
+        # test told in one of those files (ORCH-1734), and only within what
+        # the base counted: no more gone tests of those candidates are
+        # excused -- by the test of no file or by a told test -- than red,
+        # counted, non-exempt new tests are told in those files by the
+        # report's file or by the classname rule's one answer. A new test of
+        # no file stands in no holder of the other leg and in no holder the
+        # step did not change.
+        #
+        # Two loosenings of this branch pass a step that takes a delivered
+        # test out, and each is held by a world of like-named files nested
+        # inside each other (ORCH-1953), in
+        # tests/unit/test_fix_red_by_removal.py. Matching the two candidate
+        # sets loosely -- a subset, a file in common, the first file alone,
+        # their number, case-folded -- spends a test of no file of other
+        # candidates for the gone test, and a deleted test passes with no
+        # test of its own in its place
+        # (test_a_test_of_no_file_is_spent_for_its_own_candidates_alone,
+        # test_a_test_of_no_file_of_another_pair_excuses_nothing,
+        # test_candidates_that_differ_by_case_alone_are_other_candidates).
+        # Opening the branch for the unchanged leg: a red test of no file
+        # that a new tests file plants excuses the test that file took out
+        # at import (test_the_unchanged_leg_spends_no_test_of_no_file). A
+        # third loosening moves no answer: opening the branch for a gone
+        # test of one candidate, since the file-less stock holds no one-file
+        # key, so the branch spends the told stock exactly as the loop below
+        # spends it and its extra bookkeeping is read by nobody.
+        several = tuple(sorted(candidates)) if len(candidates) > 1 else ()
+        if several and stock_in_file is red_in_file:
+            if taken_by_tuple.get(several, 0) >= sum(
+                    stock_in_file.get(one, 0) for one in candidates):
+                return False
+            for key_id in fileless_by_key.get(several, ()):
+                if key_id not in spent_fileless:
+                    spent_fileless.add(key_id)
+                    taken_by_tuple[several] = taken_by_tuple.get(several, 0) + 1
+                    return True
+            for one in candidates:
+                if stock_in_file.get(one, 0) - spent.get(one, 0) > 0:
+                    spent[one] = spent.get(one, 0) + 1
+                    taken_by_tuple[several] = taken_by_tuple.get(several, 0) + 1
+                    return True
+            return False
+        for one in candidates:
+            if stock_in_file.get(one, 0) - spent.get(one, 0) > 0:
+                spent[one] = spent.get(one, 0) + 1
+                return True
+        return False
     for identity in base_report:
         head_case = head_cases.get(identity)
         if head_case is not None:
@@ -1146,25 +1268,24 @@ def _red(ctx, spec: dict, report_rel: str, outputs: list[str]):
                     base_case.classname, base_tests_files)
         if not candidates:
             continue
-        key = tuple(candidates)
         if any(one in changed_paths for one in candidates):
             # The holder changed: a base test replaced in its own file by a
             # red new test of the step is not gone (ORCH-628), one for one
             # (ORCH-727); the gone tests beyond that count are named.
-            pool = sum(red_in_file.get(one, 0) for one in candidates)
-            if pool - used.get(key, 0) > 0:
-                used[key] = used.get(key, 0) + 1
+            if spare(candidates, red_in_file):
                 continue
             gone.append(identity)
             continue
         # The step did not change the holder (ORCH-728): still named, unless
-        # the head's report holds a build or harness error of the holder's
-        # module (the suite does not import), or a new identity in that same
-        # holder (a run-dependent name: one identity gone, one new).
-        if any(case.harness_error and _error_of_module(case, candidates)
+        # the head's report holds the holder's module as not imported (the
+        # import break: _error_of_module, the loader's failed-import case of
+        # that module, read whole), or a new identity stands in it and one
+        # is still unspent -- one for one here too, spent in the base
+        # report's order (ORCH-1478, way (A)).
+        if any(_error_of_module(case, candidates)
                for case in head_cases.values()):
             continue
-        if any(place in candidates for _, place in counted):
+        if spare(candidates, new_in_file):
             continue
         gone.append(identity)
     metrics["removed"] = len(removals) + len(gone) + len(skipped_base)

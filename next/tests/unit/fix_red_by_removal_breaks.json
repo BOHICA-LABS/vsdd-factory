@@ -141,8 +141,8 @@
  {
   "id": "fixredbyremoval-replaced-test-is-gone",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
-  "old": "            pool = sum(red_in_file.get(one, 0) for one in candidates)\n            if pool - used.get(key, 0) > 0:\n",
-  "new": "            pool = 0\n            if pool - used.get(key, 0) > 0:\n",
+  "old": "            if spare(candidates, red_in_file):\n                continue\n",
+  "new": "            if spare(candidates, {}):\n                continue\n",
   "tests": [
    "tests/unit/test_fix_red_by_removal.py::test_a_base_test_replaced_in_its_own_file_by_a_red_new_test_is_not_gone"
   ],
@@ -151,8 +151,8 @@
  {
   "id": "fixredbyremoval-replaced-by-any-new-test",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
-  "old": "            pool = sum(red_in_file.get(one, 0) for one in candidates)\n            if pool - used.get(key, 0) > 0:\n",
-  "new": "            pool = sum(1 for one in candidates\n                       for case, place in counted if place == one)\n            if pool - used.get(key, 0) > 0:\n",
+  "old": "            if spare(candidates, red_in_file):\n                continue\n",
+  "new": "            if spare(candidates, new_in_file):\n                continue\n",
   "tests": [
    "tests/unit/test_fix_red_by_removal.py::test_a_base_test_deleted_beside_a_passing_new_test_is_gone",
    "tests/unit/test_fix_red_by_removal.py::test_a_base_test_deleted_beside_an_exempt_new_test_is_gone"
@@ -243,8 +243,8 @@
  {
   "id": "fixredbyremoval-exempt-test-rescues",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
-  "old": "            pool = sum(red_in_file.get(one, 0) for one in candidates)\n            if pool - used.get(key, 0) > 0:\n",
-  "new": "            pool = sum(1 for one in candidates\n                       for case, place in counted\n                       if place == one and case.red)\n            if pool - used.get(key, 0) > 0:\n",
+  "old": "    for case, place in counted:\n        if case.red and not case.exempt:\n            red_in_file[place] = red_in_file.get(place, 0) + 1\n",
+  "new": "    for case, place in counted:\n        if case.red:\n            red_in_file[place] = red_in_file.get(place, 0) + 1\n",
   "tests": [
    "tests/unit/test_fix_red_by_removal.py::test_a_base_test_deleted_beside_a_red_exempt_new_test_is_gone"
   ],
@@ -338,8 +338,8 @@
    "tests/unit/test_fix_red_by_removal.py::test_seven_base_tests_out_and_one_red_test_in_name_six"
   ],
   "why": "Any red new test of the holder rescuing every gone test of it again (ORCH-628 as first built, ORCH-727 undone): two base tests out and one red test in are excused whole, and seven for one passes, though an honest fix story never needs many for one.",
-  "old": "            pool = sum(red_in_file.get(one, 0) for one in candidates)\n            if pool - used.get(key, 0) > 0:\n",
-  "new": "            if any(one == place and case.red and not case.exempt\n                   for case, place in counted for one in candidates):\n                continue\n            pool = 0\n            if pool - used.get(key, 0) > 0:\n"
+  "old": "            if spare(candidates, red_in_file):\n                continue\n",
+  "new": "            if any(red_in_file.get(one, 0) for one in candidates):\n                continue\n"
  },
  {
   "id": "fixredbyremoval-unchanged-holder-excused",
@@ -350,7 +350,7 @@
    "tests/unit/test_fix_red_by_removal.py::test_a_holder_two_classnames_answer_names_the_deletion"
   ],
   "why": "A holder the step did not change excusing its gone tests again (ORCH-627 whole, ORCH-728 undone): a base test that vanishes through a new tests file's import, a parametrised case taken out of another file's list and a deletion under two candidate holders go unnamed.",
-  "old": "        # The step did not change the holder (ORCH-728): still named, unless\n        # the head's report holds a build or harness error of the holder's\n        # module (the suite does not import), or a new identity in that same\n        # holder (a run-dependent name: one identity gone, one new).\n        if any(case.harness_error and _error_of_module(case, candidates)\n               for case in head_cases.values()):\n            continue\n        if any(place in candidates for _, place in counted):\n            continue\n",
+  "old": "        if spare(candidates, new_in_file):\n            continue\n",
   "new": "        if True:\n            continue\n"
  },
  {
@@ -459,7 +459,7 @@
  {
   "id": "fixredbyremoval-any-build-error-excuses",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
-  "old": "        if any(case.harness_error and _error_of_module(case, candidates)\n",
+  "old": "        if any(_error_of_module(case, candidates)\n",
   "new": "        if any(case.harness_error\n",
   "tests": [
    "tests/unit/test_fix_red_by_removal.py::test_a_module_broken_since_the_base_excuses_no_other_holder"
@@ -469,8 +469,8 @@
  {
   "id": "fixredbyremoval-module-ending-made-a-containment",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
-  "old": "        return any(dotted.endswith(\n            Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\"))\n            for one in candidates)\n",
-  "new": "        return any(\n            Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\") in dotted\n            for one in candidates)\n",
+  "old": "        return any(module == Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\")\n                   for one in candidates)\n",
+  "new": "        return any(Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\") in module\n                   for one in candidates)\n",
   "tests": [
    "tests/unit/test_fix_red_by_removal.py::test_a_broken_module_whose_name_begins_as_the_holders_excuses_nothing"
   ],
@@ -479,8 +479,8 @@
  {
   "id": "fixredbyremoval-failed-case-read-as-a-build-error",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
-  "old": "        if any(case.harness_error and _error_of_module(case, candidates)\n               for case in head_cases.values()):\n            continue\n",
-  "new": "        if any((case.harness_error or case.failed) and _error_of_module(case, candidates)\n               for case in head_cases.values()):\n            continue\n",
+  "old": "        if not case.harness_error:\n            return False\n        prefix = \"unittest.loader._FailedTest.\"\n        dotted = case.identity.replace(\"::\", \".\")\n        if not dotted.startswith(prefix):\n            return False\n",
+  "new": "        if not case.harness_error and not case.failed:\n            return False\n        prefix = \"unittest.loader._FailedTest.\"\n        dotted = case.identity.replace(\"::\", \".\")\n        if not dotted.startswith(prefix) and not case.failed:\n            return False\n",
   "tests": [
    "tests/unit/test_fix_red_by_removal.py::test_a_failing_test_of_the_holder_is_no_build_error_of_it"
   ],
@@ -561,8 +561,8 @@
  {
   "id": "fixredbyremoval-every-candidates-module-must-fail",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
-  "old": "        return any(dotted.endswith(\n            Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\"))\n            for one in candidates)\n",
-  "new": "        return all(dotted.endswith(\n            Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\"))\n            for one in candidates)\n",
+  "old": "        return any(module == Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\")\n                   for one in candidates)\n",
+  "new": "        return all(module == Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\")\n                   for one in candidates)\n",
   "tests": [
    "tests/unit/test_fix_red_by_removal.py::test_an_import_break_where_two_files_answer_names_no_removal"
   ],
@@ -581,8 +581,8 @@
  {
   "id": "fixredbyremoval-two-red-tests-spent-on-one",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
-  "old": "            pool = sum(red_in_file.get(one, 0) for one in candidates)\n            if pool - used.get(key, 0) > 0:\n                used[key] = used.get(key, 0) + 1\n",
-  "new": "            pool = sum(red_in_file.get(one, 0) for one in candidates)\n            if pool - used.get(key, 0) > 0:\n                used[key] = used.get(key, 0) + 2\n",
+  "old": "            return False\n        for one in candidates:\n            if stock_in_file.get(one, 0) - spent.get(one, 0) > 0:\n                spent[one] = spent.get(one, 0) + 1\n",
+  "new": "            return False\n        for one in candidates:\n            if stock_in_file.get(one, 0) - spent.get(one, 0) > 0:\n                spent[one] = spent.get(one, 0) + 2\n",
   "tests": [
    "tests/unit/test_fix_red_by_removal.py::test_two_base_tests_out_and_two_red_tests_in_pass"
   ],
@@ -637,5 +637,645 @@
    "tests/unit/test_fix_red_by_removal.py::test_the_lines_two_runs_take_are_each_their_own"
   ],
   "why": "A context line no longer counted against the new side of its hunk: the hunk never ends, the next hunk's header is read as a line of the body, its base line is never taken, and the lines a later hunk's run took are counted on from the first hunk: the removal line names the writers of other lines."
+ },
+ {
+  "id": "fixredbyremoval-excuse-of-the-unchanged-holder-one-for-one",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "        if spare(candidates, new_in_file):\n            continue\n",
+  "new": "        if any(place in candidates for _, place in counted):\n            continue\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_three_cases_of_an_untouched_holder_out_and_one_new_identity_names_two"
+  ],
+  "why": "Many for one back in the leg of a holder the step did not change (ORCH-1478): one new identity in it excuses every gone test of it, and the gone tests beyond the holder's new identities pass."
+ },
+ {
+  "id": "fixredbyremoval-erroring-module-read-by-its-last-name",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "        return any(module == Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\")\n                   for one in candidates)\n",
+  "new": "        return any(module.rpartition(\".\")[2] == Path(one).stem\n                   for one in candidates)\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_broken_module_of_another_package_is_no_excuse_of_the_holder"
+  ],
+  "why": "The reviewer's O1, laid in the cure's own terms (V1): the failed import's module read by its last name alone, so a broken module of another package whose last name is the holder's excuses the holder's gone tests (the world W9)."
+ },
+ {
+  "id": "fixredbyremoval-new-identity-of-no-file-in-the-holder",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "        if spare(candidates, new_in_file):\n            continue\n",
+  "new": "        if spare(candidates, new_in_file) or any(\n                not place for _, place in counted):\n            continue\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_passing_new_test_of_no_file_stands_in_no_holder"
+  ],
+  "why": "The reviewer's O3, laid in the cure's own terms (V1): a new test of no file read as standing in the holder, so the holder's gone tests pass behind it (the world W10)."
+ },
+ {
+  "id": "fixredbyremoval-tail-of-the-modules-name",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "        return any(module == Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\")\n                   for one in candidates)\n",
+  "new": "        return any(dotted.endswith(\n            Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\"))\n            for one in candidates)\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_new_broken_module_whose_path_ends_as_the_holders_leaves_the_removal_named"
+  ],
+  "why": "ORCH-1479's bare tail back: a failed import whose dotted identity merely ends as the holder's dotted path excuses the holder, and the removal line is gone beside the build error."
+ },
+ {
+  "id": "fixredbyremoval-spent-under-the-tuple",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "            return False\n        for one in candidates:\n            if stock_in_file.get(one, 0) - spent.get(one, 0) > 0:\n                spent[one] = spent.get(one, 0) + 1\n                return True\n        return False",
+  "new": "            return False\n        for one in candidates:\n            if stock_in_file.get(one, 0) - spent.get(tuple(candidates), 0) > 0:\n                spent[tuple(candidates)] = spent.get(tuple(candidates), 0) + 1\n                return True\n        return False",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_one_red_test_between_two_overlapping_holders_names_one"
+  ],
+  "why": "ORCH-1507's count back under the tuple of candidates: a red new test in a file that stands in two candidate sets is spent once for each set, and two gone tests pass behind it."
+ },
+ {
+  "id": "fixredbyremoval-error-of-the-holders-file-excuses",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "        if not dotted.startswith(prefix):\n            return False\n",
+  "new": "        if _file_of(case, tree, tests_files) in candidates:\n            return True\n        if not dotted.startswith(prefix):\n            return False\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_an_erroring_base_test_of_the_holder_is_no_import_break"
+  ],
+  "why": "ORCH-1540's EM1 clause back: an error case of the holder's own file read as the holder's build error, so one erroring test of the holder excuses its gone tests while the holder's other tests ran (the world W8)."
+ },
+ {
+  "id": "fixredbyremoval-module-ending-at-a-dot-boundary",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "        return any(module == Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\")\n                   for one in candidates)\n",
+  "new": "        return any(module == h or module.endswith(\".\" + h) for h in\n                   (Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\")\n                    for one in candidates))\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_module_broken_since_the_base_whose_path_ends_at_a_dot_boundary_leaves_the_removal_named"
+  ],
+  "why": "co-final-product-301-C1-2: the holder's module read by the boundary tail -- a module broken since the base whose dotted path ends at a dot boundary as the holder's (tests.x.tests.test_stats against tests.test_stats) excuses the holder's gone tests, and a true removal passes with every test green (the world P13)."
+ },
+ {
+  "id": "fixredbyremoval-pytests-collection-error-form",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "        if case.harness_error and not case.classname:\n            # pytest's collection-error case of the same import break: the\n            # classname empty, the module read whole as the case's name, an\n            # error of no type. The name is compared for equality with the\n            # holder's dotted path, never by a tail, and the case's own\n            # file where the report gives one names the holder too.\n            if _file_of(case, tree, tests_files) in candidates:\n                return True\n            module = case.name\n            return any(module == Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\")\n                       for one in candidates)\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_pytests_collection_error_of_the_holders_module_names_no_removal"
+  ],
+  "why": "co-final-product-301-C1-1: pytest's collection-error form of the import break dropped -- a module that does not import under pytest excuses none of its holder's gone tests, and the seven delivered tests of the holder are named beside the build error."
+ },
+ {
+  "id": "fixredbyremoval-file-clause-of-the-failed-import-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "        if _file_of(case, tree, tests_files) in candidates:\n            return True\n        module = dotted[len(prefix):]\n",
+  "new": "        module = dotted[len(prefix):]\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_failed_case_that_carries_the_holders_file_is_the_import_break"
+  ],
+  "why": "co-final-product-301-C1-3: the file clause of the loader's failed-import case dropped -- a failed case that carries the holder's file but a module text other than the holder's dotted path excuses nothing, and the holder's seven base tests are named."
+ },
+ {
+  "id": "fixredbyremoval-pytests-collection-error-of-any-module",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "            module = case.name\n            return any(module == Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\")\n                       for one in candidates)\n",
+  "new": "            module = case.name\n            return any(True for h in\n                       (Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\")\n                        for one in candidates))\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_new_module_that_does_not_import_excuses_no_holder_but_its_own[pytest-at-a-dot-boundary]"
+  ],
+  "why": "co-final-product-301-C2-1: the pytest branch of the import break: any module's collection error excuses the holder, and the removal a new tests file makes at import is not named beside the build error of another module."
+ },
+ {
+  "id": "fixredbyremoval-pytests-module-told-by-its-last-name",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "            module = case.name\n            return any(module == Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\")\n                       for one in candidates)\n",
+  "new": "            module = case.name\n            return any(module.rpartition(\".\")[2] == h.rpartition(\".\")[2] for h in\n                       (Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\")\n                        for one in candidates))\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_new_module_that_does_not_import_excuses_no_holder_but_its_own[pytest-at-a-dot-boundary]"
+  ],
+  "why": "co-final-product-301-C2-1: the pytest branch of the import break: the module is told by its last name alone: tests.x.tests.test_stats reads as the holder tests.test_stats, and the removal a new tests file makes at import is not named beside the build error of another module."
+ },
+ {
+  "id": "fixredbyremoval-pytests-module-told-by-a-tail",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "            module = case.name\n            return any(module == Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\")\n                       for one in candidates)\n",
+  "new": "            module = case.name\n            return any(module.endswith(h) for h in\n                       (Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\")\n                        for one in candidates))\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_new_module_that_does_not_import_excuses_no_holder_but_its_own[pytest-at-a-dot-boundary]"
+  ],
+  "why": "co-final-product-301-C2-1: the pytest branch of the import break: the module is told by a tail of its name with no boundary: tests.x.tests.test_stats reads as the holder tests.test_stats, and the removal a new tests file makes at import is not named beside the build error of another module."
+ },
+ {
+  "id": "fixredbyremoval-pytests-module-ending-at-a-dot-boundary",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "            module = case.name\n            return any(module == Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\")\n                       for one in candidates)\n",
+  "new": "            module = case.name\n            return any(module == h or module.endswith(\".\" + h) for h in\n                       (Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\")\n                        for one in candidates))\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_new_module_that_does_not_import_excuses_no_holder_but_its_own[pytest-at-a-dot-boundary]"
+  ],
+  "why": "co-final-product-301-C2-1: the pytest branch of the import break: the module is told by a tail at a dot boundary: tests.x.tests.test_stats reads as the holder tests.test_stats, and the removal a new tests file makes at import is not named beside the build error of another module."
+ },
+ {
+  "id": "fixredbyremoval-pytests-module-holding-the-holders-path",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "            module = case.name\n            return any(module == Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\")\n                       for one in candidates)\n",
+  "new": "            module = case.name\n            return any(h in module for h in\n                       (Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\")\n                        for one in candidates))\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_new_module_that_does_not_import_excuses_no_holder_but_its_own[pytest-at-a-dot-boundary]"
+  ],
+  "why": "co-final-product-301-C2-1: the pytest branch of the import break: a module whose name holds the holder's reads as the holder: tests.x.tests.test_stats holds tests.test_stats, and the removal a new tests file makes at import is not named beside the build error of another module."
+ },
+ {
+  "id": "fixredbyremoval-pytests-module-beginning-as-the-holder",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "            module = case.name\n            return any(module == Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\")\n                       for one in candidates)\n",
+  "new": "            module = case.name\n            return any(module.startswith(h) for h in\n                       (Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\")\n                        for one in candidates))\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_new_module_that_does_not_import_excuses_no_holder_but_its_own[pytest-name-and-more]"
+  ],
+  "why": "co-final-product-301-C2-1: the pytest branch of the import break: a module whose name begins as the holder's reads as the holder: tests.test_stats_extra begins as tests.test_stats, and the removal a new tests file makes at import is not named beside the build error of another module."
+ },
+ {
+  "id": "fixredbyremoval-pytests-module-the-holders-name-cut-short",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "            module = case.name\n            return any(module == Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\")\n                       for one in candidates)\n",
+  "new": "            module = case.name\n            return any(h.startswith(module) for h in\n                       (Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\")\n                        for one in candidates))\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_new_module_that_does_not_import_excuses_no_holder_but_its_own[pytest-name-cut-short]"
+  ],
+  "why": "co-final-product-301-C2-1: the pytest branch of the import break: a module the holder's name begins with reads as the holder: tests.test_stat is tests.test_stats cut short, and the removal a new tests file makes at import is not named beside the build error of another module."
+ },
+ {
+  "id": "fixredbyremoval-loaders-module-the-holders-name-cut-short",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "        module = dotted[len(prefix):]\n        return any(module == Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\")\n                   for one in candidates)\n",
+  "new": "        module = dotted[len(prefix):]\n        return any(h.startswith(module) for h in\n                   (Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\")\n                    for one in candidates))\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_new_module_that_does_not_import_excuses_no_holder_but_its_own[loader-name-cut-short]"
+  ],
+  "why": "co-final-product-301-C2-1: the loader's branch of the import break: a module the holder's name begins with reads as the holder: tests.test_stat is tests.test_stats cut short, and the removal a new tests file makes at import is not named beside the build error of another module."
+ },
+ {
+  "id": "fixredbyremoval-pytests-module-held-in-the-holders-name",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "            module = case.name\n            return any(module == Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\")\n                       for one in candidates)\n",
+  "new": "            module = case.name\n            return any(module in h for h in\n                       (Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\")\n                        for one in candidates))\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_new_module_that_does_not_import_excuses_no_holder_but_its_own[pytest-name-cut-short]"
+  ],
+  "why": "co-final-product-301-C2-1: the pytest branch of the import break: a module whose name the holder's holds reads as the holder: tests.test_stats holds tests.test_stat, and the removal a new tests file makes at import is not named beside the build error of another module."
+ },
+ {
+  "id": "fixredbyremoval-loaders-module-held-in-the-holders-name",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "        module = dotted[len(prefix):]\n        return any(module == Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\")\n                   for one in candidates)\n",
+  "new": "        module = dotted[len(prefix):]\n        return any(module in h for h in\n                   (Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\")\n                    for one in candidates))\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_new_module_that_does_not_import_excuses_no_holder_but_its_own[loader-name-cut-short]"
+  ],
+  "why": "co-final-product-301-C2-1: the loader's branch of the import break: a module whose name the holder's holds reads as the holder: tests.test_stats holds tests.test_stat, and the removal a new tests file makes at import is not named beside the build error of another module."
+ },
+ {
+  "id": "fixredbyremoval-pytests-module-told-without-its-case",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "            module = case.name\n            return any(module == Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\")\n                       for one in candidates)\n",
+  "new": "            module = case.name\n            return any(module.casefold() == h.casefold() for h in\n                       (Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\")\n                        for one in candidates))\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_new_module_that_does_not_import_excuses_no_holder_but_its_own[pytest-by-case]"
+  ],
+  "why": "co-final-product-301-C2-1: the pytest branch of the import break: the module is told without regard to case: tests.test_Stats reads as the holder tests.test_stats, and the removal a new tests file makes at import is not named beside the build error of another module."
+ },
+ {
+  "id": "fixredbyremoval-loaders-module-told-without-its-case",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "        module = dotted[len(prefix):]\n        return any(module == Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\")\n                   for one in candidates)\n",
+  "new": "        module = dotted[len(prefix):]\n        return any(module.casefold() == h.casefold() for h in\n                   (Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\")\n                    for one in candidates))\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_new_module_that_does_not_import_excuses_no_holder_but_its_own[loader-by-case]"
+  ],
+  "why": "co-final-product-301-C2-1: the loader's branch of the import break: the module is told without regard to case: tests.test_Stats reads as the holder tests.test_stats, and the removal a new tests file makes at import is not named beside the build error of another module."
+ },
+ {
+  "id": "fixredbyremoval-pytests-module-told-without-its-separators",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "            module = case.name\n            return any(module == Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\")\n                       for one in candidates)\n",
+  "new": "            module = case.name\n            return any(module.replace(\"_\", \"\") == h.replace(\"_\", \"\") for h in\n                       (Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\")\n                        for one in candidates))\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_new_module_that_does_not_import_excuses_no_holder_but_its_own[pytest-separator-more]"
+  ],
+  "why": "co-final-product-301-C2-1: the pytest branch of the import break: the module is told with its underscores dropped: tests.test_stat_s reads as the holder tests.test_stats, and the removal a new tests file makes at import is not named beside the build error of another module."
+ },
+ {
+  "id": "fixredbyremoval-loaders-module-told-without-its-separators",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "        module = dotted[len(prefix):]\n        return any(module == Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\")\n                   for one in candidates)\n",
+  "new": "        module = dotted[len(prefix):]\n        return any(module.replace(\"_\", \"\") == h.replace(\"_\", \"\") for h in\n                   (Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\")\n                    for one in candidates))\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_new_module_that_does_not_import_excuses_no_holder_but_its_own[loader-separator-more]"
+  ],
+  "why": "co-final-product-301-C2-1: the loader's branch of the import break: the module is told with its underscores dropped: tests.test_stat_s reads as the holder tests.test_stats, and the removal a new tests file makes at import is not named beside the build error of another module."
+ },
+ {
+  "id": "fixredbyremoval-pytests-module-told-by-its-package",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "            module = case.name\n            return any(module == Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\")\n                       for one in candidates)\n",
+  "new": "            module = case.name\n            return any(module.rpartition(\".\")[0] == h.rpartition(\".\")[0] for h in\n                       (Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\")\n                        for one in candidates))\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_new_module_that_does_not_import_excuses_no_holder_but_its_own[pytest-package-alone]"
+  ],
+  "why": "co-final-product-301-C2-1: the pytest branch of the import break: the module is told by its package alone: tests.test_broken reads as the holder tests.test_stats, and the removal a new tests file makes at import is not named beside the build error of another module."
+ },
+ {
+  "id": "fixredbyremoval-pytests-module-told-with-a-leading-tests-stripped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "            module = case.name\n            return any(module == Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\")\n                       for one in candidates)\n",
+  "new": "            module = case.name\n            return any(module.removeprefix(\"tests.\") == h.removeprefix(\"tests.\") for h in\n                       (Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\")\n                        for one in candidates))\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_new_module_that_does_not_import_excuses_no_holder_but_its_own[pytest-at-the-root]"
+  ],
+  "why": "co-final-product-301-C2-1: the pytest branch of the import break: a leading tests. is stripped on both sides: test_stats at the root reads as the holder tests.test_stats, and the removal a new tests file makes at import is not named beside the build error of another module."
+ },
+ {
+  "id": "fixredbyremoval-loaders-module-told-with-a-leading-tests-stripped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "        module = dotted[len(prefix):]\n        return any(module == Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\")\n                   for one in candidates)\n",
+  "new": "        module = dotted[len(prefix):]\n        return any(module.removeprefix(\"tests.\") == h.removeprefix(\"tests.\") for h in\n                   (Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\")\n                    for one in candidates))\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_new_module_that_does_not_import_excuses_no_holder_but_its_own[loader-at-the-root]"
+  ],
+  "why": "co-final-product-301-C2-1: the loader's branch of the import break: a leading tests. is stripped on both sides: test_stats at the root reads as the holder tests.test_stats, and the removal a new tests file makes at import is not named beside the build error of another module."
+ },
+ {
+  "id": "fixredbyremoval-pytests-module-the-stripped-form-also-taken",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "            module = case.name\n            return any(module == Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\")\n                       for one in candidates)\n",
+  "new": "            module = case.name\n            return any(module == h or module.removeprefix(\"tests.\") == h for h in\n                       (Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\")\n                        for one in candidates))\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_new_module_that_does_not_import_excuses_no_holder_but_its_own[pytest-behind-its-package]"
+  ],
+  "why": "co-final-product-301-C2-1: the pytest branch of the import break: the name with a leading tests. stripped is taken too: tests.tests.test_stats reads as the holder tests.test_stats, and the removal a new tests file makes at import is not named beside the build error of another module."
+ },
+ {
+  "id": "fixredbyremoval-loaders-module-the-stripped-form-also-taken",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "        module = dotted[len(prefix):]\n        return any(module == Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\")\n                   for one in candidates)\n",
+  "new": "        module = dotted[len(prefix):]\n        return any(module == h or module.removeprefix(\"tests.\") == h for h in\n                   (Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\")\n                    for one in candidates))\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_new_module_that_does_not_import_excuses_no_holder_but_its_own[loader-behind-its-package]"
+  ],
+  "why": "co-final-product-301-C2-1: the loader's branch of the import break: the name with a leading tests. stripped is taken too: tests.tests.test_stats reads as the holder tests.test_stats, and the removal a new tests file makes at import is not named beside the build error of another module."
+ },
+ {
+  "id": "fixredbyremoval-classname-walk-told-without-its-case",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "                if Path(one).with_suffix(\"\").as_posix() == prefix\n                or Path(one).with_suffix(\"\").as_posix().endswith(\"/\" + prefix)\n",
+  "new": "                if Path(one).with_suffix(\"\").as_posix() == prefix\n                or Path(one).with_suffix(\"\").as_posix().casefold().endswith(\"/\" + prefix.casefold())\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_file_the_classname_walk_does_not_reach_lends_the_holder_no_new_test[by-case]"
+  ],
+  "why": "the classname walk tells a candidate without regard to case: tests/y/Tests/test_stats.py reads as a file of the plain file's classname, its new test stands in for the gone test and the gate passes."
+ },
+ {
+  "id": "fixredbyremoval-the-two-legs-spend-apart",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "        if spare(candidates, new_in_file):\n            continue\n",
+  "new": "        apart = spare.__dict__.setdefault(\"apart\", {})\n        if next((apart.__setitem__(one, apart.get(one, 0) + 1) or True\n                 for one in candidates\n                 if new_in_file.get(one, 0) - apart.get(one, 0) > 0), False):\n            continue\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_one_red_test_is_spent_once_across_a_changed_and_an_unchanged_holder"
+  ],
+  "why": "ORCH-1507 across the two legs: the leg of a holder the step did not change spends from a count of its own -- one red new test excuses a gone test of a changed holder and a gone test of an unchanged one, and the gate passes two removals for one test."
+ },
+ {
+  "id": "fixredbyremoval-the-changed-leg-spends-apart",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "            if spare(candidates, red_in_file):\n                continue\n",
+  "new": "            apart = spare.__dict__.setdefault(\"apart\", {})\n            if next((apart.__setitem__(one, apart.get(one, 0) + 1) or True\n                     for one in candidates\n                     if red_in_file.get(one, 0) - apart.get(one, 0) > 0), False):\n                continue\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_one_red_test_is_spent_once_across_a_changed_and_an_unchanged_holder"
+  ],
+  "why": "ORCH-1507 across the two legs: the leg of a holder the step changed spends from a count of its own -- one red new test excuses a gone test in each leg, and the gate passes two removals for one test."
+ },
+ {
+  "id": "fixredbyremoval-the-unchanged-leg-writes-a-book-of-its-own",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "        if spare(candidates, new_in_file):\n            continue\n",
+  "new": "        own = spare.__dict__.setdefault(\"own\", {})\n        if next((own.__setitem__(one, own.get(one, 0) + 1) or True\n                 for one in candidates\n                 if new_in_file.get(one, 0) - spent.get(one, 0) - own.get(one, 0) > 0), False):\n            continue\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_one_red_test_is_spent_once_across_a_changed_and_an_unchanged_holder[a]"
+  ],
+  "why": "ORCH-1507 across the two legs: the unchanged leg reads what both legs spent and writes a book the changed leg cannot see -- where the unchanged holder's gone test is walked first, the changed leg spends the same red test again and the gate passes."
+ },
+ {
+  "id": "fixredbyremoval-the-changed-leg-writes-a-book-of-its-own",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "            if spare(candidates, red_in_file):\n                continue\n",
+  "new": "            own = spare.__dict__.setdefault(\"own\", {})\n            if next((own.__setitem__(one, own.get(one, 0) + 1) or True\n                     for one in candidates\n                     if red_in_file.get(one, 0) - spent.get(one, 0) - own.get(one, 0) > 0), False):\n                continue\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_one_red_test_is_spent_once_across_a_changed_and_an_unchanged_holder[x]"
+  ],
+  "why": "ORCH-1507 across the two legs: the changed leg reads what both legs spent and writes a book the unchanged leg cannot see -- where the changed holder's gone test is walked first, the unchanged leg spends the same red test again and the gate passes."
+ },
+ {
+  "id": "fixredbyremoval-the-unchanged-leg-spends-on-a-copy",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "        if spare(candidates, new_in_file):\n            continue\n",
+  "new": "        snap = spare.__dict__.setdefault(\"snap\", dict(spent))\n        if next((snap.__setitem__(one, snap.get(one, 0) + 1) or True\n                 for one in candidates\n                 if new_in_file.get(one, 0) - snap.get(one, 0) > 0), False):\n            continue\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_one_red_test_is_spent_once_across_a_changed_and_an_unchanged_holder[a]"
+  ],
+  "why": "ORCH-1507 across the two legs: the unchanged leg works on a copy of what was spent, taken at its first gone test -- where that test is walked first, the changed leg never sees the spending and the gate passes."
+ },
+ {
+  "id": "fixredbyremoval-the-changed-leg-spends-on-a-copy",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "            if spare(candidates, red_in_file):\n                continue\n",
+  "new": "            snap = spare.__dict__.setdefault(\"snap\", dict(spent))\n            if next((snap.__setitem__(one, snap.get(one, 0) + 1) or True\n                     for one in candidates\n                     if red_in_file.get(one, 0) - snap.get(one, 0) > 0), False):\n                continue\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_one_red_test_is_spent_once_across_a_changed_and_an_unchanged_holder[x]"
+  ],
+  "why": "ORCH-1507 across the two legs: the changed leg works on a copy of what was spent, taken at its first gone test -- where that test is walked first, the unchanged leg never sees the spending and the gate passes."
+ },
+ {
+  "id": "fixredbyremoval-spent-counted-for-each-stock-apart",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "            if stock_in_file.get(one, 0) - spent.get(one, 0) > 0:\n                spent[one] = spent.get(one, 0) + 1\n",
+  "new": "            if stock_in_file.get(one, 0) - spent.get((id(stock_in_file), one), 0) > 0:\n                spent[(id(stock_in_file), one)] = spent.get((id(stock_in_file), one), 0) + 1\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_one_red_test_is_spent_once_across_a_changed_and_an_unchanged_holder"
+  ],
+  "why": "ORCH-1507 across the two legs: what was spent is counted for each stock apart -- one red new test is spent once from the red stock and once from the stock of new identities, and the gate passes."
+ },
+ {
+  "id": "fixredbyremoval-spent-forgotten-between-the-legs",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "    def spare(candidates: list[str], stock_in_file: dict) -> bool:\n",
+  "new": "    def spare(candidates: list[str], stock_in_file: dict) -> bool:\n        if spare.__dict__.get(\"last\") is not stock_in_file:\n            spent.clear()\n        spare.__dict__[\"last\"] = stock_in_file\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_one_red_test_is_spent_once_across_a_changed_and_an_unchanged_holder"
+  ],
+  "why": "ORCH-1507 across the two legs: what was spent is forgotten whenever the walk passes from one leg to the other -- the second leg spends the same red test again and the gate passes."
+ },
+ {
+  "id": "fixredbyremoval-or1734-the-cure-taken-out-folder-x",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "        several = tuple(sorted(candidates)) if len(candidates) > 1 else ()\n        if several and stock_in_file is red_in_file:\n",
+  "new": "        several = tuple(sorted(candidates)) if len(candidates) > 1 else ()\n        if False and stock_in_file is red_in_file:\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_an_honest_replacement_of_each_like_named_file_passes[x]"
+  ],
+  "why": "ORCH-1734's cure taken out of the changed leg: the plain file's gone test takes the red new test told in the nested file and the nested file's gone test is named, where the base passes the honest replacement."
+ },
+ {
+  "id": "fixredbyremoval-or1734-the-cure-taken-out-folder-a",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "        several = tuple(sorted(candidates)) if len(candidates) > 1 else ()\n        if several and stock_in_file is red_in_file:\n",
+  "new": "        several = tuple(sorted(candidates)) if len(candidates) > 1 else ()\n        if False and stock_in_file is red_in_file:\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_an_honest_replacement_of_each_like_named_file_passes[a]"
+  ],
+  "why": "ORCH-1734's cure taken out, the mirrored walk order: under folder a the plain file's gone test is named where the base passes the honest replacement."
+ },
+ {
+  "id": "fixredbyremoval-or1734-the-cure-taken-out-pytests-report",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "        several = tuple(sorted(candidates)) if len(candidates) > 1 else ()\n        if several and stock_in_file is red_in_file:\n",
+  "new": "        several = tuple(sorted(candidates)) if len(candidates) > 1 else ()\n        if False and stock_in_file is red_in_file:\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_an_honest_replacement_of_each_like_named_file_passes_under_pytest"
+  ],
+  "why": "ORCH-1734's cure taken out, under pytest's default report and default run: the honest replacement of both like-named files is refused where the base passes it."
+ },
+ {
+  "id": "fixredbyremoval-or1734-the-bound-of-the-bases-count-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "            if taken_by_tuple.get(several, 0) >= sum(\n                    stock_in_file.get(one, 0) for one in candidates):\n                return False\n",
+  "new": "            if taken_by_tuple.get(several, 0) >= sum(\n                    stock_in_file.get(one, 0) for one in candidates) + len(candidates):\n                return False\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_the_bound_of_the_bases_count_names_two"
+  ],
+  "why": "The bound of the base's count dropped: more gone tests of the candidates are excused than red new tests are told in their files, and the three-out world passes where the base named two."
+ },
+ {
+  "id": "fixredbyremoval-or1734-a-new-test-of-no-file-lent-to-other-candidates",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "        for one in candidates:\n            if stock_in_file.get(one, 0) - spent.get(one, 0) > 0:\n                spent[one] = spent.get(one, 0) + 1\n                return True\n        return False\n",
+  "new": "        for one in candidates:\n            if stock_in_file.get(one, 0) - spent.get(one, 0) + sum(\n                    len(ids) for key, ids in fileless_by_key.items()\n                    if one in key) > 0:\n                spent[one] = spent.get(one, 0) + 1\n                return True\n        return False\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_red_test_of_no_file_is_lent_to_no_holder_of_other_candidates"
+  ],
+  "why": "A new test of no file lent to a holder of other candidates: the file-less stock counted toward any holder whose file its candidate set contains, the deleted nested test excused by the plain file's red test, where the base names it."
+ },
+ {
+  "id": "fixredbyremoval-or1734-a-passing-new-test-of-no-file-counted",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "        if place or not case.red or case.exempt:\n            continue\n",
+  "new": "        if place or case.exempt:\n            continue\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_passing_replacement_of_no_file_excuses_nothing"
+  ],
+  "why": "A passing new test of no file counted in the cure's stock: the passing replacement excuses the plain file's gone test and the gate passes, where the mark names the nested file's gone test."
+ },
+ {
+  "id": "fixredbyremoval-or1734-the-told-test-spent-before-the-test-of-no-file",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "        several = tuple(sorted(candidates)) if len(candidates) > 1 else ()\n        if several and stock_in_file is red_in_file:\n            if taken_by_tuple.get(several, 0) >= sum(\n                    stock_in_file.get(one, 0) for one in candidates):\n                return False\n            for key_id in fileless_by_key.get(several, ()):\n                if key_id not in spent_fileless:\n                    spent_fileless.add(key_id)\n                    taken_by_tuple[several] = taken_by_tuple.get(several, 0) + 1\n                    return True\n            for one in candidates:\n                if stock_in_file.get(one, 0) - spent.get(one, 0) > 0:\n                    spent[one] = spent.get(one, 0) + 1\n                    taken_by_tuple[several] = taken_by_tuple.get(several, 0) + 1\n                    return True\n            return False\n",
+  "new": "        several = tuple(sorted(candidates)) if len(candidates) > 1 else ()\n        if several and stock_in_file is red_in_file:\n            if taken_by_tuple.get(several, 0) >= sum(\n                    stock_in_file.get(one, 0) for one in candidates):\n                return False\n            for one in candidates:\n                if stock_in_file.get(one, 0) - spent.get(one, 0) > 0:\n                    spent[one] = spent.get(one, 0) + 1\n                    taken_by_tuple[several] = taken_by_tuple.get(several, 0) + 1\n                    return True\n            for key_id in fileless_by_key.get(several, ()):\n                if key_id not in spent_fileless:\n                    spent_fileless.add(key_id)\n                    taken_by_tuple[several] = taken_by_tuple.get(several, 0) + 1\n                    return True\n            return False\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_an_honest_replacement_of_each_like_named_file_passes[x]"
+  ],
+  "why": "The told test spent before the test of no file: the plain file's gone test takes the red new test told in the nested file, the nested file's gone test is named, and the world the cure passes names one."
+ },
+ {
+  "id": "fixredbyremoval-flag-a-moved-test-excused-deleted-too",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "            if found.moved:\n                if found.own in head_cases:  # come back under its own name\n                    continue\n",
+  "new": "            if found.moved:\n                if True:  # come back under its own name\n                    continue\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_moved_test_deleted_is_named"
+  ],
+  "why": "A moved test excused whether or not it comes back: a flag story whose base holds the moved old test and whose step deletes it passes, where the mark refuses and names the moved identity."
+ },
+ {
+  "id": "fixredbyremoval-flag-any-moved-token-excuses-every-gone-test",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "            elif any((other_tokens := flag_tokens(other, move_key)).moved\n                     and other_tokens.own == identity\n                     for other in head_cases):",
+  "new": "            elif any((other_tokens := flag_tokens(other, move_key)).moved\n                     for other in head_cases):",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_moved_token_excuses_no_delivered_test"
+  ],
+  "why": "Any moved token excuses every gone test: a flag story that moves its old test and deletes a delivered test names nothing, where the removal line names the delivered test."
+ },
+ {
+  "id": "fixredbyremoval-module-name-test-prefix-dropped-pytest",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "            module = case.name\n            return any(module == Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\")",
+  "new": "            module = case.name.replace(\"test_\", \"\")\n            return any(module == Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\").replace(\"test_\", \"\")",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_new_module_that_does_not_import_excuses_no_holder_but_its_own[pytest-before-the-name]"
+  ],
+  "why": "ORCH-1788 (N7), the excusing module told with test_ dropped from both names in the pytest branch: the broken module tests/test_test_stats.py reads as the holder's import break, the removal line is gone, and the gate passes."
+ },
+ {
+  "id": "fixredbyremoval-module-name-test-prefix-dropped-loader",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "        module = dotted[len(prefix):]\n        return any(module == Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\")",
+  "new": "        module = dotted[len(prefix):].replace(\"test_\", \"\")\n        return any(module == Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\").replace(\"test_\", \"\")",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_new_module_that_does_not_import_excuses_no_holder_but_its_own[loader-before-the-name]"
+  ],
+  "why": "ORCH-1788 (N7), the excusing module told with test_ dropped from both names in the loader's branch: the failed import of tests.test_test_stats reads as the holder's, the removal line is gone, and the gate passes."
+ },
+ {
+  "id": "fixredbyremoval-classname-walk-the-folders-tail-taken-too",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "                if Path(one).with_suffix(\"\").as_posix() == prefix\n                or Path(one).with_suffix(\"\").as_posix().endswith(\"/\" + prefix)",
+  "new": "                if Path(one).with_suffix(\"\").as_posix() == prefix\n                or Path(one).with_suffix(\"\").as_posix().endswith(\"/\" + prefix)\n                or str(Path(one).parent).endswith(prefix)",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_file_the_classname_walk_does_not_reach_lends_the_holder_no_new_test[inside-a-folder-ending-as-the-holder]"
+  ],
+  "why": "ORCH-1788 (K7), the folder's tail taken too: a file inside a folder whose path ends as the holder's is read as a candidate, its planted red test excuses the gone test, and the gate passes where it should refuse."
+ },
+ {
+  "id": "fixredbyremoval-classname-walk-cuts-tried-shortest-first",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "        for cut in range(len(parts), 0, -1):",
+  "new": "        for cut in range(1, len(parts) + 1):",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_file_the_classname_walk_does_not_reach_lends_the_holder_no_new_test[a-file-a-shorter-cut-answers]"
+  ],
+  "why": "ORCH-1788 (K8), the walk tries its cuts shortest first: a file a shorter cut answers is read as a candidate, its planted red test excuses the gone test, and the gate passes where it should refuse."
+ },
+ {
+  "id": "fixredbyremoval-or1734-an-exempt-test-counted-in-the-no-file-stock",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "        if place or not case.red or case.exempt:\n            continue\n",
+  "new": "        if place or not case.red:\n            continue\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_an_exempt_replacement_of_no_file_excuses_nothing[x]"
+  ],
+  "why": "ORCH-1734's stock loses its exempt clause: a red exempt test of no file is counted in the stock, it excuses the plain file's gone test, the nested file's gone test takes the told red test, and the two-replacements world passes -- an exempt test of no file excuses nothing, where the mark names one gone test."
+ },
+ {
+  "id": "fixredbyremoval-or1734-the-bound-counted-over-every-told-file",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "            if taken_by_tuple.get(several, 0) >= sum(\n                    stock_in_file.get(one, 0) for one in candidates):\n                return False\n",
+  "new": "            if taken_by_tuple.get(several, 0) >= sum(\n                    count for one, count in stock_in_file.items() if one):\n                return False\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_the_bound_counts_the_gone_tests_own_files_only"
+  ],
+  "why": "ORCH-1734's bound counted over every file the report tells red tests in, not the gone test's own candidates: two red tests told in a new file of other candidates lift the bound, the three-out world passes, and the base's own count refuses it."
+ },
+ {
+  "id": "fixredbyremoval-or1734-a-told-spend-not-counted-against-the-bound",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "            for one in candidates:\n                if stock_in_file.get(one, 0) - spent.get(one, 0) > 0:\n                    spent[one] = spent.get(one, 0) + 1\n                    taken_by_tuple[several] = taken_by_tuple.get(several, 0) + 1\n                    return True\n",
+  "new": "            for one in candidates:\n                if stock_in_file.get(one, 0) - spent.get(one, 0) > 0:\n                    spent[one] = spent.get(one, 0) + 1\n                    return True\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_told_spend_counts_against_the_bound"
+  ],
+  "why": "A told test spent against the bound of the base's count, uncounted: the bound never rises, the third gone test of the candidates takes the second told red test, and the three-out world passes where the base names test_mean_single_value."
+ },
+ {
+  "id": "fixredbyremoval-or1734-the-no-file-test-spent-more-than-once",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "                if key_id not in spent_fileless:\n                    spent_fileless.add(key_id)\n",
+  "new": "                if True:\n                    spent_fileless.add(key_id)\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_the_no_file_excuse_is_spent_once[x]"
+  ],
+  "why": "ORCH-1507 inside the cure's own stock: the test of no file is spent again for every gone test of the candidates, the two-out world passes, and the excuse is spent once where the mark names one gone test."
+ },
+ {
+  "id": "fixredbyremoval-or1734-the-no-file-stock-matched-as-a-subset",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "            for key_id in fileless_by_key.get(several, ()):\n",
+  "new": "            for key_id in [one for key, ids in fileless_by_key.items()\n                           if set(key) <= set(several) for one in ids]:\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_test_of_no_file_is_spent_for_its_own_candidates_alone[a-subset-of-the-candidates]"
+  ],
+  "why": "The candidate sets matched as a subset: a red test of no file whose candidates are part of the gone test's is spent for it, and a step that deletes the plain file's test with nothing in its place passes where the mark names one gone test."
+ },
+ {
+  "id": "fixredbyremoval-or1734-the-no-file-stock-matched-by-a-file-in-common",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "            for key_id in fileless_by_key.get(several, ()):\n",
+  "new": "            for key_id in [one for key, ids in fileless_by_key.items()\n                           if set(key) & set(several) for one in ids]:\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_test_of_no_file_is_spent_for_its_own_candidates_alone[a-file-in-common]"
+  ],
+  "why": "The candidate sets matched by any file in common: a red test of no file added to the plain file's class is spent for the nested file's deleted test, and the step passes where the mark names one gone test."
+ },
+ {
+  "id": "fixredbyremoval-or1734-the-branch-opened-for-the-unchanged-leg",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "        if several and stock_in_file is red_in_file:\n",
+  "new": "        if several:\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_the_unchanged_leg_spends_no_test_of_no_file"
+  ],
+  "why": "The cure's branch opened for a holder the step did not change: a red test of no file planted by a new tests file excuses the test that file took out at import, and the step passes where the mark names one removal."
+ },
+ {
+  "id": "fixredbyremoval-or1734-the-no-file-stock-matched-by-the-first-file-alone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "            for key_id in fileless_by_key.get(several, ()):\n",
+  "new": "            for key_id in [one for key, ids in fileless_by_key.items()\n                           if key[:1] == several[:1] for one in ids]:\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_test_of_no_file_is_spent_for_its_own_candidates_alone[fewer-files-and-the-same-first-file]"
+  ],
+  "why": "The candidate sets matched by their first file alone: under folder a the nested file's candidates and the plain file's begin with the deep file, the red test of no file added to the nested file's class is spent for the plain file's deleted test, and the step passes where the mark names that test."
+ },
+ {
+  "id": "fixredbyremoval-or1734-the-no-file-stock-matched-where-its-candidates-begin-as-the-gone-tests",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "            for key_id in fileless_by_key.get(several, ()):\n",
+  "new": "            for key_id in [one for key, ids in fileless_by_key.items()\n                           if key[:len(several)] == several for one in ids]:\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_test_of_no_file_is_spent_for_its_own_candidates_alone[more-files-and-the-same-first-file]"
+  ],
+  "why": "The candidate sets matched where the new test's candidates begin as the gone test's: under folder a the red test of no file added to the plain file's class is spent for the nested file's deleted test, and the step passes where the mark names that test."
+ },
+ {
+  "id": "fixredbyremoval-or1734-the-no-file-stock-matched-by-the-number-of-candidates",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "            for key_id in fileless_by_key.get(several, ()):\n",
+  "new": "            for key_id in [one for key, ids in fileless_by_key.items()\n                           if len(key) == len(several) for one in ids]:\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_test_of_no_file_of_another_pair_excuses_nothing"
+  ],
+  "why": "The candidate sets matched by their length: a red test of no file of another like-named pair is spent for the plain file's deleted test, and the step passes where the mark names the nested file's test."
+ },
+ {
+  "id": "fixredbyremoval-or1734-the-spent-no-file-tests-forgotten-at-another-candidate-set",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "            for key_id in fileless_by_key.get(several, ()):\n",
+  "new": "            if getattr(spare, \"last\", several) != several:\n                spent_fileless.clear()\n            spare.last = several\n            for key_id in fileless_by_key.get(several, ()):\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_spent_test_of_no_file_stays_spent_for_a_later_gone_test"
+  ],
+  "why": "The spent tests of no file forgotten where the walk comes to another candidate set: the one red test of no file is spent a second time for a later gone test of the same candidates, and the step passes where the mark names test_late_one."
+ },
+ {
+  "id": "fixredbyremoval-or1734-the-no-file-stock-matched-case-folded",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "            for key_id in fileless_by_key.get(several, ()):\n",
+  "new": "            for key_id in [one for key, ids in fileless_by_key.items()\n                           if [f.casefold() for f in key] == [f.casefold() for f in several] for one in ids]:\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_candidates_that_differ_by_case_alone_are_other_candidates"
+  ],
+  "why": "The candidate sets compared case-folded: a red test of no file whose candidates differ from the gone test's by case alone is spent for it, and the step passes where the mark names the deep file's test."
+ },
+ {
+  "id": "fixredbyremoval-or1734-the-branch-opened-for-the-unchanged-leg-behind-a-spent-excuse",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "        if several and stock_in_file is red_in_file:\n",
+  "new": "        if several and (stock_in_file is red_in_file or spent):\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_the_unchanged_leg_spends_no_test_of_no_file[a]"
+  ],
+  "why": "The cure's branch opened for a holder the step did not change once an excuse is spent: under folder a the planted red test of no file excuses the test a new tests file took out at import, and the step passes where the mark names that test."
+ },
+ {
+  "id": "fixredbyremoval-or1734-a-told-test-counted-in-the-no-file-stock",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "        if place or not case.red or case.exempt:\n",
+  "new": "        if not case.red or case.exempt:\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_a_test_told_in_a_file_is_no_test_of_no_file"
+  ],
+  "why": "A test the report tells in a file counted in the stock of the tests of no file as well: under the sample's own report the plain file's red test excuses the plain file's own gone test as a told test and a later gone test of both like-named files as a test of no file, and the step passes where the mark names test_late_one."
  }
 ]
