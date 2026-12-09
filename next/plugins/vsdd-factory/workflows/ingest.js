@@ -4660,6 +4660,10 @@ const GAP_FILES = 40
 const ANALYSIS = '.factory/analysis'
 const ARCH = '.factory/specs/architecture'
 const PRODUCT = '.factory/specs/product'
+// The two loops' caps (D5, D8): the converge() call and the fix round's "last" test read the
+// same constant, so a cap changed in one place is the cap in the other (C1-4).
+const CHAIN_CAP = 3
+const REVIEW_CAP = 2
 
 const out = { status: '', summary: '', progress: false, decisions: [], next: { kind: '' }, notes: [] }
 const COVERAGE = { share: 0, threshold: 0, rounds: 0 }
@@ -4880,7 +4884,7 @@ try {
       if (Array.isArray(r.artifacts) && r.artifacts.length) reviewItems = r.artifacts
     }
     const v = await converge({
-      perimeter: 'spec', subject: id, cap: 3,
+      perimeter: 'spec', subject: id, cap: CHAIN_CAP,
       review: async (pass, claims) => {
         const r = await step('adversary', `review-${id}-l1-p${pass}`, SUBJ,
           open + `Extraction review of the analysis this run has on disk for ${id}. The items to review: ` +
@@ -4908,10 +4912,14 @@ try {
         }
       },
       fix: async (openFindings, advisory, pass) => {
+        // The loop's last fix round - the chain counts no rounds used before the run, so the
+        // cap's arithmetic is the pass plus one against the three passes - hands the fixer no
+        // advisory finding (ORCH-735).
+        const lastRound = pass + 1 >= CHAIN_CAP
         const r = await step('codebase-analyzer', `fix-${id}-l1-p${pass}`, SUBJ,
           open + `Correct the analysis this run has on disk for ${id} against each blocking finding, or dispute ` +
           `it with evidence: ${JSON.stringify(openFindings)}. Fix these too where it is cheap: ` +
-          `${JSON.stringify(advisory.slice(0, 10))}.`,
+          `${JSON.stringify(lastRound ? [] : advisory.slice(0, 10))}.`,
           { phase: 'Analyze', method: 'ingest-deepen', data: S_FIX_DATA })
         if (r.status !== 'done') {
           // A blocked correction is a blocked chain, a failed one a failed chain
@@ -5187,18 +5195,68 @@ try {
 
   // ------------------------------------------------------------ D8: the review
   const FIXERS = { 'codebase-analyzer': 'ingest-deepen', 'product-owner': 'recover-contracts', 'architect': 'architecture' }
+
+  // The sentences the review loop's fix and review tasks carry (ORCH-736 b, ORCH-737; the fixer
+  // methods hold the changer's duty until a rider moves it there), the specification workflow's
+  // own word for word.
+  const CHANGER_SENTENCE = 'A fix that changes a rule other files restate (a contract clause, an error entry, a decision): '
+    + 'follow it through every file of your own role that restates it (Grep the specification for its id), '
+    + `and name each file of another role that restates it on your summary's \`Requests:\` line with the id.`
+  const changedBeforeSentence = (paths) => `Changed in this round before you: ${JSON.stringify(paths)}. `
+    + 'Read them first: fix a finding against its clause as it stands now, and where one of them already cured it answer `fixed` '
+    + 'and say so in the note; where a file of your role restates a rule one of them changed, bring it level and list it in `artifacts`.'
+  const CLAIM_FILES_SENTENCE = 'A claim\'s `files` are the paths its fix wrote: read them with the claim\'s place before you answer it.'
+  // Shown paths only (the prelude's own holdout reading): a path inside the holdout wall is
+  // never named to a later fixer nor to the reviewer among a claim's files (C1-1). The prelude
+  // reads behind a path's LAST `/.factory/`, where the tool's own reading reads from the first,
+  // so a second `.factory` folder inside the holdout folder - and a holdout folder named in
+  // another casing of the word - slips past it (ORCH-1776): besides the prelude's reading, a
+  // `holdout` segment directly behind a `.factory` segment anywhere in the path, or a `holdout`
+  // segment at the path's start, walls it too; backslashes read as slashes, dot segments
+  // resolved first, the segments `.factory` and `holdout` compared with their ASCII letters
+  // folded - on a file system that folds case `.factory/Holdout` is the holdout folder itself,
+  // and a `.FACTORY` folder a capitalised spelling of the factory's own.
+  const holdoutSeg = (seg) => seg.replace(/[A-Z]/g, (c) => c.toLowerCase()) === 'holdout'
+  const factorySeg = (seg) => seg.replace(/[A-Z]/g, (c) => c.toLowerCase()) === '.factory'
+  const shownPath = (p) => {
+    if (walled({ location: { path: String(p) } })) return false
+    const segs = []
+    for (const seg of String(p).split('\\').join('/').split('/')) {
+      if (seg === '..' && segs.length && segs[segs.length - 1] !== '..') segs.pop()
+      else if (seg && seg !== '.') segs.push(seg)
+    }
+    if (segs.length && holdoutSeg(segs[0])) return false
+    for (let i = 0; i + 1 < segs.length; i++)
+      if (factorySeg(segs[i]) && holdoutSeg(segs[i + 1])) return false
+    return true
+  }
   const runReview = async () => {
     phase('Review')
     const items = Array.isArray(CONFIG.frame && CONFIG.frame.items) && CONFIG.frame.items.every((x) => typeof x === 'string')
       ? CONFIG.frame.items : []
     let who = 'spec review', cause = '', detail = ''
+    // The rounds the loop used before this run: the value the fix round's "last" test reads
+    // (ORCH-735); read once, never typed.
+    const reviewUsed = s.rounds_used || 0
+    // The review round's fix steps, as the pass before wrote them: what each was handed, what
+    // its resolutions held, which paths its artifacts named (ORCH-737's claim files).
+    let reviewFixSteps = []
     const v = await converge({
-      perimeter: 'spec', subject: SUBJ, cap: 2, used: s.rounds_used || 0, waived: s.waived || [],
+      perimeter: 'spec', subject: SUBJ, cap: REVIEW_CAP, used: reviewUsed, waived: s.waived || [],
       review: async (pass, claims, gaps) => {
+        // A claim handed to the reviewer carries `files`: the paths its fix wrote (ORCH-737) -
+        // the artifacts of the pass-before fix step whose resolutions hold the key, else the
+        // step that was handed the finding, else none.
+        const claimsWithFiles = claims.map((k) => {
+          const fixStep = reviewFixSteps.find((st) => st.resolutions.some((x) => x && x.key === k.key))
+            || reviewFixSteps.find((st) => st.handed.includes(k.key))
+          return { ...k, files: fixStep ? fixStep.files : [] }
+        })
         const r = await step('adversary', `review-adversary-l1-p${pass}`, SUBJ,
           open + `Review the recovered specifications on disk. Directories: ${DIR}, ${ARCH} and ${PRODUCT}. ` +
           `Review rules: ${CONFIG.review_rules || 'none'}. Account for each of: ${items.join(', ') || 'nothing'}. ` +
-          `Copy into reviewed_sha: ${HEAD}. Claims to verify from the last pass: ${JSON.stringify(claims)}. ` +
+          `Copy into reviewed_sha: ${HEAD}. Claims to verify from the last pass: ${JSON.stringify(claimsWithFiles)}.` +
+          (claimsWithFiles.length ? ` ${CLAIM_FILES_SENTENCE}` : '') + ' ' +
           `Not yet covered: ${gaps.join(', ') || 'nothing'}.`,
           { phase: 'Review', method: 'review-specs', data: S_REVIEW_DATA, loop: 1, pass })
         if (r.status === 'blocked') {
@@ -5228,6 +5286,11 @@ try {
         // planner no step of this run owns is disputed by the script, with no step.
         const groups = new Map(Object.keys(FIXERS).map((k) => [k, []]))
         const resolutions = []
+        // The loop's last fix round - the one after which only the cap's last pass can run, where
+        // the rounds used before the run plus this pass plus one meets the cap (the review
+        // perimeter has no arbiter: no round can follow that pass) - hands the fixers no
+        // advisory finding (ORCH-735).
+        const lastRound = reviewUsed + pass + 1 >= REVIEW_CAP
         for (const f of openFindings) {
           let agent = f.owner
           if (f.category === 'coverage') {
@@ -5241,15 +5304,21 @@ try {
           }
           groups.get(agent).push(f)
         }
+        // What the round wrote before each fixer, and what each step answered: a later fixer is
+        // told the paths written before it (ORCH-736 b); a claim carries its fix's paths
+        // (ORCH-737). Paths only - no free text of a fixer travels.
+        const changed = []
+        const changedSeen = new Set()
+        reviewFixSteps = []
         for (const agent of Object.keys(FIXERS)) {
           const mine = groups.get(agent)
           if (!mine.length) continue
           const r = await step(agent, `fix-${agent}-l1-p${pass}`, SUBJ,
-            open + `Fix each blocking finding, or dispute it with evidence: ${JSON.stringify(mine)}. ` +
-            `Fix these too where it is cheap: ${JSON.stringify(advisory.slice(0, 10))}.` +
-            (FIXERS[agent] === 'recover-contracts'
+            open + [`Fix each blocking finding, or dispute it with evidence: ${JSON.stringify(mine)}. ` +
+              `Fix these too where it is cheap: ${JSON.stringify(lastRound ? [] : advisory.slice(0, 10))}.` +
+              (FIXERS[agent] === 'recover-contracts'
               ? ` Module map: ${ARCH}/modules.toml; a contract's subsystem is the one it gives the contract's module in the map.`
-              : ''),
+              : ''), CHANGER_SENTENCE, changed.length ? changedBeforeSentence(changed) : ''].filter(Boolean).join(' '),
             { phase: 'Review', method: FIXERS[agent], data: S_FIX_DATA, loop: 1, pass })
           if (r.status !== 'done') {
             // A blocked correction stays blocked; every other not-done status falls through to
@@ -5258,6 +5327,13 @@ try {
             who = 'review correction'; cause = r.status === 'blocked' ? 'blocked' : 'not done'; detail = r.summary
             return { ok: false }
           }
+          const arts = Array.isArray(r.artifacts) ? r.artifacts.filter((one) => typeof one === 'string') : []
+          reviewFixSteps.push({
+            resolutions: ((r.data && r.data.resolutions) || []),
+            handed: mine.map((f) => f.key),
+            files: arts.filter(shownPath),
+          })
+          for (const p of arts) if (shownPath(p) && !changedSeen.has(p)) { changedSeen.add(p); changed.push(p) }
           resolutions.push(...((r.data && r.data.resolutions) || []))
         }
         return { ok: true, resolutions }

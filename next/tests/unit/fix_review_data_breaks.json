@@ -76,7 +76,7 @@
   {
     "id": "rider-used",
     "file": "next/plugins/vsdd-factory/workflows/feature.js",
-    "old": "        used: frame && typeof frame.scenario_rounds_used === 'number' ? frame.scenario_rounds_used : 0,",
+    "old": "        used: scenUsed,",
     "new": "        used: 0,",
     "tests": [
       "tests/workflows/fix_review_data.test.mjs"

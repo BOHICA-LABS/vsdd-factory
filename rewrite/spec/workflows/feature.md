@@ -163,7 +163,9 @@ ingest whose `spec` decision is approved, or an import). With `amend`: a cycle i
 The standard route's packet names the tool's verdict of both review loops as [[workflow:spec]]'s does
 (a review stopped at its cap in the summary with its count, each open finding with key, severity and
 title, a walled one as its walled key and severity), and the feature closure stores the verdict
-(ORCH-755).
+(ORCH-755). The specification loop's fix rounds hand the fixers over as [[workflow:spec]]'s do, and
+no path inside the holdout wall is ever named among them. The scenario loop's last fix round hands
+the fixer no advisory finding either.
 
 A deprecation is a standard-route feature whose delta removes contracts. A port from a reference
 implementation is a standard-route feature whose stories have kind `port`. A market assessment is not

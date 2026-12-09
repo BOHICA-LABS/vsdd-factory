@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-333-r3-C2-1",
+    "origin": "co-final-product-333-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_333_round.py (test_the_pages_carry_the_hand_over_sentence)",
+    "problem": "The fix caused this. Ruling A narrowed the feature page's hand-over sentence to a pointer: 'as [[workflow:spec]]'s do'. The pass's change to test_the_pages_carry_the_hand_over_sentence then dropped the feature-page assertions 'order of what decides what', \"changer's duty\", 'earlier fix steps wrote' and 'paths its fix wrote'. The test comment says these points 'stand on workflows/spec.md too', but nothing asserts them there. 'order of what decides what' is now asserted on no page. A search of next/tests finds no test that reads the hand-over sentence of rewrite/spec/workflows/spec.md (lines 176-186). Removing that sentence from spec.md would turn no test, and the feature page would then point at nothing. The comment's words 'the order-of rule is the feature loop's alone' are also wrong: the rule is the specification loop's, on spec.md, and the feature loop has it by reference.",
+    "proposed_resolution": "Tests alone, in next/tests/unit/test_co_final_product_333_round.py::test_the_pages_carry_the_hand_over_sentence. Read spec_page = _flatten(design_path(\"workflows/spec.md\").read_text(encoding=\"utf-8\")) and assert the five phrases on it: 'order of what decides what', \"changer's duty\", 'earlier fix steps wrote', 'paths its fix wrote' and 'no advisory finding'. The feature page delegates to that page. Correct the comment. Break: delete 'the order of what decides what' from spec.md in a scratch tree; the test is red.",
+    "packages": ["W6", "A6a"],
+    "on_slice_path": false
+  }
+]

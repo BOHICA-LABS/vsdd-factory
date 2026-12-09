@@ -1,0 +1,62 @@
+[
+  {
+    "id": "co-final-product-333-C1-1",
+    "origin": "co-final-product-333, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/workflows/ingest.js",
+    "problem": "CAUSED BY THE FIX. The ingest review loop's new hand-overs name paths inside the holdout wall to agents the walls deny holdout. spec.js and feature.js filter both lists through shownPath ('so a holdout path is never named to a later fixer nor to a reviewer among a claim's files'), but ingest.js's runReview fix callback keeps every artifact path: `files: arts` (the fix step record) and `for (const p of arts) if (!changedSeen.has(p)) { changedSeen.add(p); changed.push(p) }`. The review loop's product-owner fixer runs method recover-contracts, which writes scenario seeds (holdout scenarios, methods/recover-contracts.md step 3), and the new CHANGER_SENTENCE tells it to follow a changed clause through every file of its own role, seeds included. Its paths then go to the architect, the next fixer (walls.toml: architect read_deny holds holdout), as `Changed in this round before you: [...]. Read them first`, and to the pass-2 adversary (read_deny holds holdout) as a claim's `files` with 'read them with the claim's place before you answer it'. Before the round no path travelled at all, so the hand-over is weaker than its base and than spec.js's. Measured in a scratch export of the mark, through tests/workflows/ingest_scenario.mjs: product-owner fix artifacts ['.factory/specs/product/behavioral-contracts/BC-1.01.001.md', '.factory/holdout/HS-012.md'], an architect finding in the same pass, a not_resolved claim at pass 2. The fix-architect-l1-p1 task reads `Changed in this round before you: [\".factory/specs/product/behavioral-contracts/BC-1.01.001.md\",\".factory/holdout/HS-012.md\"]. Read them first: ...`, and the review-adversary-l1-p2 task's claim reads `\"files\":[\".factory/specs/product/behavioral-contracts/BC-1.01.001.md\",\".factory/holdout/HS-012.md\"]`.",
+    "proposed_resolution": "In ingest.js's own body, beside the D8 sentences (the prelude stays byte for byte), add `const shownPath = (p) => !walled({ location: { path: String(p) } })`. That is the prelude's own holdout reading. feature.js's `shown` will not do here: it would also drop the analysis paths the ingest's fixers write. In runReview's fix callback use `files: arts.filter(shownPath)` and `for (const p of arts) if (shownPath(p) && !changedSeen.has(p)) ...`. Test: port the feature file's case 'C1-1: a holdout path beside a shown path stays out of a claim's files' to the ingest in next/tests/workflows/feature_ingest_handovers.test.mjs, using the reproduction above. The architect's task and the pass-2 adversary's task name no `.factory/holdout/` path, and the claim's files hold the BC path alone. Two break rows in next/tests/unit/co_final_product_333_breaks.json: `files: arts.filter(shownPath),` -> `files: arts,`, and `if (shownPath(p) && !changedSeen.has(p))` -> `if (!changedSeen.has(p))`. One clause in rewrite/spec/workflows/ingest.md's sentence: paths inside the holdout wall are never named.",
+    "packages": ["W9"],
+    "on_slice_path": true
+  },
+  {
+    "id": "co-final-product-333-C1-2",
+    "origin": "co-final-product-333, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_333_round.py",
+    "problem": "The default ruff rule set finds one error in this new file: `uv run --no-sync ruff check --no-cache tests/unit/test_co_final_product_333_round.py` prints `E731 Do not assign a lambda expression, use a def --> tests/unit/test_co_final_product_333_round.py:67:5` (`flatten = (lambda page: \" \".join(page.split()))`) and exits 1. The fixer's account says 'ruff clean'. The F821,F822 line passes.",
+    "proposed_resolution": "Write `def _flatten(page: str) -> str: return \" \".join(page.split())` at module level and call it in test_the_pages_carry_the_hand_over_sentence. Then run the default ruff line over the file again: 'All checks passed!'.",
+    "packages": ["W6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-333-C1-3",
+    "origin": "co-final-product-333, confirmation",
+    "severity": "minor",
+    "where": "next/tests/workflows/feature_ingest_handovers.test.mjs",
+    "problem": "Three of the round's own lines fail no test when broken. I applied each in a scratch export of the mark and ran node --test tests/workflows/feature_ingest_handovers.test.mjs (16 pass, exit 0 each time). (1) feature.js, the fix callback: `loopFixSteps = []` removed, so a claim of pass 3 whose key both fix rounds resolved takes round 1's files, not the paths its own fix wrote. (2) feature.js: the `!changedSeen.has(p)` dedupe of the changed-before list removed, so a path two earlier steps wrote is named twice. (3) ingest.js, the review callback: the fallback `|| reviewFixSteps.find((st) => st.handed.includes(k.key))` removed, so a claim whose fixer returned no resolution for its key carries no files. The feature file has this case ('C1-1: a key no step's resolutions hold takes the handed step's artifacts'); the ingest port does not.",
+    "proposed_resolution": "Add three cases to next/tests/workflows/feature_ingest_handovers.test.mjs. (1) Cap 3, one product finding not_resolved at pass 2 and resolved again by fix-requirements-l1-p2, with different artifacts in each round: the pass-3 reviewer's claim carries round 2's paths. (2) Two groups whose steps both list the same shown path: the third group's changed-before list names it once (cap 4 or three groups in one pass). (3) The ingest form of the handed-step case: fix-codebase-analyzer-l1-p1 returns artifacts and no resolutions, and the pass-2 claim carries those artifacts. Add a break row for each line to next/tests/unit/co_final_product_333_breaks.json, each measured red.",
+    "packages": ["W6", "W9"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-333-C1-4",
+    "origin": "co-final-product-333, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/workflows/ingest.js",
+    "problem": "One home: each loop's 'last round' test retypes the cap or the rounds used that its converge() call already holds, and no test ties the two together. ingest.js has a chain's `cap: 3` beside `const lastRound = pass + 1 >= 3`, and the review's `cap: 2` beside `const lastRound = reviewUsed + pass + 1 >= 2`. feature.js has the scenario loop's `used: frame && typeof frame.scenario_rounds_used === 'number' ? frame.scenario_rounds_used : 0` beside a separate `const scenUsed = <the same expression>`, where spec.js passes `used: scenUsed`. Change a cap in converge() alone and the last round is counted wrongly with every test still green. The round's own row feat-last-round-typed-cap counts a typed cap as a defect in feature.js. With the cap of 2 the review loop's `lastRound ? [] : ...` false branch is never reached.",
+    "proposed_resolution": "In ingest.js's own body add `const CHAIN_CAP = 3` and `const REVIEW_CAP = 2`. Pass each to its converge() call (`cap: CHAIN_CAP`, `cap: REVIEW_CAP`) and to its last-round test (`pass + 1 >= CHAIN_CAP`, `reviewUsed + pass + 1 >= REVIEW_CAP`). In feature.js, pass `used: scenUsed` to the scenario loop's converge(), as spec.js does. Test: a source case in next/tests/unit/test_co_final_product_333_round.py: each lastRound line names the same identifier as its converge's cap. Break rows: `cap: CHAIN_CAP` -> `cap: 4` and `used: scenUsed` -> `used: 0`.",
+    "packages": ["W9", "W6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-333-C1-5",
+    "origin": "co-final-product-333, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/workflows/feature.md",
+    "problem": "The two pages' new sentences leave the scripts wider than their pages in one point and attribute too much in another. (a) Neither rewrite/spec/workflows/feature.md nor rewrite/spec/workflows/ingest.md names the changer's duty (CHANGER_SENTENCE), which every fix task of the feature's specification loop and the ingest's review loop now carries. spec.md states it in its list ('Every fix task carries the changer's duty'). The pages' lists follow 'as [[workflow:spec]]'s do:' and leave it out. (b) feature.md says 'The loops' fix rounds' (both review loops) run in order, tell later fixers the paths and hand claims their files. The scenario loop (feature.js fix-scenarios-l1-p<k>) carries only the last-round rule.",
+    "proposed_resolution": "feature.md: 'The specification loop's fix rounds hand over as [[workflow:spec]]'s do: the groups run in the order of what decides what, every fix task carries the changer's duty, a later fixer is told the paths the round's earlier fix steps wrote, the last fix round hands the fixers no advisory finding, and a claim the reviewers hear carries the paths its fix wrote; the scenario loop's last fix round hands no advisory finding either.' ingest.md: add 'every fix task of the review loop carries the changer's duty', and say that with its cap of two the review loop never hands an advisory finding. Extend test_the_pages_carry_the_hand_over_sentence in next/tests/unit/test_co_final_product_333_round.py with \"changer's duty\" on both pages.",
+    "packages": ["W6", "W9"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-333-C1-6",
+    "origin": "co-final-product-333, confirmation",
+    "severity": "minor",
+    "where": "next/tests/workflows/fix_spec_loop_handovers.test.mjs",
+    "problem": "Not this unit's file. The landed tests of spec.js's hand-overs hold neither of two of its lines. Measured in a scratch export of the mark with node --test tests/workflows/fix_spec_loop_handovers.test.mjs: exit 0, all cases pass, with either break applied to next/plugins/vsdd-factory/workflows/spec.js. Break one removes `loopFixSteps = []` from the specification loop's fix callback, so a claim of pass 3 takes round 1's files. Break two removes the `!changedSeen.has(p)` dedupe of the changed-before list. The feature.js port copies both lines, and its tests share both gaps (co-final-product-333-C1-3).",
+    "proposed_resolution": "Add two cases to next/tests/workflows/fix_spec_loop_handovers.test.mjs: a cap-3 run where a claim resolved again in round 2 carries round 2's paths at pass 3, and a third group told a path two earlier steps wrote once only. Add their rows to next/tests/unit/fix_spec_loop_handovers_breaks.json.",
+    "packages": ["W4"],
+    "on_slice_path": false
+  }
+]

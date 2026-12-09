@@ -1,0 +1,530 @@
+[
+ {
+  "id": "feat-last-round-dropped",
+  "file": "next/plugins/vsdd-factory/workflows/feature.js",
+  "old": "const lastRound = specUsed + pass + 1 >= RUN.limits.passes",
+  "new": "const lastRound = false",
+  "tests": [
+   "tests/workflows/feature_ingest_handovers.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The feature cycle's last fix round reads as never: the advisory findings ride in every round, so the pass 2 fix tasks hand them and the advisory-only row is dispatched again, and the round's last-round cases fail (ORCH-735)."
+ },
+ {
+  "id": "feat-used-not-counted",
+  "file": "next/plugins/vsdd-factory/workflows/feature.js",
+  "old": "const lastRound = specUsed + pass + 1 >= RUN.limits.passes",
+  "new": "const lastRound = pass + 1 >= RUN.limits.passes",
+  "tests": [
+   "tests/workflows/feature_ingest_handovers.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The rounds the feature loop used before the run are not counted: a resumed run at one round used takes one more fix round than the cap allows, pass 1 hands advisories, and the used-rounds case fails (ORCH-735)."
+ },
+ {
+  "id": "feat-last-round-typed-cap",
+  "file": "next/plugins/vsdd-factory/workflows/feature.js",
+  "old": "const lastRound = specUsed + pass + 1 >= RUN.limits.passes",
+  "new": "const lastRound = specUsed + pass + 1 >= 3",
+  "tests": [
+   "tests/workflows/feature_ingest_handovers.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The cap is typed as the literal 3 instead of the run's RUN.limits.passes: with the cap 4 the pass 2 fix round already counts as the last and hands no advisory finding, so the cap-4 case fails (ORCH-735)."
+ },
+ {
+  "id": "feat-scenario-last-round-dropped",
+  "file": "next/plugins/vsdd-factory/workflows/feature.js",
+  "old": "const lastRound = scenUsed + pass + 1 >= RUN.limits.passes",
+  "new": "const lastRound = false",
+  "tests": [
+   "tests/workflows/feature_ingest_handovers.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The scenario loop's own count is dropped: its last fix round hands the advisory findings again and the scenario-loop case fails (ORCH-735)."
+ },
+ {
+  "id": "feat-order-dropped",
+  "file": "next/plugins/vsdd-factory/workflows/feature.js",
+  "old": "        const groups = groupsOf([...(open0 || []), ...(lastRound ? [] : (advisory || []))])\n          .sort((x, y) => orderOf(x.method) - orderOf(y.method)) // stable: a group of no named method keeps its old place",
+  "new": "        const groups = groupsOf([...(open0 || []), ...(lastRound ? [] : (advisory || []))])",
+  "tests": [
+   "tests/workflows/feature_ingest_handovers.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The order constant is dropped: the groups run in the order their findings came, the verification-properties step runs after the architecture's, and the order case fails (ORCH-736 a)."
+ },
+ {
+  "id": "feat-order-method-missing",
+  "file": "next/plugins/vsdd-factory/workflows/feature.js",
+  "old": "const FIX_ORDER = ['requirements', 'domain-spec', 'architecture', 'verification-properties', 'port-assessment', 'clone-assessment', 'design-system', 'ux-spec', 'holdout-scenarios']",
+  "new": "const FIX_ORDER = ['requirements', 'domain-spec', 'verification-properties', 'port-assessment', 'clone-assessment', 'design-system', 'ux-spec', 'holdout-scenarios']",
+  "tests": [
+   "tests/workflows/feature_ingest_handovers.test.mjs"
+  ],
+  "runner": "node",
+  "why": "A method of FIXES is missing from the order: the architecture group runs after the named ones in its old place, the requirements step no longer precedes it where the entry demands, and the order case fails (ORCH-736 a)."
+ },
+ {
+  "id": "feat-changed-before-dropped",
+  "file": "next/plugins/vsdd-factory/workflows/feature.js",
+  "old": "            changed.length ? changedBeforeSentence(changed) : '',",
+  "new": "            '',",
+  "tests": [
+   "tests/workflows/feature_ingest_handovers.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The changed-before-you sentence is dropped: a later fixer of the round is told nothing of the paths the round's earlier steps wrote, and the order case fails (ORCH-736 b)."
+ },
+ {
+  "id": "feat-changed-empty-printed",
+  "file": "next/plugins/vsdd-factory/workflows/feature.js",
+  "old": "            changed.length ? changedBeforeSentence(changed) : '',",
+  "new": "            changedBeforeSentence([]),",
+  "tests": [
+   "tests/workflows/feature_ingest_handovers.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The changed-before-you sentence is printed with an empty list of paths: a round whose earlier step wrote none is told of changes all the same, and the C1-1 empty-round case fails (ORCH-736 b)."
+ },
+ {
+  "id": "feat-changer-dropped",
+  "file": "next/plugins/vsdd-factory/workflows/feature.js",
+  "old": "            CHANGER_SENTENCE,",
+  "new": "            '',",
+  "tests": [
+   "tests/workflows/feature_ingest_handovers.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The changer's sentence is dropped from the fix tasks: no fixer of the feature cycle is told its duty to a rule other files restate, and the order case's changer assertions fail (ORCH-736 c)."
+ },
+ {
+  "id": "feat-claim-files-dropped",
+  "file": "next/plugins/vsdd-factory/workflows/feature.js",
+  "old": "          if (claimsByName.has(who)) claimsByName.get(who).push({ ...claim, files: filesOf(claim.key) })",
+  "new": "          if (claimsByName.has(who)) claimsByName.get(who).push(claim)",
+  "tests": [
+   "tests/workflows/feature_ingest_handovers.test.mjs"
+  ],
+  "runner": "node",
+  "why": "A routed claim carries no files: the reviewer hears the claim without the paths its fix wrote, and the claim-files case fails (ORCH-737)."
+ },
+ {
+  "id": "feat-held-claim-given-files",
+  "file": "next/plugins/vsdd-factory/workflows/feature.js",
+  "old": "            if (claimsByName.has(raiser)) claimsByName.get(raiser).push(claim)",
+  "new": "            if (claimsByName.has(raiser)) claimsByName.get(raiser).push({ ...claim, files: filesOf(claim.key) })",
+  "tests": [
+   "tests/workflows/feature_ingest_handovers.test.mjs"
+  ],
+  "runner": "node",
+  "why": "A held claim is given files like a routed one: the held-claim-carries-none assertion fails (ORCH-737)."
+ },
+ {
+  "id": "feat-claim-resolution-rule-dropped",
+  "file": "next/plugins/vsdd-factory/workflows/feature.js",
+  "old": "          const fixStep = loopFixSteps.find((st) => st.resolutions.some((x) => x && x.key === key))",
+  "new": "          const fixStep = loopFixSteps.find((st) => st.handed.includes(key))",
+  "tests": [
+   "tests/workflows/feature_ingest_handovers.test.mjs"
+  ],
+  "runner": "node",
+  "why": "A claim's files stop coming from the step whose resolutions hold the key: the resolving step's paths lose to the merely handed step's, and the C1-1 resolution-rule case fails (ORCH-737)."
+ },
+ {
+  "id": "feat-claim-holdout-path-named",
+  "file": "next/plugins/vsdd-factory/workflows/feature.js",
+  "old": "            files: arts.filter(shownPath),",
+  "new": "            files: arts,",
+  "tests": [
+   "tests/workflows/feature_ingest_handovers.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The shown filter leaves a claim's files: a holdout path is named to a later fixer and to a reviewer among a claim's files, and the C1-1 holdout-path case fails (ORCH-737)."
+ },
+ {
+  "id": "ing-review-last-round-dropped",
+  "file": "next/plugins/vsdd-factory/workflows/ingest.js",
+  "old": "        const lastRound = reviewUsed + pass + 1 >= REVIEW_CAP",
+  "new": "        const lastRound = false",
+  "tests": [
+   "tests/workflows/feature_ingest_handovers.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The ingest review loop's last fix round reads as never: with the cap 2 the first fix round's tasks hand the advisory findings, and the review-loop case fails (ORCH-735)."
+ },
+ {
+  "id": "ing-review-last-round-typed-cap",
+  "file": "next/plugins/vsdd-factory/workflows/ingest.js",
+  "old": "        const lastRound = reviewUsed + pass + 1 >= REVIEW_CAP",
+  "new": "        const lastRound = reviewUsed + pass + 1 >= 3",
+  "tests": [
+   "tests/workflows/feature_ingest_handovers.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The review loop's cap is typed as 3 where the loop converges at 2: the first fix round counts as an early one and hands the advisory findings, and the review-loop case fails (ORCH-735)."
+ },
+ {
+  "id": "ing-chain-last-round-dropped",
+  "file": "next/plugins/vsdd-factory/workflows/ingest.js",
+  "old": "        const lastRound = pass + 1 >= CHAIN_CAP",
+  "new": "        const lastRound = false",
+  "tests": [
+   "tests/workflows/feature_ingest_handovers.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The chain's last fix round reads as never: the second correction hands the advisory findings, and the chain case fails (ORCH-735)."
+ },
+ {
+  "id": "ing-chain-not-last-at-one",
+  "file": "next/plugins/vsdd-factory/workflows/ingest.js",
+  "old": "        const lastRound = pass + 1 >= CHAIN_CAP",
+  "new": "        const lastRound = pass + 1 >= 2",
+  "tests": [
+   "tests/workflows/feature_ingest_handovers.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The chain's first correction already counts as the last round: the pass 1 advisory findings are dropped, and the chain case's first-half assertion fails (ORCH-735)."
+ },
+ {
+  "id": "ing-changed-before-dropped",
+  "file": "next/plugins/vsdd-factory/workflows/ingest.js",
+  "old": ": ''), CHANGER_SENTENCE, changed.length ? changedBeforeSentence(changed) : ''].filter(Boolean).join(' '),",
+  "new": ": ''), CHANGER_SENTENCE].filter(Boolean).join(' '),",
+  "tests": [
+   "tests/workflows/feature_ingest_handovers.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The ingest review loop's later fixer is told nothing of the paths the round's earlier steps wrote, and the ingest changed-before case fails (ORCH-736 b)."
+ },
+ {
+  "id": "ing-changer-dropped",
+  "file": "next/plugins/vsdd-factory/workflows/ingest.js",
+  "old": ": ''), CHANGER_SENTENCE, changed.length ? changedBeforeSentence(changed) : ''].filter(Boolean).join(' '),",
+  "new": ": ''), changed.length ? changedBeforeSentence(changed) : ''].filter(Boolean).join(' '),",
+  "tests": [
+   "tests/workflows/feature_ingest_handovers.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The changer's sentence is dropped from the ingest fix tasks: no fixer of the review loop is told its duty to a rule other files restate, and the ingest changed-before case's changer assertions fail (ORCH-736 c)."
+ },
+ {
+  "id": "ing-claim-files-dropped",
+  "file": "next/plugins/vsdd-factory/workflows/ingest.js",
+  "old": "          return { ...k, files: fixStep ? fixStep.files : [] }",
+  "new": "          return { ...k }",
+  "tests": [
+   "tests/workflows/feature_ingest_handovers.test.mjs"
+  ],
+  "runner": "node",
+  "why": "An ingest review claim carries no files: the reviewer hears the claim without the paths its fix wrote, and the ingest claim-files case fails (ORCH-737)."
+ },
+ {
+  "id": "ing-files-sentence-dropped",
+  "file": "next/plugins/vsdd-factory/workflows/ingest.js",
+  "old": "          (claimsWithFiles.length ? ` ${CLAIM_FILES_SENTENCE}` : '') + ' ' +",
+  "new": "          ' ' +",
+  "tests": [
+   "tests/workflows/feature_ingest_handovers.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The sentence on a claim's files is dropped where the ingest review hears claims: the reviewer task lacks it, and the ingest claim-files case's sentence assertion fails (ORCH-737)."
+ },
+ {
+  "id": "ing-claim-holdout-shown",
+  "file": "next/plugins/vsdd-factory/workflows/ingest.js",
+  "old": "            files: arts.filter(shownPath),",
+  "new": "            files: arts,",
+  "tests": [
+   "tests/workflows/feature_ingest_handovers.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The shown filter leaves the review loop's claim files: a holdout path a fixer wrote is named to the pass-2 adversary among a claim's files, and the C1-1 ingest holdout case fails (co-final-product-333-C1-1)."
+ },
+ {
+  "id": "ing-changed-holdout-shown",
+  "file": "next/plugins/vsdd-factory/workflows/ingest.js",
+  "old": "          for (const p of arts) if (shownPath(p) && !changedSeen.has(p)) { changedSeen.add(p); changed.push(p) }",
+  "new": "          for (const p of arts) if (!changedSeen.has(p)) { changedSeen.add(p); changed.push(p) }",
+  "tests": [
+   "tests/workflows/feature_ingest_handovers.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The shown filter leaves the changed-before accumulation: a holdout path is named to the architect, the next fixer, in the changed-before-you sentence, and the C1-1 ingest holdout case fails (co-final-product-333-C1-1)."
+ },
+ {
+  "id": "feat-fix-steps-reset-kept",
+  "file": "next/plugins/vsdd-factory/workflows/feature.js",
+  "old": "        const changedSeen = new Set()\n        loopFixSteps = []",
+  "new": "        const changedSeen = new Set()\n        loopFixSteps = loopFixSteps",
+  "tests": [
+   "tests/workflows/feature_ingest_handovers.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The fix steps of the rounds before are kept: a claim whose key both fix rounds resolved takes round 1's files, and the C1-3 latest-round-paths case fails (co-final-product-333-C1-3)."
+ },
+ {
+  "id": "feat-changed-dedupe-dropped",
+  "file": "next/plugins/vsdd-factory/workflows/feature.js",
+  "old": "          for (const p of arts) if (shownPath(p) && !changedSeen.has(p)) { changedSeen.add(p); changed.push(p) }",
+  "new": "          for (const p of arts) if (shownPath(p)) { changed.push(p) }",
+  "tests": [
+   "tests/workflows/feature_ingest_handovers.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The dedupe of the changed-before paths is dropped: a path two earlier steps wrote is named twice in a later fixer's sentence, and the C1-3 named-once case fails (co-final-product-333-C1-3)."
+ },
+ {
+  "id": "ing-handed-fallback-dropped",
+  "file": "next/plugins/vsdd-factory/workflows/ingest.js",
+  "old": "          const fixStep = reviewFixSteps.find((st) => st.resolutions.some((x) => x && x.key === k.key))\n            || reviewFixSteps.find((st) => st.handed.includes(k.key))",
+  "new": "          const fixStep = reviewFixSteps.find((st) => st.resolutions.some((x) => x && x.key === k.key))",
+  "tests": [
+   "tests/workflows/feature_ingest_handovers.test.mjs"
+  ],
+  "runner": "node",
+  "why": "A claim whose fixer returned no resolution for its key carries no files: the handed step's artifacts are lost, and the C1-3 ingest handed-step case fails (co-final-product-333-C1-3)."
+ },
+ {
+  "id": "ing-chain-cap-unlinked",
+  "file": "next/plugins/vsdd-factory/workflows/ingest.js",
+  "old": "      perimeter: 'spec', subject: id, cap: CHAIN_CAP,",
+  "new": "      perimeter: 'spec', subject: id, cap: 4,",
+  "tests": [
+   "tests/unit/test_co_final_product_333_round.py::test_ingest_loops_count_their_last_round_by_their_converge_cap"
+  ],
+  "runner": "pytest",
+  "why": "The chain's cap is typed beside the constant its last-round test reads: a cap changed in the converge() call alone counts the last round wrongly, and the C1-4 source case fails (co-final-product-333-C1-4)."
+ },
+ {
+  "id": "feat-scenario-used-zeroed",
+  "file": "next/plugins/vsdd-factory/workflows/feature.js",
+  "old": "        used: scenUsed,",
+  "new": "        used: 0,",
+  "tests": [
+   "tests/workflows/feature_ingest_handovers.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The scenario loop's converge() drops its own count of rounds used: the loop's last-round test reads a count the loop does not carry, the pass 1 fixer is handed advisories, and the scenario-loop case fails (co-final-product-333-C1-4)."
+ },
+ {
+  "id": "ing-wall-mask-second-factory",
+  "file": "next/plugins/vsdd-factory/workflows/ingest.js",
+  "old": "  const holdoutSeg = (seg) => seg.replace(/[A-Z]/g, (c) => c.toLowerCase()) === 'holdout'\n  const factorySeg = (seg) => seg.replace(/[A-Z]/g, (c) => c.toLowerCase()) === '.factory'\n  const shownPath = (p) => {\n    if (walled({ location: { path: String(p) } })) return false\n    const segs = []\n    for (const seg of String(p).split('\\\\').join('/').split('/')) {\n      if (seg === '..' && segs.length && segs[segs.length - 1] !== '..') segs.pop()\n      else if (seg && seg !== '.') segs.push(seg)\n    }\n    if (segs.length && holdoutSeg(segs[0])) return false\n    for (let i = 0; i + 1 < segs.length; i++)\n      if (factorySeg(segs[i]) && holdoutSeg(segs[i + 1])) return false\n    return true\n  }",
+  "new": "const shownPath = (p) => !walled({ location: { path: String(p) } })",
+  "tests": [
+   "tests/workflows/feature_ingest_handovers.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The second-`.factory` clause of the wall's mask is out: a holdout path behind a nested `.factory` folder and a capitalised `Holdout` folder are named to the later fixers and among a claim's files, and the ORCH-1776 case fails (ORCH-1776)."
+ },
+ {
+  "id": "ing-changed-dedupe-dropped",
+  "file": "next/plugins/vsdd-factory/workflows/ingest.js",
+  "old": "          for (const p of arts) if (shownPath(p) && !changedSeen.has(p)) { changedSeen.add(p); changed.push(p) }",
+  "new": "          for (const p of arts) if (shownPath(p)) { changed.push(p) }",
+  "tests": [
+   "tests/workflows/feature_ingest_handovers.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The review loop's dedupe of the changed paths is dropped: a path two earlier steps wrote is named twice in the architect's task, and the C2-2 named-once case fails (co-final-product-333-C2-2)."
+ },
+ {
+  "id": "feat-scenario-blocking-dropped",
+  "file": "next/plugins/vsdd-factory/workflows/feature.js",
+  "old": "Fix each blocking finding, or dispute it with evidence: ${JSON.stringify(open0)}. Cheaper improvements: ${JSON.stringify(lastRound ? [] : advisory.slice(0, 10))}.",
+  "new": "Fix each blocking finding, or dispute it with evidence: ${JSON.stringify(lastRound ? [] : open0)}. Cheaper improvements: ${JSON.stringify(lastRound ? [] : advisory.slice(0, 10))}.",
+  "tests": [
+   "tests/workflows/feature_ingest_handovers.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The scenario loop's last fix round hands no blocking finding: its task reads the empty list of an early round in the blocking slot, the key is lost, and the last-round blocking case fails (ORCH-1778)."
+ },
+ {
+  "id": "feat-scenario-last-round-always",
+  "file": "next/plugins/vsdd-factory/workflows/feature.js",
+  "old": "const lastRound = scenUsed + pass + 1 >= RUN.limits.passes",
+  "new": "const lastRound = true",
+  "tests": [
+   "tests/workflows/feature_ingest_handovers.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The scenario loop counts every fix round as its last: pass 1's task hands no advisory finding, and the cap-4 advisory case fails (ORCH-1778)."
+ },
+ {
+  "id": "ing-wall-mask-dots-unresolved",
+  "file": "next/plugins/vsdd-factory/workflows/ingest.js",
+  "old": "    for (const seg of String(p).split('\\\\').join('/').split('/')) {\n      if (seg === '..' && segs.length && segs[segs.length - 1] !== '..') segs.pop()\n      else if (seg && seg !== '.') segs.push(seg)",
+  "new": "    for (const seg of String(p).split('\\\\').join('/').split('/')) {\n      if (seg) segs.push(seg)",
+  "tests": [
+   "tests/workflows/feature_ingest_handovers.test.mjs"
+  ],
+  "runner": "node",
+  "why": "Dot segments are not resolved by the wall's mask: a holdout path written through a `..` or a `.` behind the `.factory` folder is named to the later fixers and among a claim's files, and the ORCH-1776 case's exact lists fail (co-final-product-333-r2-C1-1)."
+ },
+ {
+  "id": "ing-wall-mask-backslash-unread",
+  "file": "next/plugins/vsdd-factory/workflows/ingest.js",
+  "old": "String(p).split('\\\\').join('/').split('/')",
+  "new": "String(p).split('/')",
+  "tests": [
+   "tests/workflows/feature_ingest_handovers.test.mjs"
+  ],
+  "runner": "node",
+  "why": "Backslashes are not read as separators by the wall's mask: a holdout path written in the backslash form keeps its `.factory` and `holdout` segments unread, is named to the later fixers and among a claim's files, and the ORCH-1776 case's exact lists fail (co-final-product-333-r2-C1-1)."
+ },
+ {
+  "id": "ing-wall-mask-start-out",
+  "file": "next/plugins/vsdd-factory/workflows/ingest.js",
+  "old": "    if (segs.length && holdoutSeg(segs[0])) return false\n    for (let i = 0; i + 1 < segs.length; i++)",
+  "new": "    for (let i = 0; i + 1 < segs.length; i++)",
+  "tests": [
+   "tests/workflows/feature_ingest_handovers.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The start check of the wall's mask is out: a holdout path whose first segment is the holdout folder (spelled `holdout` or `Holdout`) behind no `.factory` is named to the later fixers and among a claim's files, and the ORCH-1776 case's exact lists fail (co-final-product-333-r2-C1-1)."
+ },
+ {
+  "id": "ing-wall-mask-first-factory-only",
+  "file": "next/plugins/vsdd-factory/workflows/ingest.js",
+  "old": "    for (let i = 0; i + 1 < segs.length; i++)\n      if (factorySeg(segs[i]) && holdoutSeg(segs[i + 1])) return false",
+  "new": "    { const i = segs.indexOf('.factory'); if (i >= 0 && i + 1 < segs.length && holdoutSeg(segs[i + 1])) return false }",
+  "tests": [
+   "tests/workflows/feature_ingest_handovers.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The `.factory` walk of the wall's mask reads only behind the first `.factory`: a holdout path behind a second `.factory` after an ordinary first one is named to the later fixers and among a claim's files, and the ORCH-1776 case's exact lists fail (co-final-product-333-r2-C1-1)."
+ },
+ {
+  "id": "ing-wall-mask-factory-fold-out",
+  "file": "next/plugins/vsdd-factory/workflows/ingest.js",
+  "old": "      if (factorySeg(segs[i]) && holdoutSeg(segs[i + 1])) return false",
+  "new": "      if (segs[i] === '.factory' && holdoutSeg(segs[i + 1])) return false",
+  "tests": [
+   "tests/workflows/feature_ingest_handovers.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The `.factory` segment is compared exactly where `holdout` is folded: a holdout path behind a capitalised `.FACTORY` or `.Factory` folder is named to the later fixers and among a claim's files on a file system that folds case, and the ORCH-1776 case's exact lists fail (co-final-product-333-r2-C1-2)."
+ },
+ {
+  "id": "feat-wall-clause-out",
+  "file": "next/plugins/vsdd-factory/workflows/feature.js",
+  "old": "const holdoutSeg = (seg) => seg.replace(/[A-Z]/g, (c) => c.toLowerCase()) === 'holdout'\nconst factorySeg = (seg) => seg.replace(/[A-Z]/g, (c) => c.toLowerCase()) === '.factory'\nconst shownPath = (p) => {\n  const segs = []\n  for (const seg of String(p).split('\\\\').join('/').split('/')) {\n    if (seg === '..' && segs.length && segs[segs.length - 1] !== '..') segs.pop()\n    else if (seg && seg !== '.') segs.push(seg)\n  }\n  if (segs.length && holdoutSeg(segs[0])) return false\n  if (!shown({ location: { path: String(p) } })) return false\n  for (let i = 0; i + 1 < segs.length; i++)\n    if (factorySeg(segs[i]) && holdoutSeg(segs[i + 1])) return false\n  return true\n}",
+  "new": "const shownPath = (p) => shown({ location: { path: String(p) } })",
+  "tests": [
+   "tests/workflows/feature_ingest_handovers.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The specification loop's wall clause beside shownPath is out: a holdout folder at the path's start or directly behind a `.factory` segment (a nested tree's own holdout, a casing the file system folds) is named to the later fix steps and among a claim's files, and the differential case's lists fail (ORCH-1863)."
+ },
+ {
+  "id": "feat-wall-mask-loop-bound",
+  "file": "next/plugins/vsdd-factory/workflows/feature.js",
+  "old": "  for (let i = 0; i + 1 < segs.length; i++)\n    if (factorySeg(segs[i]) && holdoutSeg(segs[i + 1])) return false",
+  "new": "  for (let i = 0; i + 2 < segs.length; i++)\n    if (factorySeg(segs[i]) && holdoutSeg(segs[i + 1])) return false",
+  "tests": [
+   "tests/workflows/feature_ingest_handovers.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The clause's loop bound reads one short: a pair whose `holdout` segment is the path's last adjacency (the folder spelled `.factory/holdout`, a nested `x/.factory/holdout`) is read unpaired and named, and the differential case's lists fail (co-final-product-333-r2-C2-1)."
+ },
+ {
+  "id": "feat-wall-mask-empty-guard-out",
+  "file": "next/plugins/vsdd-factory/workflows/feature.js",
+  "old": "  if (segs.length && holdoutSeg(segs[0])) return false",
+  "new": "  if (holdoutSeg(segs[0])) return false",
+  "tests": [
+   "tests/workflows/feature_ingest_handovers.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The empty guard of the clause's start check is out: an artifact that resolves to no segment (`` or `.`) reads holdoutSeg(undefined) and the loop's run throws, so the floor world's status moves and the differential case fails (co-final-product-333-r2-C2-1)."
+ },
+ {
+  "id": "feat-wall-mask-overwall-prefix",
+  "file": "next/plugins/vsdd-factory/workflows/feature.js",
+  "old": "const holdoutSeg = (seg) => seg.replace(/[A-Z]/g, (c) => c.toLowerCase()) === 'holdout'",
+  "new": "const holdoutSeg = (seg) => seg.replace(/[A-Z]/g, (c) => c.toLowerCase()).startsWith('holdout')",
+  "tests": [
+   "tests/workflows/feature_ingest_handovers.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The clause reads `holdout` as a prefix: the holdout folder's near misses (`holdouts`, `holdout-notes`) walled behind a `.factory` are held where the pages name them, and the differential case's lists fail (co-final-product-333-r2-C2-1)."
+ },
+ {
+  "id": "feat-wall-mask-overwall-any-segment",
+  "file": "next/plugins/vsdd-factory/workflows/feature.js",
+  "old": "    if (factorySeg(segs[i]) && holdoutSeg(segs[i + 1])) return false",
+  "new": "    if (holdoutSeg(segs[i + 1])) return false",
+  "tests": [
+   "tests/workflows/feature_ingest_handovers.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The clause walls a `holdout` segment behind any segment, not only behind a `.factory`: shown paths like `.factory/specs/product/holdouts/HS.md` are held where the pages name them, and the differential case's lists fail (co-final-product-333-r2-C2-1)."
+ },
+ {
+  "id": "ing-wall-mask-loop-bound",
+  "file": "next/plugins/vsdd-factory/workflows/ingest.js",
+  "old": "    for (let i = 0; i + 1 < segs.length; i++)\n      if (factorySeg(segs[i]) && holdoutSeg(segs[i + 1])) return false",
+  "new": "    for (let i = 0; i + 2 < segs.length; i++)\n      if (factorySeg(segs[i]) && holdoutSeg(segs[i + 1])) return false",
+  "tests": [
+   "tests/workflows/feature_ingest_handovers.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The review's mask reads its loop bound one short: a pair whose `holdout` segment is the path's last adjacency (the folder spelled `.factory/holdout`) is read unpaired and named to a later fixer, and the differential case's lists fail (co-final-product-333-r2-C2-1)."
+ },
+ {
+  "id": "ing-wall-mask-empty-guard-out",
+  "file": "next/plugins/vsdd-factory/workflows/ingest.js",
+  "old": "    if (segs.length && holdoutSeg(segs[0])) return false",
+  "new": "    if (holdoutSeg(segs[0])) return false",
+  "tests": [
+   "tests/workflows/feature_ingest_handovers.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The empty guard of the mask's start check is out: an artifact that resolves to no segment (`` or `.`) reads holdoutSeg(undefined) and the ingest run ends thrown, so the floor world's status moves and the differential case fails (co-final-product-333-r2-C2-1)."
+ },
+ {
+  "id": "ing-wall-mask-overwall-prefix",
+  "file": "next/plugins/vsdd-factory/workflows/ingest.js",
+  "old": "  const holdoutSeg = (seg) => seg.replace(/[A-Z]/g, (c) => c.toLowerCase()) === 'holdout'",
+  "new": "  const holdoutSeg = (seg) => seg.replace(/[A-Z]/g, (c) => c.toLowerCase()).startsWith('holdout')",
+  "tests": [
+   "tests/workflows/feature_ingest_handovers.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The mask reads `holdout` as a prefix: the holdout folder's near misses (`holdouts`, `holdout-notes`) walled behind a `.factory` are held where the pages name them, and the differential case's lists fail (co-final-product-333-r2-C2-1)."
+ },
+ {
+  "id": "ing-wall-mask-overwall-any-segment",
+  "file": "next/plugins/vsdd-factory/workflows/ingest.js",
+  "old": "      if (factorySeg(segs[i]) && holdoutSeg(segs[i + 1])) return false",
+  "new": "      if (holdoutSeg(segs[i + 1])) return false",
+  "tests": [
+   "tests/workflows/feature_ingest_handovers.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The mask walls a `holdout` segment behind any segment, not only behind a `.factory`: paths like `docs/holdout/HS.md` are held where the pages name them, and the differential case's lists fail (co-final-product-333-r2-C2-1)."
+ },
+ {
+  "id": "feat-wall-mask-backslash-unread",
+  "file": "next/plugins/vsdd-factory/workflows/feature.js",
+  "old": "  for (const seg of String(p).split('\\\\').join('/').split('/')) {\n    if (seg === '..' && segs.length && segs[segs.length - 1] !== '..') segs.pop()\n    else if (seg && seg !== '.') segs.push(seg)\n  }\n  if (segs.length && holdoutSeg(segs[0])) return false",
+  "new": "  for (const seg of String(p).split('/')) {\n    if (seg === '..' && segs.length && segs[segs.length - 1] !== '..') segs.pop()\n    else if (seg && seg !== '.') segs.push(seg)\n  }\n  if (segs.length && holdoutSeg(segs[0])) return false",
+  "tests": [
+   "tests/workflows/feature_ingest_handovers.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The clause reads backslashes as slashes no more: a backslash spelling of a holdout path (::shown shows its place, the clause's start rule or its pair rule holds it) is named to a later fixer and among a claim's files where the pages hold it, and the differential case's lists fail (ORCH-1863)."
+ },
+ {
+  "id": "feat-claims-reader-without-clause",
+  "file": "next/plugins/vsdd-factory/workflows/feature.js",
+  "old": "            files: arts.filter(shownPath),",
+  "new": "            files: arts.filter((p) => shown({ location: { path: String(p) } })),",
+  "tests": [
+   "tests/workflows/feature_ingest_handovers.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The clause stands on the later fixer's list alone: the claim reader names a path the tool reads as inside the holdout wall among a reviewer's claim files where the page holds it, and the case's per-world claim assertion fails (ORCH-1863)."
+ }
+]

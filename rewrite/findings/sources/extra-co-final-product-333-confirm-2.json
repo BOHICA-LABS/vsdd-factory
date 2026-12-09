@@ -1,0 +1,32 @@
+[
+  {
+    "id": "co-final-product-333-C2-1",
+    "origin": "co-final-product-333, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/workflows/feature.js",
+    "problem": "CAUSED BY THE FIX OF co-final-product-333-C1-4, part 2. The scenario loop's converge() now reads `        used: scenUsed,`. A landed break row in another round's table was anchored on the line this replaced: fix_review_data_breaks.json::rider-used, whose old is `        used: frame && typeof frame.scenario_rounds_used === 'number' ? frame.scenario_rounds_used : 0,`. That old stood once at the first mark cffbbb1c and stands 0 times at the last mark c092d7b9. The round's own pytest line is red: tests/lint/test_breaks_rows_stand.py::test_every_row_of_every_table_stands_once fails with 'fix_review_data_breaks.json::rider-used: its old stands 0 times in next/plugins/vsdd-factory/workflows/feature.js' (1 failed, 1699 passed, 13 skipped). `tools/check.py static` fails on its pytest step for the same test. The round's rulings say no landed row is left that cannot apply. The fixer named the row in its account but left it standing 0 times.",
+    "proposed_resolution": "Re-point fix_review_data_breaks.json::rider-used's `old` alone at `        used: scenUsed,`. Its new (`        used: 0,`), id, why and tests stand. Measured in a scratch export of the last mark: with that break applied, tests/workflows/fix_review_data.test.mjs fails 2 of 10 (feature::scenarios_loop_starts_at_the_count_the_survey_gave, feature::scenarios_at_cap_makes_no_pass_and_closes), so the re-anchored row holds. The table is not on this round's lines, so the orchestrating session gives that one row to the next fixer or makes it at the join. If it cannot be given, revert C1-4 part 2 so that the anchored text stands again. Then run run_breaks.py over fix_review_data_breaks.json whole, and the round's pytest line, which must have 0 failed.",
+    "packages": ["W6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-333-C2-2",
+    "origin": "co-final-product-333, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/workflows/ingest.js",
+    "problem": "The class of co-final-product-333-C1-3 (a line of the round's hand-overs that fails no test when broken) is not closed. The fix guarded feature.js's dedupe of the changed-before paths but not the twin line in ingest.js's review fix callback, which the C1-1 fix itself edited: `for (const p of arts) if (shownPath(p) && !changedSeen.has(p)) { changedSeen.add(p); changed.push(p) }`. Measured in a scratch export of the last mark. With the break `if (shownPath(p)) { changed.push(p) }`, node --test tests/workflows/feature_ingest_handovers.test.mjs still passes 20 of 20. A probe through ingest_scenario.mjs has three high findings (codebase-analyzer, product-owner, architect), and the first two fixers both return `.factory/specs/product/behavioral-contracts/BC-1.01.001.md`. Unbroken, fix-architect-l1-p1 is told that path once. Broken, it is told the path twice. (ingest.js's `reviewFixSteps = []` reset also fails no test when deleted, but it cannot be observed while REVIEW_CAP is 2: a run has at most one fix round.)",
+    "proposed_resolution": "Add the ingest case 'a path two earlier steps wrote is named once in the architect's task' to next/tests/workflows/feature_ingest_handovers.test.mjs, with the probe's inputs. Assert that fix-architect-l1-p1's task holds `Changed in this round before you: [\".factory/specs/product/behavioral-contracts/BC-1.01.001.md\"]`. Add the row ing-changed-dedupe-dropped to next/tests/unit/co_final_product_333_breaks.json (old: the line above; new: `          for (const p of arts) if (shownPath(p)) { changed.push(p) }`) and measure it red with run_breaks.py. To close the class rather than the example, every feat-* row of the table on a line that also stands in ingest.js's review callback gets an ing-* twin.",
+    "packages": ["W9"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-333-C2-3",
+    "origin": "co-final-product-333, confirmation",
+    "severity": "minor",
+    "where": "next/tests/workflows/feature_ingest_handovers.test.mjs",
+    "problem": "The comment this round added to 'orch-735: the scenario loop counts its own rounds used' is wrong. It says 'The loop converges on the count it carried into the run: the verdict's rounds_used is the loop's used count plus its pass, one and one here'. Measured with the same inputs through feature_scenario.mjs: the scenario verdict is outcome failed, reason no_result, passes 1, rounds_used 2. The run's summary is 'vsdd gate spec printed no review items (metrics.items)': the stand-in fix-scenarios-l1-p1 returns no spec gate entry with scenario items. Pass 2 never runs, so the case's `claims` for review-scenarios-l1-p2 are never read. The rounds_used assertion still tells the `used: 0` break apart (1 against 2), so the guard holds. But the case and its comment describe a convergence that does not happen.",
+    "proposed_resolution": "Either give fix-scenarios-l1-p1 a passing spec gate entry that prints scenario items, so that the loop converges at pass 2 (assert outcome 'converged' and rounds_used 3; under the `used: 0` break it answers 2), or correct the comment to say the loop stops failed at pass 1 and that the case reads only the count, and drop the unread pass-2 claims. Measure feat-scenario-used-zeroed red again.",
+    "packages": ["W6"],
+    "on_slice_path": false
+  }
+]

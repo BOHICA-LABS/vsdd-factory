@@ -124,7 +124,13 @@ amended set ([[command:gate-ingest]]).
   `ingest-deepen`), product-owner (method `recover-contracts`) and architect (method
   `architecture`), asked in that order; a `coverage` finding is routed by its item; any other
   owner is disputed by the script, with no step. A walled finding reaches no fixer
-  ([[topic:walled-findings]]). At the cap the run goes on to the close.
+  ([[topic:walled-findings]]). At the cap the run goes on to the close. The loops' fix rounds hand
+  over as [[workflow:spec]]'s do: every fix task of the review loop carries the changer's duty, a
+  later fixer of the review loop is told the paths the round's earlier fix steps wrote, a claim the
+  review hears carries the paths its fix wrote and no path inside the holdout wall is ever named
+  among them, and the loop's last fix round - the chain's counted by its cap of three, the review's
+  by its cap of two, whose first fix round is therefore its last - hands the fixers no advisory
+  finding: with its cap of two the review loop never hands one at all.
 - Produces: review data, the review records carrying `loop: 1` and the pass.
 - Gate: `converge()` at the `spec` perimeter, cap 2; converged, or open at the cap, goes on.
 
