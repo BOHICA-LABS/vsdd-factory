@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-spec-31-C1-1",
+    "origin": "co-final-spec-31, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/rules/read-walls.md",
+    "problem": "Caused by this round's fix. (1) The fix removed the blank line between the SubagentStop bullet and the paragraph `A `vsdd` call is read by `gate-guard`'s reader (D7): ...` (base line 169; now between lines 156 and 157). Markdown therefore reads that paragraph as a lazy continuation of the last list item. The vsdd reader's rules, the [reveals] rules, the index cache's remedy and ORCH-2048's sentence (2) now render inside the `SubagentStop` bullet. (2) Cosmetic: some lines of three non-list paragraphs gained a two-space indent (lines 24-26, 167-169, 175-176). They render the same but cost bytes on a page at its cap. (3) The pointer under `## The main session's ancestor searches` no longer says what the differential proves: `the differential that proves the glob reading` became `the proving differential`. The entry ORCH-2038 required that no rule, limit or example be lost.",
+    "proposed_resolution": "In rewrite/spec/rules/read-walls.md: put the blank line back before `A `vsdd` call is read by` (1 byte); remove the stray two-space indents from lines 24-26, 167-169 and 175-176 (this frees about 16 bytes); restore what the differential proves, for example `the glob reading's differential`. Check: python3 -B rewrite/tools/spec_lint.py reads 0 problems, and `git diff 30bb4747 -- rewrite/spec/rules/read-walls.md` shows the blank line before the vsdd paragraph as in the base.",
+    "packages": ["spec"],
+    "on_slice_path": false
+  }
+]
