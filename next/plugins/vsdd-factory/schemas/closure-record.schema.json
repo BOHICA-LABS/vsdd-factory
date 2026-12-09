@@ -12,7 +12,7 @@
     "stages": {
       "type": "object",
       "additionalProperties": { "type": "object" },
-      "description": "Stage entries in the order the stages finished, which is what lets revise clear from the review stage onward without a list of stages."
+      "description": "Stage entries in the order the stages finished, which is what lets revise clear from the review stage onward without a list of stages. An amendment's settle (settle._clear_amendment) rewrites a feature closure's entry of a stage it reopens to state 'reopened', keeping its 'at'. Such an entry is no stage done for the survey, the checkpoint or the stuck rule's progress, and its 'at' still counts in the runless walk. The next checkpoint that measures the stage done writes it anew."
     },
     "proven": {
       "type": "array",
@@ -74,7 +74,7 @@
             },
             "required": ["commit", "author"]
           },
-          "description": "The commits that reached the story branch from outside this clone, in the order brought in, each id once, never cut (T-BRANCH)."
+          "description": "The commits that reached the story branch from outside this clone, in the order brought in, and the commits on the story branch that no step of the story recorded, written by the survey of the run that runs the story (T-BRANCH, T-ITEMS); each id once, never cut."
         }
       }
     },

@@ -1,0 +1,32 @@
+[
+ {
+  "id": "cfp-285-c2-1-page-sentence-removed",
+  "file": "rewrite/spec/records/closure.md",
+  "old": "- The stage entries are in the order the stages finished, which is what lets `revise` clear \"from the review\n  stage onward\" without a list of stages. An amendment's settle (settle._clear_amendment) rewrites a feature\n  closure's entry of a stage it reopens to state `reopened`, keeping its `at`. Such an entry is no stage done\n  for the survey, the checkpoint or the stuck rule's progress, and its `at` still counts in the runless walk.\n  The next checkpoint that measures the stage done writes it anew.",
+  "new": "- The stage entries are in the order the stages finished, which is what lets `revise` clear \"from the review\n  stage onward\" without a list of stages.",
+  "tests": [
+   "tests/unit/test_co_final_product_414_round.py::test_the_closure_page_says_the_reopened_entry"
+  ],
+  "why": "with the reopened-entry sentence off the closure record's page, the record page says nothing of a stage entry whose state is not done, though settle._clear_amendment writes one and keeps its at - co-final-product-285-C2-1"
+ },
+ {
+  "id": "orch-2003-stages-mirror-removed",
+  "file": "next/plugins/vsdd-factory/schemas/closure-record.schema.json",
+  "old": "      \"description\": \"Stage entries in the order the stages finished, which is what lets revise clear from the review stage onward without a list of stages. An amendment's settle (settle._clear_amendment) rewrites a feature closure's entry of a stage it reopens to state 'reopened', keeping its 'at'. Such an entry is no stage done for the survey, the checkpoint or the stuck rule's progress, and its 'at' still counts in the runless walk. The next checkpoint that measures the stage done writes it anew.\"",
+  "new": "      \"description\": \"Stage entries in the order the stages finished, which is what lets revise clear from the review stage onward without a list of stages.\"",
+  "tests": [
+   "tests/unit/test_co_final_product_414_round.py::test_the_shipped_schema_mirrors_the_reopened_entry"
+  ],
+  "why": "with the mirror out of the shipped schema's stages description, the schema says nothing of the reopened entry its settle writes, though the record page does - co-final-product-285-C2-1"
+ },
+ {
+  "id": "orch-2003-hand-commits-outside-alone",
+  "file": "next/plugins/vsdd-factory/schemas/closure-record.schema.json",
+  "old": "          \"description\": \"The commits that reached the story branch from outside this clone, in the order brought in, and the commits on the story branch that no step of the story recorded, written by the survey of the run that runs the story (T-BRANCH, T-ITEMS); each id once, never cut.\"",
+  "new": "          \"description\": \"The commits that reached the story branch from outside this clone, in the order brought in, each id once, never cut (T-BRANCH).\"",
+  "tests": [
+   "tests/unit/test_co_final_product_414_round.py::test_the_shipped_schema_names_the_unrecorded_hand_commits"
+  ],
+  "why": "with the old description back, the shipped schema says less than the field holds: since ORCH-626 the list also holds the commits on the story branch that no step of the story recorded - ORCH-2003"
+ }
+]

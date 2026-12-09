@@ -49,7 +49,10 @@ validation; no command writes the record file itself.
   not kept. A story's `admitted_by` says how it became ready: `plan`, or the run that admitted it through
   `vsdd gate plan --story` or `vsdd story new-fix`.
 - The stage entries are in the order the stages finished, which is what lets `revise` clear "from the review
-  stage onward" without a list of stages.
+  stage onward" without a list of stages. An amendment's settle (settle._clear_amendment) rewrites a feature
+  closure's entry of a stage it reopens to state `reopened`, keeping its `at`. Such an entry is no stage done
+  for the survey, the checkpoint or the stuck rule's progress, and its `at` still counts in the runless walk.
+  The next checkpoint that measures the stage done writes it anew.
 - A delivered story's record holds, before `review` and `deliver`, a `tests` entry and an `implement`
   entry (decision D35): `tests` at the commit of the red or re-freeze record, and `implement` at the commit
   of the green record, that the evidence lookup gives for the delivered head
