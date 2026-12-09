@@ -9984,3 +9984,20 @@ co-final-spec-31  hunk rewrite/spec/rules/read-walls.md
 
 # The path line owed by the report of co-final-product-401 (2026-12-09): the round's second pass changed a file off its lines (co-final-product-401-C2-2); nobody at work holds it (python3 -B U/.orch/sweeps/holders_of.py at 06:40 on 2026-12-09: changed in the worktree of co-final-product-401 alone; no path line of a unit that stands or is to be cut).
 co-final-product-401  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/brief.py
+
+# co-final-product-298, THE TWO PATH LINES OWED BEFORE THE RUN OF co-final-product-298-r3, BY (N4) OF ITS RULING (r3/ruling-r3.txt, of 06:55 on 2026-12-09): (Q3)(1) AND (Q3)(4) ARE RULED IN; (Q3)(2) IS NOT: NO LINE STANDS HERE FOR rewrite/spec/commands/checkpoint.md. Written at 07:14 on 2026-12-09 by the fork that wrote the pass's generator, for the orchestrating session's hand: python3 -B U/.orch/add_paths.py 3 <this file>, then rename it paths-added-by-the-orchestrating-session.txt.
+# (Q3)(1): next/tests/unit/test_hub_run_repos.py::test_remedies, the cell `noreopen`, as the second pass's mark has it; this pass moves no line of the file (co-final-product-401, at its report, changes the same file and the same test in other rows: the two merge with no stop).
+co-final-product-298  hunk next/tests/unit/test_hub_run_repos.py
+# (Q3)(4): next/tests/unit/test_co_final_product_270_round.py::test_cf270_r3_a_member_that_owes_its_ingest_is_named_with_the_repo, the one test, re-ruled in this pass as (T4) words it (co-final-product-336, landed, held the file).
+co-final-product-298  hunk next/tests/unit/test_co_final_product_270_round.py
+
+# The round co-final-product-417 (2026-12-09; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+# BUT, RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-170: this round changes next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py in the lines its notes name and no other; whichever is joined second is replayed over the other. RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-397: this round changes next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py in the lines its notes name and no other; whichever is joined second is replayed over the other.
+co-final-product-417  own  rewrite/findings/outcomes/co-final-product-417*.json
+co-final-product-417  own  next/tests/unit/test_co_final_product_417_round.py
+co-final-product-417  own  next/tests/unit/co_final_product_417_breaks.json
+co-final-product-417  hunk next/plugins/vsdd-factory/py/vsdd/state/claims.py
+co-final-product-417  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py
+co-final-product-417  hunk next/tests/unit/co_final_product_125_breaks.json
+co-final-product-417  hunk next/tests/unit/team_claims_breaks.json
