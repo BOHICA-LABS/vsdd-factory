@@ -9914,3 +9914,57 @@ co-final-product-411  own  next/tests/unit/co_final_product_411_breaks.json
 co-final-product-411  hunk next/plugins/vsdd-factory/py/vsdd/state/verdicts.py
 co-final-product-411  hunk next/plugins/vsdd-factory/py/vsdd/state/convergence.py
 co-final-product-411  hunk next/tests/unit/co_final_product_326_breaks.json
+
+# The round co-final-product-414 (2026-12-09; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-414  own  rewrite/findings/outcomes/co-final-product-414*.json
+co-final-product-414  own  next/tests/unit/test_co_final_product_414_round.py
+co-final-product-414  own  next/tests/unit/co_final_product_414_breaks.json
+co-final-product-414  hunk rewrite/spec/records/closure.md
+co-final-product-414  hunk next/plugins/vsdd-factory/schemas/closure-record.schema.json
+
+# The round co-final-product-410 (2026-12-09; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+# BUT, RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-350: this round changes next/tests/hooks/fix_holdout_git_wall_breaks.json in the lines its notes name and no other; whichever is joined second is replayed over the other.
+co-final-product-410  own  rewrite/findings/outcomes/co-final-product-410*.json
+co-final-product-410  own  next/tests/unit/test_co_final_product_410_round.py
+co-final-product-410  own  next/tests/unit/co_final_product_410_breaks.json
+co-final-product-410  hunk next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py
+co-final-product-410  hunk next/tests/hooks/fix_holdout_git_wall_breaks.json
+
+# The round co-final-product-393 (2026-12-09; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-393  own  rewrite/findings/outcomes/co-final-product-393*.json
+co-final-product-393  own  next/tests/unit/test_co_final_product_393_round.py
+co-final-product-393  own  next/tests/unit/co_final_product_393_breaks.json
+co-final-product-393  hunk next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py
+co-final-product-393  hunk rewrite/spec/commands/gate-green.md
+co-final-product-393  hunk next/tests/unit/test_fix_baseline_exit.py
+co-final-product-393  hunk next/tests/unit/fix_baseline_exit_breaks.json
+
+# The round co-final-product-302 (2026-12-09; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+# BUT, RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-369: this round changes next/plugins/vsdd-factory/schemas/evidence-record.schema.json, rewrite/spec/schemas/evidence-record.schema.json, rewrite/spec/records/evidence.md in the lines its notes name and no other; whichever is joined second is replayed over the other. RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-411: this round changes next/plugins/vsdd-factory/py/vsdd/state/verdicts.py in the lines its notes name and no other; whichever is joined second is replayed over the other. RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-393: this round changes next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py, rewrite/spec/commands/gate-green.md in the lines its notes name and no other; whichever is joined second is replayed over the other.
+co-final-product-302  own  rewrite/findings/outcomes/co-final-product-302*.json
+co-final-product-302  own  further
+co-final-product-302  own  next/tests/unit/test_co_final_product_302_round.py
+co-final-product-302  own  next/tests/unit/co_final_product_302_breaks.json
+co-final-product-302  hunk next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py
+co-final-product-302  hunk next/plugins/vsdd-factory/py/vsdd/state/verdicts.py
+co-final-product-302  hunk next/plugins/vsdd-factory/py/vsdd/state/story_unit.py
+co-final-product-302  hunk next/plugins/vsdd-factory/schemas/evidence-record.schema.json
+co-final-product-302  hunk rewrite/spec/schemas/evidence-record.schema.json
+co-final-product-302  hunk next/plugins/vsdd-factory/methods/review-story-diff.md
+co-final-product-302  hunk next/plugins/vsdd-factory/methods/test-fixes.md
+co-final-product-302  hunk rewrite/spec/commands/gate-green.md
+co-final-product-302  hunk rewrite/spec/commands/gate-red.md
+co-final-product-302  hunk rewrite/spec/records/evidence.md
+co-final-product-302  hunk rewrite/spec/rules/tests-first.md
+co-final-product-302  hunk next/tests/unit/test_fix_red_by_removal.py
+co-final-product-302  hunk next/tests/unit/fix_red_by_removal_breaks.json
+co-final-product-302  hunk next/tests/unit/test_gate_refreeze.py
+co-final-product-302  hunk next/tests/unit/test_gate_green.py
+
+# One path line owed by co-final-product-388 (the fork that took the round's report, 2026-12-09), in add_paths.py's form: python3 -B U/.orch/add_paths.py 3 U/.orch/co-final-product-388-join/path-line-owed-by-the-report.txt
+# A LANDED TEST FILE OF co-final-product-343 (stacked) IN WHICH THE ROUND'S FIRST PASS BROUGHT ONE TEST LEVEL WITH THE RULED WAY (a) OF ORCH-1889: tests/unit/test_co_final_product_343_round.py::test_green_judge_names_a_collection_fault pinned the guard's repr (`assert "PermissionError" in reason`), which is the defect the entry names; with the cure the two in-place worlds answer the walk's sentence, and the pin is replaced by the two exact sentences (two docstrings say it). The rider's Tests line names the file; its path line was not on the rider. Row B173 of proof_green_breaks.json names this test. co-final-product-377 (stacked, level 7) holds a hunk line on the same file and added 91 lines to it elsewhere: the two changes merge without a stop (git merge-file, measured on the lay).
+co-final-product-388  hunk next/tests/unit/test_co_final_product_343_round.py

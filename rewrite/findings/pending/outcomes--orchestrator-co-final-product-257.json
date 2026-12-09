@@ -1,0 +1,86 @@
+[
+ {
+  "id": "ORCH-1064",
+  "outcome": "fixed",
+  "what_was_done": "At a hub a link inside a member's story worktree to the hub's root no longer leads to a permit for another story's worktree: the finder answers the folder the link's target names where the asked path lies under it as spelled, the place as spelled is then the caller's own worktree, and the K2b forms (git add, git commit, the cd-and-git form; in the extended scope the cd-and-cat form too) get no permit for the implementer, the test writer and the main session. MEASURED by the report on one export of the base and one of the mark with the kept hub play: 12 cells in the extended scope and 9 in the core scope move from the permit's allow to no permit, under a plain and a linked temp root alike; no other cell of the kept plays moves. THE REDIRECT IS WIDER THAN THE RULING IN ONE CLASS OF WORLDS (ORCH-1766): this row is final when that entry is closed. THE WHOLE SUITE OF THE JOINED TREE 88780dc0bbef34cd3e0ce570bb5f2d4f17b7e0ea (co-final-product-257-join-and-suite.txt): counts (the suite's bins with the time-bound test(s) counted as read alone: 1 moved from failed to passed; written by flaky_time_note.py for the orchestrating session): {'passed': 30091, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/project.py (::find_project_root, ::_nearest_initialised_root); next/tests/hooks/test_fix_worktree_by_place_link.py (::test_orch_1064_..., four cells); next/tests/hooks/fix_worktree_by_place_link_breaks.json (two rows); rewrite/spec/topics/worktrees.md"
+ },
+ {
+  "id": "co-final-product-117-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "::_under_root_spelling writes its prefix by the join's own work, so no arm stands that no test reached; the two rows of the hook table are anchored again and held; the filesystem-root cell is witnessed by the round's own test. THE WHOLE SUITE OF THE JOINED TREE 88780dc0bbef34cd3e0ce570bb5f2d4f17b7e0ea (co-final-product-257-join-and-suite.txt): counts (the suite's bins with the time-bound test(s) counted as read alone: 1 moved from failed to passed; written by flaky_time_note.py for the orchestrating session): {'passed': 30091, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/project.py (::_under_root_spelling); next/tests/unit/test_co_final_product_257_round.py; next/tests/hooks/fix_worktree_by_place_link_breaks.json"
+ },
+ {
+  "id": "co-final-product-117-r2-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "::detect's two guards hand ::_slot_is_link the Worktree the question of place returned, and the helper derives no part of the holder a second time; the member rule stands in ::containing_worktree alone. By the entry's own word the test of the no-slot branch is pointed at a direct call with a Worktree outside .worktrees (three assertions replaced by two) and its row is retired; one new row (the holder derived anew) is held; three standing tests keep their assertions. THE WHOLE SUITE OF THE JOINED TREE 88780dc0bbef34cd3e0ce570bb5f2d4f17b7e0ea (co-final-product-257-join-and-suite.txt): counts (the suite's bins with the time-bound test(s) counted as read alone: 1 moved from failed to passed; written by flaky_time_note.py for the orchestrating session): {'passed': 30091, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/project.py (::_slot_is_link, ::detect); next/tests/hooks/test_fix_worktree_by_place_link.py; next/tests/hooks/fix_worktree_by_place_link_breaks.json"
+ },
+ {
+  "id": "ORCH-1343",
+  "outcome": "fixed",
+  "what_was_done": "::compiled_class_globs passes a value that is no list over. No loaded configuration reaches it: played by the report, the loader refuses such a table (`[paths].tests must be a list of strings, got integer`) and through the real hook the walls answer config_invalid on the base and on the mark alike (80 cells, 0 differ). THE WHOLE SUITE OF THE JOINED TREE 88780dc0bbef34cd3e0ce570bb5f2d4f17b7e0ea (co-final-product-257-join-and-suite.txt): counts (the suite's bins with the time-bound test(s) counted as read alone: 1 moved from failed to passed; written by flaky_time_note.py for the orchestrating session): {'passed': 30091, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/project.py (::compiled_class_globs); next/tests/unit/test_project.py (two tests); next/tests/unit/co_final_product_257_breaks.json"
+ },
+ {
+  "id": "co-final-product-257-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The round's test is parametrized over the link's target, absolute and relative, with one row for the relative arm; the disjunct no input reaches left the condition. Confirmed by the second confirmer. THE WHOLE SUITE OF THE JOINED TREE 88780dc0bbef34cd3e0ce570bb5f2d4f17b7e0ea (co-final-product-257-join-and-suite.txt): counts (the suite's bins with the time-bound test(s) counted as read alone: 1 moved from failed to passed; written by flaky_time_note.py for the orchestrating session): {'passed': 30091, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/hooks/test_fix_worktree_by_place_link.py; next/tests/hooks/fix_worktree_by_place_link_breaks.json; next/plugins/vsdd-factory/py/vsdd/project.py (::find_project_root)"
+ },
+ {
+  "id": "co-final-product-257-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The row fwbp-r2-holder-realpath-rule-reverted is anchored again by its old and new alone, so that its break fails its tests by their assertion and not by a NameError. Held by the breaks tool at the report (19 of 19). THE WHOLE SUITE OF THE JOINED TREE 88780dc0bbef34cd3e0ce570bb5f2d4f17b7e0ea (co-final-product-257-join-and-suite.txt): counts (the suite's bins with the time-bound test(s) counted as read alone: 1 moved from failed to passed; written by flaky_time_note.py for the orchestrating session): {'passed': 30091, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/hooks/fix_worktree_by_place_link_breaks.json"
+ },
+ {
+  "id": "co-final-product-257-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The page's sentence and the helper's docstring say what the ruling says (no permit through the link, at a hub as in a single project). The page's phrase `a known root` is brought level with what is built by ORCH-1766's entry. THE WHOLE SUITE OF THE JOINED TREE 88780dc0bbef34cd3e0ce570bb5f2d4f17b7e0ea (co-final-product-257-join-and-suite.txt): counts (the suite's bins with the time-bound test(s) counted as read alone: 1 moved from failed to passed; written by flaky_time_note.py for the orchestrating session): {'passed': 30091, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/topics/worktrees.md; next/plugins/vsdd-factory/py/vsdd/project.py (docstrings)"
+ },
+ {
+  "id": "ORCH-1766",
+  "outcome": "fixed",
+  "what_was_done": "The redirect of project.py::find_project_root is taken only where the target's text made normal is the place the walk's stop leads to (os.path.samefile; an error read as no): the three worlds of the finding answer the walk's stop, which holds the factory.toml, and `vsdd status --json` started below such a link answers the project with exit 0, as on the base; four cells of a red-first test with the class (a `..` behind a link into another project, into the project's own tree, to a folder that is no project; absolute and relative; the two-link world; a trailing separator and dot parts) and the world of the except branch; two break rows. Confirmed by the run's second confirmer; measured again by the report: no command that names the project on the base answers that there is none (22 places a spelling). STANDS AS WRITTEN ONLY UNDER WAY (b) OF (Q1) OF r3/entry-r3-proposed-by-the-report.txt; under way (a) the third pass replaces the text's reading by a comparison of places and this row is written by its report. THE WHOLE SUITE OF THE JOINED TREE 88780dc0bbef34cd3e0ce570bb5f2d4f17b7e0ea (co-final-product-257-join-and-suite.txt): counts (the suite's bins with the time-bound test(s) counted as read alone: 1 moved from failed to passed; written by flaky_time_note.py for the orchestrating session): {'passed': 30091, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/project.py::find_project_root; next/tests/hooks/test_fix_worktree_by_place_link.py::test_orch_1766_the_redirect_answers_only_the_place_the_stop_leads_to; next/tests/hooks/fix_worktree_by_place_link_breaks.json (fwbp-orch1766-redirect-unconditioned, fwbp-orch1766-samefile-error-reads-yes)"
+ },
+ {
+  "id": "co-final-product-257-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The third pass (way (a) of its ruling's (Q1)): the finder reads no target's text: the root of a path below a link is the nearest spelled ancestor of the link that is the same place as the link leads to (os.path.samefile, a failed comparison read as no), else the walk's stop. At a hub the permit's forms through hd, hdr and a chain of two and of three links to the hub's root turn from the base's allow to no word (16 cells a spelling), beside the 20 the second pass had narrowed; nothing is weaker than the base (the report of the third pass: 1,044 cells a spelling, 0 gained, 0 refusal lost). THE WHOLE SUITE OF THE JOINED TREE 88780dc0bbef34cd3e0ce570bb5f2d4f17b7e0ea (co-final-product-257-join-and-suite.txt): counts (the suite's bins with the time-bound test(s) counted as read alone: 1 moved from failed to passed; written by flaky_time_note.py for the orchestrating session): {'passed': 30091, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/project.py::find_project_root; rewrite/spec/topics/worktrees.md (`How a call's place is read`); next/tests/hooks/test_fix_worktree_by_place_link.py::test_r2c1_a_hub_link_dotted_behind_another_link_keeps_the_bases_permit"
+ },
+ {
+  "id": "co-final-product-257-r3-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "BY THE ORCHESTRATING SESSION'S WORD OF 04:59 ON 2026-12-09 ((Q1) way (a): the pass's last mark is the unit, and that sentence is the ruling the docstring, the comment, the test and the row cite): the search for the nearest same-place ancestor runs for every walk's stop the asked path lies below, so a link inside a story worktree that leads ABOVE the hub's root (up -> <hub>/.., a relative or dotted spelling of it, the hub's grandparent, a chain to it, a link to the filesystem root, and such a link laid in the other story's worktree) roots the walk at the hub and its forms get no permit: 26 cells a spelling from allow to no word; none weaker than the base. THE WHOLE SUITE OF THE JOINED TREE 88780dc0bbef34cd3e0ce570bb5f2d4f17b7e0ea (co-final-product-257-join-and-suite.txt): counts (the suite's bins with the time-bound test(s) counted as read alone: 1 moved from failed to passed; written by flaky_time_note.py for the orchestrating session): {'passed': 30091, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/project.py::find_project_root; next/tests/hooks/test_fix_worktree_by_place_link.py::test_r3_2_a_link_above_the_hubs_root_answers_the_hub; the row fwbp-r3-islink-guard-restored"
+ },
+ {
+  "id": "co-final-product-257-r3-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Part (1): the below-the-stop half of the rule's condition is held by a test and the row fwbp-r3-below-the-stop-dropped in the world of a link INSIDE the project; W9 itself (a story worktree whose pointer spells the main checkout through a link that lies OUTSIDE the project's tree) is held by no test: the test's world named outside lays its link inside its project; its docstring and the row's why were levelled in words to say so (the mark co-final-product-257-r3-words). The product is right there: the finder, detect and `vsdd status` answer on the unit as on the base (the third report's probe). Part (2): the inner clause no row can reach stays, with a comment that says why it is implied. A test's strength alone: its rider waits behind 1.0 by the orchestrating session's word ((Q2), (Q3)). THE WHOLE SUITE OF THE JOINED TREE 88780dc0bbef34cd3e0ce570bb5f2d4f17b7e0ea (co-final-product-257-join-and-suite.txt): counts (the suite's bins with the time-bound test(s) counted as read alone: 1 moved from failed to passed; written by flaky_time_note.py for the orchestrating session): {'passed': 30091, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/hooks/test_fix_worktree_by_place_link.py::test_r3_2_pointer_worlds_keep_their_spelling; next/tests/hooks/fix_worktree_by_place_link_breaks.json"
+ },
+ {
+  "id": "co-final-product-257-r3-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The K2b test's docstring no longer names the removed row or a reading of the target's text, and the ORCH-1766 test names the test that reaches the failed comparison (the pass's second fixer); the page's sentence says the rule as the code has it: where the asked path lies below the walk's stop as spelled, the root is the nearest spelled ancestor of the stop that is the same place, the stop a link or its spelling running through a link above it; at a hub a link to the hub's root or to a folder above it (levelled in words under the mark co-final-product-257-r3-words; the page 8,466 bytes; spec lint 0 problems). THE WHOLE SUITE OF THE JOINED TREE 88780dc0bbef34cd3e0ce570bb5f2d4f17b7e0ea (co-final-product-257-join-and-suite.txt): counts (the suite's bins with the time-bound test(s) counted as read alone: 1 moved from failed to passed; written by flaky_time_note.py for the orchestrating session): {'passed': 30091, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/hooks/test_fix_worktree_by_place_link.py; rewrite/spec/topics/worktrees.md"
+ },
+ {
+  "id": "ORCH-2017",
+  "outcome": "left-for-builder",
+  "what_was_done": "The finder compares every spelled ancestor of the project's root with the root on every call (the guard gone): a file at a root 38 folders deep: 84 microseconds a call on the base, 558 on the unit, alone under load. After 1.0 by the orchestrating session's word ((Q4)): no landed time bound is near it; its rider stands in the join folder's after-1-0/. THE WHOLE SUITE OF THE JOINED TREE 88780dc0bbef34cd3e0ce570bb5f2d4f17b7e0ea (co-final-product-257-join-and-suite.txt): counts (the suite's bins with the time-bound test(s) counted as read alone: 1 moved from failed to passed; written by flaky_time_note.py for the orchestrating session): {'passed': 30091, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/project.py::find_project_root"
+ },
+ {
+  "id": "ORCH-1894",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT THE UNIT'S (the trunk's own, equal on the base, on `since` and on the mark): a call that names a path through a link to a folder that is no project, or to another initialised project, is refused with rule_error (30 cells a spelling in the report's class walk); every call is refused; the cause was not read; its rider stands in for-leftovers/. THE WHOLE SUITE OF THE JOINED TREE 88780dc0bbef34cd3e0ce570bb5f2d4f17b7e0ea (co-final-product-257-join-and-suite.txt): counts (the suite's bins with the time-bound test(s) counted as read alone: 1 moved from failed to passed; written by flaky_time_note.py for the orchestrating session): {'passed': 30091, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "rules/write_scopes.py, rules/read_walls.py (the rule that raises was not read)"
+ }
+]
