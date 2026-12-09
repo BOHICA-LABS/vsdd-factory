@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-416-r2-C2-1",
+    "origin": "co-final-product-416-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_416_round.py::test_a_match_whose_end_lies_inside_one_typed_character_is_no_mention (line 315); next/tests/unit/co_final_product_416_breaks.json rows cfp416-r2-the-whole-boundary-condition-taken-out (its tests list) and cfp416-r2-the-match-inside-one-typed-character-counted (its id)",
+    "problem": "This pass's fix added two names that say something other than what they hold. (1) The test test_a_match_whose_end_lies_inside_one_typed_character_is_no_mention holds the begin half of the boundary condition in ::_mention_hit (`starts[first] != index`). Its docstring says so, but its name says the end lies inside. Measured on a scratch export of refs/widen/co-final-product-416/last through the queue: with the begin half removed, this test alone fails (`assert 'holdout' is None`, 1 failed, 218 passed). With the end half removed, a different test fails: test_a_longer_dotted_name_over_a_plain_walled_worktree_passes, also 1 failed, 218 passed. So anyone who reads the name will think the end half has a direct cell, and it has none. (2) The row id cfp416-r2-the-match-inside-one-typed-character-counted still names a match counted inside one typed character. Its reworded `why` now says the row breaks the lowering line, so that no match can lie inside a typed character. The row that really counts such a match is cfp416-r2-the-whole-boundary-condition-taken-out.",
+    "proposed_resolution": "In next/tests/unit/test_co_final_product_416_round.py, rename the test to test_a_match_that_begins_inside_one_typed_character_is_no_mention, and change the same name in the tests list of the row cfp416-r2-the-whole-boundary-condition-taken-out in next/tests/unit/co_final_product_416_breaks.json. In that table, rename the row cfp416-r2-the-match-inside-one-typed-character-counted to cfp416-r2-the-first-lower-character-taken, and change nothing else in it (its old, new, tests and why stay). No line of read_walls.py moves. Run run_breaks.py over the table whole: all 4 rows held.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  }
+]

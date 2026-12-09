@@ -1,0 +1,44 @@
+[
+  {
+    "id": "cfp416-r2-the-boundary-read-at-the-lowered-index-put-back",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "            if owners is None:\n                before = text[index - 1] if index > 0 else \"\"\n                after_index = index + len(prefix)\n                after = text[after_index] if after_index < len(text) else \"\"\n            else:",
+    "new": "            if True:\n                before = text[index - 1] if index > 0 else \"\"\n                after_index = index + len(prefix)\n                after = text[after_index] if after_index < len(text) else \"\"\n            else:",
+    "tests": [
+      "tests/unit/test_co_final_product_416_round.py::test_a_walled_worktree_whose_name_holds_the_dotted_i_is_refused",
+      "tests/unit/test_co_final_product_416_round.py::test_a_word_character_directly_behind_the_dotted_name_passes"
+    ],
+    "why": "the boundary read put back at the lowered index, so that a text whose lowering changed its length reads the character behind a match one place past the typed character: for a walled worktree whose name holds U+0130 the read lands on a word character of the file's name, the mention is passed over and reads the base refuses pass (ORCH-2118; ruling (T1) (ii) and (iii))"
+  },
+  {
+    "id": "cfp416-r2-the-whole-lowering-turned-per-character",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "    lowered = text.lower()\n    if len(lowered) == len(text):",
+    "new": "    lowered = \"\".join(low if len(low := char.lower()) == 1 else char for char in text)\n    if len(lowered) == len(text):",
+    "tests": [
+      "tests/unit/test_co_final_product_416_round.py::test_a_walled_worktree_whose_name_ends_in_sigma_is_refused"
+    ],
+    "why": "the whole lowering turned to a character-by-character one: a word-final capital sigma lowered on its own answers the medial sigma where the whole-string lowering answers the final sigma, the two sides of the comparison part, a walled worktree whose name holds it is matched by no prefix, and reads the base refuses pass (co-final-product-416-C2-1; ruling (T1) (i))"
+  },
+  {
+    "id": "cfp416-r2-the-match-inside-one-typed-character-counted",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "    lowered = text.lower()\n    if len(lowered) == len(text):",
+    "new": "    lowered = \"\".join(char.lower()[:1] for char in text)\n    if len(lowered) == len(text):",
+    "tests": [
+      "tests/unit/test_co_final_product_416_round.py::test_a_dotted_capital_i_inside_a_class_path_matches_nothing"
+    ],
+    "why": "the lowering line broken, not the boundary condition: with the first lower character taken where a character's whole lower holds two, the lowered text keeps its length and no match can lie inside a typed character; the dotted capital I typed inside a denied class's own path folds to 'i', a match the base never made begins, and a cache or ideas read the base passes is refused read-walls/class_denied (co-final-product-416-C1-1)"
+  },
+  {
+    "id": "cfp416-r2-the-whole-boundary-condition-taken-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "                if starts[first] != index or starts[last] + len(\n                    text[last].lower()\n                ) != index + len(prefix):\n                    continue\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_co_final_product_416_round.py::test_a_match_whose_end_lies_inside_one_typed_character_is_no_mention",
+      "tests/unit/test_co_final_product_416_round.py::test_a_longer_dotted_name_over_a_plain_walled_worktree_passes"
+    ],
+    "why": "the whole boundary condition taken out: a match that begins or ends inside one typed character is counted again, so the longer name 'kept xİ' over the plain walled worktree 'kept xi' is read as a mention of the walled one and its cat, open, os.listdir and here-document carriers are refused where the test holds them passing, and the scan answers 'holdout' for a match that begins inside the dotted capital I (finding co-final-product-416-r2-C1-1; a kind beside the one the pass's ruling (N3) names, ruled as passing by the orchestrating session's word of 17:03 on 2026-12-09 on the stop ORCH-2180)"
+  }
+]

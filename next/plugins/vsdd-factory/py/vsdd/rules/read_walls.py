@@ -2531,8 +2531,31 @@ def _mentions(ctx, row, segment, pairings) -> Block | None:
 
 
 def _mention_hit(text: str, pairings):
-    """The class of the first B2 mention in ``text``, or ``None``."""
+    """The class of the first B2 mention in ``text``, or ``None``. Both
+    sides of the comparison are lowered by the same whole-string call,
+    ``str.lower()`` — the text as the base lowers it and as every prefix it
+    meets is lowered. ``str.lower()`` turns U+0130, a capital I with a dot,
+    into two characters — the one character whose lower holds two — so
+    where the lowered text is longer than the text as typed, the character
+    before the match and the character behind it are read at the typed
+    characters the match's first and last lowered characters came from, and
+    a match that begins or ends inside one typed character is no mention;
+    the base read past that character, so a mention of a walled worktree
+    whose name holds it slipped the boundary test (findings
+    co-final-product-334-C2-3 and ORCH-2118). Where the lowering keeps the
+    length, every line answers as on the base, byte for byte."""
     lowered = text.lower()
+    if len(lowered) == len(text):
+        owners = None
+    else:
+        owners = []
+        starts = []
+        filled = 0
+        for position, char in enumerate(text):
+            starts.append(filled)
+            width = len(char.lower())
+            owners.extend([position] * width)
+            filled += width
     for name, prefix, nested in pairings:
         start = 0
         while True:
@@ -2540,9 +2563,19 @@ def _mention_hit(text: str, pairings):
             if index < 0:
                 break
             start = index + 1
-            before = text[index - 1] if index > 0 else ""
-            after_index = index + len(prefix)
-            after = text[after_index] if after_index < len(text) else ""
+            if owners is None:
+                before = text[index - 1] if index > 0 else ""
+                after_index = index + len(prefix)
+                after = text[after_index] if after_index < len(text) else ""
+            else:
+                first = owners[index]
+                last = owners[index + len(prefix) - 1]
+                if starts[first] != index or starts[last] + len(
+                    text[last].lower()
+                ) != index + len(prefix):
+                    continue
+                before = text[first - 1] if first > 0 else ""
+                after = text[last + 1] if last + 1 < len(text) else ""
             if before and before in _BOUNDARY_STOPS:
                 continue
             if after and after in _BOUNDARY_STOPS:

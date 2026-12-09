@@ -1,0 +1,14 @@
+[
+  {
+    "id": "co-final-product-416-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "In read_walls.py::_lower_preserving the per-character walk no longer takes a character's first lower character: a character whose own lower is not exactly one character now stands as the caller typed it (return \"\".join(low if len(low := char.lower()) == 1 else char for char in text)); the ASCII fast path is unchanged and every index is still kept, so the cure of co-final-product-334-C2-3 stands. The dotted capital I inside a denied class's path is thereby no lowering of that path's letters and fabricates no match. Measured through the hook entry with entries=None before the fix (both cells blocked read-walls, reproducing the finding against the base's exit 0) and after (both exit 0): the implementer cell python3 -c \"print(open('.factory/local/İndex.json').read())\" and the code-reviewer cell python3 -c \"print(open('.factory/İdeas/x.md').read())\" are allowed, held by test_a_dotted_capital_i_inside_a_class_path_matches_nothing in next/tests/unit/test_co_final_product_416_round.py; the finding's two dotted-I-before-the-path cells stay refused (test_a_dotted_capital_i_before_the_path_hides_no_mention). Break row cfp416-the-first-character-join-put-back in next/tests/unit/co_final_product_416_breaks.json puts the first-character join back and is measured red by run_breaks.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py::_lower_preserving; next/tests/unit/test_co_final_product_416_round.py::test_a_dotted_capital_i_inside_a_class_path_matches_nothing; next/tests/unit/co_final_product_416_breaks.json row cfp416-the-first-character-join-put-back"
+  },
+  {
+    "id": "co-final-product-416-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "All three numbered parts. (1) test_the_lowering_of_the_plain_text_is_str_lower_itself gained two non-ASCII samples without U+0130 — \"cat .FACTORY/HOLDOUT/HS-001.md # é\" and \"ÉCHO .Factory/Holdout/HS-001.md\" — checked equal to text.lower(), so the per-character walk is compared and the test fails when that branch stops lowering. (2) Added the hook cell test_an_upper_case_spelling_with_a_non_ascii_tail_is_refused: python3 -c \"print(open('.FACTORY/HOLDOUT/HS-001.md').read()) # é\" refused read-walls/class_denied for the implementer with entries=None. (3) Added break row cfp416-the-per-character-lowering-removed to next/tests/unit/co_final_product_416_breaks.json: old is the per-character branch's return line as it stands (the C1-1 form, which landed first), new is 'return \"\".join(char[:1] for char in text)', measured red by run_breaks.",
+    "where": "next/tests/unit/test_co_final_product_416_round.py::test_the_lowering_of_the_plain_text_is_str_lower_itself and ::test_an_upper_case_spelling_with_a_non_ascii_tail_is_refused; next/tests/unit/co_final_product_416_breaks.json row cfp416-the-per-character-lowering-removed"
+  }
+]
