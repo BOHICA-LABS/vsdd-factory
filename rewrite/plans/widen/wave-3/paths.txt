@@ -9712,3 +9712,8 @@ co-final-product-396  hunk rewrite/spec/tables/config-keys.toml
 co-final-product-396  hunk rewrite/spec/topics/project-configuration.md
 co-final-product-396  hunk rewrite/spec/workflows/release.md
 co-final-product-396  hunk rewrite/spec/commands/release.md
+
+# The unit fix-nonutf8-worktree-test-macos (2026-12-09; ORCH-1963, tests alone, a fork's small repair by U/.orch/speed-push-20261205/fork_small_test_repair.txt): a landed test of co-final-product-306 makes a worktree whose name is no UTF-8 through git's own child; a file system that refuses such a name (the hosted macOS leg) ends the test before it asks the reader anything.
+# The one landed file: co-final-product-306 holds it (stacked) and round co-final-product-388 (at work) changes it at lines 3221 to 3290, about 160 lines below this unit's lines 3031 to 3060 (U/.orch/sweeps/holders_of.py at 00:54 on 2026-12-09).
+fix-nonutf8-worktree-test-macos  own  rewrite/findings/outcomes/fix-nonutf8-worktree-test-macos*.json
+fix-nonutf8-worktree-test-macos  hunk next/tests/unit/test_proof_green_checks.py
