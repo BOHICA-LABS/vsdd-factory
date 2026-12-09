@@ -1,0 +1,122 @@
+[
+ {
+  "id": "fix-feature-close-packet-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "Clause 1, the judged cycle of the item read: gates/gate_spec.py::items takes an optional fourth parameter `cycle` and reads that cycle; state/verdicts.py hands the cycle to an items source that takes it (verdict, rebuilt, summary and _compute take `cycle`); state/surveys/row_stages.py and packet.py name the frame's cycle at each verdict read (_cycle_kw). Clause 2: the hold's sentence names the verdict's own problems and the rebuilt read's, without repeats. Measured by the report through the real survey, route and checkpoint on exports of the base and of the last mark (35 worlds of the feature close a tree): the finding's world (one clean pass, a hotfix cycle opened beside) answers exit 1 `the review verdict is failed (no_result)` on the base and exit 0, needs_human [spec], the closure closed converged (clean) on the mark, as with one cycle; in 12 of 14 variants the mark's answer with two cycles is the base's answer with one; every one-cycle world is equal on both trees but clause 2's sentence in the world of an unreadable specification. THE WHOLE SUITE OF THE JOINED TREE a34a4a0c32cf406e1475949ecea1a2917ca0464a (co-final-product-326-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29794, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py; next/plugins/vsdd-factory/py/vsdd/state/verdicts.py; next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py; next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py; next/tests/unit/test_co_final_product_326_round.py; next/tests/unit/co_final_product_326_breaks.json"
+ },
+ {
+  "id": "co-final-product-326-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The round's tests hold packet.close_review's judged cycle and the hold's cycle: the finding's test reads the feature cycle's decision packet (ready to approve; the review converged (clean): 1 pass, 1 round used) and two break rows stand for the two reads (the second pass; confirmed). The report's mutants of the two reads (M11, M12) are red. THE WHOLE SUITE OF THE JOINED TREE a34a4a0c32cf406e1475949ecea1a2917ca0464a (co-final-product-326-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29794, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_326_round.py; next/tests/unit/co_final_product_326_breaks.json"
+ },
+ {
+  "id": "co-final-product-326-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The three landed tables were restored byte for byte from the base and only the four rows whose anchor lines the round moved were anchored again, old and new alone (n1-close-verdict in wf_feature_breaks.json, its `old` alone: 1 line; FSCP-3 in fix_spec_close_packet_breaks.json: 2 lines; wf-c2-3-subject and wf-c2-3-waivers in survey_build_breaks.json: 4 lines): ids, whys and tests standing, the rows in the base's order (40, 27 and 57 rows before and after). The tables whole by the breaks tool: 40 of 40, 27 of 27 and 57 of 57 held. THE THREE FILES STAND OUTSIDE THE UNIT'S LINES: their path lines are owed (paths-owed-at-the-report.txt in the join folder). THE WHOLE SUITE OF THE JOINED TREE a34a4a0c32cf406e1475949ecea1a2917ca0464a (co-final-product-326-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29794, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/fix_spec_close_packet_breaks.json; next/tests/unit/wf_feature_breaks.json; next/tests/unit/survey_build_breaks.json"
+ },
+ {
+  "id": "co-final-product-326-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "One home for the judged-cycle keyword: packet.py imports _cycle_kw from row_stages.py where it reads it, as it imports _judge_subject (the second pass; confirmed). THE WHOLE SUITE OF THE JOINED TREE a34a4a0c32cf406e1475949ecea1a2917ca0464a (co-final-product-326-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29794, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py; next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py"
+ },
+ {
+  "id": "co-final-product-326-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Part (2), the pin of round 78, is turned by the second pass ((Y1)): next/tests/unit/test_co_final_product_78_round.py::test_a_folder_above_a_stem_is_walked holds the exact new sentence `the review verdict is failed (no_result): no items for spec: vsdd.gates.gate_spec.items returned nothing`, its second arm standing; red on the label seal, green on the mark and on the lay; the report read the old and the new assertion side by side: an exact sentence for an exact sentence. Part (1) was fixed in the first round. THE WHOLE SUITE OF THE JOINED TREE a34a4a0c32cf406e1475949ecea1a2917ca0464a (co-final-product-326-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29794, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_78_round.py"
+ },
+ {
+  "id": "co-final-product-326-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "The scenario loop's owed read takes the judged cycle ((Y2)): state/surveys/row_stages.py::_loop_owed hands the frame's cycle to the items read as the file's three other reads do; the feature close with no scenario pass and the spec close with one clean pass close beside a hotfix cycle as with one cycle (the report's play: the mark with two cycles equals the base with one, cell for cell); the sentence `the next run runs the scenario review` is no longer said there; one break row, held. THE WHOLE SUITE OF THE JOINED TREE a34a4a0c32cf406e1475949ecea1a2917ca0464a (co-final-product-326-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29794, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py"
+ },
+ {
+  "id": "co-final-product-326-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "The clause-2 row stands again and every changed product line of the round and of the pass has a row a named test turns red: the unit's table holds 18 rows (4 on the label seal), 18 of 18 held by the breaks tool, none that does not parse; the four landed tables are touched in the old and new of their named rows alone (ids, whys, tests and order equal: by a script). THE WHOLE SUITE OF THE JOINED TREE a34a4a0c32cf406e1475949ecea1a2917ca0464a (co-final-product-326-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29794, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/co_final_product_326_breaks.json"
+ },
+ {
+  "id": "ORCH-1809",
+  "outcome": "fixed",
+  "what_was_done": "The plan row reads the judged cycle ((Y3)): gates/gate_plan.py::items takes the cycle as an optional fourth parameter named cycle; the plan checkpoint of a standard cycle with two clean passes closes beside a hotfix cycle as with one cycle; no line of the file outside ::items moved. BUT SEE ORCH-1906 (W2): beside a second cycle whose own plan run holds a later clean pass that names the story, the plan checkpoint of a judged cycle with a blocking finding closes on the mark where the base and the label seal hold it. THE WHOLE SUITE OF THE JOINED TREE a34a4a0c32cf406e1475949ecea1a2917ca0464a (co-final-product-326-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29794, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py"
+ },
+ {
+  "id": "ORCH-1810",
+  "outcome": "fixed",
+  "what_was_done": "The judged cycle is handed to an items source by name and keyword ((Y4)): state/verdicts.py::_takes_cycle answers by a parameter named cycle and ::_items_from_sources passes cycle=cycle; a source with another fourth parameter is called with three arguments as the base called it (the kit's probe: as the base). THE WHOLE SUITE OF THE JOINED TREE a34a4a0c32cf406e1475949ecea1a2917ca0464a (co-final-product-326-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29794, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py"
+ },
+ {
+  "id": "ORCH-1811",
+  "outcome": "fixed",
+  "what_was_done": "A named cycle whose record is closed is judged by no read ((Y6)): gates/gate_spec.py::items and gates/gate_plan.py::items answer None; the hand-made closed judged cycle is held again, alone and with a hotfix open beside it (base held alone; the base let the second through by the other cycle's items: the careful direction, named by the ruling); the hold's sentence is `the review verdict is failed (no_result): no items for spec: vsdd.gates.gate_spec.items returned nothing`; a cycle with no record reads None in both (the report's probe). THE WHOLE SUITE OF THE JOINED TREE a34a4a0c32cf406e1475949ecea1a2917ca0464a (co-final-product-326-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29794, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py"
+ },
+ {
+  "id": "ORCH-1812",
+  "outcome": "fixed",
+  "what_was_done": "One test through the real checkpoint of the ingest close with a hotfix cycle beside (it closes as with no hotfix, the stored verdict converged) and its break row, the first report's eighteenth mutant word for word: red on the mark (the report laid M18 again). THE WHOLE SUITE OF THE JOINED TREE a34a4a0c32cf406e1475949ecea1a2917ca0464a (co-final-product-326-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29794, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_326_round.py"
+ },
+ {
+  "id": "co-final-product-326-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's entry of this pass (two new conditions no test held: the plan guard's named-cycle condition, the cycle handed by keyword) is fixed in the run's second pass, tests alone: two tests and two rows (r2-c1-1-the-plan-guards-named-cycle-condition-flipped, r2-c1-1-the-cycle-handed-by-position), both held. THE WHOLE SUITE OF THE JOINED TREE a34a4a0c32cf406e1475949ecea1a2917ca0464a (co-final-product-326-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29794, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_326_round.py"
+ },
+ {
+  "id": "ORCH-1906",
+  "outcome": "fixed",
+  "what_was_done": "The unit's third and last pass: where a cycle is judged, the verdict reads the reviewer records of that cycle's runs alone, in both directions (state/verdicts.py::_compute through the new ::_cycle_scope: the run record's own `cycle` is the one definition; a record of another cycle's run is unread and named in the rebuilt read's skipped list with the why `cycle`; a closed cycle's standing runs are another cycle's runs; with no cycle named every read is the base's). A record whose run record cannot be read or names no cycle is read as before only while no run record names another cycle; beside one it never lets the judged cycle through: every verdict the row's own rule would close is turned to failed (no_result) and its sentence names the record (`the verdict is held: the reviewer record <step> of run <id> cannot be told to the judged cycle`). MEASURED BY THE REPORT on exports of the base, of `since` and of the pass's last mark through the real checkpoint: the first report's five plays equal `since` in every cell (35, 9, 2, 4 worlds and 42 answers of walled callers); in the second report's 25 worlds with a hotfix that holds review records of its own the mark answers what the base answers with the judged cycle alone (a blocking judged cycle held beside the hotfix's clean pass, where `since` let it through; a clean judged cycle closed beside the hotfix's blocking pass); the second report's eighteen mutants and the unit's 26 rows red. THE WHOLE SUITE OF THE JOINED TREE a34a4a0c32cf406e1475949ecea1a2917ca0464a (co-final-product-326-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29794, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py::_cycle_scope, ::_merge_skipped, ::_compute; next/tests/unit/test_co_final_product_326_round.py; next/tests/unit/co_final_product_326_breaks.json; rewrite/spec/topics/verdicts.md (the sentence of ORCH-1906)"
+ },
+ {
+  "id": "co-final-product-326-r3-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The waivers a judged cycle counts are the judged cycle's own, the closed cycles' and _standing's (state/verdicts.py::waivers_in_cycle through the shared ::_waivers_named; with no cycle named ::waivers is the base's read): a waiver settled in a second OPEN cycle no longer lets the judged cycle close over its own blocking finding. PLAYED BY THE REPORT through the real checkpoint: the base exit 1, `since` exit 0 (the unit's own hole since its first round), the last mark exit 1 with the base's sentence; the judged cycle's own waiver and a closed hotfix's waiver close on the three trees alike. Three tests through the real checkpoint and one break row. THE WHOLE SUITE OF THE JOINED TREE a34a4a0c32cf406e1475949ecea1a2917ca0464a (co-final-product-326-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29794, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py::_waivers_named, ::waivers_in_cycle, ::_compute; next/tests/unit/test_co_final_product_326_round.py"
+ },
+ {
+  "id": "co-final-product-326-r3-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "FIXED IN PART by the second pass (the id-less guard is kept and its map half held by a row; ::_merge_skipped translates ::_classify's kept-list indexes back before the sort). LEFT, TESTS' STRENGTH ALONE WHERE THE PRODUCT IS RIGHT (the second confirmer's two breaks with 101 of 101 tests green): the guard's other half (an id-less run record that names another cycle does not make the store a several-cycle one) and the translation itself (the one test of the order holds the same order either way). The rider: rider-co-final-product-326-r3-c1-2-with-c1-3-and-c2-1-three-arms-of-the-cycle-scope-are-held-by-no-test.txt. THE WHOLE SUITE OF THE JOINED TREE a34a4a0c32cf406e1475949ecea1a2917ca0464a (co-final-product-326-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29794, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py::_cycle_scope, ::_merge_skipped; next/tests/unit/test_co_final_product_326_round.py"
+ },
+ {
+  "id": "co-final-product-326-r3-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "FIXED IN PART by the second pass: part (2), a blocked cap that would close beside a record nobody can tell to a cycle, is held (exit 1 with the hold's sentence; a test through the real checkpoint and a row); part (1), the empty read, carries the skipped and the held records in its rebuild, so ::rebuilt's fallback no longer recomputes over unscoped records. LEFT, TESTS' STRENGTH ALONE: no test plays a world with records skipped and none held (the condition `if cycle_skipped or cycle_holds:` made `if cycle_holds:` leaves 101 of 101 tests green). The same rider. THE WHOLE SUITE OF THE JOINED TREE a34a4a0c32cf406e1475949ecea1a2917ca0464a (co-final-product-326-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29794, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py::_compute (the empty path); next/tests/unit/test_co_final_product_326_round.py"
+ },
+ {
+  "id": "co-final-product-326-r3-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "The page's one ruled sentence says both arms of (N3) and keeps its colon before the list of inputs: `where a cycle is judged, the records read are those of runs whose run record names that cycle, and a record whose run record names no cycle or cannot be read is read as before only while no run record names another cycle, else it holds the verdict and the hold names it (ORCH-1906)`. THE WHOLE SUITE OF THE JOINED TREE a34a4a0c32cf406e1475949ecea1a2917ca0464a (co-final-product-326-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29794, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/topics/verdicts.md (lines 70 to 75)"
+ },
+ {
+  "id": "co-final-product-326-r3-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "LEVELLED IN WORDS ALONE by the report (the mark co-final-product-326-r3-words; the syntax tree without docstrings and the code tokens without comments the same before and after): the comment of ::_compute's empty path and the docstring of ::summary say what the code does: where a cycle is named, no counted record of its own stands and a record was skipped or is held, ::summary answers the empty verdict's closure form and not None. The report found no road of the product on which a closure stores that form (the one caller that names a cycle runs only where the close closed; a feature fast route returns before it). Whether the answer should be None again rides the rider of co-final-product-326-r3-C1-2. THE WHOLE SUITE OF THE JOINED TREE a34a4a0c32cf406e1475949ecea1a2917ca0464a (co-final-product-326-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29794, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py::_compute (the comment of the empty path), ::summary (its docstring)"
+ },
+ {
+  "id": "co-final-product-326-r3-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "LEVELLED IN WORDS ALONE by the report with the second confirmer's own clause: the page's sentence of ORCH-1906 ends `; its waivers are those settled in that cycle, in a closed cycle or in _standing, never in another open one, with these inputs:` (10,767 to 10,876 bytes; no other line moved; spec_lint 0 problems). THE WHOLE SUITE OF THE JOINED TREE a34a4a0c32cf406e1475949ecea1a2917ca0464a (co-final-product-326-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29794, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/topics/verdicts.md (the sentence of ORCH-1906)"
+ },
+ {
+  "id": "ORCH-2018",
+  "outcome": "left-for-builder",
+  "what_was_done": "THE REPORT'S OWN FINDING, THE TRUNK'S OWN, EQUAL ON THE BASE, ON `since` AND ON THE LAST MARK: the rounds counter (state/verdicts.py::rounds_used, ::passes_used and the counts ::_closure_form stores) reads every cycle's passes: 2 where the judged cycle's own count is 1 beside an open hotfix cycle whose run holds one pass at the same workflow and subject; the judged cycle's closure stores the pooled count. Nothing closes by it; a judged cycle's review reaches its cap sooner by the other cycle's passes while that cycle's runs stand. Not this pass's doing and no line of the pass moved it; ruling (N4) names such reads. The unit `close-out` is the report's leaning and the orchestrating session's to rule (the other way: after-1.0). The rider: rider-orch-2018-the-rounds-counter-reads-every-cycles-passes.txt. THE WHOLE SUITE OF THE JOINED TREE a34a4a0c32cf406e1475949ecea1a2917ca0464a (co-final-product-326-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29794, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py::rounds_used, ::passes_used, ::_closure_form; next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py::_counters_row, ::_scenario_rounds"
+ }
+]

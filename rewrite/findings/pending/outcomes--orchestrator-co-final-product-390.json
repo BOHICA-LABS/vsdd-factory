@@ -1,0 +1,20 @@
+[
+ {
+  "id": "co-final-product-276-r2-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "next/plugins/vsdd-factory/py/vsdd/state/commits.py::_flush_locked refuses and names a changed path that git lists with a trailing slash (an untracked nested git repository under the state tree, or a linked worktree placed there): `nested_repository: <rel> is a nested git repository; the flush leaves it uncommitted`; the path is never handed to git add, it is left uncommitted and the rest is committed. Measured by the report through the real close and in process, base against mark, under 3.12.3 and 3.14.10 (each read from the launcher environment's pyvenv.cfg): with no commit in the nested repository the base's flush failed whole on git add's exit 128 and committed nothing, the checkpoint's own record among it, and the mark commits the record and names the folder; with a commit in it the base left a gitlink (mode 160000) staged and the mark leaves the index without it. THE BOUND HELD: the kept flush play's 18 worlds equal in every field; of the report's 162 rows a tree and an interpreter the 115 of the worlds with no nested repository are equal in every field (an ordinary new folder of state files, a registered submodule, a gitlink staged by hand, a folder of ignored files alone, an empty folder, a state tree that is its own repository) and the 47 that move are the nested worlds alone; no flush commits less than the base's; every exit status is the base's; no caller is told more (behind the holdout wall the close names no path to any caller, where the base's close printed git's own line with the folder's name); the status's validate_failed row is the base's, and its uncommitted_state row moves only as the staged gitlink is gone; one flush of 2,000 committed files takes 2.99 s beside the base's 2.86 s. THE WHOLE SUITE OF THE JOINED TREE da4a154a8c8924151d067a5d444b34a5f5b14f23 (co-final-product-390-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29794, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py; next/tests/unit/test_co_final_product_390_round.py; next/tests/unit/co_final_product_390_breaks.json"
+ },
+ {
+  "id": "co-final-product-390-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "the docstring of state/commits.py::refused_paths says the one exception to its one home: a nested repository, which _flush_locked refuses beside it under nested_repository so that the status's validate_failed answer keeps the base's; words alone, confirmed by the second confirmer. THE WHOLE SUITE OF THE JOINED TREE da4a154a8c8924151d067a5d444b34a5f5b14f23 (co-final-product-390-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29794, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py::refused_paths (its docstring)"
+ },
+ {
+  "id": "co-final-product-390-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT MADE: the file is not on the unit's lines (next/plugins/vsdd-factory/py/vsdd/state/status_checks.py, which round co-final-product-384 holds at work). A comment in ::_check_validate and the docstring of ::_validate_fix still say that commits.refused_paths is the whole per-file judgement that _flush_locked makes; since this unit the flush also refuses a nested repository, which refused_paths does not name. Words in code alone; no answer of the product is wrong and no person or proof leg is misled or stopped (USER row 86): after 1.0 by the report's leaning, the orchestrating session's to rule. Its rider stands in the join folder's after-1-0/ (moved to for-leftovers/ before the stacking call if it is ruled the close-out's). THE WHOLE SUITE OF THE JOINED TREE da4a154a8c8924151d067a5d444b34a5f5b14f23 (co-final-product-390-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29794, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py lines 194 to 205 and 273 to 277 on the stack's top cbde78a2"
+ }
+]
