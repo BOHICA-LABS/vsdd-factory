@@ -9738,3 +9738,19 @@ co-final-product-399  hunk next/tests/unit/ci_legs_breaks.json
 co-final-product-399  hunk next/tests/unit/test_fix_hosted_17.py
 co-final-product-399  hunk next/tests/unit/fix_hosted_17_breaks.json
 co-final-product-399  hunk rewrite/spec/packaging/ci.md
+
+# The round co-final-product-400 (2026-12-09; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-400  own  rewrite/findings/outcomes/co-final-product-400*.json
+co-final-product-400  own  next/tests/unit/test_co_final_product_400_round.py
+co-final-product-400  own  next/tests/unit/co_final_product_400_breaks.json
+co-final-product-400  hunk next/tests/hooks/test_runner_deadline_behind_the_return.py
+co-final-product-400  hunk next/tests/hooks/runner_deadline_behind_the_return_breaks.json
+co-final-product-400  hunk next/tests/e2e/smoke/runner.py
+co-final-product-400  hunk next/tests/e2e/origin/sessions.py
+co-final-product-400  hunk next/tests/e2e/origin/facts.py
+co-final-product-400  hunk next/tests/unit/test_e2e_smoke_runner.py
+co-final-product-400  hunk next/tests/conformance/test_origin_proof_facts.py
+co-final-product-400  hunk next/tests/unit/test_origin_proof_runner.py
+co-final-product-400  hunk next/tests/unit/e2e_smoke_breaks.json
+co-final-product-400  hunk next/tests/unit/origin_proof_breaks.json
