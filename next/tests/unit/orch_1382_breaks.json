@@ -188,5 +188,182 @@
       "tests/unit/test_orch_1382_round.py::test_a_leftover_is_selected_whatever_its_mode_size_age_and_name"
     ],
     "why": "The selection's is-file ask made to take only a name inside ASCII (the name): an untracked analysis file of a name outside it is then passed over \u2014 where the test pins it selected among the eleven and the flush committed. Measured through the real checkpoint with the break laid: exit 1, ok false, where the base and this unit exit 0, ok true."
+  },
+  {
+    "id": "r2-ask-takes-only-a-file-whose-mode-has-no-setuid-bit",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py",
+    "old": "        return os.path.isfile(str(path))",
+    "new": "        return os.path.isfile(str(path)) and not (os.stat(str(path)).st_mode & 0o4000)",
+    "tests": [
+      "tests/unit/test_orch_1382_round.py::test_a_leftover_is_selected_whatever_its_mode_size_age_and_name"
+    ],
+    "why": "The selection's is-file ask made to take only a file whose mode carries no setuid bit (one more condition on the ask; the reviewer's second look, X04): the untracked analysis file of mode 0o4644 is then passed over — where the class test pins it selected among the twenty-four and the flush committed. Measured on the base 2026-12-09: the break laid on the tree as the base holds it leaves the six unit files green (the round's first walk of 2026-12-08 had run two of the tests only; its green-before table under U/.check/co-final-product-385); after this the class test is red at its own assertion."
+  },
+  {
+    "id": "r2-ask-takes-only-a-file-whose-mode-has-no-setgid-bit",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py",
+    "old": "        return os.path.isfile(str(path))",
+    "new": "        return os.path.isfile(str(path)) and not (os.stat(str(path)).st_mode & 0o2000)",
+    "tests": [
+      "tests/unit/test_orch_1382_round.py::test_a_leftover_is_selected_whatever_its_mode_size_age_and_name"
+    ],
+    "why": "The selection's is-file ask made to take only a file whose mode carries no setgid bit (the reviewer's second look, X05): the untracked analysis file of mode 0o2644 is then passed over — where the class test pins it selected among the twenty-four and the flush committed. Green-before measured on the base, red-after at the class test's own assertion (ORCH-1752)."
+  },
+  {
+    "id": "r2-ask-takes-only-a-file-whose-mode-has-no-sticky-bit",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py",
+    "old": "        return os.path.isfile(str(path))",
+    "new": "        return os.path.isfile(str(path)) and not (os.stat(str(path)).st_mode & 0o1000)",
+    "tests": [
+      "tests/unit/test_orch_1382_round.py::test_a_leftover_is_selected_whatever_its_mode_size_age_and_name"
+    ],
+    "why": "The selection's is-file ask made to take only a file whose mode carries no sticky bit (the reviewer's second look, X06): the untracked analysis file of mode 0o1644 is then passed over — where the class test pins it selected among the twenty-four and the flush committed. Green-before measured on the base, red-after at the class test's own assertion (ORCH-1752)."
+  },
+  {
+    "id": "r2-ask-takes-only-a-file-not-writable-by-others",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py",
+    "old": "        return os.path.isfile(str(path))",
+    "new": "        return os.path.isfile(str(path)) and not (os.stat(str(path)).st_mode & 0o2)",
+    "tests": [
+      "tests/unit/test_orch_1382_round.py::test_a_leftover_is_selected_whatever_its_mode_size_age_and_name"
+    ],
+    "why": "The selection's is-file ask made to take only a file not writable by others (the reviewer's second look, X07): the untracked analysis file of mode 0o666 is then passed over — where the class test pins it selected among the twenty-four and the flush committed. Green-before measured on the base, red-after at the class test's own assertion (ORCH-1752)."
+  },
+  {
+    "id": "r2-ask-takes-only-a-name-of-printable-characters",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py",
+    "old": "        return os.path.isfile(str(path))",
+    "new": "        return os.path.isfile(str(path)) and all(one.isprintable() for one in os.path.basename(str(path)))",
+    "tests": [
+      "tests/unit/test_orch_1382_round.py::test_a_leftover_is_selected_whatever_its_mode_size_age_and_name"
+    ],
+    "why": "The selection's is-file ask made to take only a name of printable characters (the reviewer's second look, X09): the untracked analysis files whose name holds a tab or a newline are then passed over — where the class test pins both selected among the twenty-four and the flush committed. Green-before measured on the base, red-after at the class test's own assertion (ORCH-1752)."
+  },
+  {
+    "id": "r2-ask-takes-only-a-name-without-a-leading-dash",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py",
+    "old": "        return os.path.isfile(str(path))",
+    "new": "        return os.path.isfile(str(path)) and not os.path.basename(str(path)).startswith(\"-\")",
+    "tests": [
+      "tests/unit/test_orch_1382_round.py::test_a_leftover_is_selected_whatever_its_mode_size_age_and_name"
+    ],
+    "why": "The selection's is-file ask made to take only a name that begins with no dash (the reviewer's second look, X10): the untracked analysis file -dash.md is then passed over — where the class test pins it selected among the twenty-four and the flush committed. Green-before measured on the base, red-after at the class test's own assertion (ORCH-1752)."
+  },
+  {
+    "id": "r2-ask-takes-only-a-name-without-a-blank-at-an-edge",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py",
+    "old": "        return os.path.isfile(str(path))",
+    "new": "        return os.path.isfile(str(path)) and os.path.basename(str(path)) == os.path.basename(str(path)).strip(\" \")",
+    "tests": [
+      "tests/unit/test_orch_1382_round.py::test_a_leftover_is_selected_whatever_its_mode_size_age_and_name"
+    ],
+    "why": "The selection's is-file ask made to take only a name with no blank at an edge (the reviewer's second look, X11): the untracked analysis files with a leading and with a trailing blank are then passed over — where the class test pins both selected among the twenty-four and the flush committed. Green-before measured on the base, red-after at the class test's own assertion (ORCH-1752)."
+  },
+  {
+    "id": "r2-ask-takes-only-a-name-of-at-most-200-bytes",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py",
+    "old": "        return os.path.isfile(str(path))",
+    "new": "        return os.path.isfile(str(path)) and len(os.path.basename(str(path)).encode()) <= 200",
+    "tests": [
+      "tests/unit/test_orch_1382_round.py::test_a_leftover_is_selected_whatever_its_mode_size_age_and_name"
+    ],
+    "why": "The selection's is-file ask made to take only a name of at most 200 bytes (the reviewer's second look, X12): the untracked analysis file whose name is 255 bytes long is then passed over — where the class test pins it selected among the twenty-four and the flush committed. Green-before measured on the base, red-after at the class test's own assertion (ORCH-1752)."
+  },
+  {
+    "id": "r2-ask-takes-only-a-name-in-nfc",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py",
+    "old": "        return os.path.isfile(str(path))",
+    "new": "        return os.path.isfile(str(path)) and __import__(\"unicodedata\").is_normalized(\"NFC\", os.path.basename(str(path)))",
+    "tests": [
+      "tests/unit/test_orch_1382_round.py::test_a_leftover_is_selected_whatever_its_mode_size_age_and_name",
+      "tests/unit/test_orch_1382_round.py::test_the_ask_answers_the_kind_whatever_way_the_record_is_asked"
+    ],
+    "why": "The selection's is-file ask made to take only a name in NFC (the reviewer's second look, X13): the untracked analysis file whose name is spelled in NFD is then passed over — where the class test pins it selected among the twenty-four and the flush committed, red at its own assertion where the state repository does not precompose the name; the ghost test holds the row on every system, its NFD-accented name refusing the condition at that test's own assertion whatever the state repository writes into the untracked listing (co-final-product-385-C1-1). Green-before measured on the base, red-after at both tests' own assertions (ORCH-1752)."
+  },
+  {
+    "id": "r2-ask-takes-only-content-without-a-nul-byte",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py",
+    "old": "        return os.path.isfile(str(path))",
+    "new": "        return os.path.isfile(str(path)) and (not os.access(str(path), os.R_OK) or b\"\\x00\" not in open(str(path), \"rb\").read(8192))",
+    "tests": [
+      "tests/unit/test_orch_1382_round.py::test_a_leftover_is_selected_whatever_its_mode_size_age_and_name",
+      "tests/unit/test_orch_1382_round.py::test_the_ask_answers_the_kind_whatever_way_the_record_is_asked"
+    ],
+    "why": "The selection's is-file ask made to take only content whose first 8 KiB hold no NUL byte, spelled through an open and a read guarded by an os.access of the caller's own right to read — the reviewer's own spelling, which even a file of mode 0 may be asked (the reviewer's second look, X14): the untracked analysis file whose first bytes are a NUL is then passed over — where the class test pins it selected among the twenty-four and the flush committed; where the record is staged (the ghost test, named beside the class test) this row is NOT red: the guard answers for a path that stands nowhere (os.access is False there, so the read is never asked) and that test passes under the row (measured at the round's take from its journal, 2026-12-09: the ghost test alone 1 passed; the class test red at its own assertion, on binary.md): the class test alone holds this row, on every system. Green-before measured on the base across the six unit files (ORCH-1752; co-final-product-385-C2-1)."
+  },
+  {
+    "id": "r2-ask-takes-only-a-file-without-an-extended-attribute",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py",
+    "old": "        return os.path.isfile(str(path))",
+    "new": "        return os.path.isfile(str(path)) and not os.listxattr(str(path))",
+    "tests": [
+      "tests/unit/test_orch_1382_round.py::test_a_leftover_is_selected_whatever_its_mode_size_age_and_name",
+      "tests/unit/test_orch_1382_round.py::test_the_ask_answers_the_kind_whatever_way_the_record_is_asked"
+    ],
+    "why": "The selection's is-file ask made to take only a file that carries no extended attribute (the reviewer's second look, X15): the untracked analysis file with a user.* attribute is then passed over — where the class test pins it selected among the twenty-four and the flush committed (the shape is dropped where the system holds no extended attribute); and where the record is staged the listing of attributes fails, red at the ghost test's own assertion too. Green-before measured on the base (ORCH-1752)."
+  },
+  {
+    "id": "r2-ask-takes-only-a-file-under-64-mib-by-fstat",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py",
+    "old": "        return os.path.isfile(str(path))",
+    "new": "        return os.path.isfile(str(path)) and (lambda fd: (os.fstat(fd).st_size < 64 * 1024 * 1024, os.close(fd))[0])(os.open(str(path), os.O_PATH))",
+    "tests": [
+      "tests/unit/test_orch_1382_round.py::test_a_leftover_is_selected_whatever_its_mode_size_age_and_name",
+      "tests/unit/test_orch_1382_round.py::test_the_ask_answers_the_kind_whatever_way_the_record_is_asked"
+    ],
+    "why": "The selection's is-file ask made to take only a file whose size, asked through os.fstat on a descriptor of os.open's O_PATH form — the reviewer's own spelling, which even a file of mode 0 may be asked — is under 64 MiB (the reviewer's second look, X18; the real world is a sparse file of 64 MiB and one byte): on the real shapes the fstat ask succeeds and the ceiling holds, so the class test stays green, and under the ghost test's staging the os.open the condition asks for finds nothing of the path on disk and fails — red at that test's own assertion. Green-before measured on the base across the six unit files (ORCH-1752)."
+  },
+  {
+    "id": "r2-ask-takes-only-a-file-of-under-100-names-by-fstat",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py",
+    "old": "        return os.path.isfile(str(path))",
+    "new": "        return os.path.isfile(str(path)) and (lambda fd: (os.fstat(fd).st_nlink < 100, os.close(fd))[0])(os.open(str(path), os.O_PATH))",
+    "tests": [
+      "tests/unit/test_orch_1382_round.py::test_a_leftover_is_selected_whatever_its_mode_size_age_and_name",
+      "tests/unit/test_orch_1382_round.py::test_the_ask_answers_the_kind_whatever_way_the_record_is_asked"
+    ],
+    "why": "The selection's is-file ask made to take only a file whose link count, asked through os.fstat on a descriptor of os.open's O_PATH form — the reviewer's own spelling, which even a file of mode 0 may be asked — is under 100 (the reviewer's second look, X19; the real world is a file of 101 names): on the real shapes the fstat ask succeeds and the ceiling holds, so the class test stays green, and under the ghost test's staging the os.open the condition asks for finds nothing of the path on disk and fails — red at that test's own assertion. Green-before measured on the base across the six unit files (ORCH-1752)."
+  },
+  {
+    "id": "r2-ask-takes-only-the-caller-s-own-group-by-fstat",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py",
+    "old": "        return os.path.isfile(str(path))",
+    "new": "        return os.path.isfile(str(path)) and (lambda fd: (os.fstat(fd).st_gid == os.getgid(), os.close(fd))[0])(os.open(str(path), os.O_PATH))",
+    "tests": [
+      "tests/unit/test_orch_1382_round.py::test_a_leftover_is_selected_whatever_its_mode_size_age_and_name",
+      "tests/unit/test_orch_1382_round.py::test_the_ask_answers_the_kind_whatever_way_the_record_is_asked"
+    ],
+    "why": "The selection's is-file ask made to take only a file of the caller's own group, asked through os.fstat on a descriptor of os.open's O_PATH form — the reviewer's own spelling, which even a file of mode 0 may be asked (the reviewer's second look, X01). What the queue's shield hides: inside a queued line no world of another group can be made — the supplementary groups read as 65534 and chgrp is refused — so the class test's files are all of the caller's group and it stays green; run directly outside the shield, a leftover of group 27 closes on the base and on the mark and exits 1 under this break. The ghost test's staging holds the condition whatever call asks it: the staged record answers another group at its low end and the caller's own at its high end through os.stat and os.lstat, and every other call, the os.open of this spelling among them, finds nothing of the path on disk and fails there — red at its own assertion. Green-before measured on the base across the six unit files (ORCH-1752)."
+  },
+  {
+    "id": "r2-ask-takes-only-the-caller-s-own-group-by-directory-entry",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py",
+    "old": "        return os.path.isfile(str(path))",
+    "new": "        return os.path.isfile(str(path)) and any(one.stat().st_gid == os.getgid() for one in os.scandir(os.path.dirname(str(path))) if one.name == os.path.basename(str(path)))",
+    "tests": [
+      "tests/unit/test_orch_1382_round.py::test_a_leftover_is_selected_whatever_its_mode_size_age_and_name",
+      "tests/unit/test_orch_1382_round.py::test_the_ask_answers_the_kind_whatever_way_the_record_is_asked"
+    ],
+    "why": "The selection's is-file ask made to take only a file of the caller's own group, the group asked through a directory entry of a listing (the reviewer's second look, X03). What the queue's shield hides: inside a queued line no world of another group can be made — the supplementary groups read as 65534 and chgrp is refused — so the class test's files are all of the caller's group and it stays green; run directly outside the shield, a leftover of group 27 closes on the base and on the mark and exits 1 under this break. The ghost test's staging holds the condition: the staged record answers another group at its low end and the caller's own at its high end through os.stat and os.lstat, and a listing of the folder the staged path stands in fails there like every other call — red at its own assertion. Green-before measured on the base (ORCH-1752)."
+  },
+  {
+    "id": "r2-ask-takes-only-a-file-that-is-no-sparse-file",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py",
+    "old": "        return os.path.isfile(str(path))",
+    "new": "        return os.path.isfile(str(path)) and os.stat(str(path)).st_blocks * 512 >= os.stat(str(path)).st_size",
+    "tests": [
+      "tests/unit/test_orch_1382_round.py::test_the_ask_answers_the_kind_whatever_way_the_record_is_asked"
+    ],
+    "why": "The selection's is-file ask made to take only a file that is no sparse file, the blocks asked of the same record (the reviewer's second look, X16; the real world is a sparse file, a shape no layer of the class test can lay). What no world on this worker can make — a sparse leftover of 2**62 bytes — is held by the ghost test's staging: its high end answers 1 << 30 of blocks against a size of 2**62, a sparse file's ratio, and the ask then refuses a regular file the ghost test pins selected — red at that test's own assertion; its low end answers no blocks against no size, where the ceiling holds. Green-before measured on the base 8d7b9716 across the six unit files, 2026-12-09: all green but the staged test itself, red there by the TypeError its rebuilt record's None st_blocks meets — the base's own staged docstring says so — where this round's ghost test answers the None at both ends and turns the crash into an assertion's red (ORCH-1752, second pass)."
+  },
+  {
+    "id": "r2-ask-takes-only-a-file-whose-status-changed-lately",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py",
+    "old": "        return os.path.isfile(str(path))",
+    "new": "        return os.path.isfile(str(path)) and os.stat(str(path)).st_ctime_ns > __import__(\"time\").time_ns() - 86400 * 10**9",
+    "tests": [
+      "tests/unit/test_orch_1382_round.py::test_the_ask_answers_the_kind_whatever_way_the_record_is_asked"
+    ],
+    "why": "The selection's is-file ask made to take only a file whose status changed in the last day, asked through st_ctime_ns of the same record (the reviewer's second look, X20). What no world on this worker can make — a status change that is not now — is held by the ghost test's staging: its low end answers no status change at all, and the ask then refuses a regular file the ghost test pins selected — red at that test's own assertion; its high end answers a change in 2100, ahead of the clock, where the ceiling holds. Green-before measured on the base 8d7b9716 across the six unit files, 2026-12-09: all green but the staged test itself, red there by the TypeError its rebuilt record's None st_ctime_ns meets, which the ghost answers at both ends of its own — this plain spelling is judged by the ghost's values, no longer by a crash alone (ORCH-1752, second pass). AS SPELLED WITH A FALLBACK THE CONDITION IS NOT HELD (measured at the round's take from its journal, 2026-12-09, on the stack's top with the unit's two files laid in, through the queue): `(os.stat(p).st_ctime_ns or time.time_ns()) > time.time_ns() - 86400 * 10**9` and its float form each leave the sixteen tests of the round's file green: the ghost's low end answers 0, which such a spelling reads as no answer, and its high end stands in 2100; so does a ceiling of 2**40 bytes on the blocks spelled `(st_blocks or 0)`, and that ceiling spelled plainly is red only by the staged test's TypeError: what is left of ORCH-1752, for a round after 1.0."
   }
 ]

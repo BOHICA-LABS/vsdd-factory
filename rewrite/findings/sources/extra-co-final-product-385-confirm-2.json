@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-385-C2-1",
+    "origin": "co-final-product-385, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/orch_1382_breaks.json (row r2-ask-takes-only-content-without-a-nul-byte: its tests and its why); rewrite/findings/outcomes/co-final-product-385-2.json",
+    "problem": "Caused by this pass's re-spelling of the NUL row. The new `os.path.isfile(str(path)) and (not os.access(str(path), os.R_OK) or b\"\\x00\" not in open(str(path), \"rb\").read(8192))` no longer reaches the open in the ghost test. os.access of a path that stands nowhere answers False, so the guard is true and the ask answers True. Measured: the row's `new` laid on the mark c333b568, run against tests/unit/test_orch_1382_round.py::test_the_ask_answers_the_kind_whatever_way_the_record_is_asked alone: 1 passed. Yet the row's tests name the ghost test, and its why says 'where the record is staged (the ghost test) the open the condition asks for finds nothing of the path on disk and fails, red at that test's own assertion too'. The outcome says every row is 'red at its row's own named test'. Only the class test holds the row (binary.md, test_orch_1382_round.py:616), and it does so on every system. The same outcome also places the class test's assertion at ':596-class'; on the mark it stands at :616.",
+    "proposed_resolution": "Records alone. Drop ::test_the_ask_answers_the_kind_whatever_way_the_record_is_asked from the row's tests, and replace the why's ghost sentence with what was measured: the os.access guard answers for a path that stands nowhere, so the ghost does not hold the row and the class test's binary.md does. Correct the outcome's sentence and its line number (:616). Test: the breaks tool still holds the row through the class test. Break: lay the row on the mark and run the ghost test alone; it passes.",
+    "packages": ["S3", "tests"],
+    "on_slice_path": false
+  }
+]

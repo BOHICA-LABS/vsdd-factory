@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-385-C1-1",
+    "origin": "co-final-product-385, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_orch_1382_round.py (_LEFTOVER_SHAPES, the shape \"cafe\\u0301.md\"; test_a_leftover_is_selected_whatever_its_mode_size_age_and_name)",
+    "problem": "Caused by this round's fix: the NFD shape makes the class test red on macOS, one of the two supported systems. ci.yml's leg 'unit (macos-latest, py3.11, unit-4)' runs tests/unit/test_[j-r]*.py, this file among them. On macOS, `git init` probes the file system and writes core.precomposeunicode=true into the new repository (git's compat/precompose_utf8.c probe; git-config's core.precomposeUnicode; git's own t3910-mac-os-precompose.sh). With that set, git precomposes names it reads from disk, so `git status --porcelain=v1 -z -uall` (row_leftovers._untracked_state_files) reports the decomposed name 'cafe\\u0301.md' as NFC 'caf\\u00e9.md'. classified() answers 'analysis/caf\\u00e9.md' where the test expects 'analysis/cafe\\u0301.md', and the sorted lists differ at test_orch_1382_round.py:596. This cannot be measured on this Linux worker, where git does not precompose (the shape passes here, 16 passed). The hosted macOS leg measures it. The repair's own 'outside ASCII' shape '\\u00e6on.md' has no decomposed form and is not affected. The sticky shape is not raised: macOS chmod(2) lists no EFTYPE, and its layer drops a cleared bit.",
+    "proposed_resolution": "Give the NFD shape a layer that drops it where the state repository precomposes, as the other layers drop a shape the system cannot make: run `git -C <place.parent> config --bool core.precomposeunicode` with the tests' git_env(), and answer False when it prints true. Also name tests/unit/test_orch_1382_round.py::test_the_ask_answers_the_kind_whatever_way_the_record_is_asked among the tests of the row r2-ask-takes-only-a-name-in-nfc: the ghost's NFD-accented name holds the NFC condition at its own assertion on every system (measured red at :687 under that row on the mark). Test: on Linux the shape stays and the row stays held at :596; the hosted macOS unit-4 leg goes green. Break: remove the layer, and the macOS leg is red at :596 again.",
+    "packages": ["S3", "tests"],
+    "on_slice_path": false
+  }
+]

@@ -497,7 +497,52 @@ def test_a_leftover_of_two_names_under_analysis_is_selected(tmp_path):
     )
 
 
-# A leftover's name -> what is done to the file after it is written.
+def _lay_mode(mode):
+    """A layer for a shape that needs a mode's rare bit: ``False`` when the
+    system would not keep the bit, so the shape is dropped."""
+    def lay(place):
+        os.chmod(place, mode)
+        if os.stat(place).st_mode & 0o7777 != mode:
+            return False  # the system dropped the bit: the shape cannot be made here
+        return True
+
+    return lay
+
+
+def _lay_xattr(place):
+    """One extended attribute, ``False`` where the system or the file
+    system holds none, so the shape is dropped."""
+    try:
+        os.setxattr(place, "user.vsdd-orch-1752", b"1")
+    except (AttributeError, OSError):
+        return False  # no extended attributes on this system or file system
+    return True
+
+
+def _lay_unless_precomposed(place):
+    """The NFD spelling of an accented name, ``False`` where the state
+    repository precomposes names, so the shape is dropped there. Git's own
+    ``init`` probe on a system whose file system composes the spellings
+    (macOS) writes ``core.precomposeunicode`` into the repository, and the
+    untracked listing then reports the composed spelling, which is not the
+    spelling the table keeps; where the probe says nothing the spelling
+    survives and the shape is kept."""
+    probe = subprocess.run(
+        ["git", "-C", str(place.parent), "config", "--bool", "core.precomposeunicode"],
+        capture_output=True,
+        text=True,
+        env=git_env(),
+    )
+    return probe.stdout.strip() != "true"
+
+
+# A leftover's name -> what is done to the file after it is written; a
+# layer that answers ``False`` drops its shape (the bit cleared, no
+# extended attribute, the name precomposed), and a layer that answers
+# ``True`` or ``None`` keeps it. The first eleven shapes are the repair's
+# own, the twelve that follow are the reviewer's second look (ORCH-1752):
+# each of the thirteen breaks it holds is a condition one of them does not
+# meet.
 _LEFTOVER_SHAPES = {
     "read-only.md": lambda place: os.chmod(place, 0o444),
     "executable.md": lambda place: os.chmod(place, 0o755),
@@ -510,44 +555,202 @@ _LEFTOVER_SHAPES = {
     ".hidden.md": None,
     "NOTES": None,
     "long-" * 20 + "name.md": None,
+    "setuid.md": _lay_mode(0o4644),
+    "setgid.md": _lay_mode(0o2644),
+    "sticky.md": _lay_mode(0o1644),
+    "world-writable.md": _lay_mode(0o666),
+    "binary.md": lambda place: place.write_bytes(b"\x00\x01\xff binary\n") or True,
+    "xattr.md": _lay_xattr,
+    "tab\there.md": None,
+    "new\nline.md": None,
+    "-dash.md": None,
+    " lead.md": None,
+    "trail.md ": None,
+    "n" * 252 + ".md": None,
+    "cafe\u0301.md": _lay_unless_precomposed,
 }
 
 
 def test_a_leftover_is_selected_whatever_its_mode_size_age_and_name(tmp_path):
     """The class of the two tests above, in one world: the selection asks
-    a candidate's kind and nothing else of the file. Eleven untracked
+    a candidate's kind and nothing else of the file. Twenty-four untracked
     files under ``.factory/analysis`` — read-only, executable, readable by
     the owner alone, empty, last changed in 2001, last changed in 2100, a
     name outside ASCII, a name with a blank, a hidden name, a name with no
-    suffix, a name of 107 characters — are all selected and left out of
-    the flush, and the flush commits (each closes through the real
-    checkpoint on the base and with this unit, measured by the repair).
-    RED with a condition added to the ask that one of these eleven does
-    not meet, as the repair laid nine: a file that is not executable, one
-    that holds a byte, one changed in the last day, one not ahead of the
-    clock, a name in ASCII, one with no blank, one not hidden, one ending
-    ``.md``, one under 64 characters: the selection then answers without
-    that file. NOT RED with a condition that all eleven meet: the
-    repair's reviewer laid thirteen such at its second look — on the mode
-    (no setuid, setgid or sticky bit; not writable by others), on the
-    name (printable; no leading dash; no blank at an edge; at most 200
-    bytes; in NFC), on the content (no NUL byte), on an extended
-    attribute, and a ceiling on the size and on the count of names asked
-    through ``os.fstat`` — and each left the unit's six test files green
-    while a real checkpoint moved from exit 0 to exit 1."""
+    suffix, a name of 107 characters (the repair's eleven), and — the
+    reviewer's second look (ORCH-1752) — a file with the setuid bit, one
+    with the setgid bit, one with the sticky bit, one writable by others,
+    one whose first bytes hold a NUL byte, one that carries an extended
+    attribute, and names with a tab, a newline, a leading dash, a leading
+    blank, a trailing blank, 255 bytes, and one spelling of an accented
+    name in NFD (thirteen shapes for eleven of the thirteen breaks: the
+    tab and the newline are one family, and the two blanks at the edges
+    are another) — are all selected and left out of the flush, and the
+    flush commits (the repair's eleven close through the real checkpoint
+    on the base and with this unit, measured by the repair). A shape the
+    worker cannot make — the system clears the mode's bit, the file system
+    holds no extended attribute, the state repository precomposes the name
+    (git's own init probe on that system set core.precomposeunicode, as
+    macOS's init does) — is dropped by its layer from the table this test
+    expects, never skipped. RED with a condition added to the
+    ask that one of the twenty-four does not meet, as the repair laid nine
+    and the second look laid thirteen more — on the mode (no setuid, setgid
+    or sticky bit; not writable by others), on the name (printable; no
+    leading dash; no blank at an edge; at most 200 bytes; in NFC), on the
+    content (no NUL byte), on an extended attribute, and ceilings on the
+    size and on the count of names asked through ``os.fstat``, those two
+    held beside this test by the ghost test below (its staging fails the
+    ``fstat`` ask) — the selection then answers without the shape, and the
+    rows of that name stand in ``orch_1382_breaks.json``. NOT RED with a
+    condition all twenty-four meet and neither end of the ghost test's
+    staged record refuses: the class is held, not the list."""
     from vsdd.state.surveys import row_leftovers
 
     root, analysis = _analysis_leftovers(tmp_path, *_LEFTOVER_SHAPES)
+    kept = list(_LEFTOVER_SHAPES)
     for name, shape in _LEFTOVER_SHAPES.items():
-        if shape is not None:
-            shape(analysis / name)
+        if shape is not None and shape(analysis / name) is False:
+            (analysis / name).unlink()  # its layer could not make it here
+            kept.remove(name)
 
     assert sorted(row_leftovers.classified(root)) == sorted(
-        "analysis/" + name for name in _LEFTOVER_SHAPES
+        "analysis/" + name for name in kept
     )
     _committed_leaving_analysis(
         commits.flush(root, "checkpoint spec", run="r-repair-class")
     )
+
+
+def test_the_ask_answers_the_kind_whatever_way_the_record_is_asked(
+    tmp_path, monkeypatch
+):
+    """ORCH-1752, the ghost: the ask ``::_is_file`` makes of a path that
+    stands nowhere on disk, its record staged whole, so the ask is held by
+    the class and by no list of real files. ``os.stat`` and ``os.lstat``
+    answer a regular file at both ends of every field of the ten-field
+    record they rebuild — the mode plain and with all of its bits, one
+    link and 2**31 of them, inode and device 1 and 2**62, another owner
+    and another group and the caller's own, a size of 0 and of 2**62, the
+    three times at 0 and, at the other end, the access time far ahead of
+    the clock and the change and status-change times in 2100 — under hard
+    names (a leading dash, a tab, a newline, a leading blank, a trailing
+    blank, an accent outside ASCII, 200 letters inside, a hidden name, a
+    name with no suffix, a plain one). The fields beyond the ten — the
+    ``_ns`` forms of the three times, ``st_blocks``, ``st_blksize`` — are
+    answered at both ends of their own, in ``os.stat_result``'s second,
+    dict form, where a record rebuilt from the ten fields alone would
+    carry ``None``: a condition on one of those fields in its plain
+    spelling is refused at one end where its bound lies between the two
+    ends, the high end reading as a sparse file's record (1 << 30 of
+    blocks against a size of 2**62) and the low end answering no blocks,
+    a block size of one and no time at all. NOT HELD HERE (measured at
+    the round's take, 2026-12-09; what is left of ORCH-1752, for a round
+    after 1.0): a spelling that reads a 0 as no answer — ``st_ctime_ns or
+    time.time_ns()``, ``st_ctime or time.time()``, ``st_blocks or 0`` —
+    passes the low end, whose times and blocks are 0, and passes the high
+    end where that end meets the condition (a status change in 2100 reads
+    as "in the last day"; 1 << 30 of blocks stands under a ceiling of
+    2**40 bytes); that ceiling spelled plainly is red only in the staged
+    test below, by the ``TypeError`` of its ``None``. The
+    classing of the real files is the class test's work beside this one;
+    this test holds the ask under the staging alone. The other spellings
+    the ask could be read by cannot stand where nothing is on disk —
+    ``os.fstat`` on an opened file, a directory entry of a listing,
+    ``open`` and a read all fail — and their failing reads as "no file to
+    select", red at this test's own assertion too; pathlib's ask goes
+    through ``os.stat`` and is held by the staging. What no world on this
+    worker can make for real — another owner, a status change that is not
+    now, another device for a file than its folder's — is said here as
+    that and held by the staging in its plain spelling. The unbroken
+    answers do not move under
+    the staging: a path with nothing staged and nothing on disk, and a
+    staged folder, both read as "no file to select"."""
+    from vsdd.state.surveys import row_leftovers
+
+    folder = tmp_path / "analysis"  # never made: nothing of these paths stands on disk
+    names = [
+        "-\tnew\nline e\u0301 " + "n" * 200 + " ",
+        " lead.md",
+        ".hidden",
+        "NOTES",
+        "plain.md",
+    ]
+    own_uid, own_gid = os.getuid(), os.getgid()
+    other_uid = 0 if own_uid else 1
+    other_gid = 0 if own_gid else 1
+    # os.stat_result's order: 0 the mode, 1 the inode, 2 the device, 3 the
+    # link count, 4 the owner, 5 the group, 6 the size, 7 to 9 the times
+    # of last access, change and status change; a regular file at both
+    # ends of every field.
+    records = {
+        "low": (stat.S_IFREG, 1, 1, 1, other_uid, other_gid, 0, 0, 0, 0),
+        "high": (
+            stat.S_IFREG | 0o7777,
+            1 << 62,
+            1 << 62,
+            1 << 31,
+            own_uid,
+            own_gid,
+            1 << 62,
+            1 << 62,
+            4102444800,
+            4102444800,
+        ),
+    }
+    # The five fields beyond the ten — the _ns forms of the three times,
+    # the blocks, the block size — which a record rebuilt from the ten
+    # fields alone would carry as None, answered at both ends of their own
+    # in os.stat_result's second, dict form. The low end holds no blocks,
+    # a block size of one and no time at all; the high end holds 1 << 30
+    # of blocks against its size of 2**62 — a sparse file's ratio — and
+    # its change times in 2100.
+    extras = {
+        "low": {
+            "st_atime_ns": 0,
+            "st_mtime_ns": 0,
+            "st_ctime_ns": 0,
+            "st_blocks": 0,
+            "st_blksize": 1,
+        },
+        "high": {
+            "st_atime_ns": (1 << 62) * 10**9,
+            "st_mtime_ns": 4102444800 * 10**9,
+            "st_ctime_ns": 4102444800 * 10**9,
+            "st_blocks": 1 << 30,
+            "st_blksize": 1 << 30,
+        },
+    }
+    ghost: dict = {"path": "", "record": None, "extras": None}
+    real_stat, real_lstat = os.stat, os.lstat
+
+    def staged(real):
+        def ask(path, *args, **kwargs):
+            if (
+                isinstance(path, (str, os.PathLike))
+                and os.fspath(path) == ghost["path"]
+            ):
+                return os.stat_result(ghost["record"], ghost["extras"])
+            return real(path, *args, **kwargs)
+
+        return ask
+
+    for name in names:
+        assert row_leftovers._is_file(folder / name) is False, name
+
+    monkeypatch.setattr(os, "stat", staged(real_stat))
+    monkeypatch.setattr(os, "lstat", staged(real_lstat))
+
+    for name in names:
+        for end, record in records.items():
+            ghost["path"], ghost["record"] = str(folder / name), record
+            ghost["extras"] = extras[end]
+            assert row_leftovers._is_file(folder / name) is True, (end, name)
+            ghost["record"] = (stat.S_IFDIR | 0o755,) + record[1:]
+            assert row_leftovers._is_file(folder / name) is False, (
+                end,
+                name,
+                "a folder",
+            )
 
 
 def test_a_leftover_is_selected_whatever_a_record_no_test_can_make_says(
@@ -573,7 +776,15 @@ def test_a_leftover_is_selected_whatever_a_record_no_test_can_make_says(
     on a field with ``_ns`` or on ``st_blocks`` such a condition is red
     here only by the ``TypeError`` of the ``None`` it meets, and spelled
     through ``os.fstat`` it leaves this test green (the repair's
-    reviewer, second look)."""
+    reviewer, second look) — green here, and held by the ghost test
+    beside it, which stages the record for ``os.stat`` and ``os.lstat``,
+    answers the fields beyond the ten at both ends of its own and lets
+    every other call fail: a condition spelled through ``os.fstat``, a
+    listing's entry, or an open and a read is red there at its own
+    assertion, and a spelling that tolerates the ``None`` of the rebuilt
+    record finds no ``None`` there to tolerate — though one that reads a
+    0 as no answer passes the ghost's low end as well, which no test
+    holds (ORCH-1752; what is left of it is for a round after 1.0)."""
     from vsdd.state.surveys import row_leftovers
 
     root, _analysis = _analysis_leftovers(tmp_path, "leftover.md")
