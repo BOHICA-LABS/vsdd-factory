@@ -1,0 +1,92 @@
+[
+ {
+  "id": "ORCH-1620",
+  "outcome": "fixed",
+  "what_was_done": "THE GREEN GATE'S HALF IS BUILT: a failed green gate's kept evidence record names its failed checks in the wave record's form (`checks`: one row a failed check, `passed` false beside the command's `exit` where one ran, and for each check whose report is read for findings `new`, the findings new against the baseline: nineteen named entries and one `and <n> more` line at most, each cut to 200 UTF-8 bytes, the map within 2,000 bytes and, where the record is nearly full, within what the store's cap of 8,000 bytes leaves: ORCH-1730). A passing record keeps its shape; no verdict, exit status or answer of any gate moves: THE SECOND REPORT'S PLAY through the real launcher on one export of the base b0e328d2 and one of the pass's last mark 46e82ad1 read FORBIDDEN 0 in the first report's eighteen worlds (twelve failed records gain `checks` and nothing else), in three wave worlds and in a walk of 100 steps of thirteen worlds. The page rewrite/spec/records/evidence.md and both copies of the evidence record's schema say it. THE WAVE GATE'S HALF is not in this unit: co-final-product-314-C1-4, a round of its own by its rider. THE WHOLE SUITE OF THE JOINED TREE 4498a7fd6f913d076078344bfd0e7d6aa17764aa (co-final-product-314-join-and-suite.txt): counts (the suite's bins with the time-bound test(s) counted as read alone: 2 moved from failed to passed; written by flaky_time_note.py for the orchestrating session): {'passed': 28561, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py"
+ },
+ {
+  "id": "co-final-product-314-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The first round's second pass: the tests part's refusal line names the tests row and the flags' F-ON line maps to the tests row, no longer `static`; left closed by that pass's confirmer; break rows C8 and C9 held in the table's run of the second report (18 of 18). THE WHOLE SUITE OF THE JOINED TREE 4498a7fd6f913d076078344bfd0e7d6aa17764aa (co-final-product-314-join-and-suite.txt): counts (the suite's bins with the time-bound test(s) counted as read alone: 2 moved from failed to passed; written by flaky_time_note.py for the orchestrating session): {'passed': 28561, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py"
+ },
+ {
+  "id": "co-final-product-314-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The first round's second pass: one table of the parts' names (baseline.PARTS, read lazily) and a test of the format_check row; left closed by that pass's confirmer. THE WHOLE SUITE OF THE JOINED TREE 4498a7fd6f913d076078344bfd0e7d6aa17764aa (co-final-product-314-join-and-suite.txt): counts (the suite's bins with the time-bound test(s) counted as read alone: 2 moved from failed to passed; written by flaky_time_note.py for the orchestrating session): {'passed': 28561, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py"
+ },
+ {
+  "id": "co-final-product-314-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The second ruled pass, (T4) under (Q3) way (a): rewrite/spec/records/evidence.md says that a failed green record carries `new` for each check whose report is read for findings (no check named), with the bound as built (named entries first, then the lists, then the map, so that a failed record is never lost to its `checks`); both copies of the evidence record's schema gain `and a failed green record's checks: passed, exit and new`, byte-identical; the spec lint reads 0 problems and the page 3,715 bytes. Confirmed by the pass's confirmers (with co-final-product-314-r2-C1-4). THE WHOLE SUITE OF THE JOINED TREE 4498a7fd6f913d076078344bfd0e7d6aa17764aa (co-final-product-314-join-and-suite.txt): counts (the suite's bins with the time-bound test(s) counted as read alone: 2 moved from failed to passed; written by flaky_time_note.py for the orchestrating session): {'passed': 28561, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/records/evidence.md"
+ },
+ {
+  "id": "co-final-product-314-C1-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "The wave half of (E2)(b): a failed wave record's lint row names no finding that is new against the baseline. RULED ((N2) of r2/ruling-r2.txt): a round of its own by its rider (for-leftovers/, placed at this unit's stacking), formed by the sweep on a base that holds this unit, beside or behind co-final-product-319; this unit changes no line of gates/gate_wave.py. THE WHOLE SUITE OF THE JOINED TREE 4498a7fd6f913d076078344bfd0e7d6aa17764aa (co-final-product-314-join-and-suite.txt): counts (the suite's bins with the time-bound test(s) counted as read alone: 2 moved from failed to passed; written by flaky_time_note.py for the orchestrating session): {'passed': 28561, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py"
+ },
+ {
+  "id": "co-final-product-314-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "The second ruled pass, (T2): for each row of a bounded map `named + n == total` is asserted on the kept record through the launcher in both budget tests; a direct test drives the branch that appends the first count line; break rows C11 and C12 are red by their own assertions (held in the second report's run of the table). Confirmed by the pass's first confirmer. THE WHOLE SUITE OF THE JOINED TREE 4498a7fd6f913d076078344bfd0e7d6aa17764aa (co-final-product-314-join-and-suite.txt): counts (the suite's bins with the time-bound test(s) counted as read alone: 2 moved from failed to passed; written by flaky_time_note.py for the orchestrating session): {'passed': 28561, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_314_round.py"
+ },
+ {
+  "id": "co-final-product-314-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "The second ruled pass, (T3): the docstring's figure is the true one (nineteen named entries, one `and <n> more` line, 200 UTF-8 bytes); the dead guard in ::_failed_check_of is gone; `import json` stands inside the function that uses it, so the module's head is the base's again (read by the second report in the diff against the base: no import line moves). Confirmed by the pass's first confirmer. THE WHOLE SUITE OF THE JOINED TREE 4498a7fd6f913d076078344bfd0e7d6aa17764aa (co-final-product-314-join-and-suite.txt): counts (the suite's bins with the time-bound test(s) counted as read alone: 2 moved from failed to passed; written by flaky_time_note.py for the orchestrating session): {'passed': 28561, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py"
+ },
+ {
+  "id": "co-final-product-314-C2-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "The trunk's own, equal on the base and the mark: a SARIF ruleId that holds a lone surrogate crashes the green gate's job where the identity is encoded (gates/baseline.py, a file co-final-product-238 changed and landed). Its rider stands in for-leftovers/ and is placed at this unit's stacking. THE WHOLE SUITE OF THE JOINED TREE 4498a7fd6f913d076078344bfd0e7d6aa17764aa (co-final-product-314-join-and-suite.txt): counts (the suite's bins with the time-bound test(s) counted as read alone: 2 moved from failed to passed; written by flaky_time_note.py for the orchestrating session): {'passed': 28561, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py"
+ },
+ {
+  "id": "ORCH-1730",
+  "outcome": "fixed",
+  "what_was_done": "RULING (T1): THE MAP TAKES WHAT THE CAP LEAVES THE WHOLE RECORD. The bound of `checks` is decided in the green job where the record is whole (::_measured, a retry around the evidence writer) against the store's own over_cap refusal: one step at a refusal (::_shed_checks): the named entries of the longest `new` list first, the count line rewritten; then every `new` list, each row keeping `passed` and `exit`; then the map; a record over the cap without `checks` is answered in the base's words. THE SECOND REPORT'S BOUND, BY ITS OWN PLAY ON ONE EXPORT OF THE BASE AND ONE OF THE PASS'S LAST MARK, EACH STEP A PROCESS OF ITS OWN ON EACH TREE: FORBIDDEN 0 of 100 steps in thirteen worlds, eight shapes and five of them in two forms of the findings file (the ruling's one-row and two-part worlds; the first confirmer's two mixed worlds, a row without `new` beside rows with it, in both forms of the findings file; CJK names; a row of a command that names nothing; three long flaky identities; a passing record at the cap) at the cap less 2,100, 1,000, 100, 50, 45, 10, 9, 2, 1 and 0 bytes and one byte over: at every kept step the record without `checks` is the base's record (equal in size and, with commit ids, run ids and the stamp masked, in every byte), a record is kept wherever the base keeps one, one byte over the cap both trees answer `the evidence record was refused: over_cap: green.<id>.json is 8001 bytes; the cap is 8000`, and no answer reads `the job crashed`; the first report's worlds g13 and g14, forbidden on the first round's mark, are equal now. The map gives way in the ruled order (the two-part world: 4 and 5 named entries at 2,100 bytes of room, 2 and 2 at 1,000, the two rows without their lists at 100, no map from 45 down). THE ROUND'S FILE AND ITS TABLE ANSWER THE SAME UNDER A TEMP FOLDER OF 18, OF 41 AND OF 122 CHARACTERS (19 passed three times; 16 of 16 rows held twice: co-final-product-314-r2-C1-1's class). THE RULING'S SENTENCE ON A TEST'S RECORD (`the record without checks is held to the world's own facts`) WAS NOT BUILT BY THE PASS (the second confirmer's entry; measured again: two breaks of the patch id and of diff_patch behind the map's leaving left the three band tests green) AND IS BUILT BY A TESTS-ONLY REPAIR OF THE REPORT'S FORK: one helper called at every kept step of the three band tests and break rows C17 and C18, each red by the helper's own assertion; the table whole 18 of 18 held; the pass's line 1,791 passed, 13 skipped; the round's file 19 passed under Python 3.11, under 3.15 and with a temp folder reached through a link. The patch id is held to the gate's own home (gatelib.patch_id), not to a second definition in the test: round co-final-product-369 is at work on that home. THE INDEPENDENT LOOK OF THE REPAIR (task a192c6420edae3199; r2/repair/reviewer-verdict.txt) MEASURED IT SO: the gap was real (on the pass's mark the three band tests pass under C17 alone, under C18 alone and under both) and is closed (on the repair's mark all three are red at the helper's own lines); of thirty mutants of its own six are caught by the repaired tests alone, and none that moves a key other than `checks` or keeps no record where the unbroken tree keeps one left the round's file green; the round's file 19 passed under temp folders of 53 and 133 characters and through a link; the table 18 of 18 held twice. IT REFUSED ON WORDS ALONE (the why of row C18; the count of the report's walk's worlds in the repair's record), and by the orchestrating session's rule those words, with the helper's docstring on the keys held to their form alone, were brought level under the mark co-final-product-314-r2-words and not looked at again: the test file's syntax tree without docstrings and every row of the table but for that why are the same before and after (shown by a script); after it the round's file with the rows lint and the table whole were played once more. The band tests themselves walk four worlds over 22 steps, 19 of them kept. What the look found beyond the repair: ORCH-1899 (a broken home of the patch id is held by almost no test: told to round co-final-product-369, which is at work on that home; no row here) and ORCH-1900 (its own row). THE WHOLE SUITE OF THE JOINED TREE 4498a7fd6f913d076078344bfd0e7d6aa17764aa (co-final-product-314-join-and-suite.txt): counts (the suite's bins with the time-bound test(s) counted as read alone: 2 moved from failed to passed; written by flaky_time_note.py for the orchestrating session): {'passed': 28561, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py"
+ },
+ {
+  "id": "co-final-product-314-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The second ruled pass's second inner pass: the worlds' flaky identities took a short class name (23 bytes an identity) and the pad is solved by a probe, so the band tests no longer depend on the temp root's length. Confirmed by the second confirmer; measured again by the second report: the round's file whole, 19 passed, under temp folders of 18, 41 and 122 characters, and the table's controls under 18 and 120. THE WHOLE SUITE OF THE JOINED TREE 4498a7fd6f913d076078344bfd0e7d6aa17764aa (co-final-product-314-join-and-suite.txt): counts (the suite's bins with the time-bound test(s) counted as read alone: 2 moved from failed to passed; written by flaky_time_note.py for the orchestrating session): {'passed': 28561, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_314_round.py"
+ },
+ {
+  "id": "co-final-product-314-r2-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The second inner pass: the helper measures the record without `checks` as the store encodes it (the separator before the map counts in), so the walk's steps are the named figures; the count-line test hands spoken 199-character strings. Confirmed by the second confirmer. THE WHOLE SUITE OF THE JOINED TREE 4498a7fd6f913d076078344bfd0e7d6aa17764aa (co-final-product-314-join-and-suite.txt): counts (the suite's bins with the time-bound test(s) counted as read alone: 2 moved from failed to passed; written by flaky_time_note.py for the orchestrating session): {'passed': 28561, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_314_round.py"
+ },
+ {
+  "id": "co-final-product-314-r2-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The second inner pass: the dead condition and the redundant conditional of the retry are gone; ::_shed_checks is tested directly on a mixed map; a refusal other than over_cap sheds nothing (one write, `checks` untouched: driven in process); rows C13, C14 and C15 were brought level on their old and new alone. Confirmed by the second confirmer, who wrote co-final-product-314-r2-C2-1 on the one term that still changes nothing. THE WHOLE SUITE OF THE JOINED TREE 4498a7fd6f913d076078344bfd0e7d6aa17764aa (co-final-product-314-join-and-suite.txt): counts (the suite's bins with the time-bound test(s) counted as read alone: 2 moved from failed to passed; written by flaky_time_note.py for the orchestrating session): {'passed': 28561, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py"
+ },
+ {
+  "id": "co-final-product-314-r2-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "The second inner pass: the page names no check where it speaks of the checks whose report is read for findings (`scan`, which the green gate never runs, is gone). Confirmed by the second confirmer. THE WHOLE SUITE OF THE JOINED TREE 4498a7fd6f913d076078344bfd0e7d6aa17764aa (co-final-product-314-join-and-suite.txt): counts (the suite's bins with the time-bound test(s) counted as read alone: 2 moved from failed to passed; written by flaky_time_note.py for the orchestrating session): {'passed': 28561, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/records/evidence.md"
+ },
+ {
+  "id": "co-final-product-314-r2-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "A minor of the product that moves no answer: the retry's guard in ::_measured holds the term `gate == \"green\"`, which changes nothing (only ::_green sets `checks`). Its rider (for-leftovers/, with the two ways: the term leaves and row C13 is brought level, or it stays with one line of comment) is placed at this unit's stacking for the round that next holds gates/gatelib.py. THE WHOLE SUITE OF THE JOINED TREE 4498a7fd6f913d076078344bfd0e7d6aa17764aa (co-final-product-314-join-and-suite.txt): counts (the suite's bins with the time-bound test(s) counted as read alone: 2 moved from failed to passed; written by flaky_time_note.py for the orchestrating session): {'passed': 28561, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py"
+ },
+ {
+  "id": "ORCH-1900",
+  "outcome": "left-for-builder",
+  "what_was_done": "Tests alone, minor, inside `checks` only (the independent look of the repair, its mutants D23 and D10): NO TEST HOLDS THAT THE MAP KEEPS THE MOST THE CAP ALLOWS (one shedding step more than the store asked leaves every test green: at the two-part world's step at 1,000 bytes the lint row then keeps 1 named entry where 2 fit, 725 bytes against 927), and the walk's bare-rows branch holds a row's `exit` by its presence alone, not its value (a changed exit where the lists leave is caught only by the direct test of ::_shed_checks). Its rider, with the look's measure word for word, stands in for-leftovers/ and is placed at this unit's stacking for a tests round of the close-out behind it. THE WHOLE SUITE OF THE JOINED TREE 4498a7fd6f913d076078344bfd0e7d6aa17764aa (co-final-product-314-join-and-suite.txt): counts (the suite's bins with the time-bound test(s) counted as read alone: 2 moved from failed to passed; written by flaky_time_note.py for the orchestrating session): {'passed': 28561, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_314_round.py"
+ }
+]

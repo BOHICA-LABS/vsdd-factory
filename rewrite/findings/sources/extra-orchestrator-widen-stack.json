@@ -23852,5 +23852,17 @@
   "where": "the tests of the take budget's rule (next/tests/unit/test_team_claims_publish.py::test_the_budget_is_never_renewed and the refusal tests of test_team_claims_survey.py and of round 353's file) against next/plugins/vsdd-factory/py/vsdd/state/claims.py (the process-wide take deadline _budget_until, TAKE_BUDGET)",
   "problem": "A TAKE BUDGET RENEWED AT EVERY TAKE IS CAUGHT BY NO TEST THE REVIEWER RAN. Of nine mutants laid by hand in the product, the rule test test_the_budget_is_never_renewed is red where the budget never starts (M3) and where it is renewed at every call (M4b), but the mutant M4, which renews the budget at every take, left the 351 round's file and the rule test green; the reviewer did not play the whole suite against it. The product is right today; the rule `the budget is never renewed` is held for one renewal site and not for the other.",
   "proposed_resolution": "TESTS ALONE, in the same round as the class's rider: one test through the real take (two takes in one process, the second begun after the first has spent part of the budget: the deadline read after the second take is the first one's) and one break row (the budget renewed at every take), red first by that test; the fixer plays the mutant against the whole of tests/unit files that name claims first and says whether a landed test already holds it."
+ },
+ {
+  "id": "ORCH-1917",
+  "origin": "found by the orchestrating session on 2026-12-08 in the suite of a batch (U/.check/co-final-product-161-full/pytest-26.txt and flaky.txt), with its own three replays alone",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "tests"
+  ],
+  "where": "next/tests/unit/test_co_final_product_150_round.py::test_two_hundred_thousand_labels_answer_under_a_time_bound (landed with co-final-product-150's second pass): its last assertion `many_seconds <= few_seconds + 10.0`",
+  "problem": "A LANDED TEST'S WALL-CLOCK BOUND HAS A THIN MARGIN AND READ RED IN A BATCH'S SUITE. The test takes the best of three briefings over 200,000 unread labels against the best of three over one label and asserts ten seconds between them; its docstring says about 7.95 s against 0.04 s at its writing. In the one suite of the batch co-final-product-314, co-final-product-372, co-final-product-161 (top 8d7b9716b5b0b0a7d15167aaca9e2f6a65eada3c, 2026-12-08 21:38 to 22:04, 24 slots on the masked cores 0 to 63) it read `assert 11.53814047202468 <= (0.03336547699291259 + 10.0)`; the join tool then read it green alone, and the orchestrating session played it alone three times on that tree at 22:05 (passed three of three; the call took 17.9 to 19.3 s for its six briefings). The product is not wrong by it: the bound measures the machine's load. A hosted macOS leg, which is slower (ORCH-1858), may read it red.",
+  "proposed_resolution": "TESTS ALONE, a tests rider behind nothing (co-final-product-150 is landed): the bound is made a ratio against a unit measured in the same test at the same minute (the read of the 200,000-line file alone, which the docstring names as the core's own cost), or the count of labels is lowered so that the bound keeps a margin of three times under load; the assertion still fails where the briefing works on what is not printed (the row that holds it stays red by it: say which row and play it)."
  }
 ]
