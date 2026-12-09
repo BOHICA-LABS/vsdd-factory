@@ -221,7 +221,7 @@
   "tests": [
    "tests/unit/test_co_final_product_85_round.py::test_the_stand_in_takes_what_path_stat_takes"
   ],
-  "why": "ORCH-1608: the stand-in laid over Path.stat takes what the method takes; narrowed to self alone it refuses the follow_symlinks keyword that pathlib's own lstat and is_symlink hand Path.stat on Python 3.11 to 3.13, and the three guards of the standing question end in a TypeError before any assertion there. The named test asks the stand-in with the keyword on every Python, so the row turns it red on the worker's Python too: by its first assertion as the unit landed, and since co-final-product-347 one statement earlier, at the test's own second binding of the stand-in's signature, which refuses the narrow form before the asks are made; the first assertion stands and reads the row red where that binding is taken out."
+  "why": "ORCH-1608: the stand-in laid over Path.stat takes what the method takes; narrowed to self alone it refuses the follow_symlinks keyword that pathlib's own lstat and is_symlink hand Path.stat on Python 3.11 to 3.13, and the three guards of the standing question end in a TypeError before any assertion there. The named test asks the stand-in with the keyword on every Python, so the row turns it red on the worker's Python too: by its first assertion as the unit landed; since co-final-product-347 one statement earlier, at the test's own second binding of the stand-in's signature, which refuses the narrow form before the asks are made; and since ORCH-1854's tests round, which moved that binding behind the landed assertion in that one test, at the landed assertion again, where the asks' refused answers are read."
  },
 {
   "id": "orch-1608-the-stand-in-drops-the-callers-arguments",
@@ -266,8 +266,8 @@
  {
   "id": "orch-1608-a-guard-lays-its-own-by-a-keyword",
   "file": "next/tests/unit/test_co_final_product_85_round.py",
-  "old": "    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n    outcome = PC.choice(root)\n    _is_the_unmeasured_head(outcome, \"a short target whose path stands\")\n",
-  "new": "    real_stat = Path.stat\n\n    def fake_stat(self):\n        if str(self).endswith(\"/.git/cfp122-short\"):\n            return types.SimpleNamespace(st_mode=0o100644)\n        return real_stat(self)\n\n    from unittest import mock\n    with mock.patch.multiple(Path, stat=fake_stat):\n        inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n        outcome = PC.choice(root)\n    _is_the_unmeasured_head(outcome, \"a short target whose path stands\")\n",
+  "old": "    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    Path.stat(root, follow_symlinks=False)\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n    outcome = PC.choice(root)\n    _is_the_unmeasured_head(outcome, \"a short target whose path stands\")\n",
+  "new": "    real_stat = Path.stat\n\n    def fake_stat(self):\n        if str(self).endswith(\"/.git/cfp122-short\"):\n            return types.SimpleNamespace(st_mode=0o100644)\n        return real_stat(self)\n\n    from unittest import mock\n    with mock.patch.multiple(Path, stat=fake_stat):\n        Path.stat(root, follow_symlinks=False)\n        inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n        outcome = PC.choice(root)\n    _is_the_unmeasured_head(outcome, \"a short target whose path stands\")\n",
   "tests": [
    "tests/unit/test_co_final_product_85_round.py::test_the_stand_in_takes_what_path_stat_takes"
   ],
@@ -276,8 +276,8 @@
  {
   "id": "orch-1738-the-helpers-name-bound-anew-by-a-nested-def",
   "file": "next/tests/unit/test_co_final_product_85_round.py",
-  "old": "    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
-  "new": "    def _stat_standing_in(real_stat, suffix, answer):\n        def fake_stat(self):\n            if str(self).endswith(suffix):\n                return answer()\n            return real_stat(self)\n\n        return fake_stat\n\n    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
+  "old": "    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    Path.stat(root, follow_symlinks=False)\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
+  "new": "    def _stat_standing_in(real_stat, suffix, answer):\n        def fake_stat(self):\n            if str(self).endswith(suffix):\n                return answer()\n            return real_stat(self)\n\n        return fake_stat\n\n    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    Path.stat(root, follow_symlinks=False)\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
   "tests": [
    "tests/unit/test_co_final_product_85_round.py::test_the_stand_in_takes_what_path_stat_takes"
   ],
@@ -286,8 +286,8 @@
  {
   "id": "orch-1738-the-helpers-name-bound-anew-by-an-assignment",
   "file": "next/tests/unit/test_co_final_product_85_round.py",
-  "old": "    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
-  "new": "    def narrow(real_stat, suffix, answer):\n        def fake_stat(self):\n            if str(self).endswith(suffix):\n                return answer()\n            return real_stat(self)\n\n        return fake_stat\n\n    _stat_standing_in = narrow\n\n    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
+  "old": "    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    Path.stat(root, follow_symlinks=False)\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
+  "new": "    def narrow(real_stat, suffix, answer):\n        def fake_stat(self):\n            if str(self).endswith(suffix):\n                return answer()\n            return real_stat(self)\n\n        return fake_stat\n\n    _stat_standing_in = narrow\n\n    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    Path.stat(root, follow_symlinks=False)\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
   "tests": [
    "tests/unit/test_co_final_product_85_round.py::test_the_stand_in_takes_what_path_stat_takes"
   ],
@@ -296,8 +296,8 @@
  {
   "id": "orch-1738-path-shadowed-by-a-narrower-class",
   "file": "next/tests/unit/test_co_final_product_85_round.py",
-  "old": "    assert not (Path(root) / \".git\" / \"cfp122-short\").exists()\n    # the two bindings, as at every laying site (see the walk test)\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
-  "new": "    import pathlib\n    wide = pathlib.Path.stat\n\n    class Path(type(pathlib.Path())):\n        def stat(self):\n            return wide(self)\n\n    # the two bindings, as at every laying site (see the walk test);\n    # Path is shadowed here, so both are spelled over pathlib.Path\n    inspect.signature(pathlib.Path.stat).bind_partial(follow_symlinks=False)\n    assert not (Path(root) / \".git\" / \"cfp122-short\").exists()\n    monkeypatch.setattr(pathlib.Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    inspect.signature(pathlib.Path.stat).bind_partial(follow_symlinks=False)\n",
+  "old": "    assert not (Path(root) / \".git\" / \"cfp122-short\").exists()\n    # the two bindings, as at every laying site (see the walk test)\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    Path.stat(root, follow_symlinks=False)\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
+  "new": "    import pathlib\n    wide = pathlib.Path.stat\n\n    class Path(type(pathlib.Path())):\n        def stat(self):\n            return wide(self)\n\n    # the two bindings, as at every laying site (see the walk test);\n    # Path is shadowed here, so both are spelled over pathlib.Path\n    inspect.signature(pathlib.Path.stat).bind_partial(follow_symlinks=False)\n    assert not (Path(root) / \".git\" / \"cfp122-short\").exists()\n    monkeypatch.setattr(pathlib.Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    pathlib.Path.stat(root, follow_symlinks=False)\n    inspect.signature(pathlib.Path.stat).bind_partial(follow_symlinks=False)\n",
   "tests": [
    "tests/unit/test_co_final_product_85_round.py::test_the_stand_in_takes_what_path_stat_takes"
   ],
@@ -306,8 +306,8 @@
  {
   "id": "orch-1738-a-setattr-over-an-attribute-of-path-stat",
   "file": "next/tests/unit/test_co_final_product_85_round.py",
-  "old": "    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
-  "new": "    def fake_stat(self):\n        if str(self).endswith(\"/.git/cfp122-short\"):\n            return __import__(\"types\").SimpleNamespace(st_mode=0o100644)\n        return os.stat(self)\n\n    monkeypatch.setattr(Path.stat, \"__code__\", fake_stat.__code__)\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
+  "old": "    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    Path.stat(root, follow_symlinks=False)\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
+  "new": "    def fake_stat(self):\n        if str(self).endswith(\"/.git/cfp122-short\"):\n            return __import__(\"types\").SimpleNamespace(st_mode=0o100644)\n        return os.stat(self)\n\n    monkeypatch.setattr(Path.stat, \"__code__\", fake_stat.__code__)\n    Path.stat(root, follow_symlinks=False)\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
   "tests": [
    "tests/unit/test_co_final_product_85_round.py::test_the_stand_in_takes_what_path_stat_takes"
   ],
@@ -316,8 +316,8 @@
  {
   "id": "orch-1738-a-name-made-by-string-addition",
   "file": "next/tests/unit/test_co_final_product_85_round.py",
-  "old": "    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
-  "new": "    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    def narrow(self):\n        if str(self).endswith(\"/.git/cfp122-short\"):\n            return types.SimpleNamespace(st_mode=0o100644)\n        return os.stat(self)\n\n    monkeypatch.setattr(Path, \"st\" + \"at\", narrow)\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
+  "old": "    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    Path.stat(root, follow_symlinks=False)\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
+  "new": "    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    Path.stat(root, follow_symlinks=False)\n    def narrow(self):\n        if str(self).endswith(\"/.git/cfp122-short\"):\n            return types.SimpleNamespace(st_mode=0o100644)\n        return os.stat(self)\n\n    monkeypatch.setattr(Path, \"st\" + \"at\", narrow)\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
   "tests": [
    "tests/unit/test_co_final_product_85_round.py::test_a_short_target_whose_path_stands_is_unmeasured"
   ],
@@ -326,8 +326,8 @@
  {
   "id": "orch-1738-a-name-read-off-the-method",
   "file": "next/tests/unit/test_co_final_product_85_round.py",
-  "old": "    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
-  "new": "    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    def narrow(self):\n        if str(self).endswith(\"/.git/cfp122-short\"):\n            return types.SimpleNamespace(st_mode=0o100644)\n        return os.stat(self)\n\n    monkeypatch.setattr(Path, os.stat.__name__, narrow)\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
+  "old": "    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    Path.stat(root, follow_symlinks=False)\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
+  "new": "    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    Path.stat(root, follow_symlinks=False)\n    def narrow(self):\n        if str(self).endswith(\"/.git/cfp122-short\"):\n            return types.SimpleNamespace(st_mode=0o100644)\n        return os.stat(self)\n\n    monkeypatch.setattr(Path, os.stat.__name__, narrow)\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
   "tests": [
    "tests/unit/test_co_final_product_85_round.py::test_a_short_target_whose_path_stands_is_unmeasured"
   ],
@@ -336,8 +336,8 @@
  {
   "id": "orch-1738-a-dotted-target-made-at-run-time",
   "file": "next/tests/unit/test_co_final_product_85_round.py",
-  "old": "    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
-  "new": "    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    def narrow(self):\n        if str(self).endswith(\"/.git/cfp122-short\"):\n            return types.SimpleNamespace(st_mode=0o100644)\n        return os.stat(self)\n\n    monkeypatch.setattr(\"pathlib.Path.\" + os.stat.__name__, narrow)\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
+  "old": "    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    Path.stat(root, follow_symlinks=False)\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
+  "new": "    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    Path.stat(root, follow_symlinks=False)\n    def narrow(self):\n        if str(self).endswith(\"/.git/cfp122-short\"):\n            return types.SimpleNamespace(st_mode=0o100644)\n        return os.stat(self)\n\n    monkeypatch.setattr(\"pathlib.Path.\" + os.stat.__name__, narrow)\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
   "tests": [
    "tests/unit/test_co_final_product_85_round.py::test_a_short_target_whose_path_stands_is_unmeasured"
   ],
@@ -346,8 +346,8 @@
  {
   "id": "orch-1738-the-method-narrowed-through-a-keyword-setattr",
   "file": "next/tests/unit/test_co_final_product_85_round.py",
-  "old": "    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
-  "new": "    def narrow(self):\n        return os.stat(self)\n\n    monkeypatch.setattr(target=Path.stat, name=\"__code__\",\n                        value=narrow.__code__)\n    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
+  "old": "    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    Path.stat(root, follow_symlinks=False)\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
+  "new": "    def narrow(self):\n        return os.stat(self)\n\n    monkeypatch.setattr(target=Path.stat, name=\"__code__\",\n                        value=narrow.__code__)\n    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    Path.stat(root, follow_symlinks=False)\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
   "tests": [
    "tests/unit/test_co_final_product_85_round.py::test_the_stand_in_takes_what_path_stat_takes"
   ],
@@ -356,8 +356,8 @@
  {
   "id": "orch-1738-the-method-narrowed-through-an-alias",
   "file": "next/tests/unit/test_co_final_product_85_round.py",
-  "old": "    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
-  "new": "    def narrow(self):\n        return os.stat(self)\n\n    real = Path.stat\n    monkeypatch.setattr(real, \"__code__\", narrow.__code__)\n    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
+  "old": "    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    Path.stat(root, follow_symlinks=False)\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
+  "new": "    def narrow(self):\n        return os.stat(self)\n\n    real = Path.stat\n    monkeypatch.setattr(real, \"__code__\", narrow.__code__)\n    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    Path.stat(root, follow_symlinks=False)\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
   "tests": [
    "tests/unit/test_co_final_product_85_round.py::test_the_stand_in_takes_what_path_stat_takes"
   ],
@@ -372,5 +372,57 @@
    "tests/unit/test_co_final_product_85_round.py::test_a_short_target_whose_path_stands_is_unmeasured"
   ],
   "why": "ORCH-1738, the confirmer's E3, the second look's O1 kind met at the helper's own laying: a narrow stand-in laid just before the guard lays the helper's, spelled with no readable trace (the method's name read off os.stat, the target named by the pathlib module), so no walk of this file's source sees it, and the helper then wraps the narrow method. The site's first binding holds it: before the laying the guard binds the signature of what the helper is about to wrap with follow_symlinks=False, and that refuses the narrow form on 3.14 and 3.11 alike, so the named guard's test is red on the worker's Python too, at the check. Held as the row lays it, above the first binding: the same stand-in laid between the first binding and the helper's laying is held by neither binding (the docstring's list). Added in the round's second pass, when every laying site came to bind twice."
+ },
+ {
+  "id": "orch-1854-a-narrow-stand-in-laid-by-a-run-time-name-between-the-binding-and-the-laying",
+  "file": "next/tests/unit/test_co_final_product_85_round.py",
+  "old": "    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    Path.stat(root, follow_symlinks=False)\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
+  "new": "    import pathlib\n\n    def narrow(self):\n        return os.stat(self)\n\n    monkeypatch.setattr(pathlib.Path, os.stat.__name__, narrow)\n    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    Path.stat(root, follow_symlinks=False)\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
+  "tests": [
+   "tests/unit/test_co_final_product_85_round.py::test_a_short_target_whose_path_stands_is_unmeasured"
+  ],
+  "why": "ORCH-1854, the remainder's first form: between the site's first binding and its laying, a narrow stand-in of self alone laid over the method under a name made at run time (the method's name read off os.stat, the target reached through the pathlib module object) leaves no string the walk reads, and both bindings read what stands at their own lines, so on the base the walk test and the guard stayed green on 3.14 while the guard failed on 3.11 by the TypeError (the round's play Q1, measured twice). With the cure the probe right behind the laying calls the laid method with the keyword through the stand-in into the narrow method it wraps: the named guard is red on 3.14 too, at the probe."
+ },
+ {
+  "id": "orch-1854-the-code-narrowed-through-a-run-time-name-before-the-laying",
+  "file": "next/tests/unit/test_co_final_product_85_round.py",
+  "old": "    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    Path.stat(root, follow_symlinks=False)\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
+  "new": "    def narrow(self):\n        return os.stat(self)\n\n    real = getattr(Path, os.stat.__name__)\n    monkeypatch.setattr(real, \"__code__\", narrow.__code__)\n    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    Path.stat(root, follow_symlinks=False)\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
+  "tests": [
+   "tests/unit/test_co_final_product_85_round.py::test_a_short_target_whose_path_stands_is_unmeasured"
+  ],
+  "why": "ORCH-1854, the remainder's second form: the method's code narrowed in place through a name made at run time (getattr(Path, os.stat.__name__)) between the first binding and the laying is blind to the walk, and the helper then wraps the narrowed method; on the base the walk test and the guard stayed green on 3.14 while the guard failed on 3.11 by the TypeError (the round's play Q2). With the cure the probe behind the laying calls the laid method with the keyword into the narrowed code: the named guard is red on 3.14 too, at the probe."
+ },
+ {
+  "id": "orch-1854-the-methods-own-setattr-between-the-bindings",
+  "file": "next/tests/unit/test_co_final_product_85_round.py",
+  "old": "    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    Path.stat(root, follow_symlinks=False)\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
+  "new": "    def narrow(self):\n        return os.stat(self)\n\n    Path.stat.__setattr__(\"__code__\", narrow.__code__)\n    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    Path.stat(root, follow_symlinks=False)\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
+  "tests": [
+   "tests/unit/test_co_final_product_85_round.py::test_the_stand_in_takes_what_path_stat_takes",
+   "tests/unit/test_co_final_product_85_round.py::test_a_short_target_whose_path_stands_is_unmeasured"
+  ],
+  "why": "ORCH-1854, the remainder's third form: the method's own __setattr__ called on it between the bindings stood, as the base of a further attribute load, outside every list of the walk's scan, so the walk test and the guard passed on 3.14 while the guard failed on 3.11 by the TypeError (the round's play Q4). Since the cure the scan reads a call whose func is an attribute named __setattr__ or __delattr__ on a chain that ends in the method as a narrowing — the named walk test is red at its own assertion — and the probe behind the laying raises the TypeError in the guard too."
+ },
+ {
+  "id": "orch-1854-a-call-named-signature-that-is-not-inspects",
+  "file": "next/tests/unit/test_co_final_product_85_round.py",
+  "old": "    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    Path.stat(root, follow_symlinks=False)\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
+  "new": "    def narrow(self):\n        return os.stat(self)\n\n    types.SimpleNamespace(signature=lambda real: monkeypatch.setattr(\n        real, \"__code__\", narrow.__code__)).signature(Path.stat)\n    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, \"/.git/cfp122-short\",\n        lambda: types.SimpleNamespace(st_mode=0o100644)))\n    Path.stat(root, follow_symlinks=False)\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
+  "tests": [
+   "tests/unit/test_co_final_product_85_round.py::test_the_stand_in_takes_what_path_stat_takes",
+   "tests/unit/test_co_final_product_85_round.py::test_a_short_target_whose_path_stands_is_unmeasured"
+  ],
+  "why": "ORCH-1854, the remainder's fourth form: the scan's exemption stood for a call whose func was ANY attribute named signature, so the method handed to another such call narrowed the real method unwitnessed (the round's play Q5; on the base green on 3.14, the guard red on 3.11). Since the cure the exemption stands for inspect.signature alone: the named walk test is red at its own assertion, and the probe behind the laying raises the TypeError in the guard too."
+ },
+ {
+  "id": "orch-1854-a-narrow-stand-in-by-a-run-time-name-at-the-erroring-stat-guard",
+  "file": "next/tests/unit/test_co_final_product_85_round.py",
+  "old": "    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, f\"refs/heads/{branch}\", barred))\n    Path.stat(root, follow_symlinks=False)\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
+  "new": "    import pathlib\n\n    def narrow(self):\n        return os.stat(self)\n\n    monkeypatch.setattr(pathlib.Path, os.stat.__name__, narrow)\n    monkeypatch.setattr(Path, \"stat\", _stat_standing_in(\n        Path.stat, f\"refs/heads/{branch}\", barred))\n    Path.stat(root, follow_symlinks=False)\n    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)\n",
+  "tests": [
+   "tests/unit/test_co_final_product_85_round.py::test_an_erroring_stat_does_not_read_the_ref_absent"
+  ],
+  "why": "ORCH-1854, the remainder's first form at the laying site the first pass left unprobed, the guard test_an_erroring_stat_does_not_read_the_ref_absent: between the site's first binding and its laying, a narrow stand-in of self alone laid over the method under a name made at run time (the method's name read off os.stat, the target reached through the pathlib module object) leaves no string the walk reads, and both bindings read what stands at their own lines. The first pass put the probe behind the laying at the walk test's own asks and at the other two guards but not here, so at the mark the walk test and this guard stayed green on 3.14 while the guard failed on 3.11 by the TypeError (measured twice at the confirm of co-final-product-378, three forms laid by hand). The second pass put the probe into this guard as at every site: it calls the laid method with the keyword through the stand-in into the narrow method it wraps, and the named guard is red on 3.14 too, at the probe."
  }
 ]

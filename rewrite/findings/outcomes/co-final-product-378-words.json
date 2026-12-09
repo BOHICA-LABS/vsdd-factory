@@ -1,0 +1,14 @@
+[
+ {
+  "id": "co-final-product-378-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "Levelled in bytes alone by the fork of the orchestrating session that took the round's journal (2026-12-09), no row's value moved: the table next/tests/unit/co_final_product_85_breaks.json is written again in the form the base holds it in (a dump with one space of indentation, literal characters, one final newline), so the sixteen em dashes the second pass had turned into escapes stand as literal characters again (fourteen in landed rows, as on the base; two in the round's own rows), and the one line of the base that a plain dump writes otherwise (the opening brace of the landed row orch-1608-the-stand-in-drops-the-callers-arguments, which stands without indentation on the base) is the base's again. Proof: the table loaded as JSON is equal before and after, row for row and in order (41 rows); 25 of the base's 36 rows are byte for byte the base's and the other 11 are the rows the round re-anchored (ten in old and new, one in its why); git diff --numstat against the base read 82 added and 30 removed lines before and reads 73 and 21 after: the 21 removed lines are those 11 rows' value lines and nothing else. The breaks tool over the whole table and the rows lint were run again on the levelled file.",
+  "where": "next/tests/unit/co_final_product_85_breaks.json (bytes alone; no id, file, old, new, tests or why changed)"
+ },
+ {
+  "id": "co-final-product-378-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "Levelled in words alone by the same fork: the docstring of test_the_stand_in_takes_what_path_stat_takes no longer says that every site binds twice `before the laying and while it stands`. It says: each of the three guards binds before the laying and while the stand-in stands; this test binds before the laying and, the second time, behind the undo and the landed assertion, and that binding binds the method as the undo restores it, not the stand-in, and refuses no narrow form of the stand-in; a row that narrows the stand-in is read by the landed assertion first, with its landed message. The sentence on what a binding refuses above it now says `above a guard's second` where it said `above the second`. No code token moved: the file's syntax tree with every docstring emptied, its comment tokens and its tokens other than strings are equal before and after (ast.dump and tokenize, by a script); one docstring changed; no break row's old meets the changed words and each of the 21 rows anchored in the file stands once before and after.",
+  "where": "next/tests/unit/test_co_final_product_85_round.py (the docstring of test_the_stand_in_takes_what_path_stat_takes alone)"
+ }
+]

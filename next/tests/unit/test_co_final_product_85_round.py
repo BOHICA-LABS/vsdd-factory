@@ -753,30 +753,45 @@ def test_the_stand_in_takes_what_path_stat_takes(tmp_path, monkeypatch):
     or the argument of any other call, named or keyed, it reads as a
     narrowing. Every site that lays the stand-in binds
     ``inspect.signature(Path.stat)`` with ``follow_symlinks=False``
-    twice, before the laying and while it stands. Each binding reads
-    what stands at its own line and nothing laid behind it; what
-    stands above a binding it refuses on 3.14 and 3.11 alike: above
-    the first, a narrow stand-in laid through the ``pathlib`` module by
-    a name made at run time, which the helper would wrap; above the
-    second, the method's code narrowed in place, and a narrow form laid
-    over the helper's stand-in by a name or a dotted target made at run
-    time. Seen by the walk, each measured to fail a guard on Python
-    3.11 by the TypeError while this file passed on 3.14 before it: the
-    helper's name bound anew inside a guard, ``Path`` shadowed inside a
-    guard by a narrower class so that the helper is handed that class's
-    ``stat`` under the spelling ``Path.stat``, and a ``setattr`` over an
-    attribute of ``Path.stat`` such as its ``__code__``, by position or
-    by keyword, direct or through an alias. NOT HELD on 3.14, by the
-    walk or by a binding, each measured to leave this test and the
-    guard green on 3.14 and to fail the guard on 3.11 by the TypeError:
-    between a site's first binding and its laying, a narrow stand-in
-    laid by a function of another module, or the method's code narrowed
-    through a name made at run time; behind the second binding, a
-    narrow stand-in laid by a function of another module; between the
-    bindings, the method's own ``__setattr__`` called on it (the base
-    of a further attribute load stands), or the method handed to a call
-    named ``signature`` that is not ``inspect``'s. And what no walk of
-    this file's source can see: a stand-in laid and wrapped wholly
+    twice. Each of the three guards binds before the laying and while
+    the stand-in stands. This test binds before the laying and, the
+    second time, behind the undo and the landed assertion: that
+    binding binds the method as the undo restores it, not the
+    stand-in, and refuses no narrow form of the stand-in; a row that
+    narrows the stand-in is read by the landed assertion first, with
+    its landed message (ruled at the seal of co-final-product-347).
+    In each of the three guards, right behind the laying the laid
+    method is called once on a path outside the suffix with the
+    keyword: the call runs through the helper's stand-in into whatever
+    it wraps, so a narrow method the helper wraps raises the TypeError
+    on 3.14 as on 3.11, whoever laid it and however it is spelled.
+    Each binding reads what stands at its own line and nothing laid
+    behind it; what stands above a binding it refuses on 3.14 and 3.11
+    alike: above the first, a narrow stand-in laid through the
+    ``pathlib`` module by a name made at run time, which the helper
+    would wrap; above a guard's second, the method's code narrowed in
+    place, and a narrow form laid over the helper's stand-in by a name
+    or a dotted target made at run time. Seen by the walk, each
+    measured to
+    fail a guard on Python 3.11 by the TypeError while this file passed
+    on 3.14 before it: the helper's name bound anew inside a guard,
+    ``Path`` shadowed inside a guard by a narrower class so that the
+    helper is handed that class's ``stat`` under the spelling
+    ``Path.stat``, and a ``setattr`` over an attribute of ``Path.stat``
+    such as its ``__code__``, by position or by keyword, direct or
+    through an alias — and, since the remainder of ORCH-1738 was cured
+    (ORCH-1854), the method's own ``__setattr__`` or ``__delattr__``
+    called on a chain that ends in it, and the method handed to a call
+    named ``signature`` that is not ``inspect``'s: the exemption stands
+    for ``inspect.signature`` alone. HELD on 3.14 now, by the probe
+    behind the laying or by the walk, each measured green here and on
+    the guards before the cure: a narrow stand-in laid by a function of
+    another module, or the method's code narrowed through a name made
+    at run time, between a site's first binding and its laying; the
+    method's own ``__setattr__`` called on it between the bindings; a
+    ``signature``-named call that is not ``inspect``'s. NOT HELD on
+    3.14, named and not promised: a laying behind the last probe and
+    before the guard's own call, and a stand-in laid and wrapped wholly
     inside another file's own source. On 3.11 the hosted measure reads
     these, the leg unit (ubuntu-latest, py3.11, unit-1)."""
     import ast
@@ -791,12 +806,16 @@ def test_the_stand_in_takes_what_path_stat_takes(tmp_path, monkeypatch):
     planted = types.SimpleNamespace(st_mode=0o100644)
     itself, pointed = os.lstat(link), os.stat(plain)
     # the two bindings every laying site makes: the signature of the
-    # method as it stands before the laying, and of the stand-in once it
-    # is laid — the docstring tells what each refuses and what neither does
+    # method as it stands before the laying, and — behind the landed
+    # assertion, so a row that narrows the stand-in is read by the
+    # assertion first, with its landed message (ruled at the seal of
+    # co-final-product-347) — the signature of the method as the undo
+    # restores it. The asks are this site's probe: each call of the laid
+    # method with the keyword runs through the stand-in into whatever it
+    # wraps, as the guards' own probe behind the laying does.
     inspect.signature(Path.stat).bind_partial(follow_symlinks=False)
     monkeypatch.setattr(Path, "stat", _stat_standing_in(
         Path.stat, "/named/nothing-stands-here", lambda: planted))
-    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)
     asks = {"link, not followed": (link, {"follow_symlinks": False}),
             "link, plainly": (link, {}),
             "named, not followed": (named, {"follow_symlinks": False}),
@@ -809,6 +828,7 @@ def test_the_stand_in_takes_what_path_stat_takes(tmp_path, monkeypatch):
             got[name] = f"refused: {error!r}"
     monkeypatch.undo()
     assert [name for name in got if isinstance(got[name], str)] == [], got
+    inspect.signature(Path.stat).bind_partial(follow_symlinks=False)
     assert stat.S_ISLNK(got["link, not followed"].st_mode), got
     assert got["link, not followed"].st_ino == itself.st_ino, got
     assert got["link, plainly"].st_ino == pointed.st_ino != itself.st_ino, got
@@ -863,7 +883,9 @@ def test_the_stand_in_takes_what_path_stat_takes(tmp_path, monkeypatch):
                 if made(node) and node.args:
                     standing.add(id(node.args[0]))
                 if isinstance(node.func, ast.Attribute) \
-                        and node.func.attr == "signature":
+                        and node.func.attr == "signature" \
+                        and isinstance(node.func.value, ast.Name) \
+                        and node.func.value.id == "inspect":
                     for one in node.args:
                         standing.add(id(one))
                     for one in node.keywords:
@@ -885,6 +907,14 @@ def test_the_stand_in_takes_what_path_stat_takes(tmp_path, monkeypatch):
                 if made(node) and [ast.unparse(arg) for arg in
                                    node.args[:1]] != ["Path." + method]:
                     astray.append(node.lineno)
+                # the method's own call: __setattr__ or __delattr__ called
+                # on a chain that ends in the method reads as a narrowing,
+                # though the chain itself stands as a further load's base
+                if isinstance(node.func, ast.Attribute) \
+                        and node.func.attr in ("__setattr__",
+                                               "__delattr__") \
+                        and chained(node.func.value)[-1:] == [method]:
+                    narrowed.append(node.func.value.lineno)
             elif isinstance(node, ast.Attribute):
                 if isinstance(node.ctx, ast.Load):
                     if chained(node)[-1:] == [method] \
@@ -1050,6 +1080,17 @@ def test_the_stand_in_takes_what_path_stat_takes(tmp_path, monkeypatch):
         ("narrowed in place, handed to update_wrapper",
          "import functools\nfunctools.update_wrapper(laid, Path.stat)\n",
          "narrowed"),
+        ("narrowed in place, guard 3, the method's own __setattr__ "
+         "(Q4, ORCH-1854)",
+         "Path.stat.__setattr__(\"__code__\", made.__code__)\n", "narrowed"),
+        ("narrowed in place, guard 3, the method's own __delattr__ "
+         "(the same spelling, read and not played)",
+         "Path.stat.__delattr__(\"__code__\")\n", "narrowed"),
+        ("narrowed in place, guard 3, a call named signature that is "
+         "not inspect's (Q5, ORCH-1854)",
+         "ns.signature(Path.stat)\n", "narrowed"),
+        ("harmless and green, the probe behind each laying",
+         "Path.stat(root, follow_symlinks=False)\n", "green"),
         ("harmless and green, the signature the guards bind",
          "seen = inspect.signature(Path.stat).bind_partial(\n"
          "    follow_symlinks=False)\n", "green"),
@@ -1140,6 +1181,7 @@ def test_a_regular_ref_file_makes_the_ref_stand(tmp_path, monkeypatch):
     monkeypatch.setattr(Path, "stat", _stat_standing_in(
         Path.stat, f"refs/heads/{branch}",
         lambda: types.SimpleNamespace(st_mode=0o100644)))
+    Path.stat(root, follow_symlinks=False)
     inspect.signature(Path.stat).bind_partial(follow_symlinks=False)
     outcome = PC.choice(root)
     _is_the_unmeasured_head(outcome, "a regular ref file")
@@ -1170,6 +1212,7 @@ def test_an_erroring_stat_does_not_read_the_ref_absent(tmp_path,
     inspect.signature(Path.stat).bind_partial(follow_symlinks=False)
     monkeypatch.setattr(Path, "stat", _stat_standing_in(
         Path.stat, f"refs/heads/{branch}", barred))
+    Path.stat(root, follow_symlinks=False)
     inspect.signature(Path.stat).bind_partial(follow_symlinks=False)
     outcome = PC.choice(root)
     _is_the_unmeasured_head(outcome, "an erroring stat")
@@ -1373,6 +1416,7 @@ def test_a_short_target_whose_path_stands_is_unmeasured(tmp_path,
     monkeypatch.setattr(Path, "stat", _stat_standing_in(
         Path.stat, "/.git/cfp122-short",
         lambda: types.SimpleNamespace(st_mode=0o100644)))
+    Path.stat(root, follow_symlinks=False)
     inspect.signature(Path.stat).bind_partial(follow_symlinks=False)
     outcome = PC.choice(root)
     _is_the_unmeasured_head(outcome, "a short target whose path stands")

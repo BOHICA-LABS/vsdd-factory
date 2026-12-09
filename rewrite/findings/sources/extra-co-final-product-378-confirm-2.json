@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-378-C2-1",
+  "origin": "co-final-product-378, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/co_final_product_85_breaks.json",
+  "problem": "Caused by the second pass's fix. The pass wrote the whole table back with ASCII escapes (json.dumps(rows, indent=1), ensure_ascii left at its default), so every literal em dash became \\u2014: nine lines in eight rows that this pass had no reason to touch. Seven of the rows were landed at the round's base 4c8bdf87: orch-710-the-no-peel-clause-out (old and why), c2-2-the-bytes-prefix-test-back (old), c1-1-the-symbolic-clause-out (why), c1-2-the-follow-out (why), r2-or1060-the-full-name-guard-out (old), orch-1738-path-shadowed-by-a-narrower-class (why) and orch-1738-a-dotted-target-made-at-run-time (why). The eighth is the first pass's row orch-1854-the-methods-own-setattr-between-the-bindings (why). Measured: the em dash count is 8 literal at 4c8bdf87, 9 literal at 3042b320, and 0 literal with 9 escaped at c5fd72cf. json.loads gives equal values for all 40 rows of 3042b320 at c5fd72cf, so the breaks tool reads the same rows (41 of 41 held), and json.dumps(rows, indent=1, ensure_ascii=False) + newline reproduces 3042b320's bytes exactly. The rider says the 36 standing rows are 'held byte for byte but for an anchor a moved line needs', and that is not true at the byte level. git diff 3042b320 c5fd72cf shows eight hunks of churn beside the one new row. The paths line for this file is a hunk line, and other work holds lines of this table (the rider names fix-stat-stand-in-py311), so a replay of a level onto the stack can conflict on lines this round did not need to change. Tests alone; the product is not touched.",
+  "proposed_resolution": "Write the table back with the em dash literal, json.dumps(rows, indent=1, ensure_ascii=False) + newline, and change no value. Then git diff 3042b320 -- next/tests/unit/co_final_product_85_breaks.json shows only the new row orch-1854-a-narrow-stand-in-by-a-run-time-name-at-the-erroring-stat-guard. git diff 4c8bdf87 on the file shows only the rows the first pass re-anchored, the one why brought level, and the five new rows. Run the breaks tool over the whole table again: 41 rows, all held.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-378-C2-2",
+  "origin": "co-final-product-378, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_85_round.py",
+  "problem": "Left by the second pass's fix. Part (3) of ORCH-1854's proposed fix asked that the docstring be brought level: the probe stands in all three guards (now true), and the walk test's second binding binds the method as the undo restores it, not while the stand-in stands. The second pass changed no word of the docstring. Its record rewrite/findings/outcomes/co-final-product-378-2.json gives the reason 'the fix makes its claims true ... exactly as the docstring and the moved-binding comment say'. That reason holds for the probe clause and not for the second-binding clause. The docstring of test_the_stand_in_takes_what_path_stat_takes (lines 754-759 at c5fd72cf) still says 'Every site that lays the stand-in binds inspect.signature(Path.stat) with follow_symlinks=False twice, before the laying and while it stands', and qualifies the walk test only by place ('in this test the second binding stands behind the landed assertion'). In that test the second binding (line 827) runs after monkeypatch.undo() (line 825). It binds the restored method, not the stand-in, and so does not refuse a narrow form laid over the helper's stand-in as lines 765-771 say a second binding does. Only the code comment at lines 804-809 says 'as the undo restores it'. Tests alone; no assertion is involved.",
+  "proposed_resolution": "In the docstring sentence at lines 754-759, say that the guards bind the second time while the stand-in stands. Say that in this test the second binding stands behind monkeypatch.undo() and the landed assertion, so it binds the method as the undo restores it, and that here the asks, not that binding, read a narrow form laid over the stand-in. Then add a dated clause to co-final-product-378-2.json correcting its sentence 'exactly as the docstring ... say'. No line of code or table changes. Run ruff and the round file once more.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]
