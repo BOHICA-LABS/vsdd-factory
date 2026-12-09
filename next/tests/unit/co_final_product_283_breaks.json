@@ -19,7 +19,7 @@
       "tests/unit/test_co_final_product_283_round.py::test_planned_class_inside_a_members_git_or_state_folder_waits"
     ],
     "runner": "pytest",
-    "why": "co-final-product-283-C2-1 (the cell (V3) forbids, the cure of the third pass on 2026-12-08): the member's read lifts the prune's nested-worktree reason and no other — a start whose path below the project's root holds a part named .git or .factory is pruned inside a member as everywhere. Under the break the name reason is lifted with the nested-worktree one (the rescue of the round's second pass), the planned classes repos/api/.git/**, repos/api/.git/HEAD and repos/api/.factory/** are applied at the recipe's hub where the base holds them back, and the three-worlds test is red (measured on the mark cf3fce9b: all three worlds applied). The broken file parses."
+    "why": "co-final-product-283-C2-1 (the cell (V3) forbids, the cure of the third pass on 2026-12-08): the member's read lifts the prune's nested-worktree reason and no other \u2014 a start whose path below the project's root holds a part named .git or .factory is pruned inside a member as everywhere. Under the break the name reason is lifted with the nested-worktree one (the rescue of the round's second pass), the planned classes repos/api/.git/**, repos/api/.git/HEAD and repos/api/.factory/** are applied at the recipe's hub where the base holds them back, and the three-worlds test is red (measured on the mark cf3fce9b: all three worlds applied). The broken file parses."
   },
   {
     "id": "orch-1444-member-descent",
@@ -30,7 +30,7 @@
       "tests/unit/test_co_final_product_283_round.py::test_the_walk_enters_the_member_for_a_stem_outside_it"
     ],
     "runner": "pytest",
-    "why": "ORCH-1444 (V3): the walk's descent — a folder that holds a .git of its own is entered where it is a [[repo]] entry's own root, the member's files judged as the read walls judge a member's file (path_class, the member's view governing) where the plain match of the globs as written names them. The descent test's planned glob names only a member's file, by its hub-relative path, and its stem stands outside every member: under the break the descent is the base's prune, the walk never sees a member's file, the plan reads current with the waited sentence and the application leaves the catch-all standing."
+    "why": "ORCH-1444 (V3): the walk's descent \u2014 a folder that holds a .git of its own is entered where it is a [[repo]] entry's own root, the member's files judged as the read walls judge a member's file (path_class, the member's view governing) where the plain match of the globs as written names them. The descent test's planned glob names only a member's file, by its hub-relative path, and its stem stands outside every member: under the break the descent is the base's prune, the walk never sees a member's file, the plan reads current with the waited sentence and the application leaves the catch-all standing."
   },
   {
     "id": "orch-1444-walk-prefilter-per-file",
@@ -41,7 +41,7 @@
       "tests/unit/test_co_final_product_283_round.py::test_a_planned_glob_that_names_no_file_waits_at_the_hub"
     ],
     "runner": "pytest",
-    "why": "ORCH-1444, the check of 2026-12-08 (part 1): the plain match of the globs as written is the gate of every file, a member's included — a member's file counts where a planned glob as written (hub-relative) names it AND the judgment answers source. Under the break the gate is dropped for a member's file again (the pass-1 wording), a planned glob that names no file is applied through the member's view alone over the catch-all, and the pre-filter test (planned repos/api/tally/*.rs and **/*.rs, each waiting) is red. Measured on the pass-1 mark 2026-12-08: both worlds pending and applied under the break's wording."
+    "why": "ORCH-1444, the check of 2026-12-08 (part 1): the plain match of the globs as written is the gate of every file, a member's included \u2014 a member's file counts where a planned glob as written (hub-relative) names it AND the judgment answers source. Under the break the gate is dropped for a member's file again (the pass-1 wording), a planned glob that names no file is applied through the member's view alone over the catch-all, and the pre-filter test (planned repos/api/tally/*.rs and **/*.rs, each waiting) is red. Measured on the pass-1 mark 2026-12-08: both worlds pending and applied under the break's wording."
   },
   {
     "id": "orch-1452-stem-stops-at-a-backslash-part",
@@ -52,7 +52,7 @@
       "tests/unit/test_co_final_product_283_round.py::test_the_stem_ends_above_a_backslash_part_below_a_literal_part"
     ],
     "runner": "pytest",
-    "why": "ORCH-1452, the reading put right (the check of 2026-12-08: the cheaper way), the row's world of its own from ORCH-1603's round: a part that holds a backslash BELOW a literal part — the planned src/a\\b.py with the file src/a\\b.py standing (the report's world s12). The stem of a glob is read on '/' alone and a part that holds a backslash ends the stem, as a wildcard mark does — the walk starts at the literal part (src), and the literal pre-filter finds the file the way the walls do, so the line applies (it waited on the base, where the backslash was read as a separator and the stem reached src/a, which does not exist). The 71 table's row orch-1344-k34-backslash-not-read holds the folder-at-the-root world (a\\b/**), this row the world below a literal part: one world apiece, none held twice. Under the break the old reading is put back — the backslash read as a separator — and the test of the row is red."
+    "why": "ORCH-1452, the reading put right (the check of 2026-12-08: the cheaper way), the row's world of its own from ORCH-1603's round: a part that holds a backslash BELOW a literal part \u2014 the planned src/a\\b.py with the file src/a\\b.py standing (the report's world s12). The stem of a glob is read on '/' alone and a part that holds a backslash ends the stem, as a wildcard mark does \u2014 the walk starts at the literal part (src), and the literal pre-filter finds the file the way the walls do, so the line applies (it waited on the base, where the backslash was read as a separator and the stem reached src/a, which does not exist). The 71 table's row orch-1344-k34-backslash-not-read holds the folder-at-the-root world (a\\b/**), this row the world below a literal part: one world apiece, none held twice. Under the break the old reading is put back \u2014 the backslash read as a separator \u2014 and the test of the row is red."
   },
   {
     "id": "cfp283-r3-member-clause-word",
@@ -63,7 +63,7 @@
       "tests/unit/test_co_final_product_283_round.py::test_planned_class_inside_a_members_git_or_state_folder_waits"
     ],
     "runner": "pytest",
-    "why": "co-final-product-283-r3-C1-1 (the check of the third pass, 2026-12-08): the hub pins hold the clause's words by the test files' own literal, never by the product's constant, so a word of the clause that moves in the product turns the three-worlds test red — the waited sentence and the status's fix line then differ from the words the pins hold. Under the break a word of the clause is changed and the test is red. The broken file parses."
+    "why": "co-final-product-283-r3-C1-1 (the check of the third pass, 2026-12-08): the hub pins hold the clause's words by the test files' own literal, never by the product's constant, so a word of the clause that moves in the product turns the three-worlds test red \u2014 the waited sentence and the status's fix line then differ from the words the pins hold. Under the break a word of the clause is changed and the test is red. The broken file parses."
   },
   {
     "id": "cfp283-r3-member-clause-emptied",
@@ -163,5 +163,235 @@
     ],
     "runner": "pytest",
     "why": "The bound of ORCH-1444 (the further form of the repair, 2026-12-08, after the independent reviewer's first look): a member's folder is told from a path by the [[repo]] entry's raw path, part for part. Under the break a folder counts as a member where its path is an entry's raw path but for case: a repository an entry reaches through a link named as it is in another case (repos/HIDDEN to repos/hidden) is read and the planned source line is applied where it waits. Two cases of the test are red, that world with the stem inside and above, on a file system that keeps case apart (the worker's); where the file system folds case the two cases are skipped and this row is not held there. Under it the unit's four test files stayed green on the form before this row's world stood. The broken file parses."
+  },
+  {
+    "id": "cfp359-member-folders-error-arms-narrowed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "        try:\n            member_dir(root, entry)\n        except (HubError, RuntimeError, OSError, ValueError):\n            continue\n",
+    "new": "        try:\n            member_dir(root, entry)\n        except HubError:\n            continue\n",
+    "tests": [
+      "tests/unit/test_co_final_product_283_round.py::test_the_error_arms_of_the_hubs_own_reading_leave_the_line_waiting"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-1719 (the close-out's round, 2026-12-08): the hold-back passes over an entry the hub's own reading cannot answer through four arms - HubError, RuntimeError, OSError and ValueError. The HubError arm is held by the refused-entry test; the error-arms test stands vsdd.hub.member_dir in to raise RuntimeError, OSError and ValueError in turn for the recipe hub's entries and holds that _member_folders answers no member each time, that the planned line naming a member's file waits and that the status prints one readiness_source_waits row. Under the break the arm is narrowed and the stand-in's error leaves _member_folders: the test is red at its own assertion. On the repair's mark 6ca144b7 the unit's four test files read 346 passed under the narrowed arm - no test entered the arms. The broken file parses."
+  },
+  {
+    "id": "cfp359-form2-members-compared-by-the-end-of-an-entrys-path",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "    return frozenset(folders)\n",
+    "new": "    class _EndsWithEntry(frozenset):\n        def __contains__(self, parts):\n            parts = tuple(parts)\n            return any(len(one) >= len(parts)\n                       and one[len(one) - len(parts):] == parts\n                       for one in frozenset.__iter__(self))\n\n    return _EndsWithEntry(folders)\n",
+    "tests": [
+      "tests/unit/test_co_final_product_283_round.py::test_a_repository_no_entry_names_by_its_raw_path_waits"
+    ],
+    "runner": "pytest",
+    "why": "The bound of ORCH-1444 (the close-out's round of 2026-12-08, after the independent reviewer's second look; its why named truly by the round co-final-product-359-2, which the confirm of co-final-product-359 found wanting): the walk tells a member's folder from a path by the [[repo]] entry's raw path, part for part, and every way the comparison can be weaker than that is held or said harmless. Y2 of the reviewer's second look, the ENTRY-side mirror: an entry's raw path ends with the folder's path - the stored entry's path carrying the queried folder's path as its last parts, as in the entry self/repos/hidden over the repository repos/hidden. Under the break the set _member_folders answers weakened at the start's rescue and at the descent alike, and the worlds of the test named in the measure are red: the planned source line is applied where it waits (measured on the mark of co-final-product-359: entry_at_the_front_of_the_repository_stem_inside and entry_at_the_front_of_the_repository_stem_above fail, 2 failed and 20 passed). The folder-side mirror - a folder's path ending with an entry's whole raw path - is the reviewer's Y1b, the row cfp359-form2-members-compared-by-an-entrys-path-at-their-end. The broken file parses."
+  },
+  {
+    "id": "cfp359-form2-members-compared-by-an-entrys-path-at-their-end",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "    return frozenset(folders)\n",
+    "new": "    class _EndsWithAnEntry(frozenset):\n        def __contains__(self, parts):\n            parts = tuple(parts)\n            return any(len(parts) >= len(one)\n                       and parts[len(parts) - len(one):] == one\n                       for one in frozenset.__iter__(self))\n\n    return _EndsWithAnEntry(folders)\n",
+    "tests": [
+      "tests/unit/test_co_final_product_283_round.py::test_a_repository_no_entry_names_by_its_raw_path_waits"
+    ],
+    "why": "The bound of ORCH-1444 (the close-out's round of 2026-12-08, after the independent reviewer's second look; the row added by the round co-final-product-359-2, which the confirm of co-final-product-359 found wanting): the walk tells a member's folder from a path by the [[repo]] entry's raw path, part for part, and every way the comparison can be weaker than that is held or said harmless. Y1b of the reviewer's second look: a folder counts as a member where ITS path ends with an entry's whole raw path - the queried folder's path carrying the stored entry's path as its last parts, as in the nested repository repos/web/vendor/repos/api under the member web beside the member's own entry repos/api. Under the break the set _member_folders answers weakened at the start's rescue and at the descent alike, and the worlds of the test named in the measure are red: the planned source line is applied where it waits (measured on the mark of co-final-product-359: entry_at_the_end_of_the_folder_stem_inside and entry_at_the_end_of_the_folder_stem_above fail, 2 failed and 20 passed; on the base form of the test, sixteen cases, the same mutant leaves all green - the six end-of-path cases are what hold it). The mirror direction - an entry's raw path ending with the folder's path, the reviewer's Y2 - is the row cfp359-form2-members-compared-by-the-end-of-an-entrys-path. The broken file parses."
+  },
+  {
+    "id": "cfp359-form2-members-compared-by-their-last-two-parts",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "    return frozenset(folders)\n",
+    "new": "    class _LastTwoParts(frozenset):\n        def __contains__(self, parts):\n            parts = tuple(parts)[-2:]\n            return any(one[-2:] == parts for one in frozenset.__iter__(self))\n\n    return _LastTwoParts(folders)\n",
+    "tests": [
+      "tests/unit/test_co_final_product_283_round.py::test_a_repository_no_entry_names_by_its_raw_path_waits"
+    ],
+    "runner": "pytest",
+    "why": "The bound of ORCH-1444 (the close-out's round of 2026-12-08, after the independent reviewer's second look): the walk tells a member's folder from a path by the [[repo]] entry's raw path, part for part, and every way the comparison can be weaker than that is held or said harmless. Y3b of the reviewer's second look: members compared by their last two parts. Under the break the set _member_folders answers weakened at the start's rescue and at the descent alike, and the worlds of the test named in the measure are red: the planned source line is applied where it waits. The broken file parses."
+  },
+  {
+    "id": "cfp359-form2-members-compared-below-their-first-part",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "    return frozenset(folders)\n",
+    "new": "    class _BelowFirstPart(frozenset):\n        def __contains__(self, parts):\n            parts = tuple(parts)[1:]\n            return any(one[1:] == parts for one in frozenset.__iter__(self))\n\n    return _BelowFirstPart(folders)\n",
+    "tests": [
+      "tests/unit/test_co_final_product_283_round.py::test_a_repository_no_entry_names_by_its_raw_path_waits"
+    ],
+    "runner": "pytest",
+    "why": "The bound of ORCH-1444 (the close-out's round of 2026-12-08, after the independent reviewer's second look): the walk tells a member's folder from a path by the [[repo]] entry's raw path, part for part, and every way the comparison can be weaker than that is held or said harmless. Y4b of the reviewer's second look: members compared below their first part. Under the break the set _member_folders answers weakened at the start's rescue and at the descent alike, and the worlds of the test named in the measure are red: the planned source line is applied where it waits. The broken file parses."
+  },
+  {
+    "id": "cfp359-form2-members-compared-in-the-middle",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "    return frozenset(folders)\n",
+    "new": "    class _MiddleParts(frozenset):\n        def __contains__(self, parts):\n            parts = tuple(parts)[1:-1]\n            return any(one[1:-1] == parts for one in frozenset.__iter__(self))\n\n    return _MiddleParts(folders)\n",
+    "tests": [
+      "tests/unit/test_co_final_product_283_round.py::test_a_repository_no_entry_names_by_its_raw_path_waits"
+    ],
+    "runner": "pytest",
+    "why": "The bound of ORCH-1444 (the close-out's round of 2026-12-08, after the independent reviewer's second look): the walk tells a member's folder from a path by the [[repo]] entry's raw path, part for part, and every way the comparison can be weaker than that is held or said harmless. The class, in the middle: a folder counts as a member where its path agrees with an entry's raw path below the first and above the last part. Under the break the set _member_folders answers weakened at the start's rescue and at the descent alike, and the worlds of the test named in the measure are red: the planned source line is applied where it waits. The broken file parses."
+  },
+  {
+    "id": "cfp359-form2-members-compared-by-the-count-of-the-parts",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "    return frozenset(folders)\n",
+    "new": "    class _PartCount(frozenset):\n        def __contains__(self, parts):\n            parts = tuple(parts)\n            return any(len(one) == len(parts)\n                       for one in frozenset.__iter__(self))\n\n    return _PartCount(folders)\n",
+    "tests": [
+      "tests/unit/test_co_final_product_283_round.py::test_a_repository_no_entry_names_by_its_raw_path_waits"
+    ],
+    "runner": "pytest",
+    "why": "The bound of ORCH-1444 (the close-out's round of 2026-12-08, after the independent reviewer's second look): the walk tells a member's folder from a path by the [[repo]] entry's raw path, part for part, and every way the comparison can be weaker than that is held or said harmless. The class, by the count of the parts: a folder counts as a member where its path has the count of some entry's raw path's parts. Under the break the set _member_folders answers weakened at the start's rescue and at the descent alike, and the worlds of the test named in the measure are red: the planned source line is applied where it waits. The broken file parses."
+  },
+  {
+    "id": "cfp359-form2-members-compared-as-strings",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "    return frozenset(folders)\n",
+    "new": "    class _AsStrings(frozenset):\n        def __contains__(self, parts):\n            parts = \"/\".join(tuple(parts))\n            return any(\"/\".join(one).startswith(parts)\n                       or \"/\".join(one).endswith(parts)\n                       or parts.startswith(\"/\".join(one))\n                       or parts.endswith(\"/\".join(one))\n                       for one in frozenset.__iter__(self))\n\n    return _AsStrings(folders)\n",
+    "tests": [
+      "tests/unit/test_co_final_product_283_round.py::test_a_repository_no_entry_names_by_its_raw_path_waits"
+    ],
+    "runner": "pytest",
+    "why": "The bound of ORCH-1444 (the close-out's round of 2026-12-08, after the independent reviewer's second look): the walk tells a member's folder from a path by the [[repo]] entry's raw path, part for part, and every way the comparison can be weaker than that is held or said harmless. The class, as strings and not as parts: a folder counts as a member where its joined path and an entry's joined path stand one in the other's prefix or suffix, characters and not parts (the reviewer's Y5: the prefix direction and, since the round co-final-product-359-2, the folder-side suffix as well). Under the break the set _member_folders answers weakened at the start's rescue and at the descent alike, and the worlds of the test named in the measure are red: the planned source line is applied where it waits. The broken file parses."
+  },
+  {
+    "id": "cfp359-form2-rescue-by-the-ending",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "            return parts[:depth] in members\n",
+    "new": "            return any(\n                parts[max(depth - len(one), 0):depth] == one\n                for one in members\n            )\n",
+    "tests": [
+      "tests/unit/test_co_final_product_283_round.py::test_a_repository_no_entry_names_by_its_raw_path_waits"
+    ],
+    "runner": "pytest",
+    "why": "The bound of ORCH-1444 (the close-out's round of 2026-12-08, after the independent reviewer's second look): the walk tells a member's folder from a path by the [[repo]] entry's raw path, part for part, and every way the comparison can be weaker than that is held or said harmless. Y6b of the reviewer's second look: the start's rescue compares a holder by its ending - the holder counts where its path's last parts equal an entry's raw path. Under the break the start's rescue takes the holder for a member on the weakened comparison, and the stem-inside worlds of the test named in the measure are red: the planned source line is applied where it waits. The broken file parses."
+  },
+  {
+    "id": "cfp359-form2-rescue-by-the-beginning",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "            return parts[:depth] in members\n",
+    "new": "            return any(one[:depth] == parts[:depth] for one in members)\n",
+    "tests": [
+      "tests/unit/test_co_final_product_283_round.py::test_a_repository_no_entry_names_by_its_raw_path_waits"
+    ],
+    "runner": "pytest",
+    "why": "The bound of ORCH-1444 (the close-out's round of 2026-12-08, after the independent reviewer's second look): the walk tells a member's folder from a path by the [[repo]] entry's raw path, part for part, and every way the comparison can be weaker than that is held or said harmless. The class, at the beginning: the holder counts where its path is the beginning of an entry's raw path. Under the break the start's rescue takes the holder for a member on the weakened comparison, and the stem-inside worlds of the test named in the measure are red: the planned source line is applied where it waits. The broken file parses."
+  },
+  {
+    "id": "cfp359-form2-rescue-in-the-middle",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "            return parts[:depth] in members\n",
+    "new": "            return any(one[1:-1] == parts[:depth][1:-1]\n                       for one in members)\n",
+    "tests": [
+      "tests/unit/test_co_final_product_283_round.py::test_a_repository_no_entry_names_by_its_raw_path_waits"
+    ],
+    "runner": "pytest",
+    "why": "The bound of ORCH-1444 (the close-out's round of 2026-12-08, after the independent reviewer's second look): the walk tells a member's folder from a path by the [[repo]] entry's raw path, part for part, and every way the comparison can be weaker than that is held or said harmless. The class, in the middle: the holder counts where its path agrees with an entry's raw path below the first and above the last part. Under the break the start's rescue takes the holder for a member on the weakened comparison, and the stem-inside worlds of the test named in the measure are red: the planned source line is applied where it waits. The broken file parses."
+  },
+  {
+    "id": "cfp359-form2-rescue-by-the-count-of-the-parts",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "            return parts[:depth] in members\n",
+    "new": "            return any(len(one) == depth for one in members)\n",
+    "tests": [
+      "tests/unit/test_co_final_product_283_round.py::test_a_repository_no_entry_names_by_its_raw_path_waits"
+    ],
+    "runner": "pytest",
+    "why": "The bound of ORCH-1444 (the close-out's round of 2026-12-08, after the independent reviewer's second look): the walk tells a member's folder from a path by the [[repo]] entry's raw path, part for part, and every way the comparison can be weaker than that is held or said harmless. The class, by the count of the parts: the holder counts where its path has the count of some entry's raw path's parts. Under the break the start's rescue takes the holder for a member on the weakened comparison, and the stem-inside worlds of the test named in the measure are red: the planned source line is applied where it waits. The broken file parses."
+  },
+  {
+    "id": "cfp359-form2-rescue-by-their-names-in-any-order",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "            return parts[:depth] in members\n",
+    "new": "            return any(sorted(one) == sorted(parts[:depth])\n                       for one in members)\n",
+    "tests": [
+      "tests/unit/test_co_final_product_283_round.py::test_a_repository_no_entry_names_by_its_raw_path_waits"
+    ],
+    "runner": "pytest",
+    "why": "The bound of ORCH-1444 (the close-out's round of 2026-12-08, after the independent reviewer's second look): the walk tells a member's folder from a path by the [[repo]] entry's raw path, part for part, and every way the comparison can be weaker than that is held or said harmless. The class, by their order: the holder counts where its path holds the names of an entry's raw path in any order. Under the break the start's rescue takes the holder for a member on the weakened comparison, and the stem-inside worlds of the test named in the measure are red: the planned source line is applied where it waits. The broken file parses."
+  },
+  {
+    "id": "cfp359-form2-rescue-without-case",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "            return parts[:depth] in members\n",
+    "new": "            return any([one_part.lower() for one_part in one]\n                       == [part.lower() for part in parts[:depth]]\n                       for one in members)\n",
+    "tests": [
+      "tests/unit/test_co_final_product_283_round.py::test_a_repository_no_entry_names_by_its_raw_path_waits"
+    ],
+    "runner": "pytest",
+    "why": "The bound of ORCH-1444 (the close-out's round of 2026-12-08, after the independent reviewer's second look): the walk tells a member's folder from a path by the [[repo]] entry's raw path, part for part, and every way the comparison can be weaker than that is held or said harmless. The class, without case: the holder counts where its path is an entry's raw path but for the case of the names. Under the break the start's rescue takes the holder for a member on the weakened comparison, and the stem-inside worlds of the test named in the measure are red: the planned source line is applied where it waits. The broken file parses."
+  },
+  {
+    "id": "cfp359-form2-rescue-as-strings",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "            return parts[:depth] in members\n",
+    "new": "            holder = \"/\".join(parts[:depth])\n            return any(\"/\".join(one).startswith(holder)\n                       or \"/\".join(one).endswith(holder)\n                       or holder.startswith(\"/\".join(one))\n                       or holder.endswith(\"/\".join(one))\n                       for one in members)\n",
+    "tests": [
+      "tests/unit/test_co_final_product_283_round.py::test_a_repository_no_entry_names_by_its_raw_path_waits"
+    ],
+    "runner": "pytest",
+    "why": "The bound of ORCH-1444 (the close-out's round of 2026-12-08, after the independent reviewer's second look): the walk tells a member's folder from a path by the [[repo]] entry's raw path, part for part, and every way the comparison can be weaker than that is held or said harmless. The class, as strings and not as parts: the holder counts where its joined path and an entry's joined path stand one in the other's prefix or suffix, characters and not parts. Under the break the start's rescue takes the holder for a member on the weakened comparison, and the stem-inside worlds of the test named in the measure are red: the planned source line is applied where it waits. The broken file parses."
+  },
+  {
+    "id": "cfp359-form2-descent-by-the-beginning",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "                        if not (members and tuple(\n                            os.path.relpath(entry.path, root_str)\n                            .split(os.sep)\n                        ) in members):\n",
+    "new": "                        if not (members and any(\n                            one[:len(os.path.relpath(\n                                entry.path, root_str).split(os.sep))]\n                            == tuple(os.path.relpath(\n                                entry.path, root_str).split(os.sep))\n                            for one in members)):\n",
+    "tests": [
+      "tests/unit/test_co_final_product_283_round.py::test_a_repository_no_entry_names_by_its_raw_path_waits"
+    ],
+    "runner": "pytest",
+    "why": "The bound of ORCH-1444 (the close-out's round of 2026-12-08, after the independent reviewer's second look): the walk tells a member's folder from a path by the [[repo]] entry's raw path, part for part, and every way the comparison can be weaker than that is held or said harmless. The class, at the beginning: the descended folder that holds a .git counts as a member where its path is the beginning of an entry's raw path. Under the break the descent enters the folder on the weakened comparison, and the stem-above worlds of the test named in the measure are red: the planned source line is applied where it waits. The broken file parses."
+  },
+  {
+    "id": "cfp359-form2-descent-in-the-middle",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "                        if not (members and tuple(\n                            os.path.relpath(entry.path, root_str)\n                            .split(os.sep)\n                        ) in members):\n",
+    "new": "                        if not (members and any(\n                            one[1:-1] == tuple(os.path.relpath(\n                                entry.path, root_str).split(os.sep))[1:-1]\n                            for one in members)):\n",
+    "tests": [
+      "tests/unit/test_co_final_product_283_round.py::test_a_repository_no_entry_names_by_its_raw_path_waits"
+    ],
+    "runner": "pytest",
+    "why": "The bound of ORCH-1444 (the close-out's round of 2026-12-08, after the independent reviewer's second look): the walk tells a member's folder from a path by the [[repo]] entry's raw path, part for part, and every way the comparison can be weaker than that is held or said harmless. The class, in the middle: the descended folder that holds a .git counts as a member where its path agrees with an entry's raw path below the first and above the last part. Under the break the descent enters the folder on the weakened comparison, and the stem-above worlds of the test named in the measure are red: the planned source line is applied where it waits. The broken file parses."
+  },
+  {
+    "id": "cfp359-form2-descent-by-the-count-of-the-parts",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "                        if not (members and tuple(\n                            os.path.relpath(entry.path, root_str)\n                            .split(os.sep)\n                        ) in members):\n",
+    "new": "                        if not (members and any(\n                            len(one) == len(os.path.relpath(\n                                entry.path, root_str).split(os.sep))\n                            for one in members)):\n",
+    "tests": [
+      "tests/unit/test_co_final_product_283_round.py::test_a_repository_no_entry_names_by_its_raw_path_waits"
+    ],
+    "runner": "pytest",
+    "why": "The bound of ORCH-1444 (the close-out's round of 2026-12-08, after the independent reviewer's second look): the walk tells a member's folder from a path by the [[repo]] entry's raw path, part for part, and every way the comparison can be weaker than that is held or said harmless. The class, by the count of the parts: the descended folder that holds a .git counts as a member where its path has the count of some entry's raw path's parts. Under the break the descent enters the folder on the weakened comparison, and the stem-above worlds of the test named in the measure are red: the planned source line is applied where it waits. The broken file parses."
+  },
+  {
+    "id": "cfp359-form2-descent-by-their-names-in-any-order",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "                        if not (members and tuple(\n                            os.path.relpath(entry.path, root_str)\n                            .split(os.sep)\n                        ) in members):\n",
+    "new": "                        if not (members and any(\n                            sorted(one) == sorted(os.path.relpath(\n                                entry.path, root_str).split(os.sep))\n                            for one in members)):\n",
+    "tests": [
+      "tests/unit/test_co_final_product_283_round.py::test_a_repository_no_entry_names_by_its_raw_path_waits"
+    ],
+    "runner": "pytest",
+    "why": "The bound of ORCH-1444 (the close-out's round of 2026-12-08, after the independent reviewer's second look): the walk tells a member's folder from a path by the [[repo]] entry's raw path, part for part, and every way the comparison can be weaker than that is held or said harmless. The class, by their order: the descended folder that holds a .git counts as a member where its path holds the names of an entry's raw path in any order. Under the break the descent enters the folder on the weakened comparison, and the stem-above worlds of the test named in the measure are red: the planned source line is applied where it waits. The broken file parses."
+  },
+  {
+    "id": "cfp359-form2-descent-without-case",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "                        if not (members and tuple(\n                            os.path.relpath(entry.path, root_str)\n                            .split(os.sep)\n                        ) in members):\n",
+    "new": "                        if not (members and any(\n                            [one_part.lower() for one_part in one]\n                            == [part.lower() for part in os.path.relpath(\n                                entry.path, root_str).split(os.sep)]\n                            for one in members)):\n",
+    "tests": [
+      "tests/unit/test_co_final_product_283_round.py::test_a_repository_no_entry_names_by_its_raw_path_waits"
+    ],
+    "runner": "pytest",
+    "why": "The bound of ORCH-1444 (the close-out's round of 2026-12-08, after the independent reviewer's second look): the walk tells a member's folder from a path by the [[repo]] entry's raw path, part for part, and every way the comparison can be weaker than that is held or said harmless. The class, without case: the descended folder that holds a .git counts as a member where its path is an entry's raw path but for the case of the names. Under the break the descent enters the folder on the weakened comparison, and the stem-above worlds of the test named in the measure are red: the planned source line is applied where it waits. The broken file parses."
+  },
+  {
+    "id": "cfp359-form2-descent-as-strings",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "                        if not (members and tuple(\n                            os.path.relpath(entry.path, root_str)\n                            .split(os.sep)\n                        ) in members):\n",
+    "new": "                        if not (members and any(\n                            \"/\".join(one).startswith(\"/\".join(\n                                os.path.relpath(entry.path, root_str)\n                                .split(os.sep)))\n                            or \"/\".join(one).endswith(\"/\".join(\n                                os.path.relpath(entry.path, root_str)\n                                .split(os.sep)))\n                            or \"/\".join(os.path.relpath(\n                                entry.path, root_str).split(os.sep))\n                            .startswith(\"/\".join(one))\n                            or \"/\".join(os.path.relpath(\n                                entry.path, root_str).split(os.sep))\n                            .endswith(\"/\".join(one))\n                            for one in members)):\n",
+    "tests": [
+      "tests/unit/test_co_final_product_283_round.py::test_a_repository_no_entry_names_by_its_raw_path_waits"
+    ],
+    "runner": "pytest",
+    "why": "The bound of ORCH-1444 (the close-out's round of 2026-12-08, after the independent reviewer's second look): the walk tells a member's folder from a path by the [[repo]] entry's raw path, part for part, and every way the comparison can be weaker than that is held or said harmless. The class, as strings and not as parts: the descended folder that holds a .git counts as a member where its joined path and an entry's joined path stand one in the other's prefix or suffix, characters and not parts. Under the break the descent enters the folder on the weakened comparison, and the stem-above worlds of the test named in the measure are red: the planned source line is applied where it waits. The broken file parses."
   }
 ]

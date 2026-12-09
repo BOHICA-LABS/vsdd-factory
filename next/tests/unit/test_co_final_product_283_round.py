@@ -528,6 +528,68 @@ def test_an_entry_the_hubs_own_reading_refuses_names_no_member(tmp_path):
         assert len(rows) == 1, (name, rows)
 
 
+def test_the_error_arms_of_the_hubs_own_reading_leave_the_line_waiting(
+    tmp_path, monkeypatch
+):
+    """The arms of the hold-back's refusal (ORCH-1719, the close-out's
+    round of 2026-12-08): ``_member_folders`` passes over an entry the
+    hub's own reading cannot answer through four arms — ``HubError``,
+    ``RuntimeError``, ``OSError`` and ``ValueError``. The ``HubError``
+    arm is held by
+    ``test_an_entry_the_hubs_own_reading_refuses_names_no_member``; the
+    three remaining arms are entered here: ``vsdd.hub.member_dir`` stands
+    in to raise ``RuntimeError``, ``OSError`` and ``ValueError`` in turn
+    for the recipe hub's entries, ``_member_folders`` answers no member
+    each time, and the planned line that names a member's file waits, as
+    at a hub with no member that is a repository: the plan reads current
+    with the waited sentence, the application leaves the catch-all
+    standing, and the status prints one readiness_source_waits row. With
+    the arm narrowed to ``except HubError:`` the stand-in's error left
+    ``_member_folders`` and this test was red; on the repair's mark
+    6ca144b7 the unit's four test files read 346 passed under the
+    narrowed arm (the report's measure e1) — no test of theirs entered
+    the arms."""
+    import vsdd.hub
+
+    from vsdd.state.status_readiness import checks
+    from vsdd.state.toolchain import (
+        _member_folders,
+        toolchain_apply,
+        toolchain_plan,
+    )
+
+    for name, error in (("runtime", RuntimeError), ("os", OSError),
+                        ("value", ValueError)):
+        root = _recipe_hub(tmp_path / "error-arms", name)
+
+        def refusing(root, entry, error=error):
+            raise error("the hub's own reading refuses the entry")
+
+        monkeypatch.setattr(vsdd.hub, "member_dir", refusing)
+        try:
+            assert _member_folders(
+                root, _loaded_factory(root)) == frozenset(), name
+
+            _write_toolchain(
+                root, WHOLE_BODY + 'source = ["repos/**/summary.py"]\n')
+            spp.approve_spec(root, standing=True)
+
+            plan = toolchain_plan(root)
+            assert plan["state"] == "pending", (name, plan)
+            applied = toolchain_apply(root)
+            assert applied["state"] == "applied", (name, applied)
+            assert _source_of(root) == ["**"], (name, _source_of(root))
+            after = toolchain_plan(root)
+            assert after["state"] == "current", (name, after)
+            assert after.get("waited") == [
+                PLACEHOLDER_NOTE + MEMBER_CLAUSE], (name, after)
+            rows = [row for row in checks(root, None, None)
+                    if row.get("code") == "readiness_source_waits"]
+            assert len(rows) == 1, (name, rows)
+        finally:
+            monkeypatch.undo()
+
+
 def _a_repository(folder, relative="lib/z.py"):
     """A repository of its own at ``folder`` that holds one file; no
     ``[[repo]]`` entry names it unless the world adds one."""
@@ -611,6 +673,32 @@ def _below_a_folder_an_entry_names(root):
     _an_entry(root, "group", "repos/group")
 
 
+def _an_entrys_path_at_the_end_of_the_folders(root):
+    # a nested repository `repos/web/vendor/repos/api` inside the member
+    # web: no entry is added, the member's own entry `repos/api` is the
+    # one that agrees — the repository's path ends with the entry's whole
+    # raw path
+    _a_repository(root / "repos" / "web" / "vendor" / "repos" / "api", "f.py")
+
+
+def _an_entrys_path_at_the_front_of_the_repository(root):
+    # the entry `self/repos/hidden` reaches the repository `repos/hidden`:
+    # `self` links to `.` at the root, so the entry has one part more at
+    # its beginning, and the entry's raw path ends with the repository's
+    # path
+    _a_repository(root / "repos" / "hidden")
+    (root / "self").symlink_to(".")
+    _an_entry(root, "self", "self/repos/hidden")
+
+
+def _first_part_alone_differs(root):
+    # the entry `lk/extra` reaches the repository `repos/extra`: `lk`
+    # links to `repos`, so the two paths differ in their first part alone
+    _a_repository(root / "repos" / "extra")
+    (root / "lk").symlink_to("repos")
+    _an_entry(root, "aliased", "lk/extra")
+
+
 # name -> (the world's builder, the repository no entry names by its raw
 # path, the planned glob as written, a file of that repository the glob
 # names, the entry's raw path that agrees with the repository's only in
@@ -664,6 +752,26 @@ _PARTLY_NAMED = {
     "below_an_entrys_folder_stem_above": (
         _below_a_folder_an_entry_names, "repos/group/inner",
         "repos/group/**", "lib/z.py", "repos/group"),
+    "entry_at_the_end_of_the_folder_stem_inside": (
+        _an_entrys_path_at_the_end_of_the_folders,
+        "repos/web/vendor/repos/api",
+        "repos/web/vendor/repos/api/**", "f.py", "repos/api"),
+    "entry_at_the_end_of_the_folder_stem_above": (
+        _an_entrys_path_at_the_end_of_the_folders,
+        "repos/web/vendor/repos/api",
+        "repos/web/vendor/**", "f.py", "repos/api"),
+    "entry_at_the_front_of_the_repository_stem_inside": (
+        _an_entrys_path_at_the_front_of_the_repository, "repos/hidden",
+        "repos/hidden/lib/**", "lib/z.py", "self/repos/hidden"),
+    "entry_at_the_front_of_the_repository_stem_above": (
+        _an_entrys_path_at_the_front_of_the_repository, "repos/hidden",
+        "repos/hid*/lib/**", "lib/z.py", "self/repos/hidden"),
+    "first_part_alone_differs_stem_inside": (
+        _first_part_alone_differs, "repos/extra",
+        "repos/extra/lib/**", "lib/z.py", "lk/extra"),
+    "first_part_alone_differs_stem_above": (
+        _first_part_alone_differs, "repos/extra",
+        "repos/ext*/lib/**", "lib/z.py", "lk/extra"),
 }
 
 
@@ -699,7 +807,17 @@ def test_a_repository_no_entry_names_by_its_raw_path_waits(tmp_path, name):
     of an entry's path, by its names in any order or without regard to
     case, the planned line was applied in worlds of this kind on the
     repair's first form 6ca144b7 while the unit's four test files
-    stayed green."""
+    stayed green. The end-of-path mirrors of those differences, of the
+    close-out's round of 2026-12-08 (ORCH-1784, after the independent
+    reviewer's second look): a repository whose path agrees with an
+    entry's raw path in its LAST parts is no member either — a nested
+    repository inside a member whose path ends with the member's own
+    entry's whole raw path (``repos/web/vendor/repos/api`` under the
+    entry ``repos/api``), an entry with one part more at its beginning
+    whose raw path ends with the repository's path (``self/repos/hidden``
+    where ``self`` links to ``.``), and an entry that differs from the
+    repository's path in its first part alone (``lk/extra`` where ``lk``
+    links to ``repos``)."""
     import json as _json
 
     from vsdd.globs import glob_regex
