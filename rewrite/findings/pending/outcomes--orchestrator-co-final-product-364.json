@@ -1,0 +1,26 @@
+[
+ {
+  "id": "ORCH-1797",
+  "outcome": "fixed",
+  "what_was_done": "The shipped policy tables are parsed once a process: next/plugins/vsdd-factory/py/vsdd/policy/__init__.py::load keeps one parse a table against the table file's path and its own bytes and hands every caller its own deep copy; a flush that asks the table for every story file parses it once (measured by the report: 20 loads of a table: 20 parses on the base, 1 on the mark; 200 loads of artifacts: 0.53 s on the base, 0.04 s on the mark). No answer of any reader moves: the three tables, load_all, the hooks' tables and the artifacts registry are equal on one export of the base and one of the mark; every way a table's file changes is read anew as on the base (a rewrite of equal size with the same time of change among them) and every error is the base's; 4,500 hook cells and `vsdd validate` are equal. The first pass's key by size and time of change and its kept dictionary handed out by reference were replaced by the round's second pass. THE WHOLE SUITE OF THE JOINED TREE 1e89c3f54b516c7cabaf9223b12423cf44b74b40 (co-final-product-364-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 28455, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/policy/__init__.py::load; next/plugins/vsdd-factory/py/vsdd/rules/artifacts.py::story_method_problems (one docstring sentence); next/tests/unit/test_co_final_product_364_round.py; next/tests/unit/co_final_product_364_breaks.json"
+ },
+ {
+  "id": "co-final-product-364-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "Words alone, by the report's fork (the mark co-final-product-364-words; the test file's syntax tree without docstrings the same before and after): the docstring of test_a_rewritten_table_is_read_anew names the key as it is (the path and the file's own bytes); the docstring of test_one_flush_parses_the_table_at_most_once says what its bound holds and what it does not tell; the first pass's record says at its head that the second pass replaced the key and the hand-out. THE WHOLE SUITE OF THE JOINED TREE 1e89c3f54b516c7cabaf9223b12423cf44b74b40 (co-final-product-364-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 28455, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_364_round.py; rewrite/findings/outcomes/co-final-product-364.json"
+ },
+ {
+  "id": "co-final-product-364-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT BUILT BY THIS ROUND (tests alone; the product is right on the mark): a shallow copy in the place of the deep one leaves the round's file green, and the parse bound counts every parse together (three) where one a table is meant; a tests round takes it with ORCH-1874 by its rider (for-leftovers/rider-co-final-product-364-c2-1-with-orch-1874-the-loaders-tests-leave-a-shallow-copy-and-four-more-cells-unheld.txt). THE WHOLE SUITE OF THE JOINED TREE 1e89c3f54b516c7cabaf9223b12423cf44b74b40 (co-final-product-364-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 28455, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_364_round.py; next/tests/unit/co_final_product_364_breaks.json"
+ },
+ {
+  "id": "ORCH-1874",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT BUILT BY THIS ROUND (tests alone; the product is right in every cell): three more mutants of the loader stay green beside the second confirmer's (every caller's own copy for one table alone; the kept parse answering for a file that cannot be read; a table that does not parse kept as empty); the same tests round takes them by the same rider. THE WHOLE SUITE OF THE JOINED TREE 1e89c3f54b516c7cabaf9223b12423cf44b74b40 (co-final-product-364-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 28455, 'skipped': 53, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_364_round.py; next/tests/unit/co_final_product_364_breaks.json"
+ }
+]

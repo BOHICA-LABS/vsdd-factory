@@ -9490,3 +9490,8 @@ co-final-product-378  own  next/tests/unit/test_co_final_product_378_round.py
 co-final-product-378  own  next/tests/unit/co_final_product_378_breaks.json
 co-final-product-378  hunk next/tests/unit/test_co_final_product_85_round.py
 co-final-product-378  hunk next/tests/unit/co_final_product_85_breaks.json
+
+# The unit fix-take-deadline-tests-351 (2026-12-08; ORCH-1886, tests alone, a fork's small repair by U/.orch/speed-push-20261205/fork_small_test_repair.txt): a test of round 351 takes a claim in process and does not start the take's process-wide deadline anew, so it is red where an earlier test of the same pytest process started that deadline more than thirty seconds before.
+# The one landed file is held by co-final-product-351 alone, stacked (U/.orch/sweeps/holders_of.py at 20:24 on 2026-12-08: changed in no worktree of a unit at work).
+fix-take-deadline-tests-351  own  rewrite/findings/outcomes/fix-take-deadline-tests-351*.json
+fix-take-deadline-tests-351  hunk next/tests/unit/test_co_final_product_351_round.py
