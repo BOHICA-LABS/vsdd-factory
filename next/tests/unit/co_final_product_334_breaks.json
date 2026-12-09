@@ -1,0 +1,344 @@
+[
+  {
+    "id": "cfp334-heredoc-body-scan-removed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "    body_hit = _command_body_hit(ctx, pairings)\n    if body_hit is not None:\n        index, delimiter, hit, line = body_hit\n        block = _class_block(ctx, row, hit, _body_shown(ctx, index, delimiter, line))\n        return dataclasses.replace(block, fix=f\"{_BODY_NOTE} {block.fix}\")\n    return None",
+    "new": "    return None",
+    "tests": [
+      "tests/unit/test_co_final_product_334_round.py::test_heredoc_body_mention_is_refused_like_its_twin",
+      "tests/unit/test_co_final_product_334_round.py::test_twins_agree_cell_for_cell",
+      "tests/unit/test_co_final_product_334_round.py::test_a_note_heredoc_naming_the_holdout_folder_is_refused",
+      "tests/unit/test_co_final_product_334_round.py::test_the_evaluators_story_heredoc_is_refused",
+      "tests/unit/test_co_final_product_334_round.py::test_every_body_of_the_command_is_read_once_a_command",
+      "tests/unit/test_co_final_product_334_round.py::test_the_second_body_of_two_openers_on_one_line_is_read",
+      "tests/unit/test_co_final_product_334_round.py::test_the_second_heredoc_of_two_segments_is_read"
+    ],
+    "why": "the body's scan of finding ORCH-1687 is gone: B2 reads no here-document body of the command, so a caller walled from the holdout reads it through a here-document fed to an interpreter (python3 - <<'EOF' with the path typed plainly) and every one of the round's refusal cells passes again"
+  },
+  {
+    "id": "cfp334-heredoc-body-shown-back-to-the-segments-text",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "        block = _class_block(ctx, row, hit, _body_shown(ctx, index, delimiter, line))",
+    "new": "        block = _class_block(ctx, row, hit, raw.strip() or line)",
+    "tests": [
+      "tests/unit/test_co_final_product_334_round.py::test_the_why_names_the_body_where_the_path_stands",
+      "tests/unit/test_co_final_product_334_round.py::test_a_walled_spikes_path_in_a_body_names_the_spike",
+      "tests/unit/test_co_final_product_334_round.py::test_the_whys_segment_is_the_openers_own"
+    ],
+    "why": "the body refusal's Why is shown the parse's segment text again (finding ORCH-1687, first part): a compound's Why no longer holds the body's line where the path stands, and a walled spike's worktree named in a body is no longer recognised, so the spike's name drops out of the Why"
+  },
+  {
+    "id": "cfp334-heredoc-body-fix-back-to-the-classs",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "        return dataclasses.replace(block, fix=f\"{_BODY_NOTE} {block.fix}\")",
+    "new": "        return block",
+    "tests": [
+      "tests/unit/test_co_final_product_334_round.py::test_a_note_heredoc_naming_the_holdout_folder_is_refused",
+      "tests/unit/test_co_final_product_334_round.py::test_a_body_cell_keeps_the_classs_own_route"
+    ],
+    "why": "the body refusal keeps the class's own Instead again (finding ORCH-1687, second part): the note cell's Instead no longer names the Write tool as the way on for a note that must name the denied path"
+  },
+  {
+    "id": "cfp334-only-the-first-body-read",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "    return tuple(shell._cut_heredocs(text)[1])",
+    "new": "    return tuple(shell._cut_heredocs(text)[1][:1])",
+    "tests": [
+      "tests/unit/test_co_final_product_334_round.py::test_the_second_body_of_two_openers_on_one_line_is_read",
+      "tests/unit/test_co_final_product_334_round.py::test_the_second_heredoc_of_two_segments_is_read"
+    ],
+    "why": "only the command's first here-document body is read (finding co-final-product-334-C1-1): a path typed in a second body, on one line's second opener or in a second segment's document, passes again"
+  },
+  {
+    "id": "cfp334-only-the-last-body-read",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "    return tuple(shell._cut_heredocs(text)[1])",
+    "new": "    return tuple(shell._cut_heredocs(text)[1][-1:])",
+    "tests": [
+      "tests/unit/test_co_final_product_334_round.py::test_the_denied_path_in_body_k_of_n_is_refused"
+    ],
+    "why": "only the command's last here-document body is read (finding co-final-product-334-C2-2, the second confirmer's mutant M02): the path in the first of two or three bodies passes again, in both shapes, openers on one line and segments"
+  },
+  {
+    "id": "cfp334-the-first-body-skipped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "    return tuple(shell._cut_heredocs(text)[1])",
+    "new": "    return tuple(shell._cut_heredocs(text)[1][1:])",
+    "tests": [
+      "tests/unit/test_co_final_product_334_round.py::test_the_denied_path_in_body_k_of_n_is_refused"
+    ],
+    "why": "the command's first here-document body is skipped (finding co-final-product-334-C2-2 with ORCH-1786): the path in body k=0 of n passes again in both shapes"
+  },
+  {
+    "id": "cfp334-a-here-string-hides-every-body",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "    if \"<<\" not in text:\n        return ()",
+    "new": "    if \"<<\" not in text or \"<<<\" in text:\n        return ()",
+    "tests": [
+      "tests/unit/test_co_final_product_334_round.py::test_a_here_string_beside_a_here_document_hides_nothing"
+    ],
+    "why": "a here-string anywhere in the command hides every body of the scan (ORCH-1786's mutant M01): a here-string opens nothing, but its presence alone makes the scan of the here-documents answer empty and the walled here-document passes"
+  },
+  {
+    "id": "cfp334-a-body-of-three-lines-and-more-passed-over",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "    return tuple(shell._cut_heredocs(text)[1])",
+    "new": "    return tuple(\n        b for b in shell._cut_heredocs(text)[1] if len(b[1].splitlines()) <= 2\n    )",
+    "tests": [
+      "tests/unit/test_co_final_product_334_round.py::test_a_body_of_five_lines_names_the_path_on_each_line_in_turn"
+    ],
+    "why": "a body of more than two lines is passed over (ORCH-1786's mutant M11): the path on any line of a longer body passes again"
+  },
+  {
+    "id": "cfp334-body-hit-line-answers-the-first-line",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "    for line in body.splitlines():\n        if _mention_hit(line, pairings) is not None:\n            return line",
+    "new": "    for line in body.splitlines():\n        return line",
+    "tests": [
+      "tests/unit/test_co_final_product_334_round.py::test_the_paths_line_is_named_in_the_whys_line"
+    ],
+    "why": "the hit line's helper answers the body's first line whatever line the mention stands on (the remainder of finding ORCH-1687, the helper's break of the ruling's (W2)): the Why of a two-line body names the first line, where the path stands on the second"
+  },
+  {
+    "id": "cfp334-the-count-alone-pairs-the-walks-opener",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "    equal = [pair for pair in openers\n             if _unquote(pair[1].target) == _unquote(delimiter)]\n    chosen = None\n    if place < len(equal) and len(equal) == alike:\n        chosen = equal[place]",
+    "new": "    chosen = openers[index] if index < len(openers) else None",
+    "tests": [
+      "tests/unit/test_co_final_product_334_round.py::test_the_distinct_delimiters_body_names_its_outer_carrier"
+    ],
+    "why": "the count alone pairs the body with the walk's opener and the delimiter is left unchecked, the rescue with it (finding ORCH-1687, its first break): the deep form's path body, whose own carrier stands past the parse's depth, is paired with the segment that carries another delimiter, and the Why loses the opener's own segment"
+  },
+  {
+    "id": "cfp334-the-delimiters-rescue-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "    chosen = None\n    if place < len(equal) and len(equal) == alike:\n        chosen = equal[place]",
+    "new": "    chosen = None",
+    "tests": [
+      "tests/unit/test_co_final_product_334_round.py::test_the_distinct_delimiters_body_names_its_outer_carrier"
+    ],
+    "why": "no rescue by the delimiter (finding ORCH-1687): where the opener the count names carries another delimiter, no opener that carries the body's delimiter is taken, and the Why is the opener alone with the line"
+  },
+  {
+    "id": "cfp334-the-place-among-equals-always-zero",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "    place = sum(\n        1 for name, _body, _quoted in _heredoc_bodies(text)[:index]\n        if _unquote(name) == _unquote(delimiter)\n    )",
+    "new": "    place = 0",
+    "tests": [
+      "tests/unit/test_co_final_product_334_round.py::test_two_equal_delimiters_show_the_seconds_opener"
+    ],
+    "why": "the body's place among the equal delimiters is read as zero always (finding ORCH-1687): the second of two equal delimiters pairs the path's body with the first segment, whose bare opener it then shows"
+  },
+  {
+    "id": "cfp334-typed-takes-the-first-opener",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "        opener = typed[place]",
+    "new": "        opener = typed[0]",
+    "tests": [
+      "tests/unit/test_co_final_product_334_round.py::test_two_equal_delimiters_show_the_seconds_opener"
+    ],
+    "why": "the first typed spelling stands for every body of the delimiter (finding ORCH-1687): the second body's Why shows the first segment's bare opener where the caller typed a quoted one"
+  },
+  {
+    "id": "cfp334-the-inner-walk-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "            if segment.inner:\n                walk(segment.inner, at, above | own)",
+    "new": "            if segment.inner:\n                pass",
+    "tests": [
+      "tests/unit/test_co_final_product_334_round.py::test_a_substitutions_carrier_is_walked_for_its_opener"
+    ],
+    "why": "the inner segments of the walk are dropped (finding ORCH-1687): an opener hanging on a segment inside a substitution is never found, and the Why is the opener alone with the line"
+  },
+  {
+    "id": "cfp334-a-here-string-counted-as-an-opener",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "                if redirect.op not in _HEREDOC_OPS:\n                    continue",
+    "new": "                if not redirect.op.startswith(\"<<\"):\n                    continue",
+    "tests": [
+      "tests/unit/test_co_final_product_334_round.py::test_a_here_strings_own_word_steals_no_opener"
+    ],
+    "why": "the here-string's ``<<<`` is counted as an opener (finding ORCH-1687, the row of redirect.op.startswith): a here-string beside the here-document pairs the body with the here-string's segment, and the Why names cat where it is to name python3 -"
+  },
+  {
+    "id": "cfp334-the-bodies-scanned-again-on-every-segment",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "    hit = cache.get(key, _UNSCANNED)\n    if hit is _UNSCANNED:",
+    "new": "    hit = cache.get(key, _UNSCANNED)\n    if True:",
+    "tests": [
+      "tests/unit/test_co_final_product_334_round.py::test_the_bodies_are_scanned_once_a_command"
+    ],
+    "why": "the bodies are scanned again on every segment (finding ORCH-1687, the if True break): the scan is paid once a segment, and a command of three segments fires the body's scan three times where it is fired once"
+  },
+  {
+    "id": "cfp334-the-cache-key-forgets-the-pairings",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "    key = (\"read-walls/heredoc-body-hit\", repr(tuple(pairings)), text)",
+    "new": "    key = (\"read-walls/heredoc-body-hit\", text)",
+    "tests": [
+      "tests/unit/test_co_final_product_334_round.py::test_the_call_owns_its_body_scan_cache"
+    ],
+    "why": "the cache key forgets the pairings (finding ORCH-1687): a second reading of the same command answers from the first pairings' scan, and the call's cache holds one key where two readings stand"
+  },
+  {
+    "id": "cfp334-the-hit-kept-in-a-dict-of-the-module",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "    hit = cache.get(key, _UNSCANNED)\n    if hit is _UNSCANNED:\n        hit = _body_hit(text, pairings)\n        cache[key] = hit",
+    "new": "    hit = globals().setdefault(\"_module_hits\", {}).get(key, _UNSCANNED)\n    if hit is _UNSCANNED:\n        hit = _body_hit(text, pairings)\n        globals()[\"_module_hits\"][key] = hit",
+    "tests": [
+      "tests/unit/test_co_final_product_334_round.py::test_the_call_owns_its_body_scan_cache"
+    ],
+    "why": "the hit is kept in a dict of the module (finding ORCH-1687): state outlives the call's own cache, and a second context's cache stays empty where its reading is to be its own"
+  },
+  {
+    "id": "cfp334-the-pre-order-count-back",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "    out.extend((segment, redirect) for _p, _c, segment, redirect in numbered)",
+    "new": "    numbered.reverse()\n    out.extend((segment, redirect) for _p, _c, segment, redirect in numbered)",
+    "tests": [
+      "tests/unit/test_co_final_product_334_round.py::test_every_shape_pairs_its_opener_as_typed"
+    ],
+    "why": "the pre-order count is back (finding co-final-product-334-r2-C1-1): the reader's order of the openers is turned back on the pairing, the walk's count decides over the positions, and the equal-delimiter cells of the grid pair the path's body with the decoy's segment"
+  },
+  {
+    "id": "cfp334-the-unquoting-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "    equal = [pair for pair in openers\n             if _unquote(pair[1].target) == _unquote(delimiter)]\n    chosen = None\n    if place < len(equal) and len(equal) == alike:\n        chosen = equal[place]",
+    "new": "    equal = [pair for pair in openers\n             if pair[1].target == delimiter]\n    chosen = None\n    if place < len(equal) and len(equal) == alike:\n        chosen = equal[place]",
+    "tests": [
+      "tests/unit/test_co_final_product_334_round.py::test_every_shape_pairs_its_opener_as_typed"
+    ],
+    "why": "the unquoting is dropped (finding co-final-product-334-r2-C1-1): the cut's backslash-quoted and partly quoted delimiters are compared to the parse's targets as typed, the pairings of those cells fall to the opener alone with the line, and the Why loses the opener's own segment"
+  },
+  {
+    "id": "cfp334-the-lookbehind-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "(?<!<)<<(-?)[ \\\\t]*",
+    "new": "<<(-?)[ \\\\t]*",
+    "tests": [
+      "tests/unit/test_co_final_product_334_round.py::test_a_here_strings_own_word_steals_no_opener",
+      "tests/unit/test_co_final_product_334_round.py::test_every_shape_pairs_its_opener_as_typed"
+    ],
+    "why": "the lookbehind is dropped (finding co-final-product-334-r2-C1-1): a ``<<`` preceded by another ``<`` is an opener again, the here-string's word is looked for alone, and the Why holds the here-string's bare spelling for the body's opener"
+  },
+  {
+    "id": "cfp334-the-dash-of-the-opener-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "(?<!<)<<(-?)[ \\\\t]*",
+    "new": "(?<!<)<<[ \\\\t]*",
+    "tests": [
+      "tests/unit/test_co_final_product_334_round.py::test_the_opener_is_shown_as_typed"
+    ],
+    "why": "the dash of the opener is dropped (the ruling's RED FIRST ``<<-'EOF'`` cell): the dashed form is typed as one word with the delimiter, its spelling is matched with the dash as an opener's own, and the shown opener loses the dash and the quotes the caller typed"
+  },
+  {
+    "id": "cfp334-heredoc-body-fix-replaced-whole-again",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "        return dataclasses.replace(block, fix=f\"{_BODY_NOTE} {block.fix}\")",
+    "new": "        return dataclasses.replace(block, fix=_BODY_NOTE)",
+    "tests": [
+      "tests/unit/test_co_final_product_334_round.py::test_a_body_cell_keeps_the_classs_own_route"
+    ],
+    "why": "the fix is replaced whole again (the ruling's (W1) one break row): the body's sentence rides alone and the class's own route drops out of the Instead, where the sentence is to stand in front of the route ::_class_block gives"
+  },
+  {
+    "id": "cfp334-the-body-sentence-behind-the-route",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "        return dataclasses.replace(block, fix=f\"{_BODY_NOTE} {block.fix}\")",
+    "new": "        return dataclasses.replace(block, fix=f\"{block.fix} {_BODY_NOTE}\")",
+    "tests": [
+      "tests/unit/test_co_final_product_334_round.py::test_a_body_cell_keeps_the_classs_own_route"
+    ],
+    "why": "the body's sentence is put behind the route (the ruling's (W1) order): the Instead no longer reads the (Q2)(a) sentence first and the class's own route after it, and the order the twin cell holds is lost"
+  },
+  {
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "id": "cfp334-the-count-bound-dropped",
+    "old": "    chosen = None\n    if place < len(equal) and len(equal) == alike:\n        chosen = equal[place]",
+    "new": "    chosen = None\n    if place < len(equal):\n        chosen = equal[place]",
+    "why": "the rescue by the delimiter is no longer bounded by the count (the ruling (Z1) of the pass co-final-product-334-r3): the deep form of the distinct delimiters names the walked segment where the parse holds fewer openers of the delimiter than the cut has bodies of it, where the opener alone with the line is true",
+    "tests": [
+      "tests/unit/test_co_final_product_334_round.py::test_the_distinct_delimiters_body_names_its_outer_carrier"
+    ]
+  },
+  {
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "id": "cfp334-the-quote-skip-dropped",
+    "old": "            if segment.inner:\n                walk(segment.inner, at, above | own)\n            hidden = stext and at < len(quoted) and not quoted[at]",
+    "new": "            if segment.inner:\n                walk(segment.inner, at, above | own)\n            hidden = False",
+    "why": "a segment found where the reader stands inside quotes pairs its redirects again (the ruling (Z2) of the pass co-final-product-334-r3): the cut reads no body there, and the pairing hands the body of the outer carrier to the quoted substitution's segment, whose opener the reader never met",
+    "tests": [
+      "tests/unit/test_co_final_product_334_round.py::test_every_shape_pairs_its_opener_as_typed",
+      "tests/unit/test_co_final_product_334_round.py::test_a_here_document_inside_quotes_pairs_nothing"
+    ]
+  },
+  {
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "id": "cfp334-the-cleaned-text-answers-the-raw-text",
+    "old": "    return shell._cut_heredocs(text)[0]",
+    "new": "    return text",
+    "why": "the cleaned text answers the raw text (finding co-final-product-334-r2-C1-1): an opener typed inside a body of another delimiter is looked for as if it stood in the command, and the body's quoted spelling is shown where the caller typed the bare one",
+    "tests": [
+      "tests/unit/test_co_final_product_334_round.py::test_the_cleaned_text_cuts_the_bodies_out_of_the_pairing"
+    ]
+  },
+  {
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "id": "cfp334-the-same-delimiters-exclusion-dropped",
+    "old": "                if hidden or token in above or token in inner_openers:\n                    continue",
+    "new": "                if hidden:\n                    continue",
+    "why": "the exclusion of the same-delimiters pairing is dropped (the ruling (N2) of the pass co-final-product-334-r3): where a segment and a substitution inside it both open a here-document of the body's delimiter the carrier is named again, and the two readers order the bodies of that delimiter differently",
+    "tests": [
+      "tests/unit/test_co_final_product_334_round.py::test_the_same_delimiters_substitution_behind_names_no_carrier"
+    ]
+  },
+  {
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "id": "cfp334-the-note-sentence-reworded",
+    "old": "_BODY_NOTE = (\n    \"A path of a denied class typed in a here-document's body is refused \"\n    \"whatever reads the body, as it is in an argument: leave the path out \"\n    \"of the text, or write the note with the Write tool where your writes \"\n    \"are allowed.\"\n)",
+    "new": "_BODY_NOTE = (\n    \"A path typed in a body is refused: leave the path out \"\n    \"of the text, or write the note with the Write tool where your writes \"\n    \"are allowed.\"\n)",
+    "why": "the (Q2)(a) sentence's head is reworded (finding co-final-product-334-C2-1): the Instead line no longer reads as the sentence typed word for word in the round's cell, one blank, then the raw-text twin's route",
+    "tests": [
+      "tests/unit/test_co_final_product_334_round.py::test_a_body_cell_keeps_the_classs_own_route"
+    ]
+  },
+  {
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "id": "cfp334-the-continuation-left-in-an-unquoted-body",
+    "old": "        joined = body.replace(\"\\\\\\n\", \"\")\n        hit = _mention_hit(joined, pairings)\n        if hit is not None:\n            return index, delimiter, hit, _split_body_line(body, pairings)",
+    "new": "        hit = None\n        if hit is not None:\n            return index, delimiter, hit, _split_body_line(body, pairings)",
+    "why": "the join of an unquoted body's backslash-newline pairs is left out (the ruling (Z5) of the pass co-final-product-334-r3): a denied path split by a backslash and a newline passes again in an unquoted body, where the shell joins the line and the same split in an argument is refused",
+    "tests": [
+      "tests/unit/test_co_final_product_334_round.py::test_a_path_split_by_a_continuation_in_an_unquoted_body_is_refused"
+    ]
+  },
+  {
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "id": "cfp334-the-carried-shortcut-back",
+    "old": "    equal = [pair for pair in openers\n             if _unquote(pair[1].target) == _unquote(delimiter)]\n    chosen = None\n    if place < len(equal) and len(equal) == alike:\n        chosen = equal[place]",
+    "new": "    carried = openers[index] if index < len(openers) else None\n    if carried is not None and _unquote(carried[1].target) == _unquote(delimiter):\n        chosen = carried\n    else:\n        equal = [pair for pair in openers\n                 if _unquote(pair[1].target) == _unquote(delimiter)]\n        chosen = None\n        if place < len(equal) and len(equal) == alike:\n            chosen = equal[place]",
+    "why": "the carried shortcut is back (finding co-final-product-334-r3-C1-1): the body's place in the cut is an index over the pairs, and where the same-delimiters exclusion drops pairs whose bodies the cut still counts, the index names a later pair of the delimiter \u2014 the Why names the later follower where the shell gives the body to the earlier one",
+    "tests": [
+      "tests/unit/test_co_final_product_334_round.py::test_the_exclusion_keeps_the_bodys_carrier"
+    ]
+  },
+  {
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "id": "cfp334-the-spelling-quotedness-dropped",
+    "old": "        if quoted or _unquote(delimiter) != delimiter:\n            continue",
+    "new": "        if quoted:\n            continue",
+    "why": "the join skips no body whose delimiter is spelled with a quote or a backslash the cut's flag misses (finding co-final-product-334-r3-C1-2): a body the shell hands on unjoined is joined, and the split path is refused where the shell's own body passes",
+    "tests": [
+      "tests/unit/test_co_final_product_334_round.py::test_a_path_split_by_a_continuation_in_an_unquoted_body_is_refused"
+    ]
+  },
+  {
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "id": "cfp334-the-tail-check-dropped",
+    "old": "        tail = \"\\n\".join(lines[index + 1:]).replace(\"\\\\\\n\", \"\")\n        if tail and _mention_hit(tail, pairings) is not None:\n            continue\n        return line",
+    "new": "        return line",
+    "why": "the tail check of the shown line is dropped (finding co-final-product-334-r3-C1-3): a body whose path stands on the second line shows the body's first line, which does not hold the path, where the Why should show the body's own typed line where the path begins",
+    "tests": [
+      "tests/unit/test_co_final_product_334_round.py::test_a_path_split_by_a_continuation_in_an_unquoted_body_is_refused"
+    ]
+  }
+]

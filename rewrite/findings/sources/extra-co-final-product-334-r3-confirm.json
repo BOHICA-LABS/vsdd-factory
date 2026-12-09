@@ -1,0 +1,32 @@
+[
+  {
+    "id": "co-final-product-334-r3-C1-1",
+    "origin": "co-final-product-334-r3, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py::_collect_openers (the (N2) exclusion) and ::_body_opener (`carried = openers[index]`)",
+    "problem": "CLASS NOT CLOSED (the class of ORCH-1687 and co-final-product-334-r2-C2-1: the Why names a command that does not hold the path's body), CAUSED BY THIS PASS'S FIX. The (N2) exclusion drops the pairs of a segment and its substitution that share a delimiter, but the cut still counts their bodies. So `openers[index]` counts bodies, not pairs, and can name a later pair of the same delimiter. Measured through the real hook entry (implementer, whole registry) on the command `python3 - $(cat <<'A'` / `inert` / `A` / `) <<'A'` / `x` / `A` / `head -1 <<'B'` / `.factory/holdout/HS-001.md` / `B` / `tail -1 <<'C'` / `y` / `C` / `wc -l <<'B'` / `z` / `B`: on the mark aa527b48 `Why: wc -l <<'B' ... .factory/holdout/HS-001.md`; on since `Why: head -1 <<'B' ...`. /bin/dash and /bin/bash give that body to head -1 (asked with harmless sed carriers). With the exclusion dropped in a scratch copy of the mark, the Why names head -1 again. Each half of the exclusion alone turns no test: `token in above` dropped gives 68 passed, and `token in inner_openers` dropped gives 68 passed. Only the two together are held, by cfp334-the-same-delimiters-exclusion-dropped. The depth recursion of the helper inner_delimiters, dropped, also gives 68 passed. Words only: the verdict is refused class_denied on both trees.",
+    "proposed_resolution": "A change of approach, not another patch. In ::_body_opener, pair a body only by its delimiter's place among the equal delimiters, under the count bound (`len(equal) == alike`), and drop the `carried = openers[index]` shortcut: its index counts the cut's bodies, not the pairs. Or keep each excluded redirect in the pairing as a placeholder that names no segment, so the count stays aligned. Hold it with a differential cell in the round's file: generated forms (the (N2) shapes before and behind, one and two substitutions deep, followed by one to three segments of the same and of another delimiter) whose carriers are labelled harmless commands. Each form is handed to /bin/dash with PATH=/usr/bin:/bin, and the cell asserts that the Why names the carrier dash gives the path's body to, or no carrier. Add a row that puts the shortcut back, red by that cell.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-334-r3-C1-2",
+    "origin": "co-final-product-334-r3, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py::_body_hit",
+    "problem": "CAUSED BY THIS PASS'S FIX (ORCH-1884's join). The join reads the cut's quoted flag. The cut (hooks/shell.py::_heredoc_delimiter) marks a delimiter quoted only when its word begins with a quote, so it marks `<<\\EOF` and `<<E'OF'` unquoted. sh treats both as quoted and hands the body on unjoined: /bin/dash and /bin/bash print `.factory/hold\\` and `out/HS-001.md` on two lines for `cat <<\\EOF` and for `cat <<E'OF'`. Measured through the real hook entry for the implementer, passed on since and refused read-walls/class_denied on the mark: `xargs cat <<\\EOF` / `.factory/hold\\` / `out/HS-001.md` / `EOF`; `xargs cat <<E'OF'` with the same body; `python3 - <<\\EOF` / `print(open(\".factory/hold\\` / `out/HS-001.md\").read())` / `EOF`. The last is inconsistent with its `<<'EOF'` twin, which passes as the named limit. This is the safe direction, inside the letter of (Z5) (`where the cut marks the body unquoted`), but it is not how sh hands the body on.",
+    "proposed_resolution": "In ::_body_hit, skip the join where `quoted or _unquote(delimiter) != delimiter`: the cut's delimiter keeps the backslash and the quotes, so this reads sh's quotedness without a line of hooks/shell.py. Add cells: `xargs cat <<\\EOF` and `xargs cat <<E'OF'` with the split path pass as on since, and the unquoted pair stays refused. Add a row that drops the check, red by those cells.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-334-r3-C1-3",
+    "origin": "co-final-product-334-r3, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py::_split_body_line",
+    "problem": "CAUSED BY THIS PASS'S FIX: two branches of the new helper are reached by no test. (1) The tail check (`if tail and _mention_hit(tail, pairings) is not None: continue`), dropped in a scratch copy of the mark, gives 68 passed in the round's file. Yet through the probe the body `x = 1` / `.factory/hold\\` / `out/HS-001.md` of `xargs cat <<EOF` then shows `Why: xargs cat <<EOF ... x = 1`, a line that does not hold the path; the mark shows `... .factory/hold\\`. (2) The whole-body fallback `return body`, made to return a wrong text, also gives 68 passed.",
+    "proposed_resolution": "Add a cell to ::test_a_path_split_by_a_continuation_in_an_unquoted_body_is_refused with the split path on the body's second line (`x = 1` / `.factory/hold\\` / `out/HS-001.md`). Its Why holds `.factory/hold\\` and not `x = 1`. Add a row that drops the tail check, red by that cell. Reach the fallback with a cell, or remove it if no body can reach it (the join and the per-line join differ only on line separators other than a newline).",
+    "packages": ["H3"],
+    "on_slice_path": false
+  }
+]

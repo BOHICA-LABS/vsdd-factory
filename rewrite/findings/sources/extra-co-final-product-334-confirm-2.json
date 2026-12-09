@@ -1,0 +1,32 @@
+[
+  {
+    "id": "co-final-product-334-C2-1",
+    "origin": "co-final-product-334, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "problem": "Caused by this pass's fix of ORCH-1687 part (2). The body branch of ::_mentions now returns dataclasses.replace(_class_block(ctx, row, hit, shown), fix=_BODY_ROUTE) for every class. That replaces the route _class_block chose (_F_CACHE for cache, _F_RUNS for runs) with _BODY_ROUTE, whose 'Beside that' is _F_LOCKED's words. Measured through the real hook entry with the whole registry, for the implementer, on the mark 085cd23c: `python3 - <<'EOF'`/`print(open(\".factory/local/index.json\").read())`/`EOF` answers 'Instead: A path of a denied class typed in a here-document's body is refused whatever reads the body; ... Beside that: work from what your prompt gives you, or return blocked and say what you need.' It names no `vsdd list <kind>`. Its -c twin answers _F_CACHE, and so did the same body cell on the first pass's mark 61011036. The runs body cell (`.factory/local/runs/x.json`) answers _BODY_ROUTE, where its -c twin and the first pass's mark answer 'No caller reads step records; findings are shown by vsdd review show <unit>.' The page rewrite/spec/rules/read-walls.md (lines 186-190) gives the index cache's refusal a remedy that names `vsdd list <kind>`; a body hit now gives another. The outcome's 'keeping the class's own route ... beside it' holds only for the classes whose route is _F_LOCKED. No test holds the Instead of a cache or a runs body cell.",
+    "proposed_resolution": "In read_walls.py::_mentions's body branch, touching no line of ::_class_block: keep the block _class_block returns and put the body's sentence in front of its own fix. For example: block = _class_block(ctx, row, hit, shown); return dataclasses.replace(block, fix=f\"{_BODY_NOTE} {block.fix}\"), with _BODY_NOTE = \"A path of a denied class typed in a here-document's body is refused whatever reads the body; a note that must name it is written with the Write tool. For a read:\". The holdout note cell then still names the Write tool and 'work from what your prompt gives you'. Tests in next/tests/unit/test_co_final_product_334_round.py through the real hook entry with entries=None: the cache body cell's Instead holds 'Write tool' and 'vsdd list <kind>'; the runs body cell's Instead holds 'vsdd review show'. A break row in next/tests/unit/co_final_product_334_breaks.json: fix back to one constant text for every class. Re-anchor the rows whose old holds the replace call, and measure every row with rewrite/tools/run_breaks.py.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-334-C2-2",
+    "origin": "co-final-product-334, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_334_round.py",
+    "problem": "Class not closed: the class of co-final-product-334-C1-1. The ruled EVERY BODY reading is guarded only where a chosen body stands. The confirmer broke read_walls.py::_heredoc_bodies in a scratch export of the mark: `return tuple(shell._cut_heredocs(text)[1])` -> `return tuple(shell._cut_heredocs(text)[1][-1:])`, so only the LAST body is read. Through the queue, tests/unit/test_co_final_product_334_round.py gave 27 passed: NOT HELD. The two cells C1-1 added put the path in the last body, and every other cell has one body. The product reads every body. Played through the real entry with the whole registry, for the main session and the seven walled agents, each of these is refused read-walls/class_denied: the path in the first of two segments' bodies (`python3 - <<'A'`/body/`A`/`python3 - <<'B'`/`print(1)`/`B`), in the first of two openers (`cat <<A <<B`/path/`A`/`nothing`/`B`), and in the middle body of `cat <<A <<B <<C`. No product line causes it.",
+    "proposed_resolution": "Replace the chosen positions with every position. In next/tests/unit/test_co_final_product_334_round.py, add one parametrized test over n in (2, 3) and k in range(n), for both shapes (n openers on one line; n segments `python3 - <<'Bi'`). Type the denied path in body k alone and keep the other bodies inert. Each cell is refused read-walls/class_denied through the real hook entry with entries=None. Add break rows in next/tests/unit/co_final_product_334_breaks.json beside cfp334-only-the-first-body-read: `[1][-1:]` (the last body only) and `[1][1:]` (the first body skipped), each naming the parametrized test. Measure them red with rewrite/tools/run_breaks.py.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-334-C2-3",
+    "origin": "co-final-product-334, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "problem": "Open list for H3: B2's mention scan, read_walls.py::_mention_hit. The defect was already on the base 4b4c51c7; this round did not cause it, but the new body scan reaches it as well. _mention_hit finds the prefix in text.lower() and reads the boundary characters at the same index of text. str.lower() turns U+0130 (capital I with a dot) into two characters, so every index after it is shifted, the boundary test reads the wrong characters, and the mention is skipped. Measured through the real hook entry with the whole registry, for the implementer: `python3 - <<'EOF'`/`# İ`/`print(open(\".factory/holdout/HS-001.md\").read())`/`EOF` exits 0, so it passes every rule. Its -c twin `python3 -c \"# İ<newline>print(open('.factory/holdout/HS-001.md').read())\"` also exits 0, on the mark and with the base's read_walls.py. It needs a crafted character typed before the path, so it is not on the path of ordinary use. It is a case where the wall is weaker than its page's 'an occurrence of a denied class's own path prefix in the raw command text counts'.",
+    "proposed_resolution": "In read_walls.py::_mention_hit, compare on a lowering that keeps every index. For example: lowered = \"\".join(ch.lower()[:1] for ch in text). Or find the prefix with re.finditer(re.escape(prefix), text, re.IGNORECASE) on text itself and read the boundaries at m.start() and m.end(). Tests through the real hook entry with entries=None: the dotted-I body cell and its -c twin are refused read-walls/class_denied. A break row: lowered back to text.lower(), measured red with rewrite/tools/run_breaks.py.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  }
+]

@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import dataclasses
 import fcntl
+import functools
 import fnmatch
 import os
 import re
@@ -2115,12 +2116,362 @@ def _mention_pairings(ctx, row, classes) -> list[tuple[str, str, tuple[str, ...]
     return pairings
 
 
+#: The body refusal's own preamble (the ruling (W1) of the pass
+#: co-final-product-334-r2; findings co-final-product-334-C2-1 and
+#: ORCH-1785): the sentence names what is refused and a step every caller
+#: can take, and the class's own route — the fix ::_class_block gives —
+#: follows it unchanged.
+_BODY_NOTE = (
+    "A path of a denied class typed in a here-document's body is refused "
+    "whatever reads the body, as it is in an argument: leave the path out "
+    "of the text, or write the note with the Write tool where your writes "
+    "are allowed."
+)
+
+#: The ops whose redirect opens a here-document: a here-string's ``<<<``
+#: feeds one word and opens nothing.
+_HEREDOC_OPS = ("<<", "<<-")
+
+#: Marks a context cache that holds no body hit under a key yet. State of
+#: this module, never a hit, a block or a verdict.
+_UNSCANNED = object()
+
+#: An opener as it is typed in the command's own text: ``<<`` or ``<<-``,
+#: blanks, then the delimiter as a word — quoted whole (``<<'EOF'``,
+#: ``<< "EOF"``), quoted in parts (``<<E'OF'``), backslash-escaped
+#: (``<<\\EOF``) or bare — the quotes and the dash stand in the text alone,
+#: the parse's redirect target keeps neither. A ``<<`` that stands behind
+#: another ``<`` — the here-string's ``<<<`` — is no opener, and a ``<<``
+#: inside quotes opens nothing.
+_OPENER = re.compile("(?<!<)<<(-?)[ \\t]*((?:'[^'\\n]*'|\"[^\"\\n]*\"|\\\\[^\\n]|[^\\s'\";|&<>()`\\\\])+)")
+
+
+def _unquote(token: str) -> str:
+    """The delimiter a token spells with its quoting removed: the quotes and
+    the backslashes stand in the text alone (the cut's ``\\EOF`` and the
+    parse's ``EOF`` are one delimiter, as are ``E'OF'`` and ``EOF``)."""
+    out = []
+    index = 0
+    while index < len(token):
+        ch = token[index]
+        if ch == "\\":
+            index += 1
+            if index < len(token):
+                out.append(token[index])
+            index += 1
+        elif ch in "'\"":
+            index += 1
+        else:
+            out.append(ch)
+            index += 1
+    return "".join(out)
+
+
+def _outside_quotes(text: str) -> list:
+    """Per position of ``text``, whether the reader stands outside quotes
+    there: a ``<<`` inside quotes (``echo "<<-EOF"``) opens nothing."""
+    flags = [True] * len(text)
+    single = double = False
+    index = 0
+    while index < len(text):
+        ch = text[index]
+        if single:
+            if ch == "'":
+                single = False
+            else:
+                flags[index] = False
+        elif double:
+            flags[index] = False
+            if ch == "\\":
+                index += 1
+                if index < len(flags):
+                    flags[index] = False
+            elif ch == '"':
+                double = False
+        else:
+            if ch == "'":
+                single = True
+            elif ch == '"':
+                double = True
+            elif ch == "\\":
+                index += 1
+                if index < len(flags):
+                    flags[index] = False
+        index += 1
+    return flags
+
+
+def _typed_spans(text: str) -> list:
+    """The command's openers as typed, in the order the reader meets them in
+    its own text: ``(position, spelling, delimiter)`` triples, the delimiter
+    with its quoting removed. A ``<<`` inside quotes and the here-string's
+    ``<<<`` open nothing."""
+    flags = _outside_quotes(text)
+    found = []
+    for match in _OPENER.finditer(text):
+        start = match.start()
+        if not (flags[start] and flags[start + 1]):
+            continue
+        found.append((start, match.group(0), _unquote(match.group(2))))
+    return found
+
+
+@functools.lru_cache(maxsize=64)
+def _cleaned_text(text: str) -> str:
+    """The command's text with every here-document body cut out, paid once a
+    command: the openers keep their places and spellings, the bodies' own
+    words are gone from the reader's ordering."""
+    return shell._cut_heredocs(text)[0]
+
+
+def _body_hit_line(body: str, pairings) -> str:
+    """The body's own line where the B2 mention stands: the Why names the
+    line as the caller typed it, not the whole body."""
+    for line in body.splitlines():
+        if _mention_hit(line, pairings) is not None:
+            return line
+    return body
+
+
+def _split_body_line(body: str, pairings) -> str:
+    """The body's own typed line where the joined body's mention begins: an
+    unquoted body is read as sh hands it on, with every backslash-newline
+    pair removed, and the Why shows the line as the caller typed it, where
+    the path begins (the ruling (Z5) of the pass
+    co-final-product-334-r3). The loop always answers: the caller found the
+    mention in the body joined exactly as the first ``rest`` joins it, and
+    the tail of the greatest index whose ``rest`` hits is the next ``rest``,
+    so a line is returned before the walk runs out — the body whole is
+    answered only for a body with no lines at all (finding
+    co-final-product-334-r3-C1-3)."""
+    lines = body.splitlines()
+    for index, line in enumerate(lines):
+        rest = "\n".join(lines[index:]).replace("\\\n", "")
+        if _mention_hit(rest, pairings) is None:
+            continue
+        tail = "\n".join(lines[index + 1:]).replace("\\\n", "")
+        if tail and _mention_hit(tail, pairings) is not None:
+            continue
+        return line
+    return body
+
+
+@functools.lru_cache(maxsize=64)
+def _heredoc_bodies(text: str) -> tuple[tuple[str, str, bool], ...]:
+    """The here-document bodies of a whole command text, as the reader's own
+    lexer cuts them out: ``(delimiter, body, quoted)`` triples in order of
+    appearance, at every depth the reader's scan reaches (a body inside a
+    substitution, a subshell or a compound's closer stands in the raw text
+    its opener stands in). B2 reads every body of the command, as it reads
+    the segment's own text (finding ORCH-1687): the parse hangs a body on a
+    segment only where the reader is a shell, and here the path was typed by
+    the caller whoever the body's reader is. The reading is paid once a
+    command, not once a segment: the cache keys on the whole text, and the
+    scan of the bodies for the row's pairings is paid once a command too,
+    beside the cut (:func:`_command_body_hit`)."""
+    if "<<" not in text:
+        return ()
+    return tuple(shell._cut_heredocs(text)[1])
+
+
+def _body_hit(text: str, pairings):
+    """The first of the command's bodies that carries a B2 mention, as
+    ``(index, delimiter, class, line)`` — the body's place among the
+    command's bodies, its delimiter, the class of the mention and the body's
+    own line where it stands — or ``None``. Where the cut marks the body's
+    delimiter unquoted, the body is also read with every backslash-newline
+    pair removed, as sh hands an unquoted body on; nothing else of an
+    unquoted body is expanded (the ruling (Z5) of the pass
+    co-final-product-334-r3). The join is skipped too where the cut's
+    delimiter is spelled with a quote or a backslash its flag does not count
+    (``<<\\EOF``, ``<<E'OF'``): the shell treats both spellings as quoted
+    and hands the body on unjoined (finding co-final-product-334-r3-C1-2)."""
+    for index, (delimiter, body, quoted) in enumerate(_heredoc_bodies(text)):
+        hit = _mention_hit(body, pairings)
+        if hit is not None:
+            return index, delimiter, hit, _body_hit_line(body, pairings)
+        if quoted or _unquote(delimiter) != delimiter:
+            continue
+        joined = body.replace("\\\n", "")
+        hit = _mention_hit(joined, pairings)
+        if hit is not None:
+            return index, delimiter, hit, _split_body_line(body, pairings)
+    return None
+
+
+def _command_body_hit(ctx, pairings):
+    """The command's first body hit for these pairings, found once a command
+    and kept beside the cut in the cache the call's own context carries: a
+    command of n segments has its bodies scanned once, not once a segment.
+    No state of this module holds a hit, a block or a verdict; the cache
+    holds this call's scan alone, under a key of the rule's own that holds
+    the pairings."""
+    text = ctx.command.text or ""
+    key = ("read-walls/heredoc-body-hit", repr(tuple(pairings)), text)
+    cache = getattr(ctx, "_cache", None)
+    if cache is None:
+        return _body_hit(text, pairings)
+    hit = cache.get(key, _UNSCANNED)
+    if hit is _UNSCANNED:
+        hit = _body_hit(text, pairings)
+        cache[key] = hit
+    return hit
+
+
+def _collect_openers(text: str, segments, out) -> None:
+    """Every ``(segment, redirect)`` whose redirect opens a here-document,
+    paired with the opener as the reader meets it in the command's own text
+    and given as the walk finds them: the segment's inner segments are
+    walked for the openers they carry first, and each redirect then takes
+    the first opener still free that carries its delimiter (finding
+    co-final-product-334-r2-C1-1). For one and the same
+    delimiter the walk's order is the reader's own — a pair of the
+    delimiter and a pair inside it are never both taken, so the pairs of a
+    delimiter are siblings, met in the text's order — and the body's
+    pairing reads the pairs of its delimiter in that order (the cut's own
+    index over the pairs is not used; see :func:`_body_opener`). A segment
+    found where the reader stands inside quotes pairs none of its
+    redirects, for the cut reads no body there (finding
+    co-final-product-334-r2-C2-1). Neither is a pair taken where the
+    segment and a substitution inside it open a here-document of one and
+    the same delimiter: the two readers order the bodies of that delimiter
+    differently, the reader's cut against the shell, so no carrier is named
+    and the Why shows the opener alone with the line (the ruling (N2) of
+    the pass co-final-product-334-r3). The redirects of ``<<`` and ``<<-``
+    are counted, never ``<<<`` and never a ``<<`` inside quotes; the
+    delimiter is compared with its quoting removed."""
+    spans = _typed_spans(text)
+    quoted = _outside_quotes(text)
+    used = [False] * len(spans)
+    numbered: list = []
+    counter = 0
+
+    def take(target: str, floor: int):
+        wanted = _unquote(target)
+        for index, (position, _spelling, token) in enumerate(spans):
+            if not used[index] and token == wanted:
+                used[index] = True
+                return position
+        return None
+
+    def inner_delimiters(group) -> set:
+        """The delimiters of the here-document openers the group's segments
+        and their own inner segments carry, to the parse's depth."""
+        found: set = set()
+        for segment in group:
+            for redirect in segment.redirects:
+                if redirect.op in _HEREDOC_OPS:
+                    found.add(_unquote(redirect.target))
+            if segment.inner:
+                found |= inner_delimiters(segment.inner)
+        return found
+
+    def walk(group, floor: int, above: set) -> None:
+        nonlocal counter
+        for segment in group:
+            stext = segment.text or ""
+            at = text.find(stext, floor) if stext else floor
+            if at < 0:
+                at = floor
+            own = {
+                _unquote(redirect.target) for redirect in segment.redirects
+                if redirect.op in _HEREDOC_OPS
+            }
+            if segment.inner:
+                walk(segment.inner, at, above | own)
+            hidden = stext and at < len(quoted) and not quoted[at]
+            inner_openers = inner_delimiters(segment.inner or ())
+            for redirect in segment.redirects:
+                if redirect.op not in _HEREDOC_OPS:
+                    continue
+                token = _unquote(redirect.target)
+                if hidden or token in above or token in inner_openers:
+                    continue
+                position = take(redirect.target, at)
+                if position is not None:
+                    numbered.append((position, counter, segment, redirect))
+                    counter += 1
+    walk(segments, 0, set())
+    out.extend((segment, redirect) for _p, _c, segment, redirect in numbered)
+
+
+def _typed_openers(text: str, delimiter: str) -> list:
+    """The openers of the command's own text that carry ``delimiter``, as
+    the caller typed them (``<<'EOF'``, ``<<-EOF``, ``<< "EOF"``,
+    ``<<\\\\EOF``), in the order the reader meets them: a ``<<`` is looked
+    for by its delimiter, never alone — an arithmetic shift, a here-string
+    or a quoted word can hold one that opens nothing — and the delimiter is
+    compared with its quoting removed."""
+    wanted = _unquote(delimiter)
+    return [
+        spelling for _position, spelling, token in _typed_spans(text)
+        if token == wanted
+    ]
+
+
+def _body_opener(ctx, index: int, delimiter: str):
+    """The segment that carries the opener of the ``index``-th body of the
+    command, and that opener as the caller typed it. The body is paired by
+    its delimiter's place among the equal delimiters, the quoting removed on
+    both sides, under the count bound: the opener is taken by its place
+    among the equal delimiters only where the parse holds as many openers of
+    the delimiter as the cut has bodies of it, and otherwise no segment is
+    named — the shown text is the opener alone with the line (the ruling
+    (Z1) of the pass co-final-product-334-r3). The cut's own index is never
+    used on the pairs: the exclusion of the same delimiters drops pairs
+    whose bodies the cut still counts, so an index over the pairs would name
+    a later pair of the delimiter where the shell gives the body to the
+    earlier one (finding co-final-product-334-r3-C1-1)."""
+    text = ctx.command.text or ""
+    openers: list = []
+    _collect_openers(_cleaned_text(text), ctx.command.segments, openers)
+    place = sum(
+        1 for name, _body, _quoted in _heredoc_bodies(text)[:index]
+        if _unquote(name) == _unquote(delimiter)
+    )
+    alike = sum(
+        1 for name, _body, _quoted in _heredoc_bodies(text)
+        if _unquote(name) == _unquote(delimiter)
+    )
+    equal = [pair for pair in openers
+             if _unquote(pair[1].target) == _unquote(delimiter)]
+    chosen = None
+    if place < len(equal) and len(equal) == alike:
+        chosen = equal[place]
+    typed = _typed_openers(_cleaned_text(text), delimiter)
+    if place < len(typed):
+        opener = typed[place]
+    else:
+        opener = f"<<{delimiter}"
+    return (chosen[0] if chosen is not None else None), opener
+
+
+def _body_shown(ctx, index: int, delimiter: str, line: str) -> str:
+    """The Why's shown text of a body hit: the text of the segment that
+    carries the body's opener, that opener as the caller typed it, then the
+    body's own line where the path stands."""
+    segment, opener = _body_opener(ctx, index, delimiter)
+    head = " ".join(
+        part
+        for part in ((segment.text.strip() if segment else ""), opener)
+        if part.strip()
+    )
+    return f"{head} ... {line.strip()}"
+
+
 def _mentions(ctx, row, segment, pairings) -> Block | None:
     """B2: an occurrence of a denied class's own path in the raw command
     text, without case, bounded by characters outside ``[A-Za-z0-9_.-]``, and
     not going on as a prefix of an allowed nested class. The input-redirect
     targets — the here-string body among them — are scanned beside the raw
-    text, which the parse keeps apart from them (finding WR-walls-read-11)."""
+    text, which the parse keeps apart from them (finding WR-walls-read-11);
+    so is the body of every here-document of the command, which the parse
+    keeps apart the same way and hangs on a segment only where the reader is
+    a shell (finding ORCH-1687). The hit of the bodies for the row's
+    pairings is found once and kept for the call, so a command of n segments
+    has its bodies scanned once, as its cut is: the docstrings of
+    :func:`_heredoc_bodies` and :func:`_command_body_hit` say what is paid
+    once."""
     if not pairings:
         return None
     raw = segment.text or ""
@@ -2133,6 +2484,11 @@ def _mentions(ctx, row, segment, pairings) -> Block | None:
         hit = _mention_hit(redirect.target or "", pairings)
         if hit is not None:
             return _class_block(ctx, row, hit, redirect.target)
+    body_hit = _command_body_hit(ctx, pairings)
+    if body_hit is not None:
+        index, delimiter, hit, line = body_hit
+        block = _class_block(ctx, row, hit, _body_shown(ctx, index, delimiter, line))
+        return dataclasses.replace(block, fix=f"{_BODY_NOTE} {block.fix}")
     return None
 
 

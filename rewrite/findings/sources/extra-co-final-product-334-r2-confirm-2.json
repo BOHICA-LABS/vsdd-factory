@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-334-r2-C2-1",
+    "origin": "co-final-product-334-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py::_collect_openers",
+    "problem": "CLASS NOT CLOSED, the class of ORCH-1687 on the pass's new pairing, in a form the grid lacks; caused by the pass's approach. A here-document inside a double-quoted substitution typed before another here-document: the parse holds the inner segment `cat` with the redirect ('<<', 'EOF'), while the reader's cut reads nothing inside the quotes (one body, python3's) and ::_typed_spans skips the quoted opener; ::_collect_openers then lets the inner cat take the first free typed span at or after it, which is python3's, and python3's redirect gets none. So the Why names `cat <<'EOF'` for python3's body. Measured on the mark 799ea87c through the real hook entry (whole registry, implementer): `echo \"$(cat <<'EOF'`/`inert`/`EOF`/`)\" ; python3 - <<'EOF'`/`print(open(\".factory/holdout/HS-001.md\").read())`/`EOF` -> `Why: cat <<'EOF' ... print(open(\".factory/holdout/HS-001.md\").read()) is in the holdout class`; the commit form `git commit -m \"$(cat <<'EOF'`/`msg`/`EOF`/`)\" && python3 - <<'EOF'`/<the same body>/`EOF` -> the same Why. On 7886c91a the first form answered `Why: echo $(cat <<'EOF'`/`inert`/`EOF`/`) <<EOF ...` (another segment as well). The verdict is as on 7886c91a (refused read-walls/class_denied): words only.",
+    "proposed_resolution": "In ::_collect_openers, a segment found where the reader stands inside quotes (::_outside_quotes at the segment's position in the cleaned text) pairs none of its redirects, since the cut reads no body there. Measured in process on the mark: both forms then answer `Why: python3 - <<'EOF' ... print(open(`, and the 462 cells of the grid stay green. Test: add the shape `a double-quoted substitution holding a here-document before` to the grid of ::test_every_shape_pairs_its_opener_as_typed (the Why holds the later carrier and its opener as typed, and not `cat <<`). Row: the quote skip dropped, red by that cell.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-334-r2-C2-2",
+    "origin": "co-final-product-334-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py::_line_openers, ::_carry_bodies",
+    "problem": "Not this unit's file and not caused by it: the reader's cut gives a substitution's here-document typed behind its segment's own opener the wrong body. For the text `tr a-z A-Z <<'EOF' $(true <<'EOF'`/`inner`/`EOF`/`)`/`outer`/`EOF`, /bin/bash and /bin/dash both print OUTER (the outer opener's body is `outer`, the substitution's is `inner`), while shell._cut_heredocs answers [('EOF', 'inner', True), ('EOF', ')\\nouter', True)]: both openers are read as openers of one line, the first body goes to the outer opener and the second body takes the `)` line. The read walls' Why for such a form then follows the cut: `python3 - <<'EOF' $(cat <<'EOF'`/inert/`EOF`/`)`/<path read>/`EOF` answers `Why: cat <<'EOF' ... print(open(` on the mark 799ea87c. The verdict stands (every body is scanned). Measured on the export of 799ea87c, where shell.py equals 7886c91a and the base.",
+    "proposed_resolution": "In ::_line_openers, stop gathering the line's openers at a `$(` or backtick that opens a substitution, and cut the substitution's own here-documents inside its span, so the outer opener's body begins after the line that closes the substitution, as sh, bash and dash read it. Test in the reader's own file: the form above answers [('EOF', 'inner', True), ('EOF', 'outer', True)] in the order the shell reads them; row: the line's openers gathered across a substitution again.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  }
+]

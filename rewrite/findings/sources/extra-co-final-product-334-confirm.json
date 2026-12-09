@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-334-C1-1",
+    "origin": "co-final-product-334, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_334_round.py",
+    "problem": "No test holds a body other than the command's first. The confirmer's break in a scratch export of the mark, next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py::_heredoc_bodies `return tuple(shell._cut_heredocs(text)[1])` -> `return tuple(shell._cut_heredocs(text)[1][:1])` (only the first body read), run through the queue: tests/unit/test_co_final_product_334_round.py 23 passed, NOT HELD. The product reads every body today (played: `cat <<A <<B`/`nothing`/`A`/`.factory/holdout/HS-001.md`/`B` is refused read-walls/class_denied for the eight walled callers), but every form of the round's file holds one body, so the ruled reading of EVERY BODY of the command is unguarded. Not caused by a product line; a gap of the round's own tests.",
+    "proposed_resolution": "In next/tests/unit/test_co_final_product_334_round.py add two cells through the real hook entry: the path in the second body of two openers on one line (`cat <<A <<B`/`nothing`/`A`/`.factory/holdout/HS-001.md`/`B`) and the path in the second of two here-documents in two segments (`python3 - <<'A'`/`print(1)`/`A`/`python3 - <<'B'`/the body that opens .factory/holdout/HS-001.md/`B`), each refused read-walls/class_denied; add a row to next/tests/unit/co_final_product_334_breaks.json with old `    return tuple(shell._cut_heredocs(text)[1])` and new `    return tuple(shell._cut_heredocs(text)[1][:1])` naming the two cells, measured red with rewrite/tools/run_breaks.py.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-334-C1-2",
+    "origin": "co-final-product-334, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_334_round.py",
+    "problem": "The round's cells do not run with the whole registry, though the file's docstring says 'Every cell runs through the real hook entry with the whole registry (``entries=None``)', the outcome record says 'all through the real hook entry with the whole registry', and the round's notes require it. Every call goes through tests/hooks/test_walls_read_rule.py::fire by way of blocks() and allowed() with no entries argument, and fire's default is entries=(ROW,), the read-walls row alone (grep: no `entries` in the round's file but the docstring). The product holds under the whole registry: the confirmer played every form with entries=None for the eight walled callers and the holdout-evaluator, with the same verdicts (every form read-walls/class_denied; the controls, `git commit -F - <<'MSG'` among them, pass for the implementer). So the tests are narrower than they and the outcome say.",
+    "proposed_resolution": "In next/tests/unit/test_co_final_product_334_round.py pass entries=None to every blocks(), allowed() and fire() call (the helpers forward **kw to fire), keeping each assertion of read-walls/class_denied and each allowed; rerun the round file and the break row cfp334-heredoc-body-scan-removed through the queue and the breaks tool. If a cell of the whole registry answers another rule's code first, say it, and keep that cell on the row alone with a docstring that says so.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  }
+]

@@ -1,0 +1,26 @@
+[
+  {
+    "id": "co-final-product-334-r2-C1-1",
+    "outcome": "not-fixed",
+    "what_was_done": "Measured by the confirmer of co-final-product-334-r3 on an export of the pass's mark aa527b48 (a one-commit repository under its own temp root), the round's file through the queue (68 passed unbroken). (1) The sort of ::_collect_openers replaced by `pass` (`numbered.sort(key=lambda item: (item[0], item[1]))`): 68 passed. The sort is neither removed nor reached by a cell where its presence matters; the standing row cfp334-the-pre-order-count-back reverses the sort, which is another break. (2) The floor dropped (`if not used[index] and token == wanted:`): 1 failed, test_the_distinct_delimiters_body_names_its_outer_carrier. The floor is reached by a cell, but no row of next/tests/unit/co_final_product_334_breaks.json holds it, and the ruling asks for a row. The r3 record also says the floor's probe left the round's file green, which is untrue on the mark. (3) My own form of `the cleaned text answering the raw text`, the pairing alone (`_collect_openers(text, ...)` in ::_body_opener, the typed openers still read from the cleaned text): 68 passed.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py::_collect_openers, ::_body_opener; next/tests/unit/co_final_product_334_breaks.json; rewrite/findings/outcomes/co-final-product-334-r3.json"
+  },
+  {
+    "id": "co-final-product-334-r2-C2-1",
+    "outcome": "not-fixed",
+    "what_was_done": "The product's quote skip is right, and the stand-alone ::test_a_here_document_inside_quotes_pairs_nothing holds it: red on since (5 failed there, this test among them), red under cfp334-the-quote-skip-dropped. Through the probe the two RED FIRST forms answer `Why: python3 - <<'EOF' ... print(open(` on the mark, where since answers `cat <<'EOF'`. But the grid shape `dq-subst-before` that joined ::test_every_shape_pairs_its_opener_as_typed measures nothing. Its `before` text holds `{op}` and `{term}`, and the grid formats body_template alone (test_co_final_product_334_round.py line 702). So the command it plays is `echo \"$(cat {op}\\njunk\\n{term}\\n)\" ; ...`, with no here-document inside the quotes. The shape is green on since and green under the row: with the row applied by hand, only test_a_here_document_inside_quotes_pairs_nothing fails, and the table's own run reads `1 failed, 1 passed` under -x. The r3 record says this shape's cells are red by the row on the pass's tree.",
+    "where": "next/tests/unit/test_co_final_product_334_round.py::test_every_shape_pairs_its_opener_as_typed (GRID_SHAPES dq-subst-before); rewrite/findings/outcomes/co-final-product-334-r3.json"
+  },
+  {
+    "id": "ORCH-1884",
+    "outcome": "not-fixed",
+    "what_was_done": "The product is right on the ruling's forms. Through the probe on the mark, `xargs cat <<EOF` / `.factory/hold\\` / `out/HS-001.md` / `EOF` and `python3 - <<EOF` / `print(open(\".factory/hold\\` / `out/HS-001.md\").read())` / `EOF` are refused read-walls/class_denied, with the Why's line as typed. In rows-y.json exactly the two unquoted rows move from passed to refused, for main, the implementer, the test-writer and the adversary; the quoted twins answer as on since. Left: the python3 cell of ::test_a_path_split_by_a_continuation_in_an_unquoted_body_is_refused types the bare split path (`python3 - <<EOF` / `.factory/hold\\` / `out/HS-001.md`), not the read the ruling's RED FIRST names. The r3 record says `python3 - <<EOF with the read split the same way` is the cell.",
+    "where": "next/tests/unit/test_co_final_product_334_round.py::test_a_path_split_by_a_continuation_in_an_unquoted_body_is_refused; rewrite/findings/outcomes/co-final-product-334-r3.json"
+  },
+  {
+    "id": "ORCH-1687",
+    "outcome": "not-fixed",
+    "what_was_done": "The code, the retyped deep cell, the third form and the row cfp334-the-count-bound-dropped are confirmed. The row is held; applied by hand, it fails test_the_distinct_delimiters_body_names_its_outer_carrier alone. The two standing rows are held. Left is one word of part (2): the corrected first sentence of rewrite/findings/outcomes/co-final-product-334-r2-2.json says `beside one product line ... so a product line moved`. The diff d7824c31..799ea87c shows two removed lines for that fallback: `elif chosen is not None:` and `opener = f\"{chosen[1].op}{chosen[1].target}\"`.",
+    "where": "rewrite/findings/outcomes/co-final-product-334-r2-2.json (ORCH-1687, its first sentence)"
+  }
+]
