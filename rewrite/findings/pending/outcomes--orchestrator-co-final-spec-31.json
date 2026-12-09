@@ -1,0 +1,50 @@
+[
+ {
+  "id": "ORCH-2048",
+  "outcome": "fixed",
+  "what_was_done": "The page says that a here-document's body is read: `A here-document's body is raw command text for this count, whatever program reads it, or none (a note, a commit message).` stands behind the sentence on the raw command text (the narrowed form of ORCH-1687's first sentence, by the orchestrating session's ruling on the first look's point (D): 2,607 body cells of 2,607 refused where the same text in an argument's raw text is, on the stack's top co-final-product-395); and what its refusal says: `A refusal that finds its path by the scan of here-document bodies says first that a body is refused whatever reads it, then gives the remedy of the class it names; any other gives no note (possible for a shell's own document, a subshell, a shell string).` (in 1,594 cells of 1,594 that can be compared the text behind the note is the remedy of the class the refusal names). CONFIRMED BY THE SECOND AND LAST INDEPENDENT LOOK for the mark co-final-spec-31-words-3 (U/.check/co-final-spec-31-look-2/: 13,450 forms of the names' sentence, 16,652 and 2,961 bodies, 16,560 refusals with the note: none passes, none differs). THE WHOLE SUITE OF THE JOINED TREE 921e00913693423cf374d0fbc12edc613d8ca188 (co-final-spec-31-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30705, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/rules/read-walls.md, the Bash item and the paragraph of the remedies; U/.check/co-final-spec-31-report/out-second/"
+ },
+ {
+  "id": "ORCH-2038",
+  "outcome": "fixed",
+  "what_was_done": "Parts (1) and (2): the pass sentence says `a name the command gives no literal` where it said `a variable` and names the spellings of the named limit H73 as limits and not promises (a file: address among them); the grammar's drop rule says which names are read: `a `${NAME}`, or a `$NAME` no `[A-Za-z0-9_]` follows (quotes, backslashes aside), that the same command gave a non-empty literal earlier at its level is read as that literal;` (the first look found that a bare name before a name character is not read: the clause no longer says it is; the gap is ORCH-2115). PART (3), THE ROOM, IS WAIVED FOR THIS UNIT BY THE ORCHESTRATING SESSION'S WORD OF 10:01 ON 2026-12-09 (word-on-the-report.txt); the page holds 16,378 of the lint's 16,384 bytes; the move of the Bash grammar's detail to a page of its own is ORCH-2086. CONFIRMED BY THE SECOND AND LAST INDEPENDENT LOOK for the mark co-final-spec-31-words-3 (U/.check/co-final-spec-31-look-2/: 13,450 forms of the names' sentence, 16,652 and 2,961 bodies, 16,560 refusals with the note: none passes, none differs). THE WHOLE SUITE OF THE JOINED TREE 921e00913693423cf374d0fbc12edc613d8ca188 (co-final-spec-31-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30705, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/rules/read-walls.md, the Bash item"
+ },
+ {
+  "id": "co-final-spec-31-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's entry on the first rewrap (a blank line gone before the paragraph on the vsdd reader, stray two-space indents in three paragraphs, one phrase): cured by the second pass and confirmed by the second confirmer. THE WHOLE SUITE OF THE JOINED TREE 921e00913693423cf374d0fbc12edc613d8ca188 (co-final-spec-31-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30705, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/rules/read-walls.md"
+ },
+ {
+  "id": "ORCH-2086",
+  "outcome": "left-for-builder",
+  "what_was_done": "The read walls' page has no room: 18 bytes under the lint's cap. Its cure is a move of the Bash grammar's detail to a topic page of its own, a spec entry with path lines for the new page and its registry line (the rider: for-leftovers/). THE WHOLE SUITE OF THE JOINED TREE 921e00913693423cf374d0fbc12edc613d8ca188 (co-final-spec-31-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30705, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/rules/read-walls.md"
+ },
+ {
+  "id": "ORCH-2087",
+  "outcome": "left-for-builder",
+  "what_was_done": "The trunk's own, met by the report's plays and not the round's: a quoted word that holds the project's absolute state path behind other words is refused read-walls/stray_state_path with an untrue Why, for a caller that may read the file (the rider: after-1-0/). THE WHOLE SUITE OF THE JOINED TREE 921e00913693423cf374d0fbc12edc613d8ca188 (co-final-spec-31-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30705, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (check 5's reading of a word)"
+ },
+ {
+  "id": "ORCH-2115",
+  "outcome": "left-for-builder",
+  "what_was_done": "A bare $NAME before a character a name can hold is read as a longer name and its word is dropped: a walled read, a write into the state directory and a delete there pass (the trunk's own; the rider: for-leftovers/; a product round behind the stackings of co-final-product-324 and round co-final-product-375). THE WHOLE SUITE OF THE JOINED TREE 921e00913693423cf374d0fbc12edc613d8ca188 (co-final-spec-31-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30705, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/ (the shell reader and the read side); U/.check/co-final-spec-31-look/"
+ },
+ {
+  "id": "ORCH-2116",
+  "outcome": "left-for-builder",
+  "what_was_done": "A backslash and a newline inside a double-quoted word are not joined by the read side and the git wall (the trunk's own; it rides the round of ORCH-2115). THE WHOLE SUITE OF THE JOINED TREE 921e00913693423cf374d0fbc12edc613d8ca188 (co-final-spec-31-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30705, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/ (the shell reader and the read side); U/.check/co-final-spec-31-look/"
+ },
+ {
+  "id": "ORCH-2117",
+  "outcome": "left-for-builder",
+  "what_was_done": "A here-document's body is searched unjoined first and its refusal can name the outer class (the trunk's own; in the round of ORCH-2115 only if it costs no further line, else after 1.0 by the orchestrating session's word). THE WHOLE SUITE OF THE JOINED TREE 921e00913693423cf374d0fbc12edc613d8ca188 (co-final-spec-31-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30705, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/ (the shell reader and the read side); U/.check/co-final-spec-31-look/"
+ }
+]
