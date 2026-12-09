@@ -19,7 +19,8 @@
 #   `run` is from the survey to the checkpoint of one run; `act` is from the command that opens a cycle
 #   until the push, made by that command, that carries the new cycle record and removes the claim. If
 #   that push fails the claim stays, and the next sync publishes both; if the command ends before it has
-#   written the record, the next full sync removes the claim (T-RELEASE). Nothing else defines "held".
+#   written the record, the first full sync whose mount holds the claim removes it, so one the command never
+#   took in goes at the full sync after the one that pulls it in (T-RELEASE). Nothing else defines "held".
 # - `covers_paths`: globs, relative to `.factory/`, that only the holder may add, change or remove while
 #   the claim stands. `not_paths` are taken out of them.
 # - `covers_new`: globs of files only the holder may create. The change afterwards takes a decision's

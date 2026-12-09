@@ -60,7 +60,8 @@ its closure records a pushed head (`delivery.pushed`) other than that base. The 
 run's `cycle` and `spec` claims whatever the outcome, each closed story's claim (delivered or
 descoped), and each story the run took or entered that is not begun, and keeps a begun story's claim
 whatever it waits for.
-A full sync also removes, unasked, what a run ended without a checkpoint, a dying
+A full sync also removes, unasked, judged on the claims its mount holds as it begins (one that
+arrives with a sync goes at the full sync after it), what a run ended without a checkpoint, a dying
 command or a lost push answer left behind:
 - a claim held for a run whose `run` names a run not live in this clone;
 - a story claim whose `run` names such a run, when the story is not begun;

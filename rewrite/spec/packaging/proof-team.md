@@ -56,10 +56,12 @@ Every check of the four tables is run by at least one scenario; its name is in b
    record [T-PUSH, T-HISTORY, T-INCOMING].
 3. *A push the remote declines.* `refused` with git's line, one attempt, no claim [T-PUSH].
 4. *A lost answer.* The remote accepts a claim, the client is killed at its limit and the remote then
-   cannot be reached. No run starts and the commit is listed as unknown; with the remote back, the next
-   sync finds the claim accepted, lists the commit under `settled`, and removes the claim, since nothing
-   was begun under it. The same with an `open` claim whose command was killed before it wrote the cycle
-   record: the next full sync removes it, and B then opens a cycle [T-PUSH, T-RELEASE].
+   cannot be reached. No run starts: the take answers `unpushed` and the commit is listed as unknown; with the remote
+   back, the next full sync lists it under `settled`, pulls the claim in and leaves it standing, and the full sync
+   after it removes the claim, since nothing was begun under it, and publishes the removal. Where the remote stays
+   reachable and the budget runs out after the push, the take ends at the spent-budget sentence, nothing listed and
+   `settled` empty, the removal the same. With an `open` claim whose command was killed before it wrote the cycle
+   record, the full sync after the one that pulls it in removes it, and B then opens a cycle [T-PUSH, T-RELEASE].
 5. *The remote out of reach.* Every survey on B is refused `unreachable` and writes nothing, also for a
    story B holds; with the remote back the same command starts the run [T-FRESH].
 6. *A stale clone.* A checkpoints a delivered story; B, which has not fetched since, surveys and starts

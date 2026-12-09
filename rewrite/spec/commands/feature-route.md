@@ -68,6 +68,10 @@ the amendment (CL-R1):
 | It does not; the cycle's `request` is the run's and its kind `feature` or `hotfix` | derived; `route` written; on `standard`, the run marked as holding the amendment |
 | Neither | `ok: false`, "run \<id\> did not open cycle \<c\> and holds no amendment" |
 
+The first row is the amendment's alone: the survey marks a run only while the cycle has no approved
+`spec` decision of its own (P3REQ-08), so every run of the cycle's own request that holds no
+amendment derives the route again and writes it, a fall from `standard` among them.
+
 Writing the route into `cycle.json` is what makes it readable anywhere: "The `route` field of the cycle's
 `cycle.json`, which is tracked, so the route table and the `verify` survey can read it in any clone; the
 amendment flag in the run record. `vsdd feature route` writes `route` only in the run that opened the
