@@ -9754,3 +9754,22 @@ co-final-product-400  hunk next/tests/conformance/test_origin_proof_facts.py
 co-final-product-400  hunk next/tests/unit/test_origin_proof_runner.py
 co-final-product-400  hunk next/tests/unit/e2e_smoke_breaks.json
 co-final-product-400  hunk next/tests/unit/origin_proof_breaks.json
+
+# The round co-final-product-397 (2026-12-09; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-397  own  rewrite/findings/outcomes/co-final-product-397*.json
+co-final-product-397  own  next/tests/unit/test_co_final_product_397_round.py
+co-final-product-397  own  next/tests/unit/co_final_product_397_breaks.json
+co-final-product-397  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py
+co-final-product-397  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py
+co-final-product-397  hunk rewrite/spec/topics/amendments.md
+co-final-product-397  hunk next/tests/unit/test_co_final_product_285_round.py
+co-final-product-397  hunk next/tests/unit/co_final_product_285_breaks.json
+
+# The round co-final-product-398 (2026-12-09; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-398  own  rewrite/findings/outcomes/co-final-product-398*.json
+co-final-product-398  own  next/tests/unit/test_co_final_product_398_round.py
+co-final-product-398  own  next/tests/unit/co_final_product_398_breaks.json
+co-final-product-398  hunk next/plugins/vsdd-factory/py/vsdd/state/requests.py
+co-final-product-398  hunk next/plugins/vsdd-factory/py/vsdd/state/decisions.py
