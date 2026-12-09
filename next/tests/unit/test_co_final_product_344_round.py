@@ -168,12 +168,13 @@ def test_gate_static_is_not_stopped_and_still_names_the_bypass(cr_world):
     assert "F-INTERFACE: src/run.py:3 reaches around the interface" in rows
 
 
-def test_log_z_keeps_a_carriage_return_in_a_field(cr_world):
+def test_log_z_keeps_a_carriage_return_in_a_field(tmp_path_factory):
     """A field of a NUL-separated log holds the carriage return git wrote
-    (delivery/branch.py's read of the author line). This test commits a
-    name of its own after the gate's measurement, so it stands last among
-    the cr_world tests."""
-    root, tree = cr_world
+    (delivery/branch.py's read of the author line). The test plants a
+    world of its own, so the round's only commit into ``cr_world`` is
+    gone: no test of the world writes into it, and its readers answer
+    rightly in any order."""
+    root, tree = _plant_cr_world(tmp_path_factory.mktemp("log-cr"))
     (tree / "src" / "later.py").write_text(BODY, encoding="utf-8")
     _git(tree, "add", "src/later.py")
     _git(tree, "-c", "user.name=A\rB", "-c", "user.email=cr@example.invalid",
