@@ -3468,3 +3468,222 @@ def test_session_tools_are_disallowed(template, tmp_path):
     command = json.loads((run.dir / "attempt-1" / "command.json").read_text())
     argv = command["argv"]
     assert argv[argv.index("--disallowedTools") + 1] == ",".join(SESSION_TOOLS)
+
+
+# --------------------------------------------------------------------------
+# ORCH-1716 (round co-final-product-343-1): the collection's own readers.
+# The merged view enters a linked folder as the copy's copytree does, and
+# cuts a cycle by the walk's own ancestry (co-final-product-343-C1-1); a
+# record file that stands and cannot be read, and a folder that cannot be
+# listed, are faults of the collection, never an empty record.
+
+
+def test_platform_view_enters_a_linked_folder(tmp_path):
+    """The view of a platform whose subagents folder is a link to a folder
+    beside it holds the linked folder's files at the link's own relative
+    paths, as the copy's copytree copies them."""
+    from tests.e2e.probe import _platform_view
+
+    platform = tmp_path / "platform"
+    real = tmp_path / "subagents-beside"
+    (real / "workflows").mkdir(parents=True)
+    (real / "agent-a.json").write_text("{}", encoding="utf-8")
+    (real / "workflows" / "wf_one.json").write_text("{}", encoding="utf-8")
+    platform.mkdir()
+    (platform / "top.json").write_text("{}", encoding="utf-8")
+    (platform / "subagents").symlink_to(real, target_is_directory=True)
+    view = _platform_view([platform])
+    assert sorted(view) == ["subagents/agent-a.json",
+                            "subagents/workflows/wf_one.json", "top.json"]
+    assert view["subagents/agent-a.json"] == platform / "subagents" / "agent-a.json"
+
+
+def test_platform_view_walks_each_folder_once(tmp_path):
+    """A link that leads back into its own ancestry ends there (the walk
+    keeps the real paths of the folders from the root to here), so no
+    cycle walks for ever; here every link leads into its own ancestry, so
+    each file stands once. A folder reached through a link that is no
+    ancestor is walked at both places, as the copy writes it
+    (co-final-product-343-C1-1); where a link leads back, the copy itself
+    raises or does not end."""
+    from tests.e2e.probe import _platform_view
+
+    platform = tmp_path / "platform"
+    inner = platform / "real"
+    inner.mkdir(parents=True)
+    (platform / "self.json").write_text("{}", encoding="utf-8")
+    (inner / "one.json").write_text("{}", encoding="utf-8")
+    (platform / "again").symlink_to(platform, target_is_directory=True)
+    (inner / "back").symlink_to(platform, target_is_directory=True)
+    view = _platform_view([platform])
+    assert sorted(view) == ["real/one.json", "self.json"]
+
+
+def test_platform_view_names_an_unlistable_folder(tmp_path):
+    """A folder of the platform that cannot be listed is a fault of the
+    collection: it raises, it does not read as if it held nothing."""
+    from tests.e2e.probe import _platform_view
+
+    platform = tmp_path / "platform"
+    (platform / "subagents").mkdir(parents=True)
+    (platform / "top.json").write_text("{}", encoding="utf-8")
+    (platform / "subagents").chmod(0o000)
+    try:
+        with pytest.raises(OSError):
+            _platform_view([platform])
+    finally:
+        (platform / "subagents").chmod(0o755)
+
+
+def test_platform_view_keeps_an_absent_folder_quiet(tmp_path):
+    """A top folder whose listing says it is gone reads as if it held
+    nothing, as the walk always read a missing folder."""
+    from tests.e2e.probe import _platform_view
+
+    assert _platform_view([tmp_path / "gone"]) == {}
+
+
+def test_read_quiet_split_of_absence_and_fault(tmp_path):
+    """The one quiet reader reads a missing file -- and a file under a
+    missing folder -- as the empty text, and raises for a file that stands
+    and cannot be read (ORCH-1716)."""
+    from tests.e2e.probe import _read_quiet
+
+    assert _read_quiet(tmp_path / "gone.json") == ""
+    assert _read_quiet(tmp_path / "gone" / "also.json") == ""
+    record = tmp_path / "record.jsonl"
+    record.write_text("{}\n", encoding="utf-8")
+    record.chmod(0o000)
+    try:
+        with pytest.raises(OSError):
+            _read_quiet(record)
+    finally:
+        record.chmod(0o644)
+
+
+def test_read_quiet_still_tolerates_a_cut_multibyte_tail(tmp_path):
+    """The tolerance the quiet reader was written for stands: a record cut
+    mid-multibyte-character reads back with the replacement mark
+    (S6R-first-run-21)."""
+    from tests.e2e.probe import _read_quiet
+
+    record = tmp_path / "record.jsonl"
+    record.write_bytes(b'{"a": "\xff\xfa')
+    assert _read_quiet(record) == '{"a": "' + "��"
+
+
+def test_the_record_readers_raise_a_standing_unreadable_record(tmp_path):
+    """The readers that go through the one quiet reader raise for a record
+    or transcript that stands and cannot be read: through the view (the
+    records) and at a path (the transcripts)."""
+    from tests.e2e.probe import _platform_view, _records_of, _transcript_of
+
+    platform = tmp_path / "platform"
+    (platform / "workflows").mkdir(parents=True)
+    (platform / "subagents").mkdir(parents=True)
+    record = platform / "workflows" / "wf_one.json"
+    record.write_text("{}", encoding="utf-8")
+    transcript = platform / "subagents" / "agent-a.jsonl"
+    transcript.write_text("{}\n", encoding="utf-8")
+    record.chmod(0o000)
+    transcript.chmod(0o000)
+    try:
+        with pytest.raises(OSError):
+            _records_of(_platform_view([platform]))
+        with pytest.raises(OSError):
+            _transcript_of(transcript)
+    finally:
+        record.chmod(0o644)
+        transcript.chmod(0o644)
+
+
+# --------------------------------------------------------------------------
+# co-final-product-343, second pass (C1-2 and the differential of C1-1).
+
+
+def test_the_driver_record_answers_an_unreadable_payload_quietly(tmp_path):
+    """The driver's own record of an attempt reads the capture through the
+    quiet readers: a payload that stands and cannot be read is no payload
+    there (co-final-product-343-C1-2), so the first write of the attempt's
+    entry stands (ORCH-1570). Not asserted here: that the collection's own
+    payload loop stays loud (ORCH-1862), and what the driver's read of the
+    attempt behind that first write leaves unwritten (ORCH-1859)."""
+    from tests.e2e.probe import _captured_agent_starts, _session_id_of
+
+    capture = tmp_path / "hooks" / "pre"
+    capture.mkdir(parents=True)
+    unreadable = capture / "a-zero.json"
+    unreadable.write_text(
+        json.dumps({"hook_event_name": "PreToolUse", "agent_id": "a-2",
+                    "session_id": "s-2"}),
+        encoding="utf-8")
+    readable = capture / "b-one.json"
+    readable.write_text(
+        json.dumps({"hook_event_name": "PreToolUse", "agent_id": "a-1",
+                    "session_id": "s-1"}),
+        encoding="utf-8")
+    unreadable.chmod(0o000)
+    try:
+        assert _captured_agent_starts(tmp_path / "hooks") == 1
+        assert _session_id_of(tmp_path, None) == "s-1"
+    finally:
+        unreadable.chmod(0o644)
+
+
+def _layout(tmp_path: Path, name: str, files: dict, links: dict) -> Path:
+    """One platform layout: ``files`` relative path -> text, ``links``
+    relative link path -> target path in the same tree."""
+    root = tmp_path / name
+    for rel, text in files.items():
+        path = root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+    for rel, target in links.items():
+        path = root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.symlink_to(root / target, target_is_directory=True)
+    return root
+
+
+def _copy_listing(folders: list, tmp_path: Path) -> list:
+    """The sorted relative file listing the copy's copytree holds after it
+    merges ``folders`` in order, as the copy of the collection does."""
+    dst = tmp_path / "the-copy"
+    if dst.exists():
+        shutil.rmtree(dst)
+    for folder in folders:
+        shutil.copytree(folder, dst, dirs_exist_ok=True)
+    return sorted(one.relative_to(dst).as_posix()
+                  for one in dst.rglob("*") if one.is_file())
+
+
+def test_platform_view_equals_the_copy_beside_links(tmp_path):
+    """Differential (co-final-product-343-C1-1): for acyclic layouts with
+    sibling, nested and cross-root links, the one merged view holds
+    exactly the file listing the copy's copytree holds -- a link's files
+    stand at the link's path AND at their own path, and the top folders
+    share nothing: a link walked in one top folder never steals a folder
+    of another top folder."""
+    from tests.e2e.probe import _platform_view
+
+    sibling = _layout(
+        tmp_path, "sibling",
+        {"top.json": "{}", "real/one.json": "{}", "real/sub/two.json": "{}"},
+        {"a-link": "real"})
+    nested = _layout(
+        tmp_path, "nested",
+        {"alpha/leaf.json": "{}", "alpha/beta/deep.json": "{}",
+         "top.json": "{}"},
+        {"alpha/gamma": "alpha/beta", "outer": "alpha"})
+    first = _layout(
+        tmp_path, "first",
+        {"sub/one.json": "{}"},
+        {"bridge": "../second/north"})
+    second = _layout(
+        tmp_path, "second",
+        {"north/two.json": "{}", "top.json": "{}"},
+        {})
+    cross = [first, second]
+    for folders in ([sibling], [nested], cross):
+        assert sorted(_platform_view(folders)) == _copy_listing(
+            folders, tmp_path), folders

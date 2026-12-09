@@ -1,0 +1,60 @@
+[
+  {
+    "id": "orch1716-read-quiet-empty",
+    "file": "next/tests/e2e/probe.py",
+    "old": "    try:\n        data = Path(path).read_bytes()\n    except (FileNotFoundError, NotADirectoryError):\n        return \"\"",
+    "new": "    try:\n        data = Path(path).read_bytes()\n    except OSError:\n        return \"\"",
+    "tests": [
+      "tests/unit/test_e2e_probe.py::test_read_quiet_split_of_absence_and_fault",
+      "tests/unit/test_co_final_product_343_round.py::test_green_judge_names_a_collection_fault[transcript000]",
+      "tests/unit/test_co_final_product_343_round.py::test_brown_judge_names_a_collection_fault"
+    ],
+    "why": "The one quiet reader swallows every OSError again (ORCH-1716): a transcript that stands and cannot be read comes back as the empty text, the refusal inside it vanishes and both judges answer ok where the run holds a refusal. The absence of a file keeps its quiet answer only in the cured text."
+  },
+  {
+    "id": "orch1716-view-rglob-no-links",
+    "file": "next/tests/e2e/probe.py",
+    "old": "    view: dict = {}\n    for folder in folders:\n        for path in _walk_platform_view(Path(folder), frozenset()):\n            if path.is_file():\n                view[path.relative_to(folder).as_posix()] = path\n    return view",
+    "new": "    view: dict = {}\n    for folder in folders:\n        for path in Path(folder).rglob(\"*\"):\n            if path.is_file():\n                view[path.relative_to(folder).as_posix()] = path\n    return view",
+    "tests": [
+      "tests/unit/test_e2e_probe.py::test_platform_view_enters_a_linked_folder",
+      "tests/unit/test_co_final_product_343_round.py::test_green_judge_follows_the_linked_subagents_folder",
+      "tests/unit/test_co_final_product_343_round.py::test_green_judge_follows_the_linked_workflows_folder"
+    ],
+    "why": "The one merged view walks ``rglob`` again (ORCH-1716), which does not enter a linked folder, while the copy it is said to equal follows it: a subagents or workflows folder that stands behind a link is read as absent, and the judges answer ok where the run without the fault is not ok."
+  },
+  {
+    "id": "orch1716-view-swallowed-listing",
+    "file": "next/tests/e2e/probe.py",
+    "old": "    try:\n        with os.scandir(folder) as entries:\n            listed = sorted(entries, key=lambda entry: entry.name)\n    except FileNotFoundError:\n        return",
+    "new": "    try:\n        with os.scandir(folder) as entries:\n            listed = sorted(entries, key=lambda entry: entry.name)\n    except OSError:\n        return",
+    "tests": [
+      "tests/unit/test_e2e_probe.py::test_platform_view_names_an_unlistable_folder",
+      "tests/unit/test_co_final_product_343_round.py::test_green_judge_names_a_collection_fault[subagents000]"
+    ],
+    "why": "The walker swallows a folder that cannot be listed (ORCH-1716): a subagents folder of mode 000 reads as if it held nothing, no fault of the collection is named and the judges pass a run that holds a refusal. Only the absent folder keeps its quiet return in the cured text."
+  },
+  {
+    "id": "orch1716-view-shared-seen-back",
+    "file": "next/tests/e2e/probe.py",
+    "old": "    view: dict = {}\n    for folder in folders:\n        for path in _walk_platform_view(Path(folder), frozenset()):\n            if path.is_file():\n                view[path.relative_to(folder).as_posix()] = path\n    return view\n\n\ndef _walk_platform_view(folder: Path, ancestry: frozenset) -> Iterator:\n    \"\"\"Yield every path under ``folder``, depth first, each folder's\n    entries sorted by name; the caller keeps the files. The cycle is cut\n    by the walk's own ancestry, never by every folder ever entered\n    (co-final-product-343-C1-1): ``ancestry`` holds the real paths\n    (``os.path.realpath``) of the folders from the root to here, grown by\n    one at each descent, and no folder whose real path is among them is\n    entered -- a link back into its own ancestry ends there, and no cycle\n    walks for ever, while a link to a sibling, to an aunt or into another\n    top folder is walked at its own place, as the copy writes it.\"\"\"\n    real = Path(os.path.realpath(folder))\n    if real in ancestry:\n        return\n    try:\n        with os.scandir(folder) as entries:\n            listed = sorted(entries, key=lambda entry: entry.name)\n    except FileNotFoundError:\n        return\n    for entry in listed:\n        path = Path(entry.path)\n        if entry.is_dir(follow_symlinks=True):\n            yield path\n            yield from _walk_platform_view(path, ancestry | {real})\n        else:\n            yield path",
+    "new": "    view: dict = {}\n    seen: set = set()\n    for folder in folders:\n        for path in _walk_platform_view(Path(folder), seen):\n            if path.is_file():\n                view[path.relative_to(folder).as_posix()] = path\n    return view\n\n\ndef _walk_platform_view(folder: Path, seen: set) -> Iterator:\n    \"\"\"Yield every path under ``folder``, depth first, each folder's\n    entries sorted by name; the caller keeps the files. The cycle is cut\n    by the walk's own ancestry, never by every folder ever entered\n    (co-final-product-343-C1-1): ``ancestry`` holds the real paths\n    (``os.path.realpath``) of the folders from the root to here, grown by\n    one at each descent, and no folder whose real path is among them is\n    entered -- a link back into its own ancestry ends there, and no cycle\n    walks for ever, while a link to a sibling, to an aunt or into another\n    top folder is walked at its own place, as the copy writes it.\"\"\"\n    real = Path(os.path.realpath(folder))\n    if real in seen:\n        return\n    seen.add(real)\n    try:\n        with os.scandir(folder) as entries:\n            listed = sorted(entries, key=lambda entry: entry.name)\n    except FileNotFoundError:\n        return\n    for entry in listed:\n        path = Path(entry.path)\n        if entry.is_dir(follow_symlinks=True):\n            yield path\n            yield from _walk_platform_view(path, seen)\n        else:\n            yield path",
+    "tests": [
+      "tests/unit/test_co_final_product_343_round.py::test_green_judge_reads_a_link_and_its_target_both",
+      "tests/unit/test_co_final_product_343_round.py::test_green_judge_reads_a_nested_link_to_its_aunt",
+      "tests/unit/test_co_final_product_343_round.py::test_green_judge_reads_the_real_folder_behind_a_sibling_link",
+      "tests/unit/test_e2e_probe.py::test_platform_view_equals_the_copy_beside_links"
+    ],
+    "why": "The walker cuts a cycle by every folder ever entered again (co-final-product-343-C1-1): one ``seen`` shared over the whole walk and over every top folder lets a link to a sibling sort before it and steal the real folder's place, so the view misses the files at their own path where the copy's copytree writes them at both paths, and the judge passes a run that holds a refusal."
+  },
+  {
+    "id": "orch1716-driver-record-unreadable-payload-raises",
+    "file": "next/tests/e2e/probe.py",
+    "old": "        try:\n            payload = json.loads(_read_quiet(path))\n        except (OSError, ValueError):  # unparsable, cut inside a\n            # character (C2-1), or standing unreadable\n            # (co-final-product-343-C1-2): no payload\n            continue",
+    "new": "        try:\n            payload = json.loads(_read_quiet(path))\n        except ValueError:  # unparsable, or cut inside a character\n            # (C2-1); a payload standing unreadable raises again\n            continue",
+    "tests": [
+      "tests/unit/test_e2e_probe.py::test_the_driver_record_answers_an_unreadable_payload_quietly"
+    ],
+    "why": "The driver's own record reads the capture through the quiet readers again without answering a payload that stands and cannot be read as no payload (co-final-product-343-C1-2): one unreadable payload beside a readable one raises out of the record of the session that has ended, and the record is not written."
+  }
+]

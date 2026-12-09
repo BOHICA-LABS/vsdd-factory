@@ -10,6 +10,21 @@ missing file never raises, it is ``ok: False``, "not measurable: ..."
 ``tier`` and one record per attempt; each record carries the session result,
 its exit code, the ``killed`` flag, the session id, the platform run records
 copied under ``platform/`` and the captured hook payloads.
+
+Absence is quiet; a file that stands and cannot be read, or a folder that
+cannot be listed, is a fault of the collection and raises to the judges'
+one guard where the collection reads (ORCH-1716). The same raise stands
+at the readers outside :func:`collect` that go through the one quiet
+reader (:func:`_read_quiet`) -- the driver report's event lines and
+stderr (``tests/e2e/run.py``) among them -- while the driver's own record
+of a capture (:func:`_captured_agent_starts`, :func:`_session_id_of`)
+answers a payload that stands and cannot be read as no payload, so the
+first write of the attempt's entry stands; the driver's read of the
+attempt behind that write is the collection's own and raises there,
+before the agent count and the origin verdict are written (ORCH-1859).
+The one merged view of a platform enters a linked folder as the copy's
+``shutil.copytree(..., dirs_exist_ok=True)`` does, and ends where a link
+leads back into its own ancestry, where the copy raises or does not end.
 """
 
 from __future__ import annotations
@@ -25,6 +40,7 @@ import signal
 import subprocess
 import time
 from collections import namedtuple
+from collections.abc import Iterator
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 
@@ -550,7 +566,13 @@ def _session_result_from(path: Path) -> dict:
 
 
 def _captured_agent_starts(capture: Path) -> int:
-    """Distinct agent ids among the captured PreToolUse payloads (D10)."""
+    """Distinct agent ids among the captured PreToolUse payloads (D10).
+    The driver reads the capture for its own record of the attempt, so a
+    payload that stands and cannot be read is no payload here
+    (co-final-product-343-C1-2) and the first write of the attempt's
+    entry stands; the collection's own payload loop
+    (:func:`_attempt_from_dir`) stays loud and raises, in the driver's
+    read of the attempt too (ORCH-1859)."""
     ids = set()
     try:
         paths = sorted(Path(capture).rglob("*.json"))
@@ -561,7 +583,9 @@ def _captured_agent_starts(capture: Path) -> int:
             continue
         try:
             payload = json.loads(_read_quiet(path))
-        except ValueError:  # unparsable, or cut inside a character (C2-1)
+        except (OSError, ValueError):  # unparsable, cut inside a
+            # character (C2-1), or standing unreadable
+            # (co-final-product-343-C1-2): no payload
             continue
         if payload.get("hook_event_name") == "PreToolUse" and payload.get("agent_id"):
             ids.add(payload["agent_id"])
@@ -1466,7 +1490,10 @@ def _attempt_from_dir(run_dir: Path, attempt_dir: Path, *, killed: bool,
 
 def _session_id_of(attempt_dir: Path, result: dict | None) -> str:
     """The session id, from the result or, for a killed attempt that printed
-    none, from the captured payloads (S6R-first-run-15)."""
+    none, from the captured payloads (S6R-first-run-15). The driver reads
+    the capture for its own record of the attempt, so a payload that
+    stands and cannot be read is no payload here
+    (co-final-product-343-C1-2)."""
     given = (result or {}).get("session_id", "")
     if given:
         return str(given)
@@ -1476,7 +1503,10 @@ def _session_id_of(attempt_dir: Path, result: dict | None) -> str:
     except OSError:
         return ""
     for path in paths:
-        payload = _json_quiet(path)
+        try:
+            payload = _json_quiet(path)
+        except OSError:  # a payload standing unreadable is no payload
+            continue
         if isinstance(payload, dict) and payload.get("session_id"):
             return str(payload["session_id"])
     return ""
@@ -1501,7 +1531,9 @@ def _records_of(merged: dict) -> list[dict]:
     """The platform run records, the ``workflows/wf_*.json`` files of the
     one merged view; a truncated, unparsable or too-deep one is
     kept readable (S6R-first-run-21) as the unparsable marker, rather than
-    raised over (co-final-product-11-C1-2)."""
+    raised over (co-final-product-11-C1-2). A record file that stands and
+    cannot be read is a fault of the collection, raised
+    (:func:`_read_quiet`, ORCH-1716)."""
     records = []
     for path in _files_matching(merged, root="workflows", depth=0,
                                 name_glob="wf_*.json"):
@@ -1518,7 +1550,9 @@ def _transcript_of(path: Path) -> list[dict]:
     line too deep to parse at all is skipped
     (co-final-product-11-C1-2). Only a line that parses to an object is
     kept -- the list[dict] signature is the refusals' word, and
-    refused_step_refusals reads ``record.get`` (co-final-product-11-C1-2)."""
+    refused_step_refusals reads ``record.get`` (co-final-product-11-C1-2).
+    A transcript that stands and cannot be read is a fault of the
+    collection, raised (:func:`_read_quiet`, ORCH-1716)."""
     lines = []
     for line in _read_quiet(path).splitlines():
         if not line:
@@ -1532,10 +1566,11 @@ def _transcript_of(path: Path) -> list[dict]:
 def _claude_home(run_dir: Path, attempt_dir: Path):
     """The claude home the attempt ran with, recorded in its command.json
     (S6R-first-run-1): ``--claude-home``, or the home the caller's own
-    environment carried. A command.json that is unreadable, unparsable or
-    too deep to parse at all, an entry that is no object, or a
-    ``claude_home`` that is no non-empty string, is no recorded home
-    (co-final-product-11-C1-2)."""
+    environment carried. A command.json that is absent, unparsable or too
+    deep to parse at all, an entry that is no object, or a ``claude_home``
+    that is no non-empty string, is no recorded home
+    (co-final-product-11-C1-2); one that stands and cannot be read is a
+    fault of the collection (:func:`_read_quiet`, ORCH-1716)."""
     recorded = _json_quiet(attempt_dir / "command.json")
     home = recorded.get("claude_home", "") if isinstance(recorded, dict) else ""
     if isinstance(home, str) and home:
@@ -1550,13 +1585,54 @@ def _platform_view(folders: list) -> dict:
     copy's ``shutil.copytree(..., dirs_exist_ok=True)`` merges them, and
     the copy is then read -- sorted -- from the one merged tree. The
     read-only collection reads the one view where the copy reads the one
-    tree (co-final-product-11-C1-1)."""
+    tree (co-final-product-11-C1-1).
+
+    The walk enters a linked folder as the copy does (ORCH-1716): a folder
+    reached through a link is walked where it stands, so a linked folder's
+    files stand in the view at the link's path AND at their own path
+    whenever their own folder is walked too -- whichever way the link
+    points (a sibling, a nested folder's aunt, another top folder), the
+    copy writes them at both paths and so does the view. The two
+    functions share nothing between the top folders: each walk cuts only
+    its own cycles, by the walk's own ancestry
+    (co-final-product-343-C1-1). A folder that cannot be listed is a
+    fault of the collection, raised to the caller -- the judges' one
+    guard answers ``the run's attempts do not read`` (ORCH-1716); a top
+    folder whose listing says it is gone reads as if it held nothing, as
+    the ``rglob`` walk always read it."""
     view: dict = {}
     for folder in folders:
-        for path in Path(folder).rglob("*"):
+        for path in _walk_platform_view(Path(folder), frozenset()):
             if path.is_file():
                 view[path.relative_to(folder).as_posix()] = path
     return view
+
+
+def _walk_platform_view(folder: Path, ancestry: frozenset) -> Iterator:
+    """Yield every path under ``folder``, depth first, each folder's
+    entries sorted by name; the caller keeps the files. The cycle is cut
+    by the walk's own ancestry, never by every folder ever entered
+    (co-final-product-343-C1-1): ``ancestry`` holds the real paths
+    (``os.path.realpath``) of the folders from the root to here, grown by
+    one at each descent, and no folder whose real path is among them is
+    entered -- a link back into its own ancestry ends there, and no cycle
+    walks for ever, while a link to a sibling, to an aunt or into another
+    top folder is walked at its own place, as the copy writes it."""
+    real = Path(os.path.realpath(folder))
+    if real in ancestry:
+        return
+    try:
+        with os.scandir(folder) as entries:
+            listed = sorted(entries, key=lambda entry: entry.name)
+    except FileNotFoundError:
+        return
+    for entry in listed:
+        path = Path(entry.path)
+        if entry.is_dir(follow_symlinks=True):
+            yield path
+            yield from _walk_platform_view(path, ancestry | {real})
+        else:
+            yield path
 
 
 def _files_matching(merged: dict, root: str, depth: int | None,
@@ -1851,9 +1927,12 @@ def _empty_record(run_dir: Path) -> dict:
 
 def _run_record_quiet(run_dir: Path) -> dict:
     """run.json as the collection reads it (co-final-product-11-C1-2): a
-    run.json that is unreadable, unparsable or too deep to parse at all
-    reads as the empty record, where the driver's own read-modify-write
-    keeps :func:`_run_record`'s loud read."""
+    run.json that is unparsable or too deep to parse at all reads as the
+    empty record, where the driver's own read-modify-write keeps
+    :func:`_run_record`'s loud read. A run.json that stands and cannot be
+    read raises (ORCH-1716, co-final-product-343-C1-2) -- both judges
+    refuse such a run before the probe is asked
+    (green_checks.py::_unusable, brown_checks.py::_run_json)."""
     record = _json_quiet(Path(run_dir) / "run.json")
     return record if isinstance(record, dict) else _empty_record(run_dir)
 
@@ -1876,9 +1955,21 @@ def _n_of(attempt_dir: Path) -> int:
 
 
 def _read_quiet(path: Path) -> str:
+    """The file's bytes as text, quiet about a file's absence: a missing
+    file -- and one whose lookup fails on a missing folder of the way --
+    reads as the empty text. A file that stands and cannot be read is no
+    empty record but a fault of the collection (ORCH-1716: a transcript of
+    mode 000 read as empty made the judges pass a run that holds a
+    refusal), and its OSError is raised to the caller: the judges' one
+    guard answers ``the run's attempts do not read``. The raise is not the
+    collection's alone: the callers outside :func:`collect` that read
+    through this reader raise with it -- the driver report's event lines
+    and stderr (``tests/e2e/run.py``) among them -- where the driver's own
+    record of a capture (:func:`_captured_agent_starts`,
+    :func:`_session_id_of`) answers an unreadable payload as no payload."""
     try:
         data = Path(path).read_bytes()
-    except OSError:
+    except (FileNotFoundError, NotADirectoryError):
         return ""
     # errors="replace": a transcript or record cut mid-multibyte-character
     # (a killed session, a full disk) reads back with a replacement mark
@@ -1900,9 +1991,10 @@ def _json_text_quiet(text: str):
 
 def _json_quiet(path: Path):
     """The document at ``path`` parsed through the one quiet parse
-    (:func:`_json_text_quiet`), or ``None`` when it cannot be read
-    (OSError) as well: each caller checks the shape it needs
-    (co-final-product-11-C1-2)."""
+    (:func:`_json_text_quiet`), or ``None`` when the file is absent:
+    each caller checks the shape it needs (co-final-product-11-C1-2).
+    A file that stands and cannot be read is a fault of the collection
+    and raises (:func:`_read_quiet`, ORCH-1716)."""
     return _json_text_quiet(_read_quiet(path))
 
 
