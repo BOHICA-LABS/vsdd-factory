@@ -413,6 +413,14 @@ def test_the_validate_check_hears_a_refused_walled_file(tmp_path, monkeypatch):
         "again"), failed
     assert "HS-77" not in failed[0]["text"], failed
     assert str(root) not in failed[0]["text"], failed
+    # ORCH-1896: the whole walled answer, read as JSON, carries no
+    # interpreter's text — no root, no scenario's name, no errno — so an
+    # extra key on the walled problem, or a second problem beside it, that
+    # carries ``str(exc)`` is seen by no field-shaped assertion
+    dumped = json.dumps(walled, default=str)
+    assert "HS-77" not in dumped, dumped
+    assert str(root) not in dumped, dumped
+    assert "Errno" not in dumped, dumped
 
     # an admitted caller's error reads the base's check_failed answer, the
     # interpreter's text and the absolute place in it; its refusal is
@@ -565,6 +573,64 @@ def test_the_spikes_check_folds_the_place_it_cannot_enter(
     assert walled[0]["fix"] == (
         "the product-owner gives the folder read and search permission "
         "again, then runs vsdd status again"), walled
+
+    # the same no-key, no-terminal caller among the walled ones (B7 of the
+    # r2 review: the spikes check's own ask of the admission hears it too)
+    no_key = status_checks._check_spikes(
+        root, {},
+        SimpleNamespace(root=root, caller_key="", stdin_tty=False))
+    assert len(no_key) == 1, (no_key,)
+    assert no_key[0]["code"] == "spikes_unreadable", no_key
+    assert no_key[0]["text"] == (
+        "1 place inside the holdout wall cannot be read; the product-owner "
+        "runs: vsdd status"), no_key
+    assert "_spikes" not in no_key[0]["text"], no_key
+    assert str(root) not in no_key[0]["text"], no_key
+    assert no_key[0]["fix"] == (
+        "the product-owner gives the folder read and search permission "
+        "again, then runs vsdd status again"), no_key
+    # the roster walk (the confirm's M-B7: the spikes check's own ask over
+    # every row of the shipped wall table): a walled row reads the wall's
+    # word, an admitted row the folder-named line; beside the rows an agent
+    # type with no row and a well-formed key that names no marker, both
+    # walled
+    roster = _roster()
+    assert _ADMITTED_ROWS <= set(roster), roster
+    walled_walkers: list = []
+    admitted_walkers: list = []
+    for number, row in enumerate(roster):
+        key = (spp.caller_key(root) if row == "main" else
+               write_marker(root, session_id="sess-383-spikes-%d" % number,
+                            agent_type=row))
+        (admitted_walkers if row in _ADMITTED_ROWS else walled_walkers).append(
+            (row, _inv(root, key)))
+    walled_walkers.append(("an agent type with no row", _inv(
+        root, write_marker(root, session_id="sess-383-spikes-no-row",
+                           agent_type="vsdd-factory:no-such-row"))))
+    walled_walkers.append(("a well-formed key that names no marker",
+                           _inv(root, "0123456789abcdef" * 2)))
+    walker_answers: list = []
+    for who, asking in walled_walkers:
+        walled_walked = status_checks._check_spikes(root, {}, asking)
+        walker_answers += walled_walked
+        assert len(walled_walked) == 1, (who, walled_walked)
+        assert walled_walked[0]["text"] == (
+            "1 place inside the holdout wall cannot be read; the "
+            "product-owner runs: vsdd status"), (who, walled_walked)
+        assert "_spikes" not in walled_walked[0]["text"], (who, walled_walked)
+        assert str(root) not in walled_walked[0]["text"], (who, walled_walked)
+    for who, asking in admitted_walkers:
+        admitted_walked = status_checks._check_spikes(root, {}, asking)
+        assert len(admitted_walked) == 1, (who, admitted_walked)
+        assert ".factory/holdout/evaluations/_spikes" in \
+            admitted_walked[0]["text"], (who, admitted_walked)
+    # ORCH-1896's hold over the whole walled answer, the two callers' both
+    # and every walked walled row with them: no folder's name, no root, no
+    # errno in any field or problem of them
+    dumped = json.dumps(walled + no_key + walker_answers, default=str)
+    assert "_spikes" not in dumped, dumped
+    assert str(root) not in dumped, dumped
+    assert "Errno" not in dumped, dumped
 
 
 def test_the_spikes_check_is_silent_on_a_readable_tree(tmp_path):
@@ -868,24 +934,59 @@ def test_the_checks_handler_hears_the_wall_for_every_check(
                             agent_type=_IMPL)
     walled_inv = _inv(root, impl_key)
     admitted_inv = _inv(root, "", tty=True)
+    # the roster walk (the confirm's M-B3, the reviewer's smallest cure: the
+    # main session's key beside the no-key caller): EVERY row of the shipped
+    # wall table through the same handler — the main row by its own marker,
+    # each agent row by a marker of its own — and beside the rows an agent
+    # type with no row and a well-formed key that names no marker. Every row
+    # the wall denies reads the refusal line and the wall's remedy; the
+    # admitted rows read the base's line.
+    walled_walkers: list = []
+    admitted_walkers: list = []
+    roster = _roster()
+    assert "main" in roster and _ADMITTED_ROWS <= set(roster), roster
+    for number, row in enumerate(roster):
+        key = (spp.caller_key(root) if row == "main" else
+               write_marker(root, session_id="sess-383-handler-%d" % number,
+                            agent_type=row))
+        (admitted_walkers if row in _ADMITTED_ROWS else walled_walkers).append(
+            (row, _inv(root, key)))
+    walled_walkers.append(("an agent type with no row", _inv(
+        root, write_marker(root, session_id="sess-383-handler-no-row",
+                           agent_type="vsdd-factory:no-such-row"))))
+    walled_walkers.append(("a well-formed key that names no marker",
+                           _inv(root, "0123456789abcdef" * 2)))
     for check_id in ("commands", "records", "validate"):
         monkeypatch.setattr(status_checks, f"_check_{check_id}",
                             lambda *a, **k: (_ for _ in ()).throw(exc))
-        walled = status_checks.checks(root, {}, walled_inv)
-        failed = [p for p in walled if p["code"] == "check_failed"]
-        assert len(failed) == 1, (check_id, failed, walled)
-        assert failed[0]["text"] == (
-            f"the {check_id} check could not run: PermissionError: "
-            ".factory/holdout: a file inside the holdout cannot be "
-            "read"), (check_id, failed)
-        assert failed[0]["fix"] == (
-            "the product-owner gives the folder read and search permission "
-            "again"), (check_id, failed)
-        admitted = status_checks.checks(root, {}, admitted_inv)
-        failed = [p for p in admitted if p["code"] == "check_failed"]
-        assert len(failed) == 1, (check_id, failed, admitted)
-        assert "[Errno 13]" in failed[0]["text"], (check_id, failed)
-        assert str(root) in failed[0]["text"], (check_id, failed)
+        # the walled callers walk the implementer, the call with no key and
+        # no terminal (B3 of the r2 review: the one handler's own ask hears
+        # that call too) and every denied row and key shape of the roster
+        for who, asking in ([("the implementer", walled_inv),
+                             ("no key and no terminal",
+                              _inv(root, "", tty=False))] + walled_walkers):
+            walled = status_checks.checks(root, {}, asking)
+            failed = [p for p in walled if p["code"] == "check_failed"]
+            assert len(failed) == 1, (check_id, who, failed, walled)
+            assert failed[0]["text"] == (
+                f"the {check_id} check could not run: PermissionError: "
+                ".factory/holdout: a file inside the holdout cannot be "
+                "read"), (check_id, who, failed)
+            assert failed[0]["fix"] == (
+                "the product-owner gives the folder read and search permission "
+                "again"), (check_id, who, failed)
+            # ORCH-1896's hold over the whole walled answer: no root, no
+            # scenario's name, no errno in any field, key or problem of it
+            dumped = json.dumps(walled, default=str)
+            assert "HS-9" not in dumped and str(root) not in dumped, dumped
+            assert "Errno" not in dumped, dumped
+        for who, asking in ([("no key on a terminal", admitted_inv)]
+                            + admitted_walkers):
+            admitted = status_checks.checks(root, {}, asking)
+            failed = [p for p in admitted if p["code"] == "check_failed"]
+            assert len(failed) == 1, (check_id, who, failed, admitted)
+            assert "[Errno 13]" in failed[0]["text"], (check_id, who, failed)
+            assert str(root) in failed[0]["text"], (check_id, who, failed)
         monkeypatch.undo()
     # a walled error that names no holdout place is the base's line
     mute = PermissionError(13, "Permission denied",
@@ -942,6 +1043,29 @@ def test_the_lock_problem_folds_when_its_message_names_the_wall(
     assert locks[0]["message"] == message, (locks, data)
     assert not [p for p in data["problems"]
                 if p["code"] == "holdout_walled"], data
+    # the look-alike before the stem (M-D2 of the confirm): a staged
+    # lock_unreadable whose message names a place under the wall behind a
+    # folder named `.factory/holdout-old` — the stem twice in the text —
+    # folds for a walled caller through cmd_validate._judged_path's
+    # predicate, and the absolute place, the errno and the look-alike's own
+    # name ride in no walled answer
+    look = ("the lock of the state directory cannot be read: [Errno 13] "
+            "Permission denied: "
+            f"'{root}/.factory/holdout-old/proj/.factory/holdout/HS-9.md'")
+
+    def staged_look(project, rels=None, *, condition):
+        return [artifacts.Problem(
+            ".factory", "lock_unreadable", look, "error")]
+
+    monkeypatch.setattr(artifact_lock, "tree_problems", staged_look)
+    look_key = write_marker(root, session_id="sess-383-lock-look",
+                            agent_type=_IMPL)
+    code, data, err = cli(root, "validate", "--json", caller=look_key)
+    out = json.dumps(data, default=str)
+    assert "HS-9" not in out and str(root) not in out, (out, err)
+    assert "[Errno 13]" not in out and "holdout-old" not in out, (out, err)
+    worded = [p for p in data["problems"] if p["code"] == "holdout_walled"]
+    assert len(worded) == 1, (worded, data)
 
 
 def _route_exc(root):
@@ -1342,21 +1466,53 @@ def test_the_sections_handler_hears_the_wall(tmp_path, monkeypatch):
     monkeypatch.setattr(status_report, "verbs_of", lambda section: stub)
     impl_key = write_marker(root, session_id="sess-275-section-impl",
                             agent_type=_IMPL)
-    walled = cmd_status._section_checks(root, {}, _inv(root, impl_key))
-    assert len(walled) == len(status_report.SECTIONS), (walled,)
-    for section, problem in zip(status_report.SECTIONS, walled):
-        assert problem["code"] == "check_failed", problem
-        assert problem["text"] == (
-            f"the {section.id} section's checks could not run: "
-            "PermissionError: .factory/holdout: a file inside the holdout "
-            "cannot be read"), problem
-        assert problem["fix"] == status_checks._WALL_REMEDY, problem
-    admitted = cmd_status._section_checks(root, {}, _inv(root, "", tty=True))
-    for section, problem in zip(status_report.SECTIONS, admitted):
-        assert problem["text"] == (
-            f"the {section.id} section's checks could not run: {exc}"), \
-            problem
-        assert "fix what it names" in problem["fix"], problem
+    # the roster walk (the confirm's M-B3: the main session's key and every
+    # row of the wall table at the sections' loop's own ask, beside the
+    # no-key caller): every row the wall denies reads the refusal line and
+    # the wall's remedy, the admitted rows the base's line
+    walled_walkers: list = []
+    admitted_walkers: list = []
+    roster = _roster()
+    assert "main" in roster and _ADMITTED_ROWS <= set(roster), roster
+    for number, row in enumerate(roster):
+        key = (spp.caller_key(root) if row == "main" else
+               write_marker(root, session_id="sess-383-section-%d" % number,
+                            agent_type=row))
+        (admitted_walkers if row in _ADMITTED_ROWS else walled_walkers).append(
+            (row, _inv(root, key)))
+    walled_walkers.append(("an agent type with no row", _inv(
+        root, write_marker(root, session_id="sess-383-section-no-row",
+                           agent_type="vsdd-factory:no-such-row"))))
+    walled_walkers.append(("a well-formed key that names no marker",
+                           _inv(root, "0123456789abcdef" * 2)))
+    # the walled callers walk the implementer and the call with no key and
+    # no terminal (B3 of the r2 review, at the sections' loop's own ask)
+    for who, asking in ([("the implementer", _inv(root, impl_key)),
+                         ("no key and no terminal",
+                          _inv(root, "", tty=False))] + walled_walkers):
+        walled = cmd_status._section_checks(root, {}, asking)
+        assert len(walled) == len(status_report.SECTIONS), (who, walled)
+        for section, problem in zip(status_report.SECTIONS, walled):
+            assert problem["code"] == "check_failed", (who, problem)
+            assert problem["text"] == (
+                f"the {section.id} section's checks could not run: "
+                "PermissionError: .factory/holdout: a file inside the holdout "
+                "cannot be read"), (who, problem)
+            assert problem["fix"] == status_checks._WALL_REMEDY, (who, problem)
+        # ORCH-1896's hold over the whole walled answer: an extra key on the
+        # walled problem, or a second problem beside it, that carries
+        # str(exc) is seen by no field-shaped assertion
+        dumped = json.dumps(walled, default=str)
+        assert "HS-9" not in dumped and str(root) not in dumped, dumped
+        assert "Errno" not in dumped, dumped
+    for who, asking in ([("no key on a terminal", _inv(root, "", tty=True))]
+                        + admitted_walkers):
+        admitted = cmd_status._section_checks(root, {}, asking)
+        for section, problem in zip(status_report.SECTIONS, admitted):
+            assert problem["text"] == (
+                f"the {section.id} section's checks could not run: {exc}"), \
+                (who, problem)
+            assert "fix what it names" in problem["fix"], (who, problem)
 
 
 def test_the_machine_fault_s_detail_carries_the_walls_word(
@@ -1519,7 +1675,11 @@ def test_names_place_under_holdout_takes_no_backslash_folder():
     """The second check's part 4 on r2-C2-1: a backslash in an error's
     text names a file of its own, no folder of the wall — the product
     runs on macOS and Linux, where the backslash is the name's own
-    letter. ``.factory\\holdout-notes`` is a folder outside the wall."""
+    letter. ``.factory\\holdout-notes`` is a folder outside the wall. And
+    the look-alike BEFORE the stem (M-D2 of the confirm, the r2 review's
+    D2): the stem stands twice in the text, a folder named
+    ``.factory/holdout-old`` before it, and the place under the wall is
+    named all the same — the predicate ``cmd_validate._judged_path`` asks."""
     from vsdd.state.artifacts import names_place_under_holdout
 
     assert names_place_under_holdout(
@@ -1528,6 +1688,15 @@ def test_names_place_under_holdout_takes_no_backslash_folder():
         "cannot read .factory\\holdout\\x.md: boom") is False
     assert names_place_under_holdout(
         "cannot read '<root>/.factory/holdout/x.md': boom") is True
+    assert names_place_under_holdout(
+        "[Errno 13] Permission denied: "
+        "'/p/.factory/holdout-old/proj/.factory/holdout/HS-9.md'") is True
+    assert names_place_under_holdout(
+        "cannot read "
+        ".factory/holdout-old/proj/.factory/holdout/HS-9.md") is True
+    assert names_place_under_holdout(
+        "cannot read .factory/holdout/HS-9.md beside "
+        ".factory/holdout-old/x.md") is True
 
 
 def test_the_folded_fix_promises_the_reading_where_validate_sees_not(
@@ -1659,7 +1828,6 @@ def test_the_wall_admits_by_the_row_for_every_row_and_every_key(tmp_path):
     key whose marker was already read once all read the fold; the
     product-owner's key on its first call and a call with no key on a
     terminal read the base's lines."""
-    _skip_if_root()
     root, home, _run_id = _world(tmp_path)
     roster = _roster()
     assert {"main", "other", _IMPL, "vsdd-factory:spike-runner",
@@ -1712,7 +1880,6 @@ def test_the_wall_holds_however_the_project_s_place_is_named(tmp_path):
     where the project's place is taken as it is written and not where it
     resolves (the link's problems are then shown through the linked
     place)."""
-    _skip_if_root()
     root, home, _run_id = _world(tmp_path)
     place = root / ".factory" / "stories" / "E-9"
     place.mkdir(parents=True)
@@ -1745,6 +1912,81 @@ def test_the_wall_holds_however_the_project_s_place_is_named(tmp_path):
     assert "HS-77" not in out and "S-9.77" not in out, out
 
 
+def test_the_uncommitted_line_walks_the_rows_and_the_keys(tmp_path):
+    """The uncommitted line's own admission, walked over every row of the
+    shipped wall table and every shape of a key through ``status --json``
+    in the record world (the reviewer's K1u and K4u of the r2 review): a
+    caller the wall does not admit reads ``1 path(s) inside the holdout
+    wall ...`` and no name of the record; a caller the wall admits reads
+    the base's line that names ``holdout/evaluations/``. RED first with
+    the line's own ask widened to admit the ``-reviewer`` rows (the three
+    reviewer rows then read the base's line, K1u), and with the line
+    admitting the product-owner alone among the callers that carry a key
+    (the holdout evaluator and the scenario reviewer then read the wall's
+    word, K4u, which opens no walled cell and is held all the same once
+    the admitted callers' lines are pinned here)."""
+    root, home, _run_id = _world(tmp_path)
+    from .state_fixtures import git as state_git
+
+    state_git(root / ".factory", "add", "-A", "--", "holdout")
+    state_git(root / ".factory", "-c", "user.name=Factory Test",
+              "-c", "user.email=factory@example.test",
+              "commit", "-qm", "factory: the holdout scenario")
+    record = root / HOLDOUT / "evaluations" / "c-1" / "x.json"
+    record.parent.mkdir(parents=True)
+    record.write_text('{"nope": true, "marker": "ZEBRA-QUARTZ"}\n',
+                      encoding="utf-8")
+    base = ("the state directory holds uncommitted changes: "
+            "?? holdout/evaluations/")
+    word = ("1 path(s) inside the holdout wall hold uncommitted changes; "
+            "the product-owner runs: vsdd status")
+
+    def walked(who, key="", **how):
+        texts, out = _status_texts(root, home, key, **how)
+        return texts.get("uncommitted_state"), out, who
+
+    roster = _roster()
+    assert {"vsdd-factory:code-reviewer", "vsdd-factory:security-reviewer",
+            "vsdd-factory:ui-reviewer"} <= set(roster), roster
+    for number, row in enumerate(roster):
+        key = (spp.caller_key(root) if row == "main" else
+               write_marker(root, session_id="sess-383-walk-%d" % number,
+                            agent_type=row))
+        text, out, who = walked(row, key)
+        if row in _ADMITTED_ROWS:
+            assert text == base, (who, text)
+        else:
+            assert text == word, (who, text)
+            assert "x.json" not in out, (who, out)
+            assert "evaluations" not in out, (who, out)
+            assert str(root) not in out, (who, out)
+    # the key shapes beside the rows
+    # M-K1u of the confirm: an agent type with no row of the wall table —
+    # the "other" row the shipped table denies — reads the wall's word
+    text, out, who = walked("an agent type with no row",
+                            write_marker(root, session_id="sess-383-walk-norow",
+                                         agent_type="vsdd-factory:no-such-row"))
+    assert text == word, (who, text)
+    assert "evaluations" not in out and str(root) not in out, (who, out)
+    text, out, who = walked("no key and no terminal")
+    assert text == word, (who, text)
+    assert "evaluations" not in out and str(root) not in out, (who, out)
+    text, _out, who = walked("no key on a terminal", terminal=True)
+    assert text == base, (who, text)
+    text, out, who = walked("a well-formed key that names no marker",
+                            "0123456789abcdef" * 2)
+    assert text == word, (who, text)
+    assert "evaluations" not in out, (who, out)
+    once = write_marker(root, session_id="sess-383-walk-owner",
+                        agent_type=_OWNER)
+    text, _out, who = walked("the product-owner's key on its first call",
+                             once)
+    assert text == base, (who, text)
+    text, _out, who = walked("the same key again: a marker is read once",
+                             once)
+    assert text == word, (who, text)
+
+
 def test_an_error_names_the_holdout_behind_every_boundary_the_ruling_lists():
     """The pass's sentence C held for each boundary, not for the slash
     alone: an error names a holdout place where ``.factory/holdout`` stands
@@ -1766,3 +2008,13 @@ def test_an_error_names_the_holdout_behind_every_boundary_the_ruling_lists():
     for behind in ("-notes/x.md", "s/x.md", ".bak/x.md", "_old", "2/x.md"):
         text = "cannot read .factory/holdout" + behind
         assert names_holdout_place(text) is False, text
+    # the look-alike before the stem (D2 of the r2 review): a project
+    # placed under a folder named `.factory/holdout-old/` — the stem then
+    # stands twice in the text, the look-alike first, the wall's second,
+    # and the place is named all the same
+    for text in ("[Errno 13] Permission denied: "
+                 "'/p/.factory/holdout-old/proj/.factory/holdout/"
+                 "HS-77.md'",
+                 "cannot read "
+                 ".factory/holdout-old/proj/.factory/holdout/HS-77.md"):
+        assert names_holdout_place(text) is True, text

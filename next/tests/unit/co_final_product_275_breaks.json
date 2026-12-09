@@ -437,5 +437,118 @@
    "tests/unit/test_co_final_product_275_round.py::test_an_error_names_the_holdout_behind_every_boundary_the_ruling_lists"
   ],
   "why": "The repair's further form (a break of the fork's own walk of the class): a quote behind the stem names no holdout place; the place line then answers nothing for the interpreter's `Permission denied: '<root>/.factory/holdout'` (measured in process), and the one handler of a check that cannot run prints the base's line to every caller. Every test of the round and of the pass stayed green under it, and no cell of the kept play moved (192 cells under Python 3.11); the test holds each boundary the pass's sentence C lists."
+ },
+ {
+  "id": "co-final-product-383-b3-no-key-error-line-base",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "    if reads_holdout(inv):\n        return None",
+  "new": "    if reads_holdout(inv) or not getattr(inv, \"caller_key\", \"\"):\n        return None",
+  "tests": [
+   "tests/unit/test_co_final_product_275_round.py::test_the_checks_handler_hears_the_wall_for_every_check",
+   "tests/unit/test_co_final_product_275_round.py::test_the_sections_handler_hears_the_wall"
+  ],
+  "why": "The r2 review's break B3, laid on the reader's own ask (the pass's (G3)(a) home): the handler of a check that cannot run admits the call with no caller key whatever the terminal, so the no-key, no-terminal caller's status reads the interpreter's error with the walled file's absolute place in the check_failed line. Reader: status_checks.py::_walled_error_line (and cmd_status._section_checks through it); kind of caller: no key and no terminal. The two handler tests walk that caller beside the implementer and read the wall's refusal line."
+ },
+ {
+  "id": "co-final-product-383-b7-spikes-check-no-key-base",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "        if behind_holdout(folder) and not reads_holdout(inv):",
+  "new": "        if (behind_holdout(folder) and not reads_holdout(inv)\n                and bool(getattr(inv, \"caller_key\", \"\"))):",
+  "tests": [
+   "tests/unit/test_co_final_product_275_round.py::test_the_spikes_check_folds_the_place_it_cannot_enter"
+  ],
+  "why": "The r2 review's break B7, laid on the reader's own ask: the spikes check admits the call with no caller key, which then reads `.factory/holdout/evaluations/_spikes cannot be entered; ...` where the wall's word stands. Reader: status_checks.py::_check_spikes; kind of caller: no key and no terminal (the keyed implementer's line and the admitted caller's folder-named line stand unchanged). The test walks that caller among the walled ones."
+ },
+ {
+  "id": "co-final-product-383-k1u-uncommitted-line-admits-the-reviewer-rows",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "    fold = not reads_holdout(inv)\n    records = _porcelain_records(root) if fold else None",
+  "new": "    _k1u_key = getattr(inv, \"caller_key\", \"\")\n    _k1u_type = \"\"\n    if _k1u_key:\n        from .callers import caller as _k1u_caller\n\n        _k1u_type = str((_k1u_caller(_k1u_key, project=getattr(inv, \"root\", None))\n                         or {}).get(\"agent_type\", \"\"))\n    fold = (not reads_holdout(inv)) and \"-reviewer\" not in _k1u_type\n    records = _porcelain_records(root) if fold else None",
+  "tests": [
+   "tests/unit/test_co_final_product_275_round.py::test_the_uncommitted_line_walks_the_rows_and_the_keys"
+  ],
+  "why": "The r2 review's break K1u, laid on the reader's own ask: the uncommitted line's admission takes in the -reviewer rows, whose wall rows deny the holdout, and the code, security and UI reviewers read `?? holdout/evaluations/` in the record world. Reader: status_checks.py::_check_uncommitted; kind of caller: a keyed caller whose agent type ends -reviewer. The record-world walk reads the wall's word for every denied row and the base's line for every admitted row."
+ },
+ {
+  "id": "co-final-product-383-d2-look-alike-before-the-stem-names-no-place",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "    index = rest.find(stem)\n    while index >= 0:\n        after = index + len(stem)\n        if after >= len(rest) or rest[after] in (\"/\", \"'\", '\"', \" \", \"(\",\n                                                 \")\", \"[\", \"]\", \"\\t\"):\n            return True\n        index = rest.find(stem, index + 1)\n    return False",
+  "new": "    index = rest.find(stem)\n    if index >= 0:\n        after = index + len(stem)\n        return after >= len(rest) or rest[after] in (\"/\", \"'\", '\"', \" \",\n                                                     \"(\", \")\", \"[\", \"]\",\n                                                     \"\\t\")\n    return False",
+  "tests": [
+   "tests/unit/test_co_final_product_275_round.py::test_an_error_names_the_holdout_behind_every_boundary_the_ruling_lists"
+  ],
+  "why": "The r2 review's break D2, laid on the text predicate: names_holdout_place judges the FIRST `.factory/holdout` the text meets, so an error whose text carries a look-alike before the stem (a project placed under a folder named `.factory/holdout-old/`) answers False and the walled caller reads the interpreter's text with the absolute place. Predicate: state/artifacts.py::names_holdout_place; place of the stem: a look-alike before it, the stem twice. The boundary test holds the look-alike text, absolute and relative."
+ },
+ {
+  "id": "co-final-product-383-orch-1896-detail-key-on-the-walled-check-failed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "                        \"text\": f\"the {check_id} check could not run: {line}\",\n                        \"fix\": _WALL_REMEDY,",
+  "new": "                        \"text\": f\"the {check_id} check could not run: {line}\",\n                        \"fix\": _WALL_REMEDY,\n                        \"detail\": str(exc),",
+  "tests": [
+   "tests/unit/test_co_final_product_275_round.py::test_the_validate_check_hears_a_refused_walled_file"
+  ],
+  "why": "The ORCH-1896 review's first leak break: the walled check_failed problem gains a `detail` key carrying str(exc) — the interpreter's text with the absolute place and the errno — which cmd_status._section_checks passes on whole to the walled caller's status --json, and no field-shaped assertion sees it. Held by the whole-answer JSON assertion (no root, no HS-77, no Errno) behind the walled half's five assertions, none of which moves."
+ },
+ {
+  "id": "co-final-product-383-orch-1896-second-problem-with-the-error-s-text",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "            else:\n                found = [\n                    {\n                        \"code\": \"check_failed\",\n                        \"text\": f\"the {check_id} check could not run: {line}\",\n                        \"fix\": _WALL_REMEDY,\n                    }\n                ]",
+  "new": "            else:\n                found = [\n                    {\n                        \"code\": \"check_failed\",\n                        \"text\": f\"the {check_id} check could not run: {line}\",\n                        \"fix\": _WALL_REMEDY,\n                    },\n                    {\n                        \"code\": \"check_log\",\n                        \"text\": str(exc),\n                        \"fix\": \"\",\n                    },\n                ]",
+  "tests": [
+   "tests/unit/test_co_final_product_275_round.py::test_the_validate_check_hears_a_refused_walled_file"
+  ],
+  "why": "The ORCH-1896 review's second leak break: the handler answers a second problem beside the walled check_failed whose text is str(exc), the interpreter's text with the absolute place; it rides through _section_checks to the walled caller's status --json beside the count the walled half's len assertion filters by code. Held by the same whole-answer JSON assertion."
+ },
+ {
+  "id": "co-final-product-383-r2-mb3-keyed-no-type-error-line-base",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "    if reads_holdout(inv):\n        return None\n    return _holdout_place_line(exc)",
+  "new": "    _mb3_key = getattr(inv, \"caller_key\", \"\")\n    _mb3_type = \"\"\n    if _mb3_key:\n        from .callers import caller as _mb3_caller\n\n        _mb3_type = str((_mb3_caller(_mb3_key, project=getattr(inv, \"root\", None))\n                         or {}).get(\"agent_type\", \"\"))\n    if reads_holdout(inv) or (_mb3_key and not _mb3_type):\n        return None\n    return _holdout_place_line(exc)",
+  "tests": [
+   "tests/unit/test_co_final_product_275_round.py::test_the_checks_handler_hears_the_wall_for_every_check",
+   "tests/unit/test_co_final_product_275_round.py::test_the_sections_handler_hears_the_wall"
+  ],
+  "why": "The confirm's M-B3, laid on the reader's own ask: the handler of a check that cannot run admits a keyed caller whose marker carries no agent type - the main session's key, and a well-formed key that names no marker - which then reads the interpreter's error with the walled file's absolute place in the check_failed line. Reader: status_checks.py::_walled_error_line (and cmd_status._section_checks through it); kind of caller: a keyed caller whose marker has no agent type. Both handler tests walk the main session's key, a key that names no marker and every roster row beside the no-key caller."
+ },
+ {
+  "id": "co-final-product-383-r2-mb7-spikes-walls-the-implementer-alone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "        if behind_holdout(folder) and not reads_holdout(inv):",
+  "new": "        _mb7_type = \"\"\n        if getattr(inv, \"caller_key\", \"\"):\n            from .callers import caller as _mb7_caller\n\n            _mb7_type = str((_mb7_caller(getattr(inv, \"caller_key\", \"\"), project=getattr(inv, \"root\", None))\n                             or {}).get(\"agent_type\", \"\"))\n        if (behind_holdout(folder) and not reads_holdout(inv)\n                and _mb7_type == \"vsdd-factory:implementer\"):",
+  "tests": [
+   "tests/unit/test_co_final_product_275_round.py::test_the_spikes_check_folds_the_place_it_cannot_enter"
+  ],
+  "why": "The confirm's M-B7, laid on the reader's own ask: the spikes check walls only the implementer among the callers that carry a key, so a keyed denied row (the code reviewer, the main session, a type with no row) reads `.factory/holdout/evaluations/_spikes cannot be entered; ...` with the walled place named. Reader: status_checks.py::_check_spikes; kind of caller: a keyed caller whose agent type is not the implementer's. The test walks every roster row and the two key shapes through the check. AS SPELLED (levelled in words at the take of round co-final-product-383 from its journal, 2026-12-09): the break walls the implementer alone among all callers, so it also admits the call with no key and no terminal, and the named test is red first at that call's assertion, which stood in the first pass's file, before the roster walk; the walk's keyed rows are guarded by no row of this table (co-final-product-275-r2-X1, left for a builder: its rider names the re-spelling)."
+ },
+ {
+  "id": "co-final-product-383-r2-mk1u-uncommitted-admits-a-type-with-no-row",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "    fold = not reads_holdout(inv)\n    records = _porcelain_records(root) if fold else None",
+  "new": "    fold = not reads_holdout(inv)\n    if fold and str(getattr(inv, \"caller_key\", \"\")):\n        from .callers import caller as _mk1u_caller\n\n        _mk1u_type = str((_mk1u_caller(getattr(inv, \"caller_key\", \"\"), project=getattr(inv, \"root\", None))\n                          or {}).get(\"agent_type\", \"\"))\n        from ..hooks.policy import tables as _mk1u_tables\n\n        try:\n            if _mk1u_type not in _mk1u_tables().walls:\n                fold = False\n        except Exception:\n            fold = False\n    records = _porcelain_records(root) if fold else None",
+  "tests": [
+   "tests/unit/test_co_final_product_275_round.py::test_the_uncommitted_line_walks_the_rows_and_the_keys"
+  ],
+  "why": "The confirm's M-K1u, laid on the reader's own ask: the uncommitted line's fold admits an agent type that has no row of the wall table, which then reads the record's own `?? holdout/evaluations/` where the wall's word stands. Reader: status_checks.py::_check_uncommitted (its own fold ask beside reads_holdout); kind of caller: a keyed caller whose agent type has no row. The record-world walk names the shape and reads no 'evaluations' in the walled answer. AS SPELLED (levelled in words at the take of round co-final-product-383 from its journal, 2026-12-09): the break admits every keyed caller whose type is no key of the wall table, the empty type of the main session's key and of a key that names no marker among them, so the named test is red first at the row main of the roster walk, which stood in the first pass's file, before the lines of the type with no row; those lines are guarded by no row of this table (co-final-product-275-r2-X1, left for a builder: its rider names the re-spelling)."
+ },
+ {
+  "id": "co-final-product-383-r2-md2-place-under-first-occurrence-only",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "    return rest.find(stem + \"/\") >= 0",
+  "new": "    found = rest.find(stem)\n    return found >= 0 and rest.find(stem + \"/\", found) == found",
+  "tests": [
+   "tests/unit/test_co_final_product_275_round.py::test_names_place_under_holdout_takes_no_backslash_folder",
+   "tests/unit/test_co_final_product_275_round.py::test_the_lock_problem_folds_when_its_message_names_the_wall"
+  ],
+  "why": "The confirm's M-D2, laid on the text predicate: names_place_under_holdout, which cmd_validate._judged_path asks, judges only the FIRST `.factory/holdout` the text meets, so a look-alike before the stem - a project placed under `.factory/holdout-old/` - names no place under the wall and the lock's staged message is shown whole to a walled caller. Predicate: state/artifacts.py::names_place_under_holdout; place of the stem: a look-alike before it, the stem twice."
+ },
+ {
+  "id": "co-final-product-383-r2-orch-1896-sections-detail-key",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_status.py",
+  "old": "                        \"text\": f\"the {section.id} section's checks could not run: {line}\",\n                        \"fix\": _WALL_REMEDY,",
+  "new": "                        \"text\": f\"the {section.id} section's checks could not run: {line}\",\n                        \"fix\": _WALL_REMEDY,\n                        \"detail\": str(exc),",
+  "tests": [
+   "tests/unit/test_co_final_product_275_round.py::test_the_sections_handler_hears_the_wall"
+  ],
+  "why": "The confirm's M-1896a on ORCH-1896: the walled problem the sections' loop answers gains a `detail` key carrying str(exc) - the interpreter's text with the absolute place and the errno - which _section_checks passes on whole to the walled caller's vsdd status --json, and the section's field-shaped assertions see it not. Held by the whole-answer JSON assertion (no root, no HS-9, no Errno) the same test now carries beside its field assertions."
  }
 ]
