@@ -133,24 +133,30 @@ def test_page_says_a_closure_that_cannot_be_read_stops_the_gate():
 
 def test_page_names_the_suite_row_for_a_record_that_cannot_be_applied():
     """C1-2: the page's sentence on a record that is served and cannot be
-    applied names the refusal the hand-commit listing gives where it starts
-    its range at the baseline, in a single project and at a hub member
-    alike, and the suite row's line elsewhere; the lint row is judged by
-    its exit where the summary cannot be applied, and a record file that
-    does not parse is a crash of the check."""
+    applied names the refusal the hand-commit listing gives wherever the
+    listing is on — when the record's file does not parse, and when its
+    summary cannot be applied while the listing starts at the baseline —
+    and the suite row's line elsewhere; the lint row is judged by its exit
+    where the summary cannot be applied, and is a crash of the check where
+    the file does not parse."""
     page = " ".join(
         design_path("commands/gate-wave.md").read_text(encoding="utf-8").split())
     assert ("a record that is served and cannot be applied refuses the part "
-            "before any measurement with `history_unmeasured: <reason>` where "
-            "the gate's hand-commit listing starts its range at the baseline "
-            "— the target branch has an upstream or the repository's one "
-            "remote, and no wave before this one is closed — in a single "
-            "project and at a hub member alike; elsewhere it fails the suite "
-            "row with `the baseline could not be applied: <reason>`; the lint "
-            "row is judged by its exit, its metrics naming the error where "
-            "the record's summary cannot be applied; a record file that does "
-            "not parse fails the lint row as a crash of its check, "
-            "`check lint crashed: StoreCorrupt: <reason>`.") in page
+            "before any measurement with `history_unmeasured: <reason>` "
+            "wherever the gate's hand-commit listing is on — the target "
+            "branch's configured remote is one the repository lists and "
+            "fetches the branch of its own name, or the branch names none "
+            "and the repository has one remote — when the record's file does "
+            "not parse, for the listing reads every record first (at a hub "
+            "every member's part whose listing is on is refused by one "
+            "member's file), and when its summary cannot be applied while "
+            "the listing starts at the baseline, no wave before this one "
+            "being closed; elsewhere it fails the suite row with `the "
+            "baseline could not be applied: <reason>`, and the lint row is "
+            "judged by its exit, its metrics naming the error, where the "
+            "summary cannot be applied, or fails as a crash of its check, "
+            "`check lint crashed: StoreCorrupt: <reason>`, where the file "
+            "does not parse.") in page
 
 
 def test_evidence_schema_declares_moved():

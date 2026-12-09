@@ -118,13 +118,16 @@ names (`no_record` in [[record:baseline]]), the rows are judged strict without i
 registry's sentence — the answer's own `metrics.baseline` reading `not applied` on that measure and an
 empty value on an answer served from the record (`metrics.cached`), and no `metrics.baseline_error` at
 the answer's top level — and no failure line of the baseline's own is added; a record that is served and
-cannot be applied refuses the part before any measurement with `history_unmeasured: <reason>` where
-the gate's hand-commit listing starts its range at the baseline — the target branch has an upstream
-or the repository's one remote, and no wave before this one is closed — in a single project and at a
-hub member alike; elsewhere it fails the suite row with `the baseline could not be applied: <reason>`;
-the lint row is judged by its exit, its metrics naming the error where the record's summary cannot
-be applied; a record file that does not parse fails the lint row as a crash of its check, `check lint
-crashed: StoreCorrupt: <reason>`. "When everything left in the wave waits on decisions the run
+cannot be applied refuses the part before any measurement with `history_unmeasured: <reason>`
+wherever the gate's hand-commit listing is on — the target branch's configured remote is one the
+repository lists and fetches the branch of its own name, or the branch names none and the
+repository has one remote — when the record's file does not parse, for the listing reads every
+record first (at a hub every member's part whose listing is on is refused by one member's file),
+and when its summary cannot be applied while the listing starts at the baseline, no wave before this
+one being closed; elsewhere it fails the suite row with `the baseline could not be applied: <reason>`,
+and the lint row is judged by its exit, its metrics naming the error, where the summary cannot be
+applied, or fails as a crash of its check, `check lint crashed: StoreCorrupt: <reason>`, where
+the file does not parse. "When everything left in the wave waits on decisions the run
 returns `needs_human` and the route names them"; a wave whose own gate waits on a decision is not closed,
 and no later wave starts.
 
