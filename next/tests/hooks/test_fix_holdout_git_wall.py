@@ -66,9 +66,10 @@ CASES = json.loads((HERE / "fix_holdout_git_wall_cases.json").read_text(encoding
 CALLERS = {"imp": "vsdd-factory:implementer", "tw": "vsdd-factory:test-writer",
            "dev": "vsdd-factory:devops", "ver": "vsdd-factory:verifier",
            "ca": "vsdd-factory:codebase-analyzer", "po": "vsdd-factory:product-owner",
-           "he": "vsdd-factory:holdout-evaluator", "main": None}
+           "he": "vsdd-factory:holdout-evaluator", "main": None,
+           "tech": "vsdd-factory:technical-writer"}
 #: The callers the wall holds, and the two it does not.
-WALLED = ("imp", "tw", "dev", "ver", "ca", "main")
+WALLED = ("imp", "tw", "dev", "ver", "ca", "main", "tech")
 FREE = ("he", "po")
 SCOPES = ("core", "extended")
 CLASS_DENIED = "read-walls/class_denied"

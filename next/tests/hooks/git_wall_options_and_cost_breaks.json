@@ -1,0 +1,54 @@
+[
+ {
+  "id": "gw368-own-option-table-silent",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "        tables.append(_OWN_OPTIONS[verb])",
+  "new": "        pass",
+  "tests": ["tests/hooks/test_git_wall_options_and_cost.py::test_a_revision_behind_a_whole_option_is_refused",
+            "tests/hooks/test_git_wall_options_and_cost.py::test_the_flag_leaves_a_lawful_call_unanswered",
+            "tests/hooks/test_git_wall_options_and_cost.py::test_calls_the_wall_refuses_keep_their_answer"],
+  "why": "the judged tables stop holding git's own option words: a revision behind --decorate is eaten as --decorate-refs's value again and passes the wall, the lawful --decorate -n 3 is refused by mistake, and a refused --decorate --all loses its answer"
+ },
+ {
+  "id": "gw368-log-entry-gone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "    \"log\": frozenset({\"--decorate\"}),",
+  "new": "",
+  "tests": ["tests/hooks/test_git_wall_options_and_cost.py::test_a_revision_behind_a_whole_option_is_refused"],
+  "why": "log's entry of the own-option table is gone: the word behind log's --decorate is a value again and the battery's revisions pass the wall unjudged"
+ },
+ {
+  "id": "gw368-show-entry-gone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "    \"show\": frozenset({\"--decorate\"}),",
+  "new": "",
+  "tests": ["tests/hooks/test_git_wall_options_and_cost.py::test_show_decorate_judges_the_word_behind"],
+  "why": "show's entry of the own-option table is gone: show --decorate takes the revision word as --decorate-refs's value and the wall never refuses it"
+ },
+ {
+  "id": "gw368-switch-entry-gone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "    \"switch\": frozenset({\"--force\"}),",
+  "new": "",
+  "tests": ["tests/hooks/test_git_wall_options_and_cost.py::test_switch_force_leaves_the_branch_word_an_operand"],
+  "why": "switch's entry of the own-option table is gone: the branch word behind switch --force is eaten as --force-create's value and the wall's judgment never sees it"
+ },
+ {
+  "id": "gw368-the-clause-put-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "    return tuple(sorted({other for table in tables for other in table if other.startswith(name)}))",
+  "new": "    meanings = {other for table in tables for other in table if other.startswith(name)}\n    if any(one != name and one.startswith(name) for one in _OWN_OPTIONS.get(verb, frozenset())):\n        meanings -= _VALUED.get(verb, frozenset())\n    return tuple(sorted(meanings))",
+  "tests": ["tests/hooks/test_git_wall_options_and_cost.py::test_an_abbreviated_own_option_before_a_separator_or_a_count_stays_refused",
+            "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-q6d15-main]",
+            "tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[extended-q6d16-imp]"],
+  "why": "the second pass's clause put back into ::_meanings: an abbreviation of one of git's own options drops the valued names' reading, so `--deco` before `--` or before `-n 3` no longer takes the word behind it as a value and a call the base refuses is left unanswered: the forbidden direction"
+ },
+ {
+  "id": "gw368-value-taker",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py",
+  "old": "                elif any(one in valued for one in meanings) and following is not None:\n                    index += 1",
+  "new": "                elif False and any(one in valued for one in meanings) and following is not None:\n                    index += 1",
+  "tests": ["tests/hooks/test_git_wall_options_and_cost.py::test_a_judged_value_taker_still_takes_its_value"],
+  "why": "a judged value-taker stops taking the next word: the exact name wins so far that its own value-taking is forgotten and the wall refuses the lawful call"
+ }
+]

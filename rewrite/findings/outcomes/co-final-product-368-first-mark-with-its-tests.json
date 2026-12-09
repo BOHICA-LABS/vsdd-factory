@@ -1,0 +1,14 @@
+[
+ {
+  "id": "co-final-product-368-C2-1",
+  "outcome": "rejected",
+  "what_was_done": "BY THE ORCHESTRATING SESSION'S WORD ON THE ROUND'S REPORT (2026-12-09): no further writer's pass; THE FIRST MARK'S PRODUCT IS THE UNIT'S PRODUCT. The entry is of the second pass's clause in hooks/gitrev.py::_meanings alone (an abbreviation of one of git's own options took the option's reading and left 150 texts of the report's second set unanswered that the base refuses): the clause LEAVES: next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py is the first mark's bytes again (dec2152441f5d3c30690f11cc1ba21b236a09635; blob 05f5169e4aa830ce1857cc6fb64456eaee74115f). What pinned the clause's answer is TURNED and kept as the guard of the forbidden direction, by the report's fork, tests and words alone: in next/tests/hooks/fix_holdout_git_wall_cases.json the twenty cells of q6d15 and q6d16 (the abbreviation before a revision word, refused only under the clause) now hold the abbreviation before `-- factory-artifacts`, ruled refuse, with the base's own answer recorded (block, read-walls/class_denied); in next/tests/hooks/test_git_wall_options_and_cost.py the test of the clause is turned into ::test_an_abbreviated_own_option_before_a_separator_or_a_count_stays_refused (three forms, the main session, the implementer and the technical writer); in next/tests/hooks/git_wall_options_and_cost_breaks.json the clause's row is turned into gw368-the-clause-put-back, whose break lays the clause back into ::_meanings and names that test and two of the turned cells. rewrite/spec/topics/git-wall.md is the first mark's bytes but for its limit sentence on abbreviations, which said `the strictest judged reading holds` and now says what the first mark's product does and what git 2.43 was measured to do.",
+  "test": "tests/hooks/test_git_wall_options_and_cost.py::test_an_abbreviated_own_option_before_a_separator_or_a_count_stays_refused; tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled (the cells of q6d15 and q6d16); the break row gw368-the-clause-put-back"
+ },
+ {
+  "id": "co-final-product-368-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "The docstring of next/tests/hooks/test_git_wall_options_and_cost.py::test_an_abbreviation_of_a_valued_name_alone_still_takes_its_value says what was measured: `--decorate-ref` begins the valued names `--decorate-refs` and `--decorate-refs-exclude` alone, the wall takes the next word as its value, and git 2.43.0 itself refuses the word for log and for show as an unrecognized argument (the two verbs take no abbreviation). The assertion is unchanged.",
+  "test": "tests/hooks/test_git_wall_options_and_cost.py::test_an_abbreviation_of_a_valued_name_alone_still_takes_its_value"
+ }
+]

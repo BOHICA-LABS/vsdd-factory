@@ -197,10 +197,25 @@ _STASH_LONGS = frozenset({"--patch", "--patch-with-stat", "--patch-with-raw", "-
                           "--unified", "--dirstat", "--compact-summary", "--function-context",
                           "--word-diff", "--ext-diff", "--textconv"})
 
+#: (ORCH-1843) git's own exact option words that are proper prefixes of a judged name of the
+#: verb, measured at git 2.43.0 to leave the word behind them an operand (``--decorate``
+#: before ``--decorate-refs`` of ``log`` and ``show``; ``--force`` before ``--force-create``
+#: of ``switch``): git reads such a word as itself, so an exact name wins over the prefix it
+#: is, and the word behind it is judged instead of eaten as the judged name's value. The
+#: other pairs the tables held were measured to agree already (``--ignore-rev`` of ``blame``
+#: and ``annotate``, ``--strategy`` of ``cherry-pick`` and ``revert``, ``--patch`` of
+#: ``stash``: git consumes the next word where the wall does too).
+_OWN_OPTIONS = {
+    "log": frozenset({"--decorate"}),
+    "show": frozenset({"--decorate"}),
+    "switch": frozenset({"--force"}),
+}
+
 
 def _judged_tables(verb: str) -> tuple[frozenset, ...]:
     """The option-name tables of the wall for ``verb``: the names a long option word may stand
-    for, whole or by a prefix git takes."""
+    for, whole or by a prefix git takes. One of git's own options whole (:data:`_OWN_OPTIONS`)
+    stands for itself alone."""
     tables = [_VALUED.get(verb, frozenset()), _REVISION_VALUED.get(verb, frozenset()),
               _REFUSED_OPTIONS.get(verb, frozenset())]
     if verb in _FORMATTED:
@@ -218,14 +233,21 @@ def _judged_tables(verb: str) -> tuple[frozenset, ...]:
         tables.append(_BRANCH_LONGS)
     elif verb == "tag":
         tables.append(_TAG_LONGS)
+    if verb in _OWN_OPTIONS:
+        # an exact name wins over the prefix it is (ORCH-1843): `--decorate` is git's own
+        # option, and the word behind it is an operand git judges, not a value
+        tables.append(_OWN_OPTIONS[verb])
     return tuple(tables)
 
 
 def _meanings(verb: str, name: str) -> tuple[str, ...]:
     """The judged names a long option word stands for: the name itself when a table holds it, or
     every judged name it is a prefix of, three characters or more (git takes a long option by
-    any prefix that names one option; ORCH-859, fix-holdout-git-wall-C1-1). An abbreviation of
-    an option the wall does not judge (``--sta`` for ``log``'s ``--stat``) means nothing here."""
+    any prefix that names one option; ORCH-859, fix-holdout-git-wall-C1-1). An option word that
+    is one of git's own options whole (:data:`_OWN_OPTIONS`, ``--decorate``, ``--force``) is
+    that option and never a prefix of another name, so the word behind it is judged (ORCH-1843).
+    An abbreviation of an option the wall does not judge (``--sta`` for ``log``'s ``--stat``)
+    means nothing here."""
     if not name.startswith("--") or len(name) < 3:
         return ()
     tables = _judged_tables(verb)

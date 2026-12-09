@@ -16,7 +16,10 @@ in (ORCH-697, row 72 (B)). A wall, not a narrower permit: where the hook gives n
 a read-only git call (`git show <branch>:<path>`) itself. Every other caller keeps every answer; no permit
 is narrowed. The grammar, `hooks/gitrev.py`, reads the git reader's call at every depth the shell reader
 enters and asks git nothing. A long option word is read as each judged name a prefix git takes can
-mean, three characters or more, the strictest reading holding; an abbreviation of an option the wall
+mean, three characters or more, the strictest reading holding; an option word that is one of git's own
+options whole stands for itself alone (`--decorate` before `--decorate-refs` of `log` and `show`,
+`--force` before `--force-create` of `switch`): the word behind it is judged as git judges it, an
+operand, never a value (ORCH-1843); an abbreviation of an option the wall
 does not judge stays unjudged. A form inside a subshell, a group or a command substitution answers
 as its plain twin where the reader's second reading reads the interior; an interior the judged
 reading cannot read — an opaque segment with no inner — whose words hold `git` is refused as
@@ -147,6 +150,12 @@ beside it, and a `-C` the shell expands for the other verbs of (W7), `worktree a
 refused, the call's place cannot be read; a relative `-C`
 whose `..` climbs over a symbolic link, read at its lexical form; a repository nested in a hub's tree; and
 the object store read without git (`.git/objects`, `packed-refs`): a limit of 1.0, a finding of its own.
+Of a call's options the wall still cannot tell an abbreviation git takes for a judged name from the name's
+whole form: it reads the word as every judged name it begins, refused where one refuses, a value judged
+where one takes a revision, and otherwise, where it begins a value-taking name, the next word is taken as
+that value and not judged. Where git takes the abbreviation the word is a value for git too; where git
+takes none (git 2.43 takes no abbreviation for `log` and `show` and refuses an unknown or ambiguous one
+outright) git itself refuses the call. An option the tables do not judge stays unjudged by name.
 Row 72's (C), after 1.0, closes the class: git asked, read-only, whether each revision read and the
 place's HEAD lie in HEAD's own history (`merge-base --is-ancestor`).
 

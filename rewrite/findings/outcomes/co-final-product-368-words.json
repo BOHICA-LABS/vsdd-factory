@@ -1,0 +1,8 @@
+[
+ {
+  "id": "ORCH-1843",
+  "outcome": "fixed",
+  "what_was_done": "WORDS ALONE, AFTER THE INDEPENDENT LOOK AT THE UNIT'S STATE (the mark co-final-product-368-first-mark-with-its-tests, 2a562d5732e92794282876f60469f2099a6da5a0), by the orchestrating session's ruling for a minor in words that a look left open; no product byte, no test, no cell and no row moved. (1) rewrite/spec/topics/git-wall.md, ONE CLAUSE of the limit sentence on a call's options: `and where it begins a value-taking name the next word is taken as that value and not judged` was false where a word begins a revision-taking name and a value-taking name at once (the look counted 26 such words over log, show, blame, annotate, branch, commit and format-patch: `log --de main -1` is refused, the next word judged among the values: the wall is stricter than the page said); it now reads, in the look's words, `and otherwise, where it begins a value-taking name, the next word is taken as that value and not judged`, as hooks/gitrev.py::_split reads it (the revision-taking reading is asked first, the value-taking one in the branch behind it). (2) next/tests/hooks/test_git_wall_options_and_cost.py, THE COMMENT AT REFUSED_FORMS: it said that for `switch --force` only the main session's answer shows the wall's judgment; played through the shipped launcher on the state, each of the seven walled callers of the landed list (imp, tw, dev, ver, ca, main, tech) answers `git -C <wt> switch --force nosuchbranch` with read-walls/class_denied; the comment says so.",
+  "test": "rewrite/tools/spec_lint.py (0 problems); tests/hooks/test_git_wall_options_and_cost.py and tests/lint through the queue; no assertion changed"
+ }
+]
