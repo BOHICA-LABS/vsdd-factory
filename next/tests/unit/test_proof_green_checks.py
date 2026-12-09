@@ -3034,8 +3034,16 @@ def test_worktree_list_reads_a_path_that_is_no_utf8(tmp_path):
     byte that is no UTF-8 is known beside the clean ones and the listing
     never empties -- the command sentence in the clean worktree stays a
     command a method names, where the sealed judge's reader caught the
-    decode and answered no worktree of the project at all."""
+    decode and answered no worktree of the project at all.
+
+    ORCH-1963: a file system that refuses a name that is no UTF-8 can
+    hold no such worktree (the hosted macOS legs: git's child ends with
+    `Illegal byte sequence`); there, and only there, the test is skipped
+    and says so, and the reader's decoding is held on every platform by
+    the test that follows. Every other failure of git's child, and that
+    one on any other platform, fails the test as before."""
     import os
+    import sys
 
     run = world(tmp_path / "nonutf8")
     project = run / "project"
@@ -3046,8 +3054,14 @@ def test_worktree_list_reads_a_path_that_is_no_utf8(tmp_path):
     # git's child is the folder's only maker: the in-process wrappers of
     # the suite refuse a name that is no UTF-8 (tests/conftest.py), a
     # subprocess does not
-    subprocess.run(["git", "-C", str(project), "worktree", "add",
-                    os.fsdecode(odd)], check=True, capture_output=True)
+    made = subprocess.run(["git", "-C", str(project), "worktree", "add",
+                           os.fsdecode(odd)], check=False, capture_output=True)
+    if (made.returncode != 0 and sys.platform == "darwin"
+            and b"Illegal byte sequence" in made.stderr):
+        pytest.skip("this file system refuses a name that is no UTF-8 "
+                    "(git's child: Illegal byte sequence), so no worktree "
+                    "of such a name can stand here (ORCH-1963)")
+    made.check_returncode()  # every other failure fails the test, as before
     marked_odd = odd.decode("utf-8", "replace")
     listed = GC._worktree_paths(str(project))
     assert os.path.normpath(str(clean)) in listed
@@ -3058,6 +3072,49 @@ def test_worktree_list_reads_a_path_that_is_no_utf8(tmp_path):
     row = by_name(report)["prompts_wave"]
     assert not row["ok"] and "a method names" in row["text"], row["text"]
     assert "make" in row["text"], row["text"]
+
+
+def test_worktree_list_decodes_a_listing_that_is_no_utf8(tmp_path, monkeypatch):
+    """ORCH-1963, the half of the test above that needs no file system:
+    git's porcelain listing is handed to the reader in bytes by a stand-in
+    git (the bound test's form: a script first on the PATH, every other
+    call handed to the real git), with the project's own line, one clean
+    path and one path whose last byte is no UTF-8. The reader names all
+    three, the odd one with a replacement character in the byte's place:
+    the listing never empties (ORCH-1549)."""
+    import os
+    import shutil
+
+    project = tmp_path / "project"
+    project.mkdir()
+    clean = tmp_path / "elsewhere"
+    odd = os.fsencode(str(tmp_path / "odd")) + b"\xff"
+    entry = b"\nHEAD " + b"0" * 40 + b"\nbranch refs/heads/"
+    listing = tmp_path / "listing"
+    listing.write_bytes(
+        b"worktree " + os.fsencode(str(project)) + entry + b"main\n\n"
+        + b"worktree " + os.fsencode(str(clean)) + entry + b"elsewhere\n\n"
+        + b"worktree " + odd + entry + b"odd\n\n")
+    bindir = tmp_path / "bin"
+    bindir.mkdir()
+    real_git = shutil.which("git")  # read before the PATH is led
+    standin = bindir / "git"
+    standin.write_text("#!/bin/sh\n"
+                       "case \"$*\" in\n"
+                       "*\" worktree list \"*)\n"
+                       f"  exec /bin/cat '{listing}'\n"
+                       "  ;;\n"
+                       "esac\n"
+                       f'exec {real_git} "$@"\n')
+    standin.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{bindir}{os.pathsep}{os.environ['PATH']}")
+    GC._worktree_paths.cache_clear()
+    listed = GC._worktree_paths(str(project))
+    marked_odd = odd.decode("utf-8", "replace")
+    assert marked_odd.endswith("odd\ufffd"), marked_odd
+    assert listed == frozenset(
+        os.path.normpath(one)
+        for one in (str(project), str(clean), marked_odd)), listed
 
 
 def test_judging_lays_no_platform_into_the_run(tmp_path, monkeypatch):
