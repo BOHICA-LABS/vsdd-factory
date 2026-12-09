@@ -16,7 +16,10 @@ mode, for a part of mode ``none`` the ``[commands]`` key the part's
 command reads, and for a finding part of mode ``exit`` whose command failed
 at the baseline and whose report key is not configured the key, the exit
 code, at which gates the excuse holds and when it ends, and what the
-command said at the base (ORCH-481; the rulings (2) and (6) of 2026-12-05).
+command said at the base (ORCH-481; the rulings (2) and (6) of 2026-12-05);
+for the tests part of mode ``exit`` whose command did not pass at the
+baseline, the line that says what the record then does at the gates, in
+words of its own (ORCH-1025).
 An absent record or key gives ``survey-plan`` 5.1's line,
 never an empty section — an absent baseline record says so by name; a
 baseline that cannot serve is the line ``baseline: <error>``.
@@ -190,6 +193,57 @@ def _sarif_parts() -> set:
     return {row.name for row in PARTS if row.measure == "sarif"}
 
 
+def _suite_parts() -> set:
+    """The baseline part's names whose rows measure a JUnit report, read from
+    gates/baseline.py's ``PARTS`` the way ``_sarif_parts`` reads the finding
+    rows: the packet's line for a part in mode ``exit`` is written for it in
+    words of its own (ORCH-1025)."""
+    from ...gates.baseline import PARTS
+
+    return {row.name for row in PARTS if row.measure == "junit"}
+
+
+def _tests_exit_words(status: int, command: str) -> str:
+    """The packet's line for the tests part in mode ``exit`` whose command
+    did not pass at the baseline (ORCH-1025), in words of its own — never the
+    finding parts' sentence, which names an unset report key, untrue of
+    tests. The line says what the record then does at the gates, as the
+    judge reads the record (gates/baseline.py's ``judge_tests``: a positive
+    status excused while the suite exits the recorded status; a death by
+    signal, in either shape the record holds one, and a cannot-start code,
+    excusing nothing) and as the refusal's remedy names it — the one home of
+    the fifth round's (Z1): a story's green gate, once it has kept a
+    readable report of the suite at that story's base, measures the part
+    again. The line names no step that does not work: a death by signal in
+    the runner's shape is named by the signal's number, the shell's 128
+    above it reads the same way the judge reads it (ORCH-1803), and the
+    boundary value -1 keeps the judge's own words, a command that did not
+    run or one killed by signal 1."""
+    from ...gates.baseline import signal_ended, signal_number
+
+    if status in (126, 127):
+        return (f"[commands] {command} did not run at the baseline (cannot "
+                f"start, exit {status}): every failing case of a story is "
+                "new until a story's green gate measures the part again, "
+                "once it has kept a readable report of the suite at that "
+                "story's base")
+    if signal_ended(status):
+        if status == -1:
+            head = (f"[commands] {command} did not run at the baseline, or "
+                    "was killed by signal 1")
+        else:
+            head = (f"[commands] {command} was killed by signal "
+                    f"{signal_number(status)} at the baseline")
+        return (f"{head}: every failing case of a story is new until a "
+                "story's green gate measures the part again, once it has "
+                "kept a readable report of the suite at that story's base")
+    return (f"[commands] {command} failed at the baseline (exit {status}) "
+            "and wrote no readable report: its failures are excused at the "
+            f"green gate and the wave gate while the suite exits {status}; "
+            "a story's green gate measures the part again once it has kept "
+            "a readable report of the suite at that story's base")
+
+
 def _said_of(reason: str) -> str:
     """What the command said at the base, as the part's reason kept it (the
     ruling (6) of 2026-12-05): the tail after the reason's marker, quoted
@@ -220,6 +274,7 @@ def baseline_parts(root, cycle, detail) -> list:
     commands = _part_commands()
     reports = _part_reports()
     sarif_parts = _sarif_parts()
+    suite_parts = _suite_parts()
     lines: list[str] = []
     for part in record.parts.values():
         lines.append(f"- {_clip_bytes(_scrub(f'{part.name}: {part.mode}', project))}")
@@ -266,6 +321,18 @@ def baseline_parts(root, cycle, detail) -> list:
                     f"release gate's {part.name} row fails on a non-zero exit "
                     f"while no report is readable"
                 )
+            said = _said_of(part.reason)
+            if said:
+                words += f"; the command said at the base: {said}"
+            lines.append(f"- {_clip_bytes(_scrub(words, project))}")
+        if part.mode == "exit" and (part.exit or 0) != 0 \
+                and part.name in suite_parts and part.name in commands:
+            # ORCH-1025: the tests part measured `exit` with a failing status
+            # gets a line in words of its own, what the record then does at
+            # the gates — the finding parts' sentence is never written for it
+            # (its report key is untrue of tests), and the part's own line
+            # keeps what the command said at the base as theirs does.
+            words = _tests_exit_words(part.exit or 0, commands[part.name])
             said = _said_of(part.reason)
             if said:
                 words += f"; the command said at the base: {said}"

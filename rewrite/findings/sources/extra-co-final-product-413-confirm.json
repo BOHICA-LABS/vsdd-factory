@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-413-C1-1",
+    "origin": "co-final-product-413, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py",
+    "problem": "Dead guard added by the ORCH-1025 fix. In baseline_parts, the new branch for the tests part reads `words = _tests_exit_words(part.exit or 0, commands[part.name])` and then `if words:`. `_tests_exit_words` returns a non-empty sentence on every arm (cannot-start, death by signal with the -1 case, positive status), so the false arm can never be taken in the product. Only the three rows of next/tests/unit/co_final_product_413_breaks.json reach it, because their `new` is `return \"\"`: product code is shaped to make the break rows' `why` (\"the packet is silent again\") come true. The confirmer applied each row in an export of the mark e14498a7: all three held, and the false arm was taken only under a break.",
+    "proposed_resolution": "In row_ingest_packet.py::baseline_parts, remove the `if words:` guard of the ORCH-1025 branch and dedent its body. Then re-anchor the three cofp-413 rows of next/tests/unit/co_final_product_413_breaks.json, changing only `old` and `new`. Each `new` should return another arm's sentence, for example the positive-status words in the killed arm. Alternatively keep `return \"\"` and reword each row's `why` so it says that a line without its words is left. Run the breaks tool over the table whole and expect 3/3 held. The named tests are test_fix_baseline_exit.py::test_packet_tests_part_gets_its_own_exit_line and the three tests of test_co_final_product_413_round.py; no assertion changes.",
+    "packages": ["G6a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-413-C1-2",
+    "origin": "co-final-product-413, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/workflows/ingest.md",
+    "problem": "The ORCH-1025 rider leaves one part unbuilt: it asked that any page saying what the ingest packet names for a part be brought level. Only rewrite/spec/records/baseline.md was changed. The close step of rewrite/spec/workflows/ingest.md (package W9) still lists the packet's part lines as 'the measured baseline's parts — a part of mode `none` naming the `[commands]` key it was not measured by —'. It names neither the tests part's new `exit` line (ORCH-1025) nor the finding parts' excuse line (ORCH-481, pre-existing). The page is not on co-final-product-413's path lines in wave-3/paths.txt, so the round named it in its outcome and left it, as its rulings require. Played by the confirmer through the real take and the real spec decision on the mark e14498a7: a tests part recorded {exit, -9} now prints '- [commands] test was killed by signal 9 at the baseline: every failing case of a story is new until a story's green gate measures the part again, once it has kept a readable report of the suite at that story's base; the command said at the base: about to die'. The page does not say this line exists.",
+    "proposed_resolution": "In the close step of rewrite/spec/workflows/ingest.md, after 'a part of mode `none` naming the `[commands]` key it was not measured by', add: 'a finding part measured `exit` with its report key unset naming the excuse and the gates it holds at, and the tests part measured `exit` by a failing status saying in words of its own what that record does at the gates ([[record:baseline]])'. This needs W9's path line for the page. Check it with python3 -B rewrite/tools/spec_lint.py: 0 problems. No code changes.",
+    "packages": ["W9"],
+    "on_slice_path": false
+  }
+]

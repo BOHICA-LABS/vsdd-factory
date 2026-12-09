@@ -95,7 +95,12 @@ signal's: the take leaves a finding command killed by a signal at the base unmea
 a signal killed there as `exit` with the death's status — the negative value where the lane's shell
 `exec`'d the program, the shell's 129 up to 128 + the system's highest signal's number, read at the
 judging, where it did not — and a record that holds a death by signal in either shape excuses nothing at
-any gate, handed a status or not.
+any gate, handed a status or not. At an ingest whose suite died at the take or wrote no readable report,
+the spec decision's packet says beside the part's `exit` row what that record will do at the gates, in
+words of its own: the failures of a positive recorded status are excused at the green gate and the wave
+gate while the suite exits that status, a death by signal or a cannot-start code excuses nothing, and a
+story's green gate measures the part again once it has kept a readable report of the suite at that
+story's base.
 A corrupted record (a summary or page that fails [[schema:baseline]], a page missing, a
 count or digest not met) is strict: the gate fails on everything, and says so in
 `metrics.baseline_error`; `gate ingest` measures again. (This rule is D5 of the unit's plan, as built.

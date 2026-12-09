@@ -16,6 +16,11 @@ configured, never for tests (C1-1); the no-measure rule for a command that
 cannot start holds also in the report-configured branch (C1-2 part 1) and,
 extended to the story's head, a command that cannot start there keeps its
 failure line whatever the verdict (C1-2 part 2, on the ruling's rationale).
+
+The close-out's round on ORCH-1025: the tests part measured `exit` by a
+failing status takes a packet line of its own, saying what the record does
+at the gates — the C1-1 never-for-tests part turned with it
+(test_packet_tests_part_gets_its_own_exit_line).
 """
 
 from __future__ import annotations
@@ -528,14 +533,14 @@ def test_e_packet_exit_sentence_through_the_real_close(tmp_path):
     assert "- not measured: [commands] scan is not set" in packet, packet
 
 
-def test_packet_tests_part_never_gets_the_line(tmp_path):
-    r"""C1-1 part (2): the packet's excuse line is written for the three
-    finding parts alone. The tests part measured `exit` 1 -- its report key
-    configured at the take, the report never written -- whose key is unset
-    when the packet is built gets no line: with the key unset the green gate
-    refuses outright, and with it set the story's own failing tests fail the
-    gate; the sentence would be false. Break: drop the sarif-row
-    condition."""
+def test_packet_tests_part_gets_its_own_exit_line(tmp_path):
+    r"""ORCH-1025, turned from the confirm's C1-1 part (2) -- the landed
+    test_packet_tests_part_never_gets_the_line, named old then new: the
+    tests part measured `exit` 1 -- its report key configured at the take,
+    the report never written -- gets a line of its own in the packet, saying
+    what the record does at the gates, and never the finding parts'
+    sentence, whose report key is untrue of tests. Break: drop the
+    sarif-row condition (fbe-19)."""
     from tests.unit.survey_plan_project import step_record
     from tests.unit import survey_upkeep_project as sup
     from vsdd.gates.baseline import create, take_job
@@ -561,7 +566,7 @@ def test_packet_tests_part_never_gets_the_line(tmp_path):
     assert taken["parts"]["tests"]["mode"] == "exit", taken["parts"]
     assert taken["parts"]["tests"]["exit"] == 1, taken["parts"]
     # the key is gone when the packet is built: the take records the tests
-    # part in `exit`, and the packet's condition sees no configured key.
+    # part in `exit`, and the packet's line for it does not ask for a key.
     set_keys(root, "commands", test_report="")
     built = open_unit_decision(
         root, cycle="_standing", kind="spec", unit="",
@@ -570,7 +575,14 @@ def test_packet_tests_part_never_gets_the_line(tmp_path):
     packet = (root / ".factory" / "cycles" / "_standing" / "decisions"
               / f"{built['id']}.md").read_text(encoding="utf-8")
     assert "- tests: exit" in packet, packet
-    assert "- [commands] test failed at the baseline" not in packet, packet
+    assert ("- [commands] test failed at the baseline (exit 1) and wrote no "
+            "readable report: its failures are excused at the green gate and "
+            "the wave gate while the suite exits 1; a story's green gate "
+            "measures the part again once it has kept a readable report of "
+            "the suite at that story's base") in packet, packet
+    # the finding parts' sentence, whose report key is untrue of tests, is
+    # never written for the tests part
+    assert "excused, while test exits 1" not in packet, packet
 
 
 WAY_A_LINT_ONE = f"{sys.executable} -c 'import sys; sys.exit(1)'"

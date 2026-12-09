@@ -1,0 +1,33 @@
+[
+  {
+    "id": "cofp-413-tests-positive-line-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py",
+    "old": "    return (f\"[commands] {command} failed at the baseline (exit {status}) \"\n            \"and wrote no readable report: its failures are excused at the \"\n            f\"green gate and the wave gate while the suite exits {status}; \"\n            \"a story's green gate measures the part again once it has kept \"\n            \"a readable report of the suite at that story's base\")",
+    "new": "    return \"\"  # the positive-status line dropped",
+    "tests": [
+      "tests/unit/test_fix_baseline_exit.py::test_packet_tests_part_gets_its_own_exit_line"
+    ],
+    "why": "ORCH-1025's positive-status form lost: beside `- tests: exit` a line is left without its words for a suite that failed at the baseline and wrote no readable report, and the turned C1-1 test, which holds the line's words through the real close, fails."
+  },
+  {
+    "id": "cofp-413-tests-killed-line-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py",
+    "old": "        return (f\"{head}: every failing case of a story is new until a \"\n                \"story's green gate measures the part again, once it has \"\n                \"kept a readable report of the suite at that story's base\")",
+    "new": "        return \"\"  # the killed line dropped",
+    "tests": [
+      "tests/unit/test_co_final_product_413_round.py::test_packet_tests_part_shell_killed_line_through_the_real_close",
+      "tests/unit/test_co_final_product_413_round.py::test_packet_tests_part_negative_record_takes_the_killed_line"
+    ],
+    "why": "ORCH-1025's killed form lost: a record that holds a death by signal in either shape is left a line without its words beside `tests: exit`, and the shell's 128-above world and the negative record's case fail."
+  },
+  {
+    "id": "cofp-413-tests-cannot-start-line-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py",
+    "old": "    if status in (126, 127):\n        return (f\"[commands] {command} did not run at the baseline (cannot \"\n                f\"start, exit {status}): every failing case of a story is \"\n                \"new until a story's green gate measures the part again, \"\n                \"once it has kept a readable report of the suite at that \"\n                \"story's base\")",
+    "new": "    if status in (126, 127):\n        return \"\"  # the cannot-start line dropped",
+    "tests": [
+      "tests/unit/test_co_final_product_413_round.py::test_packet_tests_part_cannot_start_line_through_the_real_close"
+    ],
+    "why": "ORCH-1025's cannot-start form lost: a record that holds 126 or 127 is left a line without its words beside its `exit` row, and the cannot-start world through the real close fails."
+  }
+]

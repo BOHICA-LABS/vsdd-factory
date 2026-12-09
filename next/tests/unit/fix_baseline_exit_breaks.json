@@ -185,7 +185,7 @@
     "old": "        if part.mode == \"exit\" and (part.exit or 0) != 0 \\\n                and part.name in sarif_parts and part.name in commands \\\n                and reports.get(part.name) \\\n                and not _command_set(project, reports[part.name]):",
     "new": "        if part.mode == \"exit\" and (part.exit or 0) != 0 \\\n                and part.name in commands \\\n                and reports.get(part.name) \\\n                and not _command_set(project, reports[part.name]):",
     "tests": [
-      "tests/unit/test_fix_baseline_exit.py::test_packet_tests_part_never_gets_the_line"
+      "tests/unit/test_fix_baseline_exit.py::test_packet_tests_part_gets_its_own_exit_line"
     ],
     "why": "The sarif-row condition dropped: the tests part whose key stands unset at the packet gets the false excuse sentence again."
   },
