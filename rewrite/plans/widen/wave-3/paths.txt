@@ -9804,3 +9804,22 @@ co-final-product-395  hunk next/tests/unit/co_final_product_377_breaks.json
 co-final-product-395  hunk next/tests/unit/e2e_story_breaks.json
 co-final-product-395  hunk next/tests/unit/fix_job_log_tail_breaks.json
 co-final-product-395  hunk next/tests/unit/origin_proof_breaks.json
+
+# The round co-final-product-402 (2026-12-09; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-402  own  rewrite/findings/outcomes/co-final-product-402*.json
+co-final-product-402  own  next/tests/unit/test_co_final_product_402_round.py
+co-final-product-402  own  next/tests/unit/co_final_product_402_breaks.json
+co-final-product-402  hunk next/plugins/vsdd-factory/py/vsdd/gates/baseline.py
+co-final-product-402  hunk rewrite/spec/records/baseline.md
+co-final-product-402  hunk next/tests/unit/co_final_product_44_breaks.json
+
+# The round co-final-product-403 (2026-12-09; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-403  own  rewrite/findings/outcomes/co-final-product-403*.json
+co-final-product-403  own  next/tests/unit/test_co_final_product_403_round.py
+co-final-product-403  own  next/tests/unit/co_final_product_403_breaks.json
+co-final-product-403  hunk next/plugins/vsdd-factory/py/vsdd/state/cycles.py
+
+# ADDED AT THE REPLAY OF co-final-product-342 ONTO THE STACK'S TOP (2026-12-09, by the orchestrating session's word on the report of its second pass, point (b)): the second of the two units carries the levelling with co-final-product-368, tests alone, on the test file that unit landed: the three cases of test_the_flag_leaves_a_lawful_call_unanswered assert what the wall itself owes there; the thirty cells of the forms q6d09 to q6d11 stand in the cases file already on its lines.
+co-final-product-342  hunk next/tests/hooks/test_git_wall_options_and_cost.py

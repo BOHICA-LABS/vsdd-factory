@@ -2,151 +2,151 @@
  {
   "id": "ORCH-1492",
   "outcome": "fixed",
-  "what_was_done": "An amendment's run inside a feature cycle owes again the stages an amendment changes and names the amendment's own request; the approved set is unlocked for the planner roles only inside a live amendment run whose request is active (the lock asks the request again: a request set done or dropped while its run lives ends the leave at once); a run that entered no stage opens no spec decision; where a closure holds a reopened entry the next checkpoint writes the entries in the order the stages finished across the runs since the receipt, so a later revise of the review keeps a stage the amendment finished before it. The reading that stood open at the third report (co-final-product-285-r3-C2-1: after a person's revise of an amended set the review read done) is closed by the fourth pass's first mark db0ebc1c29a38854de85e9a71cf4e8263c298cfb. THE WHOLE SUITE OF THE JOINED TREE 106ab75595be6f83e1452d147f3927149a36d356 (co-final-product-285-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29356, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "what_was_done": "An amendment's run inside a feature cycle owes again the stages an amendment changes and names the amendment's own request; the approved set is unlocked for the planner roles only inside a live amendment run whose request is active (the lock asks the request again: a request set done or dropped while its run lives ends the leave at once); a run that entered no stage opens no spec decision; where a closure holds a reopened entry the next checkpoint writes the entries in the order the stages finished across the runs since the receipt, so a later revise of the review keeps a stage the amendment finished before it. The reading that stood open at the third report (co-final-product-285-r3-C2-1: after a person's revise of an amended set the review read done) is closed by the fourth pass's first mark db0ebc1c29a38854de85e9a71cf4e8263c298cfb. THE WHOLE SUITE OF THE JOINED TREE d0e4a7a13e20c0ee3b8809c22780c902e809738d (co-final-product-285-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29544, 'xfailed': 12, 'skipped': 52} failed 0.",
   "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py, next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py, next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py, next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py, next/plugins/vsdd-factory/py/vsdd/state/decisions.py::amendment_live, rewrite/spec/topics/amendments.md"
  },
  {
   "id": "ORCH-1637",
   "outcome": "fixed",
-  "what_was_done": "The review of an amendment counts, at the survey's answer, at the checkpoint's stages and at the close, only where a run begun at or after the newest active request's receipt entered the review loop with a done record; where none stands the checkpoint answers `the amendment's review is owed: no run begun at or after the request's receipt entered it`, stamps no review and opens no spec decision. Since the fourth pass ((W1)) the point is the later of the newest active request's receipt and the unit's newest settled revise or hold (done.revise_point), in the one predicate feature.py::_review_entered; the sentence the checkpoint answers says so: `the amendment's review is owed: no run begun at or after the later of the request's receipt and the newest settled revise or hold entered it`. THE WHOLE SUITE OF THE JOINED TREE 106ab75595be6f83e1452d147f3927149a36d356 (co-final-product-285-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29356, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "what_was_done": "The review of an amendment counts, at the survey's answer, at the checkpoint's stages and at the close, only where a run begun at or after the newest active request's receipt entered the review loop with a done record; where none stands the checkpoint answers `the amendment's review is owed: no run begun at or after the request's receipt entered it`, stamps no review and opens no spec decision. Since the fourth pass ((W1)) the point is the later of the newest active request's receipt and the unit's newest settled revise or hold (done.revise_point), in the one predicate feature.py::_review_entered; the sentence the checkpoint answers says so: `the amendment's review is owed: no run begun at or after the later of the request's receipt and the newest settled revise or hold entered it`. THE WHOLE SUITE OF THE JOINED TREE d0e4a7a13e20c0ee3b8809c22780c902e809738d (co-final-product-285-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29544, 'xfailed': 12, 'skipped': 52} failed 0.",
   "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py::close_rule, ::_review_entered, ::_review_loop_entered; next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py::_amend_review, ::_amend_review_checkpoint"
  },
  {
   "id": "co-final-product-285-C1-1",
   "outcome": "fixed",
-  "what_was_done": "The endless retry is closed (the round's second pass). THE WHOLE SUITE OF THE JOINED TREE 106ab75595be6f83e1452d147f3927149a36d356 (co-final-product-285-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29356, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "what_was_done": "The endless retry is closed (the round's second pass). THE WHOLE SUITE OF THE JOINED TREE d0e4a7a13e20c0ee3b8809c22780c902e809738d (co-final-product-285-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29544, 'xfailed': 12, 'skipped': 52} failed 0.",
   "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py::_entered_stages"
  },
  {
   "id": "co-final-product-285-C1-2",
   "outcome": "fixed",
-  "what_was_done": "After the amended specification's approval the still-active request marks no run (the round's second pass). THE WHOLE SUITE OF THE JOINED TREE 106ab75595be6f83e1452d147f3927149a36d356 (co-final-product-285-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29356, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "what_was_done": "After the amended specification's approval the still-active request marks no run (the round's second pass). THE WHOLE SUITE OF THE JOINED TREE d0e4a7a13e20c0ee3b8809c22780c902e809738d (co-final-product-285-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29544, 'xfailed': 12, 'skipped': 52} failed 0.",
   "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py::_amendment_holds"
  },
  {
   "id": "co-final-product-285-C1-3",
   "outcome": "fixed",
-  "what_was_done": "The page says the nothing-owed answer (the round's second pass). THE WHOLE SUITE OF THE JOINED TREE 106ab75595be6f83e1452d147f3927149a36d356 (co-final-product-285-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29356, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "what_was_done": "The page says the nothing-owed answer (the round's second pass). THE WHOLE SUITE OF THE JOINED TREE d0e4a7a13e20c0ee3b8809c22780c902e809738d (co-final-product-285-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29544, 'xfailed': 12, 'skipped': 52} failed 0.",
   "where": "rewrite/spec/topics/amendments.md"
  },
  {
   "id": "co-final-product-285-C2-1",
   "outcome": "fixed",
-  "what_was_done": "The state `reopened` stands on the amendments page in one sentence, pinned by a page-reading test; the sentence for the closure record's page and the schema's description rides to a spec round by its rider. THE WHOLE SUITE OF THE JOINED TREE 106ab75595be6f83e1452d147f3927149a36d356 (co-final-product-285-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29356, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "what_was_done": "The state `reopened` stands on the amendments page in one sentence, pinned by a page-reading test; the sentence for the closure record's page and the schema's description rides to a spec round by its rider. THE WHOLE SUITE OF THE JOINED TREE d0e4a7a13e20c0ee3b8809c22780c902e809738d (co-final-product-285-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29544, 'xfailed': 12, 'skipped': 52} failed 0.",
   "where": "rewrite/spec/topics/amendments.md; for-leftovers/rider-co-final-product-285-c2-1-..."
  },
  {
   "id": "co-final-product-285-C2-2",
   "outcome": "fixed",
-  "what_was_done": "Both branches are entered by a test (the clearance that reopens a closed closure; the hold while the approval cannot be read). THE WHOLE SUITE OF THE JOINED TREE 106ab75595be6f83e1452d147f3927149a36d356 (co-final-product-285-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29356, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "what_was_done": "Both branches are entered by a test (the clearance that reopens a closed closure; the hold while the approval cannot be read). THE WHOLE SUITE OF THE JOINED TREE d0e4a7a13e20c0ee3b8809c22780c902e809738d (co-final-product-285-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29544, 'xfailed': 12, 'skipped': 52} failed 0.",
   "where": "next/tests/unit/test_co_final_product_285_round.py"
  },
  {
   "id": "ORCH-1638",
   "outcome": "fixed",
-  "what_was_done": "The cycle's match is held: another cycle's active amendment request marks no run, opens no lock cell and moves no done; two break rows, and the report laid both breaks by hand: red. THE WHOLE SUITE OF THE JOINED TREE 106ab75595be6f83e1452d147f3927149a36d356 (co-final-product-285-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29356, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "what_was_done": "The cycle's match is held: another cycle's active amendment request marks no run, opens no lock cell and moves no done; two break rows, and the report laid both breaks by hand: red. THE WHOLE SUITE OF THE JOINED TREE d0e4a7a13e20c0ee3b8809c22780c902e809738d (co-final-product-285-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29544, 'xfailed': 12, 'skipped': 52} failed 0.",
   "where": "next/tests/unit/test_co_final_product_285_round.py::test_another_cycles_amendment_marks_nothing"
  },
  {
   "id": "ORCH-1639",
   "outcome": "fixed",
-  "what_was_done": "The two time-bound tests wait a whole second before the settle they compare; each played alone twenty times by the report. THE WHOLE SUITE OF THE JOINED TREE 106ab75595be6f83e1452d147f3927149a36d356 (co-final-product-285-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29356, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "what_was_done": "The two time-bound tests wait a whole second before the settle they compare; each played alone twenty times by the report. THE WHOLE SUITE OF THE JOINED TREE d0e4a7a13e20c0ee3b8809c22780c902e809738d (co-final-product-285-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29544, 'xfailed': 12, 'skipped': 52} failed 0.",
   "where": "next/tests/unit/test_co_final_product_285_round.py"
  },
  {
   "id": "co-final-product-285-r3-C1-1",
   "outcome": "fixed",
-  "what_was_done": "The review that counts is the review loop's own record (a done record whose method the verdict counts, or the stand-in stage), of a run begun at or after the receipt. THE WHOLE SUITE OF THE JOINED TREE 106ab75595be6f83e1452d147f3927149a36d356 (co-final-product-285-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29356, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "what_was_done": "The review that counts is the review loop's own record (a done record whose method the verdict counts, or the stand-in stage), of a run begun at or after the receipt. THE WHOLE SUITE OF THE JOINED TREE d0e4a7a13e20c0ee3b8809c22780c902e809738d (co-final-product-285-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29544, 'xfailed': 12, 'skipped': 52} failed 0.",
   "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py::_review_loop_entered"
  },
  {
   "id": "co-final-product-285-r3-C1-2",
   "outcome": "fixed",
-  "what_was_done": "As the pass's second confirmer confirmed it (8 of 8). THE WHOLE SUITE OF THE JOINED TREE 106ab75595be6f83e1452d147f3927149a36d356 (co-final-product-285-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29356, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "what_was_done": "As the pass's second confirmer confirmed it (8 of 8). THE WHOLE SUITE OF THE JOINED TREE d0e4a7a13e20c0ee3b8809c22780c902e809738d (co-final-product-285-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29544, 'xfailed': 12, 'skipped': 52} failed 0.",
   "where": "next/tests/unit/test_co_final_product_285_round.py"
  },
  {
   "id": "co-final-product-285-r3-C1-3",
   "outcome": "fixed",
-  "what_was_done": "As the pass's second confirmer confirmed it. THE WHOLE SUITE OF THE JOINED TREE 106ab75595be6f83e1452d147f3927149a36d356 (co-final-product-285-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29356, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "what_was_done": "As the pass's second confirmer confirmed it. THE WHOLE SUITE OF THE JOINED TREE d0e4a7a13e20c0ee3b8809c22780c902e809738d (co-final-product-285-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29544, 'xfailed': 12, 'skipped': 52} failed 0.",
   "where": "next/tests/unit/test_co_final_product_285_round.py"
  },
  {
   "id": "co-final-product-285-r3-C1-4",
   "outcome": "fixed",
-  "what_was_done": "As the pass's second confirmer confirmed it. THE WHOLE SUITE OF THE JOINED TREE 106ab75595be6f83e1452d147f3927149a36d356 (co-final-product-285-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29356, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "what_was_done": "As the pass's second confirmer confirmed it. THE WHOLE SUITE OF THE JOINED TREE d0e4a7a13e20c0ee3b8809c22780c902e809738d (co-final-product-285-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29544, 'xfailed': 12, 'skipped': 52} failed 0.",
   "where": "next/tests/unit/test_co_final_product_285_round.py"
  },
  {
   "id": "co-final-product-285-r3-C1-5",
   "outcome": "fixed",
-  "what_was_done": "As the pass's second confirmer confirmed it. THE WHOLE SUITE OF THE JOINED TREE 106ab75595be6f83e1452d147f3927149a36d356 (co-final-product-285-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29356, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "what_was_done": "As the pass's second confirmer confirmed it. THE WHOLE SUITE OF THE JOINED TREE d0e4a7a13e20c0ee3b8809c22780c902e809738d (co-final-product-285-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29544, 'xfailed': 12, 'skipped': 52} failed 0.",
   "where": "next/tests/unit/test_co_final_product_285_round.py"
  },
  {
   "id": "co-final-product-285-r3-C1-6",
   "outcome": "fixed",
-  "what_was_done": "As the pass's second confirmer confirmed it. THE WHOLE SUITE OF THE JOINED TREE 106ab75595be6f83e1452d147f3927149a36d356 (co-final-product-285-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29356, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "what_was_done": "As the pass's second confirmer confirmed it. THE WHOLE SUITE OF THE JOINED TREE d0e4a7a13e20c0ee3b8809c22780c902e809738d (co-final-product-285-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29544, 'xfailed': 12, 'skipped': 52} failed 0.",
   "where": "next/tests/unit/co_final_product_285_breaks.json"
  },
  {
   "id": "co-final-product-285-r3-C2-1",
   "outcome": "fixed",
-  "what_was_done": "FIXED BY THE FOURTH PASS'S FIRST FIXER (mark db0ebc1c29a38854de85e9a71cf4e8263c298cfb), confirmed by its first confirmer (3 of 3, no stop of (W4)): state/surveys/feature.py::_review_entered counts a run only where it began at or after the later of the newest active request's receipt and the unit's newest settled revise or hold, read through done.revise_point; no other function of the file and no other product file moved (by a script over the diff). MEASURED BY THE REPORT through the real survey, checkpoint and settle on exports of the base, of `since` and of that mark: after a `spec` revise stage=review of an amended set the next survey's answer holds no `review`; a run that plays nothing answers exit 1, partial, `the amendment's review is owed: ...` and spec is not opened (on `since`: exit 0, needs_human, spec opened); a run that plays the review loop again opens spec; with revise stage=delta or stage=evolve the answer owes the stages and the review, and a run that plays the stages and no review gets no spec. Two break rows (the revise point dropped; the later point made the earlier), held. THE PASS'S SECOND FIXER'S LATER CHANGE (settle._clear_revised's stored field `cleared`, the mark co-final-product-285-r4-2) IS NOT IN THE UNIT: it met three stops of (W4) and was taken out before the seal. THE WHOLE SUITE OF THE JOINED TREE 106ab75595be6f83e1452d147f3927149a36d356 (co-final-product-285-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29356, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "what_was_done": "FIXED BY THE FOURTH PASS'S FIRST FIXER (mark db0ebc1c29a38854de85e9a71cf4e8263c298cfb), confirmed by its first confirmer (3 of 3, no stop of (W4)): state/surveys/feature.py::_review_entered counts a run only where it began at or after the later of the newest active request's receipt and the unit's newest settled revise or hold, read through done.revise_point; no other function of the file and no other product file moved (by a script over the diff). MEASURED BY THE REPORT through the real survey, checkpoint and settle on exports of the base, of `since` and of that mark: after a `spec` revise stage=review of an amended set the next survey's answer holds no `review`; a run that plays nothing answers exit 1, partial, `the amendment's review is owed: ...` and spec is not opened (on `since`: exit 0, needs_human, spec opened); a run that plays the review loop again opens spec; with revise stage=delta or stage=evolve the answer owes the stages and the review, and a run that plays the stages and no review gets no spec. Two break rows (the revise point dropped; the later point made the earlier), held. THE PASS'S SECOND FIXER'S LATER CHANGE (settle._clear_revised's stored field `cleared`, the mark co-final-product-285-r4-2) IS NOT IN THE UNIT: it met three stops of (W4) and was taken out before the seal. THE WHOLE SUITE OF THE JOINED TREE d0e4a7a13e20c0ee3b8809c22780c902e809738d (co-final-product-285-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29544, 'xfailed': 12, 'skipped': 52} failed 0.",
   "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py::_review_entered"
  },
  {
   "id": "co-final-product-285-r3-C2-2",
   "outcome": "fixed",
-  "what_was_done": "FIXED, TESTS ALONE, by the fourth pass's first fixer: test_the_blocked_review_record_is_owed_at_the_checkpoint and test_the_closure_without_a_reopened_entry_keeps_the_runs_own_order, each with one break row (the status check removed from feature._review_loop_entered; the `reopened` condition dropped from steps.checkpoint_closure), held; no product line. THE WHOLE SUITE OF THE JOINED TREE 106ab75595be6f83e1452d147f3927149a36d356 (co-final-product-285-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29356, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "what_was_done": "FIXED, TESTS ALONE, by the fourth pass's first fixer: test_the_blocked_review_record_is_owed_at_the_checkpoint and test_the_closure_without_a_reopened_entry_keeps_the_runs_own_order, each with one break row (the status check removed from feature._review_loop_entered; the `reopened` condition dropped from steps.checkpoint_closure), held; no product line. THE WHOLE SUITE OF THE JOINED TREE d0e4a7a13e20c0ee3b8809c22780c902e809738d (co-final-product-285-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29544, 'xfailed': 12, 'skipped': 52} failed 0.",
   "where": "next/tests/unit/test_co_final_product_285_round.py"
  },
  {
   "id": "co-final-product-285-r3-C2-3",
   "outcome": "fixed",
-  "what_was_done": "FIXED, WORDS: the docstring and the comment of test_the_second_gap_waits_for_its_own_run say that the run plays the stand-in review alone; every assertion as it stood. THE WHOLE SUITE OF THE JOINED TREE 106ab75595be6f83e1452d147f3927149a36d356 (co-final-product-285-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29356, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "what_was_done": "FIXED, WORDS: the docstring and the comment of test_the_second_gap_waits_for_its_own_run say that the run plays the stand-in review alone; every assertion as it stood. THE WHOLE SUITE OF THE JOINED TREE d0e4a7a13e20c0ee3b8809c22780c902e809738d (co-final-product-285-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29544, 'xfailed': 12, 'skipped': 52} failed 0.",
   "where": "next/tests/unit/test_co_final_product_285_round.py"
  },
  {
   "id": "co-final-product-285-r3-C2-4",
   "outcome": "left-for-builder",
-  "what_was_done": "Nothing: the trunk's own, not this unit's file; it reached no fixer. In a cycle with no amendment a person's spec revise is undone by the verdict's overlay; measured equal on the base, on the pass's since and on its mark. Its rider stands in for-leftovers/ (a round of its own behind co-final-product-326). THE WHOLE SUITE OF THE JOINED TREE 106ab75595be6f83e1452d147f3927149a36d356 (co-final-product-285-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29356, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "what_was_done": "Nothing: the trunk's own, not this unit's file; it reached no fixer. In a cycle with no amendment a person's spec revise is undone by the verdict's overlay; measured equal on the base, on the pass's since and on its mark. Its rider stands in for-leftovers/ (a round of its own behind co-final-product-326). THE WHOLE SUITE OF THE JOINED TREE d0e4a7a13e20c0ee3b8809c22780c902e809738d (co-final-product-285-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29544, 'xfailed': 12, 'skipped': 52} failed 0.",
   "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py::_stages_row"
  },
  {
   "id": "co-final-product-285-r4-C1-1",
   "outcome": "left-for-builder",
-  "what_was_done": "NOT IN THE UNIT (major, tests alone; the product is right): two conditions of the review's point are held by no test on the first mark (the unit of the revise point; the receipt side of the later point where a revise stands). The pass's second fixer wrote the two tests and the two rows; they stand in git at the mark refs/widen/co-final-product-285/co-final-product-285-r4-2 and pass on the first mark's product (the report's play: that mark's test file on the first mark's product reads 36 passed, 2 failed, the two failures being that fixer's guard test and its turned arm, which are not taken). A round behind the unit takes them from that mark: the rider co-final-product-285-r4-c1-1-with-c1-2-and-c2-2. THE WHOLE SUITE OF THE JOINED TREE 106ab75595be6f83e1452d147f3927149a36d356 (co-final-product-285-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29356, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "what_was_done": "NOT IN THE UNIT (major, tests alone; the product is right): two conditions of the review's point are held by no test on the first mark (the unit of the revise point; the receipt side of the later point where a revise stands). The pass's second fixer wrote the two tests and the two rows; they stand in git at the mark refs/widen/co-final-product-285/co-final-product-285-r4-2 and pass on the first mark's product (the report's play: that mark's test file on the first mark's product reads 36 passed, 2 failed, the two failures being that fixer's guard test and its turned arm, which are not taken). A round behind the unit takes them from that mark: the rider co-final-product-285-r4-c1-1-with-c1-2-and-c2-2. THE WHOLE SUITE OF THE JOINED TREE d0e4a7a13e20c0ee3b8809c22780c902e809738d (co-final-product-285-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29544, 'xfailed': 12, 'skipped': 52} failed 0.",
   "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py::_review_entered (lines 819 to 823 on the first mark); next/tests/unit/test_co_final_product_285_round.py; next/tests/unit/co_final_product_285_breaks.json"
  },
  {
   "id": "co-final-product-285-r4-C1-2",
   "outcome": "left-for-builder",
-  "what_was_done": "NOT FIXED IN THE UNIT (minor, words): three docstrings still say the review counts from the request's receipt alone; the ruling of the fourth pass kept those lines out of the pass. The same rider as co-final-product-285-r4-C1-1. THE WHOLE SUITE OF THE JOINED TREE 106ab75595be6f83e1452d147f3927149a36d356 (co-final-product-285-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29356, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "what_was_done": "NOT FIXED IN THE UNIT (minor, words): three docstrings still say the review counts from the request's receipt alone; the ruling of the fourth pass kept those lines out of the pass. The same rider as co-final-product-285-r4-C1-1. THE WHOLE SUITE OF THE JOINED TREE d0e4a7a13e20c0ee3b8809c22780c902e809738d (co-final-product-285-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29544, 'xfailed': 12, 'skipped': 52} failed 0.",
   "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py::close_rule (docstring); next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py::_amend_review and ::_amend_review_checkpoint (docstrings)"
  },
  {
   "id": "co-final-product-285-r4-C1-3",
   "outcome": "left-for-builder",
-  "what_was_done": "NOT FIXED IN THE UNIT (minor; in the owed direction): in a cycle with an amendment, after a `spec` revise stage=review and a run that ends without the review (idle or killed), the next run's answer holds done [checks] and hands the change analysis and every evolve stage again, though the revise named the review alone; a run that then plays the review loop alone still has its checkpoint open spec (the report's worlds x8 and x5). The second fixer's cure (a stored field `cleared` and a guard on the at rule) is not taken: it made the run that replays the review answer blocked (stuck), and moved cells and a stored byte of cycles that never held an amendment. Its own rider says what a cure must hold. THE WHOLE SUITE OF THE JOINED TREE 106ab75595be6f83e1452d147f3927149a36d356 (co-final-product-285-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29356, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "what_was_done": "NOT FIXED IN THE UNIT (minor; in the owed direction): in a cycle with an amendment, after a `spec` revise stage=review and a run that ends without the review (idle or killed), the next run's answer holds done [checks] and hands the change analysis and every evolve stage again, though the revise named the review alone; a run that then plays the review loop alone still has its checkpoint open spec (the report's worlds x8 and x5). The second fixer's cure (a stored field `cleared` and a guard on the at rule) is not taken: it made the run that replays the review answer blocked (stuck), and moved cells and a stored byte of cycles that never held an amendment. Its own rider says what a cure must hold. THE WHOLE SUITE OF THE JOINED TREE d0e4a7a13e20c0ee3b8809c22780c902e809738d (co-final-product-285-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29544, 'xfailed': 12, 'skipped': 52} failed 0.",
   "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py::_clear_revised (the rule `the named stage is stored nowhere`); next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py (the count of runs without a stage entry)"
  },
  {
   "id": "co-final-product-285-r4-C2-1",
   "outcome": "rejected",
-  "what_was_done": "NOT A DEFECT OF THE UNIT AS IT IS JOINED: the second confirmer's major is of the second fixer's change alone (the stored field `cleared` and its guard), which was taken out of the unit before its seal: the unit (2aa0473b11be77df0da30b3445a3367af661b824) holds the first mark's bytes under next/ and rewrite/spec. The second pass's record file rewrite/findings/outcomes/co-final-product-285-r4-2.json is in the commit and still says its three entries fixed: this row and the rows of co-final-product-285-r4-C1-1, -C1-2 and -C1-3 say what stands. On the first mark the report played the finding's three worlds: (1) world (i) of the ruling: the run that replays the review loop after the idle run opens spec (x8); (2) the kill variant: the resume that plays the review loop opens spec (x5); (3) a cycle with no amendment, revise and a killed run: the answers and the closure's stored keys equal the base's and `since`'s (y6, y7, y8). THE WHOLE SUITE OF THE JOINED TREE 106ab75595be6f83e1452d147f3927149a36d356 (co-final-product-285-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29356, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "what_was_done": "NOT A DEFECT OF THE UNIT AS IT IS JOINED: the second confirmer's major is of the second fixer's change alone (the stored field `cleared` and its guard), which was taken out of the unit before its seal: the unit (2aa0473b11be77df0da30b3445a3367af661b824) holds the first mark's bytes under next/ and rewrite/spec. The second pass's record file rewrite/findings/outcomes/co-final-product-285-r4-2.json is in the commit and still says its three entries fixed: this row and the rows of co-final-product-285-r4-C1-1, -C1-2 and -C1-3 say what stands. On the first mark the report played the finding's three worlds: (1) world (i) of the ruling: the run that replays the review loop after the idle run opens spec (x8); (2) the kill variant: the resume that plays the review loop opens spec (x5); (3) a cycle with no amendment, revise and a killed run: the answers and the closure's stored keys equal the base's and `since`'s (y6, y7, y8). THE WHOLE SUITE OF THE JOINED TREE d0e4a7a13e20c0ee3b8809c22780c902e809738d (co-final-product-285-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29544, 'xfailed': 12, 'skipped': 52} failed 0.",
   "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py::_clear_revised as the mark co-final-product-285-r4-2 (b437685e7a1f22ea845925036f1cb579579db0aa) left it"
  },
  {
   "id": "co-final-product-285-r4-C2-2",
   "outcome": "left-for-builder",
-  "what_was_done": "NOT FIXED IN THE UNIT (minor, words; the behaviour is right): the sentence a person reads and the page name `the newest settled revise or hold of the cycle's spec decision`, and the predicate counts the settled revise, hold and direct of every decision the feature unit owns (a `direct` on blocked.feature among them: it owes the review again, played by the second fixer's test on the first mark's product). The same rider as co-final-product-285-r4-C1-1; its words are the orchestrating session's to rule. THE WHOLE SUITE OF THE JOINED TREE 106ab75595be6f83e1452d147f3927149a36d356 (co-final-product-285-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29356, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "what_was_done": "NOT FIXED IN THE UNIT (minor, words; the behaviour is right): the sentence a person reads and the page name `the newest settled revise or hold of the cycle's spec decision`, and the predicate counts the settled revise, hold and direct of every decision the feature unit owns (a `direct` on blocked.feature among them: it owes the review again, played by the second fixer's test on the first mark's product). The same rider as co-final-product-285-r4-C1-1; its words are the orchestrating session's to rule. THE WHOLE SUITE OF THE JOINED TREE d0e4a7a13e20c0ee3b8809c22780c902e809738d (co-final-product-285-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29544, 'xfailed': 12, 'skipped': 52} failed 0.",
   "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py (AMEND_REVIEW_OWED and the docstrings); rewrite/spec/topics/amendments.md (the sentence on the review's point)"
  },
  {
   "id": "ORCH-1960",
   "outcome": "left-for-builder",
-  "what_was_done": "NOT THIS UNIT'S (minor; the trunk's own; equal on the base, on `since` and on both marks): after a `spec` revise that names delta or an evolve stage of an amended set, a run that replays the review loop alone has its checkpoint open spec, the stages the revise owes again not played (the report's worlds y1 and y2). Taken into the close-out by the orchestrating session's word; its rider stands in the join folder's for-leftovers/. THE WHOLE SUITE OF THE JOINED TREE 106ab75595be6f83e1452d147f3927149a36d356 (co-final-product-285-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29356, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "what_was_done": "NOT THIS UNIT'S (minor; the trunk's own; equal on the base, on `since` and on both marks): after a `spec` revise that names delta or an evolve stage of an amended set, a run that replays the review loop alone has its checkpoint open spec, the stages the revise owes again not played (the report's worlds y1 and y2). Taken into the close-out by the orchestrating session's word; its rider stands in the join folder's for-leftovers/. THE WHOLE SUITE OF THE JOINED TREE d0e4a7a13e20c0ee3b8809c22780c902e809738d (co-final-product-285-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29544, 'xfailed': 12, 'skipped': 52} failed 0.",
   "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py (the checkpoint's close of the feature frame after a settled revise)"
  }
 ]
