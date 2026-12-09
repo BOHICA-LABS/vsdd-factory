@@ -9586,3 +9586,16 @@ co-final-spec-26  hunk rewrite/spec/topics/waves.md
 co-final-spec-26  hunk rewrite/spec/config/flags.md
 co-final-spec-26  hunk rewrite/spec/topics/verdicts.md
 co-final-spec-26  hunk rewrite/spec/topics/decisions.md
+
+# The round co-final-product-386 (2026-12-08; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-386  own  rewrite/findings/outcomes/co-final-product-386*.json
+co-final-product-386  own  next/tests/unit/test_co_final_product_386_round.py
+co-final-product-386  own  next/tests/unit/co_final_product_386_breaks.json
+co-final-product-386  hunk next/tests/unit/test_co_final_product_344_round.py
+
+# Two path lines owed by co-final-product-363 (the report's fork, 21:48 on 2026-12-08), in add_paths.py's form: python3 -B U/.orch/add_paths.py 3 U/.orch/co-final-product-363-join/paths-owed-by-the-report.txt
+# TWO FILES STAND OUTSIDE THE UNIT'S LINES (unit.sh scope names both; unit.sh slip is silent). Both are landed files of co-final-product-238. READ BY THE REPORT LINE BY LINE: rewrite/spec/records/baseline.md: ONE PARAGRAPH (lines 90 to 95 on the mark: `A negative value is never a status, and the shell's own 128 above a signal's number is no status but a signal's: ...`), nine lines moved, the page's sentence widened to the shell's shape as ORCH-1803's third part asks of the pages; next/tests/unit/test_fix_baseline_exit.py: ONE HUNK in ::test_f_the_pages_say_the_rule (sixteen lines: the one landed assertion that pins that page sentence word for word now pins the widened sentence, with its comment; no other assertion, no test and no row of that file moved). The first confirmer named the page's sentence as stale (its part (3) of ORCH-1803); the second pass levelled it and the pin with it.
+# WHO HOLDS THEM (U/.orch/sweeps/holders_of.py, read for this report: U/.check/co-final-product-363-report/out/holders.txt): both files: co-final-product-238 alone (LANDED, its worktree not yet dropped); no unit at work in either.
+co-final-product-363  hunk next/tests/unit/test_fix_baseline_exit.py
+co-final-product-363  hunk rewrite/spec/records/baseline.md

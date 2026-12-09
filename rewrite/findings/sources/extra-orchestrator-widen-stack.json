@@ -23864,5 +23864,27 @@
   "where": "next/tests/unit/test_co_final_product_150_round.py::test_two_hundred_thousand_labels_answer_under_a_time_bound (landed with co-final-product-150's second pass): its last assertion `many_seconds <= few_seconds + 10.0`",
   "problem": "A LANDED TEST'S WALL-CLOCK BOUND HAS A THIN MARGIN AND READ RED IN A BATCH'S SUITE. The test takes the best of three briefings over 200,000 unread labels against the best of three over one label and asserts ten seconds between them; its docstring says about 7.95 s against 0.04 s at its writing. In the one suite of the batch co-final-product-314, co-final-product-372, co-final-product-161 (top 8d7b9716b5b0b0a7d15167aaca9e2f6a65eada3c, 2026-12-08 21:38 to 22:04, 24 slots on the masked cores 0 to 63) it read `assert 11.53814047202468 <= (0.03336547699291259 + 10.0)`; the join tool then read it green alone, and the orchestrating session played it alone three times on that tree at 22:05 (passed three of three; the call took 17.9 to 19.3 s for its six briefings). The product is not wrong by it: the bound measures the machine's load. A hosted macOS leg, which is slower (ORCH-1858), may read it red.",
   "proposed_resolution": "TESTS ALONE, a tests rider behind nothing (co-final-product-150 is landed): the bound is made a ratio against a unit measured in the same test at the same minute (the read of the 200,000-line file alone, which the docstring names as the core's own cost), or the count of labels is lowered so that the bound keeps a margin of three times under load; the assertion still fails where the briefing works on what is not printed (the row that holds it stays red by it: say which row and play it)."
+ },
+ {
+  "id": "ORCH-1918",
+  "origin": "the report of co-final-product-363 (a fork of the orchestrating session, 2026-12-08), met while reading the own grid's failure lines; equal on base and mark",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "G6a"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (line 2159 on the mark 341ca520 of co-final-product-363: `f\"{len(verdict.new)} new, {verdict.failed} failed\"`); the lint row's failure line at the wave gate and at the release gate's baseline",
+  "problem": "THE LINT ROW'S FAILURE LINE PRINTS A TRUTH VALUE WHERE A PERSON EXPECTS A COUNT OR A STATUS: `lint fails on what the baseline does not list: 0 new, True failed` (and `1 new, False failed`). verdict.failed is a boolean (the command failed and the record does not excuse it), formatted into the sentence as it is. The trunk's own: the same line on the base 2ccef32f and on the unit's mark, in every lint world of the report's own grid whose part stands in mode exit or none (U/.check/co-final-product-363-report/out/cmp-own.txt, out/own-*.jsonl). No verdict is wrong; with 0 new the line gives a person no reason they can act on (the command's status is not in it).",
+  "proposed_resolution": "The sentence says what failed in words: the count of new findings, and where the command's own status is the reason, the command's exit line (`commands.lint failed (exit N)`) in place of the truth value; one case that pins the line word for word, one break row. Words of a person's line: the orchestrating session rules whether it is the close-out's (USER row 86) or after 1.0. HOLDER of gate_wave.py: co-final-product-314 holds a path line."
+ },
+ {
+  "id": "ORCH-1919",
+  "origin": "the report of co-final-product-363 (a fork of the orchestrating session, 2026-12-08): the kept scan of co-final-product-319's report with the unit's name in it (tools/scan363.py)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [],
+  "where": "the run wf_dee05781-e0d of co-final-product-363 (four agents: two fixers, two confirmers); U/.check/co-final-product-363-report/out/run-commands-scan.txt",
+  "problem": "THE RUN'S PROCESS, BY COUNTS (334 commands of four agents, read by command lines alone): the bare words grep or find in 56 commands (ORCH-1024: in a session's shell they are functions that run the Claude Code binary); 8 foreground sleeps, one of 300 seconds; run_breaks.py given --help once (the second confirmer); a throwaway test file written into the unit's worktree (next/tests/unit/test_zzdbg363.py, six times by the first fixer; it is gone from the worktree and from every mark); the first fixer's temp root /tmp/co-final-product-363.KmLh5H and the file /tmp/co-final-product-363.myroot.txt beside it still stand. NOT FOUND: a pytest line beside the queue, a real claude start, a removal fed by a pattern, a copy of a worktree, a writing git command in the worktree or the main checkout, git config without --file, a signal by number to a process (the 11 os.kill calls are a play's own process ending itself).",
+  "proposed_resolution": "No product change. The notes head of the next rounds already names each rule; the two leftovers under /tmp are the bounded remover's once the orchestrating session says so (the fork queued nothing of another agent's)."
  }
 ]
