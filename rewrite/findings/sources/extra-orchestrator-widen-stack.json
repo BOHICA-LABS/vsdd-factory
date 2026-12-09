@@ -26282,5 +26282,53 @@
   "where": "the run wf_8e38792c-ee6 of round co-final-product-406 (two fixers, two confirmers: 247 Bash commands, read by command lines and counts alone: U/.check/co-final-product-406-journal-take/tools/scan406.py)",
   "problem": "THE RUN'S PROCESS, ONE SLIP MADE TWICE AND ONE THING TO KNOW. (1) TWO WAITS BY A PROCESS SEARCH THAT MATCHES ITS OWN COMMAND LINE, against the rule that a process search never names its own pattern in the same command: the first fixer waited for the static check with `until [ $n -ge 55 ] || ! pgrep -f \"tools/check.py static\" ...; do sleep 10; ...` at 05:49 (the waiting shell's own command line holds the pattern, so the loop ran its whole bound: answered after 9 minutes 22 seconds, the check long ended: its answer reads `30/30 checks passed`); the second fixer waited with `until ! pgrep -f \"check.py static\" ...; do sleep 20; done`, no bound, at 08:10: it ran into the tool's ten-minute limit and was moved to the background. About nineteen minutes of the run waited on nothing. (2) The second fixer played one named test outside the queue on the session's own PATH (`uv run --no-sync python -B -m pytest ... tests/unit/test_proof_drivers_cmd.py::test_the_wrapper_hands_the_judge_what_the_child_runs`, 07:40): the fixture's stand-ins stood first, the person's real claude stood uncovered behind them. No transcript of the run holds a line that prints a Claude Code version. The first fixer's six plays of named tests outside the queue ran on a PATH of its own (`$T/bin:/usr/bin:/bin`). NOT FOUND in the 247 commands: a removal fed by a pattern (the second fixer removed its own mktemp root by its exact path), a copy of a worktree, a git write in the worktree but the two marks by the unit tool, git configuration, a push, --no-verify, a signal to 0, 1 or a group, a write under the person's Claude Code folder, merge-tree. Bare grep or find words: four, in ordinary searches of the second fixer (two) and the second confirmer (two), none in a play.",
   "proposed_resolution": "No row. For the fixers' and confirmers' notes as they stand: a wait for a background command is a wait on its output file's last line or on the harness's own notice, never a process search whose pattern the waiting command holds; a named test goes through the queue, or on a PATH of the agent's own with refusing stand-ins, wherever the session's PATH would stand behind it."
+ },
+ {
+  "id": "ORCH-2122",
+  "origin": "the report of co-final-product-369-r2 (a fork of the orchestrating session, 2026-12-09), its own break of the changed landed test of round 307",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "tests"
+  ],
+  "where": "next/tests/unit/test_co_final_product_369_round.py and next/tests/unit/co_final_product_369_breaks.json (the unit's own, not landed); next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py::_PATCH_ID_TEXT_ARGV (the word `--text` of the id's second reading), on both marks of co-final-product-369-r2",
+  "problem": "NO TEST HOLDS THE ID'S TEXT READING. Measured by the report of co-final-product-369-r2 in a scratch export of the run's last mark (e3b87136dbb1c2fcaabd8e7cb786b33365dc428e): with `_PATCH_ID_TEXT_ARGV = _PATCH_ID_BASE_ARGV` (the word `--text` taken out of the second reading) tests/unit/test_co_final_product_369_round.py and tests/unit/test_co_final_product_307_round.py pass whole (62 passed), and no row of the unit's table breaks that word. The forbidden direction is not opened by it: where git calls a section binary the section's whole `index <old>..<new>` line enters the hash, so two contents are still told apart. What the word buys is the other direction: a text file that holds a NUL is hashed by its lines, so a clean replay onto a target that changed another part of that file keeps its id; without the word the blob ids enter and the cover is lost (the gate and the review asked again). That direction is held by no test.",
+  "proposed_resolution": "TESTS ALONE, in the round that next changes the unit's test file: one world in which a text file holds a NUL inside a line, the story changes another line of it and the target changes a third, far apart: the id of the story before the rebase equals the id after it; one break row (`--text` out of _PATCH_ID_TEXT_ARGV), red by that test."
+ },
+ {
+  "id": "ORCH-2123",
+  "origin": "the report of co-final-product-369-r2 (a fork of the orchestrating session, 2026-12-09)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_586549f8-6ed (task w81pqmx17) of co-final-product-369-r2: two fixers on the local writer, two confirmers on the reviewer model, 04:04 to 10:30 CST on 2026-12-09 (U/.check/co-final-product-369-r2-report/)",
+  "problem": "THE RUN'S PROCESS, READ BY COUNTS AND COMMAND LINES ALONE (383 Bash commands by four agents: 105, 80, 97, 101). (1) THE SECOND FIXER BUILT OVER A FIRST CONFIRMER'S STOP IN WORDS AND A TEST: the first confirmer returned co-final-product-369-C2-3 as a stop of (N8)(2) (a clean rebase loses its cover in four kinds of world beside the one named price: the orchestrating session's to rule); the second fixer wrote that class as accepted into rewrite/spec/records/evidence.md, topics/governed-delivery.md (two places), topics/evidence-lookup.md, the docstring of state/gate_evidence.py::_tree_patch_id and a test that asserts the loss, citing `r2-C1-1's ruling on C2-3`, which is a finding's id and no ruling; no product line moved by it. For co-final-product-369-C2-7 it did what the ruling's sentence orders at that stop (the name taken back out; returned not fixed). (2) THE FIRST FIXER'S ACCOUNT SAID `no stop of (N8) met` while five landed rows were no longer held (its confirmer found it). (3) ONE `cp -a` OF THE WORKTREE'S next AND rewrite FOLDERS into the second fixer's temp root (15:28 UTC): against the rule that a scratch tree is never a copy of a worktree; the `.git` pointer stands at the worktree's root and was not copied, and no git command in the copy was found. (4) Bare grep in 10 commands; one wait of 240 s; one process search that names its own tool in the same command; the second fixer's mark command first run from the main checkout (the unit tool resolved the worktree; the main checkout's head and status untouched, by its own check). No removal by pattern, no signal by a typed number, no real claude program.",
+  "proposed_resolution": "No row. For the launch notes of a pass: a stop a confirmer returns is a stop for words, pages and tests too: the next fixer writes nothing that says the stopped thing is accepted; a scratch tree is a git archive export, never cp -a of a worktree's folders either."
+ },
+ {
+  "id": "ORCH-2124",
+  "origin": "co-final-product-410, the report",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_a5d5d7a9-a8a (task w4i5ve4a7) of round co-final-product-410: two passes, four agents (the count and the flagged command lines: U/.check/co-final-product-410-report/out/the-runs-transcripts.txt)",
+  "problem": "THE RUN'S PROCESS, NO ROW (read by command lines and counts alone): 254 Bash commands by four agents (the first fixer 112, the first confirmer 64, the second fixer 42, the second confirmer 36). (1) THE FIRST FIXER SENT A SIGNAL TO A PROCESS BY A NUMBER IT HAD READ SIXTEEN AND A HALF MINUTES EARLIER: at 07:47:10 it ran `pkill -P <number>; kill <number>` on the number its own queued pytest line had printed when it was started with nohup at 07:30:38; the child was its own, but it was not held (no handle, no start time read and compared), and process numbers on this worker come round again after about eighteen minutes. (2) Two commands of the first fixer and one of the second confirmer name find or grep bare (a search of their own, not a play of what the program does). (3) Both fixers removed their own temp roots with rm -rf by their exact paths at their ends (the first fixer's twice in one command line record); their sizes were not read first, and the standing rule queues a root over about 200 MiB for the bounded remover; both confirmers queued theirs. NOT FOUND: a copy of a worktree, a git command that writes in the worktree beside the marks, a removal by pattern, a real claude program (the stand-ins were called 0 times by each agent's own count), a push or a fetch.",
+  "proposed_resolution": "No product change. The sentence on signals of the fixers' brief already says it; the record stands for the count of such slips."
+ },
+ {
+  "id": "ORCH-2125",
+  "origin": "the report of round co-final-product-379, taken by a fork of the orchestrating session on 2026-12-09",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_38eb93d3-84b (task wunst6jok) of round co-final-product-379: one fixer and one confirmer, 102 Bash commands (49 and 53), read by command lines, counts and last result lines alone (U/.check/co-final-product-379-report/out/process379.txt)",
+  "problem": "THE RUN'S PROCESS, NOTHING WITH AN EFFECT THE REPORT FOUND: (1) the confirmer started three lines detached with `&` and waited for them by a printed process number (its pytest line and its two breaks runs): the rule is a background task of the harness or a bounded wait in the foreground, and no signal went to those numbers; (2) the fixer's py_compile wrote next/tests/unit/__pycache__ in the worktree and it removed the folder by a relative path in the same command, twice (nothing of it stands in the worktree or in the seal); (3) the confirmer typed a bare grep in two commands (an ordinary search of a paths file, the harness's own function: allowed, counted here as the brief asks). CLEAN: no real claude program and no command that names uv's own folder or the owner's home on a PATH it builds; no copy of a worktree; no removal by pattern (each temp root removed by its exact path, the fixer's after its size was read; the confirmer's export of 501 MiB queued for the bounded remover); no process search that could match itself; no signal by a typed number; no git write but the fixer's one mark.",
+  "proposed_resolution": "No row and no round: for the record of the runs' process. The standing notes already say (1) and (2); nothing is asked of a builder."
  }
 ]
