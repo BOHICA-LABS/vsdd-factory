@@ -24,7 +24,8 @@ for word -- the reference (the same world without the fault) and the base:
   every one of the four.
 
 After the cure the two unreadable worlds answer ``the run's attempts do
-not read`` by the judges' one guard (called, never changed) and the two
+not read`` by the judges' one guard (called; since ORCH-1889 its sentence
+names the attempt, the fault and the entry) and the two
 linked worlds answer as the reference does: the view enters a linked
 folder as the copy's ``shutil.copytree(..., dirs_exist_ok=True)`` does.
 
@@ -130,7 +131,11 @@ def _view_equals_the_copy(platform: Path, dst: Path) -> None:
 @pytest.mark.parametrize("fault", ["transcript000", "subagents000"])
 def test_green_judge_names_a_collection_fault(tmp_path, fault):
     """refused7 with an unreadable transcript or an unlistable subagents
-    folder: the one guard answers, never ok."""
+    folder: the one guard answers, never ok. Since ORCH-1889 the guard's
+    sentence for the collection's own OSError names the attempt, the fault
+    and the entry, as the walk's own sentence does -- here the folder the
+    entry is named relative to is the attempt's platform folder the
+    collection read where it lies."""
     run, platform = _green_world(_green_tmp(tmp_path, "w"), "refused")
     undo = _inject(platform, fault)
     try:
@@ -142,7 +147,12 @@ def test_green_judge_names_a_collection_fault(tmp_path, fault):
     assert report["failed"] == ["record"]
     reason = _row(report, "record")["text"]
     assert reason.startswith(f"{GUARD}: "), reason
-    assert "PermissionError" in reason, reason
+    if fault == "transcript000":
+        assert reason == (f"{GUARD}: attempt 7 session folder "
+                          "unreadable 'subagents/agent-a-story.jsonl'"), reason
+    else:
+        assert reason == (f"{GUARD}: attempt 7 session folder "
+                          "unlistable 'subagents'"), reason
 
 
 # -- the two linked worlds: the judge reads through, as the reference -----

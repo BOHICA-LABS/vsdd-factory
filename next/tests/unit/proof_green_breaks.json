@@ -332,7 +332,7 @@
  {
   "id": "B54",
   "file": "next/tests/e2e/proofs/green_checks.py",
-  "old": "    try:\n        reason = _unusable(run_dir)\n        if reason is not None:\n            return _bare_report(run_dir, reason, limits)\n        record = RC.read(run_dir)\n        # read-only (ORCH-1548, widen-proof-green-r2-C1-3): the judging\n        # writes nothing into the run directory but the report below, as\n        # the brownfield judge's collection does not\n        evidence = PB.collect(run_dir, copy=False)\n        # ORCH-1715: behind the read-only call and inside this one guard,\n        # the session folders the collection read where they lie are walked\n        # as the sealed judge's copy walked them, and the first entry it\n        # would have refused is refused to the same bare report\n        fault = _unreadable_session(evidence)\n        if fault is not None:\n            return _bare_report(run_dir, fault, limits)\n    except Exception as exc:  # one guard over the whole read (WR-proof-green-2)\n        return _bare_report(run_dir, f\"the run's attempts do not read: {exc!r}\",\n                            limits)",
+  "old": "    try:\n        reason = _unusable(run_dir)\n        if reason is not None:\n            return _bare_report(run_dir, reason, limits)\n        record = RC.read(run_dir)\n        # read-only (ORCH-1548, widen-proof-green-r2-C1-3): the judging\n        # writes nothing into the run directory but the report below, as\n        # the brownfield judge's collection does not\n        evidence = PB.collect(run_dir, copy=False)\n        # ORCH-1715: behind the read-only call and inside this one guard,\n        # the session folders the collection read where they lie are walked\n        # as the sealed judge's copy walked them, and the first entry it\n        # would have refused is refused to the same bare report\n        fault = _unreadable_session(evidence)\n        if fault is not None:\n            return _bare_report(run_dir, fault, limits)\n    except Exception as exc:  # one guard over the whole read (WR-proof-green-2)\n        return _bare_report(run_dir, _guarded_reason(run_dir, exc), limits)",
   "new": "    reason = _unusable(run_dir)\n    if reason is not None:\n        return _bare_report(run_dir, reason, limits)\n    record = RC.read(run_dir)\n    evidence = PB.collect(run_dir, copy=False)\n    fault = _unreadable_session(evidence)\n    if fault is not None:\n        return _bare_report(run_dir, fault, limits)",
   "tests": [
    "tests/unit/test_proof_green_checks.py::test_corrupt"
@@ -1667,5 +1667,66 @@
    "tests/unit/test_proof_green_checks.py::test_judge_names_an_unsearchable_folder_by_its_name"
   ],
   "why": "ORCH-1715: the walk's bare lstat raises the search's PermissionError out of the walk and the guard answers the repr of the error where the walk's own sentence names the folder -- the unsearchable-folder test must fail."
+ },
+ {
+  "id": "B168",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        return _bare_report(run_dir, _guarded_reason(run_dir, exc), limits)",
+  "new": "        return _bare_report(\n            run_dir, f\"the run's attempts do not read: {exc!r}\", limits)",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_judge_refuses_what_the_copy_refused_in_session_folders"
+  ],
+  "why": "ORCH-1889: the guard answers the collection's own OSError by the error's repr, which leaves the entry out, where the ruled way (a) has the guard say the attempt, the fault and the entry as the walk does -- the six-worlds test, whose loud worlds hold the walk's sentence unconditionally, must fail."
+ },
+ {
+  "id": "B169",
+  "file": "next/tests/e2e/probe.py",
+  "old": "        if entry.is_dir(follow_symlinks=True):",
+  "new": "        if entry.is_symlink() and entry.is_dir():\n            raise PermissionError(13, \"linked folder refused\")\n        if entry.is_dir(follow_symlinks=True):",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_judge_refuses_what_the_copy_refused_in_session_folders"
+  ],
+  "why": "ORCH-1908: a refusal of a linked folder laid in the probe's platform walk makes the collection loud in the two linked-folder worlds, where the reviewer measured it quiet, and the six-worlds test, which holds the walk's sentence unconditionally there, must fail."
+ },
+ {
+  "id": "B170",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        rel_entry = name if rel == \".\" else f\"{rel}/{name}\"",
+  "new": "        rel_entry = name",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_the_walk_refuses_by_itself_what_a_louder_collection_hides"
+  ],
+  "why": "ORCH-1909: the folder is dropped from the entry's name and the walk names a nested entry bare, where the sentence carries it relative to the session folder -- the direct test, whose nested unreadable file is named with its folder, must fail."
+ },
+ {
+  "id": "B171",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "                try:\n                    error.relative_to(Path(os.path.abspath(root)))\n                except ValueError:\n                    continue\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_judge_keeps_the_repr_for_an_error_outside_the_session_folders"
+  ],
+  "why": "co-final-product-388-C1-3: the error's file name no longer chooses the folder walked and every attempt's folder is walked whatever the error names, so an error whose file name lies elsewhere (attempt 7's result.json of mode 000) is answered by the first folder whose walk refuses anything -- in the fifo play `attempt 1 session folder special 'x.fifo'`, an entry the error never named -- where the bound keeps the repr the guard has always answered: the keeps-the-repr test's fifo world must fail."
+ },
+ {
+  "id": "B172",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    except Exception:  # the judge never raises, whatever the tree holds\n        return fallback",
+  "new": "    except ZeroDivisionError:  # the judge never raises, whatever the tree holds\n        return fallback",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_judge_keeps_the_repr_for_an_error_outside_the_session_folders"
+  ],
+  "why": "co-final-product-388-C1-3: the guard's except no longer holds every exception the helper's own reads meet -- ::_attempt_roots reads attempt 7's result.json again through PB._json_quiet and its PermissionError for the file of mode 000 escapes out of GC.judge, where the judge never raises: the keeps-the-repr test, both worlds, must fail."
+ },
+ {
+  "id": "B173",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "    if platform.exists():\n        return [platform]\n    home = PB._claude_home(run_dir, attempt_dir)\n",
+  "new": "    home = PB._claude_home(run_dir, attempt_dir)\n",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_judge_names_the_fault_in_the_platform_folder_in_place",
+   "tests/unit/test_co_final_product_343_round.py::test_green_judge_names_a_collection_fault"
+  ],
+  "why": "co-final-product-388-C1-2: the in-place branch of ::_attempt_roots is dropped and an attempt whose platform folder stands is answered from the home's session folders -- over an empty home, none -- so the collection's refusal of an entry of mode 000 in attempt 7's platform is named by no entry again and the bare report keeps the repr: the in-place placement test and the 343 round test, both params, must fail."
  }
 ]

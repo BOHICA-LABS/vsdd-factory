@@ -3275,9 +3275,10 @@ def test_judge_refuses_what_the_copy_refused_in_session_folders(
     glob refuses an unlistable folder, and a probe that refuses a record
     it cannot read (ORCH-1716) refuses the transcript and the folders of
     mode 000 -- the guard says that refusal before the walk is reached:
-    the bare report all the same, and the guard's sentence for the
-    collection's own error is held word for word; where the collection is
-    quiet the walk's own sentence is held word for word."""
+    the bare report all the same, and since ORCH-1889 the guard's sentence
+    for the collection's own OSError names the attempt, the fault and the
+    entry as the walk does, so this one sentence, the walk's, is held word
+    for word in all six worlds, whoever refuses first."""
     run = world(tmp_path / fault.replace("-", "_"), **world_fault)
     home = tmp_path / "home"
     session_id = _session_id_of(run, 7)
@@ -3288,12 +3289,6 @@ def test_judge_refuses_what_the_copy_refused_in_session_folders(
     sentence = (f"the run's attempts do not read: attempt {attempt_n} "
                 f"session folder {expected}")
     try:
-        # the collection's own answer for this world on this tree: the
-        # judge's guard says its refusal before the walk is reached
-        try:
-            GC.PB.collect(run, copy=False)
-        except OSError as exc:
-            sentence = f"the run's attempts do not read: {exc!r}"
         for _play in range(2):
             report = GC.judge(run)
             assert not report["ok"], report["checks"][0]["text"]
@@ -3337,12 +3332,106 @@ def test_the_walk_refuses_by_itself_what_a_louder_collection_hides(tmp_path):
             head + "unlistable 'subagents'"
     finally:
         os.chmod(folder / "subagents", 0o700)
+    # a nested entry is named with its folder (ORCH-1909): the walk's
+    # sentence carries the entry relative to the session folder, wherever
+    # under it the entry lies
+    (folder / "subagents" / "notes.dat").write_bytes(b"x")
+    os.chmod(folder / "subagents" / "notes.dat", 0o000)
+    try:
+        assert GC._session_entry_refusal(folder, ".", 7) == \
+            head + "unreadable 'subagents/notes.dat'"
+    finally:
+        os.chmod(folder / "subagents" / "notes.dat", 0o600)
     os.chmod(folder, 0o000)
     try:
         assert GC._session_entry_refusal(folder, ".", 7) == \
             head + "unlistable '.'"
     finally:
         os.chmod(folder, 0o700)
+
+
+@pytest.mark.skipif(
+    os.geteuid() == 0,
+    reason="the judging process reads every file: "
+           "a file of mode 000 is no fault")
+@pytest.mark.parametrize("pipe", [False, True], ids=["plain", "fifo"])
+def test_judge_keeps_the_repr_for_an_error_outside_the_session_folders(
+        tmp_path, monkeypatch, pipe):
+    """ORCH-1889, the bound's other half: the guard's new sentence is won
+    by the error's own file name, which only chooses the folder walked
+    among the run's own session folders and attempts' platform folders.
+    The collection here refuses over attempt 7's ``result.json``, which
+    lies in the run's own attempt folder and in no session folder, so the
+    bare report keeps the repr the guard has always answered -- with and
+    without a named pipe in attempt 1's session folder, an entry the
+    error never named, whatever a walk without the error's bounds would
+    answer instead. The judge never raises, over the helper's own reads
+    among them: :func:`GC._attempt_roots` reads the same ``result.json``
+    again through ``PB._json_quiet``, and its PermissionError is held by
+    the guard's except. Every world is judged twice; the mode is put back
+    in a `finally`."""
+    run = world(tmp_path / ("fifo" if pipe else "plain"))
+    home = tmp_path / "home"
+    _move_platforms_to_home(run, home)
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(home))
+    os.chmod(run / "attempt-7" / "result.json", 0o000)
+    if pipe:
+        os.mkfifo(str(home / "projects" / "legs"
+                      / _session_id_of(run, 1) / "x.fifo"))
+    sentence = ("the run's attempts do not read: "
+                "PermissionError(13, 'Permission denied')")
+    try:
+        for _play in range(2):
+            report = GC.judge(run)
+            assert not report["ok"], report["checks"][0]["text"]
+            assert report["failed"] == ["record"], report["failed"]
+            assert report["checks"][0]["text"] == sentence, \
+                report["checks"][0]["text"]
+    finally:
+        os.chmod(run / "attempt-7" / "result.json", 0o644)
+
+
+@pytest.mark.skipif(
+    os.geteuid() == 0,
+    reason="the judging process reads every file: "
+           "a file or a folder of mode 000 is no fault")
+@pytest.mark.parametrize("fault, expected", [
+    ("transcript000", "unreadable 'subagents/agent-a-story.jsonl'"),
+    ("subagents000", "unlistable 'subagents'"),
+])
+def test_judge_names_the_fault_in_the_platform_folder_in_place(
+        tmp_path, monkeypatch, fault, expected):
+    """ORCH-1889, the in-place placement beside the six moved worlds: the
+    world's attempt 7 keeps its platform folder where it stands, the
+    collection reads it there and refuses an entry of mode 000 in it, and
+    the guard's sentence names the attempt, the fault and the entry
+    relative to that platform folder -- the folder ::_attempt_roots
+    answers for an attempt whose platform stands, with an empty home
+    beside it naming no session folder of its own. Every world is judged
+    twice; the mode is put back in a `finally`."""
+    run = world(tmp_path / fault, refused={"attempts": [7]})
+    home = tmp_path / "home"
+    home.mkdir()
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(home))
+    platform = run / "attempt-7" / "platform"
+    if fault == "transcript000":
+        victim = platform / "subagents" / "agent-a-story.jsonl"
+        back = 0o644
+    else:
+        victim = platform / "subagents"
+        back = 0o755
+    os.chmod(victim, 0o000)
+    sentence = (f"the run's attempts do not read: attempt 7 "
+                f"session folder {expected}")
+    try:
+        for _play in range(2):
+            report = GC.judge(run)
+            assert not report["ok"], report["checks"][0]["text"]
+            assert report["failed"] == ["record"], report["failed"]
+            assert report["checks"][0]["text"] == sentence, \
+                report["checks"][0]["text"]
+    finally:
+        os.chmod(victim, back)
 
 
 #: The copy's other refusals, one case its own param (ORCH-1715): the

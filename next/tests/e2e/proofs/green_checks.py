@@ -2678,6 +2678,59 @@ def _unreadable_session(evidence) -> str | None:
     return None
 
 
+def _attempt_roots(run_dir: Path, attempt_dir: Path) -> list:
+    """The folders of one attempt whose entries the read-only collection
+    reads as its platform files (ORCH-1889): the attempt's own platform
+    folder where it stands, else every session folder the attempt's id
+    names under the home its command.json recorded -- the walk's own
+    rulers, asked the way :func:`_unreadable_session` asks them."""
+    platform = attempt_dir / "platform"
+    if platform.exists():
+        return [platform]
+    home = PB._claude_home(run_dir, attempt_dir)
+    if home is None:
+        return []
+    recorded = PB._json_quiet(attempt_dir / "result.json")
+    session_id = PB._session_id_of(
+        attempt_dir, recorded if isinstance(recorded, dict) else None)
+    return PB._session_folders(home, session_id)
+
+
+def _guarded_reason(run_dir: Path, exc: Exception) -> str:
+    """The one guard's reason where the collection itself refuses
+    (ORCH-1889): an OSError whose own file name lies in a session folder
+    of one of the run's attempts -- or in the attempt's own platform
+    folder the collection read instead -- is said as the walk says one of
+    its own, by :func:`_session_entry_refusal` over that folder: the
+    attempt, the fault and the entry relative to its session folder,
+    through ::_spoken. The error's file name only chooses the folder
+    walked and the attempt that owns it; it names no entry beyond them.
+    An error whose file name lies elsewhere, or names no file at all, and
+    a folder whose walk refuses nothing, keep the repr the guard has
+    always answered."""
+    fallback = f"the run's attempts do not read: {exc!r}"
+    try:
+        if not isinstance(exc, OSError):
+            return fallback
+        name = getattr(exc, "filename", None)
+        if not name:
+            return fallback
+        error = Path(os.path.abspath(name))
+        for attempt_dir in PB._attempt_dirs(run_dir):
+            for root in _attempt_roots(run_dir, attempt_dir):
+                try:
+                    error.relative_to(Path(os.path.abspath(root)))
+                except ValueError:
+                    continue
+                fault = _session_entry_refusal(
+                    Path(root), ".", PB._n_of(attempt_dir))
+                if fault is not None:
+                    return fault
+        return fallback
+    except Exception:  # the judge never raises, whatever the tree holds
+        return fallback
+
+
 def judge(run_dir, *, max_prompts: int = 0, max_escape=None) -> dict:
     """The report of 3.1 over the run directory; never raises. The
     collection is read-only (ORCH-1548): the judging writes nothing into
@@ -2702,8 +2755,7 @@ def judge(run_dir, *, max_prompts: int = 0, max_escape=None) -> dict:
         if fault is not None:
             return _bare_report(run_dir, fault, limits)
     except Exception as exc:  # one guard over the whole read (WR-proof-green-2)
-        return _bare_report(run_dir, f"the run's attempts do not read: {exc!r}",
-                            limits)
+        return _bare_report(run_dir, _guarded_reason(run_dir, exc), limits)
     results = PB.run_checks(evidence, _bound(limits))
     failed = [result.name for result in results if result.counted and not result.ok]
     sessions = [_report_session(turn) for turn in _session_turns(record)]
