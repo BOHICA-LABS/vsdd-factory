@@ -70,7 +70,14 @@ the product is stopped by the
 nonce the read carried, once per nonce, and the round runs again; anything else — a record that fails
 [[schema:job-record]], a record of another key, a `starting` record without a pid, a group that is gone,
 or a nonce stopped once already — is waited on, and five seconds after the start or the last stop the
-call is refused: the tool does not stop what it did not record. A limit of the integration worktree: once the start has
+call is refused: the tool does not stop what it did not record. A record that holds no start mark —
+one written by a build from before the mark, or at a launch where the system did not tell it — is
+answered only where no process wears the recorded id and a living member of its group holds the
+lock; while a process wears that id the start refuses with `the product lock stays held: ` and the
+sentence of [[command:env-stop]] — at once over a `running` record at this commit, after the
+five-second wait otherwise — and the person ends the product by hand and starts again.
+On a system without /proc the member's hold is told by the system's lsof, and where that tool does
+not answer the start refuses likewise. A limit of the integration worktree: once the start has
 returned, a gate's job, a local delivery or a start with `--head` for another subject re-sets the tree
 beneath the running product, which is not told; the step that started it starts it again
 (WB-gate-wave-5).
@@ -95,8 +102,8 @@ port is free in 28100 to 28199, the run command exits on three ports, `ports.loc
 start is choosing a port, the product record would exceed the job record's 4,000-byte cap less the 128 bytes
 kept for later writes, another start of the subject is still settling after the wait for the settle lock, or
 the product lock stays held: the lock's path is held by a process the tool did not record, or, where
-the record's living group could not be told to be the product's, the same words followed by the
-sentence of [[command:env-stop]]; and, on a start
+the record names a process id and its group, living or gone, could not be told to be the product's,
+the same words followed by the sentence of [[command:env-stop]]; and, on a start
 with `--head`, the commit is not a commit of this repository,
 is on the history of neither the integration branch nor a hotfix branch,
 or the integration worktree could not be set. A subject outside

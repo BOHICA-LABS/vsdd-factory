@@ -411,9 +411,9 @@ def test_the_start_page_qualifies_the_row_two_answer():
     ) in text, "env-start.md does not name the row-2 guard's refusal"
     # the failure list carries the second shape of the same refusal
     assert (
-        "or, where the record's living group could not be told to be the "
-        "product's, the same words followed by the sentence of "
-        "[[command:env-stop]]"
+        "or, where the record names a process id and its group, living or "
+        "gone, could not be told to be the product's, the same words followed "
+        "by the sentence of [[command:env-stop]]"
     ) in text, "env-start.md's failure list does not carry the guarded refusal"
 
 

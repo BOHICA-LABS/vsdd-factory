@@ -93,7 +93,10 @@ and no vendor name.
   bypass patterns in files of the path class `source`, test patterns in files of the class `tests`,
   definition patterns in files that match `flags.definitions`, key patterns in the lines a diff adds.
   The text is the file's bytes decoded as UTF-8 with `surrogateescape`, so a file that is not UTF-8 is
-  scanned as it stands.
+  scanned as it stands. The files of a class are the checkout's tracked regular files and symbolic
+  links, or, where a scan is given a commit, that commit's regular files alone: a submodule (a
+  gitlink) under a glob is no file of the project — its files are another repository's — and is not
+  scanned.
 - **Added lines.** A match belongs to a story's added lines when its span includes at least one
   character of a line the story's diff adds ([[command:gate-green]]). A newline belongs to the line it
   ends. The added lines are read from git's diff: a renamed file's unchanged lines are not added, and

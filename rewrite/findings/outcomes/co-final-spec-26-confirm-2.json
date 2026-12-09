@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-final-spec-26-C1-1",
+    "outcome": "not-fixed",
+    "what_was_done": "Still open, by design: no fixer can settle it. The round's diff against 8d7b9716 still holds next/tests/unit/test_co_final_product_335_round.py, lines 413-417 alone: the third assertion of test_the_start_page_qualifies_the_row_two_answer. rewrite/plans/widen/wave-3/paths.txt in the main checkout still gives co-final-spec-26 only lines 9583-9588: the outcome record and five spec-page hunks. Line 9296 still gives a hunk of the same file to co-final-product-360. The hunk is owed. Measured by this confirmer on an export of refs/widen/co-final-spec-26/last, through the queue: with the base's env-start.md on the page, the test fails at line 413 (AssertionError: env-start.md's failure list does not carry the guarded refusal); with the round's page, it passes (3 passed together with test_cmd_env.py::test_start_refusals_are_all_named_in_the_spec and test_env_head_cli.py::test_spec). Owed by the orchestrating session: add `co-final-spec-26  hunk next/tests/unit/test_co_final_product_335_round.py` to wave-3/paths.txt, and rule the join beside co-final-product-360 (whichever lands second is replayed over the other).",
+    "where": "next/tests/unit/test_co_final_product_335_round.py"
+  }
+]

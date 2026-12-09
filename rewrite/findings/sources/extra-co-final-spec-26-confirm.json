@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-spec-26-C1-1",
+    "origin": "co-final-spec-26, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_335_round.py",
+    "problem": "The round changed a file that is not on its lines. rewrite/plans/widen/wave-3/paths.txt (main checkout, lines 9583-9588) gives co-final-spec-26 only its outcome record and hunks in the five spec pages. The round's diff (git diff --name-only 8d7b9716) also holds next/tests/unit/test_co_final_product_335_round.py: the third assertion of test_the_start_page_qualifies_the_row_two_answer (lines 413-417) now pins the page's new failure-list clause. The change itself is right and is owed: the rider of co-final-product-335-C2-1/ORCH-1772 says the test's third assertion follows the page in the same round and that the hunk line on the test file is owed too. Measured: with the base's clause put back on the page of a scratch export of refs/widen/co-final-spec-26/last, the test fails (AssertionError: env-start.md's failure list does not carry the guarded refusal); with the round's page it passes. But no paths line names it, and paths.txt line 9296 gives a hunk of the same file to co-final-product-360, a round cut from the stack's top that may be at work beside this one, so the two may meet at the join.",
+    "proposed_resolution": "No change to the file; a fixer reverts nothing, because without the hunk the test is red against the round's page. The orchestrating session adds the line `co-final-spec-26  hunk next/tests/unit/test_co_final_product_335_round.py` to rewrite/plans/widen/wave-3/paths.txt, as the rider says is owed. It also rules the join beside co-final-product-360: whichever lands second is replayed over the other. This round's hunk is lines 413-417 alone, the strings of the third assertion. Check: git diff --name-only 8d7b9716 then names only files on the unit's lines.",
+    "packages": ["close-out"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-spec-26-C1-2",
+    "origin": "co-final-spec-26, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/env-start.md",
+    "problem": "The ORCH-1772 sentence has an unclear referent where it was placed. The rider wrote it to stand behind the parenthesis that ends 'a living member of the group holding the lock)', where 'the same words' means the row-2 refusal right after it: 'the product lock stays held: ' and the sentence of [[command:env-stop]], given at once. The fixer put it at the end of the long sentence (line 73), behind row 5's '... five seconds after the start or the last stop the call is refused: the tool does not stop what it did not record.' So the nearest refusal to 'while a process wears that id the start refuses with the same words' is now row 5's 'did not record' refusal, which comes after a wait. The code gives the env-stop sentence, at once. Measured in-process with the real /proc reads and every non-zero signal swallowed: a running record with no leader_start (and with leader_start null) whose living leader holds the lock answers exit 1 after 0.1 s with 'the product lock stays held: a process of the product still holds its lock at <lock> but its process group could not be told from the record; end it by hand', not the 'did not record' words (gates/env.py lines 844-858, gates/jobs.py::_products_group lines 750-755). The sentence also uses ' - ' for its two dashes, where the rest of the page writes ' — '. It is a transcription of the rider; the ORCH-1693 rider in the same launch file has true em dashes.",
+    "proposed_resolution": "Words only, in rewrite/spec/commands/env-start.md, 'What it does', the sentence that begins 'A record that holds no start mark'. Replace 'while a process wears that id the start refuses with the same words' with 'while a process wears that id the start refuses at once with `the product lock stays held: ` and the sentence of [[command:env-stop]]'. Write the sentence's two ' - ' as ' — ', as the page does elsewhere. Nothing else moves: the size grows by about 70 bytes from 8,246, far under 16,384. The spec lint stays at 0 problems. tests/unit/test_co_final_product_335_round.py::test_the_start_page_qualifies_the_row_two_answer, tests/unit/test_cmd_env.py::test_start_refusals_are_all_named_in_the_spec and tests/unit/test_env_head_cli.py::test_spec stay green through the queue: none of them pins this sentence. No product line and no test (spec round, ORCH-397).",
+    "packages": ["G1"],
+    "on_slice_path": false
+  }
+]

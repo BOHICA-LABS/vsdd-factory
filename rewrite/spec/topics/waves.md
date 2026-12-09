@@ -15,6 +15,11 @@ plan schedule` computes it and stores it in the plan's closure record.
   `cycles/<cycle>/units/wave.<W-NN>.json`.
 - In a hub ([[topic:multi-repo-state]]), a wave has one closure record per repository with stories in the
   wave, `wave.<W-NN>.<repo>.json`; the wave is closed when every one of them is.
+- As a limit and not a promise: a fix story that a run of the wave admitted and that is afterwards set
+  `status: dropped` keeps its repository's part of the wave open — the route still names the story
+  runnable, and no run of the wave closes the part while it stands dropped; the way out is a person's:
+  set the story's status back to `draft` — its own story run lists it again — and once it is delivered,
+  a wave run at that repository closes the part.
 
 The wave identifier is `W-NN`, allocated per cycle by `vsdd plan schedule` ([[table:identifiers]]).
 
