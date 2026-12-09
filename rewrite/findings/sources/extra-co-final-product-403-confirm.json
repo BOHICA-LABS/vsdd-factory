@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-403-C1-1",
+    "origin": "co-final-product-403, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_403_round.py",
+    "problem": "Dead code in the round's own new test file: the helper _dispatch (lines 46-55) is never called, and the imports `import io` (line 18) and `from vsdd.cli import dispatch` (line 26) are there only for it. Ruff passes only because a module-level function that nobody calls is not a rule of its set. The fix did not cause a wrong answer; the file just carries an in-process dispatcher path that no test uses.",
+    "proposed_resolution": "In next/tests/unit/test_co_final_product_403_round.py, remove _dispatch and the two imports it alone uses (io, vsdd.cli.dispatch). Or use it in a test that asserts something new, for example an in-process `vsdd note 'x'` over the 5,000-digit notes file: exit 2, the refusal names notes.json, the file is byte for byte unchanged. Removing a test-only helper needs no break row; a new case would need one in next/tests/unit/co_final_product_403_breaks.json.",
+    "packages": ["S2a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-403-C1-2",
+    "origin": "co-final-product-403, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py",
+    "problem": "Found while reading the other readers of notes.json, as the round's notes ask; it was there before the unit and the unit did not cause it. sync_combine._record_parses (lines 392-397) catches (ValueError, TypeError) around json.loads, and _merge_notes uses it to judge both sides' notes.json during a sync where both clones changed the file. It also judges every merged record that _must_parse names. A nesting the parser's stack cannot take raises a RecursionError, which is neither of those, so the error rises out of the guard. Measured in process on the unit's mark (d54d0259, Python 3.14.10): `_record_parses('[' * 100000 + ']' * 100000)` raised RecursionError ('Stack overflow (used 8156 kB) while decoding a JSON array from a unicode string'), and the same nesting inside {\"notes\": [...]} did too. An integer of 5,000 digits answers False, so the entry's own digit-limit case is covered there. Not played through a real two-clone `vsdd sync`. Reading state/sync.py, the `except Exception` at line 1644 turns the error into a `failed` answer, 'the combine failed unexpectedly: RecursionError(...)', which names no file. A notes.json that does not parse instead answers `diverged`, with the conflict merge_failed naming notes.json. So no internal error was found here, but the reader gives a weaker answer than its own docstring ('None when either side does not parse'). store.read_record and, since this round, cycles.read_notes map the same RecursionError onto a file that does not parse.",
+    "proposed_resolution": "In next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py::_record_parses, catch RecursionError beside (ValueError, TypeError) and return False, so that a nested notes.json or merged record reads as one that does not parse: merge_failed or merged_record_does_not_parse, the path named. Tests in next/tests/unit/test_team_sync_combine.py: _record_parses of 100,000 nested brackets is False, and a two-clone sync where both sides' notes.json hold that nesting answers diverged with merge_failed on notes.json, nothing moved. A break row in the team-sync table drops RecursionError from the catch.",
+    "packages": ["M1"],
+    "on_slice_path": false
+  }
+]

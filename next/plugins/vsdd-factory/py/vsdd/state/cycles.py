@@ -212,6 +212,19 @@ def read_notes(project) -> list:
         from .store import StoreCorrupt
 
         raise StoreCorrupt("corrupt", f"{path}: does not parse: {exc}") from exc
+    except ValueError as exc:
+        # An integer past the interpreter's digit limit (4,300 digits) is a
+        # plain ValueError, not a JSONDecodeError: the same corrupt mapping
+        # ::read_record gives such a file (ORCH-874)
+        from .store import StoreCorrupt
+
+        raise StoreCorrupt("corrupt", f"{path}: does not parse: {exc}") from exc
+    except RecursionError as exc:
+        # a nesting the parser's stack cannot take raises out of json.loads
+        # the same way (::read_record maps it the same, ORCH-874)
+        from .store import StoreCorrupt
+
+        raise StoreCorrupt("corrupt", f"{path}: does not parse: {exc}") from exc
     notes = data.get("notes") if isinstance(data, dict) else None
     if not isinstance(notes, list):
         return []

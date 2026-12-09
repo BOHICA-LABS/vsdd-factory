@@ -1,0 +1,34 @@
+[
+  {
+    "id": "notes-digit-limit-catch-narrowed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+    "old": "    except ValueError as exc:\n        # An integer past the interpreter's digit limit (4,300 digits) is a\n        # plain ValueError, not a JSONDecodeError: the same corrupt mapping\n        # ::read_record gives such a file (ORCH-874)\n        from .store import StoreCorrupt\n\n        raise StoreCorrupt(\"corrupt\", f\"{path}: does not parse: {exc}\") from exc\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_co_final_product_403_round.py::test_digit_limit_note_reads_as_does_not_parse_in_process",
+      "tests/unit/test_co_final_product_403_round.py::test_digit_limit_note_status_names_the_file"
+    ],
+    "why": "The catch narrowed back to json.JSONDecodeError alone: read_notes lets the plain ValueError of an integer past the interpreter's digit limit (4,300 digits) rise, so read_notes raises where it owes the StoreCorrupt of a file that does not parse, and `vsdd status` ends with exit 2 and the internal error that names no file; the round's tests fail on the ValueError and the exit (ORCH-874)."
+  },
+  {
+    "id": "notes-recursion-catch-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+    "old": "    except RecursionError as exc:\n        # a nesting the parser's stack cannot take raises out of json.loads\n        # the same way (::read_record maps it the same, ORCH-874)\n        from .store import StoreCorrupt\n\n        raise StoreCorrupt(\"corrupt\", f\"{path}: does not parse: {exc}\") from exc\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_co_final_product_403_round.py::test_deep_nesting_note_reads_as_does_not_parse_in_process",
+      "tests/unit/test_co_final_product_403_round.py::test_deep_nesting_note_status_names_the_file"
+    ],
+    "why": "The RecursionError dropped: read_notes lets the RecursionError of a nesting the parser's stack cannot take rise, so read_notes raises where it owes the StoreCorrupt of a file that does not parse, and `vsdd status` ends with exit 2 and the internal error that names no file; the round's tests fail on the RecursionError and the exit (ORCH-874, the catch beyond the entry's words that rides with the same reading)."
+  },
+  {
+    "id": "notes-note-refusal-narrowed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+    "old": "    except ValueError as exc:\n        # An integer past the interpreter's digit limit (4,300 digits) is a\n        # plain ValueError, not a JSONDecodeError: the same corrupt mapping\n        # ::read_record gives such a file (ORCH-874)\n        from .store import StoreCorrupt\n\n        raise StoreCorrupt(\"corrupt\", f\"{path}: does not parse: {exc}\") from exc\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_co_final_product_403_round.py::test_digit_limit_note_refuses_cleanly_in_process"
+    ],
+    "why": "The same narrowing as notes-digit-limit-catch-narrowed, measured through the note write path: with the plain-ValueError catch gone, `vsdd note 'x'` over a notes file that holds an integer past the digit limit ends in the internal error that names no file, where the fixed tree answers the clean refusal that names notes.json and leaves the file byte for byte unchanged (ORCH-874, close-out co-final-product-403-C1-1)."
+  }
+]
