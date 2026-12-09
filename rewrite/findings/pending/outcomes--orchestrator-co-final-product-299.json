@@ -1,0 +1,182 @@
+[
+ {
+  "id": "ORCH-1395",
+  "outcome": "fixed",
+  "what_was_done": "The verify survey's units step hands the cycle's run-admitted, undelivered, not descoped story units (the first pass); the second pass settles the landed pin by way (a) of (Q5): tests/unit/test_hand_commits_items.py names the verify frame's units step, and the page's sentence is the standard route's. On the fast routes the step is not reached: ORCH-1695. THE WHOLE SUITE OF THE JOINED TREE 9711d01f8ee54684c1462837f2977721570194e7 (co-final-product-299-join-and-suite.txt): counts (the suite's bins with the time-bound test(s) counted as read alone: 2 moved from failed to passed; written by flaky_time_note.py for the orchestrating session): {'passed': 30140, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py"
+ },
+ {
+  "id": "ORCH-1545",
+  "outcome": "fixed",
+  "what_was_done": "(T1): the whole-sample spare reads the key's category and holds only where no fix story carries the key; a claim with no commit is handed as open; a gate refusal over open stories is the run's own fix order only where every named story is the run's own and at least one is named. The report: of 62 node worlds none converges on the mark where the base does not; the 44 landed scenarios end as on the base; fixed claims with no commit 0 where the base has 17; six of the report's seven node mutants red (the seventh is ORCH-1835). THE WHOLE SUITE OF THE JOINED TREE 9711d01f8ee54684c1462837f2977721570194e7 (co-final-product-299-join-and-suite.txt): counts (the suite's bins with the time-bound test(s) counted as read alone: 2 moved from failed to passed; written by flaky_time_note.py for the orchestrating session): {'passed': 30140, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/workflows/verify.js"
+ },
+ {
+  "id": "ORCH-1694",
+  "outcome": "fixed",
+  "what_was_done": "(T3) by way (a) of (Q2): one helper composes the story's line from what reads open (an open merge decision: its two verbs; else an open blocked decision: the descope command; else the verify step), the close hands an open decision as it stands, opens a settled one again, and opens none beside an open merge decision. The report: every `vsdd decide` command a refusal prints, typed as printed in its world, exits 0 and does what the line says (descope in three worlds, merge reject, merge approve); ten of the report's eleven Python mutants red (the eleventh is ORCH-1835). ON A FAST ROUTE THE VERIFY STEP THE THIRD FORM NAMES IS REFUSED: ORCH-1834. A typed descope settles the record and takes no story out until the next verification's first step: the rider of co-final-product-299-r2-C1-2. THE WHOLE SUITE OF THE JOINED TREE 9711d01f8ee54684c1462837f2977721570194e7 (co-final-product-299-join-and-suite.txt): counts (the suite's bins with the time-bound test(s) counted as read alone: 2 moved from failed to passed; written by flaky_time_note.py for the orchestrating session): {'passed': 30140, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py"
+ },
+ {
+  "id": "co-final-product-299-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The release close's refusal is held over a release closure that would otherwise close (unchanged by the second pass; the row's break now parses: ORCH-1833). THE WHOLE SUITE OF THE JOINED TREE 9711d01f8ee54684c1462837f2977721570194e7 (co-final-product-299-join-and-suite.txt): counts (the suite's bins with the time-bound test(s) counted as read alone: 2 moved from failed to passed; written by flaky_time_note.py for the orchestrating session): {'passed': 30140, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_299_round.py"
+ },
+ {
+  "id": "co-final-product-299-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The shipped claim schema holds `open`, stamped into the prelude, the scripts and the toys; its path lines stand (the unit's scope is silent). THE WHOLE SUITE OF THE JOINED TREE 9711d01f8ee54684c1462837f2977721570194e7 (co-final-product-299-join-and-suite.txt): counts (the suite's bins with the time-bound test(s) counted as read alone: 2 moved from failed to passed; written by flaky_time_note.py for the orchestrating session): {'passed': 30140, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/schemas/claim.schema.json"
+ },
+ {
+  "id": "co-final-product-299-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The packet's descoped line reads the run-admitted cut (worlds v04 and f03: the packet's line alone differs from the base). THE WHOLE SUITE OF THE JOINED TREE 9711d01f8ee54684c1462837f2977721570194e7 (co-final-product-299-join-and-suite.txt): counts (the suite's bins with the time-bound test(s) counted as read alone: 2 moved from failed to passed; written by flaky_time_note.py for the orchestrating session): {'passed': 30140, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py"
+ },
+ {
+  "id": "co-final-product-299-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "One reader serves the three refusals (verify.py::_open_admitted_units, asked by the gate and by the release close). THE WHOLE SUITE OF THE JOINED TREE 9711d01f8ee54684c1462837f2977721570194e7 (co-final-product-299-join-and-suite.txt): counts (the suite's bins with the time-bound test(s) counted as read alone: 2 moved from failed to passed; written by flaky_time_note.py for the orchestrating session): {'passed': 30140, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py"
+ },
+ {
+  "id": "co-final-product-299-C1-5",
+  "outcome": "fixed",
+  "what_was_done": "The three landed rows are anchored again; wf_verify_breaks.json whole by the breaks tool, 47 of 47 held; its path lines stand. THE WHOLE SUITE OF THE JOINED TREE 9711d01f8ee54684c1462837f2977721570194e7 (co-final-product-299-join-and-suite.txt): counts (the suite's bins with the time-bound test(s) counted as read alone: 2 moved from failed to passed; written by flaky_time_note.py for the orchestrating session): {'passed': 30140, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/wf_verify_breaks.json"
+ },
+ {
+  "id": "co-final-product-299-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "(T4): the way-out test's runs open at strictly increasing starts. The report: sixteen times in one line, 16 of 16; under Python 3.11.17 and 3.15.0rc3 the file reads 14 passed each. THE WHOLE SUITE OF THE JOINED TREE 9711d01f8ee54684c1462837f2977721570194e7 (co-final-product-299-join-and-suite.txt): counts (the suite's bins with the time-bound test(s) counted as read alone: 2 moved from failed to passed; written by flaky_time_note.py for the orchestrating session): {'passed': 30140, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_299_round.py"
+ },
+ {
+  "id": "co-final-product-299-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "(T2): the gate spares only a story the asking live run's own fix round admitted (admitted_by is the asking run); the `only=` form is refused over the story; the refusal joins its stories with a comma. The report: worlds g03 and g13 and node world x11 move as ruled; the first confirmer's two green breaks are red (named.every turned to named.some: the node case 'R4 (b)'; the delivery-run arm put back: test_the_gate_measures_the_live_runs_own_baseline). THE WHOLE SUITE OF THE JOINED TREE 9711d01f8ee54684c1462837f2977721570194e7 (co-final-product-299-join-and-suite.txt): counts (the suite's bins with the time-bound test(s) counted as read alone: 2 moved from failed to passed; written by flaky_time_note.py for the orchestrating session): {'passed': 30140, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py"
+ },
+ {
+  "id": "co-final-product-299-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "(T5): the example's sentence on a claim's resolution in agent-file.md is level with agents/adversary.md. THE WHOLE SUITE OF THE JOINED TREE 9711d01f8ee54684c1462837f2977721570194e7 (co-final-product-299-join-and-suite.txt): counts (the suite's bins with the time-bound test(s) counted as read alone: 2 moved from failed to passed; written by flaky_time_note.py for the orchestrating session): {'passed': 30140, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/topics/agent-file.md"
+ },
+ {
+  "id": "co-final-product-299-C2-4",
+  "outcome": "fixed",
+  "what_was_done": "The path lines of the first report stand in wave-3's paths.txt; the unit's slip and scope are silent at the second report. THE WHOLE SUITE OF THE JOINED TREE 9711d01f8ee54684c1462837f2977721570194e7 (co-final-product-299-join-and-suite.txt): counts (the suite's bins with the time-bound test(s) counted as read alone: 2 moved from failed to passed; written by flaky_time_note.py for the orchestrating session): {'passed': 30140, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "rewrite/plans/widen/wave-3/paths.txt"
+ },
+ {
+  "id": "co-final-product-299-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The run's end joins a full stop only where a tail is joined (the report's mutant of it is red). THE WHOLE SUITE OF THE JOINED TREE 9711d01f8ee54684c1462837f2977721570194e7 (co-final-product-299-join-and-suite.txt): counts (the suite's bins with the time-bound test(s) counted as read alone: 2 moved from failed to passed; written by flaky_time_note.py for the orchestrating session): {'passed': 30140, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/workflows/verify.js"
+ },
+ {
+  "id": "co-final-product-299-r2-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Part (2), a test's comment, is done and sealed with the unit. WHAT STAYS, in the one rider of for-leftovers/ (a product round, beside ORCH-1834 in the round of ORCH-1695 if the files are the same): (3) the page and the line on the way out: a typed `vsdd decide blocked.<id> descope` settles the record and takes no story out; the next verification's first step does; until then the gate and the release close keep refusing with the verify step, whose line says `its close asks you about the story` where the close asks nothing, while gate-release.md calls the command `the way out` (USER row 86); the page's sentence on the three forms; (1) the comment of ::close_rule. THE WHOLE SUITE OF THE JOINED TREE 9711d01f8ee54684c1462837f2977721570194e7 (co-final-product-299-join-and-suite.txt): counts (the suite's bins with the time-bound test(s) counted as read alone: 2 moved from failed to passed; written by flaky_time_note.py for the orchestrating session): {'passed': 30140, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/commands/gate-release.md"
+ },
+ {
+  "id": "co-final-product-299-r2-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "Tests alone, by the report's repair, sealed with the unit: the row's why says what turns; one row added that the helper's exit-0 assertion holds, red first; the merge line's two verbs are typed through the helper. THE WHOLE SUITE OF THE JOINED TREE 9711d01f8ee54684c1462837f2977721570194e7 (co-final-product-299-join-and-suite.txt): counts (the suite's bins with the time-bound test(s) counted as read alone: 2 moved from failed to passed; written by flaky_time_note.py for the orchestrating session): {'passed': 30140, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/co_final_product_299_breaks.json"
+ },
+ {
+  "id": "ORCH-1833",
+  "outcome": "fixed",
+  "what_was_done": "The row release-close-spares-the-open-story parses (one line feed) and its test is red by its own assertion; the stack's rows lint over the unit's table reads 0 faults (45 rows, 34 of them Python). THE WHOLE SUITE OF THE JOINED TREE 9711d01f8ee54684c1462837f2977721570194e7 (co-final-product-299-join-and-suite.txt): counts (the suite's bins with the time-bound test(s) counted as read alone: 2 moved from failed to passed; written by flaky_time_note.py for the orchestrating session): {'passed': 30140, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/co_final_product_299_breaks.json"
+ },
+ {
+  "id": "co-final-product-299-r2-X2",
+  "outcome": "fixed",
+  "what_was_done": "THE REPAIR'S CLASS, FIXED IN WHAT ITS ROWS HOLD AND NO FURTHER (tests and a table alone, the fork's, after two looks of an independent reviewer; the unit's sealed record: outcomes co-final-product-299-r2-repair-2.json and -words.json). The release frame's close is held by its test in seven states of the story's decisions (none; an open blocked decision; one settled `retry`; an open merge decision; a merge decision settled `reject` and one settled `approve`; a blocked decision settled `descope`), the gate in the same states, the verify close in those that reach it; the merge line's two verbs each stand with their own sentence; the gate's member filter is held in a hub. Twelve rows, each red first by its test's own assertion; the table whole, 45 of 45 held; the reviewer's second look found every one of them held and nothing weakened. NOT HELD: a blocked decision settled `direct`: the row ORCH-1870. THE WHOLE SUITE OF THE JOINED TREE 9711d01f8ee54684c1462837f2977721570194e7 (co-final-product-299-join-and-suite.txt): counts (the suite's bins with the time-bound test(s) counted as read alone: 2 moved from failed to passed; written by flaky_time_note.py for the orchestrating session): {'passed': 30140, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_299_round.py"
+ },
+ {
+  "id": "ORCH-1870",
+  "outcome": "left-for-builder",
+  "what_was_done": "THE GAP OF THE REPAIR'S CLASS, NEVER FIXED HERE: no test plays a blocked decision a person settled `direct` (the record reads revise, direct); three breaks of the forbidden kind stay green in it, at the release frame's close, at the gate and at the verify close (the independent reviewer's second and last look); the product unbroken refuses in all three worlds. A normal tests round cut on the stack at the unit's stacking, by the ONE rider of for-leftovers/: the reviewer's cure word for word (three `direct` cells, three rows), its notes (a decision settled with the status rejected at the verify close; the choices `skip` and `open-spike`), and the gate test's pop that removes nothing. The finding waits for its number (waits-for-number-one-finding-of-the-repairs-last-look.json). THE WHOLE SUITE OF THE JOINED TREE 9711d01f8ee54684c1462837f2977721570194e7 (co-final-product-299-join-and-suite.txt): counts (the suite's bins with the time-bound test(s) counted as read alone: 2 moved from failed to passed; written by flaky_time_note.py for the orchestrating session): {'passed': 30140, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_299_round.py"
+ },
+ {
+  "id": "ORCH-1834",
+  "outcome": "left-for-builder",
+  "what_was_done": "On a fast route the third form names the verify step, which is refused at its first command (the report's worlds w04, w05); no gate and no close passes by it. A number of its own, major, riding the round of ORCH-1695 (the orchestrating session's word on the report): the rider in for-leftovers/; the named limit of ORCH-1695 carries one sentence more if that round is not stacked by the cut. THE WHOLE SUITE OF THE JOINED TREE 9711d01f8ee54684c1462837f2977721570194e7 (co-final-product-299-join-and-suite.txt): counts (the suite's bins with the time-bound test(s) counted as read alone: 2 moved from failed to passed; written by flaky_time_note.py for the orchestrating session): {'passed': 30140, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py"
+ },
+ {
+  "id": "ORCH-1835",
+  "outcome": "left-for-builder",
+  "what_was_done": "Guards no test holds, none a forbidden cell: the tests rider in for-leftovers/ (`named.length > 0` of verify.js::ownUndelivered; the branch that hands an open blocked decision as it stands; and, from the reviewer's looks at the repair, S3, S7 and W1). THE WHOLE SUITE OF THE JOINED TREE 9711d01f8ee54684c1462837f2977721570194e7 (co-final-product-299-join-and-suite.txt): counts (the suite's bins with the time-bound test(s) counted as read alone: 2 moved from failed to passed; written by flaky_time_note.py for the orchestrating session): {'passed': 30140, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_299_round.py"
+ },
+ {
+  "id": "ORCH-1695",
+  "outcome": "left-for-builder",
+  "what_was_done": "The fast routes: a round of its own, its way to be ruled; co-final-product-290, which held state/preconditions.py, stands under the stack's top; the rider of the first report and the rider of ORCH-1834 stand in for-leftovers/. THE WHOLE SUITE OF THE JOINED TREE 9711d01f8ee54684c1462837f2977721570194e7 (co-final-product-299-join-and-suite.txt): counts (the suite's bins with the time-bound test(s) counted as read alone: 2 moved from failed to passed; written by flaky_time_note.py for the orchestrating session): {'passed': 30140, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py"
+ },
+ {
+  "id": "ORCH-1892",
+  "outcome": "fixed",
+  "what_was_done": "The landed pin of the callers of state/surveys/units.py::descope and of close_pull (tests/unit/test_fix_frame_descope_pr.py::test_the_callers_of_close_pull_and_descope_are_only_these), red on the unit's tree by the fourth caller the unit adds, gained that caller (state/surveys/verify.py::_admit_into_run) with its reason, and two break rows hold it (the repair taken out; a second road to close_pull from the verify survey): the tests-only join repair, its lines judged whole by the independent reviewer and kept byte for byte by the third pass (the pin's docstring and one row's why in words alone). THE WHOLE SUITE OF THE JOINED TREE 9711d01f8ee54684c1462837f2977721570194e7 (co-final-product-299-join-and-suite.txt): counts (the suite's bins with the time-bound test(s) counted as read alone: 2 moved from failed to passed; written by flaky_time_note.py for the orchestrating session): {'passed': 30140, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_fix_frame_descope_pr.py"
+ },
+ {
+  "id": "ORCH-1893",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not fixed in this unit beyond what the third pass's tests hold (the kept cells of the host and of the claim, a worktree the removal could not take in both delivery modes, the dependents' note, the merge's reject, the finding's descope): the cells of the fourth caller that no test of the unit holds stay with their tests rider (an open pull request with a willing host, the claim held by this clone, team use with no claim, the second survey). THE WHOLE SUITE OF THE JOINED TREE 9711d01f8ee54684c1462837f2977721570194e7 (co-final-product-299-join-and-suite.txt): counts (the suite's bins with the time-bound test(s) counted as read alone: 2 moved from failed to passed; written by flaky_time_note.py for the orchestrating session): {'passed': 30140, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_299_round.py"
+ },
+ {
+  "id": "ORCH-1903",
+  "outcome": "fixed",
+  "what_was_done": "Where the taking-out of a story a person descoped is kept (the host refuses to close its pull request; its claim is held on another clone) the verify survey stops as the feature survey does: the kept answer's own sentence is the error, the exit is 1, no run and no lock stand behind the stop, the person's decision stays settled and the next survey takes the story out with no second answer. The verify close leaves a blocking decision that reads rejected settled, of any kind the admission reads (the blocked descope, the merge's reject, the finding's descope), hands none and names no decide command. Played through the real commands on exports of the pass's last mark and of the commit below it; both confirmers. The same mechanism in the cells of an OPEN decision of another kind is co-final-product-299-r3-C2-1. THE WHOLE SUITE OF THE JOINED TREE 9711d01f8ee54684c1462837f2977721570194e7 (co-final-product-299-join-and-suite.txt): counts (the suite's bins with the time-bound test(s) counted as read alone: 2 moved from failed to passed; written by flaky_time_note.py for the orchestrating session): {'passed': 30140, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py"
+ },
+ {
+  "id": "ORCH-1904",
+  "outcome": "fixed",
+  "what_was_done": "The verify survey hands the descope answer's note on as the wave's admission does: the sentence naming the stories of the cycle that named the taken-out story as a dependency reaches the survey's notes (compared with the helper's own answer), and the workflow's page says so. For this caller alone, as ruled: the row's and the feature's callers are ORCH-2034. THE WHOLE SUITE OF THE JOINED TREE 9711d01f8ee54684c1462837f2977721570194e7 (co-final-product-299-join-and-suite.txt): counts (the suite's bins with the time-bound test(s) counted as read alone: 2 moved from failed to passed; written by flaky_time_note.py for the orchestrating session): {'passed': 30140, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py"
+ },
+ {
+  "id": "ORCH-1905",
+  "outcome": "fixed",
+  "what_was_done": "Tests and rows for the two breaks no test caught (the kept answer's error; git's refusal for a worktree the removal could not take, in the pull-request world and in local mode), and the words of the join repair's record, of the pin's docstring and of one row's why. The round's table: 54 rows, 54 held. THE WHOLE SUITE OF THE JOINED TREE 9711d01f8ee54684c1462837f2977721570194e7 (co-final-product-299-join-and-suite.txt): counts (the suite's bins with the time-bound test(s) counted as read alone: 2 moved from failed to passed; written by flaky_time_note.py for the orchestrating session): {'passed': 30140, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_299_round.py"
+ },
+ {
+  "id": "co-final-product-299-r3-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The verify survey's kept stop carries what earlier takings-out of the same survey gathered (the dependents' sentence, a worktree's refusal) in the answer's `errors` key, the key the feature survey's close path fills; a test in a two-story world and one row. THE WHOLE SUITE OF THE JOINED TREE 9711d01f8ee54684c1462837f2977721570194e7 (co-final-product-299-join-and-suite.txt): counts (the suite's bins with the time-bound test(s) counted as read alone: 2 moved from failed to passed; written by flaky_time_note.py for the orchestrating session): {'passed': 30140, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py"
+ },
+ {
+  "id": "co-final-product-299-r3-X1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not fixed: a landed caller, which the third pass's ruling keeps untouched. The feature survey's kept stop (state/surveys/feature.py::_descope_out) carries the kept answer's sentence alone and drops what the survey gathered before it; read from the code by the first confirmer, not played. One rider with ORCH-2034. THE WHOLE SUITE OF THE JOINED TREE 9711d01f8ee54684c1462837f2977721570194e7 (co-final-product-299-join-and-suite.txt): counts (the suite's bins with the time-bound test(s) counted as read alone: 2 moved from failed to passed; written by flaky_time_note.py for the orchestrating session): {'passed': 30140, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py"
+ },
+ {
+  "id": "ORCH-2034",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not fixed: the remainder of ORCH-1904 that the third pass's ruling left to a rider. The row's and the feature survey's callers of units.py::descope hand no dependents' note on. One rider with co-final-product-299-r3-X1. THE WHOLE SUITE OF THE JOINED TREE 9711d01f8ee54684c1462837f2977721570194e7 (co-final-product-299-join-and-suite.txt): counts (the suite's bins with the time-bound test(s) counted as read alone: 2 moved from failed to passed; written by flaky_time_note.py for the orchestrating session): {'passed': 30140, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_units.py"
+ },
+ {
+  "id": "co-final-product-299-r3-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not fixed, by the orchestrating session's word of 06:48 on 2026-12-09 (the last mark is the unit): where the story's blocking decision is an open decision of another kind than blocked, the verify close opens blocked.<story> beside it and names its descope, which no survey reads; the open decision's own descope works and no line names it. Its cure, without a write of the closure's pointer, rides the round of ORCH-1695 with ORCH-1834 and co-final-product-299-r2-C1-2 at this unit's stacking (its rider); a named limit if that round is not stacked at the cut. THE WHOLE SUITE OF THE JOINED TREE 9711d01f8ee54684c1462837f2977721570194e7 (co-final-product-299-join-and-suite.txt): counts (the suite's bins with the time-bound test(s) counted as read alone: 2 moved from failed to passed; written by flaky_time_note.py for the orchestrating session): {'passed': 30140, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py"
+ }
+]

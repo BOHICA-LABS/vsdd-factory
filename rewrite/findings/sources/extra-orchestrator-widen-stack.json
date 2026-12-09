@@ -25691,5 +25691,17 @@
   "where": "the run wf_1d6a1dfa-45d of round co-final-product-400 (two fixers, two confirmers: 257 Bash commands, read by command lines and counts alone: U/.check/co-final-product-400-journal-take/out/commands-of-the-run.txt)",
   "problem": "THE RUN'S PROCESS, THREE SLIPS, NONE WITH AN EFFECT THE TAKE FOUND: (1) one agent gave the breaks tool `--help` (rewrite/tools/run_breaks.py --help, once; the tool prints its head and runs nothing), against the rule that an owner tool or the orchestrating session's own tools are never given --help; (2) one agent ended a child it held with `pkill -P $P; kill -9 $P; wait $P`: the kill and the wait name its own held child, the pkill finds that child's children by a search on the parent's id (the rule since ORCH-2008: a signal goes only to a process still held, never fed from a search); (3) grep was typed bare in 2 of the 257 commands (one agent), find in none. No removal by pattern, no copy of a worktree, no git remote, config, update-ref or gc, no real claude, no container client, no terminal multiplexer and no write under the Claude Code folder were found; one `rm -rf` names the agent's own temp root by its exact path. BESIDE IT, NOT A SLIP OF THE RUN: the second confirmer says that the fixture plain_dir of the origin proof's tests makes its folders under /tmp outside TMPDIR (unchanged by this round).",
   "proposed_resolution": "No row. For the fixers' and confirmers' notes as they stand: the breaks tool's head is read with sed, never asked with --help; a held child's own children are ended by ending its process group through the handle (start_new_session and the handle's own kill), never by pkill."
+ },
+ {
+  "id": "ORCH-2072",
+  "origin": "the orchestrating session, reading the flaky file of the batch's suite of 08:00 on 2026-12-09 and playing the test alone three times",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "tests"
+  ],
+  "where": "next/tests/hooks/test_walls_read_rule.py::test_grep_glob_differential_against_rg (a landed test: a long differential of Grep and Glob calls through the real hook against rg); the hook runner's deadline of four seconds",
+  "problem": "A LANDED HOOK DIFFERENTIAL READ RED IN A BATCH'S SUITE UNDER LOAD AND GREEN ALONE: in the suite of 08:00 on 2026-12-09 (the batch of co-final-product-299, -288 and -400 above co-final-product-403; U/.check/co-final-product-400-chain-join-and-suite.txt) one of its calls was answered `read-walls/runner_timeout` (`the read-walls rule was still running when its 4 s deadline passed`), a refusal, where the test expects the call to pass; the join tool played it alone and read it green, and the orchestrating session played it alone three times on the batch's top at 08:33 (three passed, about 167 s each for the pair with the read walls' time pin, load 93 to 108). No unit of the batch changes rules/read_walls.py. The product is right: under a deadline the hook refuses. The test has no room for a machine that runs thirty-two test processes beside it.",
+  "proposed_resolution": "AFTER 1.0, TESTS ALONE (USER row 86: a test's strength where the product is right): the differential reads a runner's timeout as `not judged` and asks the call again, a bounded number of times, before it compares; or its calls are fewer. Until then the name stands in the orchestrating session's note tool for time-bound tests (S/flaky_time_note.py). ROUND co-final-product-410 (the read walls' cost, ORCH-2023) lowers what one call costs and may make it rarer."
  }
 ]
