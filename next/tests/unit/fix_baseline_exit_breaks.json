@@ -357,7 +357,7 @@
   {
     "id": "fbe-36-refusal-line-negative-another-status",
     "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
-    "old": "            if codes[row.command] < 0:",
+    "old": "            if _bl.signal_ended(codes[row.command]):",
     "new": "            if False:  # every value reads as another status again",
     "tests": [
       "tests/unit/test_fix_baseline_exit.py::test_refusal_line_negative_says_the_note",
@@ -470,8 +470,8 @@
   {
     "id": "fbe-47-tests-refusal-line-cannot-start-dropped",
     "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
-    "old": "        if (verdict.note and tests_part.mode == \"exit\"\n                and (tests_part.exit or 0) != 0 and codes.get(\"test\") is not None\n                and (codes[\"test\"] in (126, 127)\n                     or codes[\"test\"] != (tests_part.exit or 0)\n                     or (tests_part.exit or 0) < 0)):",
-    "new": "        if (verdict.note and tests_part.mode == \"exit\"\n                and (tests_part.exit or 0) != 0 and codes.get(\"test\") is not None\n                and (codes[\"test\"] not in (126, 127)\n                     and codes[\"test\"] != (tests_part.exit or 0)\n                     or (tests_part.exit or 0) < 0)):",
+    "old": "        if (verdict.note and tests_part.mode == \"exit\"\n                and (tests_part.exit or 0) != 0 and codes.get(\"test\") is not None\n                and (codes[\"test\"] in (126, 127)\n                     or codes[\"test\"] != (tests_part.exit or 0)\n                     or _bl.signal_ended(tests_part.exit or 0))):",
+    "new": "        if (verdict.note and tests_part.mode == \"exit\"\n                and (tests_part.exit or 0) != 0 and codes.get(\"test\") is not None\n                and (codes[\"test\"] not in (126, 127)\n                     and codes[\"test\"] != (tests_part.exit or 0)\n                     or _bl.signal_ended(tests_part.exit or 0))):",
     "tests": [
       "tests/unit/test_fix_baseline_exit.py::test_refusal_line_tests_says_what_happened"
     ],
@@ -500,8 +500,8 @@
   {
     "id": "fbe-50-tests-refusal-line-cannot-start-or-dropped",
     "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
-    "old": "        if (verdict.note and tests_part.mode == \"exit\"\n                and (tests_part.exit or 0) != 0 and codes.get(\"test\") is not None\n                and (codes[\"test\"] in (126, 127)\n                     or codes[\"test\"] != (tests_part.exit or 0)\n                     or (tests_part.exit or 0) < 0)):",
-    "new": "        if (verdict.note and tests_part.mode == \"exit\"\n                and (tests_part.exit or 0) != 0 and codes.get(\"test\") is not None\n                and (codes[\"test\"] != (tests_part.exit or 0)\n                     or (tests_part.exit or 0) < 0)):",
+    "old": "        if (verdict.note and tests_part.mode == \"exit\"\n                and (tests_part.exit or 0) != 0 and codes.get(\"test\") is not None\n                and (codes[\"test\"] in (126, 127)\n                     or codes[\"test\"] != (tests_part.exit or 0)\n                     or _bl.signal_ended(tests_part.exit or 0))):",
+    "new": "        if (verdict.note and tests_part.mode == \"exit\"\n                and (tests_part.exit or 0) != 0 and codes.get(\"test\") is not None\n                and (codes[\"test\"] != (tests_part.exit or 0)\n                     or _bl.signal_ended(tests_part.exit or 0))):",
     "tests": [
       "tests/unit/test_fix_baseline_exit.py::test_refusal_line_tests_says_what_happened[127-127-recorded-cannot-start]"
     ],
@@ -540,7 +540,7 @@
   {
     "id": "fbe-54-negative-record-line-clause-dropped",
     "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
-    "old": "        if (verdict.note and tests_part.mode == \"exit\"\n                and (tests_part.exit or 0) != 0 and codes.get(\"test\") is not None\n                and (codes[\"test\"] in (126, 127)\n                     or codes[\"test\"] != (tests_part.exit or 0)\n                     or (tests_part.exit or 0) < 0)):",
+    "old": "        if (verdict.note and tests_part.mode == \"exit\"\n                and (tests_part.exit or 0) != 0 and codes.get(\"test\") is not None\n                and (codes[\"test\"] in (126, 127)\n                     or codes[\"test\"] != (tests_part.exit or 0)\n                     or _bl.signal_ended(tests_part.exit or 0))):",
     "new": "        if (verdict.note and tests_part.mode == \"exit\"\n                and (tests_part.exit or 0) != 0 and codes.get(\"test\") is not None\n                and (codes[\"test\"] in (126, 127)\n                     or codes[\"test\"] != (tests_part.exit or 0))):",
     "tests": [
       "tests/unit/test_fix_baseline_exit.py::test_refusal_line_tests_says_what_happened[-9--9-recorded-negative-killed-at-this-gate]"
@@ -560,11 +560,31 @@
   {
     "id": "fbe-56-negative-clause-boundary-minus-one",
     "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
-    "old": "        if (verdict.note and tests_part.mode == \"exit\"\n                and (tests_part.exit or 0) != 0 and codes.get(\"test\") is not None\n                and (codes[\"test\"] in (126, 127)\n                     or codes[\"test\"] != (tests_part.exit or 0)\n                     or (tests_part.exit or 0) < 0)):",
+    "old": "        if (verdict.note and tests_part.mode == \"exit\"\n                and (tests_part.exit or 0) != 0 and codes.get(\"test\") is not None\n                and (codes[\"test\"] in (126, 127)\n                     or codes[\"test\"] != (tests_part.exit or 0)\n                     or _bl.signal_ended(tests_part.exit or 0))):",
     "new": "        if (verdict.note and tests_part.mode == \"exit\"\n                and (tests_part.exit or 0) != 0 and codes.get(\"test\") is not None\n                and (codes[\"test\"] in (126, 127)\n                     or codes[\"test\"] != (tests_part.exit or 0)\n                     or (tests_part.exit or 0) < -1)):",
     "tests": [
       "tests/unit/test_fix_baseline_exit.py::test_refusal_line_tests_says_what_happened[-1--1-recorded-did-not-run-killed-by-1-at-this-gate]"
     ],
     "why": "fix-baseline-exit-r5-C2-1: the (Z5) clause narrowed to values below -1, so the boundary value -1 loses the refusal's line when the head's suite is killed by the same SIGHUP after its report (record and head both -1: the equality already stood) and the did-not-run case's exact line stands in metrics.notes alone."
+  },
+  {
+    "id": "fbe-57-recorded-signal-shape-line-sign-alone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "        if (verdict.note and tests_part.mode == \"exit\"\n                and (tests_part.exit or 0) != 0 and codes.get(\"test\") is not None\n                and (codes[\"test\"] in (126, 127)\n                     or codes[\"test\"] != (tests_part.exit or 0)\n                     or _bl.signal_ended(tests_part.exit or 0))):",
+    "new": "        if (verdict.note and tests_part.mode == \"exit\"\n                and (tests_part.exit or 0) != 0 and codes.get(\"test\") is not None\n                and (codes[\"test\"] in (126, 127)\n                     or codes[\"test\"] != (tests_part.exit or 0)\n                     or (tests_part.exit or 0) < 0)):  # the sign alone again",
+    "tests": [
+      "tests/unit/test_fix_baseline_exit.py::test_green_recorded_signal_shape_gets_the_line"
+    ],
+    "why": "The clause reads a death by signal from the sign alone again: the record's 137 answered by the head's 137 keeps no refusal line, and the death sentence stands in metrics.notes alone."
+  },
+  {
+    "id": "fbe-58-findings-signal-shape-line-sign-alone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "            if _bl.signal_ended(codes[row.command]):",
+    "new": "            if codes[row.command] < 0:  # the sign alone again",
+    "tests": [
+      "tests/unit/test_fix_baseline_exit.py::test_lint_signal_shape_says_the_note"
+    ],
+    "why": "The findings row reads a death by signal from the sign alone again: a head status of 143 under a record of 1 is refused with the another-status sentence the ruling (R2) of 2026-12-06 forbids, and the line-wording test fails."
   }
 ]

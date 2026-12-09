@@ -1,0 +1,14 @@
+[
+  {
+    "id": "co-final-product-393-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Measured first, on the base's own shape: with the lone command `python3 tools/termself.py` as the -c string, Popen under /bin/sh (dash) reads 143 while under /bin/bash (which stands in for macOS's /bin/sh, Apple's bash 3.2) reads -15 — bash execs a lone simple command in the shell's own place; the same probe with `; exit $?` appended reads 143 under both shells. THE FIX: in test_lint_signal_shape_says_the_note the head's lint is now set_keys(root, \"commands\", lint=f\"{sys.executable} tools/termself.py; exit $?\") — its last command is the builtin exit, so no shell can exec the program in place, and dash, bash 3.2 and bash 5 all fork python and answer 143. A docstring sentence says why the suffix stands so it is not simplified away. Every assertion kept (the `commands.lint failed (exit 143)` lines, the judge's note `lint was killed by signal 15 at this gate`, the absence of `another status`); nothing of the product moved (the product is right in both shapes), no table row needed for this and row fbe-58 stays red under the new command shape (verified by the breaks tool: held). The full line tests/unit/test_fix_baseline_exit.py tests/unit/test_baseline_green.py tests/lint passed through the queue: 1799 passed, 13 skipped. The macOS leg of the unit job in next/.github/workflows/ci.yml exercises the same path; the observation on macOS itself remains the hosted run's (this worker is Linux and the boundary was probed with bash standing in).",
+    "where": "next/tests/unit/test_fix_baseline_exit.py::test_lint_signal_shape_says_the_note (the set_keys of the head's lint, and the docstring)"
+  },
+  {
+    "id": "co-final-product-393-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "In row fbe-47-tests-refusal-line-cannot-start-dropped of next/tests/unit/fix_baseline_exit_breaks.json the second line of `new` reads `and codes[\"test\"] != (tests_part.exit or 0)` (was `or ...`), which restores the base's mutation, anchored again on the cured condition: the two cannot-start codes are taken out of the refusal's line whatever the record holds. `old`, the id, the tests and the why stand unchanged; `old` matches gatelib.py exactly once and `new` differs from it in exactly the row's two terms (`in` -> `not in`, and the second line's `or` -> `and`). The table was run WHOLE by the breaks tool from the base to the return, count 58: {\"breaks\": 58, \"held\": 58, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0, \"does_not_parse\": 0}; fbe-47 held (its test red under the mutation), red again in the two cannot-start worlds the row's why names, and distinct from fbe-50's break.",
+    "where": "next/tests/unit/fix_baseline_exit_breaks.json row fbe-47-tests-refusal-line-cannot-start-dropped (the `new` field's second line)"
+  }
+]

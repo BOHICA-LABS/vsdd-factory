@@ -44,8 +44,8 @@ gate adds to it:
   `commands.test exited 0 and its report names failing cases` with the note. The remedy the line
   names is this gate's: it measures the part again once it has kept a readable report of the suite
   at the story's base, at the path `commands.test_report` names — the run that first keeps the
-  report measures the part at the next run — a record that holds a negative value included, and no
-  step named where the base's own suite cannot write one.
+  report measures the part at the next run — a record that holds a death by signal in either shape
+  included, and no step named where the base's own suite cannot write one.
 
 `metrics.baseline` is `""`, `not applied` or the record's name; with a name the metrics also carry
 `inherited` (int), `fixed` (at most 50) and `notes`, and `flaky` in the result and the record. A

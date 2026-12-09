@@ -966,6 +966,12 @@ import os, signal
 os.kill(os.getpid(), signal.SIGKILL)
 """
 
+SIGTERM_DEATH = """\
+import os, signal
+signal.signal(signal.SIGTERM, signal.SIG_DFL)
+os.kill(os.getpid(), signal.SIGTERM)
+"""
+
 
 def test_green_exec_signal_one_refuses(tmp_path):
     """ORCH-811 (4): behind `exec`, a linter killed by signal 1 comes back
@@ -1048,6 +1054,54 @@ def test_refusal_line_negative_says_the_note(tmp_path):
              if one.startswith("commands.lint failed (exit -1)")]
     assert lines, result["failures"]
     assert any("did not run at this gate, or was killed by signal 1" in one
+               for one in lines), lines
+    assert not any("another status" in one for one in lines), lines
+
+
+def test_lint_signal_shape_says_the_note(tmp_path):
+    """ORCH-1803's closing pair at the findings row: the take records lint
+    1, and the head's linter dies by SIGTERM behind the shell — the lane's
+    ``/bin/sh -c`` answers 143, the shell's shape of the same death. The
+    lint's command ends ``; exit $?`` so its last command is a builtin and
+    no shell runs the program in the shell's own place: a lone simple
+    command is exec'd there, and the runner reads -15 where the shell's
+    fork reads 143 (dash and Apple's bash 3.2 differ on it). The refusal's
+    line says what the judge's note says (killed by signal 15 at this
+    gate), never `another status` — the ruling (R2) of 2026-12-06 holds
+    for both shapes of a death by signal. Red on the mark: the line's
+    clause read the sign alone, and called the death another status."""
+    root, _run, env = make(tmp_path, admit=False, base_suite=suite(
+        case(FLAKE_CLASS, "test_mean_single_value")))
+    tools = root / "tools"
+    tools.mkdir(exist_ok=True)
+    (tools / "flagger.py").write_text(LINT_FLAGGER, encoding="utf-8")
+    (tools / "termself.py").write_text(SIGTERM_DEATH, encoding="utf-8")
+    (root / "flag.json").write_text(json.dumps({"lint": 1}), encoding="utf-8")
+    _commit_all(root, "the tools and the codebase's debt")
+    set_keys(root, "commands",
+             lint=f"{sys.executable} tools/flagger.py lint")
+    from tests.unit.test_baseline_green import admit_story
+
+    run = admit_story(root, env)
+    red_passes(root, run, env, suite(
+        case(FLAKE_CLASS, "test_mean_single_value"),
+        case("tests.mod", "Suite::test_story_own", "fail")))
+    base = story_base(root)
+    _take_ingest(root, base)
+    name_baseline(root, head=base, take=False)
+    set_keys(root, "commands",
+             lint=f"{sys.executable} tools/termself.py; exit $?")
+    gate_project.commit_story(root, {"tally/blade.py": gate_project.BLADE_FIXED,
+                                     "suite.json": json.dumps(suite(
+                                         case(FLAKE_CLASS, "test_mean_single_value"),
+                                         case("tests.mod", "Suite::test_story_own")))},
+                              "the fix, and a linter killed by signal 15")
+    code, result, _err = green(root, run, env)
+    assert code == 1 and result["passed"] is False, result["failures"]
+    lines = [one for one in result["failures"]
+             if one.startswith("commands.lint failed (exit 143)")]
+    assert lines, result["failures"]
+    assert any("lint was killed by signal 15 at this gate" in one
                for one in lines), lines
     assert not any("another status" in one for one in lines), lines
 
@@ -1245,6 +1299,49 @@ def test_green_tests_exit_status_rules(tmp_path, head_exit, ruled):
     else:
         assert "cannot start at this gate (exit 127)" in json.dumps(result, default=str), \
             result
+
+
+def test_green_recorded_signal_shape_gets_the_line(tmp_path):
+    """ORCH-1803's closing pair at the green gate's own line: the record's
+    tests part holds the shell's shape of a death by signal (137, SIGKILL),
+    the head's suite ends 137 again, and a case the record does not list
+    fails — the verdict keeps the new case, and the refusal's own line
+    (`commands.test failed (exit 137): tests was killed by signal 9 at the
+    baseline, and that is not excused`) stands among the failures, not in
+    metrics.notes alone. Red on the mark: the line's clause read the sign
+    alone, so the same-shape head kept the note in metrics.notes alone."""
+    root, _run, env = make(tmp_path, admit=False, base_suite={"cases": "not a list"})
+    from tests.unit.test_baseline_green import admit_story
+
+    run = admit_story(root, env)
+    red_passes(root, run, env, suite(
+        case(FLAKE_CLASS, "test_mean_single_value"),
+        case("tests.mod", "Suite::test_story_own", "fail")))
+    base = story_base(root)
+    _take_ingest(root, base)
+    record_path = root / ".factory" / "cycles" / "_standing" / "units" / "ingest.json"
+    data = json.loads(record_path.read_text(encoding="utf-8"))
+    assert data["baseline"]["parts"]["tests"]["mode"] == "exit", data["baseline"]
+    data["baseline"]["parts"]["tests"]["exit"] = 137
+    record_path.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n",
+                           encoding="utf-8")
+    name_baseline(root, head=base, take=False)
+    gate_project.commit_story(root, {"tally/blade.py": gate_project.BLADE_FIXED,
+                                     "suite.json": json.dumps(suite(
+                                         case(FLAKE_CLASS, "test_mean_single_value"),
+                                         case("tests.mod", "Suite::test_story_own"),
+                                         case("tests.mod", "Suite::test_stranger", "fail"),
+                                         exit=137))},
+                              "the head: a stranger fails, the suite dies by 9 again")
+    code, result, _err = green(root, run, env)
+    assert code == 1 and result["passed"] is False, result["failures"]
+    assert "failed: tests.mod::Suite::test_stranger" in result["failures"], \
+        result["failures"]
+    lines = [one for one in result["failures"]
+             if one.startswith("commands.test failed (exit 137)")]
+    assert lines, result["failures"]
+    assert any("tests was killed by signal 9 at the baseline, and that is not "
+               "excused" in one for one in lines), lines
 
 
 def test_unreadable_report_says_what_the_command_said(tmp_path):

@@ -1878,7 +1878,7 @@ def _with_baseline(ctx, spec: dict, record, failures: list[str], cases: dict,
                 and (tests_part.exit or 0) != 0 and codes.get("test") is not None
                 and (codes["test"] in (126, 127)
                      or codes["test"] != (tests_part.exit or 0)
-                     or (tests_part.exit or 0) < 0)):
+                     or _bl.signal_ended(tests_part.exit or 0))):
             # ORCH-683's third-round check, part 3: the refusal's own line at
             # this gate, the way (A) form the findings parts hold — beside
             # the bare `failed:` lines, not in metrics.notes alone. It says
@@ -1887,11 +1887,12 @@ def _with_baseline(ctx, spec: dict, record, failures: list[str], cases: dict,
             # failed, and a cannot-start code keeps the command's line with
             # the cannot-start sentence, whoever the record matched — the
             # ruling puts no condition on the record for those two codes.
-            # The fifth round's (Z5): a record that holds a negative value
-            # keeps the line too, whatever the present value answers — the
-            # head killed by the same signal after its report included — so
-            # the death sentence is said in a failure line, not in
-            # metrics.notes alone. No verdict moves by the clause.
+            # The fifth round's (Z5): a record that holds a death by signal
+            # in either shape — a negative value, or the shell's 128-above
+            # answer — keeps the line too, whatever the present value
+            # answers, the head killed by the same signal after its report
+            # included — so the death sentence is said in a failure line,
+            # not in metrics.notes alone. No verdict moves by the clause.
             if codes["test"] == 0:
                 refusal_lines["test"] = (
                     f"commands.test exited 0 and its report names failing "
@@ -1929,10 +1930,11 @@ def _with_baseline(ctx, spec: dict, record, failures: list[str], cases: dict,
             # Way (A) of ORCH-662: the refusal's one line at this gate — the
             # command's line keeps its beginning, which other code and tests
             # read, and names the status the record holds and the remedy. For
-            # a negative value the line says what the judge's note says (the
-            # ruling (R2) of 2026-12-06: a death by signal, or a command
-            # that did not run — never "another status").
-            if codes[row.command] < 0:
+            # a death by signal in either shape — a negative value, or the
+            # shell's 128-above answer — the line says what the judge's note
+            # says (the ruling (R2) of 2026-12-06: a death by signal, or a
+            # command that did not run — never "another status").
+            if _bl.signal_ended(codes[row.command]):
                 refusal_lines[row.command] = (
                     f"{_line_command(row.command, codes[row.command])}: "
                     f"{verdict.note}"

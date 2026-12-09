@@ -1,0 +1,32 @@
+[
+  {
+    "id": "co-final-product-393-C1-1",
+    "origin": "co-final-product-393, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_fix_baseline_exit.py::test_lint_signal_shape_says_the_note (the head's lint, line 1088: set_keys(root, \"commands\", lint=f\"{sys.executable} tools/termself.py\"))",
+    "problem": "The fix's new test passes only on Linux. The head's lint is one simple command, and the job runner runs it as [\"/bin/sh\", \"-c\", command] (gates/jobs.py::run). On Linux /bin/sh is dash, which forks the program and answers 143 for its death by SIGTERM. On macOS /bin/sh is Apple's bash 3.2, and bash runs a lone simple command of a -c string with exec in place of a fork (ONESHOT), so Popen reads -15. The gate's line then reads `commands.lint failed (exit -15): lint was killed by signal 15 at this gate, ...`, and the test's `assert lines` over the lines that begin `commands.lint failed (exit 143)` fails. The unit job of next/.github/workflows/ci.yml runs tests/unit on macos-latest too. Measured on this worker: subprocess.run([sh, \"-c\", <python that SIGTERMs itself>]) answers 143 under /bin/sh (dash 0.5.12) and /bin/dash, and -15 under /bin/bash and bash --posix. In a scratch export of the mark with bash standing in for /bin/sh in jobs.run, the landed test is red: AssertionError ['commands.lint failed (exit -15): lint was killed by signal 15 at this gate, and that is not excused; configure commands.lint_report, which compares findings by name']. The product answers correctly in both shapes: the old code already read the negative value. Only the test depends on the system's shell.",
+    "proposed_resolution": "In test_lint_signal_shape_says_the_note, give the head a lint that no shell can exec in place, so that every /bin/sh forks it and answers 128 + 15: lint=f\"{sys.executable} tools/termself.py; exit $?\" (its last command is the builtin exit, so dash, bash 3.2 and bash 5 all fork python and answer 143). Alternatively give it a stand-in that ends with sys.exit(143), if the test means the status's shape only. Say in the docstring which one is used. Keep every assertion. Measured in the scratch export: with `; exit $?` the test passes with bash standing in for /bin/sh and with dash, and it stays red under row fbe-58 (`commands.lint failed (exit 143): it exited 1 at the baseline, and another status is not excused; ...`). The rows fbe-58 and own breaks need no change.",
+    "packages": ["G2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-393-C1-2",
+    "origin": "co-final-product-393, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/fix_baseline_exit_breaks.json, row fbe-47-tests-refusal-line-cannot-start-dropped",
+    "problem": "When the fixer anchored the row again, it changed the break itself, not only its anchor. On the base the row's `new` turned the condition into `(codes[\"test\"] not in (126, 127) and codes[\"test\"] != (tests_part.exit or 0) or <the third term>)`: the cannot-start codes are taken out of the refusal's line whatever the record holds, as its why says (`the two codes are excluded from the refusal's line again`). The re-anchored `new` keeps `or` on the second line: `codes[\"test\"] not in (126, 127) or codes[\"test\"] != (tests_part.exit or 0) or _bl.signal_ended(tests_part.exit or 0)`. In the cannot-start worlds that is fbe-50's break: `in (126, 127) or` dropped alone. Measured in the scratch export of the mark through the queue: the row as written reds 1 of 5 cases of test_refusal_line_tests_says_what_happened (only [127-127-recorded-cannot-start], the same case as fbe-50). The base's mutation, anchored again on the cured condition, reds 2 of 5 ([1-127-cannot-start] and [127-127-recorded-cannot-start]). So no row of the table reds the [1-127-cannot-start] world any more (fbe-47 was the only one), and the row's why no longer says what the row breaks. The fixer's account says the rows were anchored again `old and new alone`.",
+    "proposed_resolution": "In row fbe-47 of next/tests/unit/fix_baseline_exit_breaks.json, change the second line of `new` from `or codes[\"test\"] != (tests_part.exit or 0)` to `and codes[\"test\"] != (tests_part.exit or 0)` (same indentation), as the base's row had it. Leave `old`, the id, the tests and the why as they are. Then the row reds [1-127-cannot-start] and [127-127-recorded-cannot-start] again (measured: 2 failed, 3 passed). Run the table whole with the breaks tool.",
+    "packages": ["G2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-393-C1-3",
+    "origin": "co-final-product-393, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py::_with_baseline, the findings row's refusal condition (lines 1927-1929: `and codes[row.command] != (part.exit or 0)`)",
+    "problem": "Met on the way and not caused by this round: it holds on the base 30bb4747 as on the mark. The findings arm has no counterpart of the tests part's (Z5) clause. A finding part whose record holds a death by signal (the shell's 137, or a negative value) gets no refusal line when the head ends with the same value. The verdict is right (refused), but the line a person reads is the bare `commands.lint failed (exit 137)`, and the judge's sentence `lint was killed by signal 9 at this gate, and that is not excused; configure commands.lint_report, which compares findings by name` stands in metrics.notes alone. Measured in world L-hand137---x137 of the confirmer's 64 worlds, the same on base and mark. Such records come only from takes made before the take's death rule (a take now writes mode none for a death at the base), and the page's sentence covers `another non-zero status` only.",
+    "proposed_resolution": "Only if the owner's record names it for 1.0; otherwise after 1.0. In gatelib._with_baseline, keep the findings row's refusal line when signal_ended(part.exit or 0), as clause one does for the tests part: an or-term beside `codes[row.command] != (part.exit or 0)`. Add a green-gate test where a hand-written lint record of 137 meets a head of 137 and gets `commands.lint failed (exit 137): lint was killed by signal 9 at this gate, ...` among the failures, with a break row back to the inequality alone. Say it in gate-green.md beside the sentence on a death by signal.",
+    "packages": ["G2"],
+    "on_slice_path": false
+  }
+]
