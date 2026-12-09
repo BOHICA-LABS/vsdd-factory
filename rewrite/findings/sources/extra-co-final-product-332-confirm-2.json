@@ -1,0 +1,42 @@
+[
+  {
+    "id": "co-final-product-332-C2-1",
+    "origin": "co-final-product-332, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/packets.py",
+    "problem": "Against the orchestrating session's word of 11:25 on 2026-12-08 on this decision's choices (the launch notes; the fixer of this pass started without it). The word: where the kind does not let the packet leave retry out, the packet says of retry in plain words that the story has nothing to change and a retry opens this decision again; descope and direct are its ways. Measured: `vsdd decide blocked.S-9.01 retry` is accepted (exit 0, status approved), so the kind does not let retry be left out (::_choices leaves out only a choice settle_decision refuses). Played on the mark through the dispatcher, the packet's retry line reads 'runs the delivery once more; while the branch holds no commit above its base it answers the same words'. It does not say that a retry opens this decision again, which it does: after the settled retry the next run is refused with the same words and its checkpoint opens blocked.S-9.01 again (a second decision.opened). It says 'the branch holds no commit above its base' where the word asks that the story has nothing to change. The packet's head line, packets.py line 333, still offers retry first: 'The story S-9.01 cannot continue (stuck): retry when the cause is gone, direct the next round, or descope.' The descope and direct lines say what they do ('takes the unit out of the cycle'; 'writes the frame again from its first stage with your note in every task'). Measured effect: a person who takes retry spends one run and is asked again. No wave is spun twice; both clauses of the bound hold in plays.",
+    "proposed_resolution": "In packets.py::_choices, for kind blocked with nothing_changed, write the retry line in plain words, keeping the honest exception of term (4): 'the story has nothing to change: a retry runs it once more, the delivery answers the same words and this decision opens again (unless its work is first committed in its worktree)'. Put the retry choice after descope and direct, or say first that descope and direct are the ways. For packets.py line 333, the head line of a blocked packet, ask the orchestrating session whether it is on the round's lines (the notes give '::_choices and what it reads'). If it is, the nothing-changed decision reads 'descope it, or direct the next round; a retry opens this decision again'. If not, name it owed beside co-final-product-290. Test in test_co_final_product_332_round.py: the rendered packet's retry line holds 'nothing to change' and 'opens again'. Break row: the old line put back.",
+    "packages": ["S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "co-final-product-332-C2-2",
+    "origin": "co-final-product-332, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/story-deliver.md",
+    "problem": "Caused by ORCH-684's fix in this pass: the page does not say what row 6 now does. deliver.py::_after_run marks the clean-worktree refusal with nothing_changed = head when the branch holds no commit above its base (played: the answer and the record carry the marker beside row 6's own words). story-deliver.md names the marker only for the empty merge (line 164: 'an empty merge with none is refused — a branch with no commit above its base as `<story> changed nothing: ...`, the delivery record marked `nothing_changed` with the commit'). No sentence of the page says that the dirty refusal on such a branch is marked too. checkpoint.md line 98 ('the refusal with no commit above its base') is general and stays true.",
+    "proposed_resolution": "In story-deliver.md add to line 164's clause: '; the clean-worktree refusal on such a branch keeps its words and is marked the same'. The page stands at 16,360 of 16,384 bytes, so make room first by saying a sentence of the page shorter, each change named. Extend test_the_pages_say_the_row with an assertion on the new clause. Break row: the clause taken out of the page.",
+    "packages": ["G4a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-332-C2-3",
+    "origin": "co-final-product-332, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py",
+    "problem": "Two guards of the round's row that no test reaches, measured by my own breaks in a git-archive export of refs/widen/co-final-product-332/last, through the main checkout's queue. (1) _nothing_changed_at's state guard (`if str(delivery.get(\"state\", \"\")) != \"refused\": return \"\"`) replaced by `if False:`: the round's file whole, 16 passed. It is unreachable with today's writers: _remembered writes the marker only beside state refused and clears it for every other outcome, and _remember_merged pops it. (2) The id test of _decision's open guard (`str((blocking or {}).get(\"id\", \"\")) == f\"blocked.{story}\"`) replaced by True: test_a_second_checkpoint_opens_it_not_again, test_a_settled_retry_asks_again and test_the_checkpoint_opens_one_decision_at_once_with_the_true_words, 3 passed. It matters only when another decision of the story stands open while the story still delivers, which the survey's hold prevents. Neither is on the path of ordinary use.",
+    "proposed_resolution": "Test each guard or remove it. (1) Test: a record written through closure_update with state awaiting_merge and a nothing_changed marker for the run, and assess opens no nothing-changed decision. Or remove the guard and say in _nothing_changed_at's docstring that the marker stands only beside refused. (2) Test: an open spec-gap.<story> named by the closure beside a refused nothing-changed record of the run, with the answer pinned to what checkpoint.md says. Or narrow the guard to blocking['id'] alone and test that. Each with a break row in co_final_product_332_breaks.json, measured red.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-332-C2-4",
+    "origin": "co-final-product-332, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/human-stops.md",
+    "problem": "Carried from co-final-product-332-C1-1 part (4) so that it keeps an owner. The fixer rightly left it: the page is not on this round's lines, and co-final-product-286 holds a hunk of it (wave-3/paths.txt line 8238). human-stops.md defines `stuck` by two cases (line 94) and says 'One such stop is not retried' (line 131). Neither names the delivery's nothing-changed refusal, which since this round opens blocked.<story> with reason stuck at once. The page now says less than the code does.",
+    "proposed_resolution": "Left for co-final-product-286, the page's holder, or the next round that holds the page: add the third case to the `stuck` definition ('or a story's delivery was refused with no commit above its base, which opens it at once with the true words'), and beside 'One such stop is not retried' name the delivery's refusal as a stop a retry does not cure while the branch holds no commit above its base. Test: a page assertion in that round's own file. Break: the clause taken out.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

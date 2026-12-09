@@ -250,9 +250,14 @@ def _built_rows(ctx, root, story, run, spec, config, remote_name: str,
 
     dirty = checks.clean_worktree(tree, config)                     # row 6
     if dirty:
-        return _remembered(root, story, run,
-                           checks.dirty_refusal(local.relative(root, tree), list(dirty)),
-                           log=ctx.log)
+        refusal = checks.dirty_refusal(local.relative(root, tree), list(dirty))
+        if not checks.holds_commits(root, base, head, home=_git_at(root, home)):
+            # ORCH-684 (U1): the branch holds no commit above its base and
+            # the worktree holds uncommitted work — row 6's own words, with
+            # the marker the story's checkpoint opens its one decision from,
+            # as the local delivery's row 6 marks it.
+            refusal["nothing_changed"] = head
+        return _remembered(root, story, run, refusal, log=ctx.log)
     _red_row, refusal = checks.red_record(root, story, base, head)  # row 7
     if refusal is not None:
         return _remembered(root, story, run, refusal, log=ctx.log)
@@ -270,6 +275,15 @@ def _built_rows(ctx, root, story, run, spec, config, remote_name: str,
     _demo_row, refusal = checks.demo_holds(root, story, run, head)  # row 10
     if refusal is not None:
         return _remembered(root, story, run, refusal, log=ctx.log)
+
+    if not checks.holds_commits(root, base, head, home=_git_at(root, home)):
+        # ORCH-684 (U1): the branch holds no commit above its base — nothing
+        # is pushed and no pull request is asked for. Behind row 10, before
+        # the function's first push, so rows 7 to 10 keep their own words for
+        # such a branch, as the local delivery's rows do.
+        return _remembered(root, story, run,
+                           checks.nothing_changed_refusal(story, head),
+                           log=ctx.log)
 
     # h3 (D7, D41 answer 3): the one plain push that creates a hotfix target
     # on the remote, made before anything fetches the target — the anchor of

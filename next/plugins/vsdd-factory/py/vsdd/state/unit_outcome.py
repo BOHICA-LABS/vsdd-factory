@@ -99,7 +99,10 @@ def assess(root, *, run: str, cycle: str, story: str, now: str | None = None) ->
 def _pointer(held: str, decision: dict | None, blocking: dict | None, run_records) -> str:
     """The closure's next ``decision`` (D4): the decision this assessment
     opens; else the held one while it is a settled ``revise`` whose granted
-    pass has not run; else the stored pointer when the run stored no step
+    pass has not run; else the held one while it is the story's own open
+    decision (ORCH-684: a second checkpoint of the same run leaves the
+    pointer standing while ``blocked.<story>`` waits, whatever step records
+    the run holds); else the stored pointer when the run stored no step
     record at all (a run that died early undoes nothing); else empty."""
     if decision is not None:
         return str(decision["id"])
@@ -107,6 +110,9 @@ def _pointer(held: str, decision: dict | None, blocking: dict | None, run_record
         isinstance((record.get("step") or {}).get("pass"), int) for record in run_records
     )
     if blocking is not None and blocking["status"] == "revise" and not a_pass_ran:
+        return held
+    if (blocking is not None and blocking.get("status") == "open"
+            and held == str(blocking.get("id", ""))):
         return held
     if not run_records:
         return held
@@ -292,6 +298,74 @@ def _stage_entries(root, cycle: str, story: str, run_records, closure) -> dict:
 # -------------------------------------------------------------- the decision ---
 
 
+#: The keys a delivery's refusal marks in the closure's ``delivery`` record
+#: (ORCH-684, ORCH-1798): ``nothing_changed`` when the story's branch held no
+#: commit above its base, ``nothing_to_merge`` when a branch that holds
+#: commits merges to nothing. A key's value is the full id of the commit the
+#: story stands at. The record is read by its key, never by reading the
+#: detail's sentence back.
+_NOTHING_CHANGED = "nothing_changed"
+_NOTHING_TO_MERGE = "nothing_to_merge"
+
+#: The words of the one decision the story's checkpoint opens at that run
+#: (row 68's words; the same text the delivery answers with), and the words
+#: of the nothing-to-merge decision (ORCH-1798's ruling).
+_NOTHING_CHANGED_WORDS = (
+    "{story} changed nothing: its criteria are met at {sha}, "
+    "or its work was never committed"
+)
+_NOTHING_TO_MERGE_WORDS = (
+    "{story} has nothing to merge: {target} already holds its change, "
+    "or its commits undo each other"
+)
+
+
+def _refused_marker(root, cycle: str, story: str, run: str, key: str) -> str:
+    """The marker ``key`` of the closure's delivery record when the record
+    says that THIS run refused the story, and the empty string otherwise.
+    The record of the checkpoint's own run alone (``delivery.run``): after a
+    person's ``direct``, a later run that has not reached the delivery opens
+    nothing from the older record."""
+    from .cycles import closure_read
+
+    closure = closure_read(root, cycle, "story", story) or {}
+    delivery = closure.get("delivery") or {}
+    if str(delivery.get("state", "")) != "refused":
+        return ""
+    if str(delivery.get("run", "")) != run:
+        return ""
+    return str(delivery.get(key, "") or "")
+
+
+def _nothing_changed_at(root, cycle: str, story: str, run: str) -> str:
+    """The commit the story's criteria stand at when the closure's delivery
+    record says that THIS run refused the story with nothing to merge, and
+    the empty string otherwise. The record of the checkpoint's own run alone
+    (``delivery.run``): after a person's ``direct``, a later run that has not
+    reached the delivery opens nothing from the older record. Where the
+    decision the case opened still stands open, the caller opens nothing
+    again over it (a second checkpoint leaves the record, its opened stamp
+    and its packet as first written)."""
+    return _refused_marker(root, cycle, story, run, _NOTHING_CHANGED)
+
+
+def _nothing_to_merge_at(root, cycle: str, story: str, run: str) -> str:
+    """The commit the story stands at when the closure's delivery record says
+    that THIS run refused it because its commits merge to nothing (ORCH-1798's
+    marker ``nothing_to_merge``), and the empty string otherwise — the same
+    own-run read as :func:`_nothing_changed_at`."""
+    return _refused_marker(root, cycle, story, run, _NOTHING_TO_MERGE)
+
+
+def _refused_target(root, cycle: str, story: str) -> str:
+    """The target branch the closure's delivery record names (the words of
+    the nothing-to-merge decision name it); empty when it holds none."""
+    from .cycles import closure_read
+
+    closure = closure_read(root, cycle, "story", story) or {}
+    return str((closure.get("delivery") or {}).get("branch", "") or "")
+
+
 def _decision(root, cycle: str, story: str, run: str, run_records, stamp, progress: bool,
               blocking: dict | None, awaits_merge: bool = False):
     """At most one decision per story, by the row order of the plan's 3.5.
@@ -304,6 +378,50 @@ def _decision(root, cycle: str, story: str, run: str, run_records, stamp, progre
     if row is not None:
         kind, reason, summary, detail = row
         return _decision_row(kind, f"{kind}.{story}", reason, summary, detail)
+
+    # ORCH-1798: the delivery refused this run's story because its commits
+    # merge to nothing — the target already holds the change a sibling made,
+    # or the commits undo each other — though the branch holds commits above
+    # its base. The record's second marker opens the decision at the first
+    # checkpoint, under the same open guard, with words of its own.
+    # C1-1: both rows stand down beside ANY open decision of the story —
+    # ordinary use holds no other one open while the story delivers (the
+    # story survey refuses the story while a decision stands open), and the
+    # stand-down keeps a second decision from opening beside the one the
+    # story holds.
+    merged_at = _nothing_to_merge_at(root, cycle, story, run)
+    if merged_at:
+        if (blocking or {}).get("status") == "open":
+            return None  # an open decision of the story holds the row back
+        row = _decision_row(
+            "blocked", f"blocked.{story}", "stuck",
+            _NOTHING_TO_MERGE_WORDS.format(
+                story=story, target=_refused_target(root, cycle, story)),
+            f"the delivery of run {run} was refused: the branch holds commits, "
+            "but their merge is empty",
+        )
+        row[_NOTHING_TO_MERGE] = merged_at
+        return row
+
+    # ORCH-684 (row 68): the delivery refused this run's story with no
+    # commit above its base — the plan's second readiness chore had nothing
+    # of its own to change. One decision, at once, with the true words: the
+    # person is asked before the stuck rule counts, and a story whose work
+    # was lost (uncommitted work, a run ended early) is never delivered
+    # without a merge on this row's word — (a) is not built, and everything
+    # here goes by (b).
+    nothing_at = _nothing_changed_at(root, cycle, story, run)
+    if nothing_at:
+        if (blocking or {}).get("status") == "open":
+            return None  # an open decision of the story holds the row back
+        row = _decision_row(
+            "blocked", f"blocked.{story}", "stuck",
+            _NOTHING_CHANGED_WORDS.format(story=story, sha=nothing_at[:12]),
+            f"the delivery of run {run} was refused: the branch holds no commit "
+            "above its base, so there is nothing to merge",
+        )
+        row[_NOTHING_CHANGED] = nothing_at
+        return row
 
     found = _no_honest_red_facts(run_records)
     if found is not None:  # ORCH-637 part (1): no retry cures it; the person is asked at once

@@ -77,11 +77,11 @@ the release step (P3REQ-12).
 
 Digest computation for the decisions it opens: "`vsdd checkpoint` computes the digest of what is being
 decided (the specification file set for `spec`, the commit for `release`), over the files exactly as they
-are" ([[topic:digests]], [[record:decision]]).
+are" ([[topic:digests]]).
 
 For `story`, each story of the run whose closure is not yet `closed` is assessed from the run's step
 records, the evidence and the tool's verdict — a closure already `closed`, left by a checkpoint killed
-before its evidence drop, has only that idempotent drop retried. The stage entries the rungs support
+before its evidence drop, has only that drop retried. The stage entries the rungs support
 carry the commit each stage reached and the step records' artifacts; for a delivered story the checkpoint
 also writes the `tests` and `implement` entries that [[record:closure]] defines, read from the story's
 evidence before it is dropped (decision D35); the closure verdict is the
@@ -89,9 +89,20 @@ recomputed one when a pass is stored and stays as stored when none is; `flaky` a
 one decision per story is opened, by the mapping of [[topic:human-stops]] — a blocked step by its kind,
 the tool verdict's outcome, and `stuck` after `limits.failed_runs_before_stuck` runs without a stage
 entry or a decision. That count is of runs without a new stage entry and without a decision, from the
-newest settlement of the story's own decisions, because step records carry no time and the results the
-script computes itself are never stored. A last delivery `state` that is not `merged` opens nothing by itself, and the
-`stuck` packet quotes that state with its `detail` and, for a refusal, `needs_person`. One
+newest settlement of the story's own decisions, because step records carry no time and the script's
+own results are never stored. A last delivery `state` that is not `merged` opens nothing by itself, and the
+`stuck` packet quotes that state with its `detail` and, for a refusal, `needs_person`. One delivery record
+opens a decision at once: the refusal with no commit above its base, and the empty merge of a branch
+that holds commits. When the record of the run this checkpoint assesses carries `nothing_changed` —
+or `nothing_to_merge`, the empty merge — `blocked.<story>` opens at that run with the words of its
+marker: `<story> changed nothing: its criteria are met at <commit>, or its work was never
+committed`, or `<story> has nothing to merge: <target> already holds its change, or its commits
+undo each other`; its choices stand descope, direct, retry, and the head line offers no retry; a
+second checkpoint while it stands open leaves the record, its opened stamp and its
+packet as first written, and no second `decision.opened` is written. The delivery without a
+merge, shown as delivered with nothing to merge wherever stories are counted, is named as owed: the
+story review records a criterion accounted for against the diff, no verdict met against the code at the
+commit. One
 `closure_update` then
 writes the position, the stage entries (only when new or at a new commit, so `at` dates the commit), the
 verdict, `flaky` and the decision pointer, and for a delivered story `state: closed` and `closed`, after
@@ -143,9 +154,7 @@ refusal's, as for the survey. The build's decisions:
   A close drops the evidence of each gate the frame measured, under the gate's own name.
 - D7: a unit's exceptional decision is `<kind>.<unit>`, the unit its subject, else its workflow; a
   blocked record or the stuck count (`limits.failed_runs_before_stuck` runs without a stage entry or
-  a decision) opens `blocked.<unit>` and the result is `blocked` — save the one-reading rule below:
-  when that decision reads otherwise than `open` at the answer and `next` is a workflow, the result
-  is the workflow's, not `blocked`.
+  a decision) opens `blocked.<unit>` and the result is `blocked` — save the one-reading rule below.
 - One answer, one reading (ORCH-1363, the remainder of part (2) of ORCH-660). When the route's `next`
   is a workflow and every decision the close opened reads otherwise than `open` at the answer — a
   decision can go stale, or be settled, between its opening and the route's read — the status is the

@@ -1,0 +1,14 @@
+[
+  {
+    "id": "co-final-product-332-r2-C2-1",
+    "outcome": "not-fixed",
+    "what_was_done": "The behaviour is cured and the pull-request half is tested; the local half has no test. Played by the confirmer through the real commands on one export of the mark 15c6e8c4 and one of the label seal 04aeed0f: the eighty-four answer as ruled (68 equal the kept ed697fbe answers key for key; the sixteen of (B) - c07, c08, c10, c16 under the merge strategy, p10, p16, p19, both p20, p21, both k1, k2 with the link lost, k4, np2, pf1 - equal the kept label-seal answers), the forty-one equal the kept ed697fbe answers, and the confirmer's own export of the label seal reproduces the kept label-seal answers 125 of 125. But with delivery/checks.py::merge_is_empty and the ed697fbe block before local.merge_story put back in delivery/deliver.py::_under_lock (the second pass's local measure, whole), the round's whole line still passes: the round's file with test_delivery_local.py 88 passed, the other six targets 1928 passed and 13 skipped. No test of the line plays an empty merge under merge_strategy 'merge', so nothing fails when the measure that refused c07, c08, c10 and c16 comes back. The pull-request half is held: the same measure put back in pr.py::_built_rows turns test_pr_mode_empty_merge_answers_as_the_base_took_it.",
+    "where": "next/tests/unit/test_co_final_product_332_round.py; next/tests/unit/co_final_product_332_breaks.json"
+  },
+  {
+    "id": "ORCH-2009",
+    "outcome": "not-fixed",
+    "what_was_done": "Done in part, and recorded as 'fixed'. The clause 'judged before the merge and before any push' is gone, the list's '(answered before any push)' stays, the clause 'judged behind the squash merge' entered, and `.worktrees/_integration` is back. Still dropped on rewrite/spec/commands/story-deliver.md: cut (1), the reader's name `vsdd.delivery.checks.ci_required` beside [[command:gate-plan]]; and cut (3), the section's name \"The integration and release branches\" beside [[command:doctor]]. The page holds 16,381 of the 16,384 bytes, so neither fits. The checkpoint.md cut also stands, as the ruling ordered: the [[record:decision]] source of the quoted digest sentence and D7's one-reading sentence. This is the stop the ruling foresaw (the fixer said the count), not a fix. The room was also partly paid for by cutting a fact from the unit's own sentence (co-final-product-332-r3-C1-1).",
+    "where": "rewrite/spec/commands/story-deliver.md; rewrite/spec/commands/checkpoint.md"
+  }
+]

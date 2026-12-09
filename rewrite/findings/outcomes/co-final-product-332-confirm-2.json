@@ -1,0 +1,14 @@
+[
+  {
+    "id": "ORCH-684",
+    "outcome": "not-fixed",
+    "what_was_done": "The residual the first check named is fixed in local mode, measured: deliver.py::_after_run row 6 marks the dirty refusal with nothing_changed = head where checks.holds_commits is False; played through the dispatcher on the mark's tree (a story at its base with an uncommitted src/module.py), `story deliver` answers row 6's words with the marker, the record holds it, and `checkpoint story` answers blocked with the one decision blocked.S-9.01 and the true words, the packet's Delivery-said line naming the uncommitted file; break cfp332-B8 is held (the breaks tool and my own application), and so are my own breaks beside it (row 6 marking always: test_the_marker_is_cleared_at_a_later_refusal red; the condition inverted: two tests red). STILL WRONG, the class is not closed: (b) is built 'for every story whose branch holds no commit above its base' in local mode only. In pr mode, the default delivery.mode wherever a remote exists, nothing marks the case: pr.py::_built_rows row 6 (lines 251-255) answers checks.dirty_refusal unmarked, and no line of delivery/pr.py reads checks.holds_commits or writes nothing_changed, so a clean story at its base goes on to the push and host.open_pull (pr.py::_opened, line 513), and whatever refusal follows carries no marker. Its checkpoint then opens nothing at once and the story spins to the stuck rule: ORCH-684's own spin, on the default mode. Read, not played (the pr leg needs the gh double).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py (::_built_rows row 6, ::_opened), next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (::_remembered, the one writer pr mode records through via deliver.record)"
+  },
+  {
+    "id": "co-final-product-332-C1-4",
+    "outcome": "not-fixed",
+    "what_was_done": "Not made, as the fixer says: delivery.nothing_changed in the closure record and the nothing_changed key of the `vsdd story deliver --json` answer (played: both the empty-merge and the row-6 refusal now carry it) are described by neither closure-record.schema.json nor delivery-data.schema.json (plugin and spec copies) nor rewrite/spec/records/closure.md. The reason holds: none of those files is on co-final-product-332's lines in wave-3/paths.txt. It stays open for its owner, package C1, with the resolution the fixer wrote.",
+    "where": "next/plugins/vsdd-factory/schemas/closure-record.schema.json, next/plugins/vsdd-factory/schemas/delivery-data.schema.json, their spec copies, rewrite/spec/records/closure.md"
+  }
+]

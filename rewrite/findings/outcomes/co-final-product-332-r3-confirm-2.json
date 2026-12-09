@@ -1,0 +1,8 @@
+[
+  {
+    "id": "ORCH-2009",
+    "outcome": "not-fixed",
+    "what_was_done": "Done on rewrite/spec/commands/story-deliver.md and tested, but still open in two parts. The three cuts on that page are back and true: `.worktrees/_integration`; 'reads the same fact through `vsdd.delivery.checks.ci_required`' beside [[command:gate-plan]] (checks.py::ci_required exists and gates/planlib.py::_ci_required reads it); and '([[command:doctor]], \"The integration and release branches\")' (doctor.md line 73 has that section). test_the_pages_say_the_row asserts both restored phrases, and it turned when the confirmer took each one out of a scratch export of the mark (X5, X6). (1) The room for these restorations was paid partly by shortening landed sentences outside the paragraphs this unit wrote. That breaks (V5)'s letter for this entry: 'The pass shortens no sentence outside the paragraphs this unit wrote.' The cuts are steps 2 and 3 of Local mode, and two of them drop a fact ('refuses, changing nothing,' and the message's 'nothing else'). That stop cell is entered as co-final-product-332-r3-C2-1. (2) The checkpoint.md cut stands, as ruled: the [[record:decision]] source of the quoted digest sentence and D7's one-reading sentence. It is left for a spec round behind the unit's stacking.",
+    "where": "rewrite/spec/commands/story-deliver.md; rewrite/spec/commands/checkpoint.md"
+  }
+]

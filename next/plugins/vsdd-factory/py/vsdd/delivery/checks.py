@@ -79,8 +79,56 @@ def target_missing_refusal(target_branch: str) -> dict:
 
 def no_changes_refusal(story: str, target_branch: str) -> dict:
     """Row 13's second text: the merge left nothing to commit and no commit
-    of ``<base>..<target>`` carries the story's trailer (D5)."""
+    of ``<base>..<target>`` carries the story's trailer (D5). It stays the
+    answer for a branch that holds commits above its base (ORCH-684)."""
     return refused(f"{story} has no changes against {target_branch}")
+
+
+def commit_count(root, base: str, head: str, *, home=None) -> int | None:
+    """The number of commits in ``<base>..<head>`` (ORCH-684's split of row
+    13), or ``None`` where the count cannot be measured: a git fault, or no
+    range to read. The third answer of the count (the r2 check C1-2): a
+    count that could not be measured asserts no cause, so a caller that
+    writes the empty-merge marker writes it only on a measured count above
+    zero."""
+    if not base or not head:
+        return None  # no range to read: the count is unknown
+    from ..state import gitrun
+
+    try:
+        out = gitrun.git(home if home is not None else root,
+                         "rev-list", "--count", f"{base}..{head}").strip()
+    except gitrun.GitError:
+        return None
+    return int(out) if out.isdigit() else None
+
+
+def holds_commits(root, base: str, head: str, *, home=None) -> bool:
+    """Whether the story's branch holds any commit of ``<base>..<head>`` —
+    ORCH-684's split of row 13: a branch with no commit above its base is
+    the story whose criteria the plan's second readiness chore asked for in
+    vain, and a branch that holds commits and still merges to nothing keeps
+    row 13's second text. A git fault reads as the branch that holds
+    commits, the answer the base gave before the split; the empty-merge
+    marker is the caller's, written on a measured count alone (C1-2)."""
+    count = commit_count(root, base, head, home=home)
+    return count is None or count > 0
+
+
+def nothing_changed_refusal(story: str, head: str) -> dict:
+    """Row 13's first text, for a branch that holds no commit above its base
+    (ORCH-684, row 68's words): the criteria may already be met at the commit
+    the branch stands at, or the story's work was never committed — the
+    delivery cannot tell, and says both. The answer carries the key
+    ``nothing_changed`` with the commit's full id: :func:`deliver.work`
+    writes it beside ``state`` and ``detail`` in the closure's delivery
+    record, where the story's checkpoint reads it (never the sentence)."""
+    out = refused(
+        f"{story} changed nothing: its criteria are met at {head[:12]}, "
+        "or its work was never committed"
+    )
+    out["nothing_changed"] = head
+    return out
 
 
 def record_failure_refusal(new: str, branch: str, cause: str) -> dict:

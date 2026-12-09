@@ -59,8 +59,11 @@ def render(kind: str, story: str, detail: dict, *, root) -> tuple[str, str]:
     head_block = f"# {ident}\n\n{summary}\n\n"
     # The last line of every packet is the who-settles sentence (ORCH-166).
     tail_block = settle_line(ident) + "\n"
-    choice_block = _choice_block(_choices(kind, ident, reason,
-                                          skips=bool(detail.get("skips"))))
+    choice_block = _choice_block(
+        _choices(kind, ident, reason,
+                 skips=bool(detail.get("skips")),
+                 nothing_changed=bool(detail.get("nothing_changed")
+                                      or detail.get("nothing_to_merge"))))
     body_budget = (_PACKET_BUDGET - _bytes(head_block) - _bytes(choice_block)
                    - _bytes(tail_block))
     decided = [
@@ -326,11 +329,23 @@ def _decided(kind: str, story: str, detail: dict, root) -> list[str]:
         ]
     if kind == "blocked":
         reason = str(detail.get("reason", "") or "")
-        lines = [
-            f"The story {story} cannot continue"
-            + (f" ({reason})" if reason else "")
-            + ": retry when the cause is gone, direct the next round, or descope."
-        ]
+        if detail.get("nothing_changed") or detail.get("nothing_to_merge"):
+            # co-final-product-332-C2-1 (U3): the head line says what the
+            # stop is and names descope and direct; it offers no retry, whose
+            # line above names the dead end it is.
+            lines = [
+                f"The story {story} cannot continue"
+                + (f" ({reason})" if reason else "")
+                + ": the delivery found nothing to merge: descope it, or "
+                "direct the next round."
+            ]
+        else:
+            lines = [
+                f"The story {story} cannot continue"
+                + (f" ({reason})" if reason else "")
+                + ": retry when the cause is gone, direct the next round, or "
+                "descope."
+            ]
         stuck = reason == "stuck"
         if stuck:
             lines.extend(_no_red_words(detail, root, story))
@@ -622,7 +637,8 @@ _SPEC_GAP_LINES = {
 }
 
 
-def _choices(kind: str, ident: str, reason: str = "", *, skips: bool = False) -> list[str]:
+def _choices(kind: str, ident: str, reason: str = "", *, skips: bool = False,
+             nothing_changed: bool = False) -> list[str]:
     """The kind's built choice lines from records' ``KINDS``, then the decide
     line. A choice whose reasons exclude the decision's own is left out, since
     ``settle_decision`` would refuse it (S4R-survey-2-6); ``skip`` of a
@@ -658,6 +674,25 @@ def _choices(kind: str, ident: str, reason: str = "", *, skips: bool = False) ->
                 # the frame's next step once more.
                 line = ("runs the frame's next step once more with your note "
                         "as guidance and keeps every stage that is done")
+            if kind == "blocked" and choice.verb == "retry" and nothing_changed:
+                # ORCH-684 and ORCH-1798: the story has nothing that merges;
+                # another run meets the delivery's words again. The choice
+                # stays (the settle is unchanged) and its line names the dead
+                # end it is.
+                line = ("the story has nothing to change: a retry runs it "
+                        "once more, the delivery answers the same words and "
+                        "this decision opens again (unless its work is first "
+                        "committed in its worktree)")
+            if kind == "blocked" and choice.verb == "direct" and nothing_changed:
+                # co-final-product-332-C2-1 (U3): the direct's own words for
+                # the marked decision — the work committed in that run, or
+                # the same words and the decision again.
+                line = ("runs the story once more with your note in every "
+                        "task: commit its work in that run, or the delivery "
+                        "answers the same words and this decision opens again")
+            if kind == "blocked" and choice.verb == "descope" and nothing_changed:
+                # (U3): what a descope does there, in a person's words.
+                line = "takes the story out of the cycle: nothing is merged for it"
             if kind == "spec-gap":
                 # ORCH-634: the packet holds no choice command without its
                 # line of what it does to the run.
@@ -666,7 +701,42 @@ def _choices(kind: str, ident: str, reason: str = "", *, skips: bool = False) ->
                 lines.append(f"  - {line}")
     if not lines:
         lines.append(f"vsdd decide {ident} <choice> [-- note]")
+    if kind == "blocked" and nothing_changed:
+        # co-final-product-332-C2-1 (U3): the marked packet's choice lines
+        # stand descope, direct, retry, each with its own effect line.
+        lines = _descope_direct_retry(lines)
     return lines
+
+
+def _descope_direct_retry(lines: list[str]) -> list[str]:
+    """The marked packet's choice order (co-final-product-332-C2-1, U3):
+    descope, direct, retry, each with the effect line under its command. The
+    marked decision holds the three choices alone — records' ``KINDS`` builds
+    a ``retry``, a ``direct`` and a ``descope`` for every blocked reason, and
+    the caller writes the order only where the markers stand — so the three
+    pairs are always found; the fallback that pardoned any other shape was
+    reachable by no input and is gone (the r2 check C1-4)."""
+    order = ("descope", "direct", "retry")
+    pulled: dict[str, list[str]] = {}
+    at = 0
+    while at < len(lines):
+        line = lines[at]
+        verb = ""
+        if line.startswith("vsdd decide "):
+            parts = line.split(" ")
+            # `vsdd decide <ident> <verb> ...`: the verb is the third token
+            # after the command's own two, the ident holding none.
+            verb = parts[3] if len(parts) > 3 else ""
+        if (verb in order and at + 1 < len(lines)
+                and lines[at + 1].startswith("  - ")):
+            pulled[verb] = [line, lines[at + 1]]
+            at += 2
+            continue
+        at += 1
+    out: list[str] = []
+    for verb in order:
+        out.extend(pulled[verb])
+    return out
 
 
 def settle_line(ident: str) -> str:

@@ -12,6 +12,8 @@ The story path; the worktree path; what the story must set up; the commands and 
 3. Run the configured build, test, lint and format commands; they pass. Commit.
 A command or glob missing from `factory.toml`: `blocked`, kind `environment`, naming the line to add.
 
+Where every listed item already stands and every configured command passes, change nothing: answer `done`, say in `summary` that nothing was left to change and at which commit, and never invent a change.
+
 ## Do not
 - Change existing source or tests (enforced).
 - Push, open a pull request, merge, tag or make a worktree (enforced).

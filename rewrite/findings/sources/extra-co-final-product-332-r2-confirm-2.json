@@ -1,0 +1,32 @@
+[
+  {
+    "id": "co-final-product-332-r2-C2-1",
+    "origin": "co-final-product-332-r2, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py::_built_rows; next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py::_under_lock",
+    "problem": "A cell of (N7)(ii), said first: the fix of co-final-product-332-r2-C1-3 refuses deliveries `since` took, outside the cells (B) rules (pr1, pr2, pr4, pr5 under (Q1)(a); w08, w09, d09, d14, d15 under (Q2)(a)). One play file on a git-archive export of since 04aeed0f and one of the mark ed697fbe, through the queue: in pr mode a commit and its revert (c19), the target already holding the change (c20) and one empty commit (c10) were pushed and merged by a pull request that changed no file on since (state merged, changed files []); on the mark each is refused before any push with `S-9.01 has no changes against develop`, nothing_to_merge and blocked.S-9.01 at the first checkpoint. In local mode under merge_strategy 'merge', the target holding the change (c07) and a commit with its revert were merged with changed files [] on since and are refused, marked, with the decision on the mark. These are the moves r2-C1-3 proposed 'for the session to rule'; no ruling that takes them into (B) stands in the launch notes or the task. Caused by the fix.",
+    "proposed_resolution": "For the orchestrating session to rule before anything else: (a) take these cells into (B) and (N7)(ii) (pr c10, c19, c20; local merge-strategy c07 and a commit with its revert: merged with no change on since, refused with the marker now), which closes this entry with no code change; or (b) take the merge measure out of pr.py::_built_rows and deliver.py::_under_lock again (the r2-1 state) and leave r2-C1-3 to its package as left-for-builder.",
+    "packages": ["S3", "G4a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "co-final-product-332-r2-C2-2",
+    "origin": "co-final-product-332-r2, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py::_built_rows",
+    "problem": "A cell of (N7)(ii) and a state after a kill that the next run cannot finish, caused by the r2-C1-3 fix. The pr measure runs whenever the closure knows no pull request and judges the merge against the fetched target before the host is asked. Killed at the landed point open_pull (the pull request created, its link not yet in the closure), then the pull request merged by a person on the host (`gh pr merge 1 --squash --body 'Factory-Story: S-9.01'` through the double): on since the next delivery adopts the host's merge (merged; the merge changed src/extra.py and src/module.py); on the mark it is refused `S-9.01 has no changes against develop`, nothing_to_merge, and the checkpoint opens blocked.S-9.01 'has nothing to merge: develop already holds its change, or its commits undo each other': the story's own merged change is never recorded as delivered, a retry answers the same, only descope remains. Killed at host_merged with the closure's link lost: since merged, the mark refused the same way.",
+    "proposed_resolution": "In pr.py::_built_rows, where the measure finds the merge empty, ask the host once before refusing (host.find through host.job_run(ctx) and host.serves of the remote's address, as _deliver_rows reads them) whether a merged pull request of the story's branch into the target stands; where one does, leave the refusal out so _opened adopts it (D5). Test: kill at open_pull, the double's `gh pr merge 1 --squash`, the next delivery merged and adopted, no marker, no decision; and the same after a kill at host_merged with the link lost. Break row: the host look taken out.",
+    "packages": ["G4a", "S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-332-r2-C2-3",
+    "origin": "co-final-product-332-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py::_under_lock",
+    "problem": "Caused by the r2-C1-3 fix: _under_lock now looks for the story's trailer before it judges the merge, on every local delivery and at every attempt under the delivery lock, and local.trailer_commit walks `<base>..<target>` with one `git show -s` process per commit. A squash delivery of a real change with 120 sibling commits on the target made 164 git calls (120 of them `show -s`) in 1.18 s on the mark, against 40 calls in 0.78 s on since (a counting shim over gitrun.git; both merged). The answer is unchanged; the lock is held longer the busier the trunk.",
+    "proposed_resolution": "Judge the merge first and look for the trailer only when it is empty: count = checks.commit_count(...); empty = count == 0 or checks.merge_is_empty(...) is True; then `if empty and not local.trailer_commit(...)` and the three refusals as now (the trailer only matters for an empty merge, so every answer stays). Test: with 120 commits on the target a delivery of a real change makes no `show -s` call (a counting shim); break row: the trailer look put back before the measure.",
+    "packages": ["G4a"],
+    "on_slice_path": true
+  }
+]

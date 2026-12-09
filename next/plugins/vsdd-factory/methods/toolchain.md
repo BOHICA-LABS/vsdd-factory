@@ -16,6 +16,8 @@ A new dependency is named in `summary`.
 Never make a command pass by weakening it, unless the story says so.
 A command or glob missing from `factory.toml`: `blocked`, kind `environment`, naming the line to add. A file the story asks for outside your write scope: `blocked`, kind `spec_gap`, naming the file. Do not write it another way.
 
+Where every listed item already stands and every configured command passes, change nothing: answer `done`, say in `summary` that nothing was left to change and at which commit, and never invent a change.
+
 ## Do not
 - Change existing source or tests (enforced).
 - Push, open a pull request, merge, tag or make a worktree (enforced).

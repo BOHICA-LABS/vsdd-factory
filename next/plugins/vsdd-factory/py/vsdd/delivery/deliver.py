@@ -247,11 +247,18 @@ def _after_run(ctx, root, story: str, run: str, *, home=None, retrying: bool = F
 
     dirty = checks.clean_worktree(tree, config)                      # row 6
     if dirty:
-        return _remembered(
-            root, story, run,
-            checks.dirty_refusal(local.relative(root, tree), list(dirty)),
-            log=ctx.log,
-        )
+        refusal = checks.dirty_refusal(local.relative(root, tree), list(dirty))
+        if not checks.holds_commits(root, base, head,
+                                    **({"home": home.git} if home is not None else {})):
+            # ORCH-684, term (4): the branch holds no commit above its base
+            # and the worktree holds uncommitted work — "its work was never
+            # committed", the story goes by (b). Row 6's own text stands (the
+            # packet's Delivery-said line names the uncommitted files), and
+            # the record carries the marker the story's checkpoint opens its
+            # one decision from, at once. A branch that holds commits keeps
+            # row 6 as it stands, unmarked.
+            refusal["nothing_changed"] = head
+        return _remembered(root, story, run, refusal, log=ctx.log)
 
     _red_row, refusal = checks.red_record(root, story, base, head)   # row 7
     if refusal is not None:
@@ -340,6 +347,11 @@ def _under_lock(ctx, root, story, run, spec, config, strategy_name, review, retr
                         pass
                 integration = worktrees.set_integration(
                     root, old, **({"repo": repo} if repo else {}))
+                # The empty merge is judged behind the merge (the round's r3
+                # ruling): a branch with no commit above its base and a
+                # branch whose squash comes out empty are answered by the
+                # count's gate under the no-changes branch below, never
+                # before the merge.
                 code, line = local.merge_story(ctx, integration, strategy_name, head)
                 if code != 0:
                     if local.unmerged(integration):
@@ -364,9 +376,40 @@ def _under_lock(ctx, root, story, run, spec, config, strategy_name, review, retr
                             root, base, target_branch, story,
                             **({"home": git_at} if home is not None else {}))
                         if not found:
+                            # C1-2: the marker is written on a measured count
+                            # above zero alone — a count that could not be
+                            # measured asserts no cause (the base's words,
+                            # unmarked), and a measured zero is the
+                            # nothing-changed branch below.
+                            count = checks.commit_count(root, base, head, home=git_at)
+                            if count:
+                                # The branch holds commits whose squash the
+                                # target already holds: row 13's second text
+                                # (the landed words), marked with the head —
+                                # ORCH-1798: the record's second marker opens
+                                # the story's decision at the first checkpoint.
+                                refusal = checks.no_changes_refusal(story,
+                                                                    target_branch)
+                                refusal["nothing_to_merge"] = head
+                                return _remembered(
+                                    root, story, run, refusal, log=ctx.log,
+                                )
+                            if count is None:
+                                # C1-2: the count could not be measured —
+                                # the base's words, and no cause asserted.
+                                return _remembered(
+                                    root, story, run,
+                                    checks.no_changes_refusal(story, target_branch),
+                                    log=ctx.log,
+                                )
+                            # ORCH-684 (row 68): no commit above the base —
+                            # the second readiness chore the plan gate asked
+                            # had nothing of its own to change. The true
+                            # words, and the record's marker the story's
+                            # checkpoint opens its one decision from.
                             return _remembered(
                                 root, story, run,
-                                checks.no_changes_refusal(story, target_branch), log=ctx.log,
+                                checks.nothing_changed_refusal(story, head), log=ctx.log,
                             )
                         target_now = _target_head(git_at, target_branch)
                         if target_now is None or not worktrees.is_ancestor(git_at, found, target_now):
@@ -500,6 +543,17 @@ def _remembered(root, story, run, result: dict, log=None, extra: dict | None = N
             delivery["needs_person"] = needs
             delivery["run"] = run
             delivery["at"] = now_stamp()
+            # ORCH-684 and ORCH-1798: a refusal that named its cause is marked
+            # by its own key (`nothing_changed`, `nothing_to_merge`), beside
+            # ``state`` and ``detail``, with the commit it named — and each is
+            # cleared for every other outcome, so the record never carries a
+            # run's marker beside another run's answer.
+            for key in ("nothing_changed", "nothing_to_merge"):
+                marker = str(result.get(key) or "")
+                if marker:
+                    delivery[key] = marker
+                else:
+                    delivery.pop(key, None)
             delivery.update(extra or {})
 
         try:
@@ -559,6 +613,11 @@ def _remember_merged(root, story, run, cycle, new, head, patch_id, log=None,
         delivery["pr"] = pr
         delivery["head"] = head
         delivery["patch_id"] = patch_id
+        # ORCH-684 and ORCH-1798: both markers are cleared for every other
+        # outcome — the merged record keeps no earlier refusal's marker
+        # beside ``state`` ``merged``.
+        delivery.pop("nothing_changed", None)
+        delivery.pop("nothing_to_merge", None)
         delivery.update(extra or {})
 
     try:

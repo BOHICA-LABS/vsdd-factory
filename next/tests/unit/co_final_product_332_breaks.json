@@ -1,0 +1,383 @@
+[
+  {
+    "id": "cfp332-B1-true-words-collapse-to-the-old-refusal",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/checks.py",
+    "old": "    out = refused(\n        f\"{story} changed nothing: its criteria are met at {head[:12]}, \"\n        \"or its work was never committed\"\n    )",
+    "new": "    out = refused(f\"{story} has no changes against the target\")",
+    "tests": [
+      "tests/unit/test_co_final_product_332_round.py::test_a_story_with_nothing_to_change_is_refused_with_the_true_words"
+    ],
+    "why": "Without row 68's words the delivery answers the generic refusal and the person is never told that the criteria may be met at the commit or the work was never committed."
+  },
+  {
+    "id": "cfp332-B2-split-of-the-empty-merge-taken-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py",
+    "old": "                            # ORCH-684 (row 68): no commit above the base —\n                            # the second readiness chore the plan gate asked\n                            # had nothing of its own to change. The true\n                            # words, and the record's marker the story's\n                            # checkpoint opens its one decision from.\n                            return _remembered(\n                                root, story, run,\n                                checks.nothing_changed_refusal(story, head), log=ctx.log,\n                            )",
+    "new": "                            return _remembered(\n                                root, story, run,\n                                checks.refused(f\"{story} has no changes against the target\"),\n                                log=ctx.log,\n                            )",
+    "tests": [
+      "tests/unit/test_co_final_product_332_round.py::test_a_story_with_nothing_to_change_is_refused_with_the_true_words"
+    ],
+    "why": "Behind the merge (the r3 ruling) a branch with no commit above its base is answered by the count's gate; without the split it answers the second text for every branch, and the two causes are never told apart."
+  },
+  {
+    "id": "cfp332-B3-marker-out-of-the-delivery-record",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py",
+    "old": "            for key in (\"nothing_changed\", \"nothing_to_merge\"):\n                marker = str(result.get(key) or \"\")\n                if marker:\n                    delivery[key] = marker\n                else:\n                    delivery.pop(key, None)",
+    "new": "            for key in (\"nothing_changed\", \"nothing_to_merge\"):\n                delivery.pop(key, None)  # break: the marker is not written",
+    "tests": [
+      "tests/unit/test_co_final_product_332_round.py::test_a_story_with_nothing_to_change_is_refused_with_the_true_words",
+      "tests/unit/test_co_final_product_332_round.py::test_the_checkpoint_opens_one_decision_at_once_with_the_true_words"
+    ],
+    "why": "Without the record's own key beside state and detail the checkpoint cannot know the case without reading the sentence back, and the decision never opens."
+  },
+  {
+    "id": "cfp332-B4-nothing-changed-row-out-of-the-decision",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py",
+    "old": "    nothing_at = _nothing_changed_at(root, cycle, story, run)\n    if nothing_at:",
+    "new": "    if False:  # break: the nothing-changed row is out",
+    "tests": [
+      "tests/unit/test_co_final_product_332_round.py::test_the_checkpoint_opens_one_decision_at_once_with_the_true_words",
+      "tests/unit/test_co_final_product_332_round.py::test_a_settled_descope_and_the_two_surveys_behind_it",
+      "tests/unit/test_co_final_product_332_round.py::test_the_story_survey_is_refused_while_the_decision_stands_open"
+    ],
+    "why": "Without the row the story with nothing to change waits for the stuck rule again, the wave spins twice more and two blocked decisions open for the one cause."
+  },
+  {
+    "id": "cfp332-B5-own-run-guard-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py",
+    "old": "    if str(delivery.get(\"run\", \"\")) != run:\n        return \"\"",
+    "new": "    if \"\":  # break: an older run's record opens the decision too\n        return \"\"",
+    "tests": [
+      "tests/unit/test_co_final_product_332_round.py::test_a_later_run_that_has_not_reached_the_delivery_opens_nothing",
+      "tests/unit/test_co_final_product_332_round.py::test_a_later_run_opens_nothing_from_the_second_marker"
+    ],
+    "why": "The row reads the delivery record of the checkpoint's own run; without the guard a later run that has not reached the delivery opens a decision from the older record."
+  },
+  {
+    "id": "cfp332-B6-opened-again-over-itself",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py",
+    "old": "    if nothing_at:\n        if (blocking or {}).get(\"status\") == \"open\":\n            return None  # an open decision of the story holds the row back",
+    "new": "    if nothing_at:\n        pass  # break: the decision is opened again over itself",
+    "tests": [
+      "tests/unit/test_co_final_product_332_round.py::test_a_second_checkpoint_opens_it_not_again"
+    ],
+    "why": "A second checkpoint while blocked.<story> stands open must leave the record, its opened stamp and its packet as first written and write no second decision.opened."
+  },
+  {
+    "id": "cfp332-B7-retry-dead-end-line-unnamed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/packets.py",
+    "old": "            if kind == \"blocked\" and choice.verb == \"retry\" and nothing_changed:",
+    "new": "            if False and kind == \"blocked\" and choice.verb == \"retry\" and nothing_changed:",
+    "tests": [
+      "tests/unit/test_co_final_product_332_round.py::test_the_packets_choices_are_descope_and_direct_with_retry_named"
+    ],
+    "why": "A retry meets the same refusal while the branch holds no commit above its base; without its own effect line the packet shows the frame's step retry as if it could change the outcome."
+  },
+  {
+    "id": "cfp332-B8-clean-worktree-marker-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py",
+    "old": "            refusal[\"nothing_changed\"] = head",
+    "new": "            pass  # break: the clean-worktree refusal carries no marker",
+    "tests": [
+      "tests/unit/test_co_final_product_332_round.py::test_uncommitted_work_is_never_delivered_and_goes_by_b"
+    ],
+    "why": "Term (4): without the row-6 marker a story whose worktree holds uncommitted work on a branch with no commit above its base is refused unmarked, and its checkpoint opens no decision — it spins to the stuck rule."
+  },
+  {
+    "id": "cfp332-B9-refusal-clearing-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py",
+    "old": "            for key in (\"nothing_changed\", \"nothing_to_merge\"):\n                marker = str(result.get(key) or \"\")\n                if marker:\n                    delivery[key] = marker\n                else:\n                    delivery.pop(key, None)",
+    "new": "            for key in (\"nothing_changed\", \"nothing_to_merge\"):\n                marker = str(result.get(key) or \"\")\n                if marker:\n                    delivery[key] = marker  # break: an earlier refusal's marker is kept",
+    "tests": [
+      "tests/unit/test_co_final_product_332_round.py::test_the_marker_is_cleared_at_a_later_refusal"
+    ],
+    "why": "The marker is cleared for every other outcome: without the clearing, run 2's plain refusal keeps run 1's marker and the checkpoint opens a criteria-are-met decision for a refusal that named none."
+  },
+  {
+    "id": "cfp332-B10-merged-record-keeps-the-marker",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py",
+    "old": "        delivery.pop(\"nothing_changed\", None)\n        delivery.pop(\"nothing_to_merge\", None)\n        delivery.update(extra or {})",
+    "new": "        delivery.update(extra or {})  # break: the merged record keeps the marker",
+    "tests": [
+      "tests/unit/test_co_final_product_332_round.py::test_a_merged_record_keeps_no_marker",
+      "tests/unit/test_co_final_product_332_round.py::test_a_settled_direct_with_the_work_committed_delivers"
+    ],
+    "why": "Without the clearing in the merged record's mutate, an old refusal's marker rides beside state merged, against the one-marked-outcome rule."
+  },
+  {
+    "id": "cfp332-B11-open-guard-status-always-true",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py",
+    "old": "    if nothing_at:\n        if (blocking or {}).get(\"status\") == \"open\":",
+    "new": "    if nothing_at:\n        if True:  # break: any status is taken for an open decision",
+    "tests": [
+      "tests/unit/test_co_final_product_332_round.py::test_a_settled_retry_asks_again"
+    ],
+    "why": "The status test holds the guard to an open decision: with it always true, a person's settled retry is taken for a standing decision and a repeated refusal asks nobody."
+  },
+  {
+    "id": "cfp332-B12-row-behind-the-stuck-rule",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py",
+    "old": "    # ORCH-684 (row 68): the delivery refused this run's story with no\n    # commit above its base — the plan's second readiness chore had nothing\n    # of its own to change. One decision, at once, with the true words: the\n    # person is asked before the stuck rule counts, and a story whose work\n    # was lost (uncommitted work, a run ended early) is never delivered\n    # without a merge on this row's word — (a) is not built, and everything\n    # here goes by (b).\n    nothing_at = _nothing_changed_at(root, cycle, story, run)\n    if nothing_at:\n        if (blocking or {}).get(\"status\") == \"open\":\n            return None  # an open decision of the story holds the row back\n        row = _decision_row(\n            \"blocked\", f\"blocked.{story}\", \"stuck\",\n            _NOTHING_CHANGED_WORDS.format(story=story, sha=nothing_at[:12]),\n            f\"the delivery of run {run} was refused: the branch holds no commit \"\n            \"above its base, so there is nothing to merge\",\n        )\n        row[_NOTHING_CHANGED] = nothing_at\n        return row\n\n    found = _no_honest_red_facts(run_records)\n    if found is not None:  # ORCH-637 part (1): no retry cures it; the person is asked at once\n        row = _decision_row(\"blocked\", f\"blocked.{story}\", \"stuck\",\n                            found[\"summary\"], found[\"detail\"])\n        # ORCH-757: the red-gate stop's row alone carries the measured facts,\n        # read from this row's own walk — a decision another row opened (a\n        # verdict's, a blocked record's, the stuck rule's own) carries none\n        # (C1-2).\n        row[\"no_red\"] = {key: found[key] for key in _NO_RED_KEYS}\n        return row\n\n    if awaits_merge:\n        return None  # the merge decision governs; the next run retries\n\n    verdict = story_unit.tool_verdict(root, story)\n    if verdict.get(\"outcome\") == \"blocked\":\n        held_revise = (blocking or {}).get(\"status\") == \"revise\"\n        a_pass_ran = any(\n            isinstance((record.get(\"step\") or {}).get(\"pass\"), int)\n            for record in run_records\n        )\n        if not (held_revise and not a_pass_ran):  # D4: the person's direct stands\n            reason = str(verdict.get(\"reason\", \"\") or \"\")\n            mapped = VERDICT_ROWS.get(reason)\n            if mapped is not None:\n                kind, blocked_reason, summary = mapped\n                return _decision_row(\n                    kind, f\"{kind}.{story}\", blocked_reason, summary,\n                    f\"the review verdict is blocked: {reason}\",\n                )\n\n    if not progress:  # with progress the count is 0 and row 4 cannot fire\n        count = failed_runs(root, cycle, story, run, stamp)\n        if count >= _stuck_limit(root):\n            return _decision_row(\n                \"blocked\", f\"blocked.{story}\", \"stuck\",\n                f\"{count} runs without a stage entry and without a decision\",\n                f\"the story is at {story_unit.position(root, cycle, story)!r} \"\n                f\"after {count} runs without progress\",\n            )\n    return None  # row 5: the next run retries",
+    "new": "    found = _no_honest_red_facts(run_records)\n    if found is not None:  # ORCH-637 part (1): no retry cures it; the person is asked at once\n        row = _decision_row(\"blocked\", f\"blocked.{story}\", \"stuck\",\n                            found[\"summary\"], found[\"detail\"])\n        # ORCH-757: the red-gate stop's row alone carries the measured facts,\n        # read from this row's own walk — a decision another row opened (a\n        # verdict's, a blocked record's, the stuck rule's own) carries none\n        # (C1-2).\n        row[\"no_red\"] = {key: found[key] for key in _NO_RED_KEYS}\n        return row\n\n    if awaits_merge:\n        return None  # the merge decision governs; the next run retries\n\n    verdict = story_unit.tool_verdict(root, story)\n    if verdict.get(\"outcome\") == \"blocked\":\n        held_revise = (blocking or {}).get(\"status\") == \"revise\"\n        a_pass_ran = any(\n            isinstance((record.get(\"step\") or {}).get(\"pass\"), int)\n            for record in run_records\n        )\n        if not (held_revise and not a_pass_ran):  # D4: the person's direct stands\n            reason = str(verdict.get(\"reason\", \"\") or \"\")\n            mapped = VERDICT_ROWS.get(reason)\n            if mapped is not None:\n                kind, blocked_reason, summary = mapped\n                return _decision_row(\n                    kind, f\"{kind}.{story}\", blocked_reason, summary,\n                    f\"the review verdict is blocked: {reason}\",\n                )\n\n    if not progress:  # with progress the count is 0 and row 4 cannot fire\n        count = failed_runs(root, cycle, story, run, stamp)\n        if count >= _stuck_limit(root):\n            return _decision_row(\n                \"blocked\", f\"blocked.{story}\", \"stuck\",\n                f\"{count} runs without a stage entry and without a decision\",\n                f\"the story is at {story_unit.position(root, cycle, story)!r} \"\n                f\"after {count} runs without progress\",\n            )\n\n    # ORCH-684 (row 68): the delivery refused this run's story with no\n    # commit above its base — the plan's second readiness chore had nothing\n    # of its own to change. One decision, at once, with the true words: the\n    # person is asked before the stuck rule counts, and a story whose work\n    # was lost (uncommitted work, a run ended early) is never delivered\n    # without a merge on this row's word — (a) is not built, and everything\n    # here goes by (b).\n    nothing_at = _nothing_changed_at(root, cycle, story, run)\n    if nothing_at:\n        if (blocking or {}).get(\"status\") == \"open\":\n            return None  # an open decision of the story holds the row back\n        row = _decision_row(\n            \"blocked\", f\"blocked.{story}\", \"stuck\",\n            _NOTHING_CHANGED_WORDS.format(story=story, sha=nothing_at[:12]),\n            f\"the delivery of run {run} was refused: the branch holds no commit \"\n            \"above its base, so there is nothing to merge\",\n        )\n        row[_NOTHING_CHANGED] = nothing_at\n        return row\n\n    return None  # row 5: the next run retries\n",
+    "tests": [
+      "tests/unit/test_co_final_product_332_round.py::test_the_row_counts_before_the_stuck_rule"
+    ],
+    "why": "The row asks the person before the stuck rule counts: moved behind it, a runless run and a refused run answer '2 runs without a stage entry' where the true words stand."
+  },
+  {
+    "id": "cfp332-B13-pointer-loses-the-open-decision",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py",
+    "old": "    if (blocking is not None and blocking.get(\"status\") == \"open\"\n            and held == str(blocking.get(\"id\", \"\"))):\n        return held",
+    "new": "    pass  # break: the pointer loses the story's own open decision",
+    "tests": [
+      "tests/unit/test_co_final_product_332_round.py::test_a_second_apply_keeps_the_open_decision_pointer"
+    ],
+    "why": "A second checkpoint of the same run keeps the closure's pointer on the open decision: without the keep, the pointer is emptied while blocked.<story> waits and the story reads partial."
+  },
+  {
+    "id": "cfp332-B14-page-holds-a-wrap-token",
+    "file": "rewrite/spec/commands/story-deliver.md",
+    "old": "and the\nbuilder rows' least privilege stands.",
+    "new": "and the builder%WS%rows' least privilege stands.",
+    "tests": [
+      "tests/unit/test_co_final_product_332_round.py::test_the_pages_say_the_row"
+    ],
+    "why": "The page holds no literal wrap token: the token stands where a space or line break is meant, and a test that reads the page must fail while one is in it."
+  },
+  {
+    "id": "cfp332-r2-B15-pr-emptiness-check-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py",
+    "old": "    if not checks.holds_commits(root, base, head, home=_git_at(root, home)):\n        # ORCH-684 (U1): the branch holds no commit above its base — nothing\n        # is pushed and no pull request is asked for. Behind row 10, before\n        # the function's first push, so rows 7 to 10 keep their own words for\n        # such a branch, as the local delivery's rows do.\n        return _remembered(root, story, run,\n                           checks.nothing_changed_refusal(story, head),\n                           log=ctx.log)",
+    "new": "    if False:  # break: the pr check of the branch's emptiness is out\n        pass",
+    "tests": [
+      "tests/unit/test_co_final_product_332_round.py::test_pr_mode_story_at_its_base_is_refused_before_the_push"
+    ],
+    "why": "Without the check a pr-mode story at its base goes on to the push and the empty pull request, and no marker marks the refusal: the second dead end of ORCH-684 stands again."
+  },
+  {
+    "id": "cfp332-r2-B16-pr-check-answers-for-a-branch-that-holds-commits",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py",
+    "old": "    if not checks.holds_commits(root, base, head, home=_git_at(root, home)):\n        # ORCH-684 (U1): the branch holds no commit above its base — nothing",
+    "new": "    if True:  # break: the check answers for a branch that holds commits too\n        # ORCH-684 (U1): the branch holds no commit above its base — nothing",
+    "tests": [
+      "tests/unit/test_co_final_product_332_round.py::test_pr_mode_branch_with_a_commit_is_merged_unmarked"
+    ],
+    "why": "The check stands only where the branch holds no commit above its base: asked always, a pull-request story with a commit of its own is refused without a merge, against the ruled cells."
+  },
+  {
+    "id": "cfp332-r2-B17-second-marker-not-written",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py",
+    "old": "                                refusal = checks.no_changes_refusal(story,\n                                                                    target_branch)\n                                refusal[\"nothing_to_merge\"] = head\n                                return _remembered(\n                                    root, story, run, refusal, log=ctx.log,\n                                )",
+    "new": "                                refusal = checks.no_changes_refusal(story,\n                                                                    target_branch)\n                                return _remembered(  # break: the second marker is not written\n                                    root, story, run, refusal, log=ctx.log,\n                                )",
+    "tests": [
+      "tests/unit/test_co_final_product_332_round.py::test_the_empty_merge_is_marked_and_opens_the_decision"
+    ],
+    "why": "Behind the merge (the r3 ruling) the empty merge of a branch that holds commits is refused by the count's gate; without the second marker it is refused unmarked, and the story spins three runs before a person is asked."
+  },
+  {
+    "id": "cfp332-r2-B18-row-reads-the-first-marker-alone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py",
+    "old": "    merged_at = _nothing_to_merge_at(root, cycle, story, run)\n    if merged_at:",
+    "new": "    merged_at = \"\"  # break: the row reads the first marker alone\n    if merged_at:",
+    "tests": [
+      "tests/unit/test_co_final_product_332_round.py::test_the_empty_merge_is_marked_and_opens_the_decision"
+    ],
+    "why": "The decision row reads either marker of the checkpoint's own run: reading the first alone leaves the nothing-to-merge refusal opening nothing, and the wave spins."
+  },
+  {
+    "id": "cfp332-r2-B19-state-guard-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py",
+    "old": "    if str(delivery.get(\"state\", \"\")) != \"refused\":\n        return \"\"\n    if str(delivery.get(\"run\", \"\")) != run:\n        return \"\"\n    return str(delivery.get(key, \"\") or \"\")",
+    "new": "    if False:  # break: the state guard is out — a marker beside any state is read\n        return \"\"\n    if str(delivery.get(\"run\", \"\")) != run:\n        return \"\"\n    return str(delivery.get(key, \"\") or \"\")",
+    "tests": [
+      "tests/unit/test_co_final_product_332_round.py::test_the_marker_is_read_beside_a_refused_state_alone"
+    ],
+    "why": "The marker stands only beside state refused: without the guard, a record later written awaiting_merge with a stale marker opens a decision from it."
+  },
+  {
+    "id": "cfp332-B20-guard-narrowed-to-own-id",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py",
+    "old": "    merged_at = _nothing_to_merge_at(root, cycle, story, run)\n    if merged_at:\n        if (blocking or {}).get(\"status\") == \"open\":\n            return None  # an open decision of the story holds the row back",
+    "new": "    merged_at = _nothing_to_merge_at(root, cycle, story, run)\n    if merged_at:\n        if (((blocking or {}).get(\"status\") == \"open\"\n                and str((blocking or {}).get(\"id\", \"\")) == f\"blocked.{story}\")):\n            return None  # break: the guard yields to the story's own decision alone",
+    "tests": [
+      "tests/unit/test_co_final_product_332_round.py::test_an_open_decision_of_another_kind_holds_the_row_back"
+    ],
+    "why": "Beside an open decision of another kind of the story the row stands down (C1-1): narrowed to the story's own decision alone, an open spec-gap.<story> lets the row open a second decision beside it."
+  },
+  {
+    "id": "cfp332-r2-B21-direct-taken-for-standing",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py",
+    "old": "    merged_at = _nothing_to_merge_at(root, cycle, story, run)\n    if merged_at:\n        if (blocking or {}).get(\"status\") == \"open\":",
+    "new": "    merged_at = _nothing_to_merge_at(root, cycle, story, run)\n    if merged_at:\n        if ((blocking or {}).get(\"status\") == \"open\"\n                or (blocking or {}).get(\"status\") == \"revise\"):  # break: a person's direct is taken for a standing decision",
+    "tests": [
+      "tests/unit/test_co_final_product_332_round.py::test_a_settled_direct_opens_the_empty_merge_decision_again"
+    ],
+    "why": "A settled direct is no wall of open status: read as one, a repeated refusal asks nobody, and the decision opens once instead of once a run."
+  },
+  {
+    "id": "cfp332-r2-B22-order-the-kinds-own",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/packets.py",
+    "old": "        lines = _descope_direct_retry(lines)",
+    "new": "        pass  # break: the choice lines stand in the kind's own order",
+    "tests": [
+      "tests/unit/test_co_final_product_332_round.py::test_the_marked_packets_choices_stand_descope_direct_retry",
+      "tests/unit/test_co_final_product_332_round.py::test_the_marked_packet_stands_for_the_second_marker"
+    ],
+    "why": "The marked packet's choice lines stand descope, direct, retry: in the kind's own order the packet offers the retry first, the dead end, against the ruled order."
+  },
+  {
+    "id": "cfp332-r2-B23-head-line-the-kinds-own",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/packets.py",
+    "old": "        if detail.get(\"nothing_changed\") or detail.get(\"nothing_to_merge\"):",
+    "new": "        if False:  # break: every blocked packet offers the kind's own head line",
+    "tests": [
+      "tests/unit/test_co_final_product_332_round.py::test_the_marked_packets_choices_stand_descope_direct_retry",
+      "tests/unit/test_co_final_product_332_round.py::test_the_marked_packet_stands_for_the_second_marker"
+    ],
+    "why": "The marked packet's head line says what the stop is and names descope and direct: the kind's own line offers the retry first, which the ruling took out of this decision alone."
+  },
+  {
+    "id": "cfp332-r2-B24-pr-check-behind-the-story-push",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py",
+    "old": "        return _remembered(root, story, run,\n                           checks.nothing_changed_refusal(story, head),\n                           log=ctx.log)",
+    "new": "        _remembered(root, story, run,  # break: the check answers behind the push\n                    checks.nothing_changed_refusal(story, head), log=ctx.log)",
+    "tests": [
+      "tests/unit/test_co_final_product_332_round.py::test_pr_mode_story_at_its_base_is_refused_before_the_push"
+    ],
+    "why": "The emptiness check stands before any push (C1-4): answering behind it, the story branch reaches the remote and the record carries the push."
+  },
+  {
+    "id": "cfp332-r3-B35-hotfix-target-pushed-before-the-check",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py",
+    "old": "    if not checks.holds_commits(root, base, head, home=_git_at(root, home)):\n        # ORCH-684 (U1): the branch holds no commit above its base — nothing",
+    "new": "    governed.remote_target(ctx, remote_name, target_of(spec),\n                           cycle=str(spec[\"cycle\"]))  # break: the target is pushed before the check\n    if not checks.holds_commits(root, base, head, home=_git_at(root, home)):\n        # ORCH-684 (U1): the branch holds no commit above its base — nothing",
+    "tests": [
+      "tests/unit/test_co_final_product_332_round.py::test_pr_mode_hotfix_target_not_created_for_an_empty_branch"
+    ],
+    "why": "The emptiness check stands before the hotfix-target push (C1-4): called before the check, governed.remote_target creates hotfix/1.2 on the remote for a story the check refuses, and the remote gains a branch the delivery never delivered."
+  },
+  {
+    "id": "cfp332-r2-B26-pr-row-6-answers-for-commits",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py",
+    "old": "        if not checks.holds_commits(root, base, head, home=_git_at(root, home)):",
+    "new": "        if True:  # break: row 6 answers for a branch that holds commits too",
+    "tests": [
+      "tests/unit/test_co_final_product_332_round.py::test_pr_branch_with_a_commit_and_a_dirty_worktree_is_unmarked"
+    ],
+    "why": "Row 6's marker waits on a branch with no commit above its base (ORCH-684): answering for a branch that holds commits marks a plain dirty refusal."
+  },
+  {
+    "id": "cfp332-r2-B27-post-merge-second-marker-not-cleared",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py",
+    "old": "        delivery.pop(\"nothing_changed\", None)\n        delivery.pop(\"nothing_to_merge\", None)\n        delivery.update(extra or {})",
+    "new": "        delivery.pop(\"nothing_changed\", None)  # break: the second marker is not cleared at a merge\n        delivery.update(extra or {})",
+    "tests": [
+      "tests/unit/test_co_final_product_332_round.py::test_an_empty_merge_then_a_merge_keeps_no_marker"
+    ],
+    "why": "The merged record keeps no refusal's marker (C1-4): without the second pop, an older nothing_to_merge rides beside state merged."
+  },
+  {
+    "id": "cfp332-r2-B28-refusal-keeps-an-older-marker",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py",
+    "old": "                else:\n                    delivery.pop(key, None)",
+    "new": "                else:\n                    pass  # break: a later refusal keeps an older marker",
+    "tests": [
+      "tests/unit/test_co_final_product_332_round.py::test_the_marker_is_cleared_at_a_later_refusal",
+      "tests/unit/test_co_final_product_332_round.py::test_an_empty_merge_then_a_dirty_refusal_keeps_no_marker"
+    ],
+    "why": "The record carries one run's marker (C1-4): without the clearing, a later plain refusal keeps an earlier run's marker and the checkpoint opens a decision for a refusal that named none."
+  },
+  {
+    "id": "cfp332-r2-B29-git-fault-reads-as-measured-commit",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/checks.py",
+    "old": "        out = gitrun.git(home if home is not None else root,\n                         \"rev-list\", \"--count\", f\"{base}..{head}\").strip()\n    except gitrun.GitError:\n        return None",
+    "new": "        out = gitrun.git(home if home is not None else root,\n                         \"rev-list\", \"--count\", f\"{base}..{head}\").strip()\n    except gitrun.GitError:\n        return 1  # break: a git fault reads as a measured commit",
+    "tests": [
+      "tests/unit/test_co_final_product_332_round.py::test_the_count_fallbacks_answer_as_documented",
+      "tests/unit/test_co_final_product_332_round.py::test_a_git_fault_at_the_count_asserts_nothing"
+    ],
+    "why": "A count that cannot be measured is the third answer (C1-2): read as a measured commit, the empty-merge marker is written where the delivery measured nothing."
+  },
+  {
+    "id": "cfp332-r2-B30-no-range-reads-as-measured-commit",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/checks.py",
+    "old": "    if not base or not head:\n        return None  # no range to read: the count is unknown",
+    "new": "    if not base or not head:\n        return 1  # break: no range to read reads as a measured commit",
+    "tests": [
+      "tests/unit/test_co_final_product_332_round.py::test_the_count_fallbacks_answer_as_documented"
+    ],
+    "why": "No range to read is no measurement (C1-2): read as a commit, holds_commits's second fallback asserts a cause from nothing."
+  },
+  {
+    "id": "cfp332-r2-B31-marker-when-the-count-is-none",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py",
+    "old": "                            count = checks.commit_count(root, base, head, home=git_at)\n                            if count:",
+    "new": "                            count = checks.commit_count(root, base, head, home=git_at)\n                            if count or count is None:  # break: an unmeasured count is taken as a measured commit",
+    "tests": [
+      "tests/unit/test_co_final_product_332_round.py::test_a_git_fault_at_the_count_asserts_nothing",
+      "tests/unit/test_co_final_product_332_round.py::test_the_count_gate_behind_the_merge_answers_when_the_count_fails"
+    ],
+    "why": "The marker waits on a measured count above zero (C1-2): taken for one, an unmeasured count marks a refusal whose cause the delivery could not measure."
+  },
+  {
+    "id": "cfp332-r2-B32-direct-taken-for-standing-nothing-changed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py",
+    "old": "    if nothing_at:\n        if (blocking or {}).get(\"status\") == \"open\":",
+    "new": "    if nothing_at:\n        if ((blocking or {}).get(\"status\") == \"open\"\n                or (blocking or {}).get(\"status\") == \"revise\"):  # break: a person's direct is taken for a standing decision",
+    "tests": [
+      "tests/unit/test_co_final_product_332_round.py::test_a_settled_direct_with_no_commit_opens_the_decision_again"
+    ],
+    "why": "A settled direct is no wall of open status (ORCH-1800, d10): taken for one, the second refused run opens no decision and nobody is asked."
+  },
+  {
+    "id": "cfp332-r2-B33-approved-taken-for-standing",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py",
+    "old": "    if nothing_at:\n        if (blocking or {}).get(\"status\") == \"open\":",
+    "new": "    if nothing_at:\n        if ((blocking or {}).get(\"status\") == \"open\"\n                or (blocking or {}).get(\"status\") == \"approved\"):  # break: a settled retry is taken for a standing decision",
+    "tests": [
+      "tests/unit/test_co_final_product_332_round.py::test_a_retry_twice_asks_once_a_run",
+      "tests/unit/test_co_final_product_332_round.py::test_a_settled_retry_asks_again"
+    ],
+    "why": "A settled retry is no wall of open status (ORCH-1800, d13): taken for one, the repeated refusal asks nobody a second time."
+  },
+  {
+    "id": "cfp332-r2-B34-render-flag-second-marker-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/packets.py",
+    "old": "                 nothing_changed=bool(detail.get(\"nothing_changed\")\n                                      or detail.get(\"nothing_to_merge\"))))",
+    "new": "                 nothing_changed=bool(detail.get(\"nothing_changed\"))))  # break: the second marker renders no packet of its own",
+    "tests": [
+      "tests/unit/test_co_final_product_332_round.py::test_the_marked_packet_stands_for_the_second_marker"
+    ],
+    "why": "The nothing-to-merge decision carries the marked packet of its own (C1-4): without the second marker in the flag, the packet keeps the kind's own choice order and lines."
+  },
+  {
+    "id": "cfp332-r3-B36-pre-push-empty-merge-refusal-back",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py",
+    "old": "    # h3 (D7, D41 answer 3): the one plain push that creates a hotfix target\n    # on the remote, made before anything fetches the target — the anchor of\n    # row 11 reads it first.\n    target = target_of(spec)",
+    "new": "    # break (C1-3): the merge result is judged before any push, as the\n    # second pass had it: a story whose commits merge to nothing against\n    # the base is refused here with row 13's second text and the marker,\n    # and no pull request that changes no file is asked for.\n    import subprocess\n\n    if subprocess.run([\"git\", \"diff\", \"--quiet\", base, head], cwd=str(root),\n                      check=False).returncode == 0:\n        refusal = checks.no_changes_refusal(story, target_of(spec))\n        refusal[\"nothing_to_merge\"] = head\n        return _remembered(root, story, run, refusal, log=ctx.log)\n\n    # h3 (D7, D41 answer 3): the one plain push that creates a hotfix target\n    # on the remote, made before anything fetches the target — the anchor of\n    # row 11 reads it first.\n    target = target_of(spec)",
+    "tests": [
+      "tests/unit/test_co_final_product_332_round.py::test_pr_mode_empty_merge_answers_as_the_base_took_it"
+    ],
+    "why": "The merge is judged behind the push and the rows (r3): judged before the push again, a story whose commits undo each other is refused with the marker where the base pushed and merged it, and the adoption is never answered."
+  },
+  {
+    "id": "cfp332-r3-B37-pre-merge-tree-refusal-back",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py",
+    "old": "                code, line = local.merge_story(ctx, integration, strategy_name, head)",
+    "new": "                import subprocess\n                if subprocess.run([\"git\", \"diff\", \"--quiet\", old, head],\n                                  cwd=str(integration), check=False).returncode == 0:\n                    # break: the empty merge is judged before the merge again\n                    refusal = checks.no_changes_refusal(story, target_branch)\n                    refusal[\"nothing_to_merge\"] = head\n                    return _remembered(root, story, run, refusal, log=ctx.log)\n                code, line = local.merge_story(ctx, integration, strategy_name, head)",
+    "tests": [
+      "tests/unit/test_co_final_product_332_round.py::test_an_empty_merge_under_the_merge_strategy_is_taken"
+    ],
+    "why": "The empty merge under the ``merge`` strategy is judged behind the merge by the count's gate (r3): judging the head's tree against the target's before the merge, a delivery the base took is refused with the marker instead of merged with no marker."
+  },
+  {
+    "id": "cfp332-r3-B38-branch-qualifier-out-of-the-page",
+    "file": "rewrite/spec/commands/story-deliver.md",
+    "old": "the clean-worktree refusal on such a branch keeps\nits row's words, marked the same;",
+    "new": "the clean-worktree refusal keeps\nits row's words, marked the same;",
+    "tests": [
+      "tests/unit/test_co_final_product_332_round.py::test_the_pages_say_the_row"
+    ],
+    "why": "The qualifier carries the fact (a stop cell of the round): without it the page says every clean-worktree refusal is marked ``nothing_changed``, false for a branch that holds a commit and has a dirty worktree — the report's world w04 answers unmarked."
+  }
+]
