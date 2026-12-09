@@ -27,8 +27,6 @@ from __future__ import annotations
 import json
 import subprocess
 
-import pytest
-
 from tests.unit import story_ready
 from tests.unit._fresh_repo import F
 from tests.unit._repo import set_keys
@@ -40,16 +38,6 @@ STORY = "S-9.01"
 CYCLE = "c-1"
 HOLDER = ("A Holder", "holder@example.test")
 MATE = ("C Teammate", "teammate@example.test")
-
-
-@pytest.fixture(autouse=True)
-def _fresh_take_budget(monkeypatch):
-    """The take's budget is one per process (D6) and ``_run`` runs the
-    dispatcher in this process, where the product's process is one command:
-    every test takes from a fresh budget, as the landed claim tests do, so
-    no take of an earlier test in the same pytest process reaches this
-    one's survey (ORCH-1886)."""
-    monkeypatch.setattr(claims, "_budget_until", 0.0)
 
 
 def _git(root, *args):
@@ -68,6 +56,11 @@ def _commit_as(root, who, *words):
 def _run(root, *args):
     """One real run of ``vsdd``, through the dispatcher, as a caller the
     wall table grants the survey."""
+    # The dispatcher runs in this process where the product's process is one
+    # command (D6): every command of a person starts the take's budget anew,
+    # so each run here does too, and no budget an earlier command of this
+    # same test spent reaches the next command's take (ORCH-1886).
+    claims._budget_until = 0.0
     key = story_ready.write_caller(root)
     code, out, err = story_ready.run_vsdd(
         root, *args, environ={"HOME": str(root.parent), "VSDD_CALLER": key})
@@ -174,3 +167,25 @@ def test_orch_1762_the_holder_survey_bring_in(tmp_path):
         == [c_commit]
     assert after.get("pushed", "") == c_commit
     assert _git(tree, "rev-parse", "HEAD") == c_commit
+
+
+def test_each_command_takes_from_a_budget_not_yet_begun(tmp_path, monkeypatch):
+    """Every ``_run`` is one of a person's commands: the take's budget starts
+    anew before each command (D6, ORCH-1886), so a budget an earlier command
+    of the same test has spent does not reach the next command's take. The
+    round's table row ``orch-1886-run-starts-each-command-budget-anew``
+    holds the ``_run`` line."""
+    import time
+
+    root, _bare = _world(tmp_path)
+    code, data, err = _run(root, "survey", "story", "--subject", STORY,
+                           "--json")
+    assert code == 0, err
+    # the deadline spent, as an earlier command's would stand had it run
+    # more than the take budget of 30 s before this command
+    monkeypatch.setattr(claims, "_budget_until", time.monotonic() - 1.0)
+    code, data, err = _run(root, "survey", "story", "--subject", STORY,
+                           "--json")
+    assert code == 0, err
+    unit = (data.get("units") or [{}])[0]
+    assert not (unit.get("blocked") or {}).get("open"), unit

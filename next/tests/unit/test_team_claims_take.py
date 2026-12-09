@@ -95,7 +95,7 @@ def test_command_is_registered_and_gives_the_dispatcher_a_usage(tmp_path):
     assert "claim" in err
 
 
-def test_refused_with_a_caller_marker(tmp_path):
+def test_refused_with_a_caller_marker(tmp_path, monkeypatch):
     # a tool call carries a caller marker: the command refuses though the
     # standard input is a terminal (T-TAKEOVER's who may call it). The
     # refusal rides on a claim that exists: take one first.
@@ -103,7 +103,7 @@ def test_refused_with_a_caller_marker(tmp_path):
     from tests.unit._team_claims import caller
 
     key = caller(ns.origin)
-    claims._budget_until = 0.0
+    monkeypatch.setattr(claims, "_budget_until", 0.0)
     taken = claims.take(ns.origin, [("spec", claims.STANDING)], run="r-1",
                         workflow="spec")
     assert taken["ok"] is True, taken["error"]
@@ -143,11 +143,11 @@ def test_scope_claimed_in_no_cycle_answers_free_with_exit_1(tmp_path):
     assert "free" in out
 
 
-def test_a_record_over_the_cap_is_refused_with_nothing_pushed(tmp_path):
+def test_a_record_over_the_cap_is_refused_with_nothing_pushed(tmp_path, monkeypatch):
     # finding WR-team-claims-9: a record measured over CLAIM_CAP answers
     # refused before anything is built, and no claim is pushed.
     ns = _pair(tmp_path)
-    claims._budget_until = 0.0
+    monkeypatch.setattr(claims, "_budget_until", 0.0)
     answer = claims.take(ns.origin, [("spec", claims.STANDING)], run="r-1",
                          workflow="spec", subject="x" * 900)
     assert answer["ok"] is False
@@ -156,11 +156,11 @@ def test_a_record_over_the_cap_is_refused_with_nothing_pushed(tmp_path):
     assert claims.read(ns.origin, claims.STANDING, "spec") is None
 
 
-def test_takeover_rewrites_an_unreadable_claim(tmp_path):
+def test_takeover_rewrites_an_unreadable_claim(tmp_path, monkeypatch):
     # finding WR-team-claims-9: `vsdd claim take` is the remedy status
     # names for an unreadable claim, so the takeover rewrites it.
     ns = _pair(tmp_path)
-    claims._budget_until = 0.0
+    monkeypatch.setattr(claims, "_budget_until", 0.0)
     first = claims.take(ns.origin, [("spec", claims.STANDING)], run="r-1",
                         workflow="spec")
     assert first["ok"] is True, first["error"]
@@ -170,7 +170,7 @@ def test_takeover_rewrites_an_unreadable_claim(tmp_path):
     claim_file = ns.clone / ".factory" / "cycles" / "_standing" / "claims" / "spec.json"
     claim_file.write_text("{oops", encoding="utf-8")
     _commit_state(ns.clone, "corrupt the claim")
-    claims._budget_until = 0.0
+    monkeypatch.setattr(claims, "_budget_until", 0.0)
     answer = claims.takeover(ns.clone, "spec", claims.STANDING, note="rewrite")
     assert answer["ok"] is True, answer
     assert answer["state"] != "unreadable", answer
@@ -188,13 +188,13 @@ def test_takeover_of_a_free_claim_answers_free(tmp_path):
         assert key in answer, key
 
 
-def test_takeover_publishes_the_old_holder_and_the_note(tmp_path):
+def test_takeover_publishes_the_old_holder_and_the_note(tmp_path, monkeypatch):
     ns = _pair(tmp_path)
-    claims._budget_until = 0.0
+    monkeypatch.setattr(claims, "_budget_until", 0.0)
     first = claims.take(ns.origin, [("spec", claims.STANDING)], run="r-1",
                         workflow="spec")
     assert first["ok"] is True, first["error"]
-    claims._budget_until = 0.0
+    monkeypatch.setattr(claims, "_budget_until", 0.0)
     _behind_join(ns.clone)
     claims.takeover(ns.clone, "spec", claims.STANDING, note="Ada is away")
     claim = claims.read(ns.clone, claims.STANDING, "spec")
@@ -205,9 +205,9 @@ def test_takeover_publishes_the_old_holder_and_the_note(tmp_path):
     assert taken.get("at") == claim.get("at") or taken.get("at")
 
 
-def test_the_changed_claim_shows_and_stops(tmp_path):
+def test_the_changed_claim_shows_and_stops(tmp_path, monkeypatch):
     ns = _pair(tmp_path)
-    claims._budget_until = 0.0
+    monkeypatch.setattr(claims, "_budget_until", 0.0)
     first = claims.take(ns.origin, [("spec", claims.STANDING)], run="r-1",
                         workflow="spec")
     assert first["ok"] is True
@@ -218,7 +218,7 @@ def test_the_changed_claim_shows_and_stops(tmp_path):
     from tests.unit._team_claims import _commit_state
 
     _commit_state(ns.clone, "the shown bytes, changed")
-    claims._budget_until = 0.0
+    monkeypatch.setattr(claims, "_budget_until", 0.0)
     answer = claims.takeover(ns.clone, "spec", claims.STANDING, note="x")
     # the takeover pushes from the shown bytes; the interleave that moves
     # the remote between show and push is a timing matter, so the pty path
@@ -240,19 +240,19 @@ def test_judge_answers_changed_when_the_shown_bytes_differ(tmp_path):
     assert "changed between" in answer["error"]
 
 
-def test_the_person_shown_the_claim_without_a_prior_sync(tmp_path):
+def test_the_person_shown_the_claim_without_a_prior_sync(tmp_path, monkeypatch):
     # finding WR-team-claims-7: the command syncs before it reads, so the
     # person is shown the remote's claim even though this clone has not
     # synced since it was taken — and the takeover lands (break
     # tc-claim-sync-ignored drops the command's own sync).
     ns = _pair(tmp_path)
-    claims._budget_until = 0.0
+    monkeypatch.setattr(claims, "_budget_until", 0.0)
     first = claims.take(ns.origin, [("spec", claims.STANDING)], run="r-1",
                         workflow="spec")
     assert first["ok"] is True, first["error"]
     # B has not synced: its mount holds no spec claim yet
     assert claims.read(ns.clone, claims.STANDING, "spec") is None
-    claims._budget_until = 0.0
+    monkeypatch.setattr(claims, "_budget_until", 0.0)
     code, out = person(ns.clone, "claim", "take", "spec",
                        "--", "Ada is away")
     assert code == 0, out
@@ -263,7 +263,7 @@ def test_the_person_shown_the_claim_without_a_prior_sync(tmp_path):
     assert (claim.get("taken_from") or {}).get("note") == "Ada is away", claim
 
 
-def test_the_remedy_as_printed_with_two_cycles_holding_the_scope(tmp_path):
+def test_the_remedy_as_printed_with_two_cycles_holding_the_scope(tmp_path, monkeypatch):
     # finding WR-team-claims-C1-1: M-HELD's remedy prints
     # `vsdd claim take <scope> --cycle <cycle>`; the command reads --cycle
     # wherever it stands, the note is the words after `--`, and the remedy
@@ -285,7 +285,7 @@ def test_the_remedy_as_printed_with_two_cycles_holding_the_scope(tmp_path):
     from tests.unit._team_claims import _commit_state
 
     _commit_state(ns.origin, "two cycles hold the cycle scope")
-    claims._budget_until = 0.0
+    monkeypatch.setattr(claims, "_budget_until", 0.0)
 
     # the remedy, as M-HELD prints it, with the note after --
     code, out = person(ns.origin, "claim", "take", "cycle",
@@ -296,7 +296,7 @@ def test_the_remedy_as_printed_with_two_cycles_holding_the_scope(tmp_path):
     assert claim["holder"]["clone"] == claims.clone_id(ns.origin), claim
     assert (claim.get("taken_from") or {}).get("note") == "Ada is away", claim
     # and the other cycle's remedy stands too: --cycle chooses
-    claims._budget_until = 0.0
+    monkeypatch.setattr(claims, "_budget_until", 0.0)
     code, out = person(ns.origin, "claim", "take", "cycle",
                        "--cycle", "2.0", "--", "Ada is away")
     assert code == 0, out

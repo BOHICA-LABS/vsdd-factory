@@ -1,0 +1,53 @@
+[
+ {
+  "id": "orch-1886-the-home-starts-the-take-budget-anew",
+  "file": "next/tests/conftest.py",
+  "old": "        home.setattr(claims, \"_budget_until\", 0.0)\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_co_final_product_387_round.py::test_the_take_budget_home_admits_a_take_behind_a_spent_deadline"
+  ],
+  "why": "ORCH-1886: the home is the suite's one fresh start of the take's budget at every test's edge; with the home out, the spent deadline the round's module-scope fixture laid reaches the holder test's take in the same pytest process, and the take is refused where the whole tree admits it. The holder does not rest on test order: the spent deadline is laid before the function-scope home of whichever test is picked, so the row is red with the test run alone"
+ },
+ {
+  "id": "orch-1915-the-home-writes-through-monkeypatch",
+  "file": "next/tests/conftest.py",
+  "old": "        home.setattr(claims, \"_budget_until\", 0.0)\n",
+  "new": "        claims._budget_until = 0.0\n",
+  "tests": [
+   "tests/unit/test_co_final_product_387_round.py::test_the_take_budget_home_admits_a_take_behind_a_spent_deadline"
+  ],
+  "why": "ORCH-1915's part (2), at the home (co-final-product-387-C1-1): the home goes through monkeypatch, never by a direct write; a direct-write home does not put the value it found back after the test, so the holder fixture's teardown reads a deadline other than the one it laid, and the teardown check fires"
+ },
+ {
+  "id": "orch-1916-the-take-renews-the-budget",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+  "old": "            remaining = _budget()\n            if remaining <= 0.0:\n                return _result(\"busy\", commit=commit,\n                               error=\"the take budget of 30 s is spent\",\n                               remedy=SPENT_BUDGET_REMEDY)\n            answer = run_sync(root, \"claim\", run=run,\n",
+  "new": "            remaining = _budget()\n            globals()[\"_budget_until\"] = time.monotonic() + TAKE_BUDGET\n            if remaining <= 0.0:\n                return _result(\"busy\", commit=commit,\n                               error=\"the take budget of 30 s is spent\",\n                               remedy=SPENT_BUDGET_REMEDY)\n            answer = run_sync(root, \"claim\", run=run,\n",
+  "tests": [
+   "tests/unit/test_co_final_product_387_round.py::test_a_second_take_renews_no_deadline"
+  ],
+  "why": "ORCH-1916: the take's budget is one deadline a process, never renewed (D6, T-FRESH); a take that renews it at the take-in check keeps pushing the deadline ahead, and the deadline the second-take test reads -- its second take a second run that pushes and takes in -- is not the first take's any more. The landed rule test pins _budget's own renewals (M4b); this row renews in the take, where no landed test looks"
+ },
+ {
+  "id": "co-final-product-387-repair-the-home-asks-for-monkeypatch-again",
+  "file": "next/tests/conftest.py",
+  "old": "def fresh_take_budget():\n",
+  "new": "def fresh_take_budget(monkeypatch):\n",
+  "tests": [
+   "tests/unit/test_co_final_product_387_round.py::test_a_stand_in_gate_through_monkeypatch_ends_with_no_charge",
+   "tests/unit/test_co_final_product_387_round.py::test_a_stand_in_in_the_walls_tables_through_monkeypatch_ends_with_no_charge"
+  ],
+  "why": "the join's red of 2026-12-09 (161 errors at teardown in 17 of the suite's 32 processes by the run's own summary lines: 153 in the gate registry guard's sentence, 4 in the walls' tables guard's, 4 of two test modules' own guards, which expect monkeypatch to have undone before they judge): pytest takes a conftest's autouse fixtures by their names, so a home that asks for the monkeypatch fixture is set up before gate_registry_standing and policy_tables_standing and pulls monkeypatch up with it; the guards then judge while a stand-in a test installed through monkeypatch still stands, and each of the two tests is charged at its teardown (replaced 'spec'; a stale copy in vsdd.rules.read_walls)"
+ },
+ {
+  "id": "co-final-product-387-repair-another-autouse-fixture-asks-for-monkeypatch",
+  "file": "next/tests/conftest.py",
+  "old": "@pytest.fixture(autouse=True)\ndef fresh_take_budget():\n",
+  "new": "@pytest.fixture(autouse=True)\ndef a_made_home(monkeypatch):\n    yield\n\n\n@pytest.fixture(autouse=True)\ndef fresh_take_budget():\n",
+  "tests": [
+   "tests/unit/test_co_final_product_387_round.py::test_no_autouse_fixture_of_the_root_conftest_asks_for_monkeypatch"
+  ],
+  "why": "the class and not the home alone: the next autouse fixture added to the root conftest under the spelling pytest.fixture(... autouse=True ...) that names the monkeypatch fixture among its own arguments is named by the test that reads the fixture definitions, whatever it patches (a pull through another fixture, by request.getfixturevalue or under another spelling of the decorator is not read there: the two stand-in tests are charged where it puts monkeypatch before a guard); this one's name sorts before both guards, so it pulls monkeypatch up before them as the home did"
+ }
+]

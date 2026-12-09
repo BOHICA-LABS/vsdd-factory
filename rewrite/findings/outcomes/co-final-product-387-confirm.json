@@ -1,0 +1,14 @@
+[
+ {
+  "id": "ORCH-1886",
+  "outcome": "not-fixed",
+  "what_was_done": "The home stands and works: conftest.py::fresh_take_budget sets claims._budget_until to 0.0 through monkeypatch before every test, and under a spent deadline laid before every test's setup the round's file, 351's file, the take file and the publish file all pass (39 passed, 1 skipped). The holder does not meet the round's form, though: the form asks for the home to be held by a test and a break row that DO NOT REST ON TEST ORDER (point (2) of 'how the three entries stand together', with orch-824-the-wrapper-starts-no-deadline as the precedent). The pair in test_co_final_product_387_round.py does rest on order. This was measured on a git-archive export of refs/widen/co-final-product-387/last with the row orch-1886-the-home-starts-the-take-budget-anew applied, through the queue. In file order: 1 failed, 1 passed. test_the_take_budget_home_admits_the_next_take alone: 1 passed. The pair reversed: 2 passed. The file's docstring says a single test cannot hold the home by itself, and that is false. A module-scope autouse fixture that lays the deadline spent through pytest.MonkeyPatch.context() runs before the function-scope home of whichever test is selected. One take test behind it was measured red alone with the home out and green with the home in.",
+  "where": "next/tests/unit/test_co_final_product_387_round.py (the pair and its module docstring); next/tests/unit/co_final_product_387_breaks.json (row orch-1886-the-home-starts-the-take-budget-anew)"
+ },
+ {
+  "id": "ORCH-1916",
+  "outcome": "not-fixed",
+  "what_was_done": "The class is not closed; the fix covered the example. In test_a_second_take_renews_no_deadline the second take takes the same scope under the same run (r-1). It answers at the judge step and never reaches build, push or take-in. The row's mutant (a renewal before step 1's sync) turns it red, as claimed. A renewal laid at take's take-in check instead (globals()['_budget_until'] = time.monotonic() + TAKE_BUDGET after `remaining = _budget()` before `return _result(\"busy\", commit=commit,`, claims.py about line 930) leaves that test green. It also leaves green the round's file plus test_team_claims_publish/survey/hold/take and test_co_final_product_353_round: 90 passed, 1 skipped. A play with the second take under run r-2, which rewrites the claim and so runs all five steps, was red under both mutants and green clean. The fixer's other claim was checked and stands: the row's own mutant leaves every tests/unit file that names claims green (the 5 the fixer played: 87 passed, 1 skipped; the other 24, measured here: 377 passed).",
+  "where": "next/tests/unit/test_co_final_product_387_round.py::test_a_second_take_renews_no_deadline; next/tests/unit/co_final_product_387_breaks.json"
+ }
+]

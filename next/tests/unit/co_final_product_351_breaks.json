@@ -8,5 +8,15 @@
    "tests/unit/test_co_final_product_351_round.py::test_orch_1762_the_holder_survey_bring_in"
   ],
   "why": "ORCH-1762: row 7 is the row that brings a hand commit in by a fast-forward when the remote holds the holder's branch; with row 7 off, row 8 records C's commit in delivery.hand_commits and brings it in by a --no-ff merge commit, and the round's world test turns red at the worktree-head assertion"
+ },
+ {
+  "id": "orch-1886-run-starts-each-command-budget-anew",
+  "file": "next/tests/unit/test_co_final_product_351_round.py",
+  "old": "    claims._budget_until = 0.0\n    key = story_ready.write_caller(root)",
+  "new": "    key = story_ready.write_caller(root)",
+  "tests": [
+   "tests/unit/test_co_final_product_351_round.py::test_each_command_takes_from_a_budget_not_yet_begun"
+  ],
+  "why": "ORCH-1886's sounder form: _run runs the dispatcher in this process, so the fresh start before each command is what a person's separate commands get (D6); with the line out, a budget an earlier command of the same test spent reaches the next command's take and the holder is refused"
  }
 ]

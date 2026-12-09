@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-387-C1-1",
+  "origin": "co-final-product-387, confirmation",
+  "severity": "minor",
+  "where": "next/tests/conftest.py::fresh_take_budget",
+  "problem": "The fix brought this in: no test pins the home's monkeypatch form. The round's form says the home goes 'through monkeypatch, never by a direct write'; this is ORCH-1915's part (2), now at the home. Measured on a git-archive export of the mark through the queue: with `monkeypatch.setattr(claims, \"_budget_until\", 0.0)` in fresh_take_budget replaced by `claims._budget_until = 0.0`, test_co_final_product_387_round.py, test_co_final_product_351_round.py and test_team_claims_take.py stay green (23 passed). A setup sampler then reads a started deadline (+29.4 s) at the next test's setup, before its home runs, where the monkeypatch home restores the value. While the home stands, no function-scope test is reached by that leak. Only code that runs before a test's function-scope setup is reached: module, class and session fixtures.",
+  "proposed_resolution": "In next/tests/unit/test_co_final_product_387_round.py, give the module-scope autouse fixture of ORCH-1886's order-free holder a check at its teardown. The fixture lays the deadline spent through pytest.MonkeyPatch.context(); at its teardown it asserts that claims._budget_until still equals the spent value it laid. A monkeypatch home puts that value back after every test. A direct-write home leaves 0.0 or a started deadline. Add a row to next/tests/unit/co_final_product_387_breaks.json that changes the home's line into the direct write `    claims._budget_until = 0.0\\n`, red by that test, and run the breaks tool over the table whole.",
+  "packages": ["tests"],
+  "on_slice_path": false
+ }
+]

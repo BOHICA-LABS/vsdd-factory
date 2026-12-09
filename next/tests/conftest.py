@@ -761,3 +761,25 @@ def _install_non_utf8_name_refusal():
         os.mkfifo, os.mknod = real[7], real[8]
 
     return restore
+
+
+# ---------------------------------------------------------------------------
+# The take budget's fresh start (ORCH-1886).
+
+
+@pytest.fixture(autouse=True)
+def fresh_take_budget():
+    """Every test takes from a take budget not yet begun: the tests run
+    many ``vsdd`` commands in one pytest process while the product runs one
+    command to a process, so without a fresh start at every test's edge the
+    process-wide deadline ``vsdd.state.claims._budget_until`` an earlier
+    test's take started would stand against a later test already partly or
+    wholly spent (ORCH-1886). The home patches through a ``MonkeyPatch`` of
+    its own and asks for no ``monkeypatch`` fixture: asked for here, that
+    fixture would be set up before the guards above and undo a test's
+    stand-in only after they have judged."""
+    from vsdd.state import claims
+
+    with pytest.MonkeyPatch.context() as home:
+        home.setattr(claims, "_budget_until", 0.0)
+        yield
