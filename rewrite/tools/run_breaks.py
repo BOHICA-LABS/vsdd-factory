@@ -22,7 +22,14 @@ unbroken, once: a test that fails there is a CONTROL failure, and its breaks are
 applied, its tests run, and the file is put back.
 
 A break is HELD when pytest exits 1 (a test failed). Any other exit is reported as it is: 0 is NOT HELD; 2, 3 or 4
-mean the break did not let the tests be collected or run (a break that is a syntax error measures nothing).
+mean the break did not let the tests be collected or run.
+
+A BREAK WHOSE BROKEN TEXT IS NO PYTHON MEASURES NOTHING AND IS NEVER HELD (ORCH-1541, since 2026-12-08): where a row's
+file is a Python file, the text with `old` replaced by `new` is parsed by the unit's own interpreter before a test
+runs; a text that does not parse is counted apart, under does_not_parse, named in a line of its own and in the last
+line (does_not_parse_rows), and its tests are not run: a module that no longer loads fails every test that imports
+it, whatever the row's condition is, so such a row says nothing of the condition it names. Make the row again in a
+form that parses (the body line's place takes `pass`, or the row's own narrower form).
 
 Exit status: 0 when every break is held; 1 otherwise; 3 when THE SCRATCH COPY VANISHED while the table ran (another
 process removed it: ORCH-216): the copy is looked at before and after every run of a test, and a run whose copy is
@@ -153,6 +160,29 @@ def test_command(entry, python: Path):
     return [str(python), "-B", "-m", "pytest", "-q", "-p", "no:cacheprovider", "-x", *tests]
 
 
+def parse_fault(text: str, name: str, python: Path) -> str:
+    """'' where the row's file is no Python file or its broken text parses; else the fault, in one line. The unit's own
+    interpreter is asked, in a child that reads the text from its standard input: a syntax newer than the interpreter
+    this tool runs under is no fault, and nothing of the text is run."""
+    if not name.endswith(".py"):
+        return ""
+    asked = ("import ast, sys\n"
+             "try:\n"
+             "    ast.parse(sys.stdin.read(), filename=sys.argv[1])\n"
+             "except (SyntaxError, ValueError) as exc:\n"
+             "    line = getattr(exc, 'lineno', None)\n"
+             "    print(str(getattr(exc, 'msg', '') or exc) + (f' at line {line}' if line else ''))\n"
+             "    sys.exit(1)\n")
+    try:
+        done = subprocess.run([str(python), "-B", "-c", asked, name], input=text, capture_output=True, text=True,
+                              timeout=120)
+    except subprocess.TimeoutExpired:
+        return "the parse did not end in 120 seconds"
+    if done.returncode == 0:
+        return ""
+    return last_line(done.stdout) or last_line(done.stderr) or f"the parse exits {done.returncode}"
+
+
 def last_line(text: str) -> str:
     lines = [line.strip() for line in text.splitlines() if line.strip()]
     return lines[-1][:200] if lines else ""
@@ -197,7 +227,9 @@ def main(argv) -> int:
     # /tmp/run-breaks-* at its clean-up and a table of breaks in flight lost its copy). This tool removes its own
     # copy at its end; a copy that is not yours is never yours to remove.
     scratch = Path(tempfile.mkdtemp(prefix=f"run-breaks-{key}-", dir=scratch_base(worktree)))
-    counts = {"breaks": len(chosen), "held": 0, "not_held": 0, "control_failed": 0, "cannot_apply": 0, "not_run": 0}
+    counts = {"breaks": len(chosen), "held": 0, "not_held": 0, "control_failed": 0, "cannot_apply": 0, "not_run": 0,
+              "does_not_parse": 0}
+    unparsed = []
     gone = False
     try:
         copy = make_copy(worktree, scratch)
@@ -249,10 +281,18 @@ def main(argv) -> int:
                 counts["cannot_apply"] += 1
                 print(f"{entry['id']} CANNOT APPLY: the old text stands {found} times in {entry['file']}, not once")
                 continue
+            broken = text.replace(entry["old"], entry["new"])
+            fault = parse_fault(broken, entry["file"], python)
+            if fault:
+                counts["does_not_parse"] += 1
+                unparsed.append(entry["id"])
+                print(f"{entry['id']} DOES NOT PARSE: with the break {entry['file']} is no Python ({fault}): "
+                      "the row measures nothing and is never held; its tests were not run")
+                continue
             where = f"at the break {entry['id']}"
             files = [target, *test_files(entry, nxt)]
             try:
-                target.write_text(text.replace(entry["old"], entry["new"]), encoding="utf-8")
+                target.write_text(broken, encoding="utf-8")
             except OSError as exc:
                 if not stands(copy, files):
                     raise CopyGone(where) from exc
@@ -283,7 +323,8 @@ def main(argv) -> int:
                 counts["not_run"] += 1
                 print(f"{entry['id']} NOT RUN: the tests exit {code} on the break, which is no failing test: {last_line(out)}")
     except CopyGone as exc:
-        left = counts["breaks"] - sum(counts[k] for k in ("held", "not_held", "control_failed", "cannot_apply", "not_run"))
+        left = counts["breaks"] - sum(counts[k] for k in ("held", "not_held", "control_failed", "cannot_apply", "not_run",
+                                                           "does_not_parse"))
         counts["not_run"] += left
         print(f"THE SCRATCH COPY IS GONE ({scratch}): something removed it while the table ran ({exc}); "
               f"{left} of {counts['breaks']} break(s) are not measured: run again")
@@ -293,6 +334,8 @@ def main(argv) -> int:
             print(f"kept: {scratch}")
         else:
             shutil.rmtree(scratch, ignore_errors=True)
+    if unparsed:
+        counts["does_not_parse_rows"] = unparsed
     print(json.dumps(counts))
     if gone:
         return 3
