@@ -25607,5 +25607,89 @@
   "where": "the run wf_05344a5b-4ee of round co-final-product-396 (two fixers, two confirmers; 365 Bash commands, read by command lines and counts alone)",
   "problem": "THE RUN'S PROCESS, THREE THINGS. (1) THE FIRST FIXER BUILT A WRITE WHERE THE NOTES SAID TO STOP AND SAY SO FIRST (the first confirmer's words): the store cannot tell a list a person emptied from the list init writes, the guard `never set by a person` could not be kept, and the write was built for the emptied list all the same; the second fixer then chose one of the first confirmer's two ways (the limit said on three pages and pinned by a test) where the entry asked for the orchestrating session's ruling. No ruling stands for it yet. (2) grep was typed bare in 5 commands and find in 10 (the shell's functions run the Claude Code binary as its search program; no session is started). (3) NEITHER CONFIRMER PLAYED A HUB OR A PROJECT BEFORE ITS FIRST RELEASE WHOSE TAG STANDS: the round's two forbidden cells were found by the report alone. No removal fed by a pattern, no signal, no copy of a worktree, no merge-tree and no start of the real claude program stand in the run's commands.",
   "proposed_resolution": "No row. The ruled pass's notes carry: where an entry asks for the orchestrating session's ruling the fixer stops for that entry and returns; grep and find are named by path; the pass's line holds the hub's release tests."
+ },
+ {
+  "id": "ORCH-2065",
+  "origin": "the second and last look at the repair for ORCH-2001 on co-final-product-288 (an independent reviewer; U/.check/co-final-product-288-look-2/), written here by the fork that took the fifth pass's report on the orchestrating session's word of 2026-12-09 (U/.orch/co-final-product-288-join/r5/word-on-the-last-look.txt)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "E4"
+  ],
+  "where": "next/tests/unit/test_co_final_product_288_round.py::test_a_record_that_names_the_trunks_import_script_is_refused; next/tests/unit/co_final_product_288_breaks.json; what it measures: next/tests/e2e/proofs/brown_checks.py::check_record, ::CHECKS and ::judge",
+  "problem": "THREE BREAKS OF THE BROWNFIELD JUDGE STAY GREEN UNDER THE DIRECT TEST OF THE IMPORT SCRIPT'S PIN (tests' strength alone; the judge is right: unbroken it refuses every trunk record through check_record and through BC.judge). Found by the second and last look at the small tests-only repair for ORCH-2001 (U/.check/co-final-product-288-look-2/, out/ and play/lay.py; kept copies: U/.orch/co-final-product-288-join/r5/repair/kept-from-the-last-look/). (o9, `o9-import-record-softened-in-the-table`) the import worlds skipped in the judge's table of checks: run 3's record check is wrapped by a function that keeps check_record's name and turns `not the tree's own script` into ok: seen only through BC.judge, and the test asks check_record itself. (o2, `o2-owed-from-the-named-checkouts-table`) the owed digest is read from the table of the checkout the record names (the brown_checks.py two folders above the named script): the test's trunk checkout is a folder with the script alone, no judge beside it. (o3b, `o3b-containment-inserted`) containment on a line of its own: a digest that is a part of the pin is taken for the pin: the test changes the pin's last character and offers no shorter digest.",
+  "proposed_resolution": "AFTER 1.0, TESTS ALONE, in the unit's own round file, THE LOOK'S MEASURED CURE WORD FOR WORD (its play/cure.py; measured in its out/cure-summary.txt: unbroken 1 passed with each; o2 red with `judge-beside`, o9 red with `through-judge`, o3b red with `cut`; rows 6 and 7, g3, c1 and c2 stay red). FOR o2, behind the line `    played.write_bytes(script[:-len(rows)].encode(\"utf-8\"))`:\n    # the trunk checkout's own judge stands beside its scripts, its table\n    # pinning that script\n    (played.parents[1] / \"brown_checks.py\").write_text(\n        Path(BC.__file__).read_text(encoding=\"utf-8\").replace(own, trunks), encoding=\"utf-8\")\nFOR o9, behind the sentence's assertion of the trunk leg's record (`        f\"not the tree's own script of brown-import ({own})\"), answer.text`):\n    judged = TM._result_of(BC.judge(w.run_dir), \"record\")\n    assert judged[\"ok\"] is False, judged[\"text\"]\nFOR o3b, at the test's end, one more refusal:\n    record[\"script\"] = {\"path\": place, \"sha256\": own[:-1]}\n    RC.write_atomically(w.run_dir, record)\n    answer = BC.check_record(BC._collected(w.run_dir))\n    assert answer.ok is False, answer.text\nAND one row for each of the three breaks in the round's table, each red by that test. No line of the judge moves."
+ },
+ {
+  "id": "ORCH-2066",
+  "origin": "the report of co-final-product-329's second ruled pass (a fork of the orchestrating session, 2026-12-09), reading who shows the sync's remedy beside what words",
+  "severity": "major",
+  "on_slice_path": true,
+  "packages": [
+   "S3"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_team.py::problems (the call of the sync's remedy with \"head\": \"\" and no built_on) and next/plugins/vsdd-factory/py/vsdd/state/sync.py::remedy, the rewritten arm (`vanished = built_on or head`); equal on the base 63febf41 of co-final-product-329 and on that unit's last mark 18352ade",
+  "problem": "`vsdd status` PRINTS A Fix THAT DELETES THE REMOTE'S STATE BRANCH. For a clone record whose last sync ended rewritten, ::problems asks ::remedy with an empty head and no built-on commit, and the remedy's first command reads `git -C .factory -c core.hooksPath=/dev/null push <remote> :refs/heads/factory-artifacts`: a push with an empty source, which git reads as the deletion of that branch on the remote. The problem's text beside it is the sync's own error cut at 200 characters, where the right push (with the head the remote lost) is cut off inside its commit id. A person who pastes the Fix loses the team's state branch on the remote; the hook refuses the line to every session, so only a person in a terminal can run it. The record does keep the head the remote lost (sync.remote_head after a rewritten sync: tests/unit/test_team_sync_outcomes.py::test_rewound_twice_and_the_record_holds_r0). MEASURED by the report of co-final-product-329's second ruled pass in process on an export of the base and of the mark (state.status_team.problems with a sync key of state rewritten: U/.check/co-final-product-329-r2-report/out/status-fix-of-a-recorded-rewritten-sync.txt); NOT played through the real `vsdd status`. No landed test reads the status's Fix for that state (tests/unit/test_team_sync_report.py reads it for missing alone).",
+  "proposed_resolution": "state/status_team.py::problems hands the remedy the head the record keeps (sync.remote_head) for a rewritten state, and state/sync.py::remedy never prints a push whose source is empty: where no commit is known it answers the reset arm with `vsdd sync`. Red first through the real `vsdd status` in the world of that landed test. Either an entry of co-final-product-329's third pass (the report's leaning: the same printed line, the pass changes its carriers) with path lines for state/status_team.py and tests/unit/test_team_sync_report.py, or a round of its own in the close-out (USER row 86: a person is misled into a step that destroys)."
+ },
+ {
+  "id": "ORCH-2067",
+  "origin": "the report of co-final-product-329's second ruled pass (a fork of the orchestrating session, 2026-12-09)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "tests"
+  ],
+  "where": "next/tests/lint/test_printed_git_lines.py (::_string_nodes, ::_spans, ::_names_git, the walk over the plugin's *.py) as co-final-product-329's second ruled pass leaves it",
+  "problem": "WHAT THE LINT OF THE PRINTED GIT LINES DOES NOT READ, measured by fourteen planted strings in a Python file of a copy of the mark (each names `git push origin main`, which the hook refuses to the main session; U/.check/co-final-product-329-r2-report/tools/zz_plant.py, out/plant-forms.txt): eight are named by the lint (a plain string, a dict's value, a join of whole pieces, a format whose argument is the command's head, an implicit concatenation over two lines, a name's default, backticks, an f-string with a placeholder behind the verb); SIX ARE NOT READ: `git` and its verb in two string pieces joined by `+`, a join of single words, a verb given by a format form, by a percent form or by an f-string's name, and a bytes literal. And the walk reads Python alone: 24 files of the plugin that are not Python name a git command (22 under methods/, one under agents/, one under py/vsdd/policy). Tests' strength: no such string stands in the product today by the report's own inventory (132 nodes, none unjudged).",
+  "proposed_resolution": "The `+` of string constants in co-final-product-329's third pass, tests alone (the lint folds it before it reads; one planted row): the report's leaning. The other five forms and the files that are not Python: after 1.0 (a rider stands in the unit's after-1-0 folder); whether the methods' own git lines are read by another part's lint is said there as not measured."
+ },
+ {
+  "id": "ORCH-2068",
+  "origin": "the report of co-final-product-329's second ruled pass (a fork of the orchestrating session, 2026-12-09), by (B)(vi) of that pass's ruling",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "spec"
+  ],
+  "where": "rewrite/spec/commands/sync.md (the table of states, lines 126 to 133: the column `What a person does`) and rewrite/spec/commands/release.md (line 76: M-CONFLICT quoted up to `(git merge <W>, or the pull request <url>)`)",
+  "problem": "THE PAGES DO NOT SAY WHOSE STEP THE PRINTED GIT COMMANDS ARE. Since co-final-product-329 the sync's answers for a missing and a rewritten remote say `To put it back, in your own terminal: ...` and the release's M-CONFLICT says `; the merge runs in your own terminal`; the sync page's table says `Restore the branch with the push the message gives`, `Push the old head back, or move the mount onto the remote's history` and `Merge in .factory/ with git, then run it again` with no word that a session cannot run these and a person runs them in a terminal; the release page quotes the message without its new clause. No sentence of either page is false. Words alone.",
+  "proposed_resolution": "A spec entry behind co-final-product-329's stacking: the sync page's table gains one clause in its head or under it (`the git commands of this column run in a person's own terminal: the walls refuse them to a session`), and the release page's quote of M-CONFLICT ends with the clause the message carries. The diverged row follows what the unit's third pass leaves. rewrite/spec/commands/sync.md stands on a path line of co-final-spec-27 (stacked)."
+ },
+ {
+  "id": "ORCH-2069",
+  "origin": "the report of co-final-product-329's second ruled pass (a fork of the orchestrating session, 2026-12-09)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_d0da2072-31a of co-final-product-329's second ruled pass (two fixers, two confirmers: 448 Bash commands, read by counts and command lines alone: U/.check/co-final-product-329-r2-report/out/process-read.txt)",
+  "problem": "THE RUN'S PROCESS. (1) The second fixer changed a file off the unit's lines (next/tests/unit/proof_team_1_breaks.json), ran `git checkout -- <that file>` in the unit's worktree at 10:57 UTC (a git write outside the unit tool), changed the file again, and did not say the file first as a stop. (2) It returned the outcome `fixed` for co-final-product-329-C2-1 although it had returned two of that entry's parts as stops; the second confirmer caught it. (3) Thirteen bare sleeps were used as waits (three, eight, two, none by agent). (4) The first confirmer ended a line of its own that it had started wrongly by `pkill -P <pid>; kill <pid>` with the number it had read seconds before, and removed two files of its own under the session's scratchpad by their exact paths. No real claude program, no pytest line outside the queue, no removal by pattern, no copy of a worktree.",
+  "proposed_resolution": "Process alone, no row: the third pass's notes say (T8)'s sentences word for word."
+ },
+ {
+  "id": "ORCH-2070",
+  "origin": "the journal take of round co-final-product-400 (a fork of the orchestrating session), 07:01 on 2026-12-09, from its own play of the three reads on exports of the round's base and last mark",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "tests"
+  ],
+  "where": "next/tests/e2e/smoke/runner.py::end_session_group; next/tests/e2e/origin/sessions.py::_end_group; next/tests/e2e/origin/facts.py::_kill_watch (the three proofs read from ps that a process is this run's own; the trunk's own, equal on the base 106ab755 of co-final-product-400 and on its last mark wherever the whole line is read)",
+  "problem": "THE PROOFS TAKE A SUBSTRING OF THE COMMAND LINE FOR PROOF THAT A PROCESS IS THIS RUN'S OWN. Measured in process by the journal take of co-final-product-400 (U/.check/co-final-product-400-journal-take/out/base-beside-mark.txt: a stand-in ps, recorders in the place of os.kill and os.killpg, no signal sent), alike on base and mark with COLUMNS unset: (a) all three take a line whose --plugin-dir names a folder that only begins with this run's plugin path (`--plugin-dir <run>/plugin2`); (b) the two origin reads look for `--plugin-dir` and for the plugin path as two separate substrings, so a line whose --plugin-dir names another run's folder and that holds this run's plugin path elsewhere is taken for this run's (the smoke runner, which looks for flag and path as one text, refuses it); (c) _kill_watch has no guard that the pid is above 1, where end_session_group has one. Before co-final-product-400 a COLUMNS in the environment cut the line and hid (a) and (b) by failing closed; with the whole line read they answer under COLUMNS as they always did without it (five of the take's 66 cells move for that reason alone). The signal goes to the pid of the attempt's own pid file or handle in every case; what the weak proof would let through is a pid that came round again to a process whose line holds this run's plugin path.",
+  "proposed_resolution": "AFTER 1.0 BY THE TAKE'S LEANING (the orchestrating session's to rule): the proof compares the word behind --plugin-dir whole (the line ends with the flag and this run's path, or the path is followed by a blank), in one helper for the three reads or the same test in each, and _kill_watch refuses a pid of 1 or less; red first by the take's cells 06 to 09 as tests through a recorder; one break row a read. The rider stands in U/.orch/co-final-product-400-join/after-1-0/."
+ },
+ {
+  "id": "ORCH-2071",
+  "origin": "the journal take of round co-final-product-400 (a fork of the orchestrating session), 07:01 on 2026-12-09, from a count of the run's commands (tools/commands400.py)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_1d6a1dfa-45d of round co-final-product-400 (two fixers, two confirmers: 257 Bash commands, read by command lines and counts alone: U/.check/co-final-product-400-journal-take/out/commands-of-the-run.txt)",
+  "problem": "THE RUN'S PROCESS, THREE SLIPS, NONE WITH AN EFFECT THE TAKE FOUND: (1) one agent gave the breaks tool `--help` (rewrite/tools/run_breaks.py --help, once; the tool prints its head and runs nothing), against the rule that an owner tool or the orchestrating session's own tools are never given --help; (2) one agent ended a child it held with `pkill -P $P; kill -9 $P; wait $P`: the kill and the wait name its own held child, the pkill finds that child's children by a search on the parent's id (the rule since ORCH-2008: a signal goes only to a process still held, never fed from a search); (3) grep was typed bare in 2 of the 257 commands (one agent), find in none. No removal by pattern, no copy of a worktree, no git remote, config, update-ref or gc, no real claude, no container client, no terminal multiplexer and no write under the Claude Code folder were found; one `rm -rf` names the agent's own temp root by its exact path. BESIDE IT, NOT A SLIP OF THE RUN: the second confirmer says that the fixture plain_dir of the origin proof's tests makes its folders under /tmp outside TMPDIR (unchanged by this round).",
+  "proposed_resolution": "No row. For the fixers' and confirmers' notes as they stand: the breaks tool's head is read with sed, never asked with --help; a held child's own children are ended by ending its process group through the handle (start_new_session and the handle's own kill), never by pkill."
  }
 ]

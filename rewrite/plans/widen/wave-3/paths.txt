@@ -10013,3 +10013,31 @@ co-final-product-419  hunk next/tests/unit/co_final_product_120_breaks.json
 # ONE PATH LINE OWED BY co-final-product-367 AT THE REPORT OF ITS SECOND PASS (written at 07:07 on 2026-12-09 by the fork that took the report), in add_paths.py's form: python3 -B U/.orch/add_paths.py 3 U/.orch/co-final-product-367-join/r2/paths-owed-by-the-r2-report.txt
 # WHY: (T9) of the ruling (state/handcommits.py::_write_patch takes its body from gates.diffpatch.patch_text) took the decode tail out of that function, and two landed rows of next/tests/unit/hand_commits_breaks.json were anchored on it (hc-write-patch-notutf8-strict in `old`, hc-write-patch-cr-rule in `old` and `new`): the pass's first fixer anchored them again, id, why and tests as landed, both held by the breaks tool at the report; the table stood on no line of the unit (co-final-product-367-r2-C1-4). HOLDERS at the report (U/.orch/sweeps/holders_of.py): changed in this unit's worktree alone; no path line of a unit that stands or is to be cut.
 co-final-product-367  hunk next/tests/unit/hand_commits_breaks.json
+
+# The round co-final-product-420 (2026-12-09; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+# BUT, RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-144: this round changes next/tests/unit/test_co_final_product_150_round.py in the lines its notes name and no other; whichever is joined second is replayed over the other.
+co-final-product-420  own  rewrite/findings/outcomes/co-final-product-420*.json
+co-final-product-420  own  next/tests/unit/test_co_final_product_420_round.py
+co-final-product-420  own  next/tests/unit/co_final_product_420_breaks.json
+co-final-product-420  hunk next/tests/unit/test_co_final_product_150_round.py
+
+co-final-product-329  hunk next/tests/unit/test_team_sync_combine.py
+co-final-product-329  hunk next/plugins/vsdd-factory/py/vsdd/state/minting.py
+co-final-product-329  hunk next/plugins/vsdd-factory/py/vsdd/state/status_team.py
+co-final-product-329  hunk next/tests/unit/test_team_sync_report.py
+
+# Three path lines owed by co-final-product-396 under (N4) of the ruling of its second pass (r2/ruling-r2.txt: the judge's cure rides this pass, in ::_check_config_by_code alone, with one test and one row), in add_paths.py's form: python3 -B U/.orch/add_paths.py 3 U/.orch/co-final-product-396-join/r2/paths-owed-by-the-ruling.txt (the orchestrating session's hand; written by the fork that wrote the pass's generator, 07:52 on 2026-12-09; not added by it).
+# THE THREE FILES ARE co-final-product-388's TOO (it changes other functions of the judge, other tests and other rows; sealed, joined above the stack's top, stacked first): the unit is joined only above it, and the generator co_final_product_396_r2.py refuses a real run until that unit stands in STACK and until these three lines stand.
+co-final-product-396  hunk next/tests/e2e/proofs/green_checks.py
+co-final-product-396  hunk next/tests/unit/test_proof_green_checks.py
+co-final-product-396  hunk next/tests/unit/proof_green_breaks.json
+
+# The round co-final-product-421 (2026-12-09; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-421  own  rewrite/findings/outcomes/co-final-product-421*.json
+co-final-product-421  own  next/tests/unit/test_co_final_product_421_round.py
+co-final-product-421  own  next/tests/unit/co_final_product_421_breaks.json
+co-final-product-421  hunk next/plugins/vsdd-factory/py/vsdd/state/handoff.py
+co-final-product-421  hunk next/tests/unit/test_team_handoff_push.py
+co-final-product-421  hunk next/tests/unit/team_handoff_breaks.json
