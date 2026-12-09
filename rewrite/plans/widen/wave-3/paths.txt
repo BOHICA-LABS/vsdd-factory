@@ -9387,3 +9387,15 @@ co-final-product-336  hunk next/tests/workflows/story_scenario.mjs
 co-final-product-336  hunk rewrite/spec/topics/prelude-steps.md
 
 fix-vsdd-dir-wall  hunk rewrite/spec/topics/ancestor-searches.md
+
+# The round co-final-product-368 (2026-12-08; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+# BUT, RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-350: this round changes next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py, next/tests/hooks/test_fix_holdout_git_wall.py, next/tests/hooks/fix_holdout_git_wall_cases.json, next/tests/hooks/fix_holdout_git_wall_breaks.json, rewrite/spec/topics/git-wall.md in the lines its notes name and no other; whichever is joined second is replayed over the other. RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-342: this round changes next/tests/hooks/fix_holdout_git_wall_cases.json in the lines its notes name and no other; whichever is joined second is replayed over the other.
+co-final-product-368  own  rewrite/findings/outcomes/co-final-product-368*.json
+co-final-product-368  own  next/tests/hooks/test_git_wall_options_and_cost.py
+co-final-product-368  own  next/tests/hooks/git_wall_options_and_cost_breaks.json
+co-final-product-368  hunk next/plugins/vsdd-factory/py/vsdd/hooks/gitrev.py
+co-final-product-368  hunk next/tests/hooks/test_fix_holdout_git_wall.py
+co-final-product-368  hunk next/tests/hooks/fix_holdout_git_wall_cases.json
+co-final-product-368  hunk next/tests/hooks/fix_holdout_git_wall_breaks.json
+co-final-product-368  hunk rewrite/spec/topics/git-wall.md
