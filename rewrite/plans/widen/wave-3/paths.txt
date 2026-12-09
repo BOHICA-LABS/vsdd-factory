@@ -10173,3 +10173,11 @@ co-final-product-369  hunk next/tests/unit/test_team_delivery_deliver.py
 
 # co-final-product-409, ONE PATH LINE OWED (the fork that took the round's report, 12:44 on 2026-12-09): the landed wave test that calls the rule's grounding itself is brought level in the unit (co-final-product-409-X1, a small tests-only repair).
 co-final-product-409  hunk next/tests/unit/test_survey_build_frames.py
+
+# co-final-product-375, PATH LINES OWED FOR A THIRD PASS (the report of co-final-product-375-r2): the one line the unit holds in hooks/writes.py (::_thread_command hands the new field on); and, where the pass levels the landed tests that assert a pass or another rule's exact answer for a form the rule refuses, their five files (the fifth landed above the unit's base: it is met on the stack's top alone).
+co-final-product-375  hunk next/plugins/vsdd-factory/py/vsdd/hooks/writes.py
+co-final-product-375  hunk next/tests/hooks/test_merge_guard.py
+co-final-product-375  hunk next/tests/hooks/test_fix_shell_interior_quoting.py
+co-final-product-375  hunk next/tests/hooks/test_fix_session_link_attribution.py
+co-final-product-375  hunk next/tests/hooks/test_paths_unlistable.py
+co-final-product-375  hunk next/tests/unit/test_co_final_product_334_round.py
