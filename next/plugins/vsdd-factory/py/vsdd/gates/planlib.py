@@ -257,8 +257,17 @@ def reads_holdout(inv) -> bool:
         return bool(inv.stdin_tty)
     from ..hooks.policy import PolicyInvalid, tables
     from ..state.callers import caller
+    from ..state.store import StoreCorrupt
 
-    marker = caller(inv.caller_key, project=inv.root)
+    try:
+        marker = caller(inv.caller_key, project=inv.root)
+    except StoreCorrupt:
+        # ORCH-1845: a marker that cannot be read is denied, as the rule's
+        # own description says — the fold and the ordinary exit, never an
+        # internal error. callers.caller raises for a marker without a
+        # session_id (a damaged store); the wall's word answers through the
+        # printers' fold, level in validate, status and the spec gate.
+        return False
     if not marker:
         return False
     try:

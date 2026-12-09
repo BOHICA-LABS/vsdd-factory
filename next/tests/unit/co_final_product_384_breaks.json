@@ -1,0 +1,106 @@
+[
+ {
+  "id": "co-final-product-384-orch-1844-judgment-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py",
+  "old": "    except Exception as exc:\n        # ORCH-1844: the object knows no caller, so the part judges the\n        # reader's error by the one home\n        # (status_checks._holdout_place_line), as the route's part does:\n        # where the error names a holdout place the problem answers the\n        # wall's word — no place behind the wall, no interpreter's error,\n        # no absolute path — and the remedy that works; every other error\n        # keeps the base's line. The check's own spikes_unreadable line\n        # (status_checks._check_spikes) names the folder; the command takes\n        # the double out where the caller is known.\n        from .status_checks import _holdout_place_line\n\n        problem = _unreadable(problems, root / \".factory\" / \"spikes\", exc)\n        line = _holdout_place_line(exc)\n        if line is not None:\n            problem[\"text\"] = line\n            problem[\"fix\"] = (\n                \"the product-owner gives the folder read and search \"\n                \"permission again, then runs vsdd status again\"\n            )\n        return",
+  "new": "    except Exception as exc:\n        _unreadable(problems, root / \".factory\" / \"spikes\", exc)\n        return",
+  "tests": [
+   "tests/unit/test_co_final_product_384_round.py::test_the_walled_spikes_answer_holds_no_place",
+   "tests/unit/test_co_final_product_384_round.py::test_the_briefing_of_a_walled_session_carries_the_walls_word"
+  ],
+  "why": "ORCH-1844, the object's part's own judgment out: the spikes part hands the reader's error to _unreadable unjudged, so the object carries the interpreter's error with the place under the holdout -- '_spikes', 'evaluations', '[Errno 13]' and the project's absolute place in the answer to a caller the wall does not admit, and in the session briefing. RED with the judgment out, through the real bin/vsdd."
+ },
+ {
+  "id": "co-final-product-384-orch-1844-double-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "    # ORCH-1844: the object's part judged the spikes reading by the one\n    # home; beside the check's own line that word is the double — the\n    # status says the folder once, by the check's line, to every caller.\n    if any(one.get(\"code\") == \"spikes_unreadable\" for one in problems):\n        spoken = obj.get(\"problems\") if isinstance(obj, dict) else None\n        if spoken:\n            spoken[:] = [\n                one for one in spoken\n                if not (one.get(\"code\") == \"unreadable\"\n                        and \"a file inside the holdout cannot be read\"\n                        in one.get(\"text\", \"\"))\n            ]\n    return problems",
+  "new": "    return problems",
+  "tests": [
+   "tests/unit/test_co_final_product_384_round.py::test_the_walled_spikes_answer_holds_no_place"
+  ],
+  "why": "ORCH-1844, the double beside the check's own line kept: the object's wall's-word problem stands beside the check's own spikes_unreadable line in vsdd status --json, where the status says the folder twice. RED with the taking-out out, through the real bin/vsdd (the walled callers' and the product-owner's answers carry two problems for one reading)."
+ },
+ {
+  "id": "co-final-product-384-c2-4-link-line-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "        except OSError as exc:\n            # co-final-product-275-C2-4, at the problem's birth: a changed\n            # path that is a link to a folder answers one line naming the\n            # path alone — never the interpreter's text, never an absolute\n            # place; the boundary's own name is no leak. Every other\n            # unreadable path keeps the base's line. The ask cannot raise:\n            # it is the round's own home :func:`link_to_folder`, whose\n            # os.path lstat and stat answer False where pathlib's\n            # ``is_dir`` raises PermissionError for a file in a state folder\n            # that can be listed and not entered, under 3.11 to 3.13\n            # (co-final-product-384-C1-1); a real folder is no link, so it\n            # keeps the base's line byte for byte (held by\n            # tests/unit/test_co_final_product_384_round.py::\n            # test_the_two_blocks_ask_no_raising_path_object).\n            if link_to_folder(root / rel):\n                problems.append(\n                    Problem(\n                        rel_posix,\n                        \"unreadable\",\n                        f\"{rel_posix} is a link to a folder; the files \"\n                        \"under it are not checked\",\n                        \"error\",\n                    )\n                )\n            else:\n                problems.append(\n                    Problem(\n                        rel_posix,\n                        \"unreadable\",\n                        f\"{rel_posix} cannot be read or decoded: {exc}\",\n                        \"error\",\n                    )\n                )\n            continue",
+  "new": "        except OSError as exc:\n            problems.append(\n                Problem(\n                    rel_posix,\n                    \"unreadable\",\n                    f\"{rel_posix} cannot be read or decoded: {exc}\",\n                    \"error\",\n                )\n            )\n            continue",
+  "tests": [
+   "tests/unit/test_co_final_product_384_round.py::test_the_linked_holdout_folds_in_the_status",
+   "tests/unit/test_co_final_product_384_round.py::test_the_linked_holdout_is_named_by_validate"
+  ],
+  "why": "co-final-product-275-C2-4, the boundary problem's birth-answer taken back: a changed path that is a link to a folder answers the interpreter's text with the absolute place again, and the status's validate_failed line prints it to every caller. RED with the birth-answer out, through the real bin/vsdd ('[Errno 21]', 'Is a directory' and the project's absolute place back in the answers)."
+ },
+ {
+  "id": "co-final-product-384-c1-1-raising-ask-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "            if link_to_folder(root / rel):",
+  "new": "            if (root / rel).is_dir():",
+  "tests": [
+   "tests/unit/test_co_final_product_384_round.py::test_changed_files_keep_the_bases_lines_over_walls",
+   "tests/unit/test_co_final_product_384_round.py::test_the_readable_boundaries_answer_as_before"
+  ],
+  "why": "co-final-product-384-C1-1, the raising ask put back: pathlib's is_dir raises PermissionError under 3.11 to 3.13 for a changed file in a state folder that can be listed and not entered, so vsdd validate --changed ends with the internal error (exit 2) in the holdout-dir-444 and the state-folder-444 worlds, and a real folder that reaches the handler is called a link to a folder. RED with the ask back, through the real bin/vsdd under the launcher's Python 3.12.3."
+ },
+ {
+  "id": "co-final-product-384-c1-2-remedy-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py",
+  "old": "        line = _holdout_place_line(exc)\n        if line is not None:\n            problem[\"text\"] = line\n            problem[\"fix\"] = (\n                \"the product-owner gives the folder read and search \"\n                \"permission again, then runs vsdd status again\"\n            )",
+  "new": "        line = _holdout_place_line(exc)\n        if line is not None:\n            problem[\"text\"] = line",
+  "tests": [
+   "tests/unit/test_co_final_product_384_round.py::test_the_briefing_of_a_walled_session_carries_the_walls_word",
+   "tests/unit/test_co_final_product_384_round.py::test_the_walled_spikes_answer_holds_no_place"
+  ],
+  "why": "co-final-product-384-C1-2, the wall's own remedy out: the wall's-word problem keeps the text but its fix falls back to _unreadable's base ledger remedy ('restore the record from git or repair it; vsdd status lists the rest'), in the object's part and so in the session briefing. RED with the assignment out, through the real bin/vsdd and in process."
+ },
+ {
+  "id": "co-final-product-384-c2-4-link-saying-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_validate.py",
+  "old": "    # co-final-product-275-C2-4: whole-tree validate says that the files\n    # under a holdout folder that is itself a link are not checked — one\n    # line naming the path alone, to every caller (the boundary's own name\n    # is no leak), and a real holdout folder draws nothing. A warning: the\n    # call answers as today, and says what it passed in silence. The link\n    # whose target cannot be read (ORCH-1994) is warned by the block's\n    # second line, the path alone, the exit unchanged; both asks of the\n    # block go through artifacts.link_to_folder and os.path.islink, which\n    # cannot raise on any Python (co-final-product-384-C2-1) (held by\n    # tests/unit/test_co_final_product_384_round.py::\n    # test_the_two_blocks_ask_no_raising_path_object).\n    if lock_rels is None:\n        boundary = root / artifacts.holdout_stem()\n        if artifacts.link_to_folder(boundary):\n            problems.append(\n                artifacts.Problem(\n                    artifacts.holdout_stem(),\n                    \"holdout_link\",\n                    f\"{artifacts.holdout_stem()} is a link to a folder; the \"\n                    \"files under it are not checked\",\n                    \"warning\",\n                )\n            )\n        elif os.path.islink(boundary):\n            problems.append(\n                artifacts.Problem(\n                    artifacts.holdout_stem(),\n                    \"holdout_link\",\n                    f\"{artifacts.holdout_stem()} is a link whose target \"\n                    \"cannot be read; the files under it are not checked\",\n                    \"warning\",\n                )\n            )",
+  "new": "",
+  "tests": [
+   "tests/unit/test_co_final_product_384_round.py::test_the_linked_holdout_is_named_by_validate"
+  ],
+  "why": "co-final-product-275-C2-4, the saying out: whole-tree validate passes the files under a linked holdout folder in silence again -- no holdout_link problem, nothing says that the files under the link are not checked. RED with the saying out, through the real bin/vsdd."
+ },
+ {
+  "id": "co-final-product-384-orch-1845-denial-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
+  "old": "    try:\n        marker = caller(inv.caller_key, project=inv.root)\n    except StoreCorrupt:\n        # ORCH-1845: a marker that cannot be read is denied, as the rule's\n        # own description says — the fold and the ordinary exit, never an\n        # internal error. callers.caller raises for a marker without a\n        # session_id (a damaged store); the wall's word answers through the\n        # printers' fold, level in validate, status and the spec gate.\n        return False",
+  "new": "    marker = caller(inv.caller_key, project=inv.root)",
+  "tests": [
+   "tests/unit/test_co_final_product_384_round.py::test_a_marker_without_a_session_id_is_denied_not_internal"
+  ],
+  "why": "ORCH-1845, the denial out: a caller marker without a session_id raises StoreCorrupt through the one home again, and vsdd validate, vsdd status and vsdd gate spec end with the internal error instead of the ordinary refusal. RED with the catch out, through the real bin/vsdd and in process."
+ },
+ {
+  "id": "co-final-product-384-c2-1-rule-link-ask-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_validate.py",
+  "old": "        if artifacts.link_to_folder(boundary):",
+  "new": "        if boundary.is_dir():",
+  "tests": [
+   "tests/unit/test_co_final_product_384_round.py::test_the_two_blocks_ask_no_raising_path_object"
+  ],
+  "why": "co-final-product-384-C2-1, the holdout_link block's home bent back to a path object's is_dir: the block then holds a call of a path object's ask that raises PermissionError under 3.11 to 3.13 where the link's target cannot be stat'ed. RED with the bend back, by the round's rule test."
+ },
+ {
+  "id": "co-final-product-384-c2-2-readable-link-line-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_validate.py",
+  "old": "        if artifacts.link_to_folder(boundary):\n            problems.append(\n                artifacts.Problem(\n                    artifacts.holdout_stem(),\n                    \"holdout_link\",\n                    f\"{artifacts.holdout_stem()} is a link to a folder; the \"\n                    \"files under it are not checked\",\n                    \"warning\",\n                )\n            )\n",
+  "new": "        if artifacts.link_to_folder(boundary):\n            pass\n",
+  "tests": [
+   "tests/unit/test_co_final_product_384_round.py::test_the_linked_holdout_is_named_by_validate"
+  ],
+  "why": "ORCH-1994 (T2), the readable link's line out: where the holdout is itself a link to a folder that can be reached, whole-tree validate passes the files under it in silence again — the first of the two holdout_link lines. RED with the line out, through the real bin/vsdd."
+ },
+ {
+  "id": "co-final-product-384-c2-2-unreachable-link-line-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_validate.py",
+  "old": "        elif os.path.islink(boundary):\n            problems.append(\n                artifacts.Problem(\n                    artifacts.holdout_stem(),\n                    \"holdout_link\",\n                    f\"{artifacts.holdout_stem()} is a link whose target \"\n                    \"cannot be read; the files under it are not checked\",\n                    \"warning\",\n                )\n            )\n",
+  "new": "        elif os.path.islink(boundary):\n            pass\n",
+  "tests": [
+   "tests/unit/test_co_final_product_384_round.py::test_the_unreachable_links_are_warned"
+  ],
+  "why": "ORCH-1994, the unreachable link's line out: a holdout link whose target cannot be read passes in silence again in whole-tree validate, where the base says nothing either. RED with the line out, through the real bin/vsdd."
+ }
+]

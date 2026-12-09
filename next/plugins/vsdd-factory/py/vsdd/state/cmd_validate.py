@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 from ..cli.dispatch import Command, Reply, Refuse
@@ -152,6 +153,39 @@ def _run(inv, args) -> Reply:
                 "error",
             )
         )
+    # co-final-product-275-C2-4: whole-tree validate says that the files
+    # under a holdout folder that is itself a link are not checked — one
+    # line naming the path alone, to every caller (the boundary's own name
+    # is no leak), and a real holdout folder draws nothing. A warning: the
+    # call answers as today, and says what it passed in silence. The link
+    # whose target cannot be read (ORCH-1994) is warned by the block's
+    # second line, the path alone, the exit unchanged; both asks of the
+    # block go through artifacts.link_to_folder and os.path.islink, which
+    # cannot raise on any Python (co-final-product-384-C2-1) (held by
+    # tests/unit/test_co_final_product_384_round.py::
+    # test_the_two_blocks_ask_no_raising_path_object).
+    if lock_rels is None:
+        boundary = root / artifacts.holdout_stem()
+        if artifacts.link_to_folder(boundary):
+            problems.append(
+                artifacts.Problem(
+                    artifacts.holdout_stem(),
+                    "holdout_link",
+                    f"{artifacts.holdout_stem()} is a link to a folder; the "
+                    "files under it are not checked",
+                    "warning",
+                )
+            )
+        elif os.path.islink(boundary):
+            problems.append(
+                artifacts.Problem(
+                    artifacts.holdout_stem(),
+                    "holdout_link",
+                    f"{artifacts.holdout_stem()} is a link whose target "
+                    "cannot be read; the files under it are not checked",
+                    "warning",
+                )
+            )
     errors = [p for p in problems if p.severity == "error"]
     warnings = [p for p in problems if p.severity == "warning"]
     return Reply(

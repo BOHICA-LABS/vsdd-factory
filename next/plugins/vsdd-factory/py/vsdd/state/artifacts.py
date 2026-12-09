@@ -2208,14 +2208,38 @@ def check_paths(root, rels=None, *, config, references=True):
         try:
             data = (root / rel).read_bytes()
         except OSError as exc:
-            problems.append(
-                Problem(
-                    rel_posix,
-                    "unreadable",
-                    f"{rel_posix} cannot be read or decoded: {exc}",
-                    "error",
+            # co-final-product-275-C2-4, at the problem's birth: a changed
+            # path that is a link to a folder answers one line naming the
+            # path alone — never the interpreter's text, never an absolute
+            # place; the boundary's own name is no leak. Every other
+            # unreadable path keeps the base's line. The ask cannot raise:
+            # it is the round's own home :func:`link_to_folder`, whose
+            # os.path lstat and stat answer False where pathlib's
+            # ``is_dir`` raises PermissionError for a file in a state folder
+            # that can be listed and not entered, under 3.11 to 3.13
+            # (co-final-product-384-C1-1); a real folder is no link, so it
+            # keeps the base's line byte for byte (held by
+            # tests/unit/test_co_final_product_384_round.py::
+            # test_the_two_blocks_ask_no_raising_path_object).
+            if link_to_folder(root / rel):
+                problems.append(
+                    Problem(
+                        rel_posix,
+                        "unreadable",
+                        f"{rel_posix} is a link to a folder; the files "
+                        "under it are not checked",
+                        "error",
+                    )
                 )
-            )
+            else:
+                problems.append(
+                    Problem(
+                        rel_posix,
+                        "unreadable",
+                        f"{rel_posix} cannot be read or decoded: {exc}",
+                        "error",
+                    )
+                )
             continue
         kind = registry().kinds.get(kind_name) if kind_name != "_unknown" else None
         if kind is not None and kind.fmt == "raw":
@@ -2334,6 +2358,20 @@ def holdout_stem() -> str:
     from ..gates.gate_spec import _HOLDOUT_REL
 
     return _HOLDOUT_REL.rstrip("/")
+
+
+def link_to_folder(path) -> bool:
+    """Whether ``path`` is a symbolic link to a folder that can be reached —
+    the one home of the ask (the ruling of co-final-product-384-C2-1): by
+    :func:`os.path.islink` and :func:`os.path.isdir` and nothing else, which
+    answer False where a path object's ``is_dir`` raises PermissionError for
+    a link whose target cannot be stat'ed, under 3.11 to 3.13. The wall's
+    two blocks — the OSError handler of :func:`check_paths` and the
+    ``holdout_link`` block of ``state/cmd_validate.py`` — ask here, so no
+    ask of either can raise (held by
+    tests/unit/test_co_final_product_384_round.py::
+    test_the_two_blocks_ask_no_raising_path_object)."""
+    return os.path.islink(path) and os.path.isdir(path)
 
 
 def behind_holdout(rel: str) -> bool:

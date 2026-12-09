@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-384-r3-C1-1",
+  "origin": "co-final-product-384-r3, confirmation",
+  "severity": "minor",
+  "where": "rewrite/findings/outcomes/co-final-product-384-r3.json; next/tests/unit/co_final_product_384_breaks.json",
+  "problem": "Two inaccuracies in what the third pass wrote. This is the class of co-final-product-384-C2-2: a record that says something other than what was measured. The fix caused both. (1) The C2-2 entry of rewrite/findings/outcomes/co-final-product-384-r3.json says `the page 6,010 bytes on the mark and 6,090 at this pass`. Measured with wc -c on the worktree and on an export of 2b0cc58c: rewrite/spec/topics/walled-findings.md is 6,190 bytes (6,010 on 3287f3e0). The fixer's own account gives 6,190. (2) In next/tests/unit/co_final_product_384_breaks.json, the two new rows that hold the two holdout_link lines of ORCH-1994's ruling (T2) carry the prefix c2-2: co-final-product-384-c2-2-readable-link-line-out and co-final-product-384-c2-2-unreachable-link-line-out. The first row's `why` also begins `co-final-product-384-C2-2, the readable boundary's line out`. But co-final-product-384-C2-2 is the entry for the test helper and the records. The row holds the warning line for a link whose folder can be reached, which is ORCH-1994 (T2), first line. Both rows are held: run_breaks gives 10 of 10.",
+  "proposed_resolution": "(1) In the C2-2 entry of rewrite/findings/outcomes/co-final-product-384-r3.json, change `6,090 at this pass` to `6,190 at this pass` and change no other byte. (2) In next/tests/unit/co_final_product_384_breaks.json, reword the `why` of co-final-product-384-c2-2-readable-link-line-out so it names ORCH-1994 (T2), the line for a link whose folder can be reached. Keep both ids, or rename them together to co-final-product-384-orch-1994-*. Test: both files parse; tests/lint/test_breaks_rows_stand.py is green; run_breaks.py co-final-product-384 <the table> holds 10 of 10.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-384-r3-C1-2",
+  "origin": "co-final-product-384-r3, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_validate.py; next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "problem": "This pass wrote three sentences that say an ask cannot raise, and none of them names the test that holds the claim. That breaks the run notes' rule since 00:24 on 2026-12-09 (ORCH-1955): a comment that says what cannot be is held by a test named beside it, or it is not written. The sentences: (1) cmd_validate.py::_run, the holdout_link block's comment, lines 162-164: `both asks of the block go through artifacts.link_to_folder and os.path.islink, which cannot raise on any Python (co-final-product-384-C2-1)`; (2) artifacts.py::check_paths, the OSError handler's comment, lines 2215-2216: `The ask cannot raise: it is the round's own home :func:`link_to_folder``; (3) artifacts.py::link_to_folder, its docstring: `so no ask of either can raise`. The claim is true where measured. The rule test is green. Under 3.12.3 and 3.14.10, through the real bin/vsdd, no cell of the played worlds ends in an internal error where the base's does not. The claim is held by tests/unit/test_co_final_product_384_round.py::test_the_two_blocks_ask_no_raising_path_object, which is red with 3287f3e0's two product files laid over the mark (`['boundary.is_symlink', 'boundary.is_dir', 'boundary.is_symlink', 'boundary.is_dir']`). But none of the three sentences names that test.",
+  "proposed_resolution": "Add the holding test to each of the three sentences: `(held by tests/unit/test_co_final_product_384_round.py::test_the_two_blocks_ask_no_raising_path_object)`. Sentence (1) lies inside the anchor of row co-final-product-384-c2-4-link-saying-out, and sentence (2) inside the anchor of co-final-product-384-c2-4-link-line-out. Anchor those two rows again by their old alone. A grep of every next/tests/**/*_breaks.json finds these lines in co_final_product_384_breaks.json only, so no other unit's anchor moves. Test: tests/lint/test_breaks_rows_stand.py is green; run_breaks holds 10 of 10; the round's file passes 9 of 9.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]

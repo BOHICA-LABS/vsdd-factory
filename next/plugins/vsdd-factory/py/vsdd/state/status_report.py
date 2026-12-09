@@ -765,7 +765,25 @@ def _spikes_part(obj: dict, root: Path, problems: list[dict]) -> None:
     try:
         entries = spikes_list(root, open_only=True, named_only=True)
     except Exception as exc:
-        _unreadable(problems, root / ".factory" / "spikes", exc)
+        # ORCH-1844: the object knows no caller, so the part judges the
+        # reader's error by the one home
+        # (status_checks._holdout_place_line), as the route's part does:
+        # where the error names a holdout place the problem answers the
+        # wall's word — no place behind the wall, no interpreter's error,
+        # no absolute path — and the remedy that works; every other error
+        # keeps the base's line. The check's own spikes_unreadable line
+        # (status_checks._check_spikes) names the folder; the command takes
+        # the double out where the caller is known.
+        from .status_checks import _holdout_place_line
+
+        problem = _unreadable(problems, root / ".factory" / "spikes", exc)
+        line = _holdout_place_line(exc)
+        if line is not None:
+            problem["text"] = line
+            problem["fix"] = (
+                "the product-owner gives the folder read and search "
+                "permission again, then runs vsdd status again"
+            )
         return
     names = []
     for entry in entries:

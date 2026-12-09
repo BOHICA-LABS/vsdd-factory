@@ -71,6 +71,18 @@ def checks(root, obj: dict, inv) -> list[dict]:
                     }
                 ]
         problems.extend(found)
+    # ORCH-1844: the object's part judged the spikes reading by the one
+    # home; beside the check's own line that word is the double — the
+    # status says the folder once, by the check's line, to every caller.
+    if any(one.get("code") == "spikes_unreadable" for one in problems):
+        spoken = obj.get("problems") if isinstance(obj, dict) else None
+        if spoken:
+            spoken[:] = [
+                one for one in spoken
+                if not (one.get("code") == "unreadable"
+                        and "a file inside the holdout cannot be read"
+                        in one.get("text", ""))
+            ]
     return problems
 
 

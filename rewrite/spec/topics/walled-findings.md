@@ -67,11 +67,15 @@ Where the walled spikes' place cannot be read, `status` answers one `spikes_unre
 every Python: the wall's word for a caller the wall does not admit and, for one it admits, the
 folder named alone project-relative with a remedy that works. No answer to a caller the wall does
 not admit carries a path, a word of a problem's text or an absolute place of what lies behind the
-wall, and a caller the wall admits reads the full forms — in every world but two, where `status`
-still prints the interpreter's error with the folder's own place, and no scenario's name, to every
-caller: a holdout folder that is itself a link (co-final-product-275-C2-4), and a walled spikes
-folder that stands and cannot be listed (ORCH-1844); each is cured by the round that follows this
-one, or is a named limit of 1.0 where that round does not land.
+wall, and a caller the wall admits reads the full forms. Where `holdout` is itself a symbolic link, whole-tree `vsdd validate` adds one `holdout_link` warning
+naming the path alone in every link world — `.factory/holdout is a link to a folder; the files under it
+are not checked` where the link's target can be read as a folder, `.factory/holdout is a link whose
+target cannot be read; the files under it are not checked` where it cannot — and nothing else, and the
+exit is unchanged (whole-tree only: a `--changed` or named-path call says nothing of it); a changed path
+that is a link to a folder that can be reached reads the same one line in `validate` and in the status's
+`validate_failed` line; every other unreadable path, a real folder among them, keeps the ordinary
+`unreadable` line with the interpreter's error, and the asks of both sites cannot raise on any Python
+([[command:validate]]).
 
 ## A walled spike
 
