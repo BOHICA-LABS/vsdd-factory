@@ -1,0 +1,109 @@
+[
+ {
+  "id": "wave-lint-row-new-list-gone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+  "old": "                spoken = {one.identity: one for one in (findings or ())}\n                metrics[\"new\"] = gatelib._bounded_row_items(\n                    f\"{spoken[one].tool} {spoken[one].rule} \"\n                    f\"{spoken[one].path}:{spoken[one].line}\"\n                    for one in verdict.new if one in spoken)",
+  "new": "                pass  # break co-final-product-392 (co-final-product-314-C1-4): the failed row's new findings stay unnamed",
+  "tests": [
+   "tests/unit/test_co_final_product_392_round.py::test_failed_wave_record_lint_row_names_the_new_finding"
+  ],
+  "why": "the line that speaks the findings new against the baseline into the wave record's lint row is gone: a failed wave record names no finding that is new against the baseline, the gap the entry measures (the row answers with passed, seconds, exit, baseline and baseline_note alone, and the test's checks.lint.new assertion reads red)"
+ },
+ {
+  "id": "lint-words-back-to-the-truth-value",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+  "old": "            failures.append(f\"lint fails and the baseline does not excuse it: {note}\")",
+  "new": "            failures.append(f\"lint fails and the baseline does not excuse it: {verdict.failed} failed\")",
+  "tests": [
+   "tests/unit/test_co_final_product_392_round.py::test_the_exit_line_stands_where_the_verdict_carries_none",
+   "tests/unit/test_co_final_product_392_round.py::test_the_excuse_sentence_carries_the_verdicts_note"
+  ],
+  "why": "the excuse sentence's tail is the truth value again (ORCH-1918's own defect): the line prints 'True failed' where a person expects the verdict's note or the command's exit line, so the two word-for-word pins read red"
+ },
+ {
+  "id": "wave-record-bound-not-kept",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+  "old": "            if exc.code == \"over_cap\" and _shed_new_lists(\n                record[\"checks\"], record[\"failed\"]\n            ):\n                continue",
+  "new": "            pass  # break co-final-product-392 (co-final-product-314-C1-4): the record's bound against the store's cap is not kept",
+  "tests": [
+   "tests/unit/test_co_final_product_392_round.py::test_a_record_near_the_cap_is_kept"
+  ],
+  "why": "the shed loop of the wave record's bound (ORCH-1730, ruling (T1)) is gone: a record near the store's cap is refused whole again instead of keeping the record as the base keeps it — the gate answers not attempted with no record, the forbidden direction the entry names"
+ },
+ {
+  "id": "did-not-run-row-carries-stale-new",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+  "old": "            if code != -1:\n                spoken = {one.identity: one for one in (findings or ())}\n                metrics[\"new\"] = gatelib._bounded_row_items(\n                    f\"{spoken[one].tool} {spoken[one].rule} \"\n                    f\"{spoken[one].path}:{spoken[one].line}\"\n                    for one in verdict.new if one in spoken)",
+  "new": "            spoken = {one.identity: one for one in (findings or ())}\n            metrics[\"new\"] = gatelib._bounded_row_items(\n                f\"{spoken[one].tool} {spoken[one].rule} \"\n                f\"{spoken[one].path}:{spoken[one].line}\"\n                for one in verdict.new if one in spoken)",
+  "tests": [
+   "tests/unit/test_co_final_product_392_round.py::test_the_did_not_run_row_names_no_new"
+  ],
+  "why": "the guard that keeps the row's new list to a run whose lint ran is gone (co-final-product-392-C1-1): at the did-not-run sentinel the row names findings a report an earlier round left in the tree wrote, beside failures that say the lint did not run"
+ },
+ {
+  "id": "wave-short-forms-never-taken",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+  "old": "    return _shed_lint_words(failed or [])",
+  "new": "    return False  # break co-final-product-392-C2-2: the lint row's short forms are never taken",
+  "tests": [
+   "tests/unit/test_co_final_product_392_round.py::test_the_bound_sweep_keeps_a_record_wherever_the_base_line_fits[long-note]",
+   "tests/unit/test_co_final_product_392_round.py::test_the_bound_sweep_keeps_a_record_wherever_the_base_line_fits[short-note]",
+   "tests/unit/test_co_final_product_392_round.py::test_the_bound_sweep_keeps_a_record_wherever_the_base_line_fits[both]"
+  ],
+  "why": "the bound's last step is gone: where the store refuses the whole record and no new list is left to shed, the lint row's sentences in the record's failed list keep their whole forms, the one write is refused over_cap and the gate keeps no record where the record with the base's one line fits the store's own measure — the sweep's kept-duty assertion reads red in the window (the rider of co-final-product-392-C2-2)"
+ },
+ {
+  "id": "wave-short-forms-before-the-lists",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+  "old": "    if any(\"new\" in row for row in checks.values()):\n        for row in checks.values():\n            row.pop(\"new\", None)\n        return True\n    return _shed_lint_words(failed or [])",
+  "new": "    if _shed_lint_words(failed or []):\n        return True\n    if any(\"new\" in row for row in checks.values()):\n        for row in checks.values():\n            row.pop(\"new\", None)\n        return True\n    return False",
+  "tests": [
+   "tests/unit/test_co_final_product_392_round.py::test_the_bound_sweep_keeps_a_record_wherever_the_base_line_fits[both]",
+   "tests/unit/test_co_final_product_392_round.py::test_the_shed_order_lists_before_the_sentences"
+  ],
+  "why": "the short form is taken before the lists: the kept record carries the count sentence alone while rows still hold a new list, the shape the ruled order never keeps (the sentences give way last), so the sweep's order assertion and the direct order walk read red (the rider of co-final-product-392-C2-2)"
+ },
+ {
+  "id": "wave-list-step-answers-false",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+  "old": "    if any(\"new\" in row for row in checks.values()):\n        for row in checks.values():\n            row.pop(\"new\", None)\n        return True",
+  "new": "    if any(\"new\" in row for row in checks.values()):\n        for row in checks.values():\n            row.pop(\"new\", None)\n        return False",
+  "tests": [
+   "tests/unit/test_co_final_product_392_round.py::test_the_lists_leave_before_the_sentences"
+  ],
+  "why": "the second step of ::_shed_new_lists answers False: the named entries' leaving alone is not enough and the lists' leaving is, but the caller answers the store's refusal instead of continuing, so the world where the lists' leaving keeps the record reads refused and the test's kept assertion reads red (the open part of co-final-product-314-C1-4, 'then the list')"
+ },
+ {
+  "id": "wave-record-failed-shares-the-callers-list",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+  "old": "        \"failed\": list(failures),",
+  "new": "        \"failed\": failures,",
+  "tests": [
+   "tests/unit/test_co_final_product_392_round.py::test_the_round_stage_keeps_the_whole_sentences[long-note]",
+   "tests/unit/test_co_final_product_392_round.py::test_the_round_stage_keeps_the_whole_sentences[both]"
+  ],
+  "why": "the stored record's failed list is the caller's failures object again: _shed_lint_words shortens that list in place, so the cycle closure's round entry stages.gate-r<n>.failed takes the short forms that ruling (T1) keeps to the stored record alone (the rider of co-final-product-392-r2-C1-1) — the closure test's whole-sentences assertion reads red"
+ },
+ {
+  "id": "wave-answer-rebuilt-from-the-record",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+  "old": "    final_failures = gatelib.capped_failures(measured.failures)",
+  "new": "    final_failures = list(record[\"failed\"])",
+  "tests": [
+   "tests/unit/test_co_final_product_392_round.py::test_the_bound_sweep_keeps_a_record_wherever_the_base_line_fits[long-note]",
+   "tests/unit/test_co_final_product_392_round.py::test_the_bound_sweep_keeps_a_record_wherever_the_base_line_fits[short-note]",
+   "tests/unit/test_co_final_product_392_round.py::test_the_bound_sweep_keeps_a_record_wherever_the_base_line_fits[both]"
+  ],
+  "why": "the gate's answer at the call is rebuilt from the record's failed list: where the stored record holds a short form the output's failures and error lose the whole sentences that bound (b) keeps to every world — the sweep's _assert_kept_as_ruled reads red in the window (the rider of co-final-product-392-C2-2)"
+ },
+ {
+  "id": "wave-loop-sheds-the-checks-map",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+  "old": "            if exc.code == \"over_cap\" and _shed_new_lists(\n                record[\"checks\"], record[\"failed\"]\n            ):\n                continue",
+  "new": "            if exc.code == \"over_cap\" and _shed_new_lists(\n                record[\"checks\"], record[\"failed\"]\n            ):\n                continue\n            if exc.code == \"over_cap\" and gatelib._shed_checks(record):\n                continue",
+  "tests": [
+   "tests/unit/test_co_final_product_392_round.py::test_over_cap_without_new_refuses_in_the_bases_words"
+  ],
+  "why": "the loop also sheds the checks map (gatelib._shed_checks, spelled so the loop does not crash on the missing key): a record over the cap without a new list, whose record would fit without its checks map, is kept without the map where the ruled order refuses it in the base's words — nothing else of the record moves — so the test's refused assertion reads red (the open part of co-final-product-314-C1-4, 'nothing else of the record moves')"
+ }
+]

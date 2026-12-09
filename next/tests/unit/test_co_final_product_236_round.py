@@ -143,7 +143,9 @@ def test_signal_rule_reaches_mode_ids_only(tmp_path):
     answered = _work(other, "job00236work021")
     assert answered["passed"] is False
     assert answered["failures"] == [
-        "lint fails on what the baseline does not list: 0 new, True failed"]
+        "lint fails and the baseline does not excuse it: "
+        "lint was killed by signal 15 at this gate, and that is not excused; "
+        "configure commands.lint_report, which compares findings by name"]
 
 
 def _part_row(ns, part: str, items) -> None:
@@ -206,7 +208,7 @@ def test_the_line_carries_the_lint_part(tmp_path):
     rp.set_cycle_baseline(ns, "ingest")
     second = _twice(ns, 23612, lambda: _part_row(ns, "lint", []))
     assert second["failures"] == [
-        "lint fails on what the baseline does not list: 1 new, False failed"]
+        "lint fails on what the baseline does not list: 1 new finding(s)"]
 
 
 # -------------------------------------------------------------------------
@@ -379,7 +381,7 @@ def test_member_served_repeat_after_the_members_record_changed(tmp_path):
     answer = json.loads(out)
     assert answer.get("passed") is False, answer.get("failures")
     assert answer.get("failures") == [
-        "lint fails on what the baseline does not list: 1 new, False failed"]
+        "lint fails on what the baseline does not list: 1 new finding(s)"]
 
 
 def _git_at(root, *args):

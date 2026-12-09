@@ -311,7 +311,7 @@ def test_l2_new_lint_finding_fails(tmp_path):
     rp.set_cycle_baseline(ns, "ingest")
     out = _work(ns, "job00002work000")
     assert out["passed"] is False
-    assert out["failures"] == ["lint fails on what the baseline does not list: 1 new, False failed"]
+    assert out["failures"] == ["lint fails on what the baseline does not list: 1 new finding(s)"]
     assert "lint failed on the integration head" in _titles(out)
 
 
@@ -342,7 +342,8 @@ def test_l5_exit_zero_at_base_fails_now(tmp_path):
     rp.set_cycle_baseline(ns, "ingest")
     out = _work(ns, "job00005work000")
     assert out["passed"] is False
-    assert out["failures"] == ["lint fails on what the baseline does not list: 0 new, True failed"]
+    assert out["failures"] == ["lint fails and the baseline does not excuse it: "
+                               "commands.lint failed (exit 1)"]
 
 
 def test_l6_exit_one_at_base_passes(tmp_path):
@@ -647,7 +648,8 @@ def test_xl2_report_gone_exit_zero_fails_on_the_mark(tmp_path):
     out = _work(ns, "job00021work000")
     assert out["passed"] is False
     assert out["failures"] == [
-        "lint fails on what the baseline does not list: 0 new, True failed"]
+        "lint fails and the baseline does not excuse it: "
+        "no readable lint report now"]
 
 
 def test_storecorrupt_in_the_standing_record_answers_loud(tmp_path):
@@ -846,8 +848,11 @@ def test_h4_signal_exit_zero_at_base(tmp_path):
     """h4: the lint part in mode exit with exit 0 at the baseline, the lint
     process ended by the signal — the base's own line, and not the judge's
     sentence about a comparison: a check that did not run compared nothing.
-    RED FIRST: on the sealed commit the mark fails with 'lint fails on what
-    the baseline does not list: 0 new, True failed'."""
+    RED FIRST: on the sealed commit the mark fails with the judge's sentence
+    about a comparison, then 'lint fails on what the baseline does not
+    list: 0 new, True failed', the words ORCH-1918's round replaced with
+    'lint fails and the baseline does not excuse it: commands.lint did not
+    run'."""
     hup = _hup_script(tmp_path, "h4")
     ns = _lint_world(tmp_path, "h4", [], f"exec {sys.executable} {hup}",
                      report=False)
@@ -979,7 +984,8 @@ def test_w18_no_report_key_mode_ids_exit_zero_fails(tmp_path):
     out = _work(ns, "job00035work000")
     assert out["passed"] is False
     assert out["failures"] == [
-        "lint fails on what the baseline does not list: 0 new, True failed"]
+        "lint fails and the baseline does not excuse it: "
+        "no readable lint report now"]
 
 
 def test_o7_signal_ids_listing_term_fails(tmp_path):
@@ -1039,7 +1045,7 @@ def test_o7n_signal_ids_new_finding_keeps_judge_line(tmp_path):
     out = _work(ns, "job00039work000")
     assert out["passed"] is False
     assert out["failures"] == [
-        "lint fails on what the baseline does not list: 1 new, False failed"]
+        "lint fails on what the baseline does not list: 1 new finding(s)"]
 
 
 # -------------------------------------------------------------------------

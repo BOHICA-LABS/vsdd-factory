@@ -1002,16 +1002,38 @@ def _measured(ctx) -> dict:
         "table": [one.name for one in checks],
         "checks": measured.metrics["checks"],
         "skipped": dict(measured.metrics["skipped"]),
-        "failed": failures,
+        "failed": list(failures),
         # the moved stories of the call that started the job (ORCH-581):
         # path F serves the record, whose poll moved nothing itself
         "moved": list(args.get("moved", [])),
     }
     report = _report_of(config, tree)
-    try:
-        evidence_write(root, record, log=_log_of(ctx, measured), report=report)
-    except StoreRefused as exc:  # 5.1 h: no round follows
-        return _not_attempted(subject, f"the evidence record was refused: {exc.code}", sha=head)
+    # ORCH-1730, ruling (T1), the wave record's bound (the rider of
+    # co-final-product-314-C1-4, with the rider of this pass): the bound is
+    # decided here, where the record is whole, against the store's own
+    # measure: while the store refuses the whole record with ``over_cap``,
+    # the named entries of the longest ``new`` list leave first (the count
+    # line rewritten, as today), then every row's ``new`` list, each row
+    # keeping ``passed``, ``seconds``, ``exit``, ``baseline`` and the rest,
+    # and then, and only then, the lint row's sentences in ``failed`` take
+    # their short forms. The green gate's last step, the map itself, is not
+    # the wave gate's: nothing else of the record moves, and a record over
+    # the cap with nothing left to shed is answered below in the base's
+    # words. Another refusal code is answered as it is: nothing is shed for
+    # it. The gate's own answer at the call keeps the whole sentences in
+    # every world: the output's ``failures`` and ``error`` are rebuilt from
+    # the measured failures, never from the record's ``failed`` list.
+    while True:
+        try:
+            evidence_write(root, record, log=_log_of(ctx, measured), report=report)
+            break
+        except StoreRefused as exc:  # 5.1 h: no round follows
+            if exc.code == "over_cap" and _shed_new_lists(
+                record["checks"], record["failed"]
+            ):
+                continue
+            return _not_attempted(
+                subject, f"the evidence record was refused: {exc.code}", sha=head)
     _point("recorded")
     try:
         written = _round_write(
@@ -1056,6 +1078,48 @@ def _measured(ctx) -> dict:
     # check a finding belongs to, carried out of the worker (D7, C1-5)
     output["_check_of"] = dict(measured.check_of)
     return output
+
+
+def _shed_new_lists(checks: dict, failed: list[str] | None = None) -> bool:
+    """The steps of the wave record's bound (ORCH-1730, ruling (T1), with
+    the rider of this pass): the named entries of the longest ``new`` list
+    leave first (the ``and <n> more`` count line rewritten, as today), then
+    every row's ``new`` list — each row keeping ``passed``, ``seconds``,
+    ``exit``, ``baseline`` and the rest — and then, and only then, the lint
+    row's sentences in the record's ``failed`` list take their short forms
+    (:func:`_shed_lint_words`). False when nothing is left to shed, so the
+    caller answers the store's refusal in the base's words. The green
+    gate's last step, the map itself, is not the wave gate's: nothing else
+    of the record moves (the rider of co-final-product-314-C1-4)."""
+    if not checks:
+        return False
+    if gatelib._drop_one_named(checks):
+        return True
+    if any("new" in row for row in checks.values()):
+        for row in checks.values():
+            row.pop("new", None)
+        return True
+    return _shed_lint_words(failed or [])
+
+
+def _shed_lint_words(failed: list[str]) -> bool:
+    """The bound's last step (the rider of this pass on ruling (T1)): the
+    lint row's sentences in the record's ``failed`` list take their short
+    forms — the excuse sentence without its tail, and where the count
+    sentence stands beside it, the count sentence alone. No other line of
+    ``failed`` moves. False when there is nothing left to shed, so the
+    caller answers the store's refusal in the base's words."""
+    excuse = "lint fails and the baseline does not excuse it"
+    count = "lint fails on what the baseline does not list: "
+    for index, line in enumerate(failed):
+        if not line.startswith(f"{excuse}: "):
+            continue
+        if any(one.startswith(count) for one in failed):
+            del failed[index]  # the count sentence stands beside it: alone
+        else:
+            failed[index] = excuse
+        return True
+    return False
 
 
 def _point(mark: str) -> None:
@@ -2150,14 +2214,37 @@ def _lint_baseline(scope, ran, metrics: dict) -> tuple:
                   else bl.load(scope.root, scope.cycle))  # the base shape (WR-hub-gates-8)
         if record is None:
             return "no-record", [], None, None
-        now = _lint_identities(scope)
+        findings = _lint_findings(scope)
+        now = None if findings is None else [one.identity for one in findings]
         verdict = bl.judge_findings(record.parts["lint"], exit_code=_lint_exit(ran), now=now)
+        code = _lint_exit(ran)
         failures: list[str] = []
-        if verdict.failed or verdict.new:
+        if verdict.new:
+            # co-final-product-314-C1-4: the failed row names what the
+            # baseline does not list, the green rows' wording and byte bound
+            # (ORCH-1620, gatelib._bounded_row_items), riding into the
+            # record's lint row through treejob._judge_all's metrics. A
+            # verdict with new findings fails the row, so no passing record
+            # carries the key. The names are this run's own: at the
+            # did-not-run sentinel no report of this run stands (one an
+            # earlier round left in the tree is not this run's), so the row
+            # names nothing (co-final-product-392-C1-1).
             failures.append(
                 f"lint fails on what the baseline does not list: "
-                f"{len(verdict.new)} new, {verdict.failed} failed"
+                f"{len(verdict.new)} new finding(s)"
             )
+            if code != -1:
+                spoken = {one.identity: one for one in (findings or ())}
+                metrics["new"] = gatelib._bounded_row_items(
+                    f"{spoken[one].tool} {spoken[one].rule} "
+                    f"{spoken[one].path}:{spoken[one].line}"
+                    for one in verdict.new if one in spoken)
+        if verdict.failed:  # ORCH-1918: never a truth value in the line
+            note = str(verdict.note or "").strip()
+            if not note:
+                note = ("commands.lint did not run" if code == -1
+                        else f"commands.lint failed (exit {code})")
+            failures.append(f"lint fails and the baseline does not excuse it: {note}")
         metrics["baseline"] = "applied"
         metrics["baseline_note"] = str(verdict.note or "")
         return "applied", failures, record.parts["lint"], now
@@ -2175,16 +2262,23 @@ def _lint_identities(scope) -> list[str] | None:
     """The identities of the SARIF file ``commands.lint_report`` names, read
     in the measured tree; ``None`` without one, or without a readable one —
     judge_findings answers failed for that (P3, the review's finding 10)."""
+    findings = _lint_findings(scope)
+    return None if findings is None else [one.identity for one in findings]
+
+
+def _lint_findings(scope) -> list | None:
+    """The findings of the SARIF file ``commands.lint_report`` names, read
+    in the measured tree; ``None`` without one, or without a readable one —
+    judge_findings answers failed for that (P3, the review's finding 10)."""
     from . import baseline as bl
 
     relative = bl.sarif_relative(scope.config, "lint_report")
     if not relative:
         return None
     try:
-        findings = bl.read_sarif(Path(scope.tree) / relative, scope.tree)
+        return bl.read_sarif(Path(scope.tree) / relative, scope.tree)
     except bl.ReportError:
         return None
-    return [one.identity for one in findings]
 
 
 _SUITE = treejob.Check(

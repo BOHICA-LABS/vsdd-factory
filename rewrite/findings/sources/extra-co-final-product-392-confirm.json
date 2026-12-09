@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-392-C1-1",
+  "origin": "co-final-product-392, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py::_lint_baseline and ::_lint_judge",
+  "problem": "Caused by the fix of co-final-product-314-C1-4. A lint row that says the lint did not run carries a `new` list naming findings that this run's lint never wrote. _lint_baseline writes metrics[\"new\"] whenever verdict.new holds. _lint_judge then answers code -1 (the lanes left no result) with failures ['lint did not run'] and the same metrics. The lint report is not removed before the lint command runs (_LINT's commands are _simple_commands; only the suite deletes its old report first), so a report left in the integration tree by an earlier round is read. Measured with the narrow call gate_wave._lint_judge(scope with baseline_name 'led', {'lint': Ran(-1, 0.0, '', '')}), the baseline stand-in's read_sarif answering one finding and judge_findings answering it new. Mark: failures ['lint did not run'], metrics {'new': ['linty R9 src/mod.py:4'], 'baseline': 'applied', 'baseline_note': ''}. Base: the same failures, metrics without `new`. No verdict moves, but the kept record's row names stale findings beside 'did not run'. No test reaches the case (code -1 with verdict.new).",
+  "proposed_resolution": "In gate_wave._lint_baseline, write metrics[\"new\"] only where the lint ran: guard the spoken-list line with `code != -1`, or pop \"new\" in _lint_judge's code == -1 branch before it returns. Test in next/tests/unit/test_co_final_product_392_round.py: the narrow call above asserts failures == ['lint did not run'] and \"new\" not in metrics. Break row in next/tests/unit/co_final_product_392_breaks.json that removes the guard, red by that test.",
+  "packages": ["B7"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-392-C1-2",
+  "origin": "co-final-product-392, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_249_round.py",
+  "problem": "Caused by the fix of ORCH-1918. Dead code in test_a_signal_fails_the_row_whatever_its_number's line() helper: lines 275-277 (`if shape == \"exit-red\": return [...]` and `return [f\"commands....failed (exit {code})\"]`) stand after the helper's unconditional return at line 274. They are an unreachable second copy of lines 272-274, left when the fixer added the ORCH-1918 branch above them. ruff's default rules do not flag them.",
+  "proposed_resolution": "Delete lines 275-277 of next/tests/unit/test_co_final_product_249_round.py and keep lines 272-274. No assertion changes; the test stays green (it passes on the mark).",
+  "packages": ["G6a"],
+  "on_slice_path": false
+ }
+]

@@ -60,7 +60,7 @@ def test_the_line_counts_its_multiset(tmp_path):
     assert second["metrics"]["measured"] == ["baseline"], second["metrics"]
     assert second["passed"] is False, second["failures"]
     assert second["failures"] == [
-        "lint fails on what the baseline does not list: 1 new, False failed"]
+        "lint fails on what the baseline does not list: 1 new finding(s)"]
 
 
 def test_negative_record_excuses_nothing_at_any_gate(tmp_path):
@@ -249,9 +249,26 @@ def test_a_signal_fails_the_row_whatever_its_number(tmp_path, monkeypatch, row, 
     tag = f"k{row[0]}{shape[0]}{shape[-1]}"
     ns, part = _killed_world(tmp_path, f"{tag}249", row, shape)
 
-    def line(code):
+    def line(code, held=1):
         if (row, shape) == ("lint", "exit"):
-            return ["lint fails on what the baseline does not list: 0 new, True failed"]
+            # the ruled words of ORCH-1918, at (the record's exit, the
+            # status): the verdict's own note, and the command's exit line
+            # where the verdict carries none (a recorded 0 leaves the note
+            # empty). The played statuses hold exit -2 down, the shell's
+            # 129 up, and never the did-not-run sentinel.
+            remedy = "configure commands.lint_report, which compares findings by name"
+            if held == 0:
+                tail = f"commands.lint failed (exit {code})"
+            elif code < 0:
+                tail = (f"lint was killed by signal {abs(code)} at this gate, "
+                        f"and that is not excused; {remedy}")
+            elif held == 1:
+                tail = (f"lint exited 1 at the baseline and {code} at this gate, "
+                        f"and another status is not excused; {remedy}")
+            else:
+                tail = (f"lint was killed by signal {code - 128} at this gate, "
+                        f"and that is not excused; {remedy}")
+            return [f"lint fails and the baseline does not excuse it: {tail}"]
         if shape == "exit-red":
             return ["the suite fails on what the baseline does not list: 1 new"]
         return [f"commands.{'test' if row == 'suite' else 'lint'} failed (exit {code})"]
@@ -263,7 +280,7 @@ def test_a_signal_fails_the_row_whatever_its_number(tmp_path, monkeypatch, row, 
         assert out["passed"] is False, out["failures"]
         assert out["failures"] == line(-9)
     assert len(seen) >= 90
-    assert {at: said for at, said in seen.items() if said != line(at[1])} == {}
+    assert {at: said for at, said in seen.items() if said != line(at[1], at[0])} == {}
 
 
 def test_a_sigkill_ends_a_mode_none_suite_like_the_others(tmp_path, monkeypatch):

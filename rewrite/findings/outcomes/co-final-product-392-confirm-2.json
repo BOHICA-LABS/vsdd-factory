@@ -1,0 +1,8 @@
+[
+ {
+  "id": "co-final-product-314-C1-4",
+  "outcome": "not-fixed",
+  "what_was_done": "The regression is gone and the shed loop is built: in the finding's own world (test_a_record_near_the_cap_is_kept: a named baseline, 30 new findings with paths of about 200 bytes, 20 flaky ids of about 165 characters) the mark answers ok true, passed false, keeps the record under 8,000 bytes with the lint row's new ending in 'and <n> more' and the 20 flaky ids intact; the base 7d96772b answers the same world ok true, passed false, its failures differing only by the ruled words. Break row wave-record-bound-not-kept turns that test red (assert False is True on ok) in a scratch export of refs/widen/co-final-product-392/last. STILL WRONG, in part: two parts of the ruled order have no test that fails on their break. (1) 'then the list': with _shed_new_lists's second step removed (the `if any(\"new\" in row ...)` block replaced by `return False`) all 10 tests of next/tests/unit/test_co_final_product_392_round.py pass (10 passed in 10.10s); no other wave test reaches the evidence write's over_cap (test_gate_wave_job's only over_cap is the round write's, line 839). (2) 'nothing else of the record moves' (the map stays): with _measured calling gatelib._shed_checks(record) in place of _shed_new_lists(record['checks']), the green order that ends by deleting the map, all 10 pass (10 passed in 11.06s): test_over_cap_without_new_answers_as_the_base's world (60 flaky ids of about 247 characters) is over the cap without checks too, so it cannot tell the two apart.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py::_measured and ::_shed_new_lists; next/tests/unit/test_co_final_product_392_round.py; next/tests/unit/co_final_product_392_breaks.json"
+ }
+]
