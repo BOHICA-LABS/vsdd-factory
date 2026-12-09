@@ -11,6 +11,9 @@ RS P3). Loaded with the package like every row module: ``ROWS`` registers
   not cloned stops with M4;
 - ``hub_join`` after ``begin``: the rest of a hub-level run's scopes join
   under the run (D5), with the release on a refusal (5.2);
+- ``hub_reopen_taken`` after ``begin``: the member whose standing ``ingest``
+  closure reads closed with no record behind it has it reopened once the
+  run is open, before the take writes its record (the r3 ruling (T2));
 - ``hub_answer`` after ``answer``: the member's ``project_dir`` and head;
 - ``hub_cross_hold`` after the checkpoint's ``assess``: the ``feature`` close
   is held while a repository of the closure's ``cross_repo`` list has no
@@ -37,7 +40,10 @@ def hub_usage(ctx) -> None:
     """The hub's arguments, before anything is read. A refusal is the
     dispatcher's ``Refuse``, exit 2: with ``--json`` the failure object,
     ``ok`` false, the M-text in ``error`` (plan P8; the wave seam's
-    ``test_survey_wave_refuses_repo_in_a_single_project`` reads it so)."""
+    ``test_survey_wave_refuses_repo_in_a_single_project`` reads it so). The
+    take's reopen of a member closure that is closed without its record is
+    not made in the usage row but by ``hub_reopen_taken`` after ``begin``,
+    once the run is open and before the take writes its record."""
     from ... import hub as vh
     from .. import hub as sh
     from .steps import config_of
@@ -75,16 +81,75 @@ def hub_usage(ctx) -> None:
             f"survey {ctx.frame.workflow} runs once at the hub: run it without --repo"
         )
     if ctx.frame.workflow == "ingest":
-        if sh.baselined(ctx.root, repo):
-            raise Refuse(
-                f"--repo {repo}: its baseline stands; ingest runs once at a member: "
-                "run survey ingest without --repo"
-            )
+        # (K6): the one reader decides "its baseline stands" — a member
+        # baselined by an import holds its baseline here too, so no command
+        # the route or the survey prints is refused when it is typed. A
+        # repo the hub's file does not name keeps the base's own refusal
+        # road (the unknown-repo M5 sentence below).
+        from .ingest import members_without_baseline
+
+        if repo in vh.names(config):
+            if repo not in members_without_baseline(ctx.root, config):
+                raise Refuse(_baselined_refusal(ctx, repo))
         _try_site(ctx, sh, lambda: sh.site(ctx.root, repo))
         _member_subject(ctx)
         _set_amendment(ctx)
         return
     _try_site(ctx, sh, lambda: sh.site(ctx.root, repo))
+
+
+def hub_reopen_taken(ctx) -> None:
+    """The pass co-final-product-298-r2-2's reopen, moved behind the run's
+    open by the r3 ruling (T2) of co-final-product-298-r2-C2-1: a survey
+    whose earlier rows refuse — the site's fault, the amendment's stop,
+    the preconditions, the waits — writes nothing, as on the base. Where
+    the member's standing ``ingest`` closure reads closed with no record
+    behind it (the one reader names the member), the closure is reopened
+    here, once the run is open and the lock is held, before the take
+    writes its record, so that only the member's own close baselines it.
+    An unreadable store keeps today's road (the run opens as it would
+    have)."""
+    from ... import hub as vh
+    from .ingest import members_without_baseline
+    from .steps import config_of
+
+    if ctx.frame.workflow != "ingest":
+        return
+    repo = str(getattr(ctx.args, "repo", "") or "")
+    if not repo:
+        return
+    config = config_of(ctx.root)
+    if config is None or not vh.is_hub(config):
+        return
+    if repo in vh.names(config) and repo in members_without_baseline(
+            ctx.root, config):
+        _reopen_taken_closure(ctx, repo)
+
+
+def _reopen_taken_closure(ctx, repo: str) -> None:
+    """The pass co-final-product-298-r2-2's reopen: the member's standing
+    ``ingest`` closure reads closed while the one reader names the member
+    (so no record stands behind it), and the run about to open would
+    otherwise write its record under a closed closure — the member counted
+    baselined without its review. The closure's ``state`` is read open
+    once the run is open and the lock is held, before the take writes its
+    record; an unreadable store keeps today's road (the run opens as it
+    would have)."""
+    from ..cycles import STANDING, closure_read, closure_update
+    from ..store import StoreError
+
+    def _reopen(record: dict) -> None:
+        record["state"] = "open"
+        record.pop("closed", None)
+        record.pop("decision", None)
+
+    try:
+        standing = closure_read(ctx.root, STANDING, "ingest", repo)
+        if standing is None or str(standing.get("state", "")) != "closed":
+            return
+        closure_update(ctx.root, STANDING, "ingest", repo, _reopen)
+    except StoreError:
+        return
 
 
 def _member_subject(ctx) -> None:
@@ -99,18 +164,60 @@ def _member_subject(ctx) -> None:
     ctx.output["subject"] = ctx.subject
 
 
-def _set_amendment(ctx) -> None:
-    """3.6: with the specification approved, the ingest run holds the
-    amendment — the member's baseline amends the approved specification's
-    one (WR-hub-state-4). The run record carries it; the artifact lock's
-    relaxation reads it."""
+def _baselined_refusal(ctx, repo: str) -> str:
+    """M2's one sentence (the round co-final-product-298's): where the
+    specification is not approved it stands byte for byte as the base gave
+    it; where it is approved, the remedy names the run the gate would
+    refuse no more — the hub-level ingest — and says the step that works,
+    the members the one reader (:func:`vsdd.state.surveys.ingest.
+    members_without_baseline`) names."""
     from ..decisions import spec_approved
     from ..store import StoreError
+    from .ingest import members_without_baseline
+    from .steps import config_of
 
+    head = f"--repo {repo}: its baseline stands"
     try:
         approved, _detail = spec_approved(ctx.root)
     except StoreError:
         approved = False
+    if not approved:
+        return (head + "; ingest runs once at a member: "
+                "run survey ingest without --repo")
+    waiting = members_without_baseline(ctx.root, config_of(ctx.root))
+    if not waiting:
+        return (head + "; the specification is approved: a hub-level ingest "
+                "cannot be measured now; every member holds its baseline: "
+                "the hub's route answers the next stage")
+    commands = ", ".join(f"vsdd survey ingest --repo {name}"
+                         for name in waiting)
+    return (head + "; the specification is approved: a hub-level ingest "
+            "cannot be measured now; ingest each member that holds no "
+            "baseline by its own run: " + commands)
+
+
+def _set_amendment(ctx) -> None:
+    """3.6: with the specification approved, the ingest run holds the
+    amendment — the member's baseline amends the approved specification's
+    one (WR-hub-state-4). The run record carries it; the artifact lock's
+    relaxation reads it. (N2)'s third world (ORCH-1473, the round
+    co-final-product-298's): a member's run that would hold no amendment
+    where one is owed cannot end — the gate refuses it after its whole
+    analysis — and is refused here, before the run opens, the sentence
+    saying which."""
+    from ..decisions import spec_approved
+    from ..store import StoreError
+    from . import Stop
+
+    try:
+        approved, _detail = spec_approved(ctx.root)
+    except StoreError as exc:
+        repo = str(getattr(getattr(ctx, "site", None), "name", "") or "")
+        raise Stop(
+            f"--repo {repo}: the specification's approved state cannot be "
+            f"read ({exc}); the run would hold no amendment where one is "
+            "owed and could not end"
+        ) from exc
     ctx.amendment = bool(approved)
 
 
@@ -409,6 +516,7 @@ ROWS = (
     Row("survey", "request", "hub_wave_subject", hub_wave_subject),
     Row("survey", "marker", "hub_site", hub_site),
     Row("survey", "begin", "hub_join", hub_join),
+    Row("survey", "begin", "hub_reopen_taken", hub_reopen_taken),
     Row("survey", "answer", "hub_answer", hub_answer),
     Row("checkpoint", "assess", "hub_cross_hold", hub_cross_hold),
 )

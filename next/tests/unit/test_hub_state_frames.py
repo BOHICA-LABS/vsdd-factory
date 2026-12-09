@@ -445,7 +445,18 @@ def test_f_remedies(tmp_path):
     # the ingest refusal for a member whose baseline stands: its remedy is
     # the command without --repo
     from vsdd.state.cycles import STANDING, closure_update
+    from vsdd.gates.baseline import create as bl_create
+    from vsdd.state import hub as SH
 
+    # the cell's arrangement (the pass co-final-product-298-r2-2): web's
+    # baseline record is written before the closure is closed by hand, so
+    # the one reader reads web baselined — closed with its record — and
+    # what the survey prints is refused at exit 2 with every landed text,
+    # as on since. Where the closure reads closed with no record behind it
+    # the one reader names the member and what the survey prints is
+    # accepted when typed — that cell stands in test_co_final_product_
+    # 298_round.py::test_the_one_reader_reads_the_import_cell_alike.
+    bl_create(hub, "ingest", head=SH.hub_heads(hub)["web"], repo="web")
     closure_update(
         hub, STANDING, "ingest", "web",
         lambda record: record.update({"state": "closed"}),
@@ -453,7 +464,14 @@ def test_f_remedies(tmp_path):
     code, out, _err = _survey(hub, "ingest", "--repo", "web", tmp=tmp_path)
     assert code == 2
     text = _data(out).get("error", "")
-    assert "its baseline stands" in text and "without --repo" in text
+    # leveled with the approved specification (the round
+    # co-final-product-298's M2, ORCH-1567's cell (i)): the refusal names
+    # the members that hold no baseline for their own runs, never the
+    # hub-level run the gate refuses — the base's 'run survey ingest
+    # without --repo' remedy stood where the specification was not approved
+    assert "its baseline stands" in text
+    assert "the specification is approved" in text and "without --repo" not in text, text
+    assert "vsdd survey ingest --repo api" in text, text
     # the standing baseline is this test's arrangement: reopened for the
     # tests that follow
     closure_update(hub, STANDING, "ingest", "web",
@@ -729,3 +747,57 @@ def test_f_worktree_corrupt_config_loud(tmp_path, monkeypatch):
         WT.remove_story(hub, "S-1.01", repo="api")
     assert excinfo.value.code == "git"
     assert calls == []  # no git ran
+
+
+# The close's verdict device, the round's own fixture (co-final-product-298):
+# the frames world's hub-level close reads the verdict it stands in. The
+# import is read by name through @pytest.mark.usefixtures below (C1-2: no
+# unused import, no parameter shadowing it).
+from tests.unit.test_co_final_product_298_round import (  # noqa: E402, F401
+    plan_review_ok_local,
+)
+
+
+@pytest.mark.usefixtures("plan_review_ok_local")
+def test_m2_the_baselined_members_refusal_levels_with_the_approval(
+        tmp_path):
+    """The round co-final-product-298's M2: the refusal of a member whose
+    baseline stands — where the specification is not approved it stands
+    byte for byte as the base gave it; where it is approved, the remedy
+    names the members that hold no baseline for their own runs, never the
+    hub-level run the gate refuses."""
+    from tests.unit.test_co_final_product_298_round import (
+        _add_member,
+        _closed_hub,
+    )
+    from tests.unit.story_ready import run_vsdd
+
+    hub, key, _run = _closed_hub(tmp_path, "m2", approve=False)
+    # settle the open decision revise: the waits row's 'ingest waits on
+    # decision spec' is no refusal of the hub rows', and the specification
+    # is not approved here — the base's wording's own world
+    code, out, err = run_vsdd(hub, "decide", "spec", "revise", "--",
+                              "redo the recovery", "--json",
+                              environ={"HOME": str(tmp_path / "home")})
+    assert code == 0, (out, err)
+    code, out, err = run_vsdd(hub, "survey", "ingest", "--repo", "api",
+                              "--json",
+                              environ={"HOME": str(tmp_path / "home"),
+                                       "VSDD_CALLER": key})
+    assert code == 2, (out, err)
+    assert ("--repo api: its baseline stands; ingest runs once at a member: "
+            "run survey ingest without --repo") in out, out
+
+    # the leveled cell, in the world where the specification is approved:
+    # a second closed hub, a member added after the approval — the refusal
+    # names the members that hold no baseline for their own runs
+    hub2, key2, _run2 = _closed_hub(tmp_path, "m2approved")
+    _add_member(tmp_path, hub2, "db")
+    code, out, err = run_vsdd(hub2, "survey", "ingest", "--repo", "api",
+                              "--json",
+                              environ={"HOME": str(tmp_path / "home"),
+                                       "VSDD_CALLER": key2})
+    assert code == 2, (out, err)
+    assert "--repo api: its baseline stands" in out, out
+    assert "run survey ingest without --repo" not in out, out
+    assert "vsdd survey ingest --repo db" in out, out

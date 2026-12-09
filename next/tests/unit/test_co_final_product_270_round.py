@@ -379,7 +379,18 @@ def test_cf270_r3_a_member_that_owes_its_ingest_is_named_with_the_repo(tmp_path)
     cycle_close(hub, "c-1", version="1")
     lock_release(hub, force=True)
     answer = _status_next(hub, tmp_path)
-    assert answer == {"kind": "workflow", "command": "ingest", "args": {}}, answer
+    # the unit co-final-product-298's one reader decides who owes its
+    # ingest, and the route names the first member it names while the
+    # standing specification reads approved: nobody holds a baseline yet,
+    # so the walk names api (re-ruled by the r3 ruling (T4))
+    assert answer == {"kind": "workflow", "command": "ingest",
+                      "args": {"repo": "api"}}, answer
+    from vsdd.gates.baseline import create as bl_create
+    from vsdd.state import hub as SH
+
+    # api's baseline record stands before the hand's close, so the close
+    # is a close whose record stands: the walk names the next owing member
+    bl_create(hub, "ingest", head=SH.hub_heads(hub)["api"], repo="api")
     closure_update(hub, "_standing", "ingest", "api",
                    lambda record: record.update({"state": "closed"}))
     answer = _status_next(hub, tmp_path)

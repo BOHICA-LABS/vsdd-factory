@@ -12,13 +12,40 @@ required by `survey wave` and `survey maintain` at a hub (M3, the members listed
 project (M1), refused for the once frames (`verify`, `release`, `spec`, `plan`, `feature`, `discover`;
 M9), taken for `multi` at the member's site and scope, and for `ingest` accepted only for a member whose
 baseline does not stand yet — the run
-is then that member's baseline and its inventory rows are the member's, prefixed with its path. The
+is then that member's baseline and its inventory rows are the member's, prefixed with its path. Where
+the member's standing `ingest` closure reads closed with no record behind it — the one reader names
+the member — the take reopens that closure once the run is open, before its record is written, so that
+only the member's own close baselines it. Before
+any agent starts the survey refuses a member's run that cannot end, with the sentence that says which:
+a member whose baseline stands — where the specification is approved, that refusal names the members
+that hold no baseline for their own runs, not the hub-level run —, a member the hub's file does not
+name, and a run that would hold no amendment where one is owed. At a hub whose specification is
+approved the hub-level ingest survey is refused before a run is opened, and the heal stands before the
+refusal: the survey first closes each member's open closure whose baseline record a hub-level run took
+— the record stands whole at the member's present head and no run record of the member's own stands
+behind it; the record names no run, so a record laid by hand at the member's head is read as one the
+hub-level run took; a member whose own run failed, was abandoned or stands open keeps its own run —
+and names the members it closed, a member the heal declines named in its `error` (`the member <name>
+stays open: its own run stands behind its record; run survey ingest --repo <name>`), the way a member
+whose record does not stand is named; a hub it healed answers ok false at exit 1, the sentence as its
+error, no run opened, and the route's next in `next` — the route's next stage. The refusal's sentence names
+`vsdd survey ingest --repo <member>` for each member that holds no baseline. Those three refusals —
+the hub-level ingest at an approved hub, and the survey, hub-level or member's, whose approved state
+cannot be read, where a run would hold no amendment where one is owed — stop before a run is opened,
+exit 1, with nothing opened. The
 hub-level run (no `--repo`) is the one ingest over every member (P3REQ-05): at each of its checkpoints
-where the hub's own `ingest` unit reads closed — by this checkpoint or by an earlier one, so a later
-checkpoint heals a death between the writes — the standing `ingest` closure of every member whose
-baseline record the run's gate took is closed, the record whole by the record's own reader and taken
-at the member's present head, and any member it leaves open is named; a member whose record does not
-stand stays open, a member added after the run is not counted baselined, and its own
+where the hub's own `ingest` unit reads closed the members' standing `ingest` closures are closed, and
+any member left open is named. The close is the ordinary one whatever the checkpoint reads: every
+member whose baseline record stands whole at the member's present head is closed beside the hub,
+ungated alike where the checkpoint's own close is what closed the hub's unit and where the hub's unit
+read closed before — a death between the writes, or the run typed again after the specification was
+dropped. A member whose record does not stand stays open and is named. A checkpoint that
+closes a member an earlier checkpoint of the hub's closed unit left open — the heal — says so in its
+answer, in `notes` beside `ok` true (`the members <names> are baselined by the records this run
+took`), so the healing checkpoint does not read as a failed run; a hub's first close holds no `notes`.
+A member whose own run took its record stays open at the survey's heal, a member added after the run
+is
+not counted baselined, and its own
 `survey ingest --repo <it>` is accepted. A story
 survey runs in the member its story file names (`repo: <name>` in the front matter, M2 when it names
 none); a `--repo` given must equal it. A refused survey is the dispatcher's usage error, exit 2, with the

@@ -1,0 +1,32 @@
+[
+ {
+  "id": "co-final-product-298-r3-C1-1",
+  "origin": "co-final-product-298-r3, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_298_round.py; next/tests/unit/co_final_product_298_breaks.json",
+  "problem": "Caused by this pass's fix: sentences of the round's own test file that the r3 change made false, and one break row that names a test it does not turn. (1) test_the_heal_names_the_member_it_declines: its docstring says the dead hub-level run's checkpoint `closes the member as the base does, its answer carrying the healed sentence in notes alone`. Its comment says `the run's record must be unended when its checkpoint is typed by hand below`. The test types no checkpoint: it ends at the survey's heal. That half of (T1) is held by test_the_checkpoint_beside_a_failed_run_closes_the_member. (2) test_the_taken_run_reopens_the_member_closure's docstring says the take `reopens that closure before the run opens`. The reopen is now made by row_hub.py::hub_reopen_taken after `begin`, once the run is open. (3) test_the_ordinary_close_baselines_whose_record_stands's docstring says `the one predicate gates the heal alone — the survey's heal and the healing checkpoint`. By (T1) the checkpoint never asks the predicate. (4) Break row 298-checkpoint-predicate-back names test_the_heal_names_the_member_it_declines, which stays green under that break. Measured by hand in a scratch tree of the mark: 2 failed (the two rerun-after-a-drop tests), 1 passed (that test). It does not name test_the_checkpoint_beside_a_failed_run_closes_the_member, which does turn under the same class of break. My break `if (heal or getattr(ctx, \"hub_closed_before\", False)) and not _heal_takes(...)` gives 3 failed, that test among them. The fixer's account says the row is red by world (1) and the checkpoint world. The row holds as it stands.",
+  "proposed_resolution": "In test_co_final_product_298_round.py: reword (1) so the docstring and comment speak of the survey's heal alone and name test_the_checkpoint_beside_a_failed_run_closes_the_member as the seat of the checkpoint's close. Reword (2) to `reopens that closure once the run is open, before the take writes its record`. Reword (3) to `the one predicate gates the survey's heal alone; no checkpoint asks it`. In co_final_product_298_breaks.json: in row 298-checkpoint-predicate-back, put tests/unit/test_co_final_product_298_round.py::test_the_checkpoint_beside_a_failed_run_closes_the_member in place of ::test_the_heal_names_the_member_it_declines. Run the table whole: the row is held, with every named test red.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-298-r3-C1-2",
+  "origin": "co-final-product-298-r3, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hub.py",
+  "problem": "Caused by this pass's fix (the new row ::hub_reopen_taken): its frame condition `if ctx.frame.workflow != \"ingest\": return` is held by no test, yet it guards a real write. Measured in a scratch tree of the mark. First break: the frame condition and the one-reader condition taken out together, leaving `if repo and config is not None and vh.is_hub(config): _reopen_taken_closure(ctx, repo)`. The round's unit files then pass whole: test_co_final_product_298_round.py, test_hub_state_frames.py, test_hub_state_route.py, test_hub_run_repos.py, test_co_final_product_284_round.py, test_co_final_product_209_round.py, test_hub_gates.py, test_co_final_product_278_round.py, test_co_final_product_270_round.py: 283 passed. Second break: the frame condition alone taken out, in the world test_co_final_product_284_round._hub_world(baselined=('api',), closed_without_record=('web',)). Through the real command, `vsdd survey multi --repo web --json` and `vsdd survey maintain --repo web --json` then answer exit 0 with a run and rewrite web's standing ingest closure (its bytes change). On the mark and on the base both leave it byte for byte. `survey wave --repo web` faults before begin on all trees: see co-final-product-298-r3-C1-3. The one-reader condition is unobservable, because hub_usage refuses a baselined member (exit 2) and a non-member (M5) before begin. No member is counted baselined by the break.",
+  "proposed_resolution": "In test_co_final_product_298_round.py, add a test: in that _hub_world cell, type `vsdd survey multi --repo web --json` and `vsdd survey maintain --repo web --json`, and assert that web's standing ingest closure (state.cycles.closure_path(hub, STANDING, 'ingest', 'web')) reads byte for byte as before each. In co_final_product_298_breaks.json, add a row that takes `    if ctx.frame.workflow != \"ingest\":\\n        return\\n` out of row_hub.py::hub_reopen_taken, red by that test.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-298-r3-C1-3",
+  "origin": "co-final-product-298-r3, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/wave.py (the wave survey at a hub member; not this unit's change)",
+  "problem": "Met on the way and not caused by this unit: it answers the same on the base 4c8bdf87 and on the mark. At a hub after multi, in the world test_co_final_product_284_round._hub_world(baselined=('api',), closed_without_record=('web',)), where no wave is open, `vsdd survey wave --repo web --wait 30 --json` answers exit 1, ok false, no run, with the error `the wave survey could not finish: path segment must not be empty: ''`. That is the store's unsafe_id refusal (state/store.py) reaching the answer as the survey's fault (path H), not a sentence that says why no wave can be surveyed. The message misleads; nothing is written (web's closure stands byte for byte).",
+  "proposed_resolution": "In the wave frame's survey (state/surveys/wave.py, the wave pick that feeds row_hub.hub_wave_subject): where no wave can be picked for the member, refuse before any store call, exit 1, with a sentence that names the reason and the step that works, in place of the empty id reaching the store. Add a test in the wave frame's own tests with the world above, asserting the sentence and no fault, and a break row that lets the empty id through.",
+  "packages": ["W3"],
+  "on_slice_path": false
+ }
+]

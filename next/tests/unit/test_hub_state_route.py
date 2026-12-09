@@ -160,7 +160,13 @@ def test_r_rows(tmp_path, plan_review_ok_local):
     cycle_close(fresh, "c-1", version="1")
     answer = SH.route(fresh, _config(fresh),
                       lambda: {"kind": "done", "command": "", "args": {}})
-    assert answer["command"] == "ingest" and answer["args"] == {}, answer
+    # leveled with ORCH-1567 (the round co-final-product-298): the ready
+    # fixture's specification stands approved, so the answer names the
+    # first member in file order that holds no baseline, the walk's own
+    # row answered or not; the base's cell — no member named — stands
+    # where the specification is not approved
+    assert answer["command"] == "ingest", answer
+    assert answer["args"] == {"repo": "api"}, answer
 
 
 def test_r_row3_merge_first(tmp_path):
@@ -351,12 +357,14 @@ def test_r_real_walk_over_the_members_baseline(tmp_path):
     assert answer["kind"] == "done" and answer["command"] == "", answer
 
     # one member without its baseline: the walk's own ingest row answers
-    # first, the base's cell
+    # first; the route's `args` name the first member in file order that
+    # holds no baseline (ORCH-1567's rule (2), the round
+    # co-final-product-298's — where the base pinned the empty `args`)
     lone = _multi_done_world(tmp_path / "lone", baselined=("api",))
     assert baseline_of(lone) == ""
     answer = next_step(lone)
     assert answer["kind"] == "workflow" and answer["command"] == "ingest", answer
-    assert answer["args"] == {}
+    assert answer["args"] == {"repo": "web"}, answer
 
     # the brief approved beside one member standing: the hub's branch names
     # the member that owes, over the real walk — the same answer the base
@@ -370,3 +378,41 @@ def test_r_real_walk_over_the_members_baseline(tmp_path):
     answer = next_step(owing)
     assert answer["kind"] == "workflow" and answer["command"] == "ingest", answer
     assert answer["args"].get("repo") == "api", answer
+
+
+def test_r_ingest_names_the_member_once_the_specification_is_approved(
+        tmp_path, plan_review_ok_local):
+    """ORCH-1567's rule (2), the route's cells: wherever the specification
+    is approved and a member holds no baseline, the `ingest` answer names
+    the first member in file order that holds no baseline, whatever the
+    walk's own row answered — the walk's own ingest row among them, which
+    the base passed untouched. Where the specification is not approved the
+    hub answers as today: the walk's row with no member, the done walk
+    with the member named once another member's baseline stands."""
+    from tests.unit.test_co_final_product_298_round import _add_member, _closed_hub, _decide
+    from vsdd.state import hub as SH
+
+    hub, key, _run = _closed_hub(tmp_path, "rule2")
+    _add_member(tmp_path, hub, "db")
+    def walk_ingest():
+        return {"kind": "workflow", "command": "ingest", "args": {}}
+
+    answer = SH.route(hub, _config(hub), walk_ingest)
+    assert answer["command"] == "ingest" and answer["args"] == {"repo": "db"}, answer
+    answer = SH.route(hub, _config(hub), lambda: {"kind": "done", "command": "", "args": {}})
+    assert answer["args"] == {"repo": "db"}, answer
+
+    # not approved: a second hub whose standing decision is settled
+    # revise — the walk's own row answers with no member, as today
+    hub2, key2, _run2 = _closed_hub(tmp_path, "rule2open", approve=False)
+    code, out, err = _decide(hub2, tmp_path, "spec", "revise", "--",
+                             "redo the recovery")
+    assert code == 0, (out, err)
+    _add_member(tmp_path, hub2, "db")
+    answer = SH.route(hub2, _config(hub2), walk_ingest)
+    assert answer["command"] == "ingest" and answer["args"] == {}, answer
+    # the done walk names the member once another member's baseline stands,
+    # the base's cell unchanged
+    answer = SH.route(hub2, _config(hub2),
+                      lambda: {"kind": "done", "command": "", "args": {}})
+    assert answer["args"] == {"repo": "db"}, answer

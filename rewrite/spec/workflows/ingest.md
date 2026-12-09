@@ -26,18 +26,29 @@ source stops the run `blocked` before any step.
 
 ## At a hub
 
-At a hub the prompts cite each source file as `<member path>/<file>` — the member's directory under the
-project root, then the file's path inside it — and the architecture step's toolchain prompt asks one
-`[[repo]]` table a member in `.factory/specs/architecture/toolchain.toml`. The script's only other
-change at a hub is the subject of a member's own run: a step record of a run framed with a member
-carries the member's name, as the next paragraph says.
+At a hub the prompts of the hub-level run cite each source file as `<member path>/<file>` — the member's
+directory under the project root, then the file's path inside it — and the architecture step's toolchain
+prompt asks one `[[repo]]` table a member in `.factory/specs/architecture/toolchain.toml`; a single
+project's prompts stand without the citation sentence and the toolchain ask. The one
+hub-level run closes each member's standing ingest closure whose baseline it took: its checkpoint's
+close closes it where the member's baseline record stands, reads whole by the record's own reader and
+was taken at the member's present head, and a member whose record does not stand stays open and is
+named. The script's only other change at a hub is the member of a member's own run: a step record of a
+run framed with a member carries the member's name, as the next paragraph says, and the member's run's
+prompts scope the member's folder — the codebase root is that member's folder, its modules are the
+member's files alone, and the script names the run's analysis files apart from the hub-level map's by
+the member (`inventory-<member>.md`, `module-<member>.<slug>.md`, `synthesis-<member>.md`,
+`security-<member>.md`): the map's task names its inventory file, the contracts row reads it, and the
+module's file carries the member's mark whatever the map names the module.
 
 A member's own ingest is a run opened by `--repo <member>`, for a member that is not yet baselined: the
 survey frames it as that member's project run, and the script stamps the member's name on every step
 record of the run. It runs the project pipeline and closes by the project rule at the hub's one `spec`
 decision, never by the two reference stages. With the specification approved the run holds the
 amendment: the ingest gate measures it, the decision opens again, and the next approval approves the
-amended set ([[command:gate-ingest]]).
+amended set ([[command:gate-ingest]]). Before any agent starts the survey refuses a member's run that
+cannot end — a member whose baseline stands, a member the hub's file does not name, and a run that
+would hold no amendment where one is owed — with the sentence that says which.
 
 ## Stages in order
 

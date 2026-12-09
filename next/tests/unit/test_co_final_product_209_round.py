@@ -640,7 +640,6 @@ def test_records_forged_to_the_amendment_are_refused(tmp_path: Path) -> None:
                 "existing codebase before its specification settles, not after")
     for name, args in (
         ("by-subject", ("--subject", "api")),
-        ("hub-level", ()),
         ("reference", ("--subject", "libfoo")),
     ):
         # A hub of its own for every kind, so no run's live lock stands in
@@ -672,6 +671,47 @@ def test_records_forged_to_the_amendment_are_refused(tmp_path: Path) -> None:
         ended = run_end(one, run_id)
         assert ended.get("ended"), (name, ended)
 
+    # The hub-level kind: on a hub whose specification is approved the
+    # hub-level survey itself is refused before a run opens (the round
+    # co-final-product-298's ORCH-1567 refusal — exit 1, ok false, no run
+    # id, the sentence); what this test held of the GATE — a hub-level
+    # run's record forged to the amendment refused with the approval words
+    # — is held through a run opened by ``vsdd.state.locks.run_begin``,
+    # as the death world of the round opens one.
+    one, one_key = _approved_hub(tmp_path, "forged-hub-level",
+                                 "co-final-product-209-r2-forged-hub-level")
+    code, out, err = hub_vsdd(one, "survey", "ingest", "--json",
+                              key=hub_caller(one, session=one_key),
+                              tmp=tmp_path)
+    assert code == 1, f"the hub-level survey after the approval: {out}\n{err}"
+    refused = json.loads(out)
+    assert refused["ok"] is False, refused
+    assert refused["run_id"] == "", refused
+    assert ("the specification is approved: a hub-level ingest cannot be "
+            "measured now" in refused["error"]), refused
+    from tests.unit.hub_project import SESSION
+    from vsdd.state import hub as SH
+    from vsdd.state import locks
+    from vsdd.state.cycles import STANDING
+
+    site = SH.site(one, "")
+    hub_run_id = locks.run_begin(
+        one, scope=SH.scopes(one, site)[0], workflow="ingest", subject="",
+        session=SESSION, cycle=STANDING, repository="", stories=[],
+    )["run"]["id"]
+    record_run = run_read(one, hub_run_id)
+    assert record_run is not None
+    assert not record_run.get("repository"), record_run
+    _forged(one, hub_run_id)
+    measured = gate_ingest.measure(one, "", hub_run_id, wait=0)
+    assert measured["ok"] is False, measured
+    assert measured["error"] == expected, measured
+    # the opened run is ended, as the other kinds' runs are (the pass
+    # co-final-product-298-r2-2: the hub-level kind left the loop and lost
+    # its end)
+    ended = run_end(one, hub_run_id)
+    assert ended.get("ended"), ended
+
     # The control: the store's own true in the member's own record — the
     # record the script frames for a member's own ingest — measures, as
     # today: the pending answer of the wait-zero call names no refusal.
@@ -693,10 +733,14 @@ def test_records_forged_to_the_amendment_are_refused(tmp_path: Path) -> None:
 
 def test_the_hub_level_run_after_the_approval_is_refused(tmp_path: Path) -> None:
     """(3a) 'and of no other': on a hub whose specification is approved the
-    hub-level run — surveyed without ``--repo``, its record's amendment the
-    store's own false — is refused by ``gate_ingest.measure`` with the
-    approval words, and its checkpoint answers exit 1 with them; the
-    amendment's exemption is a member's run's alone."""
+    hub-level survey is refused before a run opens (the round
+    co-final-product-298's ORCH-1567 refusal: exit 1, ok false, no run id,
+    the sentence); what this test held of the GATE — a hub-level run's
+    record, its amendment the store's own false, refused by
+    ``gate_ingest.measure`` with the approval words, and its checkpoint
+    answering exit 1 with them — is held through a run opened by
+    ``vsdd.state.locks.run_begin``, as the death world of the round opens
+    one; the amendment's exemption is a member's run's alone."""
     from vsdd.gates import gate_ingest
     from vsdd.state.decisions import settle_decision
     from vsdd.state.runs import run_read
@@ -716,15 +760,32 @@ def test_the_hub_level_run_after_the_approval_is_refused(tmp_path: Path) -> None
     assert code == 0, f"the real hub-level checkpoint failed: {out}\n{err}"
     settle_decision(hub, "spec@_standing", "approve", [], "", "session-209")
 
-    # The next hub-level run: its record's amendment is the store's own
-    # false — the survey stamps the amendment on a member's run alone —
-    # and the gate asks its refusal of it as on the base.
+    # The next hub-level survey is refused before a run is opened
+    # (ORCH-1567's rule (1)).
     code, out, err = hub_vsdd(hub, "survey", "ingest", "--json",
                               key=key, tmp=tmp_path)
-    assert code == 0, f"the second hub-level survey failed: {out}\n{err}"
+    assert code == 1, f"the second hub-level survey: {out}\n{err}"
     second = json.loads(out)
-    assert second["ok"] is True and second["subject"] == "", second
-    run_id = second["run_id"]
+    assert second["ok"] is False, second
+    assert second["run_id"] == "", second
+    assert ("the specification is approved: a hub-level ingest cannot be "
+            "measured now" in second["error"]), second
+
+    # The gate's own refusal of a hub-level run stands: the run opened by
+    # the locks' ``run_begin`` — the death world's way in — carries the
+    # store's own amendment false (the survey stamps the amendment on a
+    # member's run alone), and the gate asks its refusal of it as on the
+    # base.
+    from tests.unit.hub_project import SESSION
+    from vsdd.state import hub as SH
+    from vsdd.state import locks
+    from vsdd.state.cycles import STANDING
+
+    site = SH.site(hub, "")
+    run_id = locks.run_begin(
+        hub, scope=SH.scopes(hub, site)[0], workflow="ingest", subject="",
+        session=SESSION, cycle=STANDING, repository="", stories=[],
+    )["run"]["id"]
     record_run = run_read(hub, run_id)
     assert record_run is not None
     assert record_run.get("amendment") is False, record_run

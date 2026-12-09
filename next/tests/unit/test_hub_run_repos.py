@@ -308,15 +308,22 @@ def test_remedies(tmp_path):
         elif kind == "stage":
             _play_stage(hub, tmp_path, name)
         elif kind == "noreopen":
-            # the old flow remedy is named no more: the ingest survey
-            # accepts the state but re-opens no decision — its own answer
-            # hands the baton to the hub route's next step, the multi
-            # workflow's contracts stage (WR-hub-run-11)
+            # the old flow remedy is named no more: at a hub whose
+            # specification is approved the hub-level survey is refused
+            # before a run opens (ORCH-1567's rule (1), the round
+            # co-final-product-298's — re-ruled as the landed tests of
+            # co-final-product-209 were), and the refusal still hands the
+            # baton to the hub route's next step, the multi workflow's
+            # contracts stage (WR-hub-run-11)
             code, out, err = vsdd(hub, "survey", "ingest", "--json",
                                   key=SESSION, tmp=tmp_path)
-            assert code == 0, (name, out, err)
+            assert code == 1, (name, out, err)
             answer = json.loads(out)
-            assert answer.get("ok") is True, (name, out)
+            assert answer.get("ok") is False, (name, out)
+            assert answer.get("run_id") == "", (name, out)
+            assert ("the specification is approved: a hub-level ingest "
+                    "cannot be measured now" in str(answer.get("error", ""))), \
+                (name, out)
             assert answer.get("next") == {"kind": "workflow", "command": "multi",
                                           "args": {"stage": "contracts"}}, (name, out)
         elif kind == "brief-open":

@@ -514,9 +514,11 @@ def test_ingest(tmp_path):
     _config_set(hub, "commands.test", "echo '<testsuite/>' > report.xml")
     _config_set(hub, "commands.test_report", "junit:report.xml")
     site = SH.site(hub, "")
+    from vsdd.state.cycles import STANDING as _standing
+
     run = locks.run_begin(
         hub, scope=SH.scopes(hub, site)[0], workflow="ingest", subject="",
-        session=SESSION, cycle="c-1", repository="", stories=[],
+        session=SESSION, cycle=_standing, repository="", stories=[],
     )["run"]["id"]
     analysis = hub / ".factory" / "analysis" / "codebase"
     analysis.mkdir(parents=True)
@@ -544,17 +546,58 @@ def test_ingest(tmp_path):
     relay = evidence_read(hub, _RELAY["subject"], "ingest", head)
     assert relay is not None and relay.get("passed") is True
     assert result["evidence"], "the joined answer names its evidence"
+    # the joined run is answered through the dispatcher while it stands
+    # (the widening's WR-hub-gates-4) — before the checkpoint ends it
+    code, out, err = vsdd(hub, "gate", "ingest", "--run", run, "--json",
+                          key=caller(hub), tmp=_home())
+    assert code == 0, (out, err)
+    assert json.loads(out)["state"] == "joined"
     # the member's record stands under D4's name, ingest.<repo>; the
-    # checkpoint closes it and SH.baselined reads the member then
-    from vsdd.state.cycles import STANDING, closure_read, closure_update
+    # checkpoint closes it and SH.baselined reads the member then. The
+    # world is the real survey's and checkpoint's alone — no hand closes a
+    # member here (ORCH-1454): the review step's record stands in (the
+    # suite's device, as the seam tests replay their steps) and the close
+    # reads the verdict the suite's converged device gives it.
+    from vsdd.state.cycles import STANDING, closure_read
 
     for name in ("api", "web"):
         record = closure_read(hub, STANDING, "ingest", name)
         assert record is not None and record.get("baseline"), name
         assert record["subject"] == name
-        closure_update(hub, STANDING, "ingest", name,
-                       lambda one: one.update(state="closed"))
-        assert SH.baselined(hub, name) is True
+    from tests.unit.caller_markers import shipped
+    from vsdd.state import steps as steps_store
+
+    steps_store.store_step(
+        hub,
+        {"step": {"run": run, "workflow": "ingest", "name": "review",
+                  "subject": "", "method": "port-analysis", "attempt": 1},
+         "status": "done", "summary": "", "head": head,
+         "artifacts": [], "gates": [], "data": {}},
+        "vsdd-factory:codebase-analyzer", head, origin=shipped(),
+    )
+    import vsdd.state as state_pkg
+    from vsdd.state import verdicts as _verdicts
+
+    real_verdict = _verdicts.verdict
+
+    def _converged(project, subject, workflow="story", **_waivers):
+        if workflow in ("plan", "spec", "ingest", "feature"):
+            return {"outcome": "converged", "reason": "clean", "head": "h0",
+                    "blocking": [], "advisory": [], "deferred": [],
+                    "dismissed": [], "coverage_missing": [],
+                    "subject": subject}
+        return real_verdict(project, subject, workflow=workflow)
+
+    _verdicts.verdict = _converged
+    try:
+        code, out, err = vsdd(hub, "checkpoint", "ingest", "--run", run,
+                              "--json", key=caller(hub), tmp=_home())
+    finally:
+        _verdicts.verdict = real_verdict
+        state_pkg.__dict__.pop("verdict", None)
+    assert code == 0, (out, err)
+    assert SH.baselined(hub, "api") is True
+    assert SH.baselined(hub, "web") is True
     # the member's baseline reads whole \u2014 its pages are the member's, its
     # facts set \u2014 and the top level holds no record (the widening's
     # WR-hub-gates-3)
@@ -574,14 +617,10 @@ def test_ingest(tmp_path):
     assert reread.contracts == frozenset({"BC-1", "BC-2", "BC-3"})
     # the later member alone: the run's own repository, no --repo given —
     # the run begun with repository=web measures web alone (the widening's
-    # WR-hub-gates-4); the joined run is answered through the dispatcher
-    # while it stands, then ends, its scope taking the member's run
+    # WR-hub-gates-4); the joined run ended at its checkpoint, and the
+    # end is set once
     from vsdd.state import runs as runs_mod
 
-    code, out, err = vsdd(hub, "gate", "ingest", "--run", run, "--json",
-                          key=caller(hub), tmp=_home())
-    assert code == 0, (out, err)
-    assert json.loads(out)["state"] == "joined"
     runs_mod.run_end(hub, run)
     run_web = locks.run_begin(
         hub, scope=SH.scopes(hub, site)[0], workflow="ingest", subject="",

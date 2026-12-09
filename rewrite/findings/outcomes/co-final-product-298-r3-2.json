@@ -1,0 +1,20 @@
+[
+ {
+  "id": "co-final-product-298-r2-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "The one part the confirmer left open: one sentence in row_hub.py::hub_usage's docstring now says where the take's reopen is made — not in the usage row but by hub_reopen_taken after `begin`, once the run is open and before the take writes its record. No product line moves (the reopen already sits in ::hub_reopen_taken from the r3 first fixer; the module header already carried the bullet). Verified with the break table whole: 30 rows, 30 held (the tool's last line: {\"breaks\": 30, \"held\": 30, \"not_held\": 0}), among them 298-usage-reopen-back and the first fixer's 298-row-reopen-out.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hub.py (::hub_usage docstring)"
+ },
+ {
+  "id": "co-final-product-298-r3-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Every numbered part. (1) test_the_heal_names_the_member_it_declines: the docstring's sentence about the dead run's checkpoint is replaced by the naming at the survey's heal and by naming test_the_checkpoint_beside_a_failed_run_closes_the_member as the seat of the checkpoint's close; the stale comment about a checkpoint `typed by hand below` is reworded (this test types no checkpoint). (2) test_the_taken_run_reopens_the_member_closure's docstring now says the closure is reopened `once the run is open, before the take writes its record`. (3) test_the_ordinary_close_baselines_whose_record_stands's docstring now says the predicate gates `the survey's heal alone; no checkpoint asks it`. (4) In the break row 298-checkpoint-predicate-back the test named is swapped: ::test_the_heal_names_the_member_it_declines out, ::test_the_checkpoint_beside_a_failed_run_closes_the_member in (the other two rows stand). Verified: the table whole reads 30 rows, 30 held, and 298-checkpoint-predicate-back is held by the new test (the tool's line: `298-checkpoint-predicate-back held: 1 failed`).",
+  "where": "next/tests/unit/test_co_final_product_298_round.py (docstrings and comment); next/tests/unit/co_final_product_298_breaks.json (row 298-checkpoint-predicate-back)"
+ },
+ {
+  "id": "co-final-product-298-r3-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "New test test_other_frames_leave_the_member_closure_unwritten in test_co_final_product_298_round.py: in the cell _hub_world(baselined=('api',), closed_without_record=('web',)) it types `survey multi --repo web` and `survey maintain --repo web`, asserts each answers exit 0, ok true with a run id, and that web's standing ingest closure is byte for byte unchanged each time (read by closure_path before and after every command; a probe on the unbroken tree first measured both commands leaving it byte for byte). New break row 298-reopen-frame-out takes the frame condition's two lines (`if ctx.frame.workflow != \"ingest\": return`) out of ::hub_reopen_taken in row_hub.py and is red by that test: the tool's line `298-reopen-frame-out held: 1 failed`. The table whole: 30 rows, 30 held, 0 not held, 0 control failures.",
+  "where": "next/tests/unit/test_co_final_product_298_round.py (test_other_frames_leave_the_member_closure_unwritten); next/tests/unit/co_final_product_298_breaks.json (row 298-reopen-frame-out)"
+ }
+]

@@ -430,11 +430,155 @@ def checkpoint_closure(ctx) -> None:
     a story's does (ORCH-686), after the built-in closure write; a
     reference ingest runs no review, and no counted pass writes nothing.
     At a hub, the same close closes every member whose baseline the run's
-    gate took (P3REQ-05, ORCH-1442)."""
+    gate took (P3REQ-05, ORCH-1442). A checkpoint that closes a member an
+    earlier checkpoint of the hub's closed unit left open — the heal —
+    says so in its answer (ORCH-1600): the one sentence, only there, in the
+    answer's ``notes``, so ``ok`` and the exit code are composed as the
+    base composes them — the healing checkpoint does not read as a failed
+    run. An ordinary hub-level close answers as the base answered it, and
+    the close asks no predicate (the r3 ruling (T1) of
+    co-final-product-298-C2-1): the checkpoint of a hub whose unit read
+    closed before — a death between the writes, the run typed again after
+    a drop of the specification — closes every member whose record stands,
+    as the base does, and ``ctx.hub_closed_before`` decides the ``notes``
+    alone; a member the survey's heal declines is named in the survey's
+    answer, never here."""
     from .packet import store_review_verdict
 
     store_review_verdict(ctx)
     close_members_baselines(ctx)
+    closed = getattr(ctx, "baselined_members", [])
+    if closed and getattr(ctx, "hub_closed_before", False):
+        ctx.output["notes"] = [_healed_sentence(closed)]
+
+
+def checkpoint_run(ctx) -> None:
+    """ORCH-1600's discriminator, read before this checkpoint's own closure
+    step: whether the hub's standing ``ingest`` closure reads closed
+    already — closed by an earlier checkpoint of the hub's closed unit,
+    which is what left the members the hook closes on this one open (the
+    heal's world). A checkpoint of a run with a subject (a member's own,
+    the reference's) closes nothing of the hub's and reads nothing."""
+    if str(getattr(ctx, "subject", "") or ""):
+        return
+    from ... import hub as vh
+    from ..cycles import STANDING, closure_read
+    from ..store import StoreError
+    from .steps import config_of
+
+    config = config_of(ctx.root)
+    if config is None or not vh.is_hub(config):
+        return
+    try:
+        record = closure_read(ctx.root, STANDING, "ingest", "")
+    except StoreError:
+        return
+    ctx.hub_closed_before = (record is not None
+                             and str(record.get("state", "")) == "closed")
+
+
+def survey_flush(ctx) -> None:
+    """The hub-level ingest whose specification is approved, refused before
+    the run opens (ORCH-1567, the round co-final-product-298's rule (1));
+    the heal stands before the refusal (ORCH-1600, rule (1)). The reader of
+    "the specification is approved" is the gate's own —
+    :func:`vsdd.state.decisions.spec_approved`, the one
+    ``gates/gate_ingest.py``'s refusal reads. The hook runs after the
+    opening flush and before ``begin``: no run, no lock, no agent. A run
+    with a subject (a member's own, the reference's) is not the refusal's;
+    a project that is no hub is not either; and where the specification is
+    not approved — after a revise or a drop among them — the base's road
+    stands: the hub-level run is the road there ((g) of the round's
+    notes)."""
+    if str(getattr(ctx, "subject", "") or ""):
+        return
+    from ... import hub as vh
+    from ..decisions import spec_approved
+    from ..store import StoreError
+    from . import Stop
+    from .steps import config_of, route_next
+
+    config = config_of(ctx.root)
+    if config is None or not vh.is_hub(config):
+        return
+    try:
+        approved, _detail = spec_approved(ctx.root)
+    except StoreError as exc:
+        # C1-4 (the confirm of ORCH-1600): an unreadable approved state is
+        # the refusal family of row_hub._set_amendment — the run it would
+        # open holds no amendment where one is owed and could not end.
+        # Refused before the run opens.
+        raise Stop(
+            "the specification's approved state cannot be read "
+            f"({exc}); the run would hold no amendment where one is owed "
+            "and could not end"
+        ) from exc
+    if not approved:
+        return
+    # the survey's close is the heal: the hub's own unit read closed when
+    # the run was flushed — this survey opens no run and closes nothing of
+    # the hub's own — so the one predicate gates every member here, passed
+    # by the caller (the r3 ruling (T1) of co-final-product-298-C2-1)
+    before = len(ctx.errors)
+    close_members_baselines(ctx, heal=True)
+    waiting = members_without_baseline(ctx.root, config)
+    route = route_next(ctx.root)
+    closed = getattr(ctx, "baselined_members", [])
+    if closed:
+        # ORCH-1600's rule (1): the answer names the members the heal
+        # closed, and the healed hub answers where its route stands —
+        # `multi` after the approval — not the refusal. The sentence rides
+        # the answer's error, the one checked-end shape the shipped
+        # script's survey branch already ends a run on with nothing opened
+        # (its early return, the run id empty: no agent starts, and the
+        # run ends on the survey's next); no line of the script moves.
+        # A member the heal declines is named beside the healed sentence,
+        # in the same error — the Stop, not ctx.errors, is what reaches
+        # the answer here.
+        message = _healed_sentence(closed)
+        declined = ctx.errors[before:]
+        if declined:
+            message += "; " + "; ".join(declined)
+        raise Stop(message, fields={"next": route})
+    raise Stop(_hub_refusal(waiting), code=1, fields={"next": route})
+
+
+def _healed_sentence(names: list[str]) -> str:
+    return ("the members " + ", ".join(names)
+            + " are baselined by the records this run took")
+
+
+def _hub_refusal(waiting: list[str]) -> str:
+    """The refusal's sentence, word for word where a member holds no
+    baseline (the rider of ORCH-1567), with the members named; where every
+    member holds its baseline, the sentence names the route's answer."""
+    head = ("the specification is approved: a hub-level ingest cannot be "
+            "measured now")
+    if not waiting:
+        return head + ("; every member holds its baseline: the hub's route "
+                       "answers the next stage")
+    commands = ", ".join(f"vsdd survey ingest --repo {name}"
+                         for name in waiting)
+    return (head + "; ingest each member that holds no baseline by its own "
+            "run: " + commands)
+
+
+def members_without_baseline(root, config) -> list[str]:
+    """The one reader of "a member that holds no baseline" (ORCH-1567's
+    rule (2), the round co-final-product-298's): the hub's names in file
+    order that co-final-product-284's own reader —
+    :func:`vsdd.state.surveys.feature.members_without_baseline` — reads
+    unbaselined: the member's standing ``ingest`` closure closed with its
+    record, or its ``import`` closure the same way. This module keeps no
+    rule of its own, so the two readers cannot drift: the route, the
+    survey's refusal, the row's ``its baseline stands`` seat and the
+    route's last branch all ask this one reader, so no command the survey
+    or the route prints is refused when it is typed. ``config`` rides for
+    the callers' signatures; the reader loads the hub's file itself."""
+    from .feature import members_without_baseline as _feature_reads
+
+    del config
+    return list(_feature_reads(root))
 
 
 def _inventory(root) -> list[dict]:
@@ -485,20 +629,33 @@ def _inventory(root) -> list[dict]:
     return out
 
 
-def close_members_baselines(ctx) -> None:
+def close_members_baselines(ctx, heal: bool = False) -> None:
     """P3REQ-05's seam (ORCH-1442; the ruling of 2026-12-07, (J1) as the
     addition narrowed it): at a checkpoint of the hub-level ingest frame at
     a hub — the frame's subject is the hub — where the hub's own ingest
     unit reads closed after the built-in write, by this checkpoint or by an
     earlier one, each member's standing ingest closure that is open is
     closed where its baseline record stands, reads whole by the record's
-    own reader, and was taken at the member's present head. What a member's
+    own reader and was taken at the member's present head — and, when
+    ``heal`` is given, also where no run of the member's own stands behind
+    it (:func:`_heal_takes`, C2-1). The caller decides the heal:
+    :func:`survey_flush` passes it, and it is the survey's heal alone that
+    asks the predicate here (the r3 ruling (T1));
+    :func:`checkpoint_closure` does not pass it, so the ordinary close of
+    a hub-level checkpoint — the checkpoint's own close and the checkpoint
+    of a hub whose unit read closed before alike — closes every member
+    whose record stands, ungated, and ``ctx.hub_closed_before`` decides
+    the caller's ``notes`` alone. What a member's
     closed closure holds is what the member's own close writes: ``state``
     closed, the close's ``closed`` stamp and the decision pointer — the
     closure's readers are taught no second condition. A member whose record
     does not stand, does not read, or is not at the member's present head
     stays open and is named, and the route then answers as its table says;
-    no member is ever counted baselined without its record."""
+    in the heal a member whose own run failed, was abandoned or stands open
+    stays open and is named the same way, its road its own run (ORCH-1567's
+    rule (2)); no member is ever counted baselined without its record. The
+    names this call closed are held on ``ctx.baselined_members``
+    (ORCH-1600: the survey's heal and the healing checkpoint name them)."""
 
     if str(getattr(ctx, "subject", "") or ""):
         return  # the frame's subject is the hub; a member's or a reference run has one
@@ -515,6 +672,7 @@ def close_members_baselines(ctx) -> None:
         return
     stamp = str(hub.get("closed", "") or "") or now_stamp()
     pointer = str(hub.get("decision", "") or "")
+    closed: list[str] = []
     for name in vh.names(config):
         record = closure_read(ctx.root, STANDING, "ingest", name)
         if record is not None and str(record.get("state", "")) == "closed":
@@ -522,6 +680,11 @@ def close_members_baselines(ctx) -> None:
         why = _baseline_shortcoming(ctx.root, name)
         if why:
             ctx.errors.append(f"the member {name} stays open: {why}")
+            continue
+        if heal and not _heal_takes(ctx.root, name):
+            ctx.errors.append(
+                f"the member {name} stays open: its own run stands behind "
+                f"its record; run survey ingest --repo {name}")
             continue
 
         def mutate(record: dict, _stamp: str = stamp, _pointer: str = pointer) -> None:
@@ -531,6 +694,10 @@ def close_members_baselines(ctx) -> None:
                 record["decision"] = _pointer
 
         closure_update(ctx.root, STANDING, "ingest", name, mutate)
+        closed.append(name)
+    # ORCH-1600: the callers' answers name the members this call closed —
+    # the survey's heal and the healing checkpoint's sentence alike.
+    ctx.baselined_members = closed
 
 
 def _baseline_shortcoming(root, name: str) -> str:
@@ -566,3 +733,32 @@ def _baseline_shortcoming(root, name: str) -> str:
         return (f"its baseline was taken at {baseline.head}, the member's "
                 f"head is {head}; the next ingest run measures it again")
     return ""
+
+
+def _heal_takes(root, name: str) -> bool:
+    """C2-1's one predicate: whether the hub-level run's heal may take the
+    member ``name`` — a standing record of a hub-level run covers it and no
+    standing run record has the member as its subject. Read concretely: the
+    member's baseline record stands whole at the member's present head
+    (:func:`_baseline_shortcoming` reads ``''`` — the readers of the take
+    and of the gate), and no standing run record of the ``ingest`` frame
+    carries the member as its subject, so the record the heal leans on was
+    taken by the hub-level run's gate and by nothing of the member's own:
+    a member whose own run failed, was abandoned or stands open keeps
+    ORCH-1567's rule (2)'s road, its own run, and is never counted
+    baselined without its review. Called from
+    :func:`close_members_baselines` where its ``heal`` argument is given —
+    the survey's heal — and by :func:`vsdd.state.hub.route`'s
+    ``_heals_first``: by nothing else. The checkpoint's close, ordinary
+    and ungated, never asks it (the r3 ruling (T1)): there every member
+    whose record stands whole at its head is closed beside the hub, as
+    the base closed it."""
+    from ..runs import runs_list
+    from ..store import StoreError
+
+    if _baseline_shortcoming(root, name):
+        return False
+    try:
+        return not runs_list(root, workflow="ingest", subject=name)
+    except (StoreError, OSError):
+        return False

@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-298-r3-C2-1",
+  "origin": "co-final-product-298-r3, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_298_round.py",
+  "problem": "Caused by the fix of co-final-product-298-r3-C1-1 part (1): the reworded comment in test_the_heal_names_the_member_it_declines (lines 868 to 872 on the mark 8eb25511) ends `(the r3 ruling (T1): the naming's seat is the survey's heal, and this test types no checkpoint)`. Read plainly, that is false. The same test types `checkpoint ingest --run <db's run> --outcome failed --wait 180 --json` (line 843). Through _die_at_the_hook it also runs a child that types `checkpoint ingest --run <the hub-level run>` and dies at exit 9 (line 866). What it does not type is the dead hub-level run's checkpoint by hand after the heal, which test_the_checkpoint_beside_a_failed_run_closes_the_member holds. The rest of part (1) is correct: the docstring names the seat, and the sentence about a checkpoint `typed by hand below` is gone. Nothing in the product is wrong. Not on the slice path.",
+  "proposed_resolution": "In test_co_final_product_298_round.py::test_the_heal_names_the_member_it_declines, change the comment's last clause to `and the dead hub-level run's checkpoint is not typed again here: test_the_checkpoint_beside_a_failed_run_closes_the_member holds it`. Change no assertion. The table of breaks needs no new row, because the change is to a comment only.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]

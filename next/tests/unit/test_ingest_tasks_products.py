@@ -46,7 +46,14 @@ MODULE_MAP_SENTENCE = (
     " gives the contract's module in the map."
 )
 CONTRACTS_SENTENCE = "Recovered contracts: ${PRODUCT}/contracts."
-INVENTORY_SENTENCE = "Inventory: ${DIR}/inventory.md."
+# The contracts row names its inventory through the script's own twin since
+# co-final-product-298 (ORCH-1474: a member's run at a hub reads the member's
+# inventory): the row's source words are the first constant, and what they
+# name where the run has no member (a single project, a hub-level run) is the
+# second, the words the row was written in before, read from the twins'
+# own lines by ``_no_member_file``.
+INVENTORY_SENTENCE = "Inventory: ${memberFile('inventory')}."
+INVENTORY_SENTENCE_NO_MEMBER = "Inventory: ${DIR}/inventory.md."
 DOMAIN_WORDS = "Write the product domain specification of the codebase, after an ingest."
 
 
@@ -110,6 +117,37 @@ def _row_to_the_close(rows_text: str, at: int, opener: str) -> str:
         follower = rows_text[at_pair + 3:].lstrip(" \t")
         if follower.startswith("['") or follower.startswith("]"):
             return rows_text[at:at_pair]
+
+
+def _no_member_file(base: str) -> str:
+    """The path ``memberFile(base)`` names where the run has no member.
+
+    Read from the script's two twins in its own region, in the source words
+    they are written in: ``memberBase`` has a member's arm and a no-member
+    arm, and ``memberFile`` lays ``memberBase(base)`` under the analysis
+    directory. The answer is ``memberFile``'s template with the no-member
+    arm in the place of the call and ``base`` in the place of the
+    parameter: for ``inventory`` the file the contracts row named before
+    the twins stood. This file reads the twins' source words; it does not
+    read which runs take the no-member arm. What a run really prints is
+    the node suite's: ingest.test.mjs ``syn::product_dirs`` holds a single
+    project's contracts prompt, and ingest_member_run.test.mjs holds a
+    hub-level run's (``open::hub``) and a member's run's (its
+    ``open::member`` tests: the member's run names its own file).
+    """
+    text = _own_region()
+    twin = re.search(
+        r"^  const memberBase = \(base\) => runMember \? `([^`]*)` : `([^`]*)`$",
+        text, re.M)
+    assert twin, "the script names no memberBase with a member's and a no-member arm"
+    path = re.search(r"^  const memberFile = \(base\) => `([^`]*)`$", text, re.M)
+    assert path, "the script names no memberFile"
+    call = "${memberBase(base)}"
+    assert path.group(1).count(call) == 1, (
+        "memberFile does not lay memberBase(base) under the directory once")
+    assert twin.group(2).count("${base}") == 1, (
+        "memberBase's no-member arm does not name the base once")
+    return path.group(1).replace(call, twin.group(2).replace("${base}", base))
 
 
 def _synthesize_step() -> str:
@@ -193,6 +231,14 @@ def test_contracts_row_names_the_product_directory_and_the_module_map() -> None:
     """The contracts row keeps its inventory sentence and names both inputs."""
     row = _row_block(_own_region(), "['contracts', 'product-owner', 'recover-contracts',")
     assert INVENTORY_SENTENCE in row, "the contracts row lost its inventory sentence"
+    # Where the run has no member the sentence names the file it named
+    # before the twins stood (co-final-product-298).
+    assert INVENTORY_SENTENCE.replace(
+        "${memberFile('inventory')}", _no_member_file("inventory")
+    ) == INVENTORY_SENTENCE_NO_MEMBER, (
+        "with no member the contracts row's inventory is no longer"
+        " ${DIR}/inventory.md"
+    )
     assert PRODUCT_SENTENCE in row, "the contracts row is named no product spec directory"
     assert MODULE_MAP_SENTENCE in row, "the contracts row is named no module map"
     # The new sentences stand after the inventory sentence, as the row's tail.

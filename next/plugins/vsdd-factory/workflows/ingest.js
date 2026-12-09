@@ -4820,9 +4820,21 @@ try {
     return await end('blocked', `The survey framed a ${frame.mode} ingest; this run is a ${MODE} ingest.`)
   }
   const frameSrc = frame && typeof frame === 'object' && frame.source ? String(frame.source) : ''
+  // The run's member (N3, ORCH-1474): the survey's frame names a member's
+  // run by `repo` (state/surveys/row_hub.py hub_answer) and the codebase is
+  // that member's folder - no file of another member's analysis is written.
+  // A hub-level run's repo
+  // is '' and a single project's frame carries none: their prompts stand
+  // byte for byte as without the member.
+  const frameRepo = frame && typeof frame === 'object' && typeof frame.repo === 'string' ? frame.repo : ''
+  const runMember = frameRepo && frame && typeof frame === 'object' && Array.isArray(frame.members)
+    ? frame.members.filter((one) => one && typeof one === 'object')
+      .find((one) => String(one.name || '') === frameRepo) || null : null
+  const memberRoot = runMember && String(runMember.path || '').trim()
+    ? `${RUN.dir}/${String(runMember.path).replace(/\/+$/, '')}` : ''
   SRC = MODE === 'reference'
     ? (frameSrc.startsWith('/') ? frameSrc : `${RUN.dir}/.reference/${REF}`)
-    : (frameSrc || RUN.dir)
+    : (frameSrc || memberRoot || RUN.dir)
   // A reference run always has a root (the frame's absolute source, else the clone under
   // .reference/); a project run without a project directory and without a frame source has none.
   if (MODE === 'project' && !SRC) {
@@ -4849,13 +4861,25 @@ try {
   const memberNames = () => hubMembers().map((one) => String(one.name || ''))
   const memberPaths = () => hubMembers().map((one) =>
     `${String(one.path || '')} (${String(one.name || '')})`)
+  // The analysis files of a member's run are named apart from the hub-level
+  // map's by the member (N3, ORCH-1474): the script marks the names itself,
+  // so a module the map names without the member still writes the member's
+  // file. A hub-level run's and a single project's names are the base's.
+  // Every analysis file name a member's run is given, bare or absolute,
+  // comes from these two twins (the pass's (K3)): `memberBase` the bare
+  // name, `memberFile` the path under the analysis directory.
+  const memberBase = (base) => runMember ? `${base}-${frameRepo}.md` : `${base}.md`
+  const memberFile = (base) => `${DIR}/${memberBase(base)}`
+  const memberMark = runMember ? `${frameRepo}.` : ''
   const open = [
     `Codebase root: ${SRC}.`,
     `Scope: ${SCOPE}.`,
     `Analysis directory: ${DIR}.`,
     guidance() ? `Direction from the person: ${sentence(guidance())}` : '',
     reviseNote() ? `Direction from the revise: ${sentence(reviseNote())}` : '',
-    hub() ? `The project is a hub of ${memberNames().length} members (${memberPaths().join(', ')}): every source file you cite is cited as <member path>/<file> - the member's directory under the project root, then the file's path inside it.` : '',
+    hub() ? (runMember
+      ? `This run's member is ${frameRepo} (${String(runMember.path || '')} under the project root): the codebase is that member's folder alone - every source file you read, cite and name is the member's, cited as <file> inside it. The run's analysis files are named apart from the hub-level map's: the map's inventory is written to ${memberFile('inventory')}, and the script itself names every module's analysis file module-${frameRepo}.<slug>.md, told apart from the hub-level map's files.`
+      : `The project is a hub of ${memberNames().length} members (${memberPaths().join(', ')}): every source file you cite is cited as <member path>/<file> - the member's directory under the project root, then the file's path inside it.`) : '',
   ].filter(Boolean).join(' ') + ' '
 
 
@@ -5025,7 +5049,8 @@ try {
     let map = await step('codebase-analyzer', 'map', SUBJ,
       open + invLine + 'Group every source file of the codebase into modules, each small enough to be read ' +
         'whole in one step, and name the stack, the entry points and the commands a developer runs.' +
-        (resumed ? ' inventory.md is in the analysis directory: return its table of modules.' : ''),
+        (runMember ? ` The map's inventory is written to ${memberFile('inventory')}.` : '') +
+        (resumed ? ` ${memberBase('inventory')} is in the analysis directory: return its table of modules.` : ''),
       { phase: 'Map', method: 'ingest-broad', stage: 'map', data: S_MODULE_MAP_DATA, dirty: resumed })
     let why = mapGate(map)
     if (why) {
@@ -5035,7 +5060,11 @@ try {
       why = mapGate(map)
       if (why) return { word: 'blocked', why: `The map of the codebase still fails the gate: ${why}.` }
     }
-    const modules = map.data.modules.map((m) => ({ ...m, slug: slugOf(m.name), id: `m-${slugOf(m.name)}` }))
+    // N3 (ORCH-1474): the slug carries the member's mark by the script's
+    // own hand, so the analysis file of a module the map names without the
+    // member is still the member run's (module-<member>.<slug>.md); a
+    // hub-level run's and a single project's slug is the base's.
+    const modules = map.data.modules.map((m) => ({ ...m, slug: `${memberMark}${slugOf(m.name)}`, id: `m-${slugOf(m.name)}` }))
     MODS = modules.map((m) => m.id)
     phase('Analyze')
     const jobs = modules.map((m) => ({ id: m.id, at: () =>
@@ -5140,7 +5169,7 @@ try {
     phase('Synthesize')
     if (!done.has('synthesis')) {
       const r = await step('codebase-analyzer', 'synthesis', SUBJ,
-        open + `Write the synthesis of the codebase as a whole. File: ${DIR}/synthesis.md.`,
+        open + `Write the synthesis of the codebase as a whole. File: ${memberFile('synthesis')}.`,
         { phase: 'Synthesize', method: 'ingest-synthesis' })
       const stop = stopOf(r, 'synthesis', 'the codebase')
       if (stop) return stop
@@ -5157,10 +5186,10 @@ try {
         ' The measured baseline: ' +
         JSON.stringify((LASTGATE.metrics && LASTGATE.metrics.baseline) || {})],
       ['contracts', 'product-owner', 'recover-contracts',
-        open + `Recover the contracts the code implements, marked as recovered, and the scenario seeds. Inventory: ${DIR}/inventory.md. ` +
+        open + `Recover the contracts the code implements, marked as recovered, and the scenario seeds. Inventory: ${memberFile('inventory')}. ` +
         `Product spec directory: ${PRODUCT}. Module map: ${ARCH}/modules.toml; a contract's subsystem is the one it gives the contract's module in the map.`],
       ['security', 'security-reviewer', 'security-review',
-        open + `Audit the codebase and its declared dependencies for security. Write the audit at ${DIR}/security.md. ` +
+        open + `Audit the codebase and its declared dependencies for security. Write the audit at ${memberFile('security')}. ` +
           `The commit reviewed: ${HEAD}.`],
     ]
     // The contracts row reads the module map and cites the subsystems the architecture row

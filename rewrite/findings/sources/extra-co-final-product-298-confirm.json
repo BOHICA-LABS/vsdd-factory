@@ -1,0 +1,62 @@
+[
+  {
+    "id": "co-final-product-298-C1-1",
+    "origin": "co-final-product-298, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/workflows/ingest.js",
+    "problem": "Caused by the fix of ORCH-1474. For a member's run, the opening's `Scope:` line is now prose: 'Scope: the api member's folder.' Every method of the run reads the scope as a path segment. methods/ingest-broad.md writes the inventory as `<project dir>/.factory/analysis/<scope>/inventory.md`, and the map's task names no inventory path. ingest-deepen writes `<scope>/<slug>.md` and ingest-synthesis writes `<scope>/synthesis.md`. agents/codebase-analyzer.md takes 'the scope (`codebase` or the reference's name)'. Taken at its word, the method makes the member's map write `.factory/analysis/the api member's folder/inventory.md`. The gate does not read that folder (gates/gate_ingest.py::_analysis_texts globs `*.md` in `.factory/analysis/codebase`), and the contracts row does not name it. It is on the path of ordinary use, the member's own run.",
+    "proposed_resolution": "Keep `Scope: ${SCOPE}.` byte for byte in every run (`codebase`, the folder the methods build paths from). The member's folder is already given by `Codebase root:` and by the member sentence. If the ruling's 'the prompts' scope' must ride that line, the map's task names its inventory file explicitly instead. The test in tests/workflows/ingest_member_run.test.mjs asserts `Scope: codebase.`, or the explicit inventory path, in a member run's map prompt, with one row of breaks.",
+    "packages": ["W9"],
+    "on_slice_path": true
+  },
+  {
+    "id": "co-final-product-298-C1-2",
+    "origin": "co-final-product-298, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_hub_state_frames.py",
+    "problem": "The default ruff rule set finds two problems the fix added to an edited file; the same file at the base aa9ff25e is clean. `uv run --no-sync ruff check --no-cache tests/unit/test_hub_state_frames.py` reports F401 (`tests.unit.test_co_final_product_298_round.plan_review_ok_local` imported but unused, line 744) and F811 (redefinition of `plan_review_ok_local` by the parameter of test_m2_the_baselined_members_refusal_levels_with_the_approval, line 749).",
+    "proposed_resolution": "Use `@pytest.mark.usefixtures(\"plan_review_ok_local\")` on the test in place of the parameter, and `# noqa: F401` on the import that makes the fixture visible. Or define a module-local fixture that wraps the round's. Then ruff with the default rules is clean on the file, as at the base.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-298-C1-3",
+    "origin": "co-final-product-298, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/workflows/ingest.md",
+    "problem": "The fix left spec sentences that do not say what the code does. (1) rewrite/spec/workflows/ingest.md, 'At a hub', line 39: '...; the hub-level run's prompts stand as a single project's do.' This contradicts lines 29 to 31 of the same section and the script: the hub-level run's prompts carry the hub sentence (<member path>/<file>) and ask one [[repo]] table a member. (2) rewrite/spec/topics/survey-at-a-hub.md still says 'A refused survey is the dispatcher's usage error, exit 2'. Beside it now stand two refusals that exit 1, with no exit code given for them: the hub-level ingest refused at an approved hub (survey_flush's Stop) and the unreadable approval (row_hub.py::_set_amendment's Stop). (3) The same page does not say that a healing checkpoint names the members it closed (ORCH-1600 rule (2)), although that rider lists this page.",
+    "proposed_resolution": "(1) Strike or correct the clause: the hub-level run's prompts are those the section's first sentence gives. (2) Add one clause to survey-at-a-hub.md: the hub-level ingest refusal at an approved hub and the unreadable approval stop with exit 1, with nothing opened. (3) Add one clause for the healing checkpoint's sentence, worded as the fix of ORCH-1600 settles it.",
+    "packages": ["W9", "S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-298-C1-4",
+    "origin": "co-final-product-298, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+    "problem": "The fix added four `except StoreError` branches that no test reaches. Only _set_amendment's is tested: no test stands in a spec_approved that raises for any of these. The four: state/hub.py::route::_approved returns False; state/surveys/ingest.py::survey_flush returns, so the hub-level run is admitted; state/surveys/ingest.py::checkpoint_run returns; state/surveys/row_hub.py::_baselined_refusal reads not-approved and answers the base remedy 'run survey ingest without --repo'. And survey_flush's branch admits a hub-level run where the approval cannot be read. In the same world, _set_amendment refuses a member's run as one that 'could not end'. The gate's own _refuse_approved asks the same reader and has no StoreError arm, so the admitted hub-level run cannot pass its gate either.",
+    "proposed_resolution": "In state/surveys/ingest.py::survey_flush, where spec_approved raises StoreError, refuse before the run opens, with exit 1 and the sentence family of _set_amendment ('the specification's approved state cannot be read (<the store's words>); ...'). Give each of the four branches a test through a spec_approved stand-in that raises StoreError, with a row of breaks each in next/tests/unit/co_final_product_298_breaks.json.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-298-C1-5",
+    "origin": "co-final-product-298, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/hub.py",
+    "problem": "The death world of ORCH-1600, after the approval: the hub's own unit is closed, the members are open, and their records stand whole at their heads. Suppose the dead run's lock is freed by hand, as the lock line offers ('to free it by hand: vsdd lock release --force'). Played: `vsdd status` then answers ingest {repo: api}, by ORCH-1567's rule (2), naming the member's own run. Its survey does not heal, because survey_flush returns for a run with a subject. Each member then spends a whole analysis, and its close reopens the approved spec decision. The hub-level survey, played on the same world, would close both members from the records that stand and answer multi {stage synthesize}. Following the route never reaches the heal.",
+    "proposed_resolution": "In state/hub.py::route's ORCH-1567 branch, where the hub's own ingest closure reads closed and the member's open closure holds a record the heal would take (state/surveys/ingest.py::_baseline_shortcoming answers ''), name the hub-level `ingest`, whose survey heals. Alternatively, the member-level ingest survey (row_hub.py::hub_usage, the ingest branch) calls close_members_baselines first and answers the heal when the member is then baselined. Test: death in a child, approve, lock release, then status and survey; no member's run opens. One row of breaks.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-298-C1-6",
+    "origin": "co-final-product-298, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py",
+    "problem": "Not caused by this unit's change; the file is not on its lines. This is (N2)'s third world, 'no amendment where one is owed', by another road. steps.py::_stamp_amendment catches a StoreError from run_set(amendment=True) after the run has opened and only appends a note. The member's run then proceeds without the amendment it is owed, and the ingest gate refuses it after its whole analysis (gate_ingest.measure asks record.get('amendment') is True).",
+    "proposed_resolution": "In state/surveys/steps.py::_stamp_amendment, a StoreError raises Stop with the sentence of row_hub.py::_set_amendment ('...the run would hold no amendment where one is owed and could not end'); the survey's Stop path releases the run (path H). Test: a run_set stand-in that raises StoreError; the survey answers exit 1 with run_id '' and no run is left open. One row of breaks.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

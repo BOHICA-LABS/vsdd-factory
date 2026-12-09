@@ -164,7 +164,12 @@ next = "wave"
 # line: kind `human`, the reason `the decisions: <ids>` and the ids (`<kind>.W-NN.<repo>@<cycle>`,
 # in the members' file order) in `args.decisions` (D10). With no cycle open and the walk answered
 # done or the brief line, a member without its baseline (its standing `ingest` closure) answers
-# `ingest`, with `args.repo` once another member's baseline stands.
+# `ingest`, with `args.repo` once another member's baseline stands; wherever the specification is
+# approved and a member holds no baseline, the `ingest` answer names the first member in file order
+# that holds no baseline, whatever the walk's own row answered (ORCH-1567) — except in the heal's
+# world, where the hub's own standing `ingest` closure reads closed and a member without its baseline
+# holds a record a hub-level run took with no run record of the member's own behind it: there the
+# answer is the hub-level `ingest`, whose survey's heal closes the members before any refusal.
 
 [[row]]
 condition = "A cycle is open: all waves closed (or, in a cycle with no plan, which is one whose route is trivial, bugfix or hotfix or whose kind is maintenance, a story admitted and every admitted one delivered or descoped), the release decision is absent, stale or revise, and verify has not converged on the current commit"

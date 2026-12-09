@@ -1,0 +1,32 @@
+[
+ {
+  "id": "co-final-product-298-r2-C1-1",
+  "origin": "co-final-product-298-r2, confirmation",
+  "severity": "major",
+  "where": "next/tests/unit/test_hub_state_frames.py",
+  "problem": "(K7)'s stop (ii) and (iii), measured, caused by the fix of co-final-product-298-C2-1's (K6): the pass's diff against since changes next/tests/unit/test_hub_state_frames.py::test_f_remedies, a file of which the notes say no line is this pass's and which check (8)'s list does not hold, and removes landed assertions beyond the cells (K7)(ii) names: in the cell where web's standing ingest closure is closed by hand with no record, the base's (4c8bdf87) `assert code == 2` and `\"its baseline stands\" in text`, with the round's three leveled-text assertions, are replaced by `assert code == 0`. The move itself is the ruling's ((K6)'s seat in row_hub.py::hub_usage accepts that member's survey): the mark's version of the test fails on since's product (`assert 2 == 0`, line 463) and since's version passes on since. The fixer named it first but did not take its lines out. Its new comment says the leveled refusal 'stands in the cells above'; the cells above are story cells: it stands in ::test_m2_the_baselined_members_refusal_levels_with_the_approval and in test_co_final_product_298_round.py::test_a_members_run_that_cannot_end_is_refused.",
+  "proposed_resolution": "The orchestrating session rules the cell. The way that weakens nothing: restore the cell byte for byte as on since and change only its arrangement, so that web holds its baseline as the one reader reads it: before the closure_update that closes web, write web's record (`from vsdd.gates.baseline import create`; `create(hub, \"ingest\", head=SH.hub_heads(hub)[\"web\"], repo=\"web\")`); then `survey ingest --repo web` is refused at exit 2 with 'its baseline stands', 'the specification is approved', no 'without --repo', and 'vsdd survey ingest --repo api', every landed assertion as on since; the ruled acceptance of the closed-without-record cell stays held by test_co_final_product_298_round.py::test_the_one_reader_reads_the_import_cell_alike. Break: row 298-baselined-refusal-not-leveled gains tests/unit/test_hub_state_frames.py::test_f_remedies. Or, if the session rules the edit in, it adds this cell to (K7)(ii)'s named cells and the file's hunk to the pass's lines, and the comment names where the leveled refusal stands.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-298-r2-C1-2",
+  "origin": "co-final-product-298-r2, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hub.py",
+  "problem": "(K7)'s stop (i), measured, caused by the fix ((K6)'s seat in row_hub.py::hub_usage): in the cell `ingest closed without its record` (co-final-product-284's builder `_hub_world(baselined=(\"api\",), closed_without_record=(\"web\",))`), through the real survey, checkpoint, status and survey feature on one export of since and one of the mark. since: `vsdd survey ingest --repo web` exit 2 'its baseline stands'; status ingest {}; `survey feature` exit 1 'baseline_exists: no baseline exists (a release, an ingest, or an import)'. mark: the hub-level survey prints `vsdd survey ingest --repo web`; typed, it is accepted (exit 0); the survey's take writes web's ingest record at the open (BL.read: None before, a record after) while web's standing closure already reads closed, so the one reader reads web baselined at once; the run ended `checkpoint --outcome failed` (no analysis, no review) leaves it so: status answers done, `survey feature` is ADMITTED (exit 0, a run opened), and `--repo web` is refused again with 'its baseline stands'. A member is counted baselined without its review and a run is admitted where since refuses, beyond the ruling's sentence, which moves the member's own survey in that cell and nothing else.",
+  "proposed_resolution": "For the orchestrating session's ruling, since it changes a closure's state: in state/surveys/row_hub.py::hub_usage's ingest branch, where the member's standing ingest closure reads closed and the one reader names the member (closed without its record), reopen that closure (state open) before the run opens, so that only the member's own close baselines it; or refuse there with a sentence that names the repair. Test in tests/unit/test_co_final_product_298_round.py: the cell, `vsdd survey ingest --repo web` typed and ended `--outcome failed`: the reader names web, status names ingest {repo: web}, `survey feature` is refused with baseline_exists; break row: the reopen taken out, red by the feature assertion.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-298-r2-C1-3",
+  "origin": "co-final-product-298-r2, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_209_round.py",
+  "problem": "Caused by the fix of co-final-product-298-C2-2: in ::test_records_forged_to_the_amendment_are_refused the hub-level kind left the loop, and with it its `ended = run_end(one, run_id)` and `assert ended.get(\"ended\"), (name, ended)`; the new hub-level block opens a run by locks.run_begin and never ends it. (K2) says no other assertion of the file moves and each re-ruled assertion is named with its old and new; the return names the survey's assertions and not this one.",
+  "proposed_resolution": "In the hub-level block, after `assert measured[\"error\"] == expected, measured`, add `ended = run_end(one, hub_run_id)` and `assert ended.get(\"ended\"), ended`, so the arm holds what the loop held; or name the drop with its old and new in the record. Break: run_end's call replaced by `{}`, red by the new assertion.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]

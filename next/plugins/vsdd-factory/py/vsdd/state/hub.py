@@ -488,10 +488,71 @@ def route(root, config, single):
     loops could name waits, the answer is the person's line with the open
     decisions listed (D10). With no cycle open, a member without its
     baseline answers ``ingest`` where the walk answered ``done`` or the
-    brief line."""
+    brief line; wherever the specification is approved and a member holds
+    no baseline, the ``ingest`` answer names the first such member,
+    whatever the walk's own row answered (ORCH-1567) — except in the
+    heal's world, where the hub's own standing ``ingest`` closure reads
+    closed and a member without its baseline holds a record the hub-level
+    run's gate took with no run of the member's own behind it: there the
+    hub-level ingest is the answer, its survey's heal closing the members
+    before any refusal (:func:`_heals_first`, C2-1's one predicate)."""
     from ..hub import names as _names
 
     root = root_of(root)
+
+    def _approved() -> bool:
+        """M1's reader: the specification is approved as the ingest gate's
+        own refusal reads it (:func:`vsdd.state.decisions.spec_approved`);
+        an unreadable answer is no approval, the base's road."""
+        from .decisions import spec_approved
+        from .store import StoreError
+
+        try:
+            yes, _detail = spec_approved(root)
+        except StoreError:
+            return False
+        return yes
+
+    def _waiting() -> list:
+        """M3's one reader, shared with the survey's refusals:
+        :func:`vsdd.state.surveys.ingest.members_without_baseline`."""
+        from .surveys.ingest import members_without_baseline
+
+        return members_without_baseline(root, config)
+
+    def _heals_first(waiting) -> bool:
+        """C1-5 (the confirm of ORCH-1600), the heal's rule as C2-1 settles
+        it: the hub-level ingest is named only where the hub's own standing
+        ``ingest`` closure reads closed — the built-in close wrote it
+        before the death — and a member that holds no baseline is one the
+        heal would take: a standing record of a hub-level run covers it and
+        no standing run record has the member as its subject
+        (:func:`vsdd.state.surveys.ingest._heal_takes`, the one predicate
+        with the survey's heal). A member whose own run failed, was
+        abandoned or stands open is never healed: it keeps the member's own
+        run of ORCH-1567's rule (2), as does a member whose record the heal
+        would not take (a member added after the approval among them)."""
+        from .cycles import STANDING, closure_read
+        from .store import StoreError
+        from .surveys.ingest import _heal_takes
+
+        try:
+            hub = closure_read(root, STANDING, "ingest", "")
+        except StoreError:
+            return False
+        if hub is None or str(hub.get("state", "")) != "closed":
+            return False
+        for name in waiting:
+            try:
+                record = closure_read(root, STANDING, "ingest", name)
+            except StoreError:
+                return False
+            if record is not None and str(record.get("state", "")) == "closed":
+                continue
+            if _heal_takes(root, name):
+                return True
+        return False
+
     answer = single()
     if not isinstance(answer, dict):
         return answer
@@ -505,12 +566,29 @@ def route(root, config, single):
     if command == "wave" and kind == "workflow":
         _answer_wave_repo(root, answer)
         return answer
+    if command == "ingest" and kind == "workflow":
+        # ORCH-1567's rule (2): wherever the specification is approved and
+        # a member holds no baseline, the route names the member, whatever
+        # the walk's own row answered. Where it is not approved the hub
+        # answers as today: the hub-level run is the road there. In the
+        # heal's world (C1-5) the hub-level run is named instead: its
+        # survey's heal closes the members before any refusal, where the
+        # member's own run spends a whole analysis and reopens the approved
+        # spec decision at its close.
+        waiting = _waiting()
+        if waiting and _approved():
+            if _heals_first(waiting):
+                return answer
+            answer["args"]["repo"] = waiting[0]
+        return answer
     brief_line = kind == "human" and command == "/vsdd-factory:brief"
     if _no_cycle_open(root) and (brief_line or (kind == "done" and not command)):
-        unbaselined = [name for name in _names(config) if not baselined(root, name)]
+        unbaselined = _waiting()
         if unbaselined:
             answer = {"kind": "workflow", "command": "ingest", "args": {}}
-            if any(baselined(root, name) for name in _names(config)):
+            # the one reader decides "a member holds its baseline" too (K6):
+            # a member baselined by an import counts here as anywhere else
+            if _approved() or len(unbaselined) < len(_names(config)):
                 answer["args"]["repo"] = unbaselined[0]
             return answer
     return answer

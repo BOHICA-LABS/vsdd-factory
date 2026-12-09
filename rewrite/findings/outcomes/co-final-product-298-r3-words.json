@@ -1,0 +1,8 @@
+[
+ {
+  "id": "co-final-product-298-r3-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "WORDS ALONE, by the fork of the orchestrating session that took the report of the unit's third pass (12:56 on 2026-12-09), before the seal: the comment in next/tests/unit/test_co_final_product_298_round.py::test_the_heal_names_the_member_it_declines that said `this test types no checkpoint` now says what the test types (db's own failed checkpoint and the dying run's) and what it does not (the dead hub-level run's checkpoint by hand after the heal, which test_the_checkpoint_beside_a_failed_run_closes_the_member holds). A comment alone: the file's syntax tree is the same before and after; no assertion, no product line and no row moved. The mark: co-final-product-298-r3-words.",
+  "where": "next/tests/unit/test_co_final_product_298_round.py"
+ }
+]

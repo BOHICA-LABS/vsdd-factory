@@ -1,0 +1,333 @@
+[
+ {
+  "id": "298-survey-heal-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+  "old": "    close_members_baselines(ctx, heal=True)\n    waiting = members_without_baseline(ctx.root, config)",
+  "new": "    waiting = members_without_baseline(ctx.root, config)",
+  "tests": [
+   "tests/unit/test_co_final_product_298_round.py::test_the_survey_heals_the_half_closed_hub"
+  ],
+  "why": "the break of ORCH-1600's rule (1): without the heal before the refusal the half-closed hub's survey refuses with the members' sentence missing and answers no `multi`, so a death at the hook leaves the members open behind a route that names a doomed run"
+ },
+ {
+  "id": "298-hub-refusal-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+  "old": "    raise Stop(_hub_refusal(waiting), code=1, fields={\"next\": route})",
+  "new": "    return",
+  "tests": [
+   "tests/unit/test_co_final_product_298_round.py::test_the_hubs_ingest_is_refused_and_the_member_named"
+  ],
+  "why": "the break of ORCH-1567's rule (1): without the refusal the survey opens the hub-level run its own gate refuses once the specification is approved, and a whole analysis is spent before the answer says so"
+ },
+ {
+  "id": "298-route-member-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/hub.py",
+  "old": "        waiting = _waiting()\n        if waiting and _approved():\n            if _heals_first(waiting):\n                return answer\n            answer[\"args\"][\"repo\"] = waiting[0]\n        return answer",
+  "new": "        return answer",
+  "tests": [
+   "tests/unit/test_hub_state_route.py::test_r_ingest_names_the_member_once_the_specification_is_approved"
+  ],
+  "why": "the break of ORCH-1567's rule (2): the walk's own ingest row passes with no member named, so at a hub whose specification is approved the route names a run the gate refuses"
+ },
+ {
+  "id": "298-hook-close-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+  "old": "    store_review_verdict(ctx)\n    close_members_baselines(ctx)",
+  "new": "    store_review_verdict(ctx)",
+  "tests": [
+   "tests/unit/test_hub_gates.py::test_ingest"
+  ],
+  "why": "the break of ORCH-1454's red-first: without the hook's close the real checkpoint baselines no member, and the test that no longer closes a member by its own hand finds SH.baselined false"
+ },
+ {
+  "id": "298-amendment-stop-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hub.py",
+  "old": "        raise Stop(\n            f\"--repo {repo}: the specification's approved state cannot be \"\n            f\"read ({exc}); the run would hold no amendment where one is \"\n            \"owed and could not end\"\n        ) from exc",
+  "new": "        approved = False",
+  "tests": [
+   "tests/unit/test_co_final_product_298_round.py::test_no_amendment_where_one_is_owed_is_refused"
+  ],
+  "why": "the break of ORCH-1473's (N2), its third world: without the refusal the row stamps no amendment and opens the run, which the gate refuses after its whole analysis"
+ },
+ {
+  "id": "298-baselined-refusal-not-leveled",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hub.py",
+  "old": "    if not approved:\n        return (head + \"; ingest runs once at a member: \"\n                \"run survey ingest without --repo\")",
+  "new": "    return (head + \"; ingest runs once at a member: \"\n            \"run survey ingest without --repo\")",
+  "tests": [
+   "tests/unit/test_hub_state_frames.py::test_m2_the_baselined_members_refusal_levels_with_the_approval",
+   "tests/unit/test_hub_state_frames.py::test_f_remedies"
+  ],
+  "why": "the break of the round's M2: without the leveling the refusal under an approved specification names the hub-level run its own gate refuses, the remedy that led the scout's leg into the doomed run (test_f_remedies added by the pass co-final-product-298-r2-2: the landed cell, its baseline record written, reads the leveled refusal at exit 2)"
+ },
+ {
+  "id": "298-member-root-out",
+  "file": "next/plugins/vsdd-factory/workflows/ingest.js",
+  "runner": "node",
+  "old": "    : (frameSrc || memberRoot || RUN.dir)",
+  "new": "    : (frameSrc || RUN.dir)",
+  "tests": [
+   "tests/workflows/ingest_member_run.test.mjs"
+  ],
+  "why": "the break of ORCH-1474's (N3): without the member's folder the member's run is given the hub's root, and it maps and analyses every member as the scout's leg played it"
+ },
+ {
+  "id": "298-member-sentence-out",
+  "file": "next/plugins/vsdd-factory/workflows/ingest.js",
+  "runner": "node",
+  "old": "    hub() ? (runMember\n      ? `This run's member is ${frameRepo} (${String(runMember.path || '')} under the project root): the codebase is that member's folder alone - every source file you read, cite and name is the member's, cited as <file> inside it. The run's analysis files are named apart from the hub-level map's: the map's inventory is written to ${memberFile('inventory')}, and the script itself names every module's analysis file module-${frameRepo}.<slug>.md, told apart from the hub-level map's files.`\n      : `The project is a hub of ${memberNames().length} members (${memberPaths().join(', ')}): every source file you cite is cited as <member path>/<file> - the member's directory under the project root, then the file's path inside it.`) : '',",
+  "new": "    hub() ? `The project is a hub of ${memberNames().length} members (${memberPaths().join(', ')}): every source file you cite is cited as <member path>/<file> - the member's directory under the project root, then the file's path inside it.` : '',",
+  "tests": [
+   "tests/workflows/ingest_member_run.test.mjs"
+  ],
+  "why": "the break of (N3)'s sentence: the member's run's prompts name no member and no analysis file named apart from the hub-level map's, so its analysis files collide with the hub's"
+ },
+ {
+  "id": "298-member-files-out",
+  "file": "next/plugins/vsdd-factory/workflows/ingest.js",
+  "runner": "node",
+  "old": "  const memberBase = (base) => runMember ? `${base}-${frameRepo}.md` : `${base}.md`\n  const memberFile = (base) => `${DIR}/${memberBase(base)}`",
+  "new": "  const memberFile = (base) => `${DIR}/${base}.md`",
+  "tests": [
+   "tests/workflows/ingest_member_run.test.mjs"
+  ],
+  "why": "the break of (N3)'s second half (the confirm of ORCH-1474): with the base's file names the member run's map, contracts, synthesis and security prompts name the hub-level run's own files, and the hub's first map is rewritten"
+ },
+ {
+  "id": "298-module-mark-out",
+  "file": "next/plugins/vsdd-factory/workflows/ingest.js",
+  "runner": "node",
+  "old": "    const modules = map.data.modules.map((m) => ({ ...m, slug: `${memberMark}${slugOf(m.name)}`, id: `m-${slugOf(m.name)}` }))",
+  "new": "    const modules = map.data.modules.map((m) => ({ ...m, slug: slugOf(m.name), id: `m-${slugOf(m.name)}` }))",
+  "tests": [
+   "tests/workflows/ingest_member_run.test.mjs"
+  ],
+  "why": "the break of the script's own mark (the confirm of ORCH-1474): the module slug is the bare slug again, so a module the map names without the member writes a file the hub-level map names too"
+ },
+ {
+  "id": "298-scope-plain-out",
+  "file": "next/plugins/vsdd-factory/workflows/ingest.js",
+  "runner": "node",
+  "old": "    `Scope: ${SCOPE}.`,",
+  "new": "    `Scope: ${runMember ? `the ${frameRepo} member's folder` : SCOPE}.`,",
+  "tests": [
+   "tests/workflows/ingest_member_run.test.mjs"
+  ],
+  "why": "the break of C1-1: a Scope line that is prose makes the method's `<scope>` a path segment that no reader reads, so the map writes its inventory where neither the gate nor the contracts row looks"
+ },
+ {
+  "id": "298-heal-stop-shape",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+  "old": "        message = _healed_sentence(closed)\n        declined = ctx.errors[before:]\n        if declined:\n            message += \"; \" + \"; \".join(declined)\n        raise Stop(message, fields={\"next\": route})",
+  "new": "        pass",
+  "tests": [
+   "tests/unit/test_co_final_product_298_round.py::test_the_survey_heals_the_half_closed_hub"
+  ],
+  "why": "the break of ORCH-1600's rule (1) as the confirm shaped it (C1): without the healed answer's checked-end shape the shipped script's survey branch does not end the run before any agent, and /vsdd-factory:ingest typed as the lock line says spends a whole analysis"
+ },
+ {
+  "id": "298-heal-notes",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+  "old": "        ctx.output[\"notes\"] = [_healed_sentence(closed)]",
+  "new": "        ctx.errors.append(_healed_sentence(closed))",
+  "tests": [
+   "tests/unit/test_co_final_product_298_round.py::test_the_healing_checkpoint_says_what_it_closed"
+  ],
+  "why": "the break of ORCH-1600's rule (2) as the confirm shaped it (C1): the sentence riding ctx.errors flips ok false and exit 1, and the healing checkpoint reads as a failed run — the finding's own headline"
+ },
+ {
+  "id": "298-storeerror-refusal-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+  "old": "        raise Stop(\n            \"the specification's approved state cannot be read \"\n            f\"({exc}); the run would hold no amendment where one is owed \"\n            \"and could not end\"\n        ) from exc",
+  "new": "        return",
+  "tests": [
+   "tests/unit/test_co_final_product_298_round.py::test_the_unreadable_approved_state_is_stood_up_for_every_reader"
+  ],
+  "why": "the break of C1-4's survey branch: with the base road an unreadable approved state opens a hub-level run that holds no amendment where one is owed and cannot end"
+ },
+ {
+  "id": "298-route-approved-reader-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/hub.py",
+  "old": "        try:\n            yes, _detail = spec_approved(root)\n        except StoreError:\n            return False\n        return yes",
+  "new": "        yes, _detail = spec_approved(root)\n        return yes",
+  "tests": [
+   "tests/unit/test_co_final_product_298_round.py::test_the_unreadable_approved_state_is_stood_up_for_every_reader"
+  ],
+  "why": "the break of C1-4's route branch: an unreadable approved state raises out of the route instead of reading no approval on the base's road"
+ },
+ {
+  "id": "298-checkpoint-run-storeerror-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+  "old": "    try:\n        record = closure_read(ctx.root, STANDING, \"ingest\", \"\")\n    except StoreError:\n        return",
+  "new": "    record = closure_read(ctx.root, STANDING, \"ingest\", \"\")",
+  "tests": [
+   "tests/unit/test_co_final_product_298_round.py::test_the_unreadable_approved_state_is_stood_up_for_every_reader"
+  ],
+  "why": "the break of C1-4's discriminator branch: an unreadable closure store raises out of the checkpoint instead of reading nothing"
+ },
+ {
+  "id": "298-baselined-refusal-storeerror-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hub.py",
+  "old": "    try:\n        approved, _detail = spec_approved(ctx.root)\n    except StoreError:\n        approved = False",
+  "new": "    approved, _detail = spec_approved(ctx.root)",
+  "tests": [
+   "tests/unit/test_co_final_product_298_round.py::test_the_unreadable_approved_state_is_stood_up_for_every_reader"
+  ],
+  "why": "the break of C1-4's refusal branch: an unreadable approved state raises out of the refusal instead of standing byte for byte as the base gave it"
+ },
+ {
+  "id": "298-heal-route-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/hub.py",
+  "old": "        if waiting and _approved():\n            if _heals_first(waiting):\n                return answer\n            answer[\"args\"][\"repo\"] = waiting[0]",
+  "new": "        if waiting and _approved():\n            answer[\"args\"][\"repo\"] = waiting[0]",
+  "tests": [
+   "tests/unit/test_co_final_product_298_round.py::test_the_survey_heals_the_half_closed_hub"
+  ],
+  "why": "the break of C1-5: in the heal's world the route names the member's own run, which spends a whole analysis and reopens the approved spec decision at its close, where the hub-level run's survey heals before any refusal"
+ },
+ {
+  "id": "298-heal-predicate-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+  "old": "        if heal and not _heal_takes(ctx.root, name):\n            ctx.errors.append(\n                f\"the member {name} stays open: its own run stands behind \"\n                f\"its record; run survey ingest --repo {name}\")\n            continue",
+  "new": "        if False:\n            ctx.errors.append(\n                f\"the member {name} stays open: its own run stands behind \"\n                f\"its record; run survey ingest --repo {name}\")\n            continue",
+  "tests": [
+   "tests/unit/test_co_final_product_298_round.py::test_a_failed_members_own_run_is_not_healed",
+   "tests/unit/test_co_final_product_298_round.py::test_a_members_run_dead_after_its_gate_is_not_healed",
+   "tests/unit/test_co_final_product_298_round.py::test_the_heal_names_the_member_it_declines"
+  ],
+  "why": "the break of C2-1's (K1): without the one predicate the heal takes a member whose record its own failed or dead run took, and the member is counted baselined without its review (re-anchored by the pass co-final-product-298-r2-2, whose heal-only gating named the declined member beside the check)"
+ },
+ {
+  "id": "298-resumed-bare-name-out",
+  "file": "next/plugins/vsdd-factory/workflows/ingest.js",
+  "runner": "node",
+  "old": "        (resumed ? ` ${memberBase('inventory')} is in the analysis directory: return its table of modules.` : ''),",
+  "new": "        (resumed ? ' inventory.md is in the analysis directory: return its table of modules.' : ''),",
+  "tests": [
+   "tests/workflows/ingest_member_run.test.mjs"
+  ],
+  "why": "the break of ORCH-1474's class ((K3)): a resumed member run is told the hub-level map's bare file name, so it returns the hub's module table and maps and analyses every member"
+ },
+ {
+  "id": "298-notes-on-every-close",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+  "old": "    if closed and getattr(ctx, \"hub_closed_before\", False):",
+  "new": "    if closed:",
+  "tests": [
+   "tests/unit/test_co_final_product_298_round.py::test_the_healing_checkpoint_says_what_it_closed"
+  ],
+  "why": "the break of ORCH-1600's bound ((K4)): the notes laid on every close makes the ordinary hub-level close carry the heal's sentence, whose answer no longer reads byte for byte as the base's"
+ },
+ {
+  "id": "298-reader-rule-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+  "old": "    from .feature import members_without_baseline as _feature_reads\n\n    del config\n    return list(_feature_reads(root))",
+  "new": "    from ... import hub as vh\n    from .. import hub as sh\n\n    return [name for name in vh.names(config)\n            if not sh.baselined(root, name)]",
+  "tests": [
+   "tests/unit/test_co_final_product_298_round.py::test_the_one_reader_reads_the_import_cell_alike"
+  ],
+  "why": "the break of (K6): with the unit's own rule back the member baselined by an import is named where the feature's precondition reads it baselined, and a member whose ingest closure is closed without its record is read baselined where the reader of record would name it"
+ },
+ {
+  "id": "298-row-reopen-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hub.py",
+  "old": "        _reopen_taken_closure(ctx, repo)",
+  "new": "        pass",
+  "tests": [
+   "tests/unit/test_co_final_product_298_round.py::test_the_taken_run_reopens_the_member_closure"
+  ],
+  "why": "the break of the pass co-final-product-298-r2-2's cell `ingest closed without its record`: without the reopen the take writes its record under the closed closure, and a member whose own run then failed is counted baselined without its review (the status names the next stage and survey feature is admitted)"
+ },
+ {
+  "id": "298-ordinary-close-gated",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+  "old": "        if heal and not _heal_takes(ctx.root, name):",
+  "new": "        if not _heal_takes(ctx.root, name):",
+  "tests": [
+   "tests/unit/test_co_final_product_298_round.py::test_the_ordinary_close_baselines_whose_record_stands"
+  ],
+  "why": "the break of C2-1's second-pass part (1): the one predicate applied at the ordinary close leaves a member whose record its own failed run took open, silently, where since closes it — a whole extra member run stands between the approval and the route's multi"
+ },
+ {
+  "id": "298-no-cycle-seat-old-rule",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/hub.py",
+  "old": "            if _approved() or len(unbaselined) < len(_names(config)):",
+  "new": "            if _approved() or any(baselined(root, name) for name in _names(config)):",
+  "tests": [
+   "tests/unit/test_co_final_product_298_round.py::test_the_no_cycle_seat_asks_the_one_reader"
+  ],
+  "why": "the break of (K6) at the route's last branch: with the base's any(baselined(...)) back, a member baselined by an import is read unbaselined there and a member whose ingest closure reads closed without its record is read baselined, so the unapproved done walk names the wrong member or none"
+ },
+ {
+  "id": "298-heal-fault-true",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+  "old": "    except (StoreError, OSError):\n        return False",
+  "new": "    except (StoreError, OSError):\n        return True",
+  "tests": [
+   "tests/unit/test_co_final_product_298_round.py::test_a_run_record_that_does_not_parse_is_not_taken"
+  ],
+  "why": "the break of C2-1's second-pass part (3): a run record that does not parse read as `the member is taken` has the heal guess past a run store it cannot read whole"
+ },
+ {
+  "id": "298-forged-run-end-out",
+  "file": "next/tests/unit/test_co_final_product_209_round.py",
+  "old": "    ended = run_end(one, hub_run_id)\n    assert ended.get(\"ended\"), ended",
+  "new": "    ended = {}\n    assert ended.get(\"ended\"), ended",
+  "tests": [
+   "tests/unit/test_co_final_product_209_round.py::test_records_forged_to_the_amendment_are_refused"
+  ],
+  "why": "the break of the pass co-final-product-298-r2-2's restored end: the hub-level kind's opened run is never ended and the assert that says so is lost"
+ },
+ {
+  "id": "298-checkpoint-predicate-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+  "old": "    store_review_verdict(ctx)\n    close_members_baselines(ctx)",
+  "new": "    store_review_verdict(ctx)\n    close_members_baselines(ctx, heal=bool(getattr(ctx, \"hub_closed_before\", False)))",
+  "tests": [
+   "tests/unit/test_co_final_product_298_round.py::test_the_rerun_after_a_drop_closes_the_member",
+   "tests/unit/test_co_final_product_298_round.py::test_the_rerun_after_a_drop_closes_behind_a_killed_run",
+   "tests/unit/test_co_final_product_298_round.py::test_the_checkpoint_beside_a_failed_run_closes_the_member"
+  ],
+  "why": "the break of the r3 ruling (T1), the predicate asked at the checkpoint again: the close of a hub-level run typed again after a drop of the specification gates on ctx.hub_closed_before, leaves a member whose own failed or killed run stands behind its record open, and answers exit 1 where the base closes the member"
+ },
+ {
+  "id": "298-usage-reopen-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hub.py",
+  "old": "            if repo not in members_without_baseline(ctx.root, config):\n                raise Refuse(_baselined_refusal(ctx, repo))\n        _try_site(ctx, sh, lambda: sh.site(ctx.root, repo))",
+  "new": "            if repo not in members_without_baseline(ctx.root, config):\n                raise Refuse(_baselined_refusal(ctx, repo))\n            _reopen_taken_closure(ctx, repo)\n        _try_site(ctx, sh, lambda: sh.site(ctx.root, repo))",
+  "tests": [
+   "tests/unit/test_co_final_product_298_round.py::test_the_refused_survey_leaves_the_member_closure"
+  ],
+  "why": "the break of the r3 ruling (T2), the reopen back in the usage row: a survey whose later rows refuse — the member's checkout moved away among them — writes state, reopening a standing closure the base leaves closed with its stamp"
+ },
+ {
+  "id": "298-reopen-frame-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hub.py",
+  "old": "    if ctx.frame.workflow != \"ingest\":\n        return\n    repo = str(getattr(ctx.args, \"repo\", \"\") or \"\")",
+  "new": "    repo = str(getattr(ctx.args, \"repo\", \"\") or \"\")",
+  "tests": [
+   "tests/unit/test_co_final_product_298_round.py::test_other_frames_leave_the_member_closure_unwritten"
+  ],
+  "why": "the break of hub_reopen_taken's frame condition: the take's reopen stands at every frame's run with --repo at a hub — survey multi --repo web and survey maintain --repo web reopen the member's standing ingest closure at begin, a frame that holds no take, and the closure reads open where the base keeps it closed with its stamp"
+ },
+ {
+  "id": "298-contracts-row-inventory-twin-out",
+  "file": "next/plugins/vsdd-factory/workflows/ingest.js",
+  "old": "and the scenario seeds. Inventory: ${memberFile('inventory')}. ` +",
+  "new": "and the scenario seeds. Inventory: ${memberFile('synthesis')}. ` +",
+  "tests": [
+   "tests/unit/test_ingest_tasks_products.py::test_contracts_row_names_the_product_directory_and_the_module_map"
+  ],
+  "why": "the break of the contracts row's inventory sentence: the row names the synthesis file through the twin in the inventory's place, and the landed test of the row's sentence (levelled by the repair of the unit's join: the sentence in the script's source words since ORCH-1474) fails by its first assertion"
+ },
+ {
+  "id": "298-member-base-no-member-arm-moved",
+  "file": "next/plugins/vsdd-factory/workflows/ingest.js",
+  "old": "  const memberBase = (base) => runMember ? `${base}-${frameRepo}.md` : `${base}.md`",
+  "new": "  const memberBase = (base) => runMember ? `${base}-${frameRepo}.md` : `${base}-hub.md`",
+  "tests": [
+   "tests/unit/test_ingest_tasks_products.py::test_contracts_row_names_the_product_directory_and_the_module_map"
+  ],
+  "why": "the break of the twin's no-member arm: a single project's and a hub-level run's analysis files get another name than the base's, so the contracts row's inventory is no longer ${DIR}/inventory.md where the run has no member; the landed test holds that by reading the two twins' own lines"
+ }
+]
