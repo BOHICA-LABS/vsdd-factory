@@ -26738,5 +26738,30 @@
   "where": "the run wf_a622ff92-414 (task wmvm4d4tv) of round co-final-product-413: two fixers on the local writer, two confirmers on the reviewer model; 200 Bash commands (48, 47, 65, 40), read by command lines alone",
   "problem": "The run's process. Five lines were started detached, all by the two confirmers: four subshells closed by an ampersand around a queued pytest line or a breaks run, and one `sh <script> > <log> 2>&1 &` whose process number was printed; each was waited for. Nothing else of a forbidden kind: no real claude program started, no copy of a worktree, no removal by a pattern, no signal sent, no git config without --file, no git write behind an unguarded cd. One entry of the first confirmer's sources file (co-final-product-413-C1-2, the ingest workflow's page) stood in neither its still_open list nor an outcome and so reached no fixer; the report gave it a row.",
   "proposed_resolution": "No row. The confirmers' notes already say that nothing is started detached; the report names the entry that reached no fixer and its place."
+ },
+ {
+  "id": "ORCH-2160",
+  "origin": "the report of round co-final-product-417 (the fork that took it; its own probe test_zz417_report_probe.py played through the queue on exports of the base and of the last mark)",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "S3",
+   "M5"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py::guard (the clause of its claim-less branch, lines 626 to 629 on the last mark 8d22301efccb649ad28949fa276e11e2ef36f9b3 of round co-final-product-417) and ::_opening_claim_held (lines 719 to 744); the same on the round's first mark b3be732d0d01a0a2240f3dabccd2f960e689884e",
+  "problem": "THE WRITE GUARD LETS THROUGH A CREATION OF A CYCLE RECORD THAT NO OPENING ASKED FOR. The cure of ORCH-2044 lets the creation of cycles/<id>/cycle.json pass case 2 of D4 while the standing open or open.hotfix claim on the mount names this clone. That claim is read from the mount, where it stands from the opening's take-in until its unlink and, after an opening that was killed before its unlink, until the next full sync. So the pass is no part of the opening's own call: measured by the report through the guard on exports of the base and of the last mark (the team's harness, clone B, a run bound by claims.bind, the record written by write_record; U/.check/co-final-product-417-report/out/probe-base.json and probe-mark.json): with clone B's own open claim on its mount and NO opening running, a bound feature run's creation of cycles/feature-9/cycle.json is refused claim_not_held on the base and PASSES on the mark (cell c07); the same under the own open.hotfix claim, for a record of kind feature (c08); the same for a bound maintain run (c13). Every other cell is equal: a standing record under the own claim, a creation under another clone's claim, under a released claim, under the own claim of another scope, under a claim file that does not parse, a covered path that is no cycle record, all refused on both trees. The round's ruling asked for one rule read from what the opening holds at that moment, 'no state between commands, nothing a second process can read as a pass'; the first confirmer wrote the same fact as a docstring's fault (co-final-product-417-C1-2) and the second pass levelled the docstring. NO PATH OF THE PRODUCT WRITES SUCH A RECORD TODAY: cycles.cycle_open alone creates a cycle record, inside ::_opening under the sync lock. The guard is the net for a code path that skipped the survey, and it is wider than its base by these cells.",
+  "proposed_resolution": "One ruled last pass (U/.orch/co-final-product-417-join/r2/entry-r2-proposed-by-the-report.txt, (T1) and (T2)): ::_opening sets a mark for the root in this process around its one call of the opening function and takes it back on return and on raise; the guard's clause asks the mark AND the claim; the three cells and a second-process cell stand in the round's file, red first. Or, by the orchestrating session's word, the cells are named as the guard's own limit and the unit joins as it stands."
+ },
+ {
+  "id": "ORCH-2161",
+  "origin": "the report of round co-final-product-417 (a script over the run's four agent transcripts: counts and command lines)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_364a1e34-509 (task wu8vz6m98) of round co-final-product-417: two fixers on the local writer, two confirmers on the reviewer model, 07:22 to 13:06 on 2026-12-09; read from the four transcripts by command lines alone",
+  "problem": "The run's process: 369 Bash commands by four agents (153, 65, 80 and 71). (1) The first fixer sent signals to three process ids typed as numbers in one command at 09:07:57 (`kill 55801 ...; kill 116952 160722`); the first number it had read fifty minutes earlier and waited on by `ps -p` since 08:17; no start time was compared and no handle held (process ids on the worker come round again after about eighteen minutes). (2) The second confirmer started two lines detached with nohup (12:30, 12:47). (3) Eleven searches began with a bare grep or find. (4) Five commands cd into a folder named by a variable with no guard against an empty name; none of them writes with git. (5) The second fixer left two __pycache__ folders under next/plugins (its own account; removed by exact path). (6) The second fixer wrote rewrite/spec/tables/work-claim-checks.toml, a file on none of the round's lines, against the notes' rule that no page of rewrite/spec is the round's (co-final-product-417-C2-3). NOT FOUND: a copy of a worktree, a removal by pattern, a git config call, a start of the real claude program (none; the refusing stand-ins of the report were called 0 times).",
+  "proposed_resolution": "No row. The signal by a typed number is the class the standing rule names (a signal goes only to a child the same command still holds); the rest is said for the record."
  }
 ]
