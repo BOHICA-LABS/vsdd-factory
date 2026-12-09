@@ -9599,3 +9599,13 @@ co-final-product-386  hunk next/tests/unit/test_co_final_product_344_round.py
 # WHO HOLDS THEM (U/.orch/sweeps/holders_of.py, read for this report: U/.check/co-final-product-363-report/out/holders.txt): both files: co-final-product-238 alone (LANDED, its worktree not yet dropped); no unit at work in either.
 co-final-product-363  hunk next/tests/unit/test_fix_baseline_exit.py
 co-final-product-363  hunk rewrite/spec/records/baseline.md
+
+# The round co-final-product-387 (2026-12-08; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-387  own  rewrite/findings/outcomes/co-final-product-387*.json
+co-final-product-387  own  next/tests/unit/test_co_final_product_387_round.py
+co-final-product-387  own  next/tests/unit/co_final_product_387_breaks.json
+co-final-product-387  hunk next/tests/conftest.py
+co-final-product-387  hunk next/tests/unit/test_team_claims_take.py
+co-final-product-387  hunk next/tests/unit/test_co_final_product_351_round.py
+co-final-product-387  hunk next/tests/unit/co_final_product_351_breaks.json
