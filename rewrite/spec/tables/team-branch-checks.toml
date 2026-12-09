@@ -60,4 +60,4 @@ git's line. Any other head means something arrived, which the steps above bring 
 fails as well, nothing is recorded or put back, the result lists the story as not pushed; the next
 survey measures where the `runs` cell has it look, and a first push whose answer and fetch were both
 lost is measured at the branch's next push."""
-unmeasured = "A hand commit made in the story's worktree on the holder's own clone. It is a commit of that story like any other, and the review loop covers it as new commits"
+unmeasured = "A commit made in the story's worktree on the holder's own clone that no step of the story recorded: the survey of the run that runs the story writes it into delivery.hand_commits (T-ITEMS); one made between two steps of a live run is the next step's head and is not named."

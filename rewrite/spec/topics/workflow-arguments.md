@@ -38,4 +38,6 @@ A lint test checks that every free-text value in a `relay()` command went throug
 for identifiers only.
 
 Argument names in `parseArgs()` are conformance fixtures. Every workflow also accepts `repo`, the name
-of a repository in a multi-repository project ([[topic:multi-repo]]).
+of a repository in a multi-repository project ([[topic:multi-repo]]). `cycle` is no typed name of
+`spec`, `plan` and `wave`: a next that carries it, where a hotfix cycle stands beside another, is run
+through `/vsdd-factory:drive`.

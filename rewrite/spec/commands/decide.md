@@ -40,8 +40,8 @@ still owe every other dependency ([[topic:story-admission]]). At the settle, bef
 taken the unit out, the words are conditional: `S-9.02 and S-9.04 name S-9.01 as a dependency: once the
 wave survey has taken S-9.01 out, they no longer wait on it.` The survey's unit step, after it writes
 the descope, answers them outright: `S-9.02 and S-9.04 name S-9.01 as a dependency and no longer wait
-on it.` The same sentence is answered where the person types the decision in the session: the hook that
-captures the typed command appends, behind the recorded one, the fixed sentence `the stories that named
+on it.` Where the person types the decision in the session, the hook that captures the typed command
+appends, behind the recorded one, a fixed sentence that names no story: `the stories that named
 <story> as a dependency no longer wait on it once the wave survey has taken it out; that survey names
 them.` It names no story because the hook reads no catalogue inside its four-second deadline; the wave
 survey's unit step names them.
