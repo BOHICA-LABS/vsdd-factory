@@ -10135,3 +10135,34 @@ co-final-product-419  hunk next/tests/unit/test_events.py
 
 # co-final-product-422-r2, ONE PATH LINE IF (Q2) IS TAKEN (the report's fork; a fact for the git-floor job, the round's own file).
 co-final-product-422  own  next/tests/gitfloor/test_co_final_product_422_trailers_fact.py
+
+# The round co-final-product-424 (2026-12-09; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+# BUT, RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-375: this round changes next/plugins/vsdd-factory/py/vsdd/hooks/writes.py in the lines its notes name and no other; whichever is joined second is replayed over the other.
+co-final-product-424  own  rewrite/findings/outcomes/co-final-product-424*.json
+co-final-product-424  own  next/tests/unit/test_co_final_product_424_round.py
+co-final-product-424  own  next/tests/unit/co_final_product_424_breaks.json
+co-final-product-424  hunk next/plugins/vsdd-factory/py/vsdd/hooks/writes.py
+co-final-product-424  hunk next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py
+co-final-product-424  hunk rewrite/spec/rules/write-scopes.md
+co-final-product-424  hunk rewrite/spec/topics/information-walls.md
+co-final-product-424  hunk next/tests/hooks/test_walls_write_shell.py
+co-final-product-424  hunk next/tests/hooks/test_writes.py
+co-final-product-424  hunk next/tests/unit/co_final_product_303_breaks.json
+co-final-product-424  hunk next/tests/unit/co_final_product_357_breaks.json
+co-final-product-424  hunk next/tests/hooks/fix_shell_variable_targets_breaks.json
+
+# The round co-final-product-425 (2026-12-09; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+# BUT, RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-375: this round changes next/plugins/vsdd-factory/py/vsdd/hooks/writes.py in the lines its notes name and no other; whichever is joined second is replayed over the other. RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-424: this round changes next/plugins/vsdd-factory/py/vsdd/hooks/writes.py, next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py, rewrite/spec/topics/information-walls.md, next/tests/hooks/test_writes.py, next/tests/hooks/test_walls_write_shell.py, next/tests/unit/co_final_product_357_breaks.json, next/tests/unit/co_final_product_303_breaks.json in the lines its notes name and no other; whichever is joined second is replayed over the other.
+co-final-product-425  own  rewrite/findings/outcomes/co-final-product-425*.json
+co-final-product-425  own  next/tests/unit/test_co_final_product_425_round.py
+co-final-product-425  own  next/tests/unit/co_final_product_425_breaks.json
+co-final-product-425  hunk next/plugins/vsdd-factory/py/vsdd/hooks/writes.py
+co-final-product-425  hunk next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py
+co-final-product-425  hunk rewrite/spec/topics/information-walls.md
+co-final-product-425  hunk next/tests/hooks/test_writes.py
+co-final-product-425  hunk next/tests/hooks/test_walls_write_shell.py
+co-final-product-425  hunk next/tests/unit/test_co_final_product_357_round.py
+co-final-product-425  hunk next/tests/unit/co_final_product_357_breaks.json
+co-final-product-425  hunk next/tests/unit/co_final_product_303_breaks.json

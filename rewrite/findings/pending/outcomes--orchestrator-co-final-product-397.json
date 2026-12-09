@@ -1,0 +1,50 @@
+[
+ {
+  "id": "co-final-product-285-r4-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Two tests through the real commands hold the two conditions of the review's point that no test held: test_the_blocked_direct_after_the_review_owes_the_review (a person's direct on the cycle's blocked.feature decision owes the review again) and test_the_second_receipt_after_a_revise_owes_the_review (a second request received after a settled revise counts from its own receipt), each with a row of the table (co-final-product-285-r4-2-unit-of-the-revise-point, co-final-product-285-r4-2-receipt-side-of-the-max); the breaks tool reads the table 31 of 31 held on the last mark. THE WHOLE SUITE OF THE JOINED TREE 284ae2be8498bc417ae4b2ed515277c817d8d9f5 (co-final-product-397-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30711, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_285_round.py, next/tests/unit/co_final_product_285_breaks.json"
+ },
+ {
+  "id": "co-final-product-285-r4-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The docstrings of feature.close_rule and feature._review_entered (with its comment and the constant's own comment) and of settle._amend_review and settle._amend_review_checkpoint say the point the predicate counts from: the later of the request's receipt and the newest settled revise, hold or direct of a decision of the cycle's feature frame. Words alone: the syntax tree of settle.py without docstrings is the base's. THE WHOLE SUITE OF THE JOINED TREE 284ae2be8498bc417ae4b2ed515277c817d8d9f5 (co-final-product-397-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30711, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py, next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py"
+ },
+ {
+  "id": "co-final-product-285-r4-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "The checkpoint's sentence AMEND_REVIEW_OWED now reads `the amendment's review is owed: no run begun at or after the later of the request's receipt and the newest settled revise, hold or direct of a decision of the cycle's feature frame entered it`, and rewrite/spec/topics/amendments.md says the same point and that a person's direct on the cycle's blocked.feature owes the review again (3,424 bytes); the two pin tests moved with the words, an exact equality and a whole phrase. THE ONE THING A PERSON READS DIFFERENTLY: the end of that one sentence; no exit status, status, decision or done list moves (the report: the syntax tree of feature.py without docstrings is the base's but for that string; 42 worlds through the real survey, checkpoint and settle, 39 equal whole and 3 moved in those words alone). THE WHOLE SUITE OF THE JOINED TREE 284ae2be8498bc417ae4b2ed515277c817d8d9f5 (co-final-product-397-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30711, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py::AMEND_REVIEW_OWED, rewrite/spec/topics/amendments.md, next/tests/unit/test_co_final_product_285_round.py"
+ },
+ {
+  "id": "ORCH-1960",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT CURED IN 1.0 BY THE RULING OF 07:03 ON 2026-12-09 (way (a)): its product change was built twice in round co-final-product-397, each build refused a run that played exactly what its survey handed, and it left the unit in the ruled second pass; the checkpoint answers as on the base. It is the named limit H77 of 1.0 (entered at that ruling); its sentence for rewrite/spec/workflows/feature.md is ORCH-2061 (a spec entry); its rider waits behind 1.0 with the addition of the join folder's after-1-0/ (the road rule and the 32 worlds). In its place the round file holds four tests through the real commands that both builds broke (a run that plays what its survey hands after a person's revise is granted spec: test_r4_delta_handed_one_pass, test_r5_delta_handed_with_scenarios_check, test_r13_revise_names_a_skipped_stage, test_p3_plain_evolve_handed), each green on the base's product and red on the build that left. THE WHOLE SUITE OF THE JOINED TREE 284ae2be8498bc417ae4b2ed515277c817d8d9f5 (co-final-product-397-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30711, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py::close_rule (as on the base); U/.orch/leftovers/named-limits-of-1-0/LIST.txt, H77"
+ },
+ {
+  "id": "co-final-product-397-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "An entry of the build that left (the answer named records and names that are no stage as stages owed: a dead end): the code it names left the unit with the product change of ORCH-1960 (the ruling's way (a)); test_r4_delta_handed_one_pass holds through the real commands that a run that plays what it is handed where the review loop converges at its first pass is granted spec. THE WHOLE SUITE OF THE JOINED TREE 284ae2be8498bc417ae4b2ed515277c817d8d9f5 (co-final-product-397-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30711, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py (the base's again but for the ruled words), next/tests/unit/test_co_final_product_285_round.py"
+ },
+ {
+  "id": "co-final-product-397-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "An entry of the build that left (its scope over a cycle with no amendment was the orchestrating session's to rule): the wide row and its guard left with the product change, so the plain road reads as on the base; test_p3_plain_evolve_handed and test_r13_revise_names_a_skipped_stage hold it through the real commands. The first confirmer of the pass found test_p3 green on the build that left (the helper played a review the script would not); the second fixer made the helper play what the survey hands (`if \"review\" not in done`), red on that build and green on the base and the mark; the second confirmer confirmed. THE WHOLE SUITE OF THE JOINED TREE 284ae2be8498bc417ae4b2ed515277c817d8d9f5 (co-final-product-397-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30711, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_285_round.py::_granted_next, ::test_p3_plain_evolve_handed, ::test_r13_revise_names_a_skipped_stage"
+ },
+ {
+  "id": "co-final-product-397-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "An entry of the build that left (no page said the stages' answer): the answer left the product, and the sentence the first round added for it left rewrite/spec/topics/amendments.md by (T3) of the ruling; the page says the review's point alone, as co-final-product-285-r4-C2-2 worded it; the page's blob on the last mark is the round's first mark's, byte for byte. THE WHOLE SUITE OF THE JOINED TREE 284ae2be8498bc417ae4b2ed515277c817d8d9f5 (co-final-product-397-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30711, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/topics/amendments.md"
+ },
+ {
+  "id": "co-final-product-397-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "An entry of the build that left (a blocker of that build: the review was owed on every run whose last record is the scenarios check): the code it names left the unit; test_r5_delta_handed_with_scenarios_check holds through the real commands that such a run is granted spec. THE WHOLE SUITE OF THE JOINED TREE 284ae2be8498bc417ae4b2ed515277c817d8d9f5 (co-final-product-397-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30711, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py (the base's again but for the ruled words), next/tests/unit/test_co_final_product_285_round.py"
+ }
+]
