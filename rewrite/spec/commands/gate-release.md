@@ -28,11 +28,15 @@ registry serves nothing of leaves the rows judged as before with `metrics.baseli
 that cannot be applied fails the suite row loud and leaves the lint row judged as without the baseline,
 `metrics.baseline_error` naming it. The wave gate's judge keeps the command's own exit line where nothing in
 the command's report accounts for its non-zero exit (the suite's report names no failed case, the lint part
-is in mode ids and its report names no finding, or the part's run ended by a signal — the suite's part in
+is in mode ids and its report names no finding, or the part's run ended by a signal — a negative status,
+which a runner answers where it exec'd its program, or the shell's own 128 plus the signal's number, 129 up
+to 128 + the system's highest signal number, where the lane's shell did not, the reading's limits as the
+wave gate's page states them — the suite's part in
 a mode other than exit, the lint part in mode ids), as without the baseline; a lint part in mode exit that ran is judged by the wave gate's judge
 alone; a lint that did not run fails the row with its own line, `lint did not run`; a part that failed at
 the baseline and has no report excuses the suite's exit only while the command exits with the status the
-record holds, a record that holds a negative value excusing nothing ([[record:baseline]]); and a lint part
+record holds, a record that holds a death by signal in either shape (a negative value, or the shell's
+129 up to 128 + the highest signal's number) excusing nothing ([[record:baseline]]); and a lint part
 in mode ids whose report cannot be read does not pass. The release gate adds
 no rule of its own to the judge's answer.
 

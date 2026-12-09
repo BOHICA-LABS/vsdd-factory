@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import hashlib
 import re
+import signal
 from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -49,6 +50,36 @@ from ..state.store import (
 from .junit import JUnitError, read_report
 
 __all__: list[str] = []
+
+#: The base a shell adds to a program's status when the program itself was
+#: ended by a signal (POSIX): the lane's ``/bin/sh -c`` answers the end of a
+#: program it did not ``exec`` with 128 plus the signal's number — SIGKILL's
+#: 137, SIGTERM's 143 (ORCH-1803).
+SHELL_STATUS_BASE = 128
+
+
+def signal_ended(code: int) -> bool:
+    """Whether a status reads as a death by signal: a negative value — the
+    process the signal ended, the signal's number its magnitude (ORCH-811's
+    closing rule: a negative value is never a status) — or, the shell's
+    shape of the same end, a positive status of 128 plus the signal's
+    number, 129 up to 128 + the highest signal's number, read off the system
+    here at the judging, never typed (ORCH-1803). The highest signal's
+    number comes from the system's own signal names — ``valid_signals()``,
+    64 on Linux, 31 on macOS — for the signal module of a system defines no
+    ``SIGRTMAX`` at all there (C1-1). A -1 heard here is the did-not-run
+    sentinel where its caller holds one: the decision arms that use this
+    reading exclude it before it is asked."""
+    if code < 0:
+        return True
+    return SHELL_STATUS_BASE < code <= SHELL_STATUS_BASE + max(signal.valid_signals())
+
+
+def signal_number(code: int) -> int:
+    """The signal's number a death-by-signal status carries: the magnitude
+    of a negative value, the 128-above remainder of a shell's status."""
+    return abs(code) if code < 0 else code - SHELL_STATUS_BASE
+
 
 #: The closure cap of the state store, restated for the page-size check: a
 #: full page of 24-character items is 13,843 bytes as ``write_record`` writes
@@ -914,14 +945,17 @@ def _killed_at_base(row: PartRow, code: int) -> tuple[dict, list[str], list[str]
     that cannot start. One helper for both measuring branches, the report
     key's configured and its unconfigured one; since the fourth round's (Y2)
     it serves the finding rows alone — a suite killed at the base is recorded
-    in mode ``exit`` with the negative value."""
+    in mode ``exit`` with the death's status. The status is read in both
+    shapes a death by signal takes, the runner's negative value and the
+    shell's 128 above the signal's number (ORCH-1803), and the reason names
+    the signal's number in either."""
     return (
         {
             "mode": "none",
             "count": 0,
             "exit": None,
             "reason": f"commands.{row.command} was killed by signal "
-                      f"{abs(code)} at the base: not measured",
+                      f"{signal_number(code)} at the base: not measured",
         },
         [],
         [],
@@ -940,10 +974,13 @@ def _measure_part(ctx, row: PartRow, tree, config, outputs, commit: str) -> tupl
     ``none``, and a non-zero exit of the command at a story's head fails the
     gate, as for any part in ``none`` — and a suite that cannot start there
     is recorded in mode ``exit`` with its status, which the judge refuses. A
-    finding command killed by a signal at the base — a negative returncode,
-    never a status (ORCH-811's closing rule of the third round) — is no
-    measure; a suite killed there is recorded in mode ``exit`` with the
-    negative value, which the judge refuses (the fourth round's (Y2))."""
+    finding command killed by a signal at the base — a negative returncode
+    or the shell's 128 above the signal's number, never a status (ORCH-811's
+    closing rule of the third round; ORCH-1803) — is no measure; a suite
+    killed there is recorded in mode ``exit`` with the death's status — the
+    negative value where the lane's shell exec'd the program, the shell's
+    129 up to 128 + the highest signal's number where it did not — which
+    the judge refuses (the fourth round's (Y2))."""
     if row.measure == "mutation":
         from .checks import baseline_part
 
@@ -976,10 +1013,13 @@ def _measure_part(ctx, row: PartRow, tree, config, outputs, commit: str) -> tupl
             outputs.append("")
         if outcome.returncode in (126, 127):
             return _cannot_start(row, outcome.returncode)
-        if outcome.returncode < 0:
+        if signal_ended(outcome.returncode):
             # ORCH-811's closing rule of the third round: a negative value is
             # never a status — a command killed by a signal at the base (a
-            # linter behind `exec`) is no measure.
+            # linter behind `exec`) is no measure. The shell's shape of the
+            # same end reads too (ORCH-1803): the positive status of 128 +
+            # the signal's number with which the lane's shell answers a
+            # program it did not exec.
             return _killed_at_base(row, outcome.returncode)
         reason = f"commands.{row.report} is not configured: the part is " \
                  "measured as an exit status"
@@ -1019,12 +1059,13 @@ def _measure_part(ctx, row: PartRow, tree, config, outputs, commit: str) -> tupl
             # unconfigured branch. The tests row keeps D2's own rule, whose
             # facts read a command that cannot start as no suite.
             return _cannot_start(row, outcome.returncode)
-        if row.measure == "sarif" and outcome.returncode < 0:
+        if row.measure == "sarif" and signal_ended(outcome.returncode):
             # ORCH-811's closing rule of the third round, narrowed by the
             # fourth round's (Y2): the unmeasured answer for a command killed
             # by a signal at the base is the finding rows' alone — the tests
-            # row keeps D2's rule and records {exit, N} with the negative
-            # value, which the judge refuses.
+            # row keeps D2's rule and records {exit, N} with the death's
+            # status, which the judge refuses. The shell's shape of the same
+            # end reads too (ORCH-1803).
             return _killed_at_base(row, outcome.returncode)
         reason = f"no readable {row.name} report at {report_rel}: {exc}"
         said = _said(output)
@@ -1222,9 +1263,11 @@ def judge_tests(part: Part, first, second=None, *, reference=None, own=frozenset
     for the recorded status alone, the two cannot-start codes before the
     equality whatever the record holds, the excuse ended when the part
     first passes (the part then rises to `ids` at the gate's prepare, and
-    this arm is not reached). A record that holds a negative value excuses
-    nothing, handed a status or not — a negative value is never a status
-    (ORCH-811's closing rule of the third round; the fourth round's (Y1)).
+    this arm is not reached). A record that holds a death by signal in
+    either shape (a negative value, or the shell's 129 up to 128 + the
+    highest signal's number) excuses nothing, handed a status or not —
+    neither is ever a status (ORCH-811's closing rule of the third round;
+    the fourth round's (Y1); ORCH-1803).
     ``story_green`` says that the caller is a story's green gate (the green
     gate's ``_with_baseline`` hands it, and so does the flags' judge of the
     on-run at its two calls — ORCH-1178): it chooses
@@ -1256,11 +1299,14 @@ def judge_tests(part: Part, first, second=None, *, reference=None, own=frozenset
                     note=f"{part.name} cannot start at this gate "
                     f"(exit {exit_code}): a tool that did not run is not excused",
                 )
-            if exit_code == recorded and recorded > 0:
+            if exit_code == recorded and recorded > 0 and not signal_ended(recorded):
                 # ORCH-811's closing rule of the third round: a negative
                 # value is never a status — the equality excuses a positive
                 # recorded status alone, and the refusal note answers for a
-                # record that holds a negative value.
+                # record that holds a negative value. The shell's shape of a
+                # death by signal reads too (ORCH-1803): a record that holds
+                # the 128-above status of a suite killed at the base excuses
+                # nothing, the equality as little as the refusal.
                 return TestVerdict(
                     new=[one for one in first_unique if one in own],
                     flaky=[],
@@ -1287,12 +1333,15 @@ def judge_tests(part: Part, first, second=None, *, reference=None, own=frozenset
                 note=f"{part.name} cannot start at this gate "
                 f"(exit {recorded}): a tool that did not run is not excused",
             )
-        if recorded < 0:
+        if signal_ended(recorded):
             # (Y1) of the fourth round: a record that holds a negative value
             # excuses nothing at any gate, handed a status or not — every
             # failing case is new. The refusal note has its one home in
             # `_tests_refusal_note`, the remedy with it (the fifth round's
-            # (Z1)).
+            # (Z1)). The shell's shape of a death by signal reads too
+            # (ORCH-1803): a record that holds the 128-above status of a
+            # suite killed at the base is no status but a signal's, and
+            # excuses nothing.
             return TestVerdict(
                 new=list(first_unique),
                 flaky=[],
@@ -1405,27 +1454,32 @@ def _tests_refusal_note(name: str, recorded: int, exit_code: int,
     is no excuse (ORCH-683, the ruling (R3) of 2026-12-06), the sentences
     the findings part's arms hold with the tests' remedy: a command that did
     not run, a death by signal with the signal named, another status with
-    both statuses named. A record that holds a negative value is named a
-    death at the baseline, never a status (the fourth round's (Y2)). The
-    remedy is :func:`_tests_remedy`, the one home: the story's green gate's
+    both statuses named. A record that holds a death by signal in either
+    shape (a negative value, or the shell's 129 up to 128 + the highest
+    signal's number) is named a death at the baseline, never a status (the
+    fourth round's (Y2); ORCH-1803). The remedy is :func:`_tests_remedy`,
+    the one home: the story's green gate's
     sentence where the caller is one, the wave gate's sentence at every
     other caller (the fifth round's (Z1) to (Z3))."""
-    if recorded < 0:
+    if signal_ended(recorded):
         # the remedy of a record that holds a negative value, the one home
-        # (the fifth round's (Z1))
+        # (the fifth round's (Z1)); the shell's 128-above shape of a death
+        # by signal reads too (ORCH-1803)
         if recorded == -1:
             return (f"{name} did not run at the baseline, or was killed by "
                     f"signal 1: a tool that did not run is not excused; "
                     f"{_tests_remedy(story_green)}")
-        return (f"{name} was killed by signal {-recorded} at the baseline, "
-                f"and that is not excused; {_tests_remedy(story_green)}")
+        return (f"{name} was killed by signal {signal_number(recorded)} at "
+                f"the baseline, and that is not excused; "
+                f"{_tests_remedy(story_green)}")
     if exit_code == -1:
         return (f"{name} did not run at this gate, or was killed by "
                 f"signal 1: a tool that did not run is not excused; "
                 f"{_tests_remedy(story_green)}")
-    if exit_code < 0:
-        return (f"{name} was killed by signal {-exit_code} at this gate, "
-                f"and that is not excused; {_tests_remedy(story_green)}")
+    if signal_ended(exit_code):
+        return (f"{name} was killed by signal {signal_number(exit_code)} at "
+                f"this gate, and that is not excused; "
+                f"{_tests_remedy(story_green)}")
     return (f"{name} exited {recorded} at the baseline and {exit_code} at "
             f"this gate, and another status is not excused; "
             f"{_tests_remedy(story_green)}")
@@ -1473,11 +1527,13 @@ def judge_findings(part: Part, *, exit_code: int | None, now) -> FindingVerdict:
                 note=f"{part.name} cannot start at this gate "
                 f"(exit {exit_code}): a tool that did not run is not excused",
             )
-        if exit_code == recorded and recorded > 0:
+        if exit_code == recorded and recorded > 0 and not signal_ended(recorded):
             # ORCH-811's closing rule of the third round: a negative value is
             # never a status, so a record written before the take's rule
             # holds one excuses nothing — the equality is no excuse for it,
-            # and the refusal arms below answer instead.
+            # and the refusal arms below answer instead. The shell's shape of
+            # a death by signal reads too (ORCH-1803): the 128-above status
+            # is no status but a signal's, and excuses nothing.
             return FindingVerdict(
                 failed=False,
                 new=[],
@@ -1491,11 +1547,12 @@ def judge_findings(part: Part, *, exit_code: int | None, now) -> FindingVerdict:
             # excuse is the recorded status's alone, so every other value is
             # refused here — a death by signal, or a command that exits with
             # another status.
-            if exit_code < 0:
+            if signal_ended(exit_code):
                 return FindingVerdict(
                     failed=True,
                     new=[],
-                    note=f"{part.name} was killed by signal {-exit_code} at "
+                    note=f"{part.name} was killed by signal "
+                    f"{signal_number(exit_code)} at "
                     f"this gate, and that is not excused; "
                     f"{_report_remedy(part.name)}",
                 )

@@ -100,11 +100,17 @@ commands fails that check until component commands are built.
 baseline does not list ([[record:baseline]]). Under a baseline the suite and lint rows keep the command's own
 exit line where nothing in the command's report accounts for a non-zero exit (the suite's report names no
 failed case, the lint part is in mode ids and its report names no finding, or the part's run ended by a
-signal — the suite's part in a mode other than exit, the lint part in mode ids), as without the baseline; a
+signal — a negative status, which a runner answers where it exec'd its program, or the shell's own 128 plus
+the signal's number, 129 up to 128 + the system's highest signal number read at the judging, where the
+lane's shell did not: a program that truly exits with such a status reads as a signal, a kill behind `make`
+or a wrapper that answers its own status stays unseen, and what the shell of another system hands was not
+measured (macOS's /bin/sh is bash and may exec a lone simple command) — the suite's part in a mode other
+than exit, the lint part in mode ids), as without the baseline; a
 lint part in mode exit that ran is judged by the
 judge alone; a lint that did not run fails the lint row with its own line, `lint did not run`; a part that
 failed at the baseline and has no report excuses the suite's exit only while the command exits with the
-status the record holds — a record that holds a negative value excusing nothing
+status the record holds — a record that holds a death by signal in either shape (a negative value, or
+the shell's 129 up to 128 + the highest signal's number) excusing nothing
 ([[record:baseline]]) — and a lint part in mode ids whose report cannot be read does not pass. Where the
 registry serves nothing of the baseline the cycle
 names (`no_record` in [[record:baseline]]), the rows are judged strict without it, each row's

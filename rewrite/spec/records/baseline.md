@@ -87,9 +87,12 @@ at the wave gate the refusal names no step — the wave gate measures no part ag
 gate measures the part once it has kept a readable report of the suite at that story's base — the run
 that first keeps the report measures the part at the next run (a named limit of
 1.0).
-A negative value is never a status: the take leaves a finding command killed by a signal at the base
-unmeasured, records the suite a signal killed there as `exit` with the negative value, and a record
-that holds a negative value excuses nothing at any gate, handed a status or not.
+A negative value is never a status, and the shell's own 128 above a signal's number is no status but a
+signal's: the take leaves a finding command killed by a signal at the base unmeasured, records the suite
+a signal killed there as `exit` with the death's status — the negative value where the lane's shell
+`exec`'d the program, the shell's 129 up to 128 + the system's highest signal's number, read at the
+judging, where it did not — and a record that holds a death by signal in either shape excuses nothing at
+any gate, handed a status or not.
 A corrupted record (a summary or page that fails [[schema:baseline]], a page missing, a
 count or digest not met) is strict: the gate fails on everything, and says so in
 `metrics.baseline_error`; `gate ingest` measures again. (This rule is D5 of the unit's plan, as built.

@@ -66,7 +66,7 @@
  {
   "id": "exit-line-not-restored",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
-  "old": "            failures.extend(baseline_failures)\n            if not failures and outcome.code not in (0, -1):\n                if outcome.code < 0 and tests_part.mode != \"exit\":\n                    failures.append(f\"commands.test failed (exit {outcome.code})\")\n                elif int(metrics.get(\"failed\", -1)) == 0 and not (\n                        tests_part.mode == \"exit\"\n                        and (tests_part.exit or 0) > 0\n                        and outcome.code == tests_part.exit):\n                    failures.append(f\"commands.test failed (exit {outcome.code})\")\n            return treejob.Outcome(failures=failures, flaky=baseline_flaky, metrics=metrics)",
+  "old": "            failures.extend(baseline_failures)\n            if not failures and outcome.code not in (0, -1):\n                if signal_ended(outcome.code) and tests_part.mode != \"exit\":\n                    failures.append(f\"commands.test failed (exit {outcome.code})\")\n                elif int(metrics.get(\"failed\", -1)) == 0 and not (\n                        tests_part.mode == \"exit\"\n                        and (tests_part.exit or 0) > 0\n                        and not signal_ended(tests_part.exit or 0)\n                        and outcome.code == tests_part.exit):\n                    failures.append(f\"commands.test failed (exit {outcome.code})\")\n            return treejob.Outcome(failures=failures, flaky=baseline_flaky, metrics=metrics)",
   "new": "            failures.extend(baseline_failures)\n            return treejob.Outcome(failures=failures, flaky=baseline_flaky, metrics=metrics)",
   "tests": [
    "tests/unit/test_fix_release_gate_baseline.py::test_xs1_record_lists_a_failure_the_head_has_fixed",
@@ -79,8 +79,8 @@
  {
   "id": "excuse-at-any-status",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
-  "old": "                elif int(metrics.get(\"failed\", -1)) == 0 and not (\n                        tests_part.mode == \"exit\"\n                        and (tests_part.exit or 0) > 0\n                        and outcome.code == tests_part.exit):",
-  "new": "                elif int(metrics.get(\"failed\", -1)) == 0 and not (\n                        tests_part.mode == \"exit\"\n                        and (tests_part.exit or 0) > 0):",
+  "old": "                elif int(metrics.get(\"failed\", -1)) == 0 and not (\n                        tests_part.mode == \"exit\"\n                        and (tests_part.exit or 0) > 0\n                        and not signal_ended(tests_part.exit or 0)\n                        and outcome.code == tests_part.exit):",
+  "new": "                elif int(metrics.get(\"failed\", -1)) == 0 and not (\n                        tests_part.mode == \"exit\"\n                        and (tests_part.exit or 0) > 0\n                        and not signal_ended(tests_part.exit or 0)):",
   "tests": [
    "tests/unit/test_fix_release_gate_baseline.py::test_e6_exit_two_at_the_record_of_one_fails"
   ],
@@ -89,7 +89,7 @@
  {
   "id": "r3-excuse-dropped",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
-  "old": "                elif int(metrics.get(\"failed\", -1)) == 0 and not (\n                        tests_part.mode == \"exit\"\n                        and (tests_part.exit or 0) > 0\n                        and outcome.code == tests_part.exit):",
+  "old": "                elif int(metrics.get(\"failed\", -1)) == 0 and not (\n                        tests_part.mode == \"exit\"\n                        and (tests_part.exit or 0) > 0\n                        and not signal_ended(tests_part.exit or 0)\n                        and outcome.code == tests_part.exit):",
   "new": "                elif int(metrics.get(\"failed\", -1)) == 0:",
   "tests": [
    "tests/unit/test_fix_release_gate_baseline.py::test_p4_exit_one_at_base_no_failed_case_passes"
@@ -149,7 +149,7 @@
  {
   "id": "page-parenthetical-dropped",
   "file": "rewrite/spec/commands/gate-release.md",
-  "old": "(the suite's report names no failed case, the lint part\nis in mode ids and its report names no finding, or the part's run ended by a signal — the suite's part in\na mode other than exit, the lint part in mode ids), as without the baseline;",
+  "old": "(the suite's report names no failed case, the lint part\nis in mode ids and its report names no finding, or the part's run ended by a signal — a negative status,\nwhich a runner answers where it exec'd its program, or the shell's own 128 plus the signal's number, 129 up\nto 128 + the system's highest signal number, where the lane's shell did not, the reading's limits as the\nwave gate's page states them — the suite's part in\na mode other than exit, the lint part in mode ids), as without the baseline;",
   "new": "(the report accounts for the exit by nothing), as without the baseline;",
   "tests": [
    "tests/unit/test_fix_release_gate_baseline.py::test_page_sentence"
@@ -159,8 +159,8 @@
  {
   "id": "signal-line-dropped",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
-  "old": "                if code < 0 and part.mode == \"ids\":\n                    return treejob.Outcome(\n                        failures=[f\"commands.lint failed (exit {code})\"],\n                        flaky=flaky, metrics=metrics)",
-  "new": "                if code < 0 and part.mode == \"ids\" and False:\n                    return treejob.Outcome(\n                        failures=[f\"commands.lint failed (exit {code})\"],\n                        flaky=flaky, metrics=metrics)",
+  "old": "                if signal_ended(code) and part.mode == \"ids\":\n                    return treejob.Outcome(\n                        failures=[f\"commands.lint failed (exit {code})\"],\n                        flaky=flaky, metrics=metrics)",
+  "new": "                if signal_ended(code) and part.mode == \"ids\" and False:\n                    return treejob.Outcome(\n                        failures=[f\"commands.lint failed (exit {code})\"],\n                        flaky=flaky, metrics=metrics)",
   "tests": [
    "tests/unit/test_fix_release_gate_baseline.py::test_o7_signal_ids_listing_term_fails"
   ],
@@ -182,7 +182,7 @@
  {
   "id": "lint-exit-line-dropped",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
-  "old": "            if not baseline_failures and code != 0:\n                if code < 0 and part.mode == \"ids\":\n                    return treejob.Outcome(\n                        failures=[f\"commands.lint failed (exit {code})\"],\n                        flaky=flaky, metrics=metrics)\n                if part.mode != \"ids\" or now:\n                    return treejob.Outcome(\n                        failures=baseline_failures, flaky=flaky, metrics=metrics)\n                return treejob.Outcome(\n                    failures=[f\"commands.lint failed (exit {code})\"],\n                    flaky=flaky, metrics=metrics)",
+  "old": "            if not baseline_failures and code != 0:\n                if signal_ended(code) and part.mode == \"ids\":\n                    return treejob.Outcome(\n                        failures=[f\"commands.lint failed (exit {code})\"],\n                        flaky=flaky, metrics=metrics)\n                if part.mode != \"ids\" or now:\n                    return treejob.Outcome(\n                        failures=baseline_failures, flaky=flaky, metrics=metrics)\n                return treejob.Outcome(\n                    failures=[f\"commands.lint failed (exit {code})\"],\n                    flaky=flaky, metrics=metrics)",
   "new": "            if not baseline_failures and code != 0:\n                pass",
   "tests": [
    "tests/unit/test_fix_release_gate_baseline.py::test_xl1_empty_sarif_with_nonzero_exit",
@@ -193,8 +193,8 @@
  {
   "id": "signal-line-suite-dropped",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
-  "old": "                if outcome.code < 0 and tests_part.mode != \"exit\":\n                    failures.append(f\"commands.test failed (exit {outcome.code})\")",
-  "new": "                if False and outcome.code < 0 and tests_part.mode != \"exit\":\n                    failures.append(f\"commands.test failed (exit {outcome.code})\")",
+  "old": "                if signal_ended(outcome.code) and tests_part.mode != \"exit\":\n                    failures.append(f\"commands.test failed (exit {outcome.code})\")",
+  "new": "                if False and signal_ended(outcome.code) and tests_part.mode != \"exit\":\n                    failures.append(f\"commands.test failed (exit {outcome.code})\")",
   "tests": [
    "tests/unit/test_fix_release_gate_baseline.py::test_o7s_signal_tests_ids_listed_failing_fails"
   ],
@@ -209,5 +209,106 @@
    "tests/unit/test_fix_release_gate_baseline.py::test_page_sentence"
   ],
   "why": "the wave page's exit-line clause undone: the page no longer says where nothing in a command's report accounts for a non-zero exit the rows keep the command's own exit line (W1, way (a))"
+ },
+ {
+  "id": "killed-at-base-reads-the-shells-status",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+  "old": "        if signal_ended(outcome.returncode):",
+  "new": "        if outcome.returncode < 0:",
+  "tests": [
+   "tests/unit/test_fix_release_gate_baseline.py::test_a_shells_status_at_the_base_is_no_measure"
+  ],
+  "why": "ORCH-1803: the base measure read a death by signal from the sign of the status alone - the shell's 128-above status (137, the shape a /bin/sh that did not exec the command hands) measured a killed command as an exit status at the base; the cure reads 129 up to 128 + the highest signal's number as a signal beside the negative values"
+ },
+ {
+  "id": "killed-sarif-row-reads-the-shells-status",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+  "old": "        if row.measure == \"sarif\" and signal_ended(outcome.returncode):",
+  "new": "        if row.measure == \"sarif\" and outcome.returncode < 0:",
+  "tests": [
+   "tests/unit/test_fix_release_gate_baseline.py::test_a_shells_status_at_the_base_is_no_measure"
+  ],
+  "why": "ORCH-1803: the report-configured branch's killed read held to the sign alone - a linter killed after writing its SARIF, its lane's shell answering 137, was recorded as an exit status; the cure reads the shell's shape beside the negative values"
+ },
+ {
+  "id": "killed-reason-names-the-signal",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+  "old": "                      f\"{signal_number(code)} at the base: not measured\",",
+  "new": "                      f\"{abs(code)} at the base: not measured\",",
+  "tests": [
+   "tests/unit/test_fix_release_gate_baseline.py::test_a_shells_status_at_the_base_is_no_measure",
+   "tests/unit/test_fix_release_gate_baseline.py::test_the_signal_read_of_a_status"
+  ],
+  "why": "ORCH-1803: the reason of a part killed at the base names the signal's number - the shell's 137 is signal 9, not signal 137 - so the number is read as the magnitude of a negative value or the 128-above remainder of a shell's status"
+ },
+ {
+  "id": "tests-equality-excuses-no-shells-status",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+  "old": "            if exit_code == recorded and recorded > 0 and not signal_ended(recorded):",
+  "new": "            if exit_code == recorded and recorded > 0:",
+  "tests": [
+   "tests/unit/test_fix_release_gate_baseline.py::test_judge_tests_reads_the_shells_status_like_a_signals"
+  ],
+  "why": "ORCH-1803: the equality excused a record that holds the shell's 137 - a suite killed at the base behind /bin/sh -c without exec and killed the same way at the gate excused itself, where a record that holds a signal death excuses nothing (Y1); the cure reads the shell's shape as no status beside the negative values"
+ },
+ {
+  "id": "tests-recorded-refusal-reads-the-shells-status",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+  "old": "        if signal_ended(recorded):\n            # (Y1) of the fourth round: a record that holds a negative value",
+  "new": "        if recorded < 0:\n            # (Y1) of the fourth round: a record that holds a negative value",
+  "tests": [
+   "tests/unit/test_fix_release_gate_baseline.py::test_judge_tests_reads_the_shells_status_like_a_signals"
+  ],
+  "why": "ORCH-1803: the (Y1) refusal held to a negative recorded value alone - a record holding the shell's 137 with no present status was excused; the cure refuses a record that holds a death by signal in either shape"
+ },
+ {
+  "id": "tests-refusal-note-names-the-shells-signal",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+  "old": "    if signal_ended(recorded):\n        # the remedy of a record that holds a negative value, the one home\n        # (the fifth round's (Z1)); the shell's 128-above shape of a death\n        # by signal reads too (ORCH-1803)",
+  "new": "    if recorded < 0:\n        # the remedy of a record that holds a negative value, the one home\n        # (the fifth round's (Z1))",
+  "tests": [
+   "tests/unit/test_fix_release_gate_baseline.py::test_judge_tests_reads_the_shells_status_like_a_signals"
+  ],
+  "why": "ORCH-1803: the refusal note's death arm held to a negative recorded value - a record holding the shell's 137 was named another status; the cure reads the shell's shape and names the signal's number"
+ },
+ {
+  "id": "tests-refusal-note-names-the-shells-signal-at-this-gate",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+  "old": "    if signal_ended(exit_code):\n        return (f\"{name} was killed by signal {signal_number(exit_code)} at \"",
+  "new": "    if exit_code < 0:\n        return (f\"{name} was killed by signal {-exit_code} at this gate, \"",
+  "tests": [
+   "tests/unit/test_fix_release_gate_baseline.py::test_judge_tests_reads_the_shells_status_like_a_signals"
+  ],
+  "why": "ORCH-1803: the refusal note's death-at-this-gate arm held to a negative value - the shell's 143 was named another status; the cure reads the shell's shape and names the signal's number"
+ },
+ {
+  "id": "findings-equality-excuses-no-shells-status",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+  "old": "        if exit_code == recorded and recorded > 0 and not signal_ended(recorded):\n            # ORCH-811's closing rule of the third round: a negative value is\n",
+  "new": "        if exit_code == recorded and recorded > 0:",
+  "tests": [
+   "tests/unit/test_fix_release_gate_baseline.py::test_judge_findings_reads_the_shells_status_like_a_signals"
+  ],
+  "why": "ORCH-1803: the findings' equality excused a record that holds the shell's 137 as it excuses a true status; the cure reads a death by signal in either shape as no status, and the refusal arms answer"
+ },
+ {
+  "id": "findings-note-names-the-shells-signal",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+  "old": "            if signal_ended(exit_code):\n                return FindingVerdict(",
+  "new": "            if exit_code < 0:\n                return FindingVerdict(",
+  "tests": [
+   "tests/unit/test_fix_release_gate_baseline.py::test_judge_findings_reads_the_shells_status_like_a_signals"
+  ],
+  "why": "ORCH-1803: the findings' death-at-this-gate note held to a negative value - the shell's 143 was named another status; the cure reads the shell's shape and names the signal's number"
+ },
+ {
+  "id": "signal-top-reads-sigrtmax",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+  "old": "    return SHELL_STATUS_BASE < code <= SHELL_STATUS_BASE + max(signal.valid_signals())",
+  "new": "    return SHELL_STATUS_BASE < code <= SHELL_STATUS_BASE + signal.SIGRTMAX",
+  "tests": [
+   "tests/unit/test_fix_release_gate_baseline.py::test_the_signal_read_survives_a_system_without_sigrtmax"
+  ],
+  "why": "C1-1: the highest signal's number read from signal.SIGRTMAX - a name macOS's signal module does not define, where the reading raises AttributeError in every judge and in the base take; the cure reads the system's own signal names at the judging"
  }
 ]

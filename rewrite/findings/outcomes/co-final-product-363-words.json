@@ -1,0 +1,8 @@
+[
+ {
+  "id": "co-final-product-363-C2-1",
+  "outcome": "fixed",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py (the docstrings of _killed_at_base, _measure_part, judge_tests and _tests_refusal_note and one comment of _measure_part's report branch); next/tests/unit/test_fix_release_gate_baseline.py (the file's head docstring)",
+  "what_was_done": "Words alone, by the fork of the orchestrating session that took the round's report (2026-12-08), after both passes: the five places of baseline.py that still said a suite killed at the base is recorded with the negative value, or that a record holding a negative value excuses nothing, now say the fact as rewrite/spec/records/baseline.md gives it (the death's status: the negative value where the lane's shell exec'd the program, the shell's 129 up to 128 + the highest signal's number where it did not; a record that holds a death by signal in either shape excuses nothing), and the test file's head docstring describes the added worker case as the world whose run, not its record, ends with the shell's 137 under a tests part in mode ids, read with SIGRTMAX absent. No code line, no test, no row and no page moved: against the pass's last mark 341ca520 the syntax trees of both files without docstrings are equal and each of the 54 rows of the breaks tables anchored in the two files finds its old text once, as before (U/.check/co-final-product-363-report/tools/words363.py, words_check363.py, out/words-check.txt); ruff passes on both files."
+ }
+]

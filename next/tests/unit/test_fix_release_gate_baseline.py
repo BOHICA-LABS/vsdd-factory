@@ -21,7 +21,10 @@ confirmation's pass adds O7 and O7s beside them (a lane's signal while the
 report names only what the record lists). Counted on the tree of
 2026-12-05: 38 worker cases here; counted on this tree, 2026-12-07, on the
 base c64fe477 with the judge pin's fifth (signal) world and O7n beside
-them: 40 — each holding the failures' text word for word.
+them: 40 — each holding the failures' text word for word. The shell's
+status round of 2026-12-08 adds one worker case beside them (the world
+whose run, not its record, ends with the shell's 137 under a tests part
+in mode ids, read with SIGRTMAX absent): 41.
 """
 
 import json
@@ -240,8 +243,12 @@ def test_page_sentence():
             "nothing in the command's report accounts for its non-zero exit "
             "(the suite's report names no failed case, the lint part is in "
             "mode ids and its report names no finding, or the part's run "
-            "ended by a signal — the suite's part in a mode other than "
-            "exit, the lint part in mode ids), as without the "
+            "ended by a signal — a negative status, which a runner answers "
+            "where it exec'd its program, or the shell's own 128 plus the "
+            "signal's number, 129 up to 128 + the system's highest signal "
+            "number, where the lane's shell did not, the reading's limits as "
+            "the wave gate's page states them — the suite's part in a mode "
+            "other than exit, the lint part in mode ids), as without the "
             "baseline") in page
     assert ("a lint part in mode exit that ran is judged by the wave gate's "
             "judge alone") in page
@@ -262,7 +269,15 @@ def test_page_sentence():
             "for a non-zero exit") in wave
     assert ("the suite's report names no failed case, the lint part is in "
             "mode ids and its report names no finding, or the part's run "
-            "ended by a signal — the suite's part in a mode other than "
+            "ended by a signal — a negative status, which a runner answers "
+            "where it exec'd its program, or the shell's own 128 plus the "
+            "signal's number, 129 up to 128 + the system's highest signal "
+            "number read at the judging, where the lane's shell did not: a "
+            "program that truly exits with such a status reads as a signal, "
+            "a kill behind `make` or a wrapper that answers its own status "
+            "stays unseen, and what the shell of another system hands was "
+            "not measured (macOS's /bin/sh is bash and may exec a lone "
+            "simple command) — the suite's part in a mode other than "
             "exit, the lint part in mode ids") in wave
     assert ("a lint that did not run fails the lint row with its own line, "
             "`lint did not run`") in wave
@@ -1108,3 +1123,197 @@ def test_xl1_through_the_wave_worker(tmp_path):
     out = _wave_work(ns, "wave000249xl1000")
     assert out["passed"] is False, out["failures"]
     assert out["failures"] == ["commands.lint failed (exit 1)"]
+
+
+def test_a_shells_status_at_the_base_is_no_measure(tmp_path):
+    """ORCH-1803 at the base measure: a command the lane's shell did not
+    exec leaves 128 + the signal's number (137: SIGKILL behind /bin/sh -c
+    on this machine), and the two measuring branches read that shape of a
+    death by signal like they read the runner's negative value — a finding
+    part stays `none` with the reason naming the signal's number, where on
+    the tree before the rule the branch recorded {mode exit, exit 137} or
+    the unreadable-report excuse. RED FIRST: on the base both branches
+    answered a measure."""
+    import types
+
+    row = next(one for one in bl.PARTS if one.name == "lint")
+
+    class Hand:
+        """The measuring context's run: no process, the shell's status; the
+        root and key the output path is built from."""
+
+        def __init__(self, code):
+            self.root = tmp_path
+            self.key = "hands363"
+            self._code = code
+
+        def run(self, command, cwd=None, output=None, **kwargs):
+            Path(output).write_text("", encoding="utf-8")
+            return types.SimpleNamespace(returncode=self._code)
+
+    bare = types.SimpleNamespace(
+        command=lambda key: "the linter" if key == "lint" else "")
+    (tmp_path / ".factory" / "local" / "tmp").mkdir(parents=True, exist_ok=True)
+    answer = bl._measure_part(Hand(137), row, tmp_path, bare, [], "c0ffee000")
+    assert answer[0]["mode"] == "none", answer
+    assert "was killed by signal 9 at the base: not measured" in answer[0]["reason"], answer
+
+    tree = tmp_path / "reporting"
+    tree.mkdir()
+    configured = types.SimpleNamespace(
+        command=lambda key: {"lint": "the linter",
+                             "lint_report": "sarif:build/lint.sarif"}.get(key, ""))
+    answer = bl._measure_part(Hand(137), row, tree, configured, [], "c0ffee001")
+    assert answer[0]["mode"] == "none", answer
+    assert "was killed by signal 9 at the base: not measured" in answer[0]["reason"], answer
+    answer = bl._measure_part(Hand(-9), row, tree, configured, [], "c0ffee002")
+    assert answer[0]["mode"] == "none", answer
+    assert "was killed by signal 9 at the base: not measured" in answer[0]["reason"], answer
+
+
+def test_judge_tests_reads_the_shells_status_like_a_signals():
+    """ORCH-1803 at the tests judge: the excuse the record's own status
+    holds stands for a status no signal can bear — a record that holds the
+    shell's 137 (a suite killed at the base behind /bin/sh -c without
+    `exec`) excuses nothing, the equality as little as the refusal, and a
+    death at this gate by the shell's shape reads in the refusal's note by
+    its signal's number. RED FIRST: the tree before the rule excused the
+    equality and read the note as another status."""
+    def part_with(exit_code):
+        return bl.Part(name="tests", mode="exit", at="a", exit=exit_code, count=0,
+                       ids=(), sample=[], reason="")
+
+    equality = bl.judge_tests(part_with(137), ["case-a", "case-b"], own=["case-a"],
+                              exit_code=137)
+    assert equality.new == ["case-a", "case-b"], equality
+    assert "was killed by signal 9 at the baseline" in equality.note, equality
+    handed_nothing = bl.judge_tests(part_with(137), ["case-a", "case-b"],
+                                    own=["case-a"])
+    assert handed_nothing.new == ["case-a", "case-b"], handed_nothing
+    assert "was killed by signal 9 at the baseline" in handed_nothing.note
+    at_the_gate = bl.judge_tests(part_with(1), ["case-a"], own=["case-a"],
+                                 exit_code=143)
+    assert at_the_gate.new == ["case-a"], at_the_gate
+    assert "was killed by signal 15 at this gate" in at_the_gate.note, at_the_gate
+    a_true_status = bl.judge_tests(part_with(2), ["case-a"], own=["case-a"],
+                                   exit_code=2)
+    assert "while it exits 2 as it did at the baseline" in a_true_status.note
+    cannot_start = bl.judge_tests(part_with(126), ["case-a"], own=["case-a"],
+                                  exit_code=126)
+    assert "cannot start at this gate (exit 126)" in cannot_start.note
+
+
+def test_judge_findings_reads_the_shells_status_like_a_signals():
+    """ORCH-1803 at the findings judge: a record that holds the shell's
+    137 excuses nothing at the equality, and a death at this gate by the
+    shell's shape refuses by its signal's number, as a negative value's
+    death does. RED FIRST: the tree before the rule excused the equality
+    and named the death another status."""
+    def part_with(exit_code):
+        return bl.Part(name="lint", mode="exit", at="a", exit=exit_code, count=0,
+                       ids=(), sample=[], reason="")
+
+    equality = bl.judge_findings(part_with(137), exit_code=137, now=None)
+    assert equality.failed is True, equality
+    assert "was killed by signal 9 at this gate" in equality.note, equality
+    at_the_gate = bl.judge_findings(part_with(1), exit_code=143, now=None)
+    assert at_the_gate.failed is True, at_the_gate
+    assert "was killed by signal 15 at this gate" in at_the_gate.note, at_the_gate
+    a_true_status = bl.judge_findings(part_with(2), exit_code=2, now=None)
+    assert a_true_status.failed is False, a_true_status
+    cannot_start = bl.judge_findings(part_with(2), exit_code=127, now=None)
+    assert cannot_start.failed is True
+    assert "cannot start at this gate (exit 127)" in cannot_start.note
+
+
+def test_the_signal_read_of_a_status():
+    """ORCH-1803, the reading itself: a negative value, and a status of 129
+    up to 128 + the highest signal's number read off the system, are a
+    death by signal; 0, the two cannot-start codes, 128 and a status above
+    the bound are statuses. The signal's number is the magnitude of a
+    negative value and the 128-above remainder of a shell's status. The
+    bound is read where the system's own signal names are (C1-1), never
+    from ``signal.SIGRTMAX`` — a name macOS's signal module does not
+    define."""
+    import signal as _
+
+    top = max(_.valid_signals())
+    assert bl.signal_ended(-9) and bl.signal_ended(-15) and bl.signal_ended(-1)
+    assert bl.signal_ended(129) and bl.signal_ended(137)
+    assert bl.signal_ended(143) and bl.signal_ended(128 + top)
+    assert not bl.signal_ended(0) and not bl.signal_ended(1)
+    assert not bl.signal_ended(126) and not bl.signal_ended(127)
+    assert not bl.signal_ended(128) and not bl.signal_ended(128 + top + 1)
+    assert bl.signal_number(-9) == 9 and bl.signal_number(-1) == 1
+    assert bl.signal_number(137) == 9 and bl.signal_number(143) == 15
+    assert bl.signal_number(128 + top) == top
+
+
+def test_the_signal_read_survives_a_system_without_sigrtmax(tmp_path, monkeypatch):
+    """C1-1: the highest signal's number is read from the system's own
+    signal names, never from ``signal.SIGRTMAX`` — macOS's signal module
+    defines no such name, and on the reading of the first pass every judge
+    and the base take with it crashed there with ``AttributeError: module
+    'signal' has no attribute 'SIGRTMAX'`` where each had answered before.
+    With ``SIGRTMAX`` removed and the system's names stubbed to macOS's 31,
+    `signal_ended` reads 137 and 159 as a signal and 160 as a status — and
+    the wave gate's worker on the 137 world, the lane's shell having not
+    `exec`'d the killer, answers the command's own exit line, as the release
+    gate's worker does. RED FIRST on the reading of the first pass, where
+    the removed name raises in the reading itself."""
+    import signal
+
+    kill = tmp_path / "srts363-kill.py"
+    kill.write_text(
+        "import os, signal\nos.kill(os.getpid(), signal.SIGKILL)\n",
+        encoding="utf-8")
+    ns = _suite_project(tmp_path, "srts363", old_at_base=True)
+    wave_project.set_keys(
+        ns.root, "commands",
+        test=f"{sys.executable} tools/junit_runner.py; {sys.executable} {kill}")
+    rp.baseline_with(ns, "ingest",
+                     parts={"tests": {"mode": "ids", "items": _failing(ns)}})
+    rp.set_cycle_baseline(ns, "ingest")
+
+    monkeypatch.delattr(signal, "SIGRTMAX", raising=False)
+    monkeypatch.setattr(signal, "valid_signals", lambda: range(1, 32))
+    assert bl.signal_ended(137) and bl.signal_ended(159)
+    assert not bl.signal_ended(160)
+
+    served = _work(ns, "job36300srt000")
+    waved = _wave_work(ns, "wave36300srt000")
+    assert served["passed"] is False, served["failures"]
+    assert served["failures"] == [
+        "commands.test failed (exit 137)"], served["failures"]
+    assert waved["passed"] is False, waved["failures"]
+    assert waved["failures"] == [
+        "commands.test failed (exit 137)"], waved["failures"]
+
+
+def test_the_judges_refuse_a_records_shell_status_at_every_number():
+    """ORCH-1803, the sweep over the shell's statuses at the two judges: the
+    excuse the record's own status holds stands for no status a signal can
+    take — with the record's part in mode exit holding the run's own
+    status, the tests judge refuses (the case the report lists is new, the
+    note names the signal at the baseline) and the findings judge answers
+    failed with the signal named, at every number from 129 to 128 + the
+    highest signal's number, so a break typed to one number alone — 137,
+    the world the landing measured — turns red. RED FIRST under such a
+    break, green whole on the tree it guards."""
+    import signal
+
+    top = 128 + max(signal.valid_signals())
+    for code in range(129, top + 1):
+        tests_part = bl.Part(name="tests", mode="exit", at="a", exit=code,
+                             count=0, ids=(), sample=[], reason="")
+        answer = bl.judge_tests(tests_part, ["case-a"], own=["case-a"],
+                                exit_code=code)
+        assert answer.new == ["case-a"], (code, answer)
+        assert (f"was killed by signal {code - 128} at the baseline"
+                in answer.note), (code, answer)
+        lint_part = bl.Part(name="lint", mode="exit", at="a", exit=code,
+                            count=0, ids=(), sample=[], reason="")
+        findings = bl.judge_findings(lint_part, exit_code=code, now=None)
+        assert findings.failed is True, (code, findings)
+        assert (f"was killed by signal {code - 128} at this gate"
+                in findings.note), (code, findings)

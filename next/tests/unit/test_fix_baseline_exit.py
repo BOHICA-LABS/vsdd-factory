@@ -2068,12 +2068,16 @@ def test_f_the_pages_say_the_rule(tmp_path):
     assert "of such a re-measure only a pass is written" in records
     assert "a tool whose exit status counts or encodes its findings fails a" in records
     assert "another status is not excused" in gate_green
-    # ORCH-811's closing rule of the third round: a negative value is never
-    # a status, at the take and in the judge; the green gate's refusal line
-    # says so in place of the second status.
-    assert ("A negative value is never a status: the take leaves a finding command killed by a signal at the "
-            "base unmeasured, records the suite a signal killed there as `exit` with the negative value, "
-            "and a record that holds a negative value excuses nothing at any gate, handed a status or not") in records
+    # ORCH-811's closing rule of the third round, widened to the shell's
+    # shape by ORCH-1803: a negative value is never a status, and neither is
+    # the shell's 128 above a signal's number, at the take and in the judge;
+    # the green gate's refusal line says so in place of the second status.
+    assert ("A negative value is never a status, and the shell's own 128 above a signal's number is no status "
+            "but a signal's: the take leaves a finding command killed by a signal at the base unmeasured, "
+            "records the suite a signal killed there as `exit` with the death's status — the negative value "
+            "where the lane's shell `exec`'d the program, the shell's 129 up to 128 + the system's highest "
+            "signal's number, read at the judging, where it did not — and a record that holds a death by "
+            "signal in either shape excuses nothing at any gate, handed a status or not") in records
     assert ("For a death by signal, or a command that did not run (exit -1), the line says so in "
             "place of the second status") in gate_green
     # the fourth round: the tests part's refusal line says what happened

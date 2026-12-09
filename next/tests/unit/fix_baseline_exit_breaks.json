@@ -132,7 +132,7 @@
   {
     "id": "fbe-14-way-a-equality-any-non-zero",
     "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
-    "old": "        if exit_code == recorded and recorded > 0:\n            # ORCH-811's closing rule of the third round: a negative value is\n            # never a status, so a record written before the take's rule\n            # holds one excuses nothing — the equality is no excuse for it,\n            # and the refusal arms below answer instead.\n            return FindingVerdict(\n                failed=False,",
+    "old": "        if exit_code == recorded and recorded > 0 and not signal_ended(recorded):\n            # ORCH-811's closing rule of the third round: a negative value is\n            # never a status, so a record written before the take's rule\n            # holds one excuses nothing — the equality is no excuse for it,\n            # and the refusal arms below answer instead. The shell's shape of\n            # a death by signal reads too (ORCH-1803): the 128-above status\n            # is no status but a signal's, and excuses nothing.\n            return FindingVerdict(\n                failed=False,",
     "new": "        if exit_code != 0:\n            # ORCH-811's closing rule of the third round: a negative value is\n            # never a status, so a record written before the take's rule\n            # holds one excuses nothing — the equality is no excuse for it,\n            # and the refusal arms below answer instead.\n            return FindingVerdict(\n                failed=False,",
     "tests": [
       "tests/unit/test_fix_baseline_exit.py::test_way_a_other_exit_refuses"
@@ -335,7 +335,7 @@
   {
     "id": "fbe-34-tests-part-another-status-excused",
     "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
-    "old": "            if exit_code == recorded and recorded > 0:\n                # ORCH-811's closing rule of the third round: a negative\n",
+    "old": "            if exit_code == recorded and recorded > 0 and not signal_ended(recorded):\n                # ORCH-811's closing rule of the third round: a negative\n",
     "new": "            if True:  # every handed status excused again\n                # ORCH-811's closing rule of the third round: a negative\n",
     "tests": [
       "tests/unit/test_fix_baseline_exit.py::test_judge_tests_exit_rules",
@@ -368,7 +368,7 @@
   {
     "id": "fbe-37-negative-record-excused-again",
     "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
-    "old": "        if exit_code == recorded and recorded > 0:\n            # ORCH-811's closing rule of the third round: a negative value is\n",
+    "old": "        if exit_code == recorded and recorded > 0 and not signal_ended(recorded):\n            # ORCH-811's closing rule of the third round: a negative value is\n",
     "new": "        if exit_code == recorded:\n            # ORCH-811's closing rule of the third round: a negative value is\n",
     "tests": [
       "tests/unit/test_fix_baseline_exit.py::test_judge_negative_record_excuses_nothing",
@@ -379,7 +379,7 @@
   {
     "id": "fbe-38-take-writes-a-negative-exit-again",
     "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
-    "old": "        if outcome.returncode in (126, 127):\n            return _cannot_start(row, outcome.returncode)\n        if outcome.returncode < 0:\n            # ORCH-811's closing rule of the third round: a negative value is\n            # never a status — a command killed by a signal at the base (a\n            # linter behind `exec`) is no measure.\n            return _killed_at_base(row, outcome.returncode)",
+    "old": "        if outcome.returncode in (126, 127):\n            return _cannot_start(row, outcome.returncode)\n        if signal_ended(outcome.returncode):\n            # ORCH-811's closing rule of the third round: a negative value is\n            # never a status — a command killed by a signal at the base (a\n            # linter behind `exec`) is no measure. The shell's shape of the\n            # same end reads too (ORCH-1803): the positive status of 128 +\n            # the signal's number with which the lane's shell answers a\n            # program it did not exec.\n            return _killed_at_base(row, outcome.returncode)",
     "new": "        if outcome.returncode in (126, 127):\n            return _cannot_start(row, outcome.returncode)",
     "tests": [
       "tests/unit/test_fix_baseline_exit.py::test_measure_signal_death_at_the_base_not_measured",
@@ -390,7 +390,7 @@
   {
     "id": "fbe-39-tests-refusal-signal-arm-unreached",
     "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
-    "old": "    if exit_code < 0:\n        return (f\"{name} was killed by signal {-exit_code} at this gate, \"\n                f\"and that is not excused; {_tests_remedy(story_green)}\")",
+    "old": "    if signal_ended(exit_code):\n        return (f\"{name} was killed by signal {signal_number(exit_code)} at \"\n                f\"this gate, and that is not excused; \"\n                f\"{_tests_remedy(story_green)}\")",
     "new": "    if False:  # the signal's arm never reached again\n        return (f\"{name} was killed by signal {-exit_code} at this gate, \"\n                f\"and that is not excused; {_tests_remedy(story_green)}\")",
     "tests": [
       "tests/unit/test_fix_baseline_exit.py::test_judge_tests_exit_rules"
@@ -410,7 +410,7 @@
   {
     "id": "fbe-41-recorded-negative-alone-excused",
     "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
-    "old": "        if recorded < 0:\n            # (Y1) of the fourth round: a record that holds a negative value\n            # excuses nothing at any gate, handed a status or not — every\n            # failing case is new.",
+    "old": "        if signal_ended(recorded):\n            # (Y1) of the fourth round: a record that holds a negative value\n            # excuses nothing at any gate, handed a status or not — every\n            # failing case is new.",
     "new": "        if False:  # the recorded negative excuses again\n            # (Y1) of the fourth round: a record that holds a negative value\n            # excuses nothing at any gate, handed a status or not — every\n            # failing case is new.",
     "tests": [
       "tests/unit/test_fix_baseline_exit.py::test_judge_recorded_negative_alone_refuses"
@@ -420,7 +420,7 @@
   {
     "id": "fbe-42-killed-tests-row-none-again",
     "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
-    "old": "        if row.measure == \"sarif\" and outcome.returncode < 0:",
+    "old": "        if row.measure == \"sarif\" and signal_ended(outcome.returncode):",
     "new": "        if outcome.returncode < 0:",
     "tests": [
       "tests/unit/test_fix_baseline_exit.py::test_suite_killed_at_the_base_is_recorded"
@@ -430,7 +430,7 @@
   {
     "id": "fbe-43-killed-finding-row-measured-again",
     "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
-    "old": "        if row.measure == \"sarif\" and outcome.returncode < 0:",
+    "old": "        if row.measure == \"sarif\" and signal_ended(outcome.returncode):",
     "new": "        if False:  # the report-configured branch measures a death again",
     "tests": [
       "tests/unit/test_fix_baseline_exit.py::test_lint_killed_at_the_base_with_report_configured_not_measured"
@@ -480,7 +480,7 @@
   {
     "id": "fbe-48-tests-negative-guard-dropped",
     "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
-    "old": "            if exit_code == recorded and recorded > 0:\n                # ORCH-811's closing rule of the third round: a negative\n",
+    "old": "            if exit_code == recorded and recorded > 0 and not signal_ended(recorded):\n                # ORCH-811's closing rule of the third round: a negative\n",
     "new": "            if exit_code == recorded:\n                # ORCH-811's closing rule of the third round: a negative\n",
     "tests": [
       "tests/unit/test_fix_baseline_exit.py::test_judge_negative_record_excuses_nothing"

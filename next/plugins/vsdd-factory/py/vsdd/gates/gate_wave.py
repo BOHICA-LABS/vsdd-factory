@@ -36,6 +36,7 @@ from ..state.store import (
     root_of,
 )
 from . import gatelib, treejob
+from .baseline import signal_ended
 from .junit import JUnitError, read_report
 from .jobs import JobSpec, attach
 from .treejob import Ran
@@ -1830,7 +1831,7 @@ def _lint_judge(scope, ran) -> treejob.Outcome:
                 return treejob.Outcome(
                     failures=["lint did not run"], flaky=flaky, metrics=metrics)
             if not baseline_failures and code != 0:
-                if code < 0 and part.mode == "ids":
+                if signal_ended(code) and part.mode == "ids":
                     return treejob.Outcome(
                         failures=[f"commands.lint failed (exit {code})"],
                         flaky=flaky, metrics=metrics)
@@ -1913,27 +1914,32 @@ def _suite_judge(scope, ran) -> treejob.Outcome:
             # (way (a), the round of co-final-product-249), the row keeps
             # the command's own exit line where the report accounts for the
             # exit by nothing, in the order of the release gate's page's
-            # clause: a death by signal (a status no report can name) in
-            # every mode but exit first (ORCH-1596, mode none too — a part
-            # in mode exit keeps the judge's refusal, which already fails a
-            # signal), then the suite whose report names no failed
-            # case, its excuse at the record's own status (R3's, P4 and S4)
-            # beside it. What the judge failed, the judge's line stands.
+            # clause: a death by signal (a status no report can name, the
+            # runner's negative value or the lane's shell's 128 above the
+            # signal's number, ORCH-1803) in every mode but exit first
+            # (ORCH-1596, mode none too — a part in mode exit keeps the
+            # judge's refusal, which already fails a signal), then the suite
+            # whose report names no failed case, its excuse at the record's
+            # own status (R3's, P4 and S4) beside it. What the judge failed,
+            # the judge's line stands.
             #
             # The applied record's part is never None here — the judge read
             # it out of the record a moment ago (judge_tests, and
             # judge_findings for the lint row) — so the arms read the part
             # directly, each arm's part-free conditions first (the round's
             # C1-2, C1-6), and the record's own status excuses only where it
-            # is positive: a record that holds a negative value excuses
-            # nothing at any gate ([[record:baseline]], R3's Y1) (C1-7).
+            # is a plain exit: a record that holds a death by signal in
+            # either shape — a negative value, or the shell's 129 up to
+            # 128 + the highest signal's number — excuses nothing at any
+            # gate ([[record:baseline]], R3's Y1) (C1-7).
             failures.extend(baseline_failures)
             if not failures and outcome.code not in (0, -1):
-                if outcome.code < 0 and tests_part.mode != "exit":
+                if signal_ended(outcome.code) and tests_part.mode != "exit":
                     failures.append(f"commands.test failed (exit {outcome.code})")
                 elif int(metrics.get("failed", -1)) == 0 and not (
                         tests_part.mode == "exit"
                         and (tests_part.exit or 0) > 0
+                        and not signal_ended(tests_part.exit or 0)
                         and outcome.code == tests_part.exit):
                     failures.append(f"commands.test failed (exit {outcome.code})")
             return treejob.Outcome(failures=failures, flaky=baseline_flaky, metrics=metrics)

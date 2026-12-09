@@ -1,0 +1,32 @@
+[
+  {
+    "id": "co-final-product-363-C1-1",
+    "origin": "co-final-product-363, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py::signal_ended",
+    "problem": "CAUSED BY THE FIX. The new reading `SHELL_STATUS_BASE < code <= SHELL_STATUS_BASE + signal.SIGRTMAX` names a constant that macOS's signal module does not define (Python defines only the system's own signal names, and macOS's signals end at 31, as tests/lint/test_ingest_workflow.py notes). macOS is a supported platform, and next/.github/workflows/ci.yml runs the unit parts on macos-latest. So on macOS every status above 128 raises AttributeError. Measured on this machine with signal.SIGRTMAX removed (monkeypatch.delattr): signal_ended(137), (143) and (255) raise `AttributeError: module 'signal' has no attribute 'SIGRTMAX'`. ORCH-1803's own world (suite, mode ids, 137, no exec) answers `check suite crashed: AttributeError: module 'signal' has no attribute 'SIGRTMAX'` at both the wave gate's worker and the release gate's worker. Every caller is reached: gate_wave._suite_judge and ::_lint_judge, the base take's two _measure_part reads (a take whose command exits 129 to 255 crashes), judge_tests, judge_findings and _tests_refusal_note. Before the fix no status crashed there. Three new tests name signal.SIGRTMAX or reach it and fail on the hosted macOS legs: test_fix_release_gate_baseline.py::test_the_signal_read_of_a_status, test_co_final_product_249_round.py::test_the_row_fails_at_every_status_the_shell_hands and ::test_a_shells_status_fails_the_row_at_both_gates.",
+    "proposed_resolution": "In baseline.py, read the highest signal's number portably from one home at the judging, for example `max(signal.valid_signals())` (64 on Linux, 31 on macOS) or `signal.NSIG - 1`. signal_ended uses it, and the tests read the same home in place of signal.SIGRTMAX. Add a test that removes SIGRTMAX (monkeypatch.delattr(signal, 'SIGRTMAX', raising=False)) and stubs signal.valid_signals to range(1, 32): signal_ended(137) and (159) are True, (160) is False, and the wave gate's worker on the 137 world answers [`commands.test failed (exit 137)`]. Add a break row that puts signal.SIGRTMAX back, red by that test. The page's sentence (`129 up to 128 + the system's highest signal number read at the judging`) stands.",
+    "packages": ["G6a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "co-final-product-363-C1-2",
+    "origin": "co-final-product-363, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_249_round.py::_killed_world",
+    "problem": "CAUSED BY THE FIX. The helper's new `sig` parameter writes a broken killer for SIGTERM: `reset = f\"signal.signal({sig}, signal.SIG_DFL)\\n\"` puts the bare name into the script (`signal.signal(SIGTERM, signal.SIG_DFL)`). Played under /bin/sh: `NameError: name 'SIGTERM' is not defined`, exit 1. The corrected line under `/bin/sh -c 'true; <py> kill.py'` exits 143. No test reaches the branch, so it is dead code with a defect. The fixer's account says the SIGTERM worker world was dropped because `its killer's self-SIGTERM answered 1 under the queue's covered run`. The 1 is this NameError, not the queue, so the 143 worker world was dropped for a false reason.",
+    "proposed_resolution": "Write `signal.signal(signal.{sig}, signal.SIG_DFL)` and add the 143 worlds (suite ids, suite none, lint ids; sig='SIGTERM', exec_tail=False) to test_a_shells_status_fails_the_row_at_both_gates, each expecting `(exit 143)`. Or remove the `sig` parameter, and the outcome sentence about the queue with it.",
+    "packages": ["G6a", "tests"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-363-C1-3",
+    "origin": "co-final-product-363, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py::_with_baseline (lines 1552-1556 and 1610); rewrite/spec/commands/gate-green.md line 47",
+    "problem": "NOT THIS UNIT'S FILE (named by its fixer and left, as its notes rule). The green gate's refusal-line clauses still read a death by signal from the sign alone, while the judges they drive (baseline.judge_tests and ::judge_findings) now read the shell's 128-above shape too. The verdicts hold: the failing cases stay new, and the suite's exit line survives where the report names no failed case (D6). Only the line a person reads is wrong. (a) A tests part in mode exit that holds 137, with the head's suite ending 137: line 1556's `(tests_part.exit or 0) < 0` keeps no refusal line, so the judge's sentence `tests was killed by signal 9 at the baseline, and that is not excused` stands in metrics.notes alone. The negative twin gets the line. (b) A findings command ending 143 at the head under a record of exit 1: line 1610's `codes[row.command] < 0` picks the line `it exited 1 at the baseline, and another status is not excused`, which ruling (R2) of 2026-12-06 forbids for a death by signal. The judge's own note now says `killed by signal 15 at this gate`. By reading (no play). (c) gate-green.md line 47 says `a record that holds a negative value included`.",
+    "proposed_resolution": "In gatelib._with_baseline, read both clauses with baseline.signal_ended (line 1556: `or signal_ended(tests_part.exit or 0)`; line 1610: `if signal_ended(codes[row.command]):`). Add a green-gate test per clause: a record of 137 with the head at 137 gets the refusal line naming signal 9; a lint ending 143 under a record of 1 gets the line naming signal 15. Add a break row per clause back to the sign test. gate-green.md line 47 then says a record that holds a death by signal in either shape.",
+    "packages": ["G2"],
+    "on_slice_path": false
+  }
+]

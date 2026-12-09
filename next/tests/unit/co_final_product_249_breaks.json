@@ -22,27 +22,27 @@
  {
   "id": "negative-status-excused",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
-  "old": "                        and (tests_part.exit or 0) > 0",
+  "old": "                        and (tests_part.exit or 0) > 0\n                        and not signal_ended(tests_part.exit or 0)",
   "new": "                        and (tests_part.exit or 0) != 0",
   "tests": [
    "tests/unit/test_co_final_product_249_round.py::test_negative_record_excuses_nothing_at_any_gate"
   ],
-  "why": "the record's excuse restored for a negative value (C1-7): a record that holds a negative value met the excuse at the record's own status and excused the row at both gates, where [[record:baseline]] says a record that holds a negative value excuses nothing at any gate — the one cell that moves from passed to failed at both gates, named in the round's outcome"
+  "why": "the record's excuse restored for a negative value (C1-7): a record that holds a negative value met the excuse at the record's own status and excused the row at both gates, where [[record:baseline]] says a record that holds a negative value excuses nothing at any gate — the one cell that moves from passed to failed at both gates, named in the round's outcome (the row's break drops the record's signal clause beside the widened guard, the clause the arm gained with ORCH-1803)"
  },
  {
-  "id": "suite-signal-arm-reaches-every-mode",
+  "id": "suite-signal-arm-held-to-mode-ids",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
-  "old": "                if outcome.code < 0 and tests_part.mode != \"exit\":",
-  "new": "                if outcome.code < 0 and tests_part.mode == \"ids\":",
+  "old": "                if signal_ended(outcome.code) and tests_part.mode != \"exit\":",
+  "new": "                if signal_ended(outcome.code) and tests_part.mode == \"ids\":",
   "tests": [
-   "tests/unit/test_co_final_product_249_round.py::test_the_suites_signal_line_stands_for_a_part_in_mode_ids_alone"
+   "tests/unit/test_co_final_product_249_round.py::test_the_suites_signal_line_stands_in_every_mode_but_exit"
   ],
   "why": "the suite's signal arm held to a part in mode ids alone, the answer the pages kept before ORCH-1596's repair (the suite's half of the landed row signal-rule-reaches-mode-exit, which went with gate_release._restore_exit_line): under a tests part no take has measured (mode none) whose report names a failed case that is not the cycle's own and whose lane a signal other than the did-not-run sentinel ended, the row passes again, where the rule fails it with `commands.test failed (exit <n>)` — the wave gate fails a suite that a signal ended in every mode but exit (a part in mode exit keeps the judge's refusal), and the release gate refuses a part in mode none without the baseline. The lint's arm needs no row: the lint judge fails a part in mode exit or none at a signal itself, and the arm widened changes no answer (measured by the report: 408 worlds at both gates)"
  },
  {
   "id": "suite-signal-arm-at-sigterm-alone",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
-  "old": "                if outcome.code < 0 and tests_part.mode != \"exit\":",
+  "old": "                if signal_ended(outcome.code) and tests_part.mode != \"exit\":",
   "new": "                if outcome.code == -15 and tests_part.mode == \"ids\":",
   "tests": [
    "tests/unit/test_co_final_product_249_round.py::test_a_signal_fails_the_row_whatever_its_number[suite-ids]"
@@ -52,7 +52,7 @@
  {
   "id": "suite-signal-arm-at-two-signals",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
-  "old": "                if outcome.code < 0 and tests_part.mode != \"exit\":",
+  "old": "                if signal_ended(outcome.code) and tests_part.mode != \"exit\":",
   "new": "                if outcome.code in (-15, -9) and tests_part.mode == \"ids\":",
   "tests": [
    "tests/unit/test_co_final_product_249_round.py::test_a_signal_fails_the_row_whatever_its_number[suite-ids]"
@@ -62,8 +62,8 @@
  {
   "id": "suite-signal-arm-reads-the-records-exit",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
-  "old": "                if outcome.code < 0 and tests_part.mode != \"exit\":",
-  "new": "                if outcome.code < 0 and tests_part.mode == \"ids\" and (outcome.code == -15 or not tests_part.exit):",
+  "old": "                if signal_ended(outcome.code) and tests_part.mode != \"exit\":",
+  "new": "                if signal_ended(outcome.code) and tests_part.mode == \"ids\" and (outcome.code == -15 or not tests_part.exit):",
   "tests": [
    "tests/unit/test_co_final_product_249_round.py::test_a_signal_fails_the_row_whatever_its_number[suite-ids]"
   ],
@@ -72,8 +72,8 @@
  {
   "id": "suite-signal-arm-none-at-sigterm-alone",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
-  "old": "                if outcome.code < 0 and tests_part.mode != \"exit\":",
-  "new": "                if outcome.code < 0 and (tests_part.mode == \"ids\" or outcome.code == -15):",
+  "old": "                if signal_ended(outcome.code) and tests_part.mode != \"exit\":",
+  "new": "                if signal_ended(outcome.code) and (tests_part.mode == \"ids\" or outcome.code == -15):",
   "tests": [
    "tests/unit/test_co_final_product_249_round.py::test_a_sigkill_ends_a_mode_none_suite_like_the_others"
   ],
@@ -90,6 +90,16 @@
   "why": "the excuse at the record's own status reaching a death by SIGKILL: a suite whose every case passes, the tests part in mode exit at exit 1, the lane ended by SIGKILL, passes both gates where the row keeps `commands.test failed (exit -9)`"
  },
  {
+  "id": "records-shell-status-excuses",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+  "old": "                elif int(metrics.get(\"failed\", -1)) == 0 and not (\n                        tests_part.mode == \"exit\"\n                        and (tests_part.exit or 0) > 0\n                        and not signal_ended(tests_part.exit or 0)\n                        and outcome.code == tests_part.exit):",
+  "new": "                elif int(metrics.get(\"failed\", -1)) == 0 and not (\n                        tests_part.mode == \"exit\"\n                        and (tests_part.exit or 0) > 0\n                        and outcome.code == tests_part.exit):",
+  "tests": [
+   "tests/unit/test_co_final_product_249_round.py::test_a_shells_status_fails_the_row_at_both_gates[suite-exit-SIGKILL]"
+  ],
+  "why": "ORCH-1803, the record's signal out of the record condition: the take records a suite a signal killed at the base as {exit, 137} behind a shell that did not exec it, and a record that holds the shell's own status excuses the row again where the judge adds `commands.test failed (exit 137)`"
+ },
+ {
   "id": "suite-signal-handed-as-the-recorded-status",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
   "old": "reference=getattr(scope, \"reference\", None) or None, own=scope.own,\n            exit_code=(ran.get(\"suite\") or Ran(-1, 0.0, \"\", \"\")).code,",
@@ -102,12 +112,12 @@
  {
   "id": "another-negative-status-excused",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
-  "old": "                        and (tests_part.exit or 0) > 0",
+  "old": "                        and (tests_part.exit or 0) > 0\n                        and not signal_ended(tests_part.exit or 0)",
   "new": "                        and (tests_part.exit or 0) not in (0, -15)",
   "tests": [
    "tests/unit/test_co_final_product_249_round.py::test_a_signal_fails_the_row_whatever_its_number[suite-exit]"
   ],
-  "why": "the record's negative value refused at -15 alone (C1-7's cell held at one number): a record that holds another negative value excuses a command the same signal ended — the judge asked at every status while the record's tests part holds that same status passes the row at each number but 15"
+  "why": "the record's negative value refused at -15 alone (C1-7's cell held at one number): a record that holds another negative value excuses a command the same signal ended — the judge asked at every status while the record's tests part holds that same status passes the row at each number but 15 (the row's break drops the record's signal clause beside the widened guard, the clause the arm gained with ORCH-1803)"
  },
  {
   "id": "excuse-reaches-a-part-in-mode-ids",
@@ -122,7 +132,7 @@
  {
   "id": "lint-signal-arm-at-sigterm-alone",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
-  "old": "                if code < 0 and part.mode == \"ids\":",
+  "old": "                if signal_ended(code) and part.mode == \"ids\":",
   "new": "                if code == -15 and part.mode == \"ids\":",
   "tests": [
    "tests/unit/test_co_final_product_249_round.py::test_a_signal_fails_the_row_whatever_its_number[lint-ids]"
@@ -132,7 +142,7 @@
  {
   "id": "lint-signal-arm-at-two-signals",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
-  "old": "                if code < 0 and part.mode == \"ids\":",
+  "old": "                if signal_ended(code) and part.mode == \"ids\":",
   "new": "                if code in (-15, -9) and part.mode == \"ids\":",
   "tests": [
    "tests/unit/test_co_final_product_249_round.py::test_a_signal_fails_the_row_whatever_its_number[lint-ids]"
@@ -142,8 +152,8 @@
  {
   "id": "lint-signal-arm-reads-the-records-exit",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
-  "old": "                if code < 0 and part.mode == \"ids\":",
-  "new": "                if code < 0 and part.mode == \"ids\" and (code == -15 or not part.exit):",
+  "old": "                if signal_ended(code) and part.mode == \"ids\":",
+  "new": "                if signal_ended(code) and part.mode == \"ids\" and (code == -15 or not part.exit):",
   "tests": [
    "tests/unit/test_co_final_product_249_round.py::test_a_signal_fails_the_row_whatever_its_number[lint-ids]"
   ],
@@ -178,5 +188,37 @@
    "tests/unit/test_co_final_product_249_round.py::test_a_pass_with_no_baseline_named_is_not_served_over_a_broken_record[closure]"
   ],
   "why": "the same arm answering `unreadable`: the pass recorded while no baseline was named is served again after the cycle names a record whose closure does not parse at one head"
+ },
+ {
+  "id": "suite-signal-arm-sign-only",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+  "old": "                if signal_ended(outcome.code) and tests_part.mode != \"exit\":",
+  "new": "                if outcome.code < 0 and tests_part.mode != \"exit\":",
+  "tests": [
+   "tests/unit/test_co_final_product_249_round.py::test_the_row_fails_at_every_status_the_shell_hands",
+   "tests/unit/test_co_final_product_249_round.py::test_a_shells_status_fails_the_row_at_both_gates"
+  ],
+  "why": "ORCH-1803: the suite's signal arm read a death by signal from the sign of the status alone - the shell's own 128-above status (137 for SIGKILL, 143 for SIGTERM: the shape a /bin/sh that did not exec the program hands) stood the arm back, and a suite whose report the runner wrote before the death passed both gates under a part in mode ids and passed the wave gate under a part in mode none; the cure reads a status of 129 up to 128 + the highest signal's number as a signal beside the negative values"
+ },
+ {
+  "id": "lint-signal-arm-sign-only",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+  "old": "                if signal_ended(code) and part.mode == \"ids\":",
+  "new": "                if code < 0 and part.mode == \"ids\":",
+  "tests": [
+   "tests/unit/test_co_final_product_249_round.py::test_the_row_fails_at_every_status_the_shell_hands",
+   "tests/unit/test_co_final_product_249_round.py::test_a_shells_status_fails_the_row_at_both_gates"
+  ],
+  "why": "ORCH-1803: the lint's signal arm held to the sign of the status alone - a lint whose SARIF was written before the shell handed 128 + the signal's number passed both gates under a part in mode ids; the cure reads the shell's shape beside the negative values"
+ },
+ {
+  "id": "suite-signal-arm-stood-back-for-flaky",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+  "old": "                if signal_ended(outcome.code) and tests_part.mode != \"exit\":",
+  "new": "                if signal_ended(outcome.code) and tests_part.mode != \"exit\" and not baseline_flaky:",
+  "tests": [
+   "tests/unit/test_co_final_product_249_round.py::test_a_flaky_mark_does_not_stand_the_signal_arm_back"
+  ],
+  "why": "(M6) of the report of co-final-product-319, by ORCH-1804: the arm made to stand back where the verdict marks a flaky test - a tests part in mode ids whose case fails at the first run and passes at the rerun, the first run's shell ended by a signal behind exec after the report was written, passes the row again, where the rule keeps the command's own exit line beside the flaky mark"
  }
 ]
