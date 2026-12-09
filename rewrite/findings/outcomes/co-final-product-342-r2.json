@@ -1,0 +1,44 @@
+[
+  {
+    "id": "co-final-product-342-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "In next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py the row log's count is spelled `--skip=[0-9]+` (ruling (R1); (R1)(b) not built by (N2): the trunk's number patterns stand). The comment beside the row and ::Opt's docstring say ASCII digits. Red first through the real hook entry with the whole shipped registry, as the technical writer, the implementer and the main session: `git -C <wt> log --skip='٣' -50` for the Arabic-Indic three (U+0663), the Thai three (U+0E53) and the fullwidth five (U+FF15), each quoted whole — each read `allow` on `since` (the red lines: unit test_log_row_takes_the_ruled_flags wanting None, the hooks bound test's three digit rows and the three-caller digit loop, 3 failed pre-fix); after the fix each asks. The ASCII controls `--skip=5`, `--skip=007`, `--skip='5'` keep `allow`. One break row (the `\\d` put back), held by the breaks tool.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py (long_numeric + comment + ::Opt docstring); next/tests/unit/test_co_final_product_342_round.py::test_log_row_takes_the_ruled_flags; next/tests/hooks/test_release_notes_method_reads.py::TestTheNamedFormsMeetNoRefusal::test_the_bound_answers_as_the_base_did and ::test_the_widening_reaches_three_callers_and_no_other_row; break row orch1579-skip-count-ascii in next/tests/unit/co_final_product_342_breaks.json"
+  },
+  {
+    "id": "co-final-product-342-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "The constant assertion on _BARE is replaced by what the alphabet does (read_command('HEAD~1 x') is None and read_command('HEAD^2 x') is None); ::_read_raw's two own bounds are each asserted alone (_read_raw('a~=\"b\"', 0) == (None, 3), _read_raw('~=\"x\"', 0) == (None, 2), _read_raw('a~b', 0) == (None, 3), the ruled form passing whole); the why of the row orch1579-bare-rev-words now says what its break does (the program word takes `~` and `^`; the part-1 forms read None still through the quote-behind-wide branch); one break row for each of the report's ten green mutants (m03, m07, m08, m09, m11, m12, m13, m14, m15, m18), every one held by the breaks tool on the pass's tree.",
+    "where": "next/tests/unit/test_co_final_product_342_round.py (test_the_alphabet_keeps_the_safe_set_and_the_quoted_prefixes_ask, test_the_read_raw_bounds_of_the_wide_run, test_the_wide_word_is_bound_to_log_and_diff, test_head_word_shapes_are_exactly_the_ruled_ones, test_log_row_takes_the_ruled_flags, test_no_other_row_of_the_table_moves); break rows in next/tests/unit/co_final_product_342_breaks.json"
+  },
+  {
+    "id": "ORCH-1841",
+    "outcome": "fixed",
+    "what_was_done": "With co-final-product-342-C2-2, the permit's bound is walked as a class through the real hook entry with the whole shipped registry as the technical writer: every near-miss word of the report's lists M, X and Q as an operand of `log` and of `diff` (123 words, 246 cells), the near-miss flags of the report's list UF under `log` (46 cells), the three new flags `--decorate`, `--first-parent`, `--skip=5` under every other subcommand of the tables GIT and GIT_READ (69 cells), and a HEAD-form word under every other subcommand of GIT and GIT_READ, under every program of the table READ and as the word behind another program's name (`cat log HEAD~1`; 98 cells) — 445 commands in all, each answering as the pass's tree answers, which the report's corpus oracle measured equal to the base on every cell; 30 allows, 236 asks, 178 wall refusals at the measurement. Ten break rows, one per green mutant, all held.",
+    "where": "next/tests/hooks/test_release_notes_method_reads.py::TestTheNamedFormsMeetNoRefusal::test_the_class_walk_answers_as_the_tree_does (constants CLASS_OPERANDS, CLASS_LOG_FLAGS, CLASS_SUB_FLAGS, CLASS_HEAD_FORM_POSITIONS); break rows orch1579-wide-show, orch1579-quote-behind-wide, orch1579-wide-run-shape, orch1579-range-three-dots, orch1579-wide-every-program, orch1579-orig-head, orch1579-walk-no-number, orch1579-hop-any-parent, orch1579-decorate-valued, orch1579-status-first-parent in next/tests/unit/co_final_product_342_breaks.json"
+  },
+  {
+    "id": "co-final-product-342-C2-3",
+    "outcome": "fixed",
+    "what_was_done": "Ruling (R4), way (a): the sentence on the HEAD forms in rewrite/spec/rules/auto-allow.md now says the word stands as an operand of the subcommand before its `--` — never as the `-C` folder, the value of `-n`, or a path after `--`; and, (R1) being built, the page says what the count is: the row `log`'s `--skip=<n>`, whose digits are ASCII digits, in the `git` bullet beside the row's other options. `--decorate`-gets-no-permit is not said: (R2)(b) is not built by (N1). spec_lint: 0 problems. The page is 16,308 bytes of the 16,384 (16,053 on `since`).",
+    "where": "rewrite/spec/rules/auto-allow.md"
+  },
+  {
+    "id": "co-final-product-342-C2-4",
+    "outcome": "fixed",
+    "what_was_done": "Ruling (R5), way (a) by (N3): on rewrite/spec/topics/tool-call-approval.md the relocated limits paragraph begins with the label `Limit:` as it did on the rule page, keeping every sentence (the relocation clause stands parenthetically), so a reading of the spec for `Limit:` paragraphs finds these limits again; the rule page's pointer stands. The page is 14,235 bytes of the 16,384 (14,245 on `since`). spec_lint: 0 problems.",
+    "where": "rewrite/spec/topics/tool-call-approval.md"
+  },
+  {
+    "id": "co-final-product-342-r2-O8",
+    "outcome": "fixed",
+    "what_was_done": "Ruling (R7), tests alone: in R2_BOUND the eleven rows the git wall refuses on the pass's tree carry the wall's own answer — wanted `refused`, the exit 10 and the code read-walls/class_denied asserted beside it — and no row was deleted; the rows the wall does not reach keep `allow` and `None`; the three ASCII-digits rows and their controls of (R1) joined the list. The docstring says the base of the measure is the tree the pass stands on — the label seal replayed onto the stack's top, 410113672 — not a5bc8c05. R2_OTHER_ROWS needed no change (each answers as it wanted on `since`). Red first: the pass's line on `since` reads the bound test failed by exactly the eleven rows (measured: 13 failed = the bound test + the twelve wall cells; the eleven refusal rows' rewrite measured green immediately).",
+    "where": "next/tests/hooks/test_release_notes_method_reads.py::TestTheNamedFormsMeetNoRefusal::test_the_bound_answers_as_the_base_did (R2_BOUND)"
+  },
+  {
+    "id": "co-final-product-342-r2-O9",
+    "outcome": "fixed",
+    "what_was_done": "Ruling (R8): in next/tests/hooks/fix_holdout_git_wall_cases.json the twelve cells of the forms k11 and k12 for the implementer and h54 and b11 for the implementer and the main session, at the scopes core and extended, whose answer on the pass's tree is `allow` — an operand in HEAD form under `log` or `diff`, the widening's own shape — take `after` `allow`. DEVIATION SAID FIRST, measured before it was taken: (R8)'s flip of `after` alone left the twelve red, because the wall test's assertion reads the cell's `base` key (test_every_cell_answers_as_ruled's else branch: `assert kind(got) == cell[\"base\"]`; `after` the test file reads only in the shape check) — so the pinned answer the assertion consumes, `base`, was moved to `allow` on the same twelve cells and no others (the diff holds twenty-four lines, twelve cells, two keys each); `base_code` (empty) and every other key stand, no other cell moved, and the wall's test file next/tests/hooks/test_fix_holdout_git_wall.py is unchanged. Red first on `since`: the wall's test read 12 failed there (test_every_cell_answers_as_ruled[core-k11-imp] and its fellows); after the `after`-only flip the twelve still failed; after the `base` flip the wall's file reads 3711 passed, 0 failed.",
+    "where": "next/tests/hooks/fix_holdout_git_wall_cases.json (twelve cells)"
+  }
+]

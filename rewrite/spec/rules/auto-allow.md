@@ -54,7 +54,12 @@ positive grammar (`ORCH-3`); nothing is approved because nothing dangerous was f
 tokens separated by spaces or tabs — words and the fixed tokens `&&`, `|`, `;`, `2>&1` and
 `2>/dev/null` — where a word
 is a bare word of the safe characters `A-Z a-z 0-9 _ @ % + = : , . / -` (not starting `=`), or a
-bare prefix ending `=` followed by one single- or double-quoted literal. A single-quoted literal
+bare prefix ending `=` followed by one single- or double-quoted literal. Under `git log` and
+`git diff` alone (ORCH-1579) a bare word may also be a HEAD form — `HEAD`, `HEAD~<n>`,
+`HEAD~<a>^2`, `HEAD~<a>^2~<b>`, `HEAD~<a>^2~<b>^2`, `HEAD~<a>^2~<b>^2~<c>`, or a range
+`<one>..<other>` of two of them, standing as an operand of the subcommand before its `--` —
+never as the `-C` folder, the value of `-n`, or a path after `--` — the one place a `~` or `^`
+stands in a word. A single-quoted literal
 holds no `'` and no character below U+0020 or U+007F; a double-quoted one none of `" $ \` \ !` and
 no such control character. A word also ends where `&&`, `|`, `;` or its quoted literal ends, so a
 separator may stand without blanks around it; `2>&1` is a token of its own — never inside a word
@@ -77,15 +82,8 @@ then approved by the first form that holds (below), or there is no permit.
 A command outside these forms is not refused: it meets the ordinary permission prompt. To have one
 approved, run it as one of them. The methods that run a project command carry the
 spelling an agent types (`plugins/vsdd-factory/methods/`), held by the lint
-`tests/lint/test_method_command_spelling.py`; the limits below are what an agent meets when it
-types another.
-
-Limit: a routine command in one of these forms gets no permit and asks, though a person would call it
-ordinary: a here-document or a commit message with a line break inside one quoted `-m` (a message given as
-several `-m` gets its permit); a tilde in a bare word; `||` or a redirect to a file; a semicolon outside
-the new reads of [[topic:tool-call-approval]]; an
-assignment before the command; `python3 -c`; a `cd` into a subdirectory of the worktree before a configured
-command. 1.0 ships with these; they are weighed again once the proofs have counted prompts.
+`tests/lint/test_method_command_spelling.py`; the limits of [[topic:tool-call-approval]] are what
+an agent meets when it types another.
 
 The forms, at the scope the row names, are:
 
@@ -95,7 +93,9 @@ The forms, at the scope the row names, are:
   `extended`: the other string keys but `test_report`): the configured-command match of D5 below.
 - `git` (`core`): `git [-C <dir>] <sub>` with the git table's subcommand and options (`GIT` in
   `py/vsdd/rules/auto_allow.py`; the writes `add`, `commit`, `rm`, `mv` and `restore` are family
-  `git-commit`, judged by `merge-guard`; the reads `status`, `diff` and `log` are `git-read`),
+  `git-commit`, judged by `merge-guard`; the reads `status`, `diff` and `log` are `git-read`; the
+  row `log` takes the flags `--decorate` and `--first-parent` and the count `--skip=<n>`, whose
+  digits are ASCII digits),
   every operand inside the worktree, and for `rm`, `mv` and `restore` a literal path of a file —
   no pathspec magic (an operand starting `:`), no empty word, no glob
   character (`*`, `?`, `[`, `\`; git's glob spans `/`), and no folder, which `rm`, `mv` and

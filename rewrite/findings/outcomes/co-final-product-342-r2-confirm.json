@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-final-product-342-C2-1",
+    "outcome": "not-fixed",
+    "what_was_done": "The product part holds: GIT['log'] long_numeric is r\"--skip=[0-9]+\" (auto_allow.py line 546), the ::Opt docstring says ASCII digits, and through the real hook entry since -> mark moves exactly the 209 texts whose --skip value is decimal digits with at least one non-ASCII digit (627 cells, allow -> ask, three callers) and nothing else of 1049 texts x 3 callers. The ruled break row is not built: orch1579-skip-count-ascii's `new` is the file text `long_numeric=(r\"--skip=\\\\d+\",),` (JSON \"\\\\\\\\d\"), a raw string whose regex is a literal backslash and `d`, not `\\d` put back. Applied by hand in an export of the mark it is held only by the ASCII rows the row orch1579-skip-count already breaks (unit test_log_row_takes_the_ruled_flags at line 179 on `--skip=50`; bound 'allow' != None on `--skip=1`; three callers; grid m03) and the class walk stays green, so its why (\"`\\d` matches the Arabic-Indic three ... `--skip='٣'` reads `allow`\") is false of its own break. With `\\d` truly put back (file text r\"--skip=\\d+\") four tests turn red (unit test_log_row_takes_the_ruled_flags at `--skip=٣`, the bound test, the three-callers test, the class walk). The comment above the pattern (lines 542-545) also opens a parenthesis it never closes.",
+    "where": "next/tests/unit/co_final_product_342_breaks.json"
+  }
+]

@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-342-C1-1",
+    "origin": "co-final-product-342, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/rules/auto-allow.md",
+    "problem": "Caused by the fix of ORCH-1579: a spec sentence the fix made stale. rules/auto-allow.md, section 'How a command is read', says: 'a word is a bare word of the safe characters `A-Z a-z 0-9 _ @ % + = : , . / -` (not starting `=`), or a bare prefix ending `=` followed by one single- or double-quoted literal'. Its limit paragraph says that 'a tilde in a bare word' gets no permit and asks. On the mark 6d612d60 the reader also takes a bare HEAD-form word (HEAD~9..HEAD, HEAD~7^2~1) under `git log` and `git diff` (::_git_read_wide). Measured through the real hook entry: git -C <wt> log --oneline HEAD~1 -5 reads allow. So a tilde in a bare word does get a permit there. The fixer's account says no page needed writing. The page is not on the round's lines.",
+    "proposed_resolution": "Under a path line for rewrite/spec/rules/auto-allow.md: in the grammar sentence add 'under `git log` and `git diff` a bare word may also be a HEAD form (`HEAD`, `HEAD~<n>`, `HEAD~<a>^2`, `HEAD~<a>^2~<b>`, `HEAD~<a>^2~<b>^2`, `HEAD~<a>^2~<b>^2~<c>`, or a range `<one>..<other>` of two of them), the one place a `~` or `^` stands in a word', and narrow the limit to 'a tilde in a bare word other than those HEAD forms'. Write it after the reader is narrowed back by ORCH-1579's next pass, so that it states what the code does. spec_lint must give 0 problems.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-342-C1-2",
+    "origin": "co-final-product-342, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/fix_git_write_rows_breaks.json",
+    "problem": "The fix changed a file outside the round's lines in wave-3/paths.txt. Those lines are the outcome files, the two new files of the round, and hunks in auto_allow.py and test_release_notes_method_reads.py. The fixer re-anchored row fwtr-clean-added of another unit's table, changing only its old and new; id, why and tests stand. The fixer reported this. It was needed: the row anchors on the log row's flags line, which is the line the ruling widens. Measured: the row's old stands once in the mark's auto_allow.py, and its break is held (tests/hooks/test_auto_allow_rows.py::test_row[git-clean-f]: 1 failed). All 193 landed rows on auto_allow.py stand exactly once on the mark.",
+    "proposed_resolution": "No change of code. At the join the orchestrating session grants the hunk with a path line 'co-final-product-342 hunk next/tests/hooks/fix_git_write_rows_breaks.json' (row fwtr-clean-added, old and new alone) and runs run_breaks over that table whole. If it refuses the hunk, the next fixer must keep the log row's flags line text standing exactly. The alternative leaves a landed row that cannot apply, which the notes forbid.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  }
+]

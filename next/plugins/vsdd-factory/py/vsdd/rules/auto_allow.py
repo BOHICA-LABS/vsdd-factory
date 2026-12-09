@@ -87,6 +87,23 @@ ARGUMENT_PATTERN = _caller.ARGUMENT_PATTERN
 #: (STACK-hook-core-2).
 _ARGUMENT_RE = re.compile(ARGUMENT_PATTERN)
 
+#: The bare revision word of the git-read rows `log` and `diff` (ORCH-1579,
+#: the ruling L-1): `HEAD` with its `~<n>` walks and its `^2` hops to the
+#: ruled depth — `HEAD~<a>^2~<b>^2~<c>` is the deepest form — and a range
+#: `<one>..<other>` of two of them; no other spelling of an operand either
+#: row did not take already, and no other row (the wide reading of a word is
+#: :func:`_assemble`'s, for those two subcommands alone).
+_REV_WORD = r"HEAD(?:~\d+(?:\^2(?:~\d+(?:\^2(?:~\d+)?)?)?)?)?"
+_REV_WORD_RE = re.compile(_REV_WORD + "(?:" + "\\." + "\\." + _REV_WORD + ")?")
+
+#: The bare-word characters: the safe set of the core's one-argument pattern,
+#: unchanged by the widening (ORCH-1579). ``~`` and ``^`` are no bare-word
+#: characters — not for the program word, not for :func:`_quote_start`'s scan
+#: and so not for the bare prefix of a double-quoted literal. They are taken
+#: only inside a bare run with no quote, which :func:`_read_raw` binds to the
+#: HEAD forms of :data:`_REV_WORD_RE` — the wide reading, given to the git
+#: rows `log` and `diff` alone by :func:`_assemble` (the rows `status` and
+#: `add`, `cat` and the rest answer as they answered on the base a5bc8c05).
 _BARE = frozenset("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_@%+=:,./-")
 _BARE_FIRST = frozenset("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_./")
 _CONTROL = frozenset(chr(c) for c in range(0x00, 0x20)) | frozenset(chr(0x7F))
@@ -125,7 +142,14 @@ def read_command(text: str) -> tuple[Call, ...] | None:
     together; ``2>&1`` and ``2>/dev/null`` are only the last token of a call.
     A call's first token is a bare
     word with no ``=``, beginning with a letter, a digit, ``_``, ``.`` or
-    ``/``. ``None`` for a text outside the grammar or over 8192 characters;
+    ``/``. A bare HEAD-form word (`HEAD`, its `~<n>` walks and `^2` hops to
+    the ruled depth, a range of two of them — :data:`_REV_WORD_RE`) is a word
+    of one `git` call whose subcommand is `log` or `diff`, standing as an
+    operand of the subcommand before its `--` — never as the `-C` folder, the
+    value of a valued option or a path after `--` — through the wide reading
+    of :func:`_git_read_wide` (ORCH-1579); under any other program or
+    subcommand the text stays outside the grammar, as it always was.
+    ``None`` for a text outside the grammar or over 8192 characters;
     never an exception.
     """
     try:
@@ -195,26 +219,73 @@ def _assemble(tokens: list[str], joiner: str, calls: list[Call],
         return False
     if any(char not in _BARE for char in program):
         return False  # the program is a plain bare word, never a quoted literal
-    args: list[str] = []
+    args: list[str] | None = []
     for token in tokens[1:]:
         decoded = _decode(token)
         if decoded is None:
-            return False
+            # the one wide reading of the grammar: a bare HEAD-form word
+            # under `git log` or `git diff` (ORCH-1579); no other program,
+            # and no other subcommand, is decoded once more
+            args = _git_read_wide(tokens[1:]) if program == "git" else None
+            break
         args.append(decoded)
+    if args is None:
+        return False
     raw = tuple(tokens) + ((trailer,) if trailer else ())
     calls.append(Call(program=program, args=tuple(args), raw=raw, joiner=joiner,
                       dup=dup, drop=drop))
     return True
 
 
-def _decode(token: str) -> str | None:
+def _git_read_wide(tokens) -> list[str] | None:
+    """The words of one ``git`` call decoded once more with the bare
+    HEAD-form words admitted (ORCH-1579): the ruled widening serves the
+    rows `log` and `diff` alone, so the call must name one of the two
+    subcommands — after its ``-C`` folder, when it spells one — and a wide
+    word stands only where an operand of the subcommand stands, before
+    ``--``: never as the ``-C`` folder, never as the value of a valued
+    option, and never after the ``--``. Any word still outside the grammar
+    answers ``None``, the ask of the base.
+    """
+    args: list[str] = []
+    wide: list[bool] = []
+    for token in tokens:
+        wide.append(_decode(token) is None)
+        decoded = _decode(token, rev_words=True)
+        if decoded is None:
+            return None
+        args.append(decoded)
+    index = 0
+    if args[:1] == ["-C"]:
+        if len(args) < 2 or wide[1]:
+            return None  # the -C folder is no wide word
+        index = 2
+    if len(args) <= index or args[index] not in ("log", "diff"):
+        return None
+    row = GIT.get(args[index])
+    valued = row.valued if row is not None else ()
+    after = False  # past the ``--``
+    pending = False  # the word before took this one as its value
+    for position in range(index + 1, len(args)):
+        if wide[position] and (after or pending):
+            return None  # an operand, not a folder, a value or a post-`--` path
+        if not after and args[position] == "--":
+            after = True
+        pending = not after and args[position] in valued
+    return args
+
+
+def _decode(token: str, rev_words: bool = False) -> str | None:
     """The decoded value of one raw token: the quotes of one quoted literal
     removed, a bare ``=``-prefixed quote kept. A token that is no
     double-quoted literal is accepted exactly when the core's one-argument
     pattern matches it (STACK-hook-core-2) — the pattern's bare-word,
     single-quoted-literal and ``=``-prefix rules are read from
     :data:`ARGUMENT_PATTERN`, never spelled a second time; the double-quoted
-    literal is this rule's own extension and keeps its own rules."""
+    literal is this rule's own extension and keeps its own rules. With
+    ``rev_words`` a bare HEAD-form word (:data:`_REV_WORD_RE`) is accepted
+    beside the pattern — the caller is the wide reading of the git rows `log`
+    and `diff` (ORCH-1579) and no other row."""
     start = _quote_start(token)
     if start is not None and start[1] == '"':
         prefix, _quote, body = start
@@ -224,7 +295,11 @@ def _decode(token: str) -> str | None:
             return None
         return prefix + body
     if _ARGUMENT_RE.fullmatch(token) is None:
-        return None
+        # a bare HEAD-form word is a word only when the caller asks for the
+        # wide reading — the git rows `log` and `diff`, never another row
+        # (ORCH-1579)
+        if not (rev_words and _REV_WORD_RE.fullmatch(token) is not None):
+            return None
     if start is None:
         return token
     return start[0] + start[2]
@@ -292,9 +367,14 @@ def _read_raw(text: str, index: int) -> tuple[str | None, int]:
     """One raw word from ``index``: a bare run, or a bare prefix followed by
     one quoted literal. A quoted body ends at its own quote, and one quote
     closes the token — a quote may not run into another quote or a bare word
-    (ORCH-2's one-quote rule). ``(None, index)`` when the span is outside the
+    (ORCH-2's one-quote rule). ``~`` and ``^`` stand only inside a bare run
+    with no quote, and such a run is a word exactly when it is a bare
+    HEAD-form word (:data:`_REV_WORD_RE`, ORCH-1579): the bare prefix of a
+    quoted literal and the program word are plain bare words, as they were on
+    the base a5bc8c05. ``(None, index)`` when the span is outside the
     grammar."""
     buffer: list[str] = []
+    wide = False  # the bare run holds ``~`` or ``^``
     size = len(text)
     while index < size:
         char = text[index]
@@ -306,6 +386,10 @@ def _read_raw(text: str, index: int) -> tuple[str | None, int]:
         # above; glued to a word (``pytest -q2>&1``, ``x 12>&1``) the ``>`` is
         # no bare character and the text is outside the grammar (WR-3).
         if char in "'\"":
+            if wide:
+                # a quoted literal's bare prefix is a plain bare word: no
+                # ``~`` and no ``^`` reaches it (ORCH-1579)
+                return None, index
             quote = char
             body_start = index + 1
             body_end = text.find(quote, body_start)
@@ -326,11 +410,16 @@ def _read_raw(text: str, index: int) -> tuple[str | None, int]:
             ):
                 return None, index
             return "".join(buffer), index
-        if char not in _BARE:
+        if char in "~^":
+            wide = True
+        elif char not in _BARE:
             return None, index
         buffer.append(char)
         index += 1
-    return "".join(buffer), index
+    word = "".join(buffer)
+    if wide and _REV_WORD_RE.fullmatch(word) is None:
+        return None, index  # a wide run is a HEAD form or nothing (ORCH-1579)
+    return word, index
 
 
 # ============================================================================
@@ -344,12 +433,16 @@ class Opt:
     options that take the next word as their value, ``prefixes`` the long
     options that carry a value attached (``--lines=5``), ``numeric`` the
     whole-match patterns for options that carry a number (``-20``, ``-U3``),
-    and ``flags`` the plain words."""
+    ``long_numeric`` the whole-match patterns for a long word whose value is
+    spelled into it and may be no arbitrary text (``--skip=50``, but never
+    ``--skip=x`` — ORCH-1579; a count's digits are ASCII digits), and
+    ``flags`` the plain words."""
 
     clusters: str = ""
     valued: tuple[str, ...] = ()
     prefixes: tuple[str, ...] = ()
     numeric: tuple[str, ...] = ()
+    long_numeric: tuple[str, ...] = ()
     flags: tuple[str, ...] = ()
 
 
@@ -384,6 +477,10 @@ def _words(words: tuple[str, ...], opt: Opt) -> tuple[tuple[str, ...], tuple[str
             index += 1
             continue
         if word.startswith("--") and any(word.startswith(prefix) for prefix in opt.prefixes):
+            index += 1
+            continue
+        if word.startswith("--") and any(re.fullmatch(pattern, word)
+                                         for pattern in opt.long_numeric):
             index += 1
             continue
         if word.startswith("--"):
@@ -442,9 +539,17 @@ GIT: dict[str, Opt] = {
         clusters="p",
         valued=("-n",),
         numeric=(r"-\d+",),
+        # the count `--skip=<n>`, ASCII digits alone (ORCH-1579, the sentence
+        # of 11:20; the r2 pass spelled the digits ASCII — a value of any
+        # other shape, a digit that is not ASCII among them, stays no option
+        # of the row)
+        long_numeric=(r"--skip=[0-9]+",),
         prefixes=("--max-count=", "--format=", "--pretty=", "--since=",
                   "--author=", "--grep="),
-        flags=("--oneline", "--stat", "--name-only", "--name-status", "--graph", "--all"),
+        # `--decorate` and `--first-parent` joined the row for the
+        # release-notes method's first-parent listing (ORCH-1579, ruling L-1)
+        flags=("--oneline", "--stat", "--name-only", "--name-status", "--graph", "--all",
+               "--decorate", "--first-parent"),
     ),
 }
 

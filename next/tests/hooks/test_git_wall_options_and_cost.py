@@ -114,7 +114,14 @@ def test_the_flag_leaves_a_lawful_call_unanswered(world_for_forms, form, text):
     wall refuses nothing here (the ``-n`` of the recorded red took its ``3`` again)."""
     world = world_for_forms
     got = _launch(world, text.format(**world["marks"]), None)
-    assert kind(got) == "none", f"{form}: {got}"
+    # what the wall itself owes a lawful call: it does not refuse it. The three ``log`` forms
+    # are approved above the wall by the approval rule's row ``log``, which ``--decorate`` and
+    # ``--first-parent`` joined (ORCH-1579, co-final-product-342) — the permit's answer, which
+    # the wall's table holds caller by caller (q6d09 to q6d11); ``show`` has no such row and
+    # its call stays unanswered
+    assert kind(got) in ("none", "allow"), f"{form}: {got}"
+    if form == "decorate-show-head":
+        assert kind(got) == "none", f"{form}: {got}"
 
 
 def test_switch_force_leaves_the_branch_word_an_operand(world_for_forms):

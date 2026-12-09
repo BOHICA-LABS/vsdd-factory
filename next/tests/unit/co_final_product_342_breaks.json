@@ -1,0 +1,221 @@
+[
+  {
+    "id": "orch1579-log-flags",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "        flags=(\"--oneline\", \"--stat\", \"--name-only\", \"--name-status\", \"--graph\", \"--all\",\n               \"--decorate\", \"--first-parent\"),\n",
+    "new": "        flags=(\"--oneline\", \"--stat\", \"--name-only\", \"--name-status\", \"--graph\", \"--all\"),\n",
+    "tests": [
+      "tests/hooks/test_release_notes_method_reads.py::TestTheNamedFormsMeetNoRefusal::test_the_grid_forms_read_allow",
+      "tests/unit/test_co_final_product_342_round.py::test_log_row_takes_the_ruled_flags"
+    ],
+    "why": "The row `log` loses `--decorate` and `--first-parent` again: the method's first-parent listing holds an unknown long word, the word walk answers None and the grid's m01 forms ask the person once more, which is the stop the ruling L-1 names."
+  },
+  {
+    "id": "orch1579-skip-count",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "        long_numeric=(r\"--skip=[0-9]+\",),\n",
+    "new": "        long_numeric=(),\n",
+    "tests": [
+      "tests/hooks/test_release_notes_method_reads.py::TestTheNamedFormsMeetNoRefusal::test_the_grid_forms_read_allow",
+      "tests/unit/test_co_final_product_342_round.py::test_log_row_takes_the_ruled_flags"
+    ],
+    "why": "The count `--skip=<n>` leaves the row `log` again: `--skip=50` is no option of the row, every span that reads on (m03, m04, m08, m11) asks the person once more (ORCH-1579, the sentence of 11:20)."
+  },
+  {
+    "id": "orch1579-bare-rev-words",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "_BARE = frozenset(\"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_@%+=:,./-\")\n",
+    "new": "_BARE = frozenset(\"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_@%+=:,./-~^\")\n",
+    "tests": [
+      "tests/unit/test_co_final_product_342_round.py::test_the_alphabet_keeps_the_safe_set_and_the_quoted_prefixes_ask",
+      "tests/hooks/test_release_notes_method_reads.py::TestTheNamedFormsMeetNoRefusal::test_the_widening_reaches_three_callers_and_no_other_row"
+    ],
+    "why": "The bare `~` and `^` rejoin the bare-word alphabet: the program word takes them again (`read_command('HEAD~1 x')` parses a call the grammar refuses — the alphabet test's own bound), while a quoted literal's bare prefix still refuses through ::_read_raw's quote-behind-wide branch, so the second pass's part-1 forms read `None` still (ORCH-1579)."
+  },
+  {
+    "id": "orch1579-wide-pass",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "            args = _git_read_wide(tokens[1:]) if program == \"git\" else None\n",
+    "new": "            args = None\n",
+    "tests": [
+      "tests/unit/test_co_final_product_342_round.py::test_bare_head_forms_reach_the_reader",
+      "tests/hooks/test_release_notes_method_reads.py::TestTheNamedFormsMeetNoRefusal::test_the_grid_forms_read_allow"
+    ],
+    "why": "The wide reading is untied from `git log` and `git diff` again: the bare HEAD-form word stays undecoded under the two rows, the grid's m09-m25 and u03, u05-u07 forms ask the person once more, and no other row moved (ORCH-1579)."
+  },
+  {
+    "id": "orch1579-hop-bound",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "_REV_WORD = r\"HEAD(?:~\\d+(?:\\^2(?:~\\d+(?:\\^2(?:~\\d+)?)?)?)?)?\"\n",
+    "new": "_REV_WORD = r\"HEAD(?:~\\d+(?:\\^2~\\d+)*(?:\\^2)?)?\"\n",
+    "tests": [
+      "tests/unit/test_co_final_product_342_round.py::test_head_word_shapes_are_exactly_the_ruled_ones",
+      "tests/hooks/test_release_notes_method_reads.py::TestTheNamedFormsMeetNoRefusal::test_the_bound_answers_as_the_base_did"
+    ],
+    "why": "The hop grammar runs unbounded again: `HEAD~1^2~1^2~1^2~1` and its fellows decode as wide words and read `allow`, where the ruling's deepest form is `HEAD~<a>^2~<b>^2~<c>` and no other operand is taken (ORCH-1579, the second pass)."
+  },
+  {
+    "id": "orch1579-position-bound",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "        if wide[position] and (after or pending):\n",
+    "new": "        if False and wide[position] and (after or pending):\n",
+    "tests": [
+      "tests/unit/test_co_final_product_342_round.py::test_the_wide_word_stands_in_an_operand_only",
+      "tests/hooks/test_release_notes_method_reads.py::TestTheNamedFormsMeetNoRefusal::test_the_bound_answers_as_the_base_did"
+    ],
+    "why": "The wide word is taken in any position again: a pathspec after `--`, the `-C` folder and a valued option's value in HEAD form decode, where the base asked (ORCH-1579, the second pass)."
+  },
+  {
+    "id": "orch1579-skip-count-ascii",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "        long_numeric=(r\"--skip=[0-9]+\",),\n",
+    "new": "        long_numeric=(r\"--skip=\\d+\",),\n",
+    "tests": [
+      "tests/hooks/test_release_notes_method_reads.py::TestTheNamedFormsMeetNoRefusal::test_the_bound_answers_as_the_base_did",
+      "tests/hooks/test_release_notes_method_reads.py::TestTheNamedFormsMeetNoRefusal::test_the_widening_reaches_three_callers_and_no_other_row",
+      "tests/hooks/test_release_notes_method_reads.py::TestTheNamedFormsMeetNoRefusal::test_the_class_walk_answers_as_the_tree_does",
+      "tests/unit/test_co_final_product_342_round.py::test_log_row_takes_the_ruled_flags"
+    ],
+    "why": "The count takes every Unicode decimal digit again: `\\d` matches the Arabic-Indic three, the Thai three and the fullwidth five, so `--skip='٣'` reads `allow` where the ruling says ASCII digits alone and the r2 pass's digit rows answer `ask` (co-final-product-342-C2-1)."
+  },
+  {
+    "id": "orch1579-wide-show",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    if len(args) <= index or args[index] not in (\"log\", \"diff\"):",
+    "new": "    if len(args) <= index or args[index] not in (\"log\", \"diff\", \"show\"):",
+    "tests": [
+      "tests/unit/test_co_final_product_342_round.py::test_the_wide_word_is_bound_to_log_and_diff",
+      "tests/hooks/test_release_notes_method_reads.py::TestTheNamedFormsMeetNoRefusal::test_the_class_walk_answers_as_the_tree_does"
+    ],
+    "why": "The wide reading serves `git show` too: a HEAD-form word under an extended read row parses and reads `allow` where the ruling gives the wide reading to `log` and `diff` alone (ORCH-1841, m03)."
+  },
+  {
+    "id": "orch1579-quote-behind-wide",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "            if wide:\n                # a quoted literal's bare prefix is a plain bare word: no\n                # ``~`` and no ``^`` reaches it (ORCH-1579)\n                return None, index\n",
+    "new": "            if False:\n                # a quoted literal's bare prefix is a plain bare word: no\n                # ``~`` and no ``^`` reaches it (ORCH-1579)\n                return None, index\n",
+    "tests": [
+      "tests/unit/test_co_final_product_342_round.py::test_the_read_raw_bounds_of_the_wide_run",
+      "tests/unit/test_co_final_product_342_round.py::test_the_alphabet_keeps_the_safe_set_and_the_quoted_prefixes_ask"
+    ],
+    "why": "A quote may follow a wide run: `a~=\"b\"` lexes as one word and the quoted-prefix forms read `allow` where the base asked and the reader answers None (ORCH-1841, m07; the branch asserted alone by ::test_the_read_raw_bounds_of_the_wide_run)."
+  },
+  {
+    "id": "orch1579-quote-behind-wide-single",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "            if wide:\n                # a quoted literal's bare prefix is a plain bare word: no\n                # ``~`` and no ``^`` reaches it (ORCH-1579)\n                return None, index\n",
+    "new": "            if wide and char == '\"':\n                # a quoted literal's bare prefix is a plain bare word: no\n                # ``~`` and no ``^`` reaches it (ORCH-1579)\n                return None, index\n",
+    "tests": [
+      "tests/unit/test_co_final_product_342_round.py::test_the_read_raw_bounds_of_the_wide_run"
+    ],
+    "why": "A single-quoted literal may follow a wide run again: the branch refuses a double quote alone, so the class word followed by `'x'` lexes as one word and ::_read_raw answers a word where the reader answers None for any quote behind a wide run — the weaker twin of the row orch1579-quote-behind-wide, caught by the class loop of ::test_the_read_raw_bounds_of_the_wide_run (co-final-product-342-r2-C1-1)."
+  },
+  {
+    "id": "orch1579-wide-run-shape",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    if wide and _REV_WORD_RE.fullmatch(word) is None:",
+    "new": "    if False and wide and _REV_WORD_RE.fullmatch(word) is None:",
+    "tests": [
+      "tests/unit/test_co_final_product_342_round.py::test_the_read_raw_bounds_of_the_wide_run",
+      "tests/unit/test_co_final_product_342_round.py::test_head_word_shapes_are_exactly_the_ruled_ones"
+    ],
+    "why": "A wide run need not be a HEAD form at its end: `a~b` and its fellows become words and read `allow` where the reader answers None (ORCH-1841, m08; the branch asserted alone by ::test_the_read_raw_bounds_of_the_wide_run)."
+  },
+  {
+    "id": "orch1579-wide-run-end-prefix",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    if wide and _REV_WORD_RE.fullmatch(word) is None:\n        return None, index  # a wide run is a HEAD form or nothing (ORCH-1579)\n",
+    "new": "    if wide and _REV_WORD_RE.match(word) is None:\n        return None, index  # a wide run is a HEAD form or nothing (ORCH-1579)\n",
+    "tests": [
+      "tests/unit/test_co_final_product_342_round.py::test_the_read_raw_bounds_of_the_wide_run"
+    ],
+    "why": "A wide run need only begin like a HEAD form: a prefix match frees the end bound, so `HEAD~1X` and `HEAD~1^` — the class words whose run starts like the ruled shape and then leaves it — become words and ::_read_raw answers a word where the reader binds the run to the whole HEAD form — the weaker twin of the row orch1579-wide-run-shape, caught by the class loop of ::test_the_read_raw_bounds_of_the_wide_run (co-final-product-342-r2-C1-1)."
+  },
+  {
+    "id": "orch1579-range-three-dots",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "_REV_WORD_RE = re.compile(_REV_WORD + \"(?:\" + \"\\\\.\" + \"\\\\.\" + _REV_WORD + \")?\")",
+    "new": "_REV_WORD_RE = re.compile(_REV_WORD + \"(?:\" + \"\\\\.\" + \"\\\\.(?:\\\\.)?\" + _REV_WORD + \")?\")",
+    "tests": [
+      "tests/unit/test_co_final_product_342_round.py::test_head_word_shapes_are_exactly_the_ruled_ones",
+      "tests/hooks/test_release_notes_method_reads.py::TestTheNamedFormsMeetNoRefusal::test_the_class_walk_answers_as_the_tree_does"
+    ],
+    "why": "A range may have three dots: `HEAD~1...HEAD~2` decodes as a wide word and reads `allow`, where the ruling takes a range of two HEAD forms and no symmetric-difference spelling (ORCH-1841, m09)."
+  },
+  {
+    "id": "orch1579-wide-every-program",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "            args = _git_read_wide(tokens[1:]) if program == \"git\" else None",
+    "new": "            args = _git_read_wide(tokens[1:])",
+    "tests": [
+      "tests/unit/test_co_final_product_342_round.py::test_the_wide_word_is_bound_to_log_and_diff",
+      "tests/hooks/test_release_notes_method_reads.py::TestTheNamedFormsMeetNoRefusal::test_the_class_walk_answers_as_the_tree_does"
+    ],
+    "why": "The wide reading is tried for every program: `cat log HEAD~1` parses with the HEAD-form word behind another program's name and reads `allow`, where the wide reading is the `git` rows' alone (ORCH-1841, m11)."
+  },
+  {
+    "id": "orch1579-orig-head",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "_REV_WORD = r\"HEAD(?:~\\d+(?:\\^2(?:~\\d+(?:\\^2(?:~\\d+)?)?)?)?)?\"",
+    "new": "_REV_WORD = r\"(?:HEAD|ORIG_HEAD)(?:~\\d+(?:\\^2(?:~\\d+(?:\\^2(?:~\\d+)?)?)?)?)?\"",
+    "tests": [
+      "tests/unit/test_co_final_product_342_round.py::test_head_word_shapes_are_exactly_the_ruled_ones",
+      "tests/hooks/test_release_notes_method_reads.py::TestTheNamedFormsMeetNoRefusal::test_the_class_walk_answers_as_the_tree_does"
+    ],
+    "why": "`ORIG_HEAD` is a base word too: `ORIG_HEAD~1` decodes as a wide word under `log` and `diff`, where the ruling's base word is `HEAD` alone (ORCH-1841, m12)."
+  },
+  {
+    "id": "orch1579-walk-no-number",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "_REV_WORD = r\"HEAD(?:~\\d+(?:\\^2(?:~\\d+(?:\\^2(?:~\\d+)?)?)?)?)?\"",
+    "new": "_REV_WORD = r\"HEAD(?:~\\d*(?:\\^2(?:~\\d+(?:\\^2(?:~\\d+)?)?)?)?)?\"",
+    "tests": [
+      "tests/unit/test_co_final_product_342_round.py::test_head_word_shapes_are_exactly_the_ruled_ones",
+      "tests/hooks/test_release_notes_method_reads.py::TestTheNamedFormsMeetNoRefusal::test_the_class_walk_answers_as_the_tree_does"
+    ],
+    "why": "A walk may have no number: `HEAD~` decodes as a wide word, where the ruling's walk counts `~<n>` with its digits (ORCH-1841, m13)."
+  },
+  {
+    "id": "orch1579-hop-any-parent",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "_REV_WORD = r\"HEAD(?:~\\d+(?:\\^2(?:~\\d+(?:\\^2(?:~\\d+)?)?)?)?)?\"",
+    "new": "_REV_WORD = r\"HEAD(?:~\\d+(?:\\^[123](?:~\\d+(?:\\^[123](?:~\\d+)?)?)?)?)?\"",
+    "tests": [
+      "tests/unit/test_co_final_product_342_round.py::test_head_word_shapes_are_exactly_the_ruled_ones",
+      "tests/hooks/test_release_notes_method_reads.py::TestTheNamedFormsMeetNoRefusal::test_the_class_walk_answers_as_the_tree_does"
+    ],
+    "why": "A hop may name any parent: `HEAD~1^3` decodes as a wide word, where the ruling's hop names the second parent alone (ORCH-1841, m14)."
+  },
+  {
+    "id": "orch1579-decorate-valued",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "        prefixes=(\"--max-count=\", \"--format=\", \"--pretty=\", \"--since=\",\n                  \"--author=\", \"--grep=\"),",
+    "new": "        prefixes=(\"--max-count=\", \"--format=\", \"--pretty=\", \"--since=\",\n                  \"--author=\", \"--grep=\", \"--decorate=\"),",
+    "tests": [
+      "tests/unit/test_co_final_product_342_round.py::test_log_row_takes_the_ruled_flags",
+      "tests/hooks/test_release_notes_method_reads.py::TestTheNamedFormsMeetNoRefusal::test_the_class_walk_answers_as_the_tree_does"
+    ],
+    "why": "The row `log` takes `--decorate=<value>`: a valued decoration reads `allow`, where the ruling's `--decorate` is a plain flag with no value (ORCH-1841, m15)."
+  },
+  {
+    "id": "orch1579-status-first-parent",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "        flags=(\"--short\", \"--branch\", \"--porcelain\", \"-uno\", \"-uall\"),",
+    "new": "        flags=(\"--short\", \"--branch\", \"--porcelain\", \"-uno\", \"-uall\",\n               \"--first-parent\"),",
+    "tests": [
+      "tests/unit/test_co_final_product_342_round.py::test_no_other_row_of_the_table_moves",
+      "tests/hooks/test_release_notes_method_reads.py::TestTheNamedFormsMeetNoRefusal::test_the_class_walk_answers_as_the_tree_does"
+    ],
+    "why": "The row `status` takes `--first-parent`: the flag the widening gave `log` alone reaches another row and reads `allow` (ORCH-1841, m18)."
+  },
+  {
+    "id": "orch1579-wide-run-ruled-range-refused",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    if wide and _REV_WORD_RE.fullmatch(word) is None:\n        return None, index  # a wide run is a HEAD form or nothing (ORCH-1579)\n",
+    "new": "    if wide and (_REV_WORD_RE.fullmatch(word) is None or \"..\" in word):\n        return None, index  # a wide run is a HEAD form or nothing (ORCH-1579)\n",
+    "tests": [
+      "tests/unit/test_co_final_product_342_round.py::test_the_read_raw_bounds_of_the_wide_run"
+    ],
+    "why": "The reader's end bound refuses a ruled range: a wide run that holds `..` is no word, so `HEAD~9..HEAD` and its fellows answer None where the reader reads a ruled HEAD-form range whole — the accepting half of the class walk of ::test_the_read_raw_bounds_of_the_wide_run, which the near-miss words alone never reached (co-final-product-342-r2-C2-1)."
+  }
+]

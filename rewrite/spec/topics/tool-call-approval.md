@@ -209,3 +209,15 @@ operand or a `-C` folder whose chdir parts from its text is none; the folder
 the call runs in (a `-C` folder, a leading `cd`) must stand on the disk,
 every row — absent from the disk, no decision where it answered allow, the
 base's narrowed cell.
+
+Limit: a routine command in one of [[rule:auto-allow]]'s forms gets no permit and
+asks, though a person would call it ordinary (the limits, relocated from the rule
+page with the git form's readings above for the same reason — the grammar page
+stays small): a here-document or a commit message
+with a line break inside one quoted `-m` (a message given as several `-m` gets
+its permit); a tilde in a bare word other than those HEAD forms — the HEAD
+forms of the rule's grammar, under `git log` and `git diff` alone (ORCH-1579);
+`||` or a redirect to a file; a semicolon outside the new reads of this topic;
+an assignment before the command; `python3 -c`; a `cd` into a subdirectory of
+the worktree before a configured command. 1.0 ships with these; they are
+weighed again once the proofs have counted prompts.

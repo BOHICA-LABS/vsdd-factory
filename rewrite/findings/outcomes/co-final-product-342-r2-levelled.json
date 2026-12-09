@@ -1,0 +1,9 @@
+[
+ {
+  "id": "co-final-product-342-r2-levelling",
+  "outcome": "fixed",
+  "what_was_done": "The levelling against round co-final-product-368, which the orchestrating session's word on the second pass's report orders (its point (b); the unit replayed above that round as df1e87e2 on cbde78a2), by the fork that took the report; TESTS ALONE, no product byte. In next/tests/hooks/fix_holdout_git_wall_cases.json the thirty cells of round 368's forms q6d09 (`git -C {wt} log --oneline --decorate -n 3`), q6d10 (`... --decorate --first-parent -50`) and q6d11 (`git -C {wt} log --decorate HEAD -p`), for the callers imp, tw, tech, ver and main at core and extended, take `allow` in `base` and `after` where they pinned `none`: the approval rule's row log, which --decorate and --first-parent joined, approves these lawful calls above the wall, measured for each cell on this tree; the key `base` is turned beside `after` because the wall's test asserts a cell ruled `base` by that key (ORCH-1979). In next/tests/hooks/test_git_wall_options_and_cost.py::test_the_flag_leaves_a_lawful_call_unanswered the assertion says what the wall owes a lawful call, that it is not refused (unanswered or approved, nothing else), and the `show` case keeps `none`. No cell that pins a refusal moved; no other cell, key, line or row moved.",
+  "test": "Measured first on the replayed worktree through the queue (tests/hooks/test_git_wall_options_and_cost.py and tests/hooks/test_fix_holdout_git_wall.py whole): 33 failed, 3,875 passed: exactly those thirty cells and three cases, each answering allow; green after.",
+  "where": "next/tests/hooks/fix_holdout_git_wall_cases.json; next/tests/hooks/test_git_wall_options_and_cost.py"
+ }
+]

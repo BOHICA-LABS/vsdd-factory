@@ -1,0 +1,9 @@
+[
+ {
+  "id": "co-final-product-342-r2-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "A tests-only repair by the fork that took the report of the ruled pass co-final-product-342-r2 (no product line, no page). In next/tests/unit/test_co_final_product_342_round.py::test_the_read_raw_bounds_of_the_wide_run the class loop walks the ten ruled HEAD forms that hold a wide character beside the 73 near-miss words, each in the same four forms; a subject that fullmatches _REV_WORD_RE is asserted read whole, (the word, its length), where the branch that never ran said `is not None`; both halves are counted and asserted (292 and 30 refused, 10 read); the docstring says which words hold which half. In next/tests/unit/co_final_product_342_breaks.json one row, orch1579-wide-run-ruled-range-refused: ::_read_raw's end bound refuses a run that holds `..`.",
+  "test": "next/tests/unit/test_co_final_product_342_round.py::test_the_read_raw_bounds_of_the_wide_run; red first on a scratch export of the pass's last mark c8839bd3 with the row's break laid by hand: the mark's own test passes (the gap), the repaired test fails by its own assertion (AssertionError: HEAD~9..HEAD; assert (None, 12) == ('HEAD~9..HEAD', 12)); the row held by the breaks tool; the round's table whole 20 of 20 held.",
+  "where": "next/tests/unit/test_co_final_product_342_round.py; next/tests/unit/co_final_product_342_breaks.json"
+ }
+]

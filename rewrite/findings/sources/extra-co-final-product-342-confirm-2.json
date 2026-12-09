@@ -1,0 +1,42 @@
+[
+  {
+    "id": "co-final-product-342-C2-1",
+    "origin": "co-final-product-342, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "problem": "Caused by the round's first pass (6d612d60), in the bound of ORCH-1579. The count the sentence of 11:20 rules is '--skip=<n>, <n> DIGITS ALONE', but the row log's long_numeric pattern is r\"--skip=\\d+\", and Python's \\d matches every Unicode decimal digit. Measured through the real hook entry on the mark b76617c4, for the technical writer, the implementer and the main session: git -C <wt> log --skip='٣' -50 (ARABIC-INDIC DIGIT THREE inside quotes) reads allow. On the base a5bc8c05 it asks: the base's _words(('--skip=٣', '-50'), GIT['log']) is None, and the mark's is ((), ()). The fullwidth '--skip=５' passes the mark's _words too. git runs it as a skip of 0: in a two-commit repository, git log --oneline --skip='٣' -50 printed both commits and exited 0. The bare spelling --skip=٣ asks, because ::_read_raw takes only ASCII. The base's -\\d+ (log) and -U\\d+ (diff) share the same \\d. On the base, _words(('-٣',), GIT['log']) passes, and git refuses that call (fatal: unrecognized argument: -٣, exit 128), so that case runs nothing. Not on the path of ordinary use: it needs a non-ASCII digit typed inside quotes. The call it lets through is a read.",
+    "proposed_resolution": "In GIT['log'] of next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py, write long_numeric=(r\"--skip=[0-9]+\",). Write the row's numeric patterns with [0-9] under the same rule: -[0-9]+ for log and -U[0-9]+ for diff. Tests: in next/tests/unit/test_co_final_product_342_round.py::test_log_row_takes_the_ruled_flags, _words((w,), GIT['log']) is None for w in ('--skip=٣', '--skip=５'), and _words(('-٣',), GIT['log']) is None. In next/tests/hooks/test_release_notes_method_reads.py, R2_BOUND gains (\"git -C '{wt}' log --skip='٣' -50\", None). Add a row to next/tests/unit/co_final_product_342_breaks.json that puts \\d back in the --skip pattern, naming both tests, and check it is red.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-342-C2-2",
+    "origin": "co-final-product-342, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/co_final_product_342_breaks.json",
+    "problem": "Caused by the fix. ORCH-1579 part (4) recurs on the re-anchored row orch1579-bare-rev-words, which puts ~ and ^ back into _BARE. Measured in a scratch export of the mark b76617c4 through the queue: under that break, tests/hooks/test_release_notes_method_reads.py::TestTheNamedFormsMeetNoRefusal::test_the_widening_reaches_three_callers_and_no_other_row still passes (1 passed). The row is held only by the constant assertion _BARE == frozenset(...) in ::test_the_alphabet_keeps_the_safe_set_and_the_quoted_prefixes_ask. The row's why says that under the break the part-(1) forms ('cat a~=\"b\"' and its fellows) read allow. That is false: under the break they still read None, because ::_read_raw's new refusal of a quote after ~ or ^ holds them. The bound of part (1) has two independent guards: _BARE without ~ and ^ (through ::_quote_start and ARGUMENT_PATTERN), and the quote-after-wide branch of ::_read_raw. A third check, the fullmatch at the end of ::_read_raw, repeats ::_decode's rev_words fullmatch. Removing any one of them alone leaves every named test green (measured: the quote-after-wide branch off, 3 of 3 tests passed; the end fullmatch off, 3 of 3 passed). Only with both alphabet guards broken does the hooks test go red (three-callers and bound tests: 1 failed each). Under the _BARE break alone, what changes is the program word: read_command('HEAD~1 x') parses. No test asserts that.",
+    "proposed_resolution": "In next/tests/unit/test_co_final_product_342_round.py, replace the constant assertion with behaviour. read_command('HEAD~1 x') is None and read_command('HEAD^2 x') is None cover the program word. Assertions on ::_read_raw itself cover its two branches: _read_raw('a~=\"b\"', 0) == (None, 0) and _read_raw('a~b', 0)[0] is None. In next/tests/unit/co_final_product_342_breaks.json, rewrite the why of orch1579-bare-rev-words to say what its break does (the program word takes ~ and ^), and name the program-word test. Add one row per ::_read_raw branch (the quote-after-wide 'if wide:' and the end fullmatch), each naming the _read_raw test, and measure each red. A branch for which no test can be red is removed from ::_read_raw instead. Run the breaks tool over the table whole.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-342-C2-3",
+    "origin": "co-final-product-342, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/rules/auto-allow.md",
+    "problem": "Caused by the fix. ORCH-1579 part (3) narrowed the reader, and the grammar sentence written in the same pass does not say so. In 'How a command is read' it says: 'Under `git log` and `git diff` alone (ORCH-1579) a bare word may also be a HEAD form'. The code (::_git_read_wide, and the read_command docstring) takes a HEAD form only as an operand of the subcommand before `--`. It never takes one as the `-C` folder, as the value of the valued `-n`, or as a path after `--`. Measured through the real hook entry on the mark, for all three callers: git -C <wt> log --oneline -- HEAD~1, git -C <wt> diff --stat -- HEAD~1 and git -C <wt> log -n HEAD~1 ask, while git -C <wt> log --oneline HEAD~1 -- x.txt reads allow. So the page states a wider grammar than the code.",
+    "proposed_resolution": "Under a path line for rewrite/spec/rules/auto-allow.md, add to the sentence: '... may also be a HEAD form, standing as an operand of the subcommand before its `--` (never the `-C` folder, the value of `-n`, or a path after `--`) — ...'. The page is 16053 bytes against the lint's cap of 16384. python3 -B rewrite/tools/spec_lint.py must give 0 problems.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-342-C2-4",
+    "origin": "co-final-product-342, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/tool-call-approval.md",
+    "problem": "Caused by the fix of co-final-product-342-C1-1. The fix changed a file outside the round's lines: wave-3/paths.txt gives co-final-product-342 the outcome files, the two own files, and hunks in auto_allow.py and test_release_notes_method_reads.py, and no line for either spec page. The fixer reported it: the rule page's Limit paragraph moved whole to the topic page because the rule page was at the lint's 16 KB cap. In the move the paragraph lost its 'Limit:' label. It now begins 'The limits of [[rule:auto-allow]]'s forms, relocated from the rule page ...'. On the base, rules/auto-allow.md line 83 began 'Limit: a routine command in one of these forms ...', the label eight spec pages use for a limit 1.0 ships with. So a reading of the spec for its 'Limit:' paragraphs, from which the person's list of limits before cutover is gathered, no longer finds these limits.",
+    "proposed_resolution": "At the join, the orchestrating session grants path lines 'co-final-product-342 hunk rewrite/spec/rules/auto-allow.md' and 'co-final-product-342 hunk rewrite/spec/topics/tool-call-approval.md'. In the moved paragraph, begin the limits sentence with the label again, keeping every sentence as it stands: 'Limit: a routine command in one of [[rule:auto-allow]]'s forms gets no permit and asks, ...'. If the join refuses the topic page's hunk, the next fixer keeps the paragraph on the rule page and makes room there. spec_lint must give 0 problems.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  }
+]

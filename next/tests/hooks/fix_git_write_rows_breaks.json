@@ -44,8 +44,8 @@
   {
     "id": "fwtr-clean-added",
     "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
-    "old": "        flags=(\"--oneline\", \"--stat\", \"--name-only\", \"--name-status\", \"--graph\", \"--all\"),\n    ),\n}\n\n#: The command family of each git subcommand, as the wall rows' ``commands``\n#: name them.\nFAMILY: dict[str, str] = {\n    \"add\": \"git-commit\",",
-    "new": "        flags=(\"--oneline\", \"--stat\", \"--name-only\", \"--name-status\", \"--graph\", \"--all\"),\n    ),\n    \"clean\": Opt(flags=(\"-f\", \"-d\", \"-x\", \"-e\")),\n}\n\n#: The command family of each git subcommand, as the wall rows' ``commands``\n#: name them.\nFAMILY: dict[str, str] = {\n    \"add\": \"git-commit\",\n    \"clean\": \"git-commit\",",
+    "old": "        flags=(\"--oneline\", \"--stat\", \"--name-only\", \"--name-status\", \"--graph\", \"--all\",\n               \"--decorate\", \"--first-parent\"),\n    ),\n}\n\n#: The command family of each git subcommand, as the wall rows' ``commands``\n#: name them.\nFAMILY: dict[str, str] = {\n    \"add\": \"git-commit\",",
+    "new": "        flags=(\"--oneline\", \"--stat\", \"--name-only\", \"--name-status\", \"--graph\", \"--all\",\n               \"--decorate\", \"--first-parent\"),\n    ),\n    \"clean\": Opt(flags=(\"-f\", \"-d\", \"-x\", \"-e\")),\n}\n\n#: The command family of each git subcommand, as the wall rows' ``commands``\n#: name them.\nFAMILY: dict[str, str] = {\n    \"add\": \"git-commit\",\n    \"clean\": \"git-commit\",",
     "tests": [
       "tests/hooks/test_auto_allow_rows.py::test_row[git-clean-f]"
     ],

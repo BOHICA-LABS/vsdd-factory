@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-342-r2-C1-1",
+    "origin": "co-final-product-342-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_342_round.py::test_the_read_raw_bounds_of_the_wide_run (the bounds of next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py::_read_raw)",
+    "problem": "Class not closed (the class of co-final-product-342-C2-2: ::_read_raw's two new bounds seen by no test). The r2 pass asserts each bound by one example: a double quote behind a wide run (_read_raw('a~=\"b\"', 0) == (None, 3), '~=\"x\"') and one wide run that is no HEAD form ('a~b'). Two breaks of the confirmer, each applied alone in an export of the mark and run against the round's unit file and the hooks bound, three-callers and class-walk tests, turn no test (12 passed each): (1) the quote bound narrowed to double quotes, `if wide:` -> `if wide and char == '\"':`, so _read_raw(\"a~='b'\", 0) returns the word \"a~='b'\"; (2) the end bound made a prefix match, `_REV_WORD_RE.fullmatch(word)` -> `_REV_WORD_RE.match(word)`, so _read_raw('HEAD~1X', 0) and _read_raw('HEAD~1^', 0) return words. No answer moves under either (::_decode checks the word again, and the hook answers as before), so no command reaches a wrong decision; only the reader's own bounds are unguarded for the other quote and for a word that begins as a HEAD form.",
+    "proposed_resolution": "In next/tests/unit/test_co_final_product_342_round.py replace the chosen cases of test_the_read_raw_bounds_of_the_wide_run with one loop under the rule: for every bare word of CLASS_OPERANDS (tests/hooks/test_release_notes_method_reads.py) that holds `~` or `^`, and for each such word followed by `'x'` and by `\"x\"`, `_read_raw(word, 0)[0]` is None unless the word fullmatches _REV_WORD_RE (then it is the word itself); keep the four present assertions. Add two rows to next/tests/unit/co_final_product_342_breaks.json, `            if wide:` -> `            if wide and char == '\"':` and `    if wide and _REV_WORD_RE.fullmatch(word) is None:` -> `    if wide and _REV_WORD_RE.match(word) is None:`, each naming that test, and see both held by the breaks tool. If the orchestrating session rules instead that ::_decode's check is the one home of the shape, the end bound of ::_read_raw is removed and the test asserts ::_decode alone.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  }
+]
