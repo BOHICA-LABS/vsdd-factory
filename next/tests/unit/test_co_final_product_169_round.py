@@ -218,3 +218,38 @@ def test_a_faulted_checkpoint_answers_the_route_after_the_release(tmp_path):
     assert data["next"] == {"kind": "workflow", "command": "spec",
                             "args": {}}, data
     assert lock_entries(root) == [], data  # the lock the answer released
+
+
+def test_a_checked_stop_at_a_checkpoint_answers_the_route_after_the_release(
+        tmp_path):
+    """The checkpoint's checked stop under the lock (ORCH-1186): the stop
+    releases the lock and ends the run, and the answer's `next` is read
+    after the release like the three other ends answer — not the empty
+    next the answer starts with (measured on the base cbde78a2 through
+    the dispatcher, the world p3 of round 169's report: exit 1, the
+    stop's error, next {'kind': '', 'command': '', 'args': {}}; the
+    stop's error, its exit code and the release do not move)."""
+    from tests.unit import survey_plan_project as spp
+    from vsdd.state.locks import lock_entries, lock_scope, run_begin
+    from vsdd.state.surveys import Stop
+
+    root = spp.make(tmp_path / "ckptstop")
+    key = caller_key(root)
+    begun = run_begin(root, scope=lock_scope(root), workflow="spec",
+                      subject="", session=spp.SESSION_ID, cycle=CYCLE,
+                      repository="")
+    assert begun.get("ok"), begun
+    run_id = begun["run"]["id"]
+
+    def stop_now(ctx):
+        raise Stop("a checked stop at the checkpoint")
+
+    with spp.probe_row("checkpoint", "closure", "stop_route_405", stop_now):
+        code, out, _err = spp.vsdd(root, "checkpoint", "spec", "--run", run_id,
+                                   "--json", key=key, tmp=tmp_path)
+    data = json.loads(out)
+    assert code == 1, data
+    assert "a checked stop at the checkpoint" in data["error"], data
+    assert data["next"] == {"kind": "workflow", "command": "spec",
+                            "args": {}}, data
+    assert lock_entries(root) == [], data  # the lock the answer released

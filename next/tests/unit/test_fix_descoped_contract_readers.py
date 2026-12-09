@@ -2129,3 +2129,30 @@ def test_r5_the_views_own_guard_turns_a_fifo_away_before_any_read(
         assert asks == [], asks
     finally:
         os.close(held)
+
+
+def test_the_remedy_names_the_folder_above_the_record(tmp_path):
+    """ORCH-1140: where the fault is the folder above the record — the
+    cycle's units folder with no access, or a file standing in the place
+    of ``.factory/cycles`` (the report of co-final-product-174) — the
+    record named cannot be repaired or removed until the folder is, so
+    the remedy names the folder as well, at the doors' answers too
+    (measured on the base cbde78a2: the doors answered the shorter
+    remedy, without the folder's words, 2026-12-09)."""
+    from vsdd.state.cmd_list import UNREADABLE_REMEDY
+
+    assert "or the folder above it where the fault names one" \
+        in UNREADABLE_REMEDY
+    root, _path = _damaged_world(tmp_path, "foldremedy")
+    code, out, _err = _door(root, "list", "story", as_json=False)
+    assert code == 1, out
+    assert "or the folder above it where the fault names one" in out, out
+    assert "vsdd status lists what the project cannot read" in out, out
+    code_json, out_json, _err = _door(root, "coverage", as_json=True)
+    assert code_json == 1
+    answer = json.loads(out_json)
+    assert answer["ok"] is False and "remedy" in answer, answer
+    assert "or the folder above it where the fault names one" \
+        in answer["remedy"], answer
+    assert "vsdd status lists what the project cannot read" \
+        in answer["remedy"], answer

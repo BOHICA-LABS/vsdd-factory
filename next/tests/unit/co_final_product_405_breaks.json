@@ -1,0 +1,42 @@
+[
+ {
+  "id": "cfp405-reference-row-unread-default",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "    if not reference_run(root, subject, unread=False):",
+  "new": "    if not reference_run(root, subject):",
+  "tests": [
+   "tests/unit/test_co_final_product_405_round.py::test_an_invalid_configuration_answers_the_configuration_line"
+  ],
+  "why": "the row's call loses `unread=False`: where the configuration does not load reference_run answers its `unread` default, the row reads the unreadable configuration as a project run, and the survey names '.reference/web is not there', the folder to make that the next survey stops at the configuration for (co-final-product-63-r2-C2-O1)"
+ },
+ {
+  "id": "cfp405-reference-row-every-subject",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "    if not reference_run(root, subject, unread=False):",
+  "new": "    if not reference_run(root, \"\", unread=False):",
+  "tests": [
+   "tests/unit/test_co_final_product_405_round.py::test_a_single_project_by_subject_still_needs_its_reference"
+  ],
+  "why": "the row's call answers for every subject: the empty subject is no member and no reference run, the row holds everywhere, and a single project's run by `--subject S-1` without .reference/S-1 passes the row whose refusal names the folder (co-final-product-63-r2-O1)"
+ },
+ {
+  "id": "cfp405-checkpoint-stop-route-reading-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/__init__.py",
+  "old": "                # ORCH-1186: the release done, the route answer is read\n                # again, as the survey's checked stop's own path does and\n                # the fault arms do (the shared reader never raises) — a\n                # stop under the lock answers no lock it has just released.\n                ctx.output[\"next\"] = builtin.route_next(ctx.root)",
+  "new": "",
+  "tests": [
+   "tests/unit/test_co_final_product_169_round.py::test_a_checked_stop_at_a_checkpoint_answers_the_route_after_the_release"
+  ],
+  "why": "the checkpoint's checked stop keeps the empty next the answer starts with: the lock is released and the run ended, and the answer's next names a route computed before the release — the class ORCH-734 settled for the three other ends, not wholly alike here (ORCH-1186)"
+ },
+ {
+  "id": "cfp405-remedy-folder-words-taken-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_list.py",
+  "old": "UNREADABLE_REMEDY = (\n    \"repair or remove the record named by hand,\"\n    \" or the folder above it where the fault names one;\"\n    \" vsdd status lists what the project cannot read\"\n)",
+  "new": "UNREADABLE_REMEDY = (\n    \"repair or remove the record named by hand;\"\n    \" vsdd status lists what the project cannot read\"\n)",
+  "tests": [
+   "tests/unit/test_fix_descoped_contract_readers.py::test_the_remedy_names_the_folder_above_the_record"
+  ],
+  "why": "the remedy's folder words are taken out and a person reads again that only the record named is repaired or removed: where the fault is the folder above the record (the cycle's units folder with no access, a file standing for .factory/cycles — co-final-product-174's worlds x1, kx1, cy1) the remedy cannot be carried out by its letter (ORCH-1140)"
+ }
+]

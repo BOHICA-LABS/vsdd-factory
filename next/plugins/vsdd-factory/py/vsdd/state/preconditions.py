@@ -849,18 +849,18 @@ def _row_reference_present(root, cycle: str, subject: str) -> tuple[bool, str]:
     """``.reference/<ref>`` is a git work tree; with no reference the run
     reads the project itself and the row holds. A subject naming a hub's
     member is that member's project run (WR-hub-state-C1-2): its inventory
-    is the member's directory, no reference of it is read."""
+    is the member's directory, no reference of it is read. The member rule
+    is not kept here a second time: the row asks ``reference_run``, the
+    rule's one home (co-final-product-63-r2-O1), with ``unread=False`` —
+    where the configuration does not load the row holds and the survey's
+    opening answers the configuration's own line, as ``--repo`` does
+    (co-final-product-63-r2-C2-O1)."""
     del cycle
     if not subject:
         return True, ""
-    from ..config import ConfigError, load as load_config
-    from ..hub import is_hub, member_entry
+    from .surveys.ingest import reference_run
 
-    try:
-        config = load_config(root / ".factory" / "factory.toml")
-    except (ConfigError, OSError):
-        config = None
-    if config is not None and is_hub(config) and member_entry(config, str(subject)):
+    if not reference_run(root, subject, unread=False):
         return True, ""
     tree = root / ".reference" / subject
     if not tree.is_dir():

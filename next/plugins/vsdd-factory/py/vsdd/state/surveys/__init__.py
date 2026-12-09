@@ -441,6 +441,11 @@ def run_checkpoint(inv, args) -> tuple[dict, int]:
                         str(ctx.output.get("error", "") or "")
                         + f"; the release left a fault: {fault}"
                     ).lstrip("; ")
+                # ORCH-1186: the release done, the route answer is read
+                # again, as the survey's checked stop's own path does and
+                # the fault arms do (the shared reader never raises) — a
+                # stop under the lock answers no lock it has just released.
+                ctx.output["next"] = builtin.route_next(ctx.root)
         else:
             ctx.code = 0
     except Refuse:

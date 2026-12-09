@@ -46,7 +46,7 @@
  {
   "id": "cfp123-remedy-string-changed",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_list.py",
-  "old": "    \"repair or remove the record named by hand;\"\n    \" vsdd status lists what the project cannot read\"",
+  "old": "    \"repair or remove the record named by hand,\"\n    \" or the folder above it where the fault names one;\"\n    \" vsdd status lists what the project cannot read\"",
   "new": "    \"redo the record named by hand or take it out of the store;\"\n    \" the status view names what the project cannot read\"",
   "tests": [
    "tests/unit/test_fix_descoped_contract_readers.py::test_coverage_answers_an_unreadable_record_with_the_named_refusal[text]",

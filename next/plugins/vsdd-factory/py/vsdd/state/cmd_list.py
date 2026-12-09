@@ -6,13 +6,19 @@ from __future__ import annotations
 from ..cli.dispatch import Command, Reply, Refuse
 from .store import StoreCorrupt
 
-#: The remedy of the unreadable-record refusal, measured to hold
-#: (ORCH-849, ORCH-1051): a person repairs or removes the record by hand
-#: and the three doors answer again; ``vsdd status`` runs on such a project
-#: and names the record among its problems, ``vsdd doctor`` runs but names
-#: no record — so the remedy says what the measure bears and no more.
+#: The remedy of the unreadable-record refusal (ORCH-849, ORCH-1051): a
+#: person repairs or removes the record by hand and the three doors answer
+#: again; ``vsdd status`` runs on such a project and names the record among
+#: its problems, ``vsdd doctor`` runs but names no record. Where the fault
+#: is the folder above the record — the cycle's units folder with no
+#: access, or a file standing in the place of ``.factory/cycles`` (the
+#: report of co-final-product-174: worlds x1, kx1, cy1) — the record named
+#: cannot be repaired or removed until that folder is, so the remedy names
+#: the folder as well (ORCH-1140). The door tests and the breaks row
+#: cfp405-remedy-folder-words-taken-out hold these words.
 UNREADABLE_REMEDY = (
-    "repair or remove the record named by hand;"
+    "repair or remove the record named by hand,"
+    " or the folder above it where the fault names one;"
     " vsdd status lists what the project cannot read"
 )
 
