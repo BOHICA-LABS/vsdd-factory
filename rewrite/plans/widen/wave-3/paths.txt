@@ -9630,3 +9630,12 @@ co-final-product-389  own  next/tests/unit/test_co_final_product_389_round.py
 co-final-product-389  own  next/tests/unit/co_final_product_389_breaks.json
 co-final-product-389  hunk next/tests/unit/test_co_final_product_314_round.py
 co-final-product-389  hunk next/tests/unit/co_final_product_314_breaks.json
+
+# co-final-product-329: three path lines of its second pass's ruling, (N4): added by the orchestrating session on 2026-12-08
+co-final-product-329  hunk next/tests/unit/test_delivery_pr_flow.py
+co-final-product-329  hunk next/tests/unit/test_fix_release_decision_ref.py
+co-final-product-329  hunk next/tests/unit/test_importer_cmd.py
+
+# co-final-product-329: two more path lines, for the two landed tables whose rows the round anchored again on its changed sentences (old and new alone); added by the orchestrating session on 2026-12-08 after unit.sh scope named them
+co-final-product-329  hunk next/tests/unit/co_final_product_118_breaks.json
+co-final-product-329  hunk next/tests/unit/co_importer_breaks.json
