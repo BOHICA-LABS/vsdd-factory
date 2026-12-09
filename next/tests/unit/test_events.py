@@ -671,13 +671,19 @@ class TestHeaderValueKeepsTheBaseFloor:
         # the table of breaks replace the _redact_spans call — the tree's
         # own answer — by a stage copy, or drop spans from the tree's
         # rebuild; the Bearer-anchor corpus rows then turn the canary red.
-        from vsdd.events import _header_extra_spans, _redact_spans
+        from vsdd.events import _header_extra_spans, _redact_spans, _token_spans
         checked = 0
         for line in _differential():
             base_out, base_proj = _base_redact_covered(line)
             assert base_out == _base_redact(line), line
             out, spans = _redact_spans(line)
-            if _header_extra_spans(line):
+            if _header_extra_spans(line) or _token_spans(line):
+                # a line the header's value pass or the token pass over the
+                # text as given reaches: the answer is bound to the spans the
+                # tree claims — the token pass masks wider than the base on a
+                # line with no header extra, by the ruling
+                # co-final-product-419-C1-5 rests on, and the floor is held
+                # by the covered-characters check behind this branch.
                 assert redact(line) == out == _marked(line, spans), line
             else:
                 assert redact(line) == out == _base_redact(line), line

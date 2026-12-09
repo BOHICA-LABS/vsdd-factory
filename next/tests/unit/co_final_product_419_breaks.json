@@ -1,0 +1,32 @@
+[
+  {
+    "id": "r419-token-union-taken-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/events.py",
+    "old": "    token_spans = _token_spans(text)",
+    "new": "    token_spans = []  # the union back to the staged pipeline's own spans",
+    "tests": [
+      "tests/unit/test_co_final_product_419_round.py::test_scheme_word_alone_behind_the_colon_lets_the_token_rule_reach"
+    ],
+    "why": "The token patterns' spans over the text as given taken out of the union _rebuild masks: a secret-bearing header whose whole value is the scheme word takes the scheme word before the staged pipeline's token patterns run, and the credential behind the line feed or the carriage return and line feed stands, so the round's tests go red. co-final-product-120-r2-C1-5's row."
+  },
+  {
+    "id": "r419-token-patterns-over-the-answer",
+    "file": "next/plugins/vsdd-factory/py/vsdd/events.py",
+    "old": "    token_spans = _token_spans(text)",
+    "new": "    token_spans = _token_spans(answer)  # the patterns back over the staged answer",
+    "tests": [
+      "tests/unit/test_co_final_product_419_round.py::test_scheme_word_alone_behind_the_colon_lets_the_token_rule_reach"
+    ],
+    "why": "The token patterns run over the staged pipeline's answer in place of the text as given: the pipeline's own stages have taken the scheme word before the patterns run ('Authorization: Bearer' answers with the marker first), so the Bearer rule finds no scheme word behind the line end, the credential on the next line stands, and the round's scheme-word test goes red. co-final-product-120-r2-C1-5's row, on the pass's call site."
+  },
+  {
+    "id": "r419-rebuild-drops-the-base-spans",
+    "file": "next/plugins/vsdd-factory/py/vsdd/events.py",
+    "old": "    return _rebuild(text, covered + extra + token_spans), covered + extra + token_spans",
+    "new": "    return _rebuild(text, token_spans), covered + extra + token_spans",
+    "tests": [
+      "tests/unit/test_co_final_product_419_round.py::test_the_round_s_floor_holds_over_lines_the_token_pass_reaches"
+    ],
+    "why": "The base pipeline's spans and the value pass's extras dropped from the mask ::_rebuild builds while the span list still claims them: the answer shows again characters the base masks, so the answer no longer binds to the spans the tree claims, and the round's floor test, which reads the base's covered characters from the frozen copy and binds the answer with ::_marked, turns red. co-final-product-419-C1-5's floor."
+  }
+]

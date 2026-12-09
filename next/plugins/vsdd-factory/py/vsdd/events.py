@@ -562,6 +562,26 @@ def _rebuild(text: str, spans: list[tuple[int, int]]) -> str:
     return "".join(out)
 
 
+def _token_spans(text: str) -> list[tuple[int, int]]:
+    """The spans of :data:`TOKEN_PATTERNS` over the text as given
+    (co-final-product-120-r2-C1-5). The base's pipeline runs its token
+    patterns last, on the answer the earlier stages left — where a secret-
+    bearing header's one-word rule took the scheme word, the match behind a
+    line feed or a carriage return and a line feed is gone. Here the patterns
+    run where the text stands, and their spans join the union
+    :func:`_rebuild` masks: no span the base masked is given back, and the
+    scheme word with the token behind it is taken as the token rule takes it
+    on one line. Held by the round's tests
+    (tests/unit/test_co_final_product_419_round.py) against the base's
+    answer, which the differential in tests/unit/test_events.py keeps a
+    floor."""
+    spans: list[tuple[int, int]] = []
+    for pattern in TOKEN_PATTERNS:
+        for match in pattern.finditer(text):
+            spans.append(match.span())
+    return spans
+
+
 def redact(text: str) -> str:
     """Mask secret-shaped assignments, flags, headers and common token
     formats.
@@ -582,14 +602,16 @@ def redact(text: str) -> str:
 
 def _redact_spans(text: str) -> tuple[str, list[tuple[int, int]]]:
     """The answer :func:`redact` returns, with the spans of the text as given
-    it masks: the base pipeline's own, and the value pass's on top of them.
-    The differential test in tests/unit/test_events.py reads the second
-    half."""
+    it masks: the base pipeline's own, the value pass's on top of them, and
+    the token patterns' over the text as given
+    (co-final-product-120-r2-C1-5). The differential test in
+    tests/unit/test_events.py reads the second half."""
     answer, covered = _base_pipeline(text)
     extra = _header_extra_spans(text)
-    if not extra:
+    token_spans = _token_spans(text)
+    if not extra and not token_spans:
         return answer, covered
-    return _rebuild(text, covered + extra), covered + extra
+    return _rebuild(text, covered + extra + token_spans), covered + extra + token_spans
 
 
 def redact_values(value: object, secrets) -> object:

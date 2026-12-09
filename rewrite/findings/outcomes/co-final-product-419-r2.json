@@ -1,0 +1,63 @@
+[
+  {
+    "id": "co-final-product-419-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "(P1) of the ruling performed: ORCH-1077's build leaves the unit. next/plugins/vsdd-factory/py/vsdd/events.py is now byte for byte the report's measured stand-in events.token-pass-alone.measured-stand-in.py (sha256 fe357e05df81392159ead056964d92377927666803a63b8878218e4587d817c0; measured equal also by ast without docstrings): _HEADER_PREFIX_RE, ::_argument_closes, ::_header_value_span and ::_header_extra_spans read as on the base 95cb8756, and ::_trimmed_end, ::_quoted_value_span, ::_carried_end, ::_odd_backslash_run, ::_unescaped_quote, ::_carried_value_end and ::_value_delimiter stand in it no more; ::_token_spans and ::_redact_spans stand as the first mark fa49e878 wrote them, so the header pass is the base's bytes and the token pass of co-final-product-120-r2-C1-5 stays (way (b) of ORCH-1077 stands for 1.0; its two shapes are named in the limit H76 and nothing is built for them). The tests of ORCH-1077's shapes leave with the build, every one named in the pass's return. Bound (P6) as the report measured the stand-in before the pass (its point 6): weaker 0 on all four sets, no text the base leaves unchanged is changed, every answer the stand-in's, the 83 cost cells within 5 s. Stops (P7) held: no line of the header pass differs from the base, nothing in state/notes.py, cli/cmd_hooks.py or a page, no walk beyond one pass over the text. Records, as (P8) orders: ORCH-1077 left for a builder, unit after-1.0, its two shapes in H76; co-final-product-419-C1-1, -C1-2, -C1-3, -C1-4, -C2-1 and -C2-2 close with the build they stand on, each row of this record says so and names no cure.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/events.py (the measured stand-in, byte for byte); next/tests/unit/test_co_final_product_419_round.py (the tests of ORCH-1077's shapes taken out with the build)"
+  },
+  {
+    "id": "co-final-product-419-C1-5",
+    "outcome": "fixed",
+    "what_was_done": "(P2) to (P4) performed; the token pass's reach is the rule, way (a). The token formats are read over the text as it came and what they match is masked, also where an earlier rule took the scheme word (a header's one-word value, a flag's or an assignment's value, a basic-auth pair) and where two tokens touch; adjacent marks may become one; no new pattern and no new rule. The named limit of ORCH-1260 is said again as the tree answers (the gho_ spelling still shows its second body), and the test that pinned the limit's defect as right, ::test_the_gho_spelling_still_shows_the_second_body, leaves. next/tests/unit/test_events.py keeps the landed change of ::TestHeaderValueKeepsTheBaseFloor::test_base_floor_differential word for word (the old assertion, redact(line) == out == _base_redact(line), stands for the lines the passes do not reach; the new assertion, redact(line) == out == _marked(line, spans), binds the lines the token pass reaches to the claimed spans; the floor 'assert not missing' stands) and no other line of that file moved. The round's test file holds, each credential built from parts at the run: the scheme word behind every header name with a line feed and with a carriage return and line feed before sixteen or more token characters, masked whole (::test_scheme_word_alone_behind_the_colon_lets_the_token_rule_reach, 8 names by 2 line ends), and with fifteen left as the base leaves it (::test_fifteen_token_characters_are_left_as_the_base_leaves_them, green on the base by its own measured answer); one line of each kind of the report's 3 (b) as masked — a flag's (::test_a_flag_s_scheme_word_with_the_token_on_the_next_line_masks_it), an equal flag's (::test_an_equal_flag_s_scheme_word_with_the_token_on_the_next_line_masks_it), an assignment's (::test_an_assignment_s_scheme_word_with_the_token_on_the_next_line_masks_it) and a basic-auth pair's (::test_a_basic_auth_pair_s_scheme_word_with_the_token_on_the_next_line_masks_it); a floor of its own over the lines the token pass reaches, where the base's covered characters come from the frozen copy ::_base_redact_covered of tests/unit/test_events.py, the tree's masked set holds them, and the answer is bound to the spans the tree claims by ::_marked, out == _marked(line, claimed) (::test_the_round_s_floor_holds_over_lines_the_token_pass_reaches; its break row r419-rebuild-drops-the-base-spans — the base's spans dropped from the mask ::_rebuild builds while the span list still claims them — measured red through the breaks tool); the cost of the report's three run shapes at 1,000,000 characters under 5 s, each a child of its own under 4 GiB and 60 s (::test_the_report_s_three_run_shapes_answer_promptly, whose escaped-double-quote piece now plays the report's spelling — backslash, quote, Cookie, backslash, quote; measured red on the last mark a5799973's events.py, a 60 s timeout against the 5 s bound, and green on this pass's). The two tests whose inputs answered alike on the base got an input the base answers otherwise or left: ::test_a_forge_token_joined_to_an_sk_token_is_one_mark keeps the ghp_ input, which the base answers '<redacted>' + '-' + 36 letters and the tree '<redacted>', and drops its xoxb assertion, whose answer agreed on the base; ::test_a_token_the_base_cut_in_part_shows_no_tail takes the input '-Hsk-' + 20 a + AKIA + 16 B + 27 c + '://h/x', on which the base leaves the AKIA form and the c-run standing and the tree answers '-H<redacted>://h/x'. Every masking test measured red first on the base's events.py, name by name in the pass's return. co-final-product-120-r2-C1-5 fixed.",
+    "where": "next/tests/unit/test_co_final_product_419_round.py; next/tests/unit/test_events.py (the landed change kept, no line moved)"
+  },
+  {
+    "id": "co-final-product-419-C1-6",
+    "outcome": "fixed",
+    "what_was_done": "(P5) and (N7) performed, both tables whole. next/tests/unit/co_final_product_120_breaks.json holds its 29 landed rows and no other: the eight rows the round moved return to their landed bytes whole, id, why, tests, old and new (c1-5-prefix-crosses-newline as (P5) says, and c1-2-header-blank-walk-back, c1-5-carriage-return-masked, c2-2-unquoted-trim-cut-to-cr, c2-2-quoted-trim-cut-to-cr, r3-trim-memo-taken-back, r3-trim-memo-keyed-by-line, r2-shell-reader-naive); r2-token-spans-dropped stays anchored on the new return line 'return _rebuild(text, covered + extra + token_spans), covered + extra + token_spans' with its landed why and tests, and its new is the Bearer-filter form 'return _rebuild(text, [s for s in covered + token_spans if not text.startswith(\"Bearer\", s[0])] + extra), covered + extra + token_spans', so its new and its why name one break — the base pipeline's Bearer-anchored spans filtered out of the mask while the span list still claims them — measured red through the breaks tool on ::test_base_floor_differential. The row the round had added to that table, r419-token-union-taken-out, stands now in next/tests/unit/co_final_product_419_breaks.json; that table's twelve rows anchored in ORCH-1077's build leave with it, and it keeps the rows aimed at ::_token_spans and ::_redact_spans alone: r419-token-union-taken-out (the union taken out of the rebuild) and r419-token-patterns-over-the-answer (the patterns run over the answer in place of the text as given), each measured red by ::test_scheme_word_alone_behind_the_colon_lets_the_token_rule_reach. The sentence for ORCH-2039 in this outcome file is the one of the report's point 9, word for word: The value of a secret-bearing header (a name that is or ends in api-key, authorization, cookie or auth-token) is masked from the first character behind its colon to the quote that closes its argument, else to its line's end; and the token formats are read over the text as it came, so that a scheme word, white space (a line end among it) and sixteen or more token characters are masked together even where the header's, a flag's or an assignment's rule took the scheme word first.",
+    "where": "next/tests/unit/co_final_product_120_breaks.json; next/tests/unit/co_final_product_419_breaks.json; this record, rewrite/findings/outcomes/co-final-product-419-r2.json"
+  },
+  {
+    "id": "ORCH-1077",
+    "outcome": "left-for-builder",
+    "unit": "after-1.0",
+    "what_was_done": "The build of ORCH-1077 leaves the unit in this pass: (P1) of the ruling took it out of next/plugins/vsdd-factory/py/vsdd/events.py, whose header pass reads again as on the base 95cb8756, and way (b) stands for 1.0. Its two shapes — a header name closed by a quote, and a header line continued by a backslash — are named in the limit H76 and nothing is built for them; a builder after 1.0 takes the entry. The sentence for ORCH-2039 stands as this record's C1-6 row words it.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/events.py (the build taken out in this pass)"
+  },
+  {
+    "id": "co-final-product-120-r2-C1-5",
+    "outcome": "fixed",
+    "what_was_done": "The token pass stays: ::_token_spans reads the token formats over the text as given and its spans join the union ::_redact_spans masks, as the first mark fa49e878 wrote them, and the token pass's reach over the text as given is the rule (way (a) of co-final-product-419-C1-5). Held by the round's tests of next/tests/unit/test_co_final_product_419_round.py, by the landed differential's kept branch in tests/unit/test_events.py and by the rows r419-token-union-taken-out and r419-token-patterns-over-the-answer of next/tests/unit/co_final_product_419_breaks.json, each measured red.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/events.py (::_token_spans joined in ::_redact_spans)"
+  },
+  {
+    "id": "co-final-product-419-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Closes with the build it stood on: ORCH-1077's build, whose walk ::_carried_end, run once for every header on a carried line, this finding measured as breaking the cost bound, left the unit in this pass (P1), and no cure of this finding stands in the product. Nothing of the header pass remains but the base 95cb8756's own bytes, which the cost bound holds (co-final-product-419-C2-1's row of this record).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/events.py"
+  },
+  {
+    "id": "co-final-product-419-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "Closes with the build it stood on: ORCH-1077's build, whose carried-line pass this finding had reopened, left the unit in this pass (P1), and no cure of this finding stands in the product. The header pass is the base 95cb8756's own bytes and the value runs to its line's end as the base reads it; the unmasked carried chain is named in the limit H76.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/events.py"
+  },
+  {
+    "id": "co-final-product-419-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "Closes with the build it stood on: ORCH-1077's build, whose quoted-name reading this finding had reopened, left the unit in this pass (P1), and no cure of this finding stands in the product. The header pass is the base 95cb8756's own bytes; the two shapes of the quoted name are named in the limit H76.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/events.py"
+  },
+  {
+    "id": "co-final-product-419-C1-4",
+    "outcome": "fixed",
+    "what_was_done": "Closes with the build it stood on: ORCH-1077's build, four lines of which this finding measured as guarded by no failing test, left the unit in this pass (P1), and no cure of this finding stands in the product. The header pass is the base 95cb8756's own bytes, and what masks more than it is the token pass alone, whose reach over the text as given is the rule (co-final-product-419-C1-5's row of this record).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/events.py"
+  },
+  {
+    "id": "co-final-product-419-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "Closes with the build it stood on: the eight branches of ORCH-1077's build that this finding measured as guarded by no failing test left the unit in this pass (P1), and no cure of this finding stands in the product. The header pass is the base 95cb8756's own bytes.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/events.py"
+  }
+]

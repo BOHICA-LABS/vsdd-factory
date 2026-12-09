@@ -210,8 +210,8 @@
   {
     "id": "r2-token-spans-dropped",
     "file": "next/plugins/vsdd-factory/py/vsdd/events.py",
-    "old": "    return _rebuild(text, covered + extra), covered + extra",
-    "new": "    return _rebuild(text, [s for s in covered if not text.startswith(\"Bearer\", s[0])] + extra), covered + extra",
+    "old": "    return _rebuild(text, covered + extra + token_spans), covered + extra + token_spans",
+    "new": "    return _rebuild(text, [s for s in covered + token_spans if not text.startswith(\"Bearer\", s[0])] + extra), covered + extra + token_spans",
     "tests": [
       "tests/unit/test_events.py::TestHeaderValueKeepsTheBaseFloor::test_base_floor_differential"
     ],
