@@ -1,0 +1,134 @@
+[
+ {
+  "id": "ORCH-735",
+  "outcome": "fixed",
+  "what_was_done": "The three hand-overs of workflows/spec.js's specification loop are laid in the feature cycle's two loops and the ingest's two loops (the first round, two passes; the second pass of the unit moved no line of them): the fix groups in the order of what decides what, the changer's sentence, the changed paths told to a later fixer, a claim's files, and no advisory finding in a loop's last fix round. Measured again by the second pass's report: 149 worlds, no finding the loop counts open lost to a fixer but by the ruled order, no loop's count of passes, verdict or end moved. WHAT THE HAND-OVER OF PATHS IN feature.js STILL SHOWS IS ORCH-1863's ROW. THE CONDITION THIS ROW CARRIED AFTER THE SECOND REPORT (that the unit closes its own two majors before it is joined) IS MET BY THE THIRD PASS: ORCH-1863 and ORCH-1867 are fixed (their rows), measured by the third report on exports of the base, of `since` and of the pass's last mark 55c5a354998e01d21fddc5f9949c873674f26fc8. WHAT STAYS A NAMED LIMIT, BY THE ORCHESTRATING SESSION'S WORD ON THE THIRD REPORT (way (a): the unit is joined as it stands): a path that reaches the holdout through a symbolic link from outside it is handed on as typed, because the workflows read a path's text and no disk; the read of the file itself stays refused by the read walls. It is the class of the named limit H71 (ORCH-1950, way (i)): no number of its own; the unit's note goes under H71 at its stacking (named-limit-words.txt), which then holds for the specification, the feature and the ingest workflows. Sealed for the join: dc4d27d2e962fcdbfb1ec00587de4ddfe11b8b70. THE WHOLE SUITE OF THE JOINED TREE cef198a20831a5d83a2da84279edd2f7cccb3850 (co-final-product-333-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29321, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/workflows/feature.js; next/plugins/vsdd-factory/workflows/ingest.js; next/plugins/vsdd-factory/py/vsdd/hooks/workflow-scripts.toml (generated); rewrite/spec/workflows/feature.md; rewrite/spec/workflows/ingest.md; next/tests/workflows/feature_ingest_handovers.test.mjs; next/tests/unit/test_co_final_product_333_round.py; next/tests/unit/co_final_product_333_breaks.json"
+ },
+ {
+  "id": "co-final-product-333-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The ingest review's hand-overs pass through `shownPath`, the prelude's holdout reading: of thirteen spellings of a holdout path among a fixer's artifacts eleven are kept out of a later fixer's task and of a claim's files (the report's play). The two that are not are ORCH-1776's. THE WHOLE SUITE OF THE JOINED TREE cef198a20831a5d83a2da84279edd2f7cccb3850 (co-final-product-333-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29321, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/workflows/ingest.js (shownPath and its two readers)"
+ },
+ {
+  "id": "co-final-product-333-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The round's pytest file passes ruff's default rules (the lambda is a function); the file reads 5 passed under Python 3.11.17 and 3.15.0rc3 in the mark's export. THE WHOLE SUITE OF THE JOINED TREE cef198a20831a5d83a2da84279edd2f7cccb3850 (co-final-product-333-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29321, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_333_round.py"
+ },
+ {
+  "id": "co-final-product-333-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The three breaks the first confirmer laid are each red on the last mark by a case of the round's node file (the reset of the loop's fix steps and the dedupe of the changed paths in feature.js, the ingest's fallback to the handed step's files): measured again by the report. The twin of the dedupe in the ingest review is co-final-product-333-C2-2's. THE WHOLE SUITE OF THE JOINED TREE cef198a20831a5d83a2da84279edd2f7cccb3850 (co-final-product-333-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29321, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/workflows/feature_ingest_handovers.test.mjs; next/tests/unit/co_final_product_333_breaks.json"
+ },
+ {
+  "id": "co-final-product-333-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "Each loop's cap and rounds used stand once: CHAIN_CAP and REVIEW_CAP in ingest.js, `used: scenUsed` in feature.js's scenario loop. The second change took away the anchor of a landed row of another table: co-final-product-333-C2-1. THE WHOLE SUITE OF THE JOINED TREE cef198a20831a5d83a2da84279edd2f7cccb3850 (co-final-product-333-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29321, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/workflows/ingest.js; next/plugins/vsdd-factory/workflows/feature.js"
+ },
+ {
+  "id": "co-final-product-333-C1-5",
+  "outcome": "fixed",
+  "what_was_done": "The two pages name the changer's duty and say which loop carries which hand-over; feature.md's sentence says what is built and nothing more; ingest.md's says one thing more than is built (`no path inside the holdout wall is ever named`): ORCH-1776. THE WHOLE SUITE OF THE JOINED TREE cef198a20831a5d83a2da84279edd2f7cccb3850 (co-final-product-333-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29321, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/workflows/feature.md; rewrite/spec/workflows/ingest.md"
+ },
+ {
+  "id": "co-final-product-333-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "By (Y2) of the second pass's ruling: the landed row fix_review_data_breaks.json::rider-used is anchored again (its `old` alone: `        used: scenUsed,`; its new, id, why and tests stand; read by the report: the row is equal as JSON but for `old`); tests/lint/test_breaks_rows_stand.py and tools/check.py static pass again; the table whole by the breaks tool: 30 of 30 held, rider-used held. THE WHOLE SUITE OF THE JOINED TREE cef198a20831a5d83a2da84279edd2f7cccb3850 (co-final-product-333-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29321, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/fix_review_data_breaks.json::rider-used"
+ },
+ {
+  "id": "co-final-product-333-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "By (Y3): the ingest review case `a path two earlier steps wrote is named once in the architect's task` with its break row (ing-changed-dedupe-dropped), held by the breaks tool. THE WHOLE SUITE OF THE JOINED TREE cef198a20831a5d83a2da84279edd2f7cccb3850 (co-final-product-333-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29321, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/workflows/feature_ingest_handovers.test.mjs; next/tests/unit/co_final_product_333_breaks.json"
+ },
+ {
+  "id": "co-final-product-333-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "By (Y4)(i): the scenario case gives the fix step a passing spec entry that prints scenario items, so the loop goes on, and asserts the outcome and the count the loop answers. THE WHOLE SUITE OF THE JOINED TREE cef198a20831a5d83a2da84279edd2f7cccb3850 (co-final-product-333-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29321, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/workflows/feature_ingest_handovers.test.mjs"
+ },
+ {
+  "id": "ORCH-1778",
+  "outcome": "fixed",
+  "what_was_done": "By (Y4)(ii) and (iii): the scenario loop's last fix round hands its blocking finding beside `Cheaper improvements: []` and the loop's last round is counted from the cap and the rounds used, each with its break row (feat-scenario-blocking-dropped, feat-scenario-last-round-always), held; the first report's mutants m16 and m17 are red now (29 of 31 red; m07 and m26 are without effect today, as the ruling names them). THE WHOLE SUITE OF THE JOINED TREE cef198a20831a5d83a2da84279edd2f7cccb3850 (co-final-product-333-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29321, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/workflows/feature_ingest_handovers.test.mjs; next/tests/unit/co_final_product_333_breaks.json"
+ },
+ {
+  "id": "ORCH-1776",
+  "outcome": "fixed",
+  "what_was_done": "By (Y1), way (a) of (Q1): in workflows/ingest.js's own body beside `shownPath` a path is shown only where the prelude's `walled` does not wall it and no `holdout` segment stands directly behind a `.factory` segment anywhere in it nor at its start, backslashes read as slashes, dot segments resolved first, the segment `holdout` compared with its ASCII letters folded ((N2)). The prelude byte for byte. Measured by the report: against `since` 148 of 149 worlds equal whole and the one that moves moves by exactly the two spellings; of 348 generated spellings of a holdout path the ingest review names none on the mark and on the lay (on `since` 325). THE WHOLE SUITE OF THE JOINED TREE cef198a20831a5d83a2da84279edd2f7cccb3850 (co-final-product-333-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29321, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/workflows/ingest.js (the review loop's `shownPath`); next/tests/workflows/feature_ingest_handovers.test.mjs; next/tests/unit/co_final_product_333_breaks.json"
+ },
+ {
+  "id": "co-final-product-333-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Tests alone: the ORCH-1776 case holds the first confirmer's six spellings (dot segments, backslashes, the start in two casings, a holdout behind a second `.factory`) and four break rows (ing-wall-mask-dots-unresolved, -backslash-unread, -start-out, -first-factory-only), each held by the breaks tool. THE WHOLE SUITE OF THE JOINED TREE cef198a20831a5d83a2da84279edd2f7cccb3850 (co-final-product-333-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29321, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/workflows/feature_ingest_handovers.test.mjs; next/tests/unit/co_final_product_333_breaks.json"
+ },
+ {
+  "id": "co-final-product-333-r2-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "A PRODUCT CLAUSE BEYOND THE LETTER OF (N2), BUILT BY THE RUN'S SECOND PASS ON THE FIRST CONFIRMER'S ENTRY: the `.factory` segment is compared with its ASCII letters folded too (`factorySeg` beside `holdoutSeg`), the two spellings `.FACTORY/holdout/HS-q-factory-caps.md` and `.Factory/Holdout/HS-r-both-caps.md` pinned, one break row (ing-wall-mask-factory-fold-out), held. The careful direction; (N2)'s own reason reaches it. Said first by the report. RULED TO STAND by (N2) of the third pass's ruling ((Q2) way (a): the careful direction; on a case-folding disk the same folder); the feature script's clause folds the same way since the third pass. THE WHOLE SUITE OF THE JOINED TREE cef198a20831a5d83a2da84279edd2f7cccb3850 (co-final-product-333-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29321, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/workflows/ingest.js (`factorySeg`); the round's node file and table"
+ },
+ {
+  "id": "co-final-product-333-r2-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "PARTLY BUILT BY THE THIRD PASS ((Z2)) AND LEFT OPEN IN TWO PARTS BY ITS SECOND CONFIRMER (a major by its label; TESTS ALONE; the product answers rightly: the report measured no spelling that the tool reads as walled named on the mark, in 747 spellings through both scripts). BUILT: a differential case over a generated grid for both scripts with an oracle stated from the rule, the floor's spellings, eleven break rows (nine in the run's first pass, two in its second), each held; THE INGEST HALF HOLDS (the same breaks laid in workflows/ingest.js turn its case). OPEN: (1) the specification loop's grid crosses no casing and no near miss of the `.factory` segment (it writes a dot before entries that already begin with one): workflows/feature.js::factorySeg read as a prefix or as a suffix leaves the round's node file green, 26 of 26 (measured again by the report on an export of the mark; with the function always false the file turns red); (2) the feature floor's status assertion measures nothing (the harness's status is the close step's answer). A TESTS ROUND BEHIND THE UNIT'S STACKING: its rider stands in for-leftovers/ (with co-final-product-333-r3-C2-1). THE WHOLE SUITE OF THE JOINED TREE cef198a20831a5d83a2da84279edd2f7cccb3850 (co-final-product-333-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29321, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/workflows/feature_ingest_handovers.test.mjs; next/tests/unit/co_final_product_333_breaks.json (guarding workflows/ingest.js::shownPath)"
+ },
+ {
+  "id": "ORCH-1863",
+  "outcome": "fixed",
+  "what_was_done": "FIXED BY THE THIRD PASS ((Z1), way (a) of (Q1)): in workflows/feature.js, beside `shownPath` and nowhere else, a path is shown only where ::shown shows it AND no `holdout` segment stands at its start nor directly behind a `.factory` segment anywhere in it, backslashes read as slashes, dot segments resolved first, the two segments compared with their ASCII letters folded; no line of ::placeOf, ::shown or ::rowOf; both readers (the later fixer's list and a claim's files) pass through it. MEASURED BY THE REPORT through the landed harness on one export each of the base, of `since` and of the last mark 55c5a354998e01d21fddc5f9949c873674f26fc8: the kept walk of 425 spellings: the base names none, `since` 16, the mark 6: the ten of the class are no longer named, the six ordinary paths are, nothing is newly named, every world's status, problems and steps equal; the report's own 361 spellings (starts, pairs, casings, absolute and Windows forms, dot parts, percent and look-alike letters, near misses): of 98 that the tool's own state/steps.py::_under_holdout reads as walled the mark names none; nothing is named that `since` did not name; the 62 it no longer names each hold the pair or the start. The page rewrite/spec/workflows/feature.md says it (`and no path inside the holdout wall is ever named among them`), 15,543 bytes on the unit's tree. Rows: feat-wall-clause-out, the four feat-wall-mask rows, feat-wall-mask-backslash-unread, feat-claims-reader-without-clause, each held (the table whole: 48 of 48). WHAT IS LEFT OF ITS TESTS is co-final-product-333-r2-C2-1's row. THE WHOLE SUITE OF THE JOINED TREE cef198a20831a5d83a2da84279edd2f7cccb3850 (co-final-product-333-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29321, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/workflows/feature.js (`shownPath`, line 4722 on the mark, over ::placeOf)"
+ },
+ {
+  "id": "ORCH-1867",
+  "outcome": "fixed",
+  "what_was_done": "FIXED BY THE THIRD PASS ((Z3)): in workflows/ingest.js's review loop the fix task's first sentence stands inside the step call again (the constant `ask` is gone), the module map clause in the true arm of the condition on FIXERS directly behind it, as the landed test reads the source; the task's text is byte for byte what `since` hands (149 kept worlds equal whole; the ingest walks of 402 and 338 spellings equal cell for cell). MEASURED BY THE REPORT: tests/unit/test_ingest_tasks_products.py::test_product_owner_fix_task_names_the_module_map alone: passed on the base, FAILED on `since` (`the fix task lost its own words`), passed on the last mark 55c5a354998e01d21fddc5f9949c873674f26fc8 and on the lay over the stack's top; no line of that test file moved. THE WHOLE SUITE OF THE JOINED TREE cef198a20831a5d83a2da84279edd2f7cccb3850 (co-final-product-333-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29321, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/workflows/ingest.js (the review loop's fix task); next/tests/unit/test_ingest_tasks_products.py (run, not changed)"
+ },
+ {
+  "id": "ORCH-1864",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT THIS UNIT'S (the trunk's own, equal on base and mark): the specification loop of workflows/spec.js names five spellings the tool reads as inside the holdout wall and seven of the careful direction (its ::placeOf cuts at the last `.factory` segment). A product round of the close-out by its rider (for-leftovers/). SINCE THE SECOND REPORT: round co-final-product-373 was cut for it and has ended (its report is with a fork); its clause in workflows/spec.js answers as this unit's two clauses for every one of 747 spellings (the third report's measure). THE WHOLE SUITE OF THE JOINED TREE cef198a20831a5d83a2da84279edd2f7cccb3850 (co-final-product-333-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29321, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/workflows/spec.js::placeOf, ::shown, `shownPath`"
+ },
+ {
+  "id": "ORCH-1865",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT THIS UNIT'S (the trunk's own, equal on base and mark; one play): the ingest chain hands the adversary the analyze step's artifacts as they come, a plain holdout path among them. A product round of the close-out by its rider (for-leftovers/). THE WHOLE SUITE OF THE JOINED TREE cef198a20831a5d83a2da84279edd2f7cccb3850 (co-final-product-333-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29321, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/workflows/ingest.js (the chain: `reviewItems = r.artifacts`)"
+ },
+ {
+  "id": "co-final-product-333-C1-6",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT THIS UNIT'S FILE AND IT REACHED NO FIXER: the landed tests of spec.js's hand-overs hold neither the reset of the loop's fix steps nor the dedupe of the changed paths. Its rider stands in for-leftovers/ for a tests round of the close-out. THE WHOLE SUITE OF THE JOINED TREE cef198a20831a5d83a2da84279edd2f7cccb3850 (co-final-product-333-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29321, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/workflows/fix_spec_loop_handovers.test.mjs; next/tests/unit/fix_spec_loop_handovers_breaks.json"
+ },
+ {
+  "id": "ORCH-1777",
+  "outcome": "left-for-builder",
+  "what_was_done": "THE TRUNK'S OWN, minor: the prelude's `walled`, the tool's under_holdout and feature.js's placeOf read the same thirteen spellings three ways. Its rider stands in for-leftovers/ for a round on the prelude, behind the prelude's holders. THE WHOLE SUITE OF THE JOINED TREE cef198a20831a5d83a2da84279edd2f7cccb3850 (co-final-product-333-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29321, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/workflow-lib/prelude.js::walled; next/plugins/vsdd-factory/py/vsdd/state/steps.py::_under_holdout"
+ },
+ {
+  "id": "co-final-product-333-r3-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT FIXED (minor, tests alone; the third pass's second confirmer; the pass's own making under the ruling's sentence A, which made the feature page's hand-over sentence a pointer to [[workflow:spec]]): the unit's own page test no longer asserts four points on the feature page, its comment says they stand on workflows/spec.md too, and nothing asserts them there: `order of what decides what` is asserted on no page, and the comment's words on whose rule it is are wrong. No landed assertion is touched: the test is the unit's own. IT RIDES THE TESTS ROUND OF co-final-product-333-r2-C2-1 (one rider in for-leftovers/). THE WHOLE SUITE OF THE JOINED TREE cef198a20831a5d83a2da84279edd2f7cccb3850 (co-final-product-333-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29321, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_333_round.py::test_the_pages_carry_the_hand_over_sentence; rewrite/spec/workflows/spec.md (its hand-over sentence, lines 176 to 186 on the mark), read and not changed"
+ },
+ {
+  "id": "ORCH-1964",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT FIXED AND NOT THIS UNIT'S ALONE (minor, words; found by the third report on its lay): the feature workflow's page stands at 16,324 bytes on the stack's top with the unit laid over it, 60 under the spec lint's limit of 16,384; the lint reads 0 problems there; the next sentence a unit adds to the page fails it at that unit's join. The unit's own addition is 225 bytes against its base (ruling A allowed 260). A SPEC ROUND behind the unit's stacking brings the page down or splits it: its rider stands in for-leftovers/. THE WHOLE SUITE OF THE JOINED TREE cef198a20831a5d83a2da84279edd2f7cccb3850 (co-final-product-333-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 29321, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/workflows/feature.md on the joined tree"
+ }
+]
