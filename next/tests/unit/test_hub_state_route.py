@@ -275,3 +275,98 @@ def _register_wave_closure(hub, cycle: str, wave: str, *, closed: dict) -> None:
                 record["closed"] = "2026-12-02T00:00:00Z"
 
         closure_update(hub, cycle, "wave", f"{wave}.{name}", mutate)
+
+
+_SUBSYSTEM = """\
+---
+id: {sid}
+title: The {member} subsystem
+status: active
+depends_on: ""
+repo: {member}
+---
+
+The {member} member's subsystem, active at the hub.
+"""
+
+
+def _baseline_member(hub, name: str, head: str) -> None:
+    """Member ``name``'s baseline: the record under the member's subject and
+    the member's standing ingest closure closed, by this test's hand — a
+    stand-in for ORCH-1442's cure (round co-final-product-278: the
+    hub-level ingest's close closes its members) and for nothing else."""
+    from vsdd.gates.baseline import create as bl_create
+    from vsdd.state.cycles import STANDING, closure_update
+
+    bl_create(hub, "ingest", head=head, repo=name)
+    closure_update(hub, STANDING, "ingest", name,
+                   lambda record: record.update({"state": "closed",
+                                                 "closed": "2026-12-07T23:00:00Z"}))
+
+
+def _multi_done_world(tmp_path, *, baselined: tuple) -> object:
+    """The hub after `multi` has done its stages: the hub's own ingest unit
+    closed (no baseline summary in it — a hub never holds one), the named
+    members' baselines standing, the members owned by active subsystems and
+    the standing ``spec`` decision approved, so no stage of the DUE table
+    is due."""
+    hub = make_hub(tmp_path)
+    from tests.unit import survey_plan_project as spp
+    from tests.unit.state_fixtures import spec_file
+    from vsdd.state import hub as SH
+    from vsdd.state.cycles import STANDING, closure_update
+
+    code, out, err = spp.vsdd(hub, "config", "set", "branches.integration",
+                              "main", key="", tmp=tmp_path)
+    assert code == 0, (out, err)
+    heads = SH.hub_heads(hub)
+    for name in baselined:
+        _baseline_member(hub, name, heads[name])
+    closure_update(hub, STANDING, "ingest", "",
+                   lambda record: record.update({"state": "closed",
+                                                 "closed": "2026-12-07T23:00:00Z"}))
+    for sid, member in (("SS-01", "api"), ("SS-02", "web")):
+        spec_file(hub, f".factory/specs/architecture/{sid}.md",
+                  _SUBSYSTEM.format(sid=sid, member=member))
+    spp.approve_spec(hub, standing=True)
+    return hub
+
+
+def test_r_real_walk_over_the_members_baseline(tmp_path):
+    """ORCH-1472 (M3): the hub's route asked over the REAL walk. With every
+    member baselined, the specification approved and no stage of `multi`
+    due, the route answers what a single project's walk answers with a
+    baseline standing — done, never `ingest` (on the base it answered
+    `ingest` again after `multi`). With a member without its baseline the
+    walk answers `ingest` as the base does; with the brief approved and one
+    member's baseline standing the hub's branch names the member that owes
+    (`args.repo`, the routes table's `once another member's baseline
+    stands`)."""
+    hub = _multi_done_world(tmp_path, baselined=("api", "web"))
+    from vsdd.state.route import next_step
+    from vsdd.state.surveys.feature import baseline_of
+
+    assert baseline_of(hub) == "ingest"
+    answer = next_step(hub)
+    assert answer["kind"] == "done" and answer["command"] == "", answer
+
+    # one member without its baseline: the walk's own ingest row answers
+    # first, the base's cell
+    lone = _multi_done_world(tmp_path / "lone", baselined=("api",))
+    assert baseline_of(lone) == ""
+    answer = next_step(lone)
+    assert answer["kind"] == "workflow" and answer["command"] == "ingest", answer
+    assert answer["args"] == {}
+
+    # the brief approved beside one member standing: the hub's branch names
+    # the member that owes, over the real walk — the same answer the base
+    # gives there
+    owing = _multi_done_world(tmp_path / "owing", baselined=("web",))
+    from vsdd.state.decisions import decision_open, settle_decision
+
+    decision_open(owing, cycle="_standing", kind="brief",
+                  packet="# the brief of record")
+    settle_decision(owing, "brief@_standing", "approve", [], "", "hub-session")
+    answer = next_step(owing)
+    assert answer["kind"] == "workflow" and answer["command"] == "ingest", answer
+    assert answer["args"].get("repo") == "api", answer

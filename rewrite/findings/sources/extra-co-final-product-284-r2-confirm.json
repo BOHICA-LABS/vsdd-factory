@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-284-r2-C1-1",
+  "origin": "co-final-product-284-r2, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_284_round.py::test_every_member_of_the_manifest_is_asked_once_and_no_other and ::pinned; next/tests/unit/co_final_product_284_breaks.json row orch-1472-second-reader-drops-the-member-the-process-stands-in",
+  "problem": "Caused by this pass's fix. The (R2) test checks less of the pin's record than its docstring says ('the pin stands around every ask, and no lawful read is refused in any world'). (1) Each ask resets _Pin.refused, and the test asserts `_Pin.refused == []` only after its second ask, members_without_baseline. A refusal that the product swallows during the baseline_of ask is lost. Measured on an export of be011451 with a filter in ::_standing_baseline keyed to the age of a member's last commit, its whole body under `try: ... except Exception: pass`: all 13 cases of the (R2) test pass. Only test_the_judgement_reads_its_own_list_in_the_units_worlds turns (10 cases), because it asserts after each ask; so the class is still held. (2) The why of the row orch-1472-second-reader-drops-the-member-the-process-stands-in says it is red 'by the recording test's own assertion'. Measured: all 13 cases turn by the pin's refusal of the working-folder read, before the record is compared. The ruling's sentence C wants the first spelling red by (R2)'s own assertion. That assertion is reached only with the environment lever HUB_R2_PIN_OFF, which no test and no row sets: a shipped test reads a variable that turns its own pin off.",
+  "proposed_resolution": "In next/tests/unit/test_co_final_product_284_round.py: assert `_Pin.refused == []` right after the baseline_of ask in test_every_member_of_the_manifest_is_asked_once_and_no_other, as well as after the second ask. Replace the HUB_R2_PIN_OFF lever with a parameter of that test: the pin refusing, and the pin laid but not refusing. In the second half the first spelling of (R2)'s row is then red by (R2)'s own names assertion. Correct the row's why to say what turns it. The test and its break: the swallowed stale-commit filter above turns the (R2) test in its pin-refusing half; the row's letter turns it by the names assertion in the half that does not refuse.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]

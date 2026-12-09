@@ -30,7 +30,10 @@ ingest whose `spec` decision is approved, or an import). With `amend`: a cycle i
   critical request that meets an open cycle is queued and told so.
 - Produces: survey — the change request in flight if any, the baseline, and the branch stories are
   delivered to (`hotfix/<version>` for a critical bug, [[topic:worktrees]]).
-- Gate: a baseline exists: a release, an ingest whose `spec` decision is approved, or an import.
+- Gate: a baseline exists: a release, an ingest whose `spec` decision is approved, or an import. At a
+  hub the baseline stands in the members': every member's standing `ingest` closure (`ingest.<name>`)
+  closed with its record, or its `import` closure the same way, beside the standing `spec` decision
+  approved — the hub holds no hub-level record.
   Every request is recorded once, as `.factory/requests/CR-NNN.md` ([[artifact:change-request]]). If
   another cycle is active and the request is not critical, it stays queued and the run returns.
   Otherwise the survey opens the cycle, whose `cycle.json` names the request. With `amend: true` the

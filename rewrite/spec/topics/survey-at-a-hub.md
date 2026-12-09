@@ -25,6 +25,12 @@ none); a `--repo` given must equal it. A refused survey is the dispatcher's usag
 M-text in `error`; a member not cloned or a story unreadable stops after the marker, exit 1 (M2, M4). A
 hub-level survey whose member is not cloned stops after the marker too. The option `--stage` is refused
 for a frame whose options lack it.
+At a hub the baseline of record is the members': the reader the walk and the feature frame share asks
+every member — the member's standing `ingest` closure (`ingest.<name>`) closed with its baseline record,
+or its `import` closure the same way — beside the standing `spec` decision approved, and answers only
+when every member holds one. The hub-level standing closure (no subject) is never read for it: a hub
+never holds one. A member without its baseline answers no at the walk and at the feature's precondition,
+the members that lack one named by the reader's `members_without_baseline`.
 The run's lock scope is the member's (`<name>:<branch>`); a hub-level run takes the hub's own scope and
 every member's, joined under the run ([[topic:state-api]]). At a member, the maintain survey makes the
 member's integration worktree at the member's integration head when it is absent, before its frame row

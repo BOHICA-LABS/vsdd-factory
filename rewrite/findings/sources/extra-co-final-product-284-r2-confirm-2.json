@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-284-r2-C2-1",
+  "origin": "co-final-product-284-r2, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_284_round.py:1083 (test_the_member_carrying_an_override_table_alone_is_still_asked)",
+  "problem": "Caused by this pass's fix. The default ruff rule set reports one error in the round's new test file. `cd next && uv run --no-sync ruff check --no-cache tests/unit/test_co_final_product_284_round.py` prints `F401 [*] tests.unit.survey_plan_project imported but unused --> tests/unit/test_co_final_product_284_round.py:1083:51` (`from tests.unit import survey_plan_project as spp` in the new named test) and `Found 1 error.` The --select F821,F822 line passes.",
+  "proposed_resolution": "Remove the line `from tests.unit import survey_plan_project as spp` from test_the_member_carrying_an_override_table_alone_is_still_asked. The test is the ruff line itself: `uv run --no-sync ruff check --no-cache tests/unit/test_co_final_product_284_round.py` must print `All checks passed!`.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-284-r2-C2-2",
+  "origin": "co-final-product-284-r2, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_284_round.py (test_the_member_carrying_an_override_table_alone_is_still_asked lines 1100-1101; _Pin.entry_reads)",
+  "problem": "Caused by this pass's fix. The new test code says more than it does. (1) The named test's second loop, commented `every table laid, the ask under the pin`, lays only the last table. Each `_lay_override(hub, lacking, table, keep)` writes the manifest from `keep`, the text as built, so each call undoes the one before. Measured in an export of 8ee7a83c by a play that runs the loop as the test does: tables ('commands', 'release'), and the lacking member's raw entry holds ['release'] alone. The pinned ask never stands in a world where `commands` is laid, nor one with both tables. (2) `_Pin.entry_reads` is appended by every recorded entry read and reset per ask, and its docstring calls it the reads the recording entries have seen. No assertion reads it, so the fixer's measure ('every lawful ask's entry reads are get name alone') is held by no test except through the refusal.",
+  "proposed_resolution": "In next/tests/unit/test_co_final_product_284_round.py: (1) thread the manifest's text through the second loop (`text = keep`; for each table `_lay_override(hub, lacking, table, text)` then `text = (hub / '.factory' / 'factory.toml').read_text(encoding='utf-8')`). Before the pinned ask, assert that the lacking member's raw entry (`_raw_rows`) holds every table of `tables`. (2) Either assert `_Pin.entry_reads` in the recording test (every read of a lawful ask is `get 'name'`, one per entry in the file's order) or remove the list and its docstring words. Break: with the loop as it stands, the new every-table assertion fails (laid ['release'] against ['commands', 'release']).",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]

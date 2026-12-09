@@ -1,0 +1,201 @@
+[
+ {
+  "id": "orch-1472-hub-members-reader",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+  "old": "    members = _hub_member_names(root)\n    if members:\n        return _members_standing(root, members)\n    from ..cycles import STANDING, closure_read",
+  "new": "    from ..cycles import STANDING, closure_read",
+  "tests": [
+   "tests/unit/test_co_final_product_284_round.py::test_play_f_route_and_feature_survey_move",
+   "tests/unit/test_co_final_product_284_round.py::test_a_member_without_its_baseline_still_refuses",
+   "tests/unit/test_hub_state_route.py::test_r_real_walk_over_the_members_baseline"
+  ],
+  "why": "The hub's branch of the standing baseline taken out: the reader falls to the single project's loop, which reads the hub-level standing closure that holds no baseline record at a hub, so baseline_of answers \"\" at a hub whose every member is baselined, the walk answers ingest again after multi, and vsdd survey feature refuses baseline_exists (ORCH-1472, measured on the base through the real commands)."
+ },
+ {
+  "id": "orch-1472-member-record-repo",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+  "old": "    return bl_read(root, name, repo=repo) is not None",
+  "new": "    return bl_read(root, name) is not None",
+  "tests": [
+   "tests/unit/test_co_final_product_284_round.py::test_play_f_route_and_feature_survey_move",
+   "tests/unit/test_co_final_product_284_round.py::test_members_without_baseline_names_the_members",
+   "tests/unit/test_hub_state_route.py::test_r_real_walk_over_the_members_baseline"
+  ],
+  "why": "The member's subject dropped from the record read: BL.read answers the hub-level closure's record, which is absent even where the member's ingest.<repo> record stands, so no member ever holds its baseline and a baselined hub stays baseline-less to the walk and to the feature frame (ORCH-1472 (M1), the record read at the member's subject)."
+ },
+ {
+  "id": "orch-1472-spec-guard-standing",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+  "old": "    if not _standing_spec_approved(root):\n        return \"\"\n    for member in members:",
+  "new": "    for member in members:",
+  "tests": [
+   "tests/unit/test_co_final_product_284_round.py::test_unapproved_standing_spec_stands_between"
+  ],
+  "why": "The standing spec decision's guard taken out of _members_standing: a hub whose members are all baselined but whose standing spec decision is not approved answers baseline_of 'ingest', and vsdd survey feature admits a feature there, which a single project refuses in the same state (co-final-product-284-C1-1 part 1)."
+ },
+ {
+  "id": "orch-1472-member-record-guard",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+  "old": "        if _baseline_record(root, name, repo=member):\n            return True",
+  "new": "        return True",
+  "tests": [
+   "tests/unit/test_co_final_product_284_round.py::test_a_closure_without_its_record_does_not_hold"
+  ],
+  "why": "The record's own reader taken out of _member_holds: a member whose standing ingest closure is closed without its ingest.<name> record is counted as baselined, so a feature is admitted at a hub where that member has no baseline — the forbidden direction of ORCH-1472 (M5) (co-final-product-284-C1-1 part 2)."
+ },
+ {
+  "id": "orch-1472-member-import-alternative",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+  "old": "    for name in (\"import\", \"ingest\"):\n        closure = closure_read(root, STANDING, name, member) or {}",
+  "new": "    for name in (\"ingest\",):\n        closure = closure_read(root, STANDING, name, member) or {}",
+  "tests": [
+   "tests/unit/test_co_final_product_284_round.py::test_an_import_baseline_holds_for_a_member"
+  ],
+  "why": "The import alternative taken out of _member_holds: what a single project's rule accepts in the ingest's place is refused of a member, so a member baselined by an import record with its closure closed leaves the hub without a baseline and the feature refused (ORCH-1472 (M1), the single project's rule taken for the member) (co-final-product-284-C1-1 part 3)."
+ },
+ {
+  "id": "orch-1472-member-closure-guard",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+  "old": "        closure = closure_read(root, STANDING, name, member) or {}\n        if str(closure.get(\"state\", \"\")) != \"closed\":\n            continue\n        if _baseline_record(root, name, repo=member):",
+  "new": "        closure = closure_read(root, STANDING, name, member) or {}\n        if _baseline_record(root, name, repo=member):",
+  "tests": [
+   "tests/unit/test_co_final_product_284_round.py::test_a_member_stands_where_a_single_project_stands"
+  ],
+  "why": "The closure-state guard taken out of _member_holds: a member whose baseline record stands while its standing closure is not closed is counted as baselined, so a feature is admitted at a hub where that member's ingest or import has not closed, the forbidden direction of ORCH-1472 (M5); a single project in the same cell holds no baseline (co-final-product-284-C2-1)."
+ },
+ {
+  "id": "orch-1472-hub-of-one-member",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+  "old": "    if members:\n        return _members_standing(root, members)",
+  "new": "    if len(members) > 1:\n        return _members_standing(root, members)",
+  "tests": [
+   "tests/unit/test_co_final_product_284_round.py::test_a_hub_of_one_member_asks_its_member"
+  ],
+  "why": "The hub's branch skipped for a hub of one member: the reader falls to the single project's loop there, so a one-member hub whose member holds no baseline is admitted a feature by a baseline record at the hub's own subject (the forbidden direction of ORCH-1472 (M5)), and a one-member hub whose member is baselined is refused (the independent reviewer's first look at the repair of co-final-product-284-C2-1)."
+ },
+ {
+  "id": "orch-1472-member-that-does-not-load",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+  "old": "    for member in members:\n        if not _member_holds(root, member):\n            return \"\"",
+  "new": "    for member in members:\n        try:\n            if not _member_holds(root, member):\n                return \"\"\n        except Exception:\n            continue",
+  "tests": [
+   "tests/unit/test_co_final_product_284_round.py::test_a_member_that_does_not_load_holds_no_baseline"
+  ],
+  "why": "A member whose record or closure does not load passed over as if it held its baseline: with a member's baseline summary damaged the hub answers a baseline and vsdd survey feature admits the feature (exit 0, baseline_exists met: the forbidden direction of ORCH-1472 (M5)); with the member's closure file unreadable the survey still exits 1, by another reader of that file, but its baseline_exists row reads met. Unbroken, the reader lets the store's fault rise and the precondition answers unmet with `the baseline cannot be judged` in both (the independent reviewer's first look at the repair of co-final-product-284-C2-1; the why corrected after its second look)."
+ },
+ {
+  "id": "orch-1472-member-asked-by-its-name",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+  "old": "    return tuple(hub_names(config))",
+  "new": "    from ...hub import entries as _hub_entries\n    return tuple(str(row.get(\"path\", \"\")).rsplit(\"/\", 1)[-1] for row in _hub_entries(config))",
+  "tests": [
+   "tests/unit/test_co_final_product_284_round.py::test_a_member_is_asked_by_its_name_not_by_its_folder"
+  ],
+  "why": "The members asked by the last part of their folders in the place of their names: a member that stands in a folder named like another member is read at that other member's subject, so a hub where it holds no baseline answers one and vsdd survey feature admits the feature (the forbidden direction of ORCH-1472 (M5); the independent reviewer's rider: the break was held by an exception of the store alone)."
+ },
+ {
+  "id": "orch-1472-first-member-left-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+  "old": "    if members:\n        return _members_standing(root, members)",
+  "new": "    if members:\n        return _members_standing(root, members[1:] if len(members) > 1 else members)",
+  "tests": [
+   "tests/unit/test_co_final_product_284_round.py::test_every_member_is_asked_wherever_it_stands",
+   "tests/unit/test_co_final_product_284_round.py::test_a_member_stands_where_a_single_project_stands"
+  ],
+  "why": "The first member in the file's order left out of the walk where the hub has more than one: a hub whose first member holds no baseline while every later one does answers a baseline, and vsdd survey feature admits the feature (the forbidden direction of ORCH-1472 (M5); the independent reviewer's second look at the repair of co-final-product-284-C2-1: a hub of one member is left alone by this break, so the one-member test stays green)."
+ },
+ {
+  "id": "orch-1472-names-folded-by-a-prefix",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+  "old": "    return tuple(hub_names(config))",
+  "new": "    return tuple(dict.fromkeys(str(name)[:3] for name in hub_names(config)))",
+  "tests": [
+   "tests/unit/test_co_final_product_284_round.py::test_a_member_whose_name_begins_anothers_is_asked_by_itself"
+  ],
+  "why": "The members' names folded by their first three letters: two members whose names begin alike are asked as one, so a hub where `apix` holds no baseline beside `api` baselined answers a baseline and vsdd survey feature admits the feature (the forbidden direction of ORCH-1472 (M5); the class the reviewer's second look opened: a member left out of the walk)."
+ },
+ {
+  "id": "orch-1472-members-named-in-the-files-order",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+  "old": "    return tuple(hub_names(config))",
+  "new": "    return tuple(sorted(hub_names(config)))",
+  "tests": [
+   "tests/unit/test_co_final_product_284_round.py::test_the_members_that_lack_one_are_named_in_the_files_order"
+  ],
+  "why": "The members' names sorted: the same members are asked, so no admission moves, but members_without_baseline names them in the names' order where its docstring and the page say the file's order (ORCH-1472 (M2): the sentence that names the members reads this)."
+ },
+ {
+  "id": "orch-1472-members-past-the-third-left-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+  "old": "    if members:\n        return _members_standing(root, members)",
+  "new": "    if members:\n        return _members_standing(root, members[:3])",
+  "tests": [
+   "tests/unit/test_co_final_product_284_round.py::test_every_member_is_asked_wherever_it_stands"
+  ],
+  "why": "The walk capped at the first three members: a hub of four or five members whose fourth or fifth holds no baseline while the first three do answers a baseline, and vsdd survey feature admits the feature (the forbidden direction of ORCH-1472 (M5); the independent reviewer's last look at the repair of co-final-product-284-C2-1: no test built a hub of more than three members)."
+ },
+ {
+  "id": "orch-1472-members-taken-from-the-spec-owners",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+  "old": "    return tuple(hub_names(config))",
+  "new": "    from ...gates.repos import active_subsystems\n    owners = {str(row.get(\"repo\", \"\")) for row in active_subsystems(Path(root))}\n    return tuple(name for name in hub_names(config) if name in owners)",
+  "tests": [
+   "tests/unit/test_co_final_product_284_round.py::test_the_member_without_its_baseline_is_the_odd_one_out"
+  ],
+  "why": "The hub's members taken from who owns a subsystem of the specification in the place of the configuration's entries: a member that owns no subsystem is never asked, so a hub where it holds no baseline while every owner does answers a baseline and vsdd survey feature admits the feature (the forbidden direction of ORCH-1472 (M5); the independent reviewer's look at the fourth form of the repair of co-final-product-284-C2-1: every hub of the tests gave every member a subsystem)."
+ },
+ {
+  "id": "orch-1472-the-member-the-process-stands-in-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+  "old": "    members = _hub_member_names(root)\n    if members:\n        return _members_standing(root, members)",
+  "new": "    members = _hub_member_names(root)\n    if members:\n        from ...config import load as _config_load\n        from ...hub import entries as _hub_entries\n        try:\n            _rows = _hub_entries(_config_load(Path(root) / \".factory\" / \"factory.toml\"))\n            _folders = {str(row.get(\"name\", \"\")): str(row.get(\"path\", \"\")) for row in _rows}\n        except Exception:\n            _folders = {}\n        _here = Path.cwd().resolve()\n        members = tuple(\n            member for member in members\n            if not _folders.get(member, \"\")\n            or (Path(root) / _folders.get(member, \"\")).resolve() != _here)\n        return _members_standing(root, members)",
+  "tests": [
+   "tests/unit/test_co_final_product_284_round.py::test_the_survey_standing_in_the_members_own_folder_still_refuses",
+   "tests/unit/test_co_final_product_284_round.py::test_every_member_of_the_manifest_is_asked_once_and_no_other"
+  ],
+  "why": "The member the process stands in dropped from the members asked, a filter keyed to the process's working folder: the tenth respect was built one way round, the survey typed inside a baselined member's folder alone, so the survey typed inside the folder of the member that holds no baseline (the process standing there, at each of the five places of the pool) admits the feature, exit 0 with baseline_exists met, and the recording test's worlds typed inside a member's folder lose that member from the record (the forbidden direction of ORCH-1472 (M5); the ruling's (R1)(a) and the first spelling of (R2))."
+ },
+ {
+  "id": "orch-1472-members-with-uncommitted-work-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+  "old": "    members = _hub_member_names(root)\n    if members:\n        return _members_standing(root, members)",
+  "new": "    members = _hub_member_names(root)\n    if members:\n        import subprocess as _subprocess\n        from ...config import load as _config_load\n        from ...hub import entries as _hub_entries\n        _rows = _hub_entries(_config_load(Path(root) / \".factory\" / \"factory.toml\"))\n        _folders = {str(row.get(\"name\", \"\")): str(row.get(\"path\", \"\")) for row in _rows}\n        members = tuple(\n            member for member in members\n            if not _folders.get(member, \"\")\n            or not _subprocess.run([\"git\", \"status\", \"--porcelain\"],\n                                   cwd=Path(root) / _folders.get(member, \"\"),\n                                   capture_output=True, text=True).stdout.strip())\n        return _members_standing(root, members)",
+  "tests": [
+   "tests/unit/test_co_final_product_284_round.py::test_the_member_with_work_in_its_tree_is_still_asked",
+   "tests/unit/test_co_final_product_284_round.py::test_every_member_of_the_manifest_is_asked_once_and_no_other"
+  ],
+  "why": "Members with uncommitted work dropped from the walk, the walk keyed to a member's working-tree state: the member that holds no baseline and one uncommitted file is passed over while every clean member is asked, so at each of the five places of the pool the survey admits the feature at a hub, exit 0 with baseline_exists met, where the mark refuses it; under the pin the break is red again by its reads of the members' folders and its git children (the forbidden direction of ORCH-1472 (M5); the ruling's (R1)(b) and the second spelling of (R2))."
+ },
+ {
+  "id": "orch-1472-second-reader-drops-the-member-the-process-stands-in",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+  "old": "    members = _hub_member_names(root)\n    return tuple(member for member in members if not _member_holds(root, member))",
+  "new": "    members = _hub_member_names(root)\n    from ...config import load as _config_load\n    from ...hub import entries as _hub_entries\n    try:\n        _rows = _hub_entries(_config_load(Path(root) / \".factory\" / \"factory.toml\"))\n        _folders = {str(row.get(\"name\", \"\")): str(row.get(\"path\", \"\")) for row in _rows}\n    except Exception:\n        _folders = {}\n    _here = Path.cwd().resolve()\n    members = tuple(\n        member for member in members\n        if not _folders.get(member, \"\")\n        or (Path(root) / _folders.get(member, \"\")).resolve() != _here)\n    return tuple(member for member in members if not _member_holds(root, member))",
+  "tests": [
+   "tests/unit/test_co_final_product_284_round.py::test_every_member_of_the_manifest_is_asked_once_and_no_other"
+  ],
+  "why": "The row of (R2), holding its first spelling in the second reader of the same judgement: members_without_baseline, too, drops the member the process stands in, keyed to the process's working folder. In the half of the recording test where the pin refuses, every case turns by the pin's named refusal of the working-folder read; in the half where the pin is laid but does not refuse, the cases typed inside a member's folder turn by the recording test's own names assertion, the recorded members falling short of the manifest's (the ruling's (R2) and sentence C). The second and third spellings of the row — members with uncommitted work dropped; only members on their integration branch — turn in the same test by the pin's named refusal, played by the fixer."
+ },
+ {
+  "id": "orch-1472-lister-keyed-to-an-entrys-content",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+  "old": "    return tuple(hub_names(config))",
+  "new": "    from ...hub import entries as _entries\n    return tuple(str(row.get('name', '')) for row in _entries(config)\n                 if 'release' not in row)",
+  "tests": [
+   "tests/unit/test_co_final_product_284_round.py::test_every_member_of_the_manifest_is_asked_once_and_no_other",
+   "tests/unit/test_co_final_product_284_round.py::test_the_member_carrying_an_override_table_alone_is_still_asked"
+  ],
+  "why": "The lister keyed to the manifest's own content, an entry's override tables: the members are the entries that carry no release table, so a member whose entry alone carries [repo.release] or [repo.commands] — a valid configuration, the loader's five override tables — is never asked, and a hub where that member holds no baseline answers a baseline, the real vsdd survey feature exiting 0 with baseline_exists met (the forbidden direction of ORCH-1472 (M5)). In the recording test the break is red by the manifest pin's refusal — during an ask a read of an entry but its name, made through one of the seven recorded methods of an entry the wrapped loader handed out, is refused by name, and this filter reads the entry by a containment — without that content standing in any world; the named test lays the case, the member without a baseline carrying the table alone at hubs of two and of five, and turns by its own assertion (the independent check of the round's second pass, co-final-product-284-C2-1). NOT HELD, and left open under that id at the pass's end: a lister that reads the manifest another way (through the loader's sibling keyed to an entry's url; by the size of an entry) leaves both tests green."
+ },
+ {
+  "id": "orch-1472-working-tree-read-added-to-the-judgement",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+  "old": "    from ..cycles import STANDING, closure_read\n\n    for name in (\"import\", \"ingest\"):\n        closure = closure_read(root, STANDING, name, member) or {}",
+  "new": "    from ..cycles import STANDING, closure_read\n    from ...config import load as _config_load\n    from ...hub import entries as _hub_entries\n    _folders = {str(row.get(\"name\", \"\")): str(row.get(\"path\", \"\"))\n                for row in _hub_entries(_config_load(Path(root) / \".factory\" / \"factory.toml\"))}\n    if not (Path(root) / _folders.get(member, \"\")).is_dir():\n        return False\n\n    for name in (\"import\", \"ingest\"):\n        closure = closure_read(root, STANDING, name, member) or {}",
+  "tests": [
+   "tests/unit/test_co_final_product_284_round.py::test_every_member_of_the_manifest_is_asked_once_and_no_other",
+   "tests/unit/test_co_final_product_284_round.py::test_the_judgement_reads_its_own_list_in_the_units_worlds"
+  ],
+  "why": "A read of the member's working-tree state added to the judgement of one member: the judgement now keys on the member's folder under the hub, a place the pin refuses — a path outside the hub's state folder, read in the span of a member's judgement — so the recording test and the pin's lawful-worlds test turn by the refusal named, without the respect standing in any list (the ruling's (R3): a judgement keyed to a respect of a member the ruling does not name must read what the pinned list does not hold)."
+ }
+]

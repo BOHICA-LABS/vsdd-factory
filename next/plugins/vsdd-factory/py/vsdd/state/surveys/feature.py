@@ -129,6 +129,15 @@ def _closed_newest(root) -> list[dict]:
 
 
 def _standing_baseline(root) -> str:
+    """The tag of the standing baseline of a single project: ``import`` then
+    ``ingest``, the first with its standing closure ``closed``, the standing
+    ``spec`` decision approved and ``BL.read`` a record; else ``""``. At a
+    hub the question is the members'
+    (:func:`_members_standing`, ORCH-1472): the hub-level closure is never
+    read there, a hub never holds one."""
+    members = _hub_member_names(root)
+    if members:
+        return _members_standing(root, members)
     from ..cycles import STANDING, closure_read
 
     for name in ("import", "ingest"):
@@ -142,6 +151,66 @@ def _standing_baseline(root) -> str:
     return ""
 
 
+def _members_standing(root, members) -> str:
+    """The standing baseline of a hub is the members' (ORCH-1472 (M1)): a
+    baseline exists where every member of the hub holds one — the member's
+    standing ``ingest`` closure closed with its record (``ingest.<name>``,
+    the one meaning the hub already has, :func:`state.hub.baselined`'s), or
+    the member's ``import`` closure the same way, what a single project's
+    rule accepts in the ingest's place — and the standing ``spec`` decision
+    is approved. The answer spells the single project's own word for the
+    standing ingest: every reader takes it by truth, the cycle's stored
+    baseline by its text."""
+    if not _standing_spec_approved(root):
+        return ""
+    for member in members:
+        if not _member_holds(root, member):
+            return ""
+    return "ingest"
+
+
+def _member_holds(root, member: str) -> bool:
+    """Whether member ``member`` holds its baseline: the single project's
+    standing rule, read at the member's subject (ORCH-1472 (M1))."""
+    from ..cycles import STANDING, closure_read
+
+    for name in ("import", "ingest"):
+        closure = closure_read(root, STANDING, name, member) or {}
+        if str(closure.get("state", "")) != "closed":
+            continue
+        if _baseline_record(root, name, repo=member):
+            return True
+    return False
+
+
+def members_without_baseline(root) -> tuple[str, ...]:
+    """The hub's members that hold no baseline of their own, in the file
+    order of the ``[[repo]]`` entries (ORCH-1472 (M2)): each member's
+    standing ``ingest`` closure closed with its record, or its ``import``
+    closure the same way. Empty in a single project, and where every member
+    holds one. The sentence that names the members to a person reads this —
+    the feature precondition's own wording is the remainder of the round
+    that holds ``state/preconditions.py``."""
+    members = _hub_member_names(root)
+    return tuple(member for member in members if not _member_holds(root, member))
+
+
+def _hub_member_names(root) -> tuple[str, ...]:
+    """The ``[[repo]]`` entries' names in file order; empty unless the
+    project's layout is the hub's — the same read the walk's hub branch and
+    :func:`_hub_layout` make."""
+    from ...config import ConfigError, load
+    from ...hub import is_hub, names as hub_names
+
+    try:
+        config = load(Path(root) / ".factory" / "factory.toml")
+    except (ConfigError, OSError):
+        return ()
+    if not is_hub(config):
+        return ()
+    return tuple(hub_names(config))
+
+
 def _standing_spec_approved(root) -> bool:
     from ..decisions import decision_status, decisions_list
 
@@ -153,17 +222,18 @@ def _standing_spec_approved(root) -> bool:
     return False
 
 
-def _baseline_record(root, name: str) -> bool:
+def _baseline_record(root, name: str, *, repo: str = "") -> bool:
     """``BL.read`` when the baseline package is on the stack. Before it
     lands, the closed standing closure and the approved standing ``spec``
     decision stand in (the wave's declared limit: an import or ingest whose
     measurements are not taken yet is still a baseline of record). A store
-    fault of the baseline gate reads rises to the caller (5.1)."""
+    fault of the baseline gate reads rises to the caller (5.1). ``repo``
+    reads a member's record at a hub (``ingest.<repo>``, ORCH-1472)."""
     try:
         from ...gates.baseline import read as bl_read
     except ImportError:
         return True
-    return bl_read(root, name) is not None
+    return bl_read(root, name, repo=repo) is not None
 
 
 # ----------------------------------------------------------- the request ----

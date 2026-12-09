@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-final-product-284-r2-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "A TESTS-ONLY REPAIR OF ONE LINE, BY THE FORK OF THE ORCHESTRATING SESSION THAT TOOK THE REPORT OF THE UNIT'S SECOND PASS (at 16:34 on 2026-12-08; U/.orch/speed-push-20261205/fork_small_test_repair.txt; no fixer). RED FIRST, on the words mark a2e1602f5b3eacaa76e0564f4b49acf3c72fc0c6 in the worktree: `python -B -m ruff check --no-cache tests/unit/test_co_final_product_284_round.py` (the default rules) printed `F401 tests.unit.survey_plan_project imported but unused` at the import inside test_the_member_carrying_an_override_table_alone_is_still_asked and `Found 1 error.`, exit 1. THE CHANGE: that one line (`    from tests.unit import survey_plan_project as spp`) is removed from that one test; the function names `spp` nowhere else; every other test of the file that imports it uses it. AFTER: the default rules and --select F821,F822 both print `All checks passed!`, exit 0. No assertion, no row and no other line moved: the file differs from the words mark's by that one line. NO BREAK ROW IS POSSIBLE AND NONE IS CLAIMED: no test reads an unused import; the measure is ruff's own line, kept in U/.check/co-final-product-284-r2-report/out/repair-red-first-ruff.txt and repair-after-ruff.txt. IT STANDS ON THE INDEPENDENT CONFIRMATION the procedure asks for (U/.orch/co-final-product-284-join/r2/repair/brief-for-the-independent-confirmer.txt).",
+    "where": "next/tests/unit/test_co_final_product_284_round.py::test_the_member_carrying_an_override_table_alone_is_still_asked (one import line removed)"
+  }
+]
