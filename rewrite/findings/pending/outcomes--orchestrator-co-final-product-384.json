@@ -1,0 +1,74 @@
+[
+ {
+  "id": "ORCH-1844",
+  "outcome": "fixed",
+  "what_was_done": "The status's spikes part judges the reader's error by the one home (status_checks._holdout_place_line): where the error names a holdout place the object's problem is the wall's word with the remedy that works; the double beside the check's own spikes_unreadable line is taken out where the checks run. Confirmed by both confirmers of the round; the reports: the walled spikes world moves in 9 cells an interpreter against the base, every one from the interpreter's text with the place under the holdout to the wall's word; the briefing reads `StoreCorrupt: .factory/holdout: a file inside the holdout cannot be read`. THE WHOLE SUITE OF THE JOINED TREE 2666f89dfb4e0b819ed13f8580f2d618ee29d001 (co-final-product-384-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30233, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py::_spikes_part; state/status_checks.py::checks; next/tests/unit/test_co_final_product_384_round.py; next/tests/unit/co_final_product_384_breaks.json"
+ },
+ {
+  "id": "co-final-product-275-C2-4",
+  "outcome": "fixed",
+  "what_was_done": "A changed path that is a link to a folder that can be reached answers one line naming the path alone (`<path> is a link to a folder; the files under it are not checked`) in validate and in the status's validate_failed line; whole-tree validate adds one holdout_link warning where the holdout itself is such a link, exit unchanged. Where the link's target cannot be reached or does not exist, `vsdd validate --changed` and the status's line keep the base's answers (part (1) of ORCH-1994: after 1.0). THE WHOLE SUITE OF THE JOINED TREE 2666f89dfb4e0b819ed13f8580f2d618ee29d001 (co-final-product-384-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30233, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py::check_paths; state/artifacts.py::link_to_folder; state/cmd_validate.py::_run; rewrite/spec/topics/walled-findings.md"
+ },
+ {
+  "id": "ORCH-1845",
+  "outcome": "fixed",
+  "what_was_done": "gates/planlib.py::reads_holdout denies where the marker's reader raises StoreCorrupt: validate exit 1 with the fold, status exit 0, never the internal error; the spec gate answers its origin door as on the base. The reports: 4 cells an interpreter move against the base, exit 2 to 0 or 1, under Python 3.11.17, 3.12.3, 3.14.8 and 3.15.0rc3 alike. THE WHOLE SUITE OF THE JOINED TREE 2666f89dfb4e0b819ed13f8580f2d618ee29d001 (co-final-product-384-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30233, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py::reads_holdout"
+ },
+ {
+  "id": "co-final-product-384-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The handler of ::check_paths asks os.path.islink and os.path.isdir, which cannot raise (the second pass); since the third pass it asks them through the one home state/artifacts.py::link_to_folder, which the holdout_link block of state/cmd_validate.py::_run asks too (co-final-product-384-C2-1). THE WHOLE SUITE OF THE JOINED TREE 2666f89dfb4e0b819ed13f8580f2d618ee29d001 (co-final-product-384-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30233, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py::check_paths; state/artifacts.py::link_to_folder"
+ },
+ {
+  "id": "co-final-product-384-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The briefing test asserts the wall's own remedy; the gate spec row asserts the origin door's refusal; one row more (the second pass). THE WHOLE SUITE OF THE JOINED TREE 2666f89dfb4e0b819ed13f8580f2d618ee29d001 (co-final-product-384-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30233, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_384_round.py; next/tests/unit/co_final_product_384_breaks.json"
+ },
+ {
+  "id": "co-final-product-384-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The page's sentence names the link's line and the warning (the second pass); the third pass made its clauses true: it names both lines of the warning, a changed path that is a link to a folder that can be reached, and that the asks of both sites cannot raise on any Python. THE WHOLE SUITE OF THE JOINED TREE 2666f89dfb4e0b819ed13f8580f2d618ee29d001 (co-final-product-384-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30233, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/topics/walled-findings.md"
+ },
+ {
+  "id": "co-final-product-384-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "The class is closed by one home, state/artifacts.py::link_to_folder (os.path.islink and os.path.isdir, which cannot raise), asked by both sites: the OSError handler of ::check_paths and the holdout_link block of state/cmd_validate.py::_run; a syntax-tree test holds the rule for the two blocks (red on the second mark, green on the third pass's). The report, through the real bin/vsdd under Python 3.11.17, 3.12.3, 3.14.8 and 3.15.0rc3 with a fresh caller marker for every call: the eight cells an interpreter that ended in an internal error under 3.11 and 3.12 on the second mark (whole-tree validate where the holdout is a link whose target's parent stands at mode 444 or 000, four callers each) answer the base's exit 1 with the base's line again; of 425 cells an interpreter none ends in an internal error or exit 2 where the base's does not. WHAT STAYS OPEN, A TEST'S STRENGTH ALONE: co-final-product-384-r3-C2-1. THE WHOLE SUITE OF THE JOINED TREE 2666f89dfb4e0b819ed13f8580f2d618ee29d001 (co-final-product-384-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30233, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py::link_to_folder; state/artifacts.py::check_paths; state/cmd_validate.py::_run; next/tests/unit/test_co_final_product_384_round.py::test_the_two_blocks_ask_no_raising_path_object; next/tests/unit/co_final_product_384_breaks.json"
+ },
+ {
+  "id": "co-final-product-384-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "The words of the round's record say what was measured and the test helper's temp folder is corrected (the third pass); confirmed by both confirmers of that pass. THE WHOLE SUITE OF THE JOINED TREE 2666f89dfb4e0b819ed13f8580f2d618ee29d001 (co-final-product-384-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30233, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_384_round.py::tmp_neutral; rewrite/findings/outcomes/co-final-product-384-2.json"
+ },
+ {
+  "id": "ORCH-1994",
+  "outcome": "fixed",
+  "what_was_done": "IN ITS SMALL FORM, AS RULED FOR THE THIRD PASS ((N2) of its ruling: the warning's site alone asks the link; the handler of ::check_paths does not move). Whole-tree validate says the holdout_link warning wherever the holdout is itself a link: the second pass's line where the link leads to a folder that can be reached, a second line (`.factory/holdout is a link whose target cannot be read; the files under it are not checked`) where it does not; the exit is the base's in every such world (the report: 20 cells an interpreter move against the second mark, every one a whole-tree validate cell of the five worlds whose link leads to no folder that can be entered; 8 of them, under Python 3.11 and 3.12 alone, also go from the internal error back to the base's exit 1). WHAT STAYS, PART (1) OF THE FINDING, equal on the base and on the pass's mark: where the link's target cannot be reached, `vsdd validate --changed` and the status's validate_failed line still answer the interpreter's text with the boundary's absolute place; no file behind the wall is named; after 1.0 under the rider in the unit's join folder (the orchestrating session rules the row's outcome if part (1) is to be carried by a row of its own). THE WHOLE SUITE OF THE JOINED TREE 2666f89dfb4e0b819ed13f8580f2d618ee29d001 (co-final-product-384-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30233, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_validate.py::_run; state/artifacts.py::link_to_folder; rewrite/spec/topics/walled-findings.md; next/tests/unit/test_co_final_product_384_round.py; next/tests/unit/co_final_product_384_breaks.json"
+ },
+ {
+  "id": "co-final-product-384-r3-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The third pass's record says the page's size as measured (6,190 bytes) and the wording of the two rows that hold the two lines of the warning is corrected (the pass's second fixer: comments, a docstring and the record alone, no code line; the two rows anchored again by their old text); confirmed by the pass's second confirmer. THE WHOLE SUITE OF THE JOINED TREE 2666f89dfb4e0b819ed13f8580f2d618ee29d001 (co-final-product-384-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30233, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "rewrite/findings/outcomes/co-final-product-384-r3.json; next/tests/unit/co_final_product_384_breaks.json"
+ },
+ {
+  "id": "co-final-product-384-r3-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The three sentences that say an ask cannot raise name the test beside them (tests/unit/test_co_final_product_384_round.py::test_the_two_blocks_ask_no_raising_path_object); confirmed by the pass's second confirmer. What that test does not hold is co-final-product-384-r3-C2-1. THE WHOLE SUITE OF THE JOINED TREE 2666f89dfb4e0b819ed13f8580f2d618ee29d001 (co-final-product-384-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30233, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_validate.py::_run; next/plugins/vsdd-factory/py/vsdd/state/artifacts.py::check_paths; state/artifacts.py::link_to_folder"
+ },
+ {
+  "id": "co-final-product-384-r3-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "OPEN, a minor, a test's strength alone; no answer of the product moves and none is wrong. The rule test walks the two blocks and never reads the body of the home link_to_folder: with the body bent back to the path object's own asks the named test stays green (measured by the pass's second confirmer and again by the report), and no row of the table bends the home's body. The cure is written in the rider in the unit's join folder (the same walk reads the home's body; one row more, 11 of 11). After 1.0 by the report's leaning (USER row 86); the orchestrating session rules. THE WHOLE SUITE OF THE JOINED TREE 2666f89dfb4e0b819ed13f8580f2d618ee29d001 (co-final-product-384-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 30233, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_384_round.py::test_the_two_blocks_ask_no_raising_path_object; next/tests/unit/co_final_product_384_breaks.json; next/plugins/vsdd-factory/py/vsdd/state/artifacts.py::link_to_folder (docstring); state/cmd_validate.py::_run (the holdout_link comment)"
+ }
+]

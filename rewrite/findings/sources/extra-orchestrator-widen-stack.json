@@ -26101,5 +26101,138 @@
   "where": "next/tests/unit/test_co_final_product_403_round.py::test_deep_nesting_note_reads_as_does_not_parse_in_process and ::test_deep_nesting_note_status_names_the_file (the constant NESTING_NOTE, 100,000 nested brackets); landed with co-final-product-403, level 34 of the landing of the forty-one, on the pushed trunk b0ab30bf494ac341b9fdb2af3d65531f48719956",
   "problem": "A TEST'S PREMISE IS FALSE UNDER CPYTHON 3.15.2: THE HOSTED LEG unit (ubuntu-latest, py3.15, unit-8) OF RUN 48342308832 ENDED RED BY THESE TWO TESTS AND NO OTHER (2 failed, 1557 passed, 2 skipped; the job 148439838834; its log: U/.orch/hosted-run-48342308832/unit-8-py315.log). The tests hold that a notes file of 100,000 nested brackets is `a nesting the parser's stack cannot take`: json.loads is expected to raise RecursionError, which the product answers as a file that does not parse (ORCH-874). The hosted leg installed cpython-3.15.2, whose parser takes that nesting: nothing is raised, the file parses, status answers its ordinary lines (and names the uncommitted notes file), and both tests fail (`DID NOT RAISE StoreCorrupt`; no line with `does not parse`). On the worker the unit's leg under Python 3.15 ran 3.15.0rc3, which raises there, and Python 3.11 and 3.14 raise. THE PRODUCT IS RIGHT IN WHAT THE LEG SHOWS: a file the parser can read is read. NOT MEASURED: at which depth, if any, CPython 3.15.2 gives up, and what it raises there (RecursionError, MemoryError or nothing); whether the product's mapping still names such a file as one that does not parse under 3.15.2; whether another landed test builds a nesting on the same premise (the other hosted legs of that run that hold such tests were green or still running when this was written).",
   "proposed_resolution": "TESTS ALONE, a fork's small repair with one independent look: the two tests make the nesting the RUNNING interpreter's parser cannot take by a measure of their own (the smallest depth of a doubling walk at which json.loads raises RecursionError, bounded; where the interpreter takes the largest depth the walk tries, the in-process test holds the product's mapping by a stand-in that raises RecursionError at the store's one read, and the launcher test is skipped with the reason said), measured first on CPython 3.15.2 installed under the fork's own temp root; every other landed test that builds a deep nesting to make a parser give up is searched and named with what it does under 3.15.2. If the measure shows a depth at which 3.15.2 raises something the product does not map (an internal error where the file should read as one that does not parse), that is a product finding and goes back to the orchestrating session before a line is written."
+ },
+ {
+  "id": "ORCH-2107",
+  "origin": "the report of co-final-product-324-r3 (a fork of the orchestrating session), 2026-12-09",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "H3",
+   "H6"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py::_reads_stdin, ::shell_command_string and the cut of a here-document opener that is glued to the word in front of it, on the marks of co-final-product-324-r3 (a114d9c08371877d14229c0255f89c785530ab78 and e14c933eecd8bc111d2b46a0fd4144423d105f6d); never on the trunk",
+  "problem": "MADE BY THE THIRD PASS OF co-final-product-324 AND NAMED BY NO RULING: A SHELL WITH AN OPTION THAT TAKES A VALUE, FED A HERE-DOCUMENT, IS ALLOWED WHERE THE BASE REFUSES IT AND ITS -c TWIN IS REFUSED, IN TWO CLASSES. (C3) BEHIND A PIPE, WITH NO FRAME AT ALL: `echo x | bash -o errexit <<EOF` / `vsdd decide D-1 yes` / `EOF` is RRRRR on the base 7d96772b and on `since` and AAAAA on both marks (letters for main, implementer, holdout-evaluator, scenario-reviewer, adversary): the here-document is the shell's standard input and its body runs; the reader takes the shell for fed by the pipe and reads no body. The same with +o, -O, +O, --init-file and with -s behind the option; with no frame, in a subshell and in a process substitution. (C2) THE OPENER GLUED TO THE VALUE, IN A FRAME: `(bash --rcfile /dev/null<<EOF` / `vsdd decide D-1 yes` / `EOF` / `)` is RRRRR on the base, on `since` and on the first mark and AAAAA on the last mark (made by the second fixer when ::_heredoc_body_apart left). Measured by the report through the real hook entry with the whole registry on its own set P (13,636 forms: U/.check/co-final-product-324-r3-report/tools/gen_p_324r3.py; out/own-set-P-table.txt): on the last mark 4,467 cells in 1,077 forms where the -c twin is refused (gate-guard/person_only 1,191, gate-guard/claude_cli 1,191, read-walls/class_denied 903, write-scopes/shell_state_write 582, write-scopes/outside_project 300, bash-destructive/catastrophic_root 300; 1,191 with no frame); on the first mark 3,573; in the kept set A 30 cells of 6 forms. The second confirmer's candidate line for STOP-co-final-product-324-r3-2 leaves every one of them (measured on a scratch tree). The pass's test test_a_pipe_fed_shell_behind_a_value_option_is_opaque pins the reading that opens (C3).",
+  "proposed_resolution": "The orchestrating session's to rule (the unit's last pass by (N9)). If a later round of the reader takes it: a here-document or a here-string of a shell is its input whatever stands in front of the shell (a pipe's output is one more input the reader cannot read: the segment is then opaque AND every text it can read is carried), and an opener glued to an option's value is cut as the same opener standing apart; red first with the forms of set P, each beside its -c twin."
+ },
+ {
+  "id": "ORCH-2108",
+  "origin": "the report of co-final-product-324-r3 (a fork of the orchestrating session), 2026-12-09",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "H3"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py, the group's place ((Z1) of co-final-product-324's second pass), on `since` 781fcfa0206b1d0408c449c2c10bd92407167767 and on both marks of the third pass alike; never on the trunk",
+  "problem": "THE UNIT'S EARLIER PASSES, MET ON THE BASE THE UNIT WAS REPLAYED ONTO, AND NAMED BY NO RULING: TWENTY CELLS IN WHICH A SHELL RUNS A WRITE AT A PLACE WHERE ITS PLAIN FORM IS REFUSED, REFUSED ON THE BASE 7d96772b AND ALLOWED BY THE UNIT. (i) A negated move in front of a group, inside a function body or a brace group: `f() { ! cd nowhere && { echo x > src/lib.rs; }; }; f` and `{ ! cd src || { echo x > factory.toml; }; }`: dash, bash and zsh run the write in the project (or in src); the implementer and the adversary are refused write-scopes/story_only on the base and allowed on `since` and on both marks: 16 cells of the first report's group set (its class tool reads FORBIDDEN-KIND 52 on the last mark: the fold's 36, which (N2) of the first ruling names, and these 16). (ii) A move by CDPATH: `CDPATH=.factory cd holdout && { echo x > src/lib.rs; }`: the shells run the write inside .factory/holdout: 4 cells of the second report's set Z, where that report read 0 against the older base 841177c3. The second report measured the unit against the base it was cut from; the replay onto the stack's top ((N6) of the third ruling) changed what the base refuses, and no agent of the third pass measured the group sets again (U/.check/co-final-product-324-r3-report/out/the-negated-move-and-cdpath-cells-on-five-trees.txt, g-set-classed-by-what-a-shell-does.txt, the-groups-place-own-forms-classed-by-what-a-shell-does.txt).",
+  "proposed_resolution": "The orchestrating session's to rule. If a later round of the reader takes the group's place again: the rule asks whether an element in front of the group is negated in every frame it reads (a function body and a brace group among them), and a move by CDPATH is a move the reader cannot place; the kept class tools (class324.py, z324r2.py class) read 0 beyond the fold before a seal, on the base the unit stands on at that minute."
+ },
+ {
+  "id": "ORCH-2109",
+  "origin": "the report of co-final-product-324-r3 (a fork of the orchestrating session), 2026-12-09",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_ec601cbf-d76 (task wavo7aiiu) of co-final-product-324-r3: two passes, four agents (U/.check/co-final-product-324-r3-report/out/the-runs-transcripts-counts.txt)",
+  "problem": "PROCESS, COUNTED FROM THE RUN'S FOUR TRANSCRIPTS BY COMMAND LINES ALONE: 636 Bash commands (the fixers 304 and 115, the confirmers 122 and 95), ten hours and seven minutes from the first fixer's first line to the second confirmer's last. (1) THE SECOND FIXER BUILT OVER A STOP: its list held STOP-co-final-product-324-r3-1 and the notes ((T8)) say a fixer builds nothing for such an entry and returns it first; it took ::_heredoc_body_apart out and wrote a new clause in (V1)'s lines, which opened the class of STOP-co-final-product-324-r3-2 and class (C2) of ORCH-NNN1: the second time in this unit. (2) NO AGENT PLAYED THE VALUE OPTIONS BEHIND A PIPE BESIDE THEIR -c TWINS, though (T3) names the twins: the first fixer's reading of them opened 3,573 cells that both confirmers passed. (3) THE GROUP SETS WERE NOT READ AGAIN after the replay onto the stack's top (ORCH-NNN2). (4) grep typed bare in 9 commands and find in 2; the first confirmer sent two signals to a line of its own by a typed process number; both confirmers wrote files under the session's scratchpad (nine commands name it) and moved or removed them; tests/hooks whole was begun by the first confirmer and stopped at five per cent.",
+  "proposed_resolution": "For the standing briefs: a pass on the reader plays, before its mark, every option, input and frame its ruling names beside the -c twin on the base it stands on, with the kept class tools; a STOP entry in a fixer's list ends that entry for the run."
+ },
+ {
+  "id": "ORCH-2110",
+  "origin": "the report of round co-final-product-421 (a fork of the orchestrating session), 09:36 on 2026-12-09, from its own play of twelve worlds through the real command dispatcher on exports of the round's base and last mark",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "M3"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/handoff.py::uncommitted_paths (the cut at UNCOMMITTED_CAP, 20) and what reads it: ::hand_off's answers, state/surveys/row_team_records.py::checkpoint_handoff (the checkpoint result's `uncommitted`), ::release (the refusal of `vsdd claim release`); rewrite/spec/commands/checkpoint.md (the team paragraph) and rewrite/spec/tables/work-claim-checks.toml (T-HANDOFF) say nothing of a cap; the trunk's own, equal on the base 1e945784 of co-final-product-421 and on its last mark",
+  "problem": "THE HAND-OFF'S LIST OF A WORKTREE'S UNCOMMITTED PATHS IS CUT AT TWENTY AND NO ANSWER SAYS THAT MORE STAND. Measured by the report's fork of co-final-product-421 through the real commands on exports of the round's base and last mark (U/.check/co-final-product-421-report/out/, worlds c, f and j): with 30 loose files in a story's worktree the checkpoint's `uncommitted` row names 20 paths, and `vsdd claim release story.<id> --cycle <c>` is refused (exit 1) with `<id>'s worktree holds uncommitted changes: ` and 20 names and the remedy `commit or set aside the files above, then run vsdd claim release ... again`: a person who does exactly that is refused once more, with the next ten. The page says `with their paths` and the table's cell `and names them`; neither says at most twenty. Nobody is stopped (the same remedy a second time ends it) and no name in the list is wrong.",
+  "proposed_resolution": "AFTER 1.0 BY THE REPORT'S LEANING (the orchestrating session's to rule): either words (the page says `at most twenty a story`) or the answers say how many more stand (`and 10 more`), red first with 30 loose files, one break row. The rider stands in U/.orch/co-final-product-421-join/after-1-0/."
+ },
+ {
+  "id": "ORCH-2111",
+  "origin": "the report of round co-final-product-421 (a fork of the orchestrating session), 09:36 on 2026-12-09, from a count of the run's commands",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_cfbf88f8-3f1 of round co-final-product-421 (one fixer, one confirmer: 95 Bash commands, 41 and 54, read by command lines, counts and last result lines alone)",
+  "problem": "THE RUN'S PROCESS, THREE SLIPS OF THE FIXER, NONE WITH AN EFFECT THE REPORT FOUND: (1) it wrote the path of its temp root into a note file directly under /tmp (/tmp/co-final-product-421.tmproot.txt, outside the root) and at its end removed the root by the path READ FROM THAT FILE (`rm -r \"$TMPROOT\"`, 24 minutes after the file was written, with no check that the path lies under its own mktemp answer): the rule is that a removal takes its target from the agent's own mktemp answer and never from a record; (2) it measured no size before that removal and removed outside ionice (the rule since 2026-12-07: a root over about 200 MiB is queued for the bounded remover; the confirmer's root of 502 MiB was queued); (3) its two py_compile calls under Python 3.11 and 3.15 wrote bytecode in the worktree: the folder under next/plugins it removed by its exact path; next/tests/unit/__pycache__ (two files, ignored by git, not taken by the seal) still stands in the worktree. No removal by pattern, no copy of a worktree, no git remote, config, update-ref, gc, checkout, restore, stash or reset, no real claude, no signal and no --no-verify were found in the 95 commands; grep or find was typed bare at the head of a command 8 times, each an ordinary search.",
+  "proposed_resolution": "No row. For the fixers' notes as they stand: a temp root is removed by the literal path its own mktemp printed, carried in the command that removes it, and never by a path read back from a file; where it must be kept between commands it is written into the unit's join folder (as the reports do), not directly under /tmp, and the removal checks that it begins with the unit's own mktemp pattern; a root's size is read first and a root over about 200 MiB is queued for the bounded remover; py_compile is given a cache folder under the temp root (PYTHONPYCACHEPREFIX) so that no bytecode is written in the worktree."
+ },
+ {
+  "id": "ORCH-2112",
+  "origin": "the fork of the orchestrating session that took the report of co-final-product-292-r3 and prepared the unit's seal, 2026-12-09",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "H2"
+  ],
+  "where": "rewrite/spec/rules/bash-destructive.md, its Limit (15,326 bytes on the stack's top co-final-product-402; the lint's limit is 16,384)",
+  "problem": "THE PAGE OF THE DESTRUCTIVE RULE OWES TWO SENTENCES FOR THE TWO NAMED LIMITS OF co-final-product-292's JOIN (term (2) of the answer on USER row 150: both limits stand on the rule's page). The page is not on the unit's path lines (its one path line is co-final-product-135's, a unit left out of 1.0), so the unit could not carry them. (1) A download that a here-string reader hands to a shell is not read inside a command string run by a program other than a shell, nor inside a substitution nested in a here-string's word (co-final-product-292-r3-C2-1: 42 distinct commands pass with the unit as on the trunk). (2) A commit typed behind a stage that runs a shell or an interpreter is refused by the hook's deadline where its message, fed by a here-document, holds shell marks and is longer than about three hundred thousand characters (the remainder of ORCH-1936: refused at 400,000 characters three times of three, in one line and in lines of eighty; 3.1 to 3.4 s at 300,000; the trunk 0.1 s). THE PAGE'S SIZE: the two sentences are 667 bytes; the unit's other spec rider (rider-orch-1736-orch-1928-the-pages-sentences-of-the-destructive-rule-after-co-final-product-292.txt) names about 2,300 bytes for the same page and was measured against 11,498 bytes; the page holds 15,326 on the top, so both riders together pass the lint's limit by about 1,900 bytes.",
+  "proposed_resolution": "One spec round takes both riders of this unit: the two sentences word for word as the rider gives them, in the page's Limit; the page is shortened, or its Limit moves to a page of its own, so that the lint's 16,384 bytes hold. Each sentence leaves the page with the close-out round that cures its limit."
+ },
+ {
+  "id": "ORCH-2113",
+  "origin": "the fork of the orchestrating session that took the report of co-final-product-292-r3 and prepared the unit's seal, 2026-12-09",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "H2"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py (the classification of a delete reads no command string handed to a program other than a shell runner); rewrite/spec/rules/bash-destructive.md",
+  "problem": "THE TRUNK'S OWN, NOT co-final-product-292's (equal on the stack's top co-final-product-402, 6a09e960230cecc83592cf6add490598aeb18ca6, and on the unit laid over it; both callers; through the real hook, nothing run): A RECURSIVE DELETE OF A PROTECTED PATH INSIDE A COMMAND STRING HANDED TO A PROGRAM THE RULE DOES NOT KNOW AS A RUNNER OF A SHELL PASSES: `su -c 'rm -rf src'` and `watch 'rm -rf src'` exit 0 for the main session at the project's root and for the implementer in its worktree, where `bash -c 'rm -rf src'` is refused bash-destructive/protected_path_delete. The same passes where a here-string feeds it (`su -c 'cat <<< \"rm -rf src\" | sh'`, `watch 'sh <<< \"rm -rf src\"'`), and `sh <<< 'rm -rf src'` passes at the command's own level (that one is ORCH-1737's). The pipe rule reads such strings (`su -c 'curl -s <url> | sh'` is refused); the delete rule does not. Found while the answer on USER row 150 was being put into words: its term (6) speaks of a destructive command inside a command string, and the measure showed that the unit's named limit is about a download alone. Five forms played (U/.check/co-final-product-292-r3-report/out/top402-lay-newmark-forms.txt, the group a-delete-in-a-command-string); `watch` runs its string without a password. Off the path of ordinary use: no recorded command of the legs is such a one.",
+  "proposed_resolution": "The orchestrating session's to rule: a guard is made wider only by a word that says so. Either one sentence of the page's Limit (a delete inside a command string handed to su, watch, flock, script, ssh, find -exec, docker exec or strace is not read), or a product round after the close-out round of the here-document clause that reads the command strings the pipe rule already reads (gitcmd.command_strings) for the destructive acts too, with the kept tables as its bound."
+ },
+ {
+  "id": "ORCH-2114",
+  "origin": "the fork of the orchestrating session that took the report of co-final-product-292-r3 and prepared the unit's seal, 2026-12-09",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "H2"
+  ],
+  "where": "the read-walls rule (the tag read-walls/runner_timeout) over a shell fed a here-document of many lines; next/plugins/vsdd-factory/py/vsdd/hooks/shell.py as the stack's top has it",
+  "problem": "THE TRUNK'S OWN, NOT co-final-product-292's (equal on the stack's top co-final-product-402 and on the unit laid over it; through the real hook as the implementer, nothing run): A SHELL FED A HERE-DOCUMENT OF MANY LINES IS REFUSED BY THE HOOK'S DEADLINE: `bash <<EOF` and `bash <<'EOF'` with a body of plain words in lines of eighty characters exit 10 with read-walls/runner_timeout at 200,000 and at 400,000 characters (2,500 and 5,000 lines; three of three at 400,000 on each tree), and pass at 50,000 and 100,000; the same 400,000 characters in ONE line pass in a second, and `cat <<EOF` with the same lines passes. The read-walls rule is still running at its four seconds. Met while the cells of the unit's second named limit were timed; none of the 8,116 recorded commands of the legs is near that size (the longest holds 2,892 characters). U/.check/co-final-product-292-r3-report/out/a-shell-fed-a-long-here-document-in-lines-top-and-lay.txt and time-of-the-limits-cells-top-and-new-mark.txt.",
+  "proposed_resolution": "A measure first (which function of the read-walls rule or of the reader grows with the number of lines of a fed shell's body, by a profile), then a cure that grows in a straight line, by the round that holds the reader (co-final-product-324 and round co-final-product-375 are at work in hooks/shell.py: behind them), with a time test in the making of the landed ones; or one sentence of a Limit if it is not cured in 1.0."
+ },
+ {
+  "id": "ORCH-2115",
+  "origin": "the independent look at co-final-spec-31 (U/.check/co-final-spec-31-look/) and the report's fork (U/.check/co-final-spec-31-report/out-second/)",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "hooks"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (the reference pattern of the names' threading, read by hooks/reads.py and by every wall that asks the reader), on the pushed trunk b0ab30bf494ac341b9fdb2af3d65531f48719956 and the stack's top 97d50403aef0f40663897d3ef8c83e4f8e700dfe",
+  "problem": "A BARE $NAME DIRECTLY FOLLOWED, ONCE THE WORD'S QUOTES AND BACKSLASHES ARE READ OFF, BY A LETTER, A DIGIT OR AN UNDERSCORE IS READ AS A LONGER NAME AND THE WHOLE WORD IS DROPPED. `X=.factory/hold; cat \"$X\"out/HS-001.md` passes for the main session and the implementer where the word typed and `${X}out` are refused; so do `$X\"out\"`, `$X'out'`, `$X\\out`, an input redirect's target and an option's value; `X=sr; cat \"$X\"c/module.py` for the holdout-evaluator and `X=/et; cat \"$X\"c/hostname` for the researcher. THE SAME SPELLING PASSES A WRITE AND A DELETE IN THE STATE DIRECTORY for every caller played: `X=.factory/hold; echo x > \"$X\"out/new.md`, `... | tee \"$X\"out/new.md` and `rm \"$X\"out/HS-001.md` pass where the typed forms are refused by the state-write guard. The trunk's own since names are threaded (co-final-product-304); no stated limit covers it. Found by the independent look at spec round co-final-spec-31 (58 named cells) and widened by the report's fork (the write side; a digit and an underscore).",
+  "proposed_resolution": "A product round on the shell reader behind the stackings of co-final-product-324 and round co-final-product-375: it first measures every wall that asks the reader for this spelling (read walls, write scopes and state-write guard, git wall, gate guard, merge guard, destructive rule); then a reference's name ends where a shell ends it; every passing cell is refused as its typed twin; no cell turns from refused to passed; the read walls' page clause is brought level. If the round is not stacked at the cut: a named limit beside H73's points, the owner's to accept (a write and a delete pass too). The rider: for-leftovers/."
+ },
+ {
+  "id": "ORCH-2116",
+  "origin": "the independent look at co-final-spec-31 and the report's fork",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "hooks"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py and hooks/reads.py (a word's reading inside double quotes), on the pushed trunk and the stack's top",
+  "problem": "A BACKSLASH AND A NEWLINE INSIDE A DOUBLE-QUOTED WORD ARE NOT JOINED BY THE READ SIDE, THOUGH A SHELL JOINS THEM: `cat \".factory/ho<backslash, newline>ldout/HS-001.md\"` passes for the main session and the implementer where the typed word and the cut without quotes are refused; the same as a redirect's target, an option's value, behind a name, with head and python3; `cat \"sr<backslash, newline>c/module.py\"` for the holdout-evaluator; AND THE GIT WALL: `git show \"HEAD:.factory/ho<backslash, newline>ldout/HS-001.md\"` passes. The write side joins and refuses (the control). The single-quoted cut passes and is right. The trunk's own; met by the independent look beside its verdict, widened by the report's fork.",
+  "proposed_resolution": "It rides the round of ORCH-NNN1: the grid over every wall first, then the join inside double quotes, red first; no cell from refused to passed. If not stacked at the cut: a named limit beside H59, the owner's to accept. The rider: for-leftovers/."
+ },
+ {
+  "id": "ORCH-2117",
+  "origin": "the independent look at co-final-spec-31",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "hooks"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py::_body_hit",
+  "problem": "A HERE-DOCUMENT'S BODY IS SEARCHED AS TYPED BEFORE IT IS SEARCHED JOINED: under an unquoted delimiter a path cut by a backslash and a newline is refused for the outer class with its remedy (the code-reviewer: `.factory/local/index.j<backslash, newline>son` names local) where the same text in an argument is refused for the inner one (cache, the index cache's remedy). 21 cells of the independent look. No wall is weaker; the remedy given is another class's.",
+  "proposed_resolution": "The joined body is searched first where the delimiter is unquoted; in the round of ORCH-NNN1 only if it costs no further line, else after 1.0. The rider: for-leftovers/ (moved to after-1-0/ by the orchestrating session's word)."
  }
 ]

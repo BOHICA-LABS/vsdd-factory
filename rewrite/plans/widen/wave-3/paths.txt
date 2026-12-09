@@ -10117,3 +10117,13 @@ fix-nesting-premise-py315  hunk next/tests/unit/test_co_final_product_403_round.
 fix-nesting-premise-py315  own  next/tests/unit/fix_nesting_premise_py315_breaks.json
 fix-nesting-premise-py315  own  rewrite/findings/outcomes/fix-nesting-premise-py315*.json
 fix-nesting-premise-py315  own  rewrite/findings/sources/extra-fix-nesting-premise-py315*.json
+
+# The round co-final-product-413 (2026-12-09; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-413  own  rewrite/findings/outcomes/co-final-product-413*.json
+co-final-product-413  own  next/tests/unit/test_co_final_product_413_round.py
+co-final-product-413  own  next/tests/unit/co_final_product_413_breaks.json
+co-final-product-413  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py
+co-final-product-413  hunk next/tests/unit/test_fix_baseline_exit.py
+co-final-product-413  hunk next/tests/unit/fix_baseline_exit_breaks.json
+co-final-product-413  hunk rewrite/spec/records/baseline.md
