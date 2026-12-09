@@ -24,7 +24,7 @@
   {
     "id": "orc1860-capture-walked-by-rglob-again",
     "file": "next/tests/e2e/probe.py",
-    "old": "        for path in _walk_platform_view(capture, frozenset()):",
+    "old": "        for path in _walk_platform_view(capture, frozenset(), quiet=quiet):",
     "new": "        for path in sorted(capture.rglob(\"*.json\")):",
     "tests": [
       "tests/unit/test_co_final_product_377_round.py::test_brown_judge_names_an_unlistable_event_folder",

@@ -20,15 +20,23 @@ stderr (``tests/e2e/run.py``) among them -- while the driver's own record
 of a capture (:func:`_captured_agent_starts`, :func:`_session_id_of`)
 answers a payload that stands and cannot be read as no payload, so the
 first write of the attempt's entry stands; the driver's read of the
-attempt behind that write is the collection's own and raises there,
-before the agent count and the origin verdict are written (ORCH-1859).
-The one merged view of a platform enters a linked folder as the copy's
+attempt behind that write answers its ``quiet`` keyword
+(:func:`run_attempt`'s own call) and reads a payload, a result, a capture
+folder or a session folder that stands and cannot be read as if it were
+not there, so the agent count and the origin verdict are written whole
+(ORCH-1859), while :func:`collect` keeps the loud default for the judges
+(its tests: ``tests/unit/test_co_final_product_395_round.py`` and
+``tests/unit/test_e2e_probe.py``). A folder is told from what is none by
+:func:`_listed_folder`, whose question raises under every supported
+interpreter when it cannot be answered (ORCH-1973). The one merged view
+of a platform enters a linked folder as the copy's
 ``shutil.copytree(..., dirs_exist_ok=True)`` does, and ends where a link
 leads back into its own ancestry, where the copy raises or does not end.
 """
 
 from __future__ import annotations
 
+import errno
 import fnmatch
 import functools
 import json
@@ -37,6 +45,7 @@ import os
 import re
 import shutil
 import signal
+import stat
 import subprocess
 import time
 from collections import namedtuple
@@ -469,8 +478,18 @@ def run_attempt(probe: Probe, run_dir: Path, options: dict | None = None) -> Att
         # ORCH-677: the killed attempt is read, and the record's rewrites
         # stand, while the holding handlers are installed; the caller's
         # handlers come back in `_handlers_back`, after the origin write.
+        # The read is the driver's own (ORCH-1859, D1): quiet at the
+        # payload's read, at the capture walk's listing and at
+        # ::_session_folders' listings and questions, so the entry holds
+        # its origin verdict and its agent count whatever the attempt's
+        # capture and result answer -- ::collect keeps the loud default
+        # for the judges. Guarded by tests/unit/test_e2e_probe.py::
+        # test_run_attempt_answers_quietly_for_an_unreadable_payload,
+        # ..._for_an_unlistable_hook_event, ..._for_an_unlistable_other_
+        # project_folder and ..._for_a_result_cannot_be_read.
         attempt = _attempt_from_dir(run_dir, attempt_dir, killed=killed,
-                                    entries=_attempt_entries(_run_record(run_dir)))
+                                    entries=_attempt_entries(_run_record(run_dir)),
+                                    quiet=True)
         # What the platform itself counted, and what the result named, recorded
         # with the attempt (S6R-first-run-24).
         if attempt.records:
@@ -571,8 +590,8 @@ def _captured_agent_starts(capture: Path) -> int:
     payload that stands and cannot be read is no payload here
     (co-final-product-343-C1-2) and the first write of the attempt's
     entry stands; the collection's own payload loop
-    (:func:`_attempt_from_dir`) stays loud and raises, in the driver's
-    read of the attempt too (ORCH-1859)."""
+    (:func:`_attempt_from_dir`) stays loud, while the driver's own read
+    of the attempt answers quiet (ORCH-1859, D1)."""
     ids = set()
     try:
         paths = sorted(Path(capture).rglob("*.json"))
@@ -1412,9 +1431,21 @@ def diagnose_attempt(evidence: Evidence, attempt: Attempt, results: list[Result]
 
 
 def _attempt_from_dir(run_dir: Path, attempt_dir: Path, *, killed: bool,
-                      copy: bool = True, entries: list | None = None) -> Attempt:
+                      copy: bool = True, entries: list | None = None,
+                      quiet: bool = False) -> Attempt:
     result = None
-    raw = _read_quiet(attempt_dir / RESULT)
+    try:
+        raw = _read_quiet(attempt_dir / RESULT)
+    except OSError:
+        # A result that stands and cannot be read is no result in the
+        # driver's own read of the attempt it has just run (ORCH-1859,
+        # D1); the collection raises at its loud default. Guarded by
+        # tests/unit/test_e2e_probe.py::
+        # test_run_attempt_answers_quietly_for_a_result_cannot_be_read and
+        # test_collect_names_a_result_that_cannot_be_read.
+        if not quiet:
+            raise
+        raw = ""
     if raw:
         try:
             result = json.loads(raw)
@@ -1449,10 +1480,10 @@ def _attempt_from_dir(run_dir: Path, attempt_dir: Path, *, killed: bool,
     if platform.exists():
         merged = _platform_view([platform])
     elif home is not None:
-        folders = _session_folders(home, session_id)
+        folders = _session_folders(home, session_id, quiet=quiet)
         if folders:
             if copy:
-                _copy_platform(home, session_id, platform)
+                _copy_platform(home, session_id, platform, quiet=quiet)
                 merged = _platform_view([platform])
             else:
                 # read-only: the records are read where they lie (the judges'
@@ -1483,12 +1514,26 @@ def _attempt_from_dir(run_dir: Path, attempt_dir: Path, *, killed: bool,
         # (co-final-product-343): a linked event's folder is entered as the
         # copy enters it, a cycle is cut by the walk's own ancestry, and a
         # folder that cannot be listed is a fault of the collection,
-        # raised -- the judges' one guard answers (ORCH-1860).
-        for path in _walk_platform_view(capture, frozenset()):
+        # raised -- the judges' one guard answers (ORCH-1860). The driver's
+        # own read of the attempt it has just run answers ``quiet`` there
+        # (ORCH-1859, D1; co-final-product-377-C1-2): an event's folder or
+        # a hooks folder that cannot be listed, and a payload that stands
+        # and cannot be read, are no payload of its own record -- the entry
+        # holds its origin verdict and its agent count as on the base.
+        # Guarded by tests/unit/test_e2e_probe.py::
+        # test_run_attempt_answers_quietly_for_an_unlistable_hook_event,
+        # test_run_attempt_answers_quietly_for_an_unreadable_payload and
+        # test_the_collections_own_payload_loop_stays_loud.
+        for path in _walk_platform_view(capture, frozenset(), quiet=quiet):
             if path.name == "_meta.json" \
                     or not fnmatch.fnmatch(path.name, "*.json"):
                 continue
-            parsed = _json_quiet(path)
+            try:
+                parsed = _json_quiet(path)
+            except OSError:
+                if not quiet:
+                    raise
+                continue
             if isinstance(parsed, dict):
                 attempt.payloads.append(parsed)
     return attempt
@@ -1614,7 +1659,8 @@ def _platform_view(folders: list) -> dict:
     return view
 
 
-def _walk_platform_view(folder: Path, ancestry: frozenset) -> Iterator:
+def _walk_platform_view(folder: Path, ancestry: frozenset,
+                        quiet: bool = False) -> Iterator:
     """Yield every path under ``folder``, depth first, each folder's
     entries sorted by name; the caller keeps the files. The cycle is cut
     by the walk's own ancestry, never by every folder ever entered
@@ -1623,7 +1669,11 @@ def _walk_platform_view(folder: Path, ancestry: frozenset) -> Iterator:
     one at each descent, and no folder whose real path is among them is
     entered -- a link back into its own ancestry ends there, and no cycle
     walks for ever, while a link to a sibling, to an aunt or into another
-    top folder is walked at its own place, as the copy writes it."""
+    top folder is walked at its own place, as the copy writes it. A folder
+    that cannot be listed is a fault of the collection on the loud default
+    (ORCH-1716); the driver's own read of the attempt it has just run
+    answers ``quiet`` and reads the folder as if it held nothing
+    (ORCH-1859, D1; co-final-product-377-C1-2)."""
     real = Path(os.path.realpath(folder))
     if real in ancestry:
         return
@@ -1632,11 +1682,15 @@ def _walk_platform_view(folder: Path, ancestry: frozenset) -> Iterator:
             listed = sorted(entries, key=lambda entry: entry.name)
     except FileNotFoundError:
         return
+    except OSError:
+        if not quiet:
+            raise
+        return
     for entry in listed:
         path = Path(entry.path)
         if entry.is_dir(follow_symlinks=True):
             yield path
-            yield from _walk_platform_view(path, ancestry | {real})
+            yield from _walk_platform_view(path, ancestry | {real}, quiet=quiet)
         else:
             yield path
 
@@ -1664,16 +1718,51 @@ def _files_matching(merged: dict, root: str, depth: int | None,
     return found
 
 
-def _copy_platform(home: Path, session_id: str, platform: Path) -> None:
+def _copy_platform(home: Path, session_id: str, platform: Path,
+                   quiet: bool = False) -> None:
     """The session folder of ``<claude home>/projects/<project>/<session
     id>/`` (item 55), copied to ``attempt-n/platform/``. The folder's
     contents -- ``workflows/``, ``subagents/`` -- land in ``platform/``
-    itself."""
-    for folder in _session_folders(home, session_id):
+    itself. The enumeration rides ``quiet`` through to
+    :func:`_session_folders` (ORCH-1859, D1)."""
+    for folder in _session_folders(home, session_id, quiet=quiet):
         shutil.copytree(folder, platform, dirs_exist_ok=True)
 
 
-def _session_folders(home: Path, session_id: str) -> list[Path]:
+def _listed_folder(path: Path, quiet: bool = False) -> bool:
+    """True when ``path`` names a folder, False when it names none -- a
+    file, an absent path, a dangling link, a link that leads back into
+    itself (ELOOP) among them -- and RAISED when the question cannot be
+    answered (ORCH-1973): ``os.stat``, never pathlib's ``is_dir``, which
+    under Python 3.14 and 3.15 answers a folder it cannot search as `no
+    folder` where Python 3.11 raises, so the collection's answer would
+    turn on the interpreter. A self-link holds no folder under every
+    supported interpreter alike, where every file can be read
+    (co-final-product-395-C1-2). The driver's own read of the attempt it
+    has just run answers ``quiet``: there the question it cannot answer
+    reads as `no folder`, as the base read it (ORCH-1859, D1).
+    Guarded by tests/unit/test_co_final_product_395_round.py::
+    test_session_folders_raises_where_it_cannot_search,
+    test_session_folders_answers_the_no_folder_trio_quietly,
+    test_session_folders_quiet_reads_the_unsearchable_as_no_folder and
+    test_green_judge_raises_for_a_home_it_cannot_search."""
+    # A link that leads back into itself holds no folder anywhere, under
+    # every supported interpreter (co-final-product-395-C1-2): pathlib's
+    # ``is_dir`` answered `no folder` there, in a world where every file
+    # can be read.
+    try:
+        return stat.S_ISDIR(os.stat(path).st_mode)
+    except (FileNotFoundError, NotADirectoryError):
+        return False
+    except OSError as fault:
+        if fault.errno == errno.ELOOP:
+            return False
+        if not quiet:
+            raise
+        return False
+
+
+def _session_folders(home: Path, session_id: str, quiet: bool = False) -> list[Path]:
     """The folders of ``<claude home>/projects/<project>/`` whose name IS the
     session id (ORCH-488), never trusted to an order. The id is a folder
     NAME, compared by equality with the names of every project's folder:
@@ -1686,7 +1775,12 @@ def _session_folders(home: Path, session_id: str) -> list[Path]:
     a refusal inside such a home is read by the judges' guard, never passed
     over -- the platform's view raises for one of its folders the same way.
     A home, a projects folder or a session's folder that is absent stays
-    quiet, as the missing folder of the way does in :func:`_read_quiet`."""
+    quiet, as the missing folder of the way does in :func:`_read_quiet`.
+    A folder is told from what is none by :func:`_listed_folder`, whose
+    question raises under every supported interpreter when it cannot be
+    answered (ORCH-1973). The driver's own read of the attempt it has just
+    run answers ``quiet``: a folder that cannot be listed or searched is
+    passed over there, as the base read it (ORCH-1859, D1)."""
     if not session_id or "/" in session_id or "\\" in session_id:
         return []
     projects = Path(home) / "projects"
@@ -1694,16 +1788,24 @@ def _session_folders(home: Path, session_id: str) -> list[Path]:
         owned = sorted(projects.iterdir())
     except (FileNotFoundError, NotADirectoryError):
         return []
+    except OSError:
+        if not quiet:
+            raise
+        return []
     folders = []
     for project in owned:
-        if not project.is_dir():
+        if not _listed_folder(project, quiet):
             continue
         try:
             named = sorted(project.iterdir())
         except FileNotFoundError:
             continue
+        except OSError:
+            if not quiet:
+                raise
+            continue
         folders.extend(folder for folder in named
-                       if folder.name == session_id and folder.is_dir())
+                       if folder.name == session_id and _listed_folder(folder, quiet))
     return folders
 
 

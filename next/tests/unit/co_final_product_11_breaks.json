@@ -43,7 +43,7 @@
  {
   "id": "probe-session-id-glob-back",
   "file": "next/tests/e2e/probe.py",
-  "old": "        folders.extend(folder for folder in named\n                       if folder.name == session_id and folder.is_dir())",
+  "old": "        folders.extend(folder for folder in named\n                       if folder.name == session_id and _listed_folder(folder, quiet))",
   "new": "        folders.extend(folder for folder in projects.glob('*/*/' + session_id)\n                       if folder.is_dir())",
   "tests": [
    "tests/unit/test_e2e_probe.py::test_the_session_id_matches_folder_names_not_a_pattern"
@@ -188,8 +188,8 @@
  {
   "id": "payload-loop-parse-loud",
   "file": "next/tests/e2e/probe.py",
-  "old": "            parsed = _json_quiet(path)",
-  "new": "            parsed = json.loads(_read_quiet(path))",
+  "old": "                parsed = _json_quiet(path)",
+  "new": "                parsed = json.loads(_read_quiet(path))",
   "tests": [
    "tests/unit/test_e2e_probe.py::test_collect_returns_on_a_deep_payload_record"
   ],

@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-final-product-395-C1-1",
+    "outcome": "not-fixed",
+    "what_was_done": "The report's place is fixed and held: run.py::_unreadable_records writes to the newest of probe._attempt_dirs(run_dir). In a git-archive export of refs/widen/co-final-product-395/last (fb18a33b), through the queue, row cfp395-drivers-fault-report-in-the-attempt-just-run turned both new tests red (2 failed). My own break, dirs[-1] -> dirs[0], turned test_the_fault_report_lands_in_the_attempt_just_run red with `attempt-1's report was overwritten` (1 failed, 7 passed). The part of the finding about the report's `attempts []` and `totals {cost_usd: 0.0, agent_starts: 0}` is filled correctly. Played: on a fresh payload000 run, totals were {cost_usd 0.5, agent_starts 2}, equal to run.json. On a resume, totals were {1.0, 5} and attempts n were [1, 2], equal to run.json's entries. But no test fails without it. A break that puts `\"attempts\": entries` back to `[]` and the totals back to `{\"cost_usd\": 0.0, \"agent_starts\": 0}` left the six unit files of the set green (287 passed, through the queue). The product line was changed with no test that fails without it, in a part of the finding the outcome marks fixed.",
+    "where": "next/tests/e2e/run.py::_unreadable_records (attempts and totals); next/tests/unit/test_co_final_product_395_round.py; next/tests/unit/co_final_product_395_breaks.json"
+  }
+]

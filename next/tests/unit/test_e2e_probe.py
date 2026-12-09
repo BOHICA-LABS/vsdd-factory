@@ -1768,7 +1768,6 @@ def test_an_interrupt_leaves_a_foreign_handler_standing(
     untouched as well: the interrupt is raised once the record is safe,
     and ``signal.signal`` is never called for SIGTERM, so no holding
     handler of the driver's stands where the foreign handler was."""
-    import tests.e2e.probe as pb
     from tests.e2e.probe import run_attempt
 
     run = Run(tmp_path, template)
@@ -3769,3 +3768,193 @@ def test_platform_view_equals_the_copy_beside_links(tmp_path):
     for folders in ([sibling], [nested], cross):
         assert sorted(_platform_view(folders)) == _copy_listing(
             folders, tmp_path), folders
+
+
+
+
+# --------------------------------------------------------------------------
+# ORCH-1859 (D1) and co-final-product-377-C1-2: the driver's own read of the
+# attempt it has just run answers quietly, by one keyword (::collect leaves
+# the loud default for the judges). Each fault is laid the way the reports'
+# plays laid it: after the stand-in has written its world and before the
+# driver reads it. A mode is laid only on a folder the test's own world made
+# and is given back in the test's finally.
+
+
+def _lay_after_session(run, layer):
+    """The stand-in binary becomes a wrapper: the real python runs the fake
+    session, then ``layer`` (a sh fragment) lays the fault, then the fake's
+    exit code stands -- the fault is in the world while the driver's own
+    read of the attempt it has just run is still to come."""
+    run.bin.write_text(
+        "#!/bin/sh\n"
+        f'"{sys.executable}" -B "{FAKE}" "$@"\nrc=$?\n'
+        + layer +
+        "exit $rc\n",
+        encoding="utf-8")
+    run.bin.chmod(0o755)
+
+
+def _lay(run, what):
+    """A sh fragment that chmods 000 every path ``what`` finds and records
+    each laid path in ``laid.txt`` of the run directory, for the finally."""
+    return (f'{what} 2>/dev/null | while IFS= read -r p; do '
+            f'/usr/bin/chmod 000 "$p" && echo "$p" >> "{run.dir}/laid.txt"; done\n')
+
+
+def _give_back(run):
+    """The modes the test laid, given back."""
+    laid = run.dir / "laid.txt"
+    if not laid.is_file():
+        return
+    for line in laid.read_text(encoding="utf-8").splitlines():
+        path = Path(line)
+        try:
+            path.chmod(0o755 if path.is_dir() else 0o644)
+        except OSError:
+            pass
+
+
+def _entry_of(run, n: int = 1) -> dict:
+    """The run record's entry of attempt ``n``, after the driver's own
+    writes."""
+    record = json.loads((run.dir / "run.json").read_text(encoding="utf-8"))
+    return next(one for one in record["attempts"] if one["n"] == n)
+
+
+def test_run_attempt_answers_quietly_for_an_unreadable_payload(tmp_path, template):
+    """One hook payload of mode 000 beside readable ones (the play of the
+    report of round co-final-product-343): the driver's own read answers
+    quietly -- the attempt's entry in run.json holds its origin verdict and
+    its agent count, as on that round's base -- while ::collect raises at
+    its loud default."""
+    from tests.e2e.probe import collect, run_attempt
+
+    run = Run(tmp_path, template)
+    _lay_after_session(run, _lay(
+        run, f'/usr/bin/find "{run.dir}/attempt-1/hooks" '
+             " -name '*.json' ! -name '_meta.json' | /usr/bin/sort | /usr/bin/head -n 1"))
+    try:
+        attempt = run_attempt(PROBE, run.dir, run.options(_good_plan("sess-driver-1", "wf_cfp343")))
+        assert attempt.n == 1
+        entry = _entry_of(run)
+        assert "origin" in entry, entry
+        assert "agent_count" in entry, entry
+        with pytest.raises(OSError):
+            collect(run.dir)
+    finally:
+        _give_back(run)
+
+
+def test_run_attempt_answers_quietly_for_an_unlistable_hook_event(tmp_path, template):
+    """Attempt-1's hook event folder of mode 000 (the play of the report of
+    round co-final-product-377): the driver's own read answers quietly --
+    the entry holds its origin verdict and its agent count -- while
+    ::collect raises at its loud default (ORCH-1860's landing, kept)."""
+    from tests.e2e.probe import collect, run_attempt
+
+    run = Run(tmp_path, template)
+    _lay_after_session(run, _lay(
+        run, f'/usr/bin/find "{run.dir}/attempt-1/hooks" -mindepth 1 -maxdepth 1 -type d '
+             "| /usr/bin/sort | /usr/bin/head -n 1"))
+    try:
+        run_attempt(PROBE, run.dir, run.options(_good_plan("sess-driver-1", "wf_cfp343")))
+        entry = _entry_of(run)
+        assert "origin" in entry, entry
+        assert "agent_count" in entry, entry
+        with pytest.raises(OSError):
+            collect(run.dir)
+    finally:
+        _give_back(run)
+
+
+def test_run_attempt_answers_quietly_for_an_unlistable_other_project_folder(tmp_path, template):
+    """Another project's folder of mode 000 under the claude home the
+    attempt ran with, the session's own project readable (the play of the
+    report of round co-final-product-377): the driver's own read passes the
+    folder over quietly, the entry holds its origin verdict and its agent
+    count and the platform is copied, while ::collect raises at its loud
+    default."""
+    from tests.e2e.probe import collect, run_attempt
+
+    run = Run(tmp_path, template)
+    other = run.claude_home / "projects" / "aa-other"
+    other.mkdir(parents=True)
+    other.chmod(0o000)
+    try:
+        attempt = run_attempt(PROBE, run.dir, run.options(_good_plan("sess-driver-1", "wf_cfp343")))
+        entry = _entry_of(run)
+        assert "origin" in entry, entry
+        assert "agent_count" in entry, entry
+        assert any((attempt.directory / "platform").iterdir()), "the platform is copied"
+        # The copy shields a later collection from the home, as on the base;
+        # with it taken away, ::collect's own enumeration raises at its loud
+        # default -- the driver's keyword never moved it.
+        shutil.rmtree(attempt.directory / "platform")
+        with pytest.raises(OSError):
+            collect(run.dir)
+    finally:
+        other.chmod(0o755)
+
+
+def test_run_attempt_answers_quietly_for_an_unlistable_projects_folder(tmp_path, template):
+    """<home>/projects itself of mode 000 (part (2) of the entry
+    co-final-product-377-C1-2; the mode is laid after the session, whose
+    own folder the stand-in has just written under it): the driver's own
+    read answers quietly at the projects listing -- run_attempt returns and
+    the entry holds its origin verdict and the agent starts its own capture
+    read (no platform record is readable here, so the platform's
+    ``agent_count`` is none, as on the base, which read nothing and said
+    so) -- while ::collect raises at its loud default."""
+    from tests.e2e.probe import collect, run_attempt
+
+    run = Run(tmp_path, template)
+    projects = run.claude_home / "projects"
+    _lay_after_session(
+        run,
+        f'/usr/bin/chmod 000 "{projects}" && '
+        f'echo "{projects}" >> "{run.dir}/laid.txt"\n')
+    try:
+        attempt = run_attempt(PROBE, run.dir, run.options(_good_plan("sess-driver-1", "wf_cfp343")))
+        assert attempt.n == 1
+        entry = _entry_of(run)
+        assert "origin" in entry, entry
+        assert "agent_starts" in entry, entry
+        with pytest.raises(OSError):
+            collect(run.dir)
+    finally:
+        _give_back(run)
+
+
+def test_run_attempt_answers_quietly_for_a_result_cannot_be_read(tmp_path, template):
+    """A result.json that stands and cannot be read is no result in the
+    driver's own read (ORCH-1859, D1); the collection raises (ORCH-1716,
+    kept)."""
+    from tests.e2e.probe import _attempt_from_dir
+
+    run = Run(tmp_path, template)
+    run.seed_attempt(1, result={"session_id": "sess-seeded-1", "subtype": "success"})
+    attempt_dir = run.dir / "attempt-1"
+    (attempt_dir / "result.json").chmod(0o000)
+    try:
+        attempt = _attempt_from_dir(run.dir, attempt_dir, killed=False, quiet=True)
+        assert attempt.result is None
+        with pytest.raises(OSError):
+            _attempt_from_dir(run.dir, attempt_dir, killed=False)
+    finally:
+        (attempt_dir / "result.json").chmod(0o644)
+
+
+def test_collect_names_a_result_that_cannot_be_read(tmp_path, template):
+    """The collection's result read keeps its loud default: a result that
+    stands and cannot be read raises to the judges' one guard."""
+    from tests.e2e.probe import collect
+
+    run = Run(tmp_path, template)
+    run.seed_attempt(1, result={"session_id": "sess-seeded-1", "subtype": "success"})
+    (run.dir / "attempt-1" / "result.json").chmod(0o000)
+    try:
+        with pytest.raises(OSError):
+            collect(run.dir)
+    finally:
+        (run.dir / "attempt-1" / "result.json").chmod(0o644)

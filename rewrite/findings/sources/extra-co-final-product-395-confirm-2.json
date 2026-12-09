@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-395-C2-1",
+    "origin": "co-final-product-395, confirmation",
+    "severity": "minor",
+    "where": "next/tests/e2e/run.py::_unreadable_records",
+    "problem": "Caused by the fix of co-final-product-395-C1-1. run.py::_unreadable_records reads run.json with a reader of its own: `json.loads((run_dir / \"run.json\").read_text(...))` under `except (OSError, ValueError, RecursionError): record = {}`. (1) No test reaches that except branch. Measured in a git-archive export of the last mark: with the branch made to raise AssertionError, test_co_final_product_395_round.py, test_co_final_product_343_round.py and test_co_final_product_377_round.py stayed green (39 passed, through the queue). No test under next/tests names the function. (2) The reader has no shape check. A run.json that parses to something other than an object would end the handler with AttributeError at `record.get`, the traceback that D2 rules out. Through main this cannot happen today, because run_attempt's own read fails first. (3) It is a second home beside probe.py::_run_record_quiet, the shape-checked quiet reader of run.json. Off the path of ordinary use: at every seat that calls it, run.json was just written atomically by the driver.",
+    "proposed_resolution": "In next/tests/e2e/run.py::_unreadable_records, read run.json through probe.py's shape-checked reader: `_run_record_quiet(run_dir)`, with its OSError caught to the empty record, so that the handler still never traces back. Or keep the local read and add `if not isinstance(record, dict): record = {}`. Add a direct test in next/tests/unit/test_co_final_product_395_round.py of run.py::_unreadable_records. Its world is a run directory with attempt-1 and a run.json that is (a) not JSON, (b) `[]`, (c) of mode 000, with the mode given back in a finally. In each world the function returns 1, prints the named sentence, writes attempt-1/report.json with failed ['records_unreadable'], attempts [] and zero totals, and raises nothing. Add a break row in next/tests/unit/co_final_product_395_breaks.json that drops the try and reads run.json bare, naming that test.",
+    "packages": ["E4"],
+    "on_slice_path": false
+  }
+]

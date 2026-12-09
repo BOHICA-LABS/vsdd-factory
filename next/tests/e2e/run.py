@@ -48,6 +48,7 @@ from tests.e2e.fixtures.load import load  # noqa: E402
 from tests.e2e.probe import (  # noqa: E402
     Evidence,
     Result,
+    _attempt_dirs,
     _plugin_copy,
     collect,
     run_attempt,
@@ -143,8 +144,21 @@ def main(argv: list[str] | None = None) -> int:
         for warning in _memory_warnings(run_dir, options):
             print(warning, file=sys.stderr)
         attempt = run_attempt(probe, run_dir, options)
-        evidence = collect(run_dir)
-        print(f"attempt-{attempt.n} exited {attempt.exit_code} in {attempt.seconds:.0f}s")
+        # ORCH-1859 (D2): a file of the attempt the driver has just run that
+        # stands and cannot be read is a fault the command names, never a
+        # traceback -- the collection and the checks keep their loud
+        # readers (a check that cannot read answers ``not measurable``),
+        # and the command answers with one named sentence, a report that
+        # says which file, and a non-zero end. Guarded by tests/unit/
+        # test_co_final_product_395_round.py::
+        # test_the_drivers_command_ends_whatever_the_read_answers
+        # [events000/stderr000/payload000], beside
+        # ..._the_fault_report_names_the_file.
+        try:
+            evidence = collect(run_dir)
+            print(f"attempt-{attempt.n} exited {attempt.exit_code} in {attempt.seconds:.0f}s")
+        except OSError as exc:
+            return _unreadable_records(run_dir, evidence, leg, exc)
 
         # PR7-6: an improvised launch is a failed attempt with its own cause;
         # one fresh attempt inside the cap, then the checks speak. The retry
@@ -171,7 +185,10 @@ def main(argv: list[str] | None = None) -> int:
                 for warning in _memory_warnings(run_dir, retry_options):
                     print(warning, file=sys.stderr)
                 run_attempt(probe, run_dir, retry_options)
-                evidence = collect(run_dir)
+                try:
+                    evidence = collect(run_dir)
+                except OSError as exc:
+                    return _unreadable_records(run_dir, evidence, leg, exc)
         elif attempt.kill:
             # The kill fired (5.2): the kill.json is written -- it waits for
             # the run lock -- and attempt 2 is started by the same call,
@@ -179,14 +196,67 @@ def main(argv: list[str] | None = None) -> int:
             # wait starts nothing: the leg fails, and the printed resume
             # line's row 7 releases the lock on a person's terminal.
             _after_the_kill(args, run_dir, leg, probe, attempt)
-            evidence = collect(run_dir)
+            try:
+                evidence = collect(run_dir)
+            except OSError as exc:
+                return _unreadable_records(run_dir, evidence, leg, exc)
 
-    results = run_checks(evidence, probe.checks)
-    report = _report(evidence, results, leg)
+    try:
+        results = run_checks(evidence, probe.checks)
+        report = _report(evidence, results, leg)
+    except OSError as exc:
+        return _unreadable_records(run_dir, evidence, leg, exc)
     report_path = evidence.last.directory / "report.json" if evidence.attempts else run_dir / "report.json"
     _atomic_json(report_path, report)
     _print_report(evidence, report)
     return 0 if report["ok"] else 1
+
+
+def _unreadable_records(run_dir: Path, evidence: Evidence, leg: str,
+                        exc: OSError) -> int:
+    """ORCH-1859 (D2): the driver's end where a file of the attempt it has
+    just run stands and cannot be read -- the event log and the attempt's
+    stderr.txt among the seats of :func:`tests.e2e.probe._read_quiet`. One
+    named sentence with the file's path is printed, a report that names the
+    fault is written, and the command ends non-zero, never by a traceback;
+    a lost origin verdict reads not_stored and never passes. The report is
+    written to the attempt just run -- the newest one on disk, never to the
+    evidence gathered before that attempt (co-final-product-395-C1-1) --
+    and its attempts and totals are read from run.json's entries, which
+    stand whatever the attempt's own files answer. Guarded by tests/unit/
+    test_co_final_product_395_round.py::
+    test_the_drivers_command_ends_whatever_the_read_answers
+    [events000/stderr000/payload000], ..._the_fault_report_names_the_file
+    and ..._the_fault_report_lands_in_the_attempt_just_run."""
+    path = str(getattr(exc, "filename", "") or "") or str(exc)
+    sentence = f"the attempt's records cannot be read: {path}"
+    dirs = _attempt_dirs(run_dir)
+    report_path = (dirs[-1] / "report.json") if dirs else (run_dir / "report.json")
+    try:
+        record = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError, RecursionError):
+        record = {}
+    entries = [one for one in record.get("attempts") or [] if isinstance(one, dict)]
+    report = {
+        "probe": PROBE.name,
+        "tier": evidence.tier,
+        "leg": leg,
+        "ok": False,
+        "failed": ["records_unreadable"],
+        "improvised": 0,
+        "attempts": entries,
+        "checks": [],
+        "slow_hook_lines": 0,
+        "left_outside": [],
+        "totals": {
+            "cost_usd": round(float(record.get("cost_usd") or 0.0), 4),
+            "agent_starts": sum(int(one.get("agent_starts") or 0) for one in entries),
+        },
+        "fault": sentence,
+    }
+    _atomic_json(report_path, report)
+    print(sentence, file=sys.stderr)
+    return 1
 
 
 def _parse(argv: list[str] | None) -> argparse.Namespace:
