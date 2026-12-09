@@ -449,15 +449,28 @@ class Ctx:
         return self.story_at(self.where)
 
     def story_at(self, directory) -> str | None:
-        """The story id for one directory (a segment's ``where``)."""
+        """The story id for one directory (a segment's ``where``). Kept on
+        this call's own context, one detection a distinct directory: the
+        walls' rules ask it of every judged path, and a literal the read
+        reader's threading adds must not pay a fresh walk of the tree each
+        time (ORCH-1644, (R2)) — the answer cannot move mid-call, nothing a
+        gate call judges changes the tree it is judged in."""
         if not directory:
             return None
+        key = ("story_at", str(directory))
+        found = self._cache.get(key, _MISSING)
+        if found is not _MISSING:
+            return found
         detected = _project.detect(directory)
         if detected is None or detected.worktree is None:
+            self._cache[key] = None
             return None
         if detected.worktree.kind == "story":
-            return detected.worktree.id
-        return None
+            answer = detected.worktree.id
+        else:
+            answer = None
+        self._cache[key] = answer
+        return answer
 
     @property
     def in_spike(self) -> bool:
@@ -468,11 +481,18 @@ class Ctx:
         return self.spike_at(self.where)
 
     def spike_at(self, directory) -> bool:
-        """Whether one directory (a segment's ``where``) sits in a spike."""
+        """Whether one directory (a segment's ``where``) sits in a spike.
+        Kept on this call's own context beside ``story_at`` (ORCH-1644)."""
         if not directory:
             return False
+        key = ("spike_at", str(directory))
+        found = self._cache.get(key, _MISSING)
+        if found is not _MISSING:
+            return found
         detected = _project.detect(directory)
-        return detected is not None and detected.in_spike
+        answer = detected is not None and detected.in_spike
+        self._cache[key] = answer
+        return answer
 
     def branch_at(self, directory):
         """The checked-out branch of the worktree that holds ``directory``."""
@@ -569,11 +589,52 @@ class Ctx:
     def classes_of(self, path, where=None) -> tuple[str, ...]:
         """The path classes of any path, the same function as
         ``paths.classes_of``; ``where`` defaults to the payload ``cwd`` for
-        the computed ``own-worktree`` class."""
+        the computed ``own-worktree`` class. The answer is memoised on this
+        call's own context — the class question asks the same things of every
+        path of one call (the project, the configuration and the policy
+        tables), and one question a distinct path per call is what the read
+        reader's threaded words need it to cost (ORCH-1644, sentence B): the
+        memo lives on this ``Ctx`` and nowhere else, so a second hook call in
+        the same process answers by its own configuration. The shipped class
+        table itself is parsed once for the call and handed down
+        (:meth:`_class_table`, ORCH-1644 (T1)), so a word of many distinct
+        paths costs the call one parse of the table, not one a path."""
+        key = ("classes_of", str(path), str(where or self.cwd))
+        store = self._cache
+        cached = store.get(key)
+        if cached is not None:
+            return cached
         from . import paths
 
-        return paths.classes_of(path, self.project, where=where or self.cwd,
-                                plugin_root=self.env.get("CLAUDE_PLUGIN_ROOT", ""))
+        answer = paths.classes_of(path, self.project, where=where or self.cwd,
+                                  plugin_root=self.env.get("CLAUDE_PLUGIN_ROOT", ""),
+                                  classes=self._class_table())
+        store[key] = answer
+        return answer
+
+    def _class_table(self) -> dict | None:
+        """The shipped class table, parsed once for this hook call and kept
+        on the call's own context (ORCH-1644, (T1)); ``None`` with no
+        project, which the class question answers without the table. A fault
+        of the load is ``PolicyInvalid``, worded as
+        :func:`vsdd.hooks.paths._product_classes` words the fault of the
+        table ``path_class`` loads itself. The table lives on this ``Ctx``
+        and nowhere else: a second hook call in the same process parses its
+        own — no module, class or function holds a store between calls."""
+        if self.project is None:
+            return None
+        key = ("classes_table",)
+        table = self._cache.get(key)
+        if table is None:
+            from ..policy import load as _load_table
+            from .policy import PolicyInvalid
+
+            try:
+                table = _load_table("classes")
+            except (OSError, ValueError) as exc:  # FileNotFoundError, TOMLDecodeError
+                raise PolicyInvalid(f"the class table does not load: {exc}") from exc
+            self._cache[key] = table
+        return table
 
     @property
     def new_content(self) -> str:

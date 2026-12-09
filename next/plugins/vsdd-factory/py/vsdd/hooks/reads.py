@@ -11,18 +11,26 @@ By the same decision shape as ``writes`` (ORCH-8), the rule blocks only a
 read whose path this reader returns: a word, an input redirect or a ``file:``
 address that names a path, a ``vsdd`` read command, and — for a row that
 denies a product class — a recursive search root. What reaches the path
-another way (a variable, a substitution, a script, ``git show``) passes; the
-limit is written in the rule's spec file ([[rule:read-walls]]).
+another way passes — a name the command gives no literal, a substitution, a
+script, ``git show``; the limit is written in the rule's spec file
+([[rule:read-walls]]).
 
-Words that expand at run time — ``$``, a backtick — name no guessable file
-and are left out; glob words (`*`, ``?``, ``[``) are expanded with
-:mod:`glob`, 200 paths at most, sorted. Relative paths resolve against the
-segment's ``where``; a segment with an unknown ``where`` contributes only
-absolute spellings.
+A ``$NAME``/``${NAME}`` to which the same command, earlier at the same shell
+level, assigned a literal is read as that literal, on the names the parse
+threads (:func:`vsdd.hooks.writes.thread_names`) exactly as the write reader
+resolves its own words (ORCH-625, the read-side twin of ORCH-616; a
+resolution adds read targets and adds roots, so no answer of any rule turns
+from refused to passed — and no root the typed words give is dropped,
+ORCH-1643). Words in which a reference stays unknown, a substitution, a
+backtick — name no guessable file and are left out; glob words (`*`, ``?``,
+``[``) are expanded with :mod:`glob`, 200 paths at most, sorted. Relative
+paths resolve against the segment's ``where``; a segment with an unknown
+``where`` contributes only absolute spellings.
 """
 
 from __future__ import annotations
 
+import dataclasses
 import glob as _glob
 import os
 import re
@@ -33,6 +41,7 @@ from .shell import (
     parse,
     shell_command_string,
 )
+from .writes import _held, _readings, _scan
 
 __all__ = [
     "AddressUnreadable",
@@ -76,28 +85,37 @@ class AddressUnreadable(ValueError):
 # --- the paths one segment reads (5.4 S1) -------------------------------------
 
 
-def read_targets(seg: Segment, home: str = "") -> tuple[str, ...]:
+def read_targets(seg: Segment, home: str = "", origins: dict | None = None) -> tuple[str, ...]:
     """The absolute paths ``seg`` reads, in word order, by 5.4 S1: the words
     of the arguments (R1) and of ``x=value`` values (R2), the target of an
     input redirect (R3), the ``file:`` addresses among them (R4) and the
     targets inside the command string of a shell the segment runs, one level
     (R5). The stream question over the whole command line is
     :func:`stream_redirect_targets`, the rule's own. ``()`` on any internal
-    fault — a reader must never take the rule down."""
+    fault — a reader must never take the rule down. When ``origins`` is given,
+    each answered path is set in it to the pair of the word as the command
+    typed it and the segment's own text, for the rule's Why (ORCH-1645)."""
     try:
-        return tuple(_segment_targets(seg, home, depth=0))
+        return tuple(_segment_targets(seg, home, depth=0, origins=origins))
     except Exception:
         return ()
 
 
-def _segment_targets(seg: Segment, home: str, depth: int) -> list[str]:
+def _segment_targets(
+    seg: Segment, home: str, depth: int, origins: dict | None = None,
+    resolve: bool = True,
+) -> list[str]:
     found: list[str] = []
     where = seg.where or ""
+    producer = seg.text or ""
+    readings = _word_readings(seg) if resolve else []
     # R3: input redirects
     for redirect in seg.redirects:
         base = redirect.op.lstrip("0123456789")
         if base in ("<", "<>"):
-            _collect_text(found, redirect.target, where, home)
+            for word in _variants(redirect.target, readings):
+                _collect_text(
+                    found, word, where, home, origins, (redirect.target, redirect.target))
     if not seg.program:
         return found
     args = list(seg.args)
@@ -115,43 +133,83 @@ def _segment_targets(seg: Segment, home: str, depth: int) -> list[str]:
             continue
         if arg and arg == code_string:
             continue
-        # R4: a file: address in the word, read beside the word itself — the
-        # word's own path rides on no exemption of the address (R1)
-        address = _address_or_none(arg)
-        if address:
-            _collect_text(found, address, where, home)
-        _collect_text(found, arg, where, home)
-        # R2: the value of an assignment or a long option, read both as its
-        # address and as itself, as R4 reads a word
-        if "=" in arg and not arg.startswith("-"):
-            name, _sep, value = arg.partition("=")
-            if name and value:
-                _collect_both(found, value, where, home)
-        elif arg.startswith("--") and "=" in arg:
-            _sep, _eq, value = arg.partition("=")
-            if value:
-                _collect_both(found, value, where, home)
+        for word in _variants(arg, readings):
+            # R4: a file: address in the word, read beside the word itself — the
+            # word's own path rides on no exemption of the address (R1)
+            address = _address_or_none(word)
+            if address:
+                _collect_text(found, address, where, home, origins, (arg, producer))
+            _collect_text(found, word, where, home, origins, (arg, producer))
+            # R2: the value of an assignment or a long option, read both as its
+            # address and as itself, as R4 reads a word
+            if "=" in word and not word.startswith("-"):
+                name, _sep, value = word.partition("=")
+                if name and value:
+                    _collect_both(found, value, where, home, origins, (arg, producer))
+            elif word.startswith("--") and "=" in word:
+                _sep, _eq, value = word.partition("=")
+                if value:
+                    _collect_both(found, value, where, home, origins, (arg, producer))
     # R2: the value of a leading assignment (the parse moves it out of args)
     for _name, value in seg.assignments:
-        _collect_both(found, value, where, home)
+        for word in _variants(value, readings):
+            _collect_both(found, word, where, home, origins, (value, producer))
     inner_segments: tuple[Segment, ...] = ()
     if string:
         inner = parse(string, seg.where)
         if not inner.opaque:
             inner_segments = inner.segments
             for nested in inner_segments:
-                found.extend(_segment_targets(nested, home, depth=1))
+                found.extend(_segment_targets(nested, home, depth=1, origins=origins))
     return _dedupe(found)
 
 
-def _collect_both(found: list[str], value: str, where: str, home: str) -> None:
+def _collect_both(
+    found: list[str], value: str, where: str, home: str,
+    origins: dict | None = None, typed: tuple[str, str] | None = None,
+) -> None:
     """One R2 value read both ways: as the ``file:`` address it names, and as
     itself — the address replaces no value's own reading (finding
     STACK-agents-reviewers-1)."""
     address = _address_or_none(value)
     if address:
-        _collect_text(found, address, where, home)
-    _collect_text(found, value, where, home)
+        _collect_text(found, address, where, home, origins, typed)
+    _collect_text(found, value, where, home, origins, typed)
+
+
+def _word_readings(seg: Segment) -> list[dict]:
+    """The readings of a segment's words through the names the command itself
+    assigned literals to: the write reader's own readings, bounded as the
+    write side bounds them (ORCH-616, ORCH-746) — one dict a reading, and
+    none where the parse threaded no names, where the typed word stands
+    alone as today (ORCH-625). The names of several literals are picked
+    from the arguments, the redirect targets and the leading assignment
+    values (finding co-final-product-304-C1-5): a value that goes through a
+    name of several literals is read at every one of them, not at the first
+    alone."""
+    held = _held(seg)
+    if not held:
+        return []
+    return _readings(dataclasses.replace(
+        seg, args=(*seg.args, *(value for _name, value in seg.assignments))
+    ), held)
+
+
+def _variants(text: str, readings: list[dict]) -> list[str]:
+    """One candidate text as typed, then as each reading resolves it: a
+    reading resolves a word only where every ``$NAME``/``${NAME}`` in it is
+    a name the reading carries (ORCH-625) — a word a reference stays
+    unknown in, a substitution, a backtick, resolves to nothing new and is
+    left out as today. The typed text is read first and always, so the
+    reader's paths only grow."""
+    if not readings or "$" not in text:
+        return [text]
+    words = [text]
+    for reading in readings:
+        resolved = _scan(text, reading)
+        if resolved is not None:
+            words.append(resolved)
+    return words
 
 
 #: The eight device names the reader exempts, one home (findings
@@ -173,13 +231,18 @@ _DEVICES = (
 )
 
 
-def _collect_text(found: list[str], text: str, where: str, home: str) -> None:
+def _collect_text(
+    found: list[str], text: str, where: str, home: str,
+    origins: dict | None = None, typed: tuple[str, str] | None = None,
+) -> None:
     """One candidate text through S1's filters: dropped when empty, an option,
     an expansion or a backtick word; ``~`` takes ``home``; a relative word
     takes ``where``; a glob word expands, sorted, capped. An exemption is
     decided for one word, at its exact spelling: a text that is one of
     :data:`_DEVICES` exactly is dropped before anything normalises it
-    (finding STACK-agents-reviewers-1)."""
+    (finding STACK-agents-reviewers-1). Every path answered is set in
+    ``origins`` under the pair ``(typed word, segment text)`` it was produced
+    from, first speller winning, for the rule's Why (ORCH-1645)."""
     if text in _DEVICES:
         return
     if not text or text.startswith("-"):
@@ -206,9 +269,16 @@ def _collect_text(found: list[str], text: str, where: str, home: str) -> None:
             hits = _glob.glob(absolute)
         except Exception:
             return
-        found.extend(sorted(hits)[:_MAX_EXPANDED])
+        kept = sorted(hits)[:_MAX_EXPANDED]
+        found.extend(kept)
+        if origins is not None:
+            for hit in kept:
+                origins.setdefault(hit, typed or ("", ""))
         return
-    found.append(os.path.abspath(absolute))
+    path = os.path.abspath(absolute)
+    found.append(path)
+    if origins is not None:
+        origins.setdefault(path, typed or ("", ""))
 
 
 #: The stream names the command's own redirects decide the reading of,
@@ -304,7 +374,7 @@ def _enter_segments(
 
 
 def stream_redirect_targets(
-    call: tuple[Segment, ...] | None, home: str = ""
+    call: tuple[Segment, ...] | None, home: str = "", origins: dict | None = None
 ) -> tuple[str, ...]:
     """The paths the command reads through its redirects when any segment of
     it names a stream (the ruling of the sixth round on finding
@@ -325,11 +395,13 @@ def stream_redirect_targets(
     rule's page says any crash blocks (finding
     widen-agents-reviewers-r6-C2-2, the orchestrating session's ruling of
     2026-11-30)."""
-    return tuple(_whole_call_stream_targets(call, home))
+    if origins is None:
+        return tuple(_whole_call_stream_targets(call, home))
+    return tuple(_whole_call_stream_targets(call, home, origins))
 
 
 def _whole_call_stream_targets(
-    call: tuple[Segment, ...] | None, home: str
+    call: tuple[Segment, ...] | None, home: str, origins: dict | None = None
 ) -> list[str]:
     world = _call_world(call)
     if not any(_segment_holds_stream(seg, depth) for seg, depth in world):
@@ -338,7 +410,10 @@ def _whole_call_stream_targets(
     for segment, _depth in world:
         for redirect in segment.redirects:
             if _redirect_opens(redirect.op, redirect.target):
-                _collect_text(found, redirect.target, segment.where or "", home)
+                _collect_text(
+                    found, redirect.target, segment.where or "", home,
+                    origins, (redirect.target, redirect.target),
+                )
     return found
 
 
@@ -410,17 +485,25 @@ def _address_or_none(text: str) -> str | None:
 
 def recursive_roots(seg: Segment, home: str = "") -> tuple[str, ...]:
     """The roots a recursive reader walks: ``()`` unless the segment's program
-    is one (D13); else the segment's read targets that are existing
-    directories, or the segment's ``where`` when it has none. No fault is
-    answered ``()``: every fault leaves as a ``rule_error`` (finding
-    WR-walls-read-C2-2), which is what T29 holds."""
+    is one (D13). The roots are the ones the typed words alone give — the
+    existing directories among the targets read with no name resolved, or the
+    segment's ``where`` when they hold none, the base's answer — and, beside
+    them, the existing directories the names add: a resolution adds read
+    targets and adds roots, and the roots the typed words give are never
+    dropped (ORCH-1643). No fault is answered ``()``: every fault leaves as a
+    ``rule_error`` (finding WR-walls-read-C2-2), which is what T29 holds."""
     if not _is_recursive(seg):
         return ()
-    targets = _segment_targets(seg, home, depth=0)
-    directories = [t for t in targets if os.path.isdir(t)]
+    typed = _segment_targets(seg, home, depth=0, resolve=False)
+    directories = [t for t in typed if os.path.isdir(t)]
     if directories:
-        return tuple(_dedupe(directories))
-    return (seg.where,) if seg.where else ()
+        roots = _dedupe(directories)
+    else:
+        roots = [seg.where] if seg.where else []
+    for target in _segment_targets(seg, home, depth=0):
+        if os.path.isdir(target) and target not in roots:
+            roots.append(target)
+    return tuple(roots)
 
 
 #: The long options of grep that neighbour the recursion flags an

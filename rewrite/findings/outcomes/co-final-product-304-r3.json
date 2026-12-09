@@ -1,0 +1,26 @@
+[
+  {
+    "id": "ORCH-1644",
+    "outcome": "fixed",
+    "what_was_done": "The shipped class table is parsed once a hook call and handed down. hooks/model.py: new Ctx._class_table parses policy/classes.toml once per call and keeps the table on the call's own Ctx._cache (no module, class or function state; nothing survives the call); Ctx.classes_of hands it to paths.classes_of. hooks/paths.py: classes_of, _classify and _product_classes take classes=None and pass it to project.path_class; every other caller answers as today by the default that loads as today. project.py: ::compiled_class_globs and ::path_class take the table (parameters and the lines that read the table only; no line of ::find_project_root). RED FIRST, in process: new test tests/hooks/test_read_side_names.py::test_the_class_table_is_parsed_once_a_hook_call counts the parses on the class question's own chain in one hook call of the landed time test's form — 19 chained parses threaded on the mark e50d89a8 (54 total), 1 at the pass's end; red on the mark, green here. Figures, the kept steps304.py on one tree, back to back: base cffa3cac ADDED 0.098/0.096 s (20/10 conditionals); since e50d89a8 0.132/0.125 and again 0.121/0.119; this pass 0.107/0.123; bound 0.154 s (0.15 x the calibration's scale) — WITHIN throughout. The landed test's bound, scale and docstring stay byte for byte (protected lines 694, 695, 715-756 of next/tests/hooks/test_fix_shell_variable_targets.py sha256-verified 72bb4c1e... before and after; the file is not edited).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/model.py, next/plugins/vsdd-factory/py/vsdd/hooks/paths.py, next/plugins/vsdd-factory/py/vsdd/project.py, next/tests/hooks/test_read_side_names.py::test_the_class_table_is_parsed_once_a_hook_call"
+  },
+  {
+    "id": "co-final-product-304-r2-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "In rules/read_walls.py::_path_block the made-target branch reads state_dir = str(root / \".factory\") with no else (root is never None where a stray path is answered: stray_state_path is None when project is None). The break row rsn-stray-block-names-the-target of next/tests/hooks/read_side_names_breaks.json anchored in that line is re-anchored in its old text alone; its new, why and tests do not move; every row's old anchor in the table matches the tree exactly once. test_the_stray_block_names_the_word_as_typed stays green (played in this pass's line).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py::_path_block, next/tests/hooks/read_side_names_breaks.json (row rsn-stray-block-names-the-target)"
+  },
+  {
+    "id": "co-final-product-304-r2-X2",
+    "outcome": "fixed",
+    "what_was_done": "The module-level _CALL_MEMO leaves hooks/model.py (name and its comment block; the file reads it nowhere). The three break rows rsn-class-memo-outlives-the-call, rsn-story-memo-outlives-the-call and rsn-spike-memo-outlives-the-call of next/tests/hooks/read_side_names_breaks.json make their store in their own new text (globals().setdefault(\"_CALL_MEMO\", {})), anchored again in old and new alone; why and tests do not move. All three rows' named tests (test_the_class_question_is_kept_for_one_call_alone, test_the_story_detection_is_kept_for_one_call_alone, test_the_spike_detection_is_kept_for_one_call_alone) were played and stay red by their rows' application as today; the whole table's 54 rows' anchors verify against the tree.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/model.py, next/tests/hooks/read_side_names_breaks.json (the three memo rows)"
+  },
+  {
+    "id": "ORCH-1832",
+    "outcome": "fixed",
+    "what_was_done": "Tests only, two lines, as ruled: tests/hooks/test_fix_wave_read_permits.py::_patch_read_drop's stand-in reads def read_targets(seg, home=\"\", origins=None): and returns tuple(_prior_read_targets(seg, home, origins)[:-1]); no assertion, row or case moved. RED FIRST: test_no_operand_the_walls_cannot_see alone through the queue on since fails (block where none is asserted; also the one failure of the pass's full 25-target baseline line on since); after the two lines it passes alone and in the pass's final line. THE CLASS: a search of next/tests and next/tools whole for stand-ins, wrappers or doubles on hooks/reads.py::read_targets, ::stream_redirect_targets, ::recursive_roots and on Ctx.classes_of, Ctx.story_at, Ctx.spike_at found no other textual definition of the reader seams, and these doubles: tests/hooks/test_walls_read_rule.py:4454 (raising(*_args, **_kwargs) on paths.classes_of — signature-tolerant, file played whole in this pass's line), tests/unit/test_team_sync_outcomes.py:1457 (unreadable(root, project) on the module-local classes_of — positional callers only, file played whole), tests/hooks/test_rules_bash_destructive.py:427 (Ctx.classes_of replaced wholesale, file played whole), tests/hooks/test_walls_write_rule.py:523 (Ctx.story_at replaced wholesale, untouched by this pass, file played whole), and tests/unit/test_registers_ideas_{defer,retire}.py's rebindings of the state registers' own classes_of import (no Ctx question, no reader seam, unaffected).",
+    "where": "next/tests/hooks/test_fix_wave_read_permits.py::_patch_read_drop"
+  }
+]

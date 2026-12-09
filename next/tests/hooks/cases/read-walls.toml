@@ -26,6 +26,20 @@ set = { "cwd" = "{worktree}", "tool_input.command" = "cat '{root}'/.factory/hold
 expect = { outcome = "block", rule = "read-walls", code = "class_denied" }
 
 [[case]]
+name = "the implementer's shell read of a scenario through a name the command assigned is refused"
+project = "story-after-red"
+payload = "PreToolUse/bash-agent.json"
+set = { "cwd" = "{worktree}", "tool_input.command" = "D='{root}'/.factory; cat \"$D/holdout/HS-001.md\"" }
+expect = { outcome = "block", rule = "read-walls", code = "class_denied" }
+
+[[case]]
+name = "the main session's shell read of a scenario through a name the command assigned is refused"
+project = "story-after-red"
+payload = "PreToolUse/bash-main.json"
+set = { "cwd" = "{root}", "tool_input.command" = "D=.factory; cat \"$D/holdout/HS-001.md\"" }
+expect = { outcome = "block", rule = "read-walls", code = "class_denied" }
+
+[[case]]
 name = "the implementer's vsdd list of the holdout kind is refused"
 project = "story-after-red"
 payload = "PreToolUse/bash-agent.json"

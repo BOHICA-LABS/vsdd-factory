@@ -1,0 +1,14 @@
+[
+ {
+  "id": "ORCH-1644",
+  "outcome": "not-fixed",
+  "what_was_done": "The memo on Ctx.classes_of does not cut what the landed time test measures. The test's own measure, printed by a scratch probe through the queue (best of five each way, twenty and ten conditionals): mark 0.130/0.126 s and 0.132/0.129 s added (bound 0.150/0.153); the same tree with the memo removed (the two lines `if cached is not None: return cached` deleted) 0.132/0.129 and 0.131/0.129 (bound 0.154/0.155); since 0.127/0.125 and 0.137/0.125 (bound 0.159/0.157); base 0.108/0.103 and 0.102/0.102. The memo cuts the threaded and the unthreaded call alike (twenty: with 0.250 -> 0.222 s, without 0.118 -> 0.092 s), so the read side's added share over the base (about 0.025 s, ratio about 1.25, as the report's 0.170/0.137) is unchanged: the threaded literals are distinct paths and miss a memo keyed by (path, where). The landed test passes alone 3/3 at the mark today, but also 3/3 alone on since and 1/1 at the mark with the memo removed: no test fails without the cut, and under the report's conditions the mark answers as since did. Sentence B named a memo of what the class question computes again for every path (the project, the configuration, the policy tables); the one built memoises whole answers. The module-level `_CALL_MEMO = {}` stands unused in model.py for the break row alone.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/model.py (::Ctx.classes_of, _CALL_MEMO); the read side's added cost in next/plugins/vsdd-factory/py/vsdd/hooks/reads.py and rules/read_walls.py"
+ },
+ {
+  "id": "ORCH-1645",
+  "outcome": "not-fixed",
+  "what_was_done": "Fixed for the class block (every form of (R8) measured: no holdout file named, the typed twin byte for byte as on since), but not for the stray_state_path block that ::_path_block makes for a target the reader made, which sentence E names as part of the fix: `shown` is handed to _class_block alone. In a story worktree that holds a stray `.factory/holdout/HS-777.md`, as the implementer from the worktree, `cat .factory/hold*/*.md` (base, since and mark alike) and `D=.factory; cat \"$D\"/holdout/HS-7?7.md` (since and mark) answer `Why: <root>/.worktrees/S-9.31/.factory/holdout/HS-777.md is a .factory path inside a linked worktree; the state directory is at <root>/.factory/holdout/HS-777.md.` and the fix line `Read <root>/.factory/holdout/HS-777.md.`: an expanded name, and a path under the holdout the command did not type. `D=.factory; cat \"$D/cycles/c-1/cycle.json\"` names the resolved path the same way. No test plays the stray block with a made target.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (::_path_block, the stray_state_path block)"
+ }
+]

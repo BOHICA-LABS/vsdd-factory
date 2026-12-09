@@ -1,0 +1,14 @@
+[
+ {
+  "id": "co-final-product-304-X1",
+  "outcome": "fixed",
+  "what_was_done": "TESTS ONLY (the report's repair). The round's rows named one kind of resolved word: a plain ASCII relative path of one or two references under an upper-case name. Nine breaks of hooks/reads.py::_variants keyed to another property of the word the names make left the round's file green while the implementer read a scenario through a name: a blank in the resolved word, a hidden file, a glob behind the name, a resolved word of forty characters or more, a word that is not ASCII, a word of three references, a climb, a lower-case name, an absolute literal. Nine hook rows through the real hook entry with the whole registry, each exit 10 read-walls/class_denied (each exit 0 with the resolution dropped, as on the base); five break rows (the blank, the hidden file, the glob, three references, the absolute literal), each naming its one row; the four other breaks were laid by the breaks tool from the report's own table and each turns its row red (U/.check/co-final-product-304-report/out/repair-verified-row-by-row.txt). test_hook_row replaces {root} by the project's root for the one absolute row. No landed assertion moved.",
+  "where": "next/tests/hooks/test_read_side_names.py (HOOK_ROWS, test_hook_row); next/tests/hooks/read_side_names_breaks.json (five rows)"
+ },
+ {
+  "id": "co-final-product-304-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "TESTS ONLY (the report's repair). The row rsn-r2-value-partitions-the-typed-word no longer names the env row, which its break does not turn (measured: NOT HELD with that test alone), and its why says so; the env row is named by rsn-assignment-value-variants-dropped, whose break turns it (measured: held with that test alone). `file`, `old` and `new` of both rows untouched.",
+  "where": "next/tests/hooks/read_side_names_breaks.json"
+ }
+]

@@ -1,0 +1,42 @@
+[
+ {
+  "id": "co-final-product-304-r2-C1-1",
+  "origin": "co-final-product-304-r2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py (::_segment_targets R3, ::_whole_call_stream_targets); next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (::_made_shown, the stream loop of ::_bash)",
+  "problem": "Caused by the fix of ORCH-1645. For a target the reader made from a redirect's word, the Why names the segment's text, which the parse holds without its redirects, so it names the program and not the refused word. Measured through the real hook, whole registry, four files in the holdout: `D=.factory; wc -l < \"$D/holdout/HS-001.md\"` (implementer) answers `Why: wc -l is in the holdout class, which the vsdd-factory:implementer caller may not read.`; `cat /dev/stdin < .factory/ho*/HS-001.md` (implementer, the stream loop) answers `Why: cat /dev/stdin is in the holdout class ...`; `D=.factory; while read -r l; do echo \"$l\"; done < \"$D\"/holdout/HS-00?.md` (adversary) answers `Why: done is in the holdout class ...`. The typed twin `wc -l < .factory/holdout/HS-001.md` names the redirect's word (`Why: .factory/holdout/HS-001.md is in the holdout class ...`; _mentions hands redirect.target to _class_block at read_walls.py:2036). Exit and tag are right (10, read-walls/class_denied) and no holdout file is named. The stream loop's own change has no test: with `_made_shown` dropped from the stream loop (the confirmer's break c-stream-why-target), the round's hook files and tests/hooks/test_rule_tables.py read 964 passed, 0 failed.",
+  "proposed_resolution": "Show the redirect's own word for a made redirect target, as the typed twin does: reads.py::_segment_targets (R3) and ::_whole_call_stream_targets record (redirect.target, redirect.target) as the origin pair, or read_walls.py::_made_shown answers the typed word when the segment's text does not hold it. Tests in next/tests/hooks/test_read_side_names.py, implementer and adversary: the three forms above answer 10 read-walls/class_denied with `$D/holdout/HS-001.md is in the holdout class` (or the glob word) in the Why, and no `wc -l is in`, `cat /dev/stdin is in`, `done is in` or `HS-000.md`; one of them a stream-name form, so that the stream loop's line is held. Break row: the producer of a redirect target set back to the segment's text.",
+  "packages": ["S1"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-304-r2-C1-2",
+  "origin": "co-final-product-304-r2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (::_path_block, ::_class_block, ::_walled_spike)",
+  "problem": "Caused by the fix of ORCH-1645. _class_block now finds the walled spike from `shown`, which for a made target is the segment's text: the spike is found only when the text holds the kept worktree's own path, so a glob or name form at a walled spike's kept worktree loses the spike's reading. Measured with test_spike_walled_worktree.py::walled_project (implementer, read-walls and spike-bounds rows): `cat '<root>'/.claude/worktrees/*/secret.md` answers on the mark `Why: cat <root>/.claude/worktrees/*/secret.md is in the holdout class, which the vsdd-factory:implementer caller may not read.`, on since `Why: <root>/.claude/worktrees/kept x é/secret.md is in the kept worktree of walled spike SP-001, read as the holdout class; ...`; `D='<root>/.claude/worktrees'; cat \"$D\"/*/secret.md` the same. Exit, tag and remedy are the same; the text no longer says the place is a walled spike's kept worktree.",
+  "proposed_resolution": "Judge the spike from the path and show the typed text: _path_block calls `_class_block(ctx, row, hits[0], shown or path, judged=path)`, and _class_block asks `_walled_spike(ctx, row, judged if judged is not None else shown)`, keeping `shown` for the sentence. Test: in a walled_project world, the two forms above answer `is in the kept worktree of walled spike SP-001, read as the holdout class` and do not hold `kept x é/secret.md`. Break row: _walled_spike fed `shown` again.",
+  "packages": ["S1"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-304-r2-C1-3",
+  "origin": "co-final-product-304-r2, confirmation",
+  "severity": "major",
+  "where": "next/tests/hooks/walls_rule_breaks.json (rows orch45-placements, orch45-read-targets); next/tests/unit/co_final_product_42_breaks.json (row cfp42-stream-fault-except-restored); next/plugins/vsdd-factory/py/vsdd/hooks/reads.py (::stream_redirect_targets)",
+  "problem": "The pass changed three rows of two break tables that are not on the unit's lines, and neither the account nor the outcome file says so: walls_rule_breaks.json (fix-walls-rule's own, fix-holdout-git-wall holds a hunk) rows orch45-placements and orch45-read-targets; co_final_product_42_breaks.json (co-final-product-42's own) row cfp42-stream-fault-except-restored. Their anchors had to move with the code (tests/lint/test_breaks_rows_stand.py asks every row's old to stand once), but the notes say a file off the lines is named and left. The moved cfp42 row no longer breaks what its first test guards: its old is only the `origins` return of stream_redirect_targets, and the new `if origins is None:` branch (kept so that the landed two-argument monkeypatch still works) is left alone; with the row applied by hand, test_a_fault_of_the_stream_question_propagates PASSES and only test_a_fault_of_the_stream_question_is_the_rules_error fails (its docstring says the break fails it). The two orch45 rows applied by hand still hold (test_walls_rule_depth.py::test_unplaced_segments_are_judged_at_placements, test_walls_read_rule.py::test_unplaced_working_directory_is_judged fail).",
+  "proposed_resolution": "The orchestrating session rules path lines for the three rows, or leaves them to their holders at the join, and the pass's outcome names each with its old and new. The cfp42 row's old and new take both returns of reads.py::stream_redirect_targets (the whole `if origins is None: ... return ...` body wrapped in the restored try/except), so that both named tests fail on it. Measure with run_breaks.py over both tables.",
+  "packages": ["S1", "H3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-304-r2-C1-4",
+  "origin": "co-final-product-304-r2, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py (::recursive_roots, the loop that adds the resolved directories); next/tests/hooks/test_read_side_names.py",
+  "problem": "The resolved half of (R1), the existing directories the names add beside the typed roots, has no test. With the loop removed (`for target in _segment_targets(seg, home, depth=0): if os.path.isdir(target) and target not in roots: roots.append(target)`, the confirmer's break c-resolved-roots-dropped), the round's hook files and tests/hooks/test_rule_tables.py read 964 passed, 0 failed. What the loop does, through the real hook with the whole registry: `D=.; grep -rn x .factory/holdout \"$D\"` (holdout evaluator) and `D=.; find .factory/holdout \"$D\" -name x` (scenario reviewer) answer 10 read-walls/ancestor_search at the mark and on since, as their typed twin `grep -rn x .factory/holdout .` does on base, since and mark; with the loop removed both answer exit 0.",
+  "proposed_resolution": "Add rows to next/tests/hooks/test_read_side_names.py::HOOK_ROWS for both readers of the holdout: the two forms above, 10 with read-walls/ancestor_search; add a break row in read_side_names_breaks.json that drops the loop, held by those rows.",
+  "packages": ["S1", "H3"],
+  "on_slice_path": false
+ }
+]

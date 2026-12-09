@@ -65,13 +65,13 @@
   {
     "id": "cfp42-stream-fault-except-restored",
     "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
-    "old": "    return tuple(_whole_call_stream_targets(call, home))",
-    "new": "    try:\n        return tuple(_whole_call_stream_targets(call, home))\n    except Exception:\n        return ()",
+    "old": "    if origins is None:\n        return tuple(_whole_call_stream_targets(call, home))\n    return tuple(_whole_call_stream_targets(call, home, origins))",
+    "new": "    try:\n        if origins is None:\n            return tuple(_whole_call_stream_targets(call, home))\n        return tuple(_whole_call_stream_targets(call, home, origins))\n    except Exception:\n        return ()",
     "tests": [
       "tests/unit/test_co_final_product_42_round.py::test_a_fault_of_the_stream_question_propagates",
       "tests/unit/test_co_final_product_42_round.py::test_a_fault_of_the_stream_question_is_the_rules_error"
     ],
-    "why": "the except restored: a fault of the stream question answers 'no targets' and the hook passes the command unjudged instead of blocking rule_error (finding widen-agents-reviewers-r6-C2-2, the orchestrating session's ruling of 2026-11-30)"
+    "why": "the except restored around both returns of the stream question: a fault of the stream question answers 'no targets' whichever branch took it, and the hook passes the command unjudged instead of blocking rule_error (finding widen-agents-reviewers-r6-C2-2, the orchestrating session's ruling of 2026-11-30; the two-argument branch kept for the landed monkeypatch broke beside the routed one, co-final-product-304-r2-C1-3)"
   },
   {
     "id": "cfp42-world-walk-row-wrong-order",

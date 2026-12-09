@@ -141,22 +141,26 @@ def is_process_device(text: str) -> bool:
     return False
 
 
-def classes_of(path, project, where=None, plugin_root: str = "") -> tuple[str, ...]:
+def classes_of(path, project, where=None, plugin_root: str = "",
+               classes: dict | None = None) -> tuple[str, ...]:
     """The classes of ``path`` in ``project``: the matched classes, then the
     computed ones, of the literal and the resolved form of the path taken
     together. ``project`` is the context's project (a
     :class:`vsdd.project.Project`); ``where`` is the call's effective
     directory for ``own-worktree``; ``plugin_root`` is the platform's
     ``CLAUDE_PLUGIN_ROOT`` when it gave one. A process-relative name is
-    judged by its spelling alone (ORCH-145)."""
+    judged by its spelling alone (ORCH-145). ``classes`` is the shipped
+    class table the caller parsed for its own call (the hook's context
+    hands it down, ORCH-1644 (T1)); ``None`` lets the product branch load
+    the table, as every other caller answers."""
     if is_process_device(path):
         return ("outside",)
     if project is not None:
         tables()  # a table that does not load is a refusal on every branch
     forms = _forms(Path(os.path.abspath(path)), project)
-    names = _classify(forms[0], project, where, plugin_root)
+    names = _classify(forms[0], project, where, plugin_root, classes=classes)
     for form in forms[1:]:
-        names = _union(names, _classify(form, project, where, plugin_root))
+        names = _union(names, _classify(form, project, where, plugin_root, classes=classes))
     return tuple(names)
 
 
@@ -485,7 +489,8 @@ def _anchored(literal: Path, project) -> Path | None:
     return anchored if _under(anchored, root) else None
 
 
-def _classify(abs_path: Path, project, where, plugin_root: str) -> list[str]:
+def _classify(abs_path: Path, project, where, plugin_root: str,
+              classes: dict | None = None) -> list[str]:
     """The classes of one absolute path form: the matched classes, then the
     computed ones. ``project`` first, then ``tmp``, then ``outside``; a path
     of the project is never ``tmp`` and never ``outside``."""
@@ -504,7 +509,7 @@ def _classify(abs_path: Path, project, where, plugin_root: str) -> list[str]:
             if globbed:
                 names.extend(globbed)
             else:
-                names.extend(_product_classes(abs_path, project, root))
+                names.extend(_product_classes(abs_path, project, root, classes=classes))
             if in_project:
                 names.append("project")
         if _in_own_worktree(abs_path, root, where) or _under_roots(abs_path, where, root, project):
@@ -830,14 +835,18 @@ def _on_disk(path: Path, root: Path, listing: dict) -> Path:
     return root.joinpath(*parts)
 
 
-def _product_classes(resolved: Path, project, root: Path) -> list[str]:
+def _product_classes(resolved: Path, project, root: Path,
+                     classes: dict | None = None) -> list[str]:
     """The product class by S1's precedence, or ``unclassified``. A fault of
     the table ``path_class`` loads is a refusal, not a crash (the finding
-    S3R-hook-runner-b-5 probe: ``FileNotFoundError: classes.toml missing``)."""
+    S3R-hook-runner-b-5 probe: ``FileNotFoundError: classes.toml missing``).
+    ``classes`` is the shipped table handed down by a caller that parsed it
+    for its own call; ``None`` loads it in :func:`path_class`, as today."""
     from ..project import path_class
 
     try:
-        product = path_class(resolved, root=root, config=project.config)
+        product = path_class(resolved, root=root, config=project.config,
+                             classes=classes)
     except (OSError, ValueError) as exc:  # FileNotFoundError, TOMLDecodeError
         raise PolicyInvalid(f"the class table does not load: {exc}") from exc
     return [product if product is not None else "unclassified"]

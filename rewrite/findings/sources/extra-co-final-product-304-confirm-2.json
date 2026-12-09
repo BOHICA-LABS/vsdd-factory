@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-304-C2-1",
+  "origin": "co-final-product-304, confirmation",
+  "severity": "minor",
+  "where": "next/tests/hooks/read_side_names_breaks.json",
+  "problem": "Caused by this pass's fix of co-final-product-304-C1-2. The new breaks row rsn-r2-value-partitions-the-typed-word names tests/hooks/test_read_side_names.py::test_hook_row[r-implementer-env-value-through-name] as a guard, and its why says the env twin `D=.factory; env P=\"$D/holdout/HS-001.md\" true` passes the read wall unmeasured under the break. Measured by the confirmer in a scratch export of the mark, through the queue, test_read_side_names.py whole: under that break only test_hook_row[r-implementer-export-value-through-name] and test_an_assembled_word_is_read_through_the_name fail; the env row stays green (10 read-walls/class_denied). The parse unwraps `env`, so `P=...` is a leading assignment of `true` and is read on the assignment path: under the break rsn-assignment-value-variants-dropped the env row does go red (with r-implementer-assignment-value-through-name, r-implementer-assignment-value-many-literals and test_an_assembled_word_is_read_through_the_name). The table still holds 7 of 7, because the tool counts a row held when any named test fails, so the env form is guarded, but by another row than the one that names it, and the row's why states an effect the break does not have. The fixer's account says 'the new rows go red under each break', which is not true for the env row.",
+  "proposed_resolution": "In next/tests/hooks/read_side_names_breaks.json: in row rsn-r2-value-partitions-the-typed-word, drop `tests/hooks/test_read_side_names.py::test_hook_row[r-implementer-env-value-through-name]` from tests, and in its why change '`D=.factory; export P=\"$D/holdout/HS-001.md\"` and its env twin pass the read wall unmeasured again' to '`D=.factory; export P=\"$D/holdout/HS-001.md\"` passes the read wall unmeasured again'. Add `tests/hooks/test_read_side_names.py::test_hook_row[r-implementer-env-value-through-name]` to the tests of row rsn-assignment-value-variants-dropped, which turns it red. Leave old and new as they are. Run the table whole with run_breaks.py: 7 of 7 held, and under each row every hook row it names fails.",
+  "packages": ["H3"],
+  "on_slice_path": false
+ }
+]

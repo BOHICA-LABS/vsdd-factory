@@ -204,8 +204,8 @@ def _patch_read_drop(copy: Path) -> None:
     text += (
         "\n\n# the round's stand-in: the reader forgets the last target\n"
         "_prior_read_targets = read_targets\n"
-        "def read_targets(seg, home=\"\"):\n"
-        "    return tuple(_prior_read_targets(seg, home)[:-1])\n"
+        "def read_targets(seg, home=\"\", origins=None):\n"
+        "    return tuple(_prior_read_targets(seg, home, origins)[:-1])\n"
     )
     reads.write_text(text, encoding="utf-8")
 

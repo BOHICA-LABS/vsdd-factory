@@ -63,8 +63,8 @@
   {
     "id": "orch45-placements",
     "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
-    "old": "        for where in placements:\n            placed = dataclasses.replace(segment, where=where) if unplaced else segment\n            for target in reads.read_targets(placed, _home(ctx)):\n                block = _path_block(ctx, row, target)\n                if block is not None:\n                    return block",
-    "new": "        for where in placements:\n            placed = segment\n            for target in reads.read_targets(placed, _home(ctx)):\n                block = _path_block(ctx, row, target)\n                if block is not None:\n                    return block",
+    "old": "        for where in placements:\n            placed = dataclasses.replace(segment, where=where) if unplaced else segment\n            origins: dict = {}\n            for target in reads.read_targets(placed, _home(ctx), origins):\n                block = _path_block(ctx, row, target, _made_shown(origins, target))\n                if block is not None:\n                    return block",
+    "new": "        for where in placements:\n            placed = segment\n            origins: dict = {}\n            for target in reads.read_targets(placed, _home(ctx), origins):\n                block = _path_block(ctx, row, target, _made_shown(origins, target))\n                if block is not None:\n                    return block",
     "tests": [
       "tests/hooks/test_walls_rule_depth.py::test_unplaced_segments_are_judged_at_placements"
     ],
@@ -155,7 +155,7 @@
   {
     "id": "orch45-read-targets",
     "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
-    "old": "            for target in reads.read_targets(placed, _home(ctx)):",
+    "old": "            for target in reads.read_targets(placed, _home(ctx), origins):",
     "new": "            for target in ():",
     "tests": [
       "tests/hooks/test_walls_read_rule.py::test_unplaced_working_directory_is_judged"

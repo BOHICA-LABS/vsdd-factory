@@ -825,7 +825,8 @@ def _holding_worktree_root(path: Path) -> Path | None:
         current = parent
 
 
-def compiled_class_globs(stop: str | None, data: dict) -> list[tuple[str, list]]:
+def compiled_class_globs(stop: str | None, data: dict,
+                         classes: dict | None = None) -> list[tuple[str, list]]:
     """The compiled globs of every class that precedes ``stop`` in
     ``[_product].precedence``, each class's globs read from ``data`` by the
     class's ``from_config`` (policy classes.toml) and compiled by
@@ -838,7 +839,8 @@ def compiled_class_globs(stop: str | None, data: dict) -> list[tuple[str, list]]
     from .globs import glob_regex
     from .policy import load as load_policy
 
-    classes = load_policy("classes")
+    if classes is None:
+        classes = load_policy("classes")
     rows: list[tuple[str, list]] = []
     for name in classes["_product"]["precedence"]:
         if stop is not None and name == stop:
@@ -850,7 +852,8 @@ def compiled_class_globs(stop: str | None, data: dict) -> list[tuple[str, list]]
     return rows
 
 
-def path_class(path, *, root=None, config=None) -> str | None:
+def path_class(path, *, root=None, config=None,
+               classes: dict | None = None) -> str | None:
     """The product class of an absolute path, by ``[_product].precedence``
     (state-core.md 3.4).
 
@@ -859,7 +862,9 @@ def path_class(path, *, root=None, config=None) -> str | None:
     no glob matches, when the path is in no project, or when it is under
     ``.factory/``. ``root`` and ``config`` spare a caller that has them the
     search and the load (the hook passes both); when ``path_class`` loads the
-    file itself, an invalid one raises ``ConfigError``.
+    file itself, an invalid one raises ``ConfigError``. ``classes`` hands the
+    shipped class table down (the hook's context parsed it for its own call,
+    ORCH-1644 (T1)); ``None`` loads the table here, as today.
     """
     from .config import ConfigError  # re-exported name, kept close to its use
     from .config import load as load_config
@@ -922,8 +927,8 @@ def path_class(path, *, root=None, config=None) -> str | None:
     if not posix or posix == ".":
         return None
 
-    classes = compiled_class_globs(None, data)
-    for name, regexes in classes:
+    rows = compiled_class_globs(None, data, classes)
+    for name, regexes in rows:
         for regex in regexes:
             if regex.fullmatch(posix):
                 return name

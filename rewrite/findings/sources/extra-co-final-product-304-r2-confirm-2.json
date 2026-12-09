@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-304-r2-C2-1",
+  "origin": "co-final-product-304-r2, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/model.py",
+  "problem": "Caused by the fix of ORCH-1644. The new memo on Ctx.spike_at (key (\"spike_at\", str(directory)) on the call's own _cache) has no test, and no break row holds it. The ruling's memo bound asks for a red-first test and a break row that keeps the memo at module level, and the fixer gave them for story_at alone. Two breaks applied by hand in an export of the mark cbca7916 turn no test. (1) The spike_at memo kept in the module-level _CALL_MEMO, so it outlives the call: 797 passed over tests/hooks/test_read_side_names.py and tests/hooks/test_fix_shell_variable_targets.py, and 186 passed (1 skipped) over tests/hooks/test_ctx.py, test_rules_bash_destructive.py, test_rules_bash_git.py, test_spike_bounds_rule.py and test_spike_bounds_walls.py. (2) The key collapsed to (\"spike_at\",), so every directory of one call gets the first directory's answer: the same 797 and 186 passed. Its twin on story_at is held: the collapsed story key turns test_fix_worktree_by_place.py::test_g2_a_platform_worktree_is_still_classed_by_its_branch and test_liveness.py::test_lock_refresh_belongs_by_run_and_story, and the module-level story memo turns test_the_story_detection_is_kept_for_one_call_alone.",
+  "proposed_resolution": "In tests/hooks/test_read_side_names.py, add a twin of test_the_story_detection_is_kept_for_one_call_alone for spike_at. Count project.detect calls: a second question in one Ctx does not walk again, and a new Ctx asks again. In one Ctx, two directories (one in a spike's worktree, one not) each get their own answer. Add one break row rsn-spike-memo-outlives-the-call to next/tests/hooks/read_side_names_breaks.json that keeps the memo at module level, held by that test. If the spike_at memo is not kept as part of the cut, remove it instead.",
+  "packages": ["S1"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-304-r2-C2-2",
+  "origin": "co-final-product-304-r2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+  "problem": "Caused by the fix of ORCH-1645. In ::_path_block's new branch for a made target, `state_dir = str(root / \".factory\") if root is not None else str(stray)` has an else that is never reached. paths.stray_state_path answers None when project is None, and root is None only in that case, so a non-None stray always comes with a root. The dead fallback is also the wrong answer if it were ever reached: the Why and the remedy would then name the mapped file (for example <root>/.factory/holdout/HS-777.md), which is exactly what ORCH-1645 forbids for a made target.",
+  "proposed_resolution": "Drop the conditional: `state_dir = str(root / \".factory\")`. Or, if a fallback is wanted, derive the state directory from `stray` cut at its `.factory` component, never `stray` itself. The existing rows of test_the_stray_block_names_the_word_as_typed keep holding it.",
+  "packages": ["S1"],
+  "on_slice_path": false
+ }
+]

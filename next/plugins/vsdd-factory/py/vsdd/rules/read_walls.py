@@ -191,9 +191,12 @@ def _allow_list(row):
     return row.get("read_allow", []) or []
 
 
-def _path_block(ctx, row, path):
+def _path_block(ctx, row, path, shown=None):
     """The judgments of one path in order: the invalid configuration (D12),
-    check 5 and the class denial (D3, D4). ``None`` when the path passes."""
+    check 5 and the class denial (D3, D4). ``None`` when the path passes.
+    ``shown`` is the text the Why names for the path when it refuses — the
+    word as the command typed it, for a target the reader made
+    (ORCH-1645); the path itself when it is none."""
     project = ctx.project
     root = Path(os.path.realpath(project.root)) if project is not None else None
     if project is not None:
@@ -209,6 +212,17 @@ def _path_block(ctx, row, path):
                 )
     stray = paths.stray_state_path(path, project)
     if stray is not None:
+        if shown and shown != path:
+            # a target the reader made (ORCH-1645): the Why names the word as
+            # the command typed it, and the remedy names the state directory
+            # itself, never the mapped file's own path
+            state_dir = str(root / ".factory")
+            return _block(
+                "stray_state_path",
+                f"{shown} is a .factory path inside a linked worktree; the state "
+                f"directory is at {state_dir}.",
+                f"Read {state_dir}.",
+            )
         return _block(
             "stray_state_path",
             f"{path} is a .factory path inside a linked worktree; the state "
@@ -218,8 +232,22 @@ def _path_block(ctx, row, path):
     names = ctx.classes_of(_judged(path))
     hits = reads.denied(names, _deny_list(ctx, row), _allow_list(row), tables().classes)
     if hits:
-        return _class_block(ctx, row, hits[0], path)
+        return _class_block(ctx, row, hits[0], shown or path, judged=path)
     return None
+
+
+def _made_shown(origins: dict, target: str) -> str:
+    """The text the Why names for ``target``: the segment as the command
+    typed it, when the target is one the reader made — a word resolved
+    through a name or expanded from a glob — and the target's own path when
+    the command typed that path (ORCH-1645; the origins of
+    ``reads.read_targets``): a refusal names no file under the holdout the
+    command did not type, and a typed word refused as typed reads as it
+    does without the reader's own targets."""
+    word, _text = origins.get(target, ("", ""))
+    if word and ("$" in word or "*" in word or "?" in word or "[" in word):
+        return _text or target
+    return target
 
 
 def _judged(path):
@@ -233,14 +261,20 @@ def _judged(path):
     return path
 
 
-def _class_block(ctx, row, cls: str, shown) -> Block:
+def _class_block(ctx, row, cls: str, shown, judged=None) -> Block:
     fix = _F_LOCKED
     deny = _deny_list(ctx, row)
     if cls == "cache":
         fix = _F_CACHE
     elif cls == "runs" and "reviews" not in deny:
         fix = _F_RUNS
-    spike = _walled_spike(ctx, row, shown) if cls == "holdout" else None
+    # the walled spike is found from the judged path (a made target's
+    # ``shown`` is the command's own text and holds no worktree's name), the
+    # sentence keeps ``shown`` either way (co-final-product-304-r2-C1-2)
+    spike = (
+        _walled_spike(ctx, row, judged if judged is not None else shown)
+        if cls == "holdout" else None
+    )
     if spike is not None:
         return _block(
             "class_denied",
@@ -1301,8 +1335,9 @@ def _bash(ctx, row) -> Block | None:
     # the command opens is a read target, judged once for the whole command,
     # before the segments — a stream name reads the redirects of every
     # segment, and the reader answers paths and never a verdict
-    for target in reads.stream_redirect_targets(command.segments, _home(ctx)):
-        block = _path_block(ctx, row, target)
+    origins: dict = {}
+    for target in reads.stream_redirect_targets(command.segments, _home(ctx), origins):
+        block = _path_block(ctx, row, target, _made_shown(origins, target))
         if block is not None:
             return block
     # ORCH-45 (b): a shell string the parse could not enter is judged by what
@@ -1371,8 +1406,9 @@ def _bash(ctx, row) -> Block | None:
             return block
         for where in placements:
             placed = dataclasses.replace(segment, where=where) if unplaced else segment
-            for target in reads.read_targets(placed, _home(ctx)):
-                block = _path_block(ctx, row, target)
+            origins: dict = {}
+            for target in reads.read_targets(placed, _home(ctx), origins):
+                block = _path_block(ctx, row, target, _made_shown(origins, target))
                 if block is not None:
                     return block
         block = _vsdd(ctx, row, segment)

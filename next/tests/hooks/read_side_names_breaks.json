@@ -1,0 +1,602 @@
+[
+ {
+  "id": "rsn-arg-variants-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+  "old": "        for word in _variants(arg, readings):\n            # R4: a file: address in the word, read beside the word itself — the\n",
+  "new": "        for word in [arg]:\n            # R4: a file: address in the word, read beside the word itself — the\n",
+  "tests": [
+   "tests/hooks/test_read_side_names.py::test_hook_row[r-implementer-assembled]",
+   "tests/hooks/test_read_side_names.py::test_hook_row[r-main-assembled-semi]",
+   "tests/hooks/test_read_side_names.py::test_an_assembled_word_is_read_through_the_name"
+  ],
+  "why": "The resolution is dropped for a read word of the arguments: `D=.factory; cat \"$D/holdout/HS-001.md\"` passes the read wall unmeasured again (ORCH-625)."
+ },
+ {
+  "id": "rsn-redirect-variant-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+  "old": "            for word in _variants(redirect.target, readings):\n                _collect_text(\n                    found, word, where, home, origins, (redirect.target, redirect.target))\n",
+  "new": "            _collect_text(\n                found, redirect.target, where, home, origins,\n                (redirect.target, redirect.target))\n",
+  "tests": [
+   "tests/hooks/test_read_side_names.py::test_hook_row[r-implementer-redirect-through-name]",
+   "tests/hooks/test_read_side_names.py::test_an_assembled_word_is_read_through_the_name"
+  ],
+  "why": "The resolution is dropped for an input redirect's target: `D=.factory; cat < \"$D/holdout/HS-001.md\"` reads the denied scenario unmeasured again."
+ },
+ {
+  "id": "rsn-redirect-origin-segment-text",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+  "old": "            for word in _variants(redirect.target, readings):\n                _collect_text(\n                    found, word, where, home, origins, (redirect.target, redirect.target))\n",
+  "new": "            for word in _variants(redirect.target, readings):\n                _collect_text(\n                    found, word, where, home, origins, (redirect.target, producer))\n",
+  "tests": [
+   "tests/hooks/test_read_side_names.py::test_a_made_redirect_target_names_the_redirects_word"
+  ],
+  "why": "The origin pair of a made redirect target records the segment's text in the place of the redirect's word, so the Why names the program (`wc -l is in the holdout class`) and not the refused word (co-final-product-304-r2-C1-1)."
+ },
+ {
+  "id": "rsn-stray-block-names-the-target",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+  "old": "        if shown and shown != path:\n            # a target the reader made (ORCH-1645): the Why names the word as\n            # the command typed it, and the remedy names the state directory\n            # itself, never the mapped file's own path\n            state_dir = str(root / \".factory\")\n            return _block(\n                \"stray_state_path\",\n                f\"{shown} is a .factory path inside a linked worktree; the state \"\n                f\"directory is at {state_dir}.\",\n                f\"Read {state_dir}.\",\n            )\n",
+  "new": "        if shown:\n            return _block(\n                \"stray_state_path\",\n                f\"{path} is a .factory path inside a linked worktree; the state \"\n                f\"directory is at {stray}.\",\n                f\"Read {stray}.\",\n            )\n",
+  "tests": [
+   "tests/hooks/test_read_side_names.py::test_the_stray_block_names_the_word_as_typed"
+  ],
+  "why": "The stray_state_path block names the target's own path again for a target the reader made: a glob behind a name at a linked worktree names a holdout file the command did not type, and the remedy sends the caller at it (ORCH-1645, sentence E)."
+ },
+ {
+  "id": "rsn-spike-found-from-shown",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+  "old": "    spike = (\n        _walled_spike(ctx, row, judged if judged is not None else shown)\n        if cls == \"holdout\" else None\n    )\n",
+  "new": "    spike = _walled_spike(ctx, row, shown) if cls == \"holdout\" else None\n",
+  "tests": [
+   "tests/hooks/test_read_side_names.py::test_a_walled_spike_is_found_for_a_made_target"
+  ],
+  "why": "The walled spike is found from `shown` again: for a made target `shown` is the command's own text, which holds no worktree's name, so a glob form at a walled spike's kept worktree loses the spike's reading (co-final-product-304-r2-C1-2)."
+ },
+ {
+  "id": "rsn-story-memo-outlives-the-call",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/model.py",
+  "old": "        key = (\"story_at\", str(directory))\n        found = self._cache.get(key, _MISSING)\n        if found is not _MISSING:\n            return found\n        detected = _project.detect(directory)\n        if detected is None or detected.worktree is None:\n            self._cache[key] = None\n            return None\n        if detected.worktree.kind == \"story\":\n            answer = detected.worktree.id\n        else:\n            answer = None\n        self._cache[key] = answer\n        return answer\n",
+  "new": "        store = globals().setdefault(\"_CALL_MEMO\", {})\n        key = (\"story_at\", str(directory))\n        found = store.get(key, _MISSING)\n        if found is not _MISSING:\n            return found\n        detected = _project.detect(directory)\n        if detected is None or detected.worktree is None:\n            store[key] = None\n            return None\n        if detected.worktree.kind == \"story\":\n            answer = detected.worktree.id\n        else:\n            answer = None\n        store[key] = answer\n        return answer\n",
+  "tests": [
+   "tests/hooks/test_read_side_names.py::test_the_story_detection_is_kept_for_one_call_alone"
+  ],
+  "why": "The story detection's memo is kept on a module dictionary a second hook call in the same process reads: two calls on one tree, the worktree's story changed between them, answer by the first call's walk (ORCH-1644, (R2) — the answers of one hook call are kept for that call alone)."
+ },
+ {
+  "id": "rsn-resolved-roots-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+  "old": "    for target in _segment_targets(seg, home, depth=0):\n        if os.path.isdir(target) and target not in roots:\n            roots.append(target)\n    return tuple(roots)\n",
+  "new": "    return tuple(roots)\n",
+  "tests": [
+   "tests/hooks/test_read_side_names.py::test_hook_row[r-holdout-evaluator-recursive-resolved-second-root]",
+   "tests/hooks/test_read_side_names.py::test_hook_row[r-scenario-reviewer-recursive-resolved-second-root]"
+  ],
+  "why": "The resolved half of the recursive roots is dropped: the existing directories the names resolve to are no roots beside the typed ones, and a recursive reader whose second root stands in the typed words is judged by the typed folder alone, weaker than its base (ORCH-1643 (R1)'s resolved half, co-final-product-304-r2-C1-4)."
+ },
+ {
+  "id": "rsn-assignment-value-variants-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+  "old": "    for _name, value in seg.assignments:\n        for word in _variants(value, readings):\n            _collect_both(found, word, where, home, origins, (value, producer))\n",
+  "new": "    for _name, value in seg.assignments:\n        _collect_both(found, value, where, home, origins, (value, producer))\n",
+  "tests": [
+   "tests/hooks/test_read_side_names.py::test_hook_row[r-implementer-assignment-value-through-name]",
+   "tests/hooks/test_read_side_names.py::test_hook_row[r-implementer-env-value-through-name]",
+   "tests/hooks/test_read_side_names.py::test_an_assembled_word_is_read_through_the_name"
+  ],
+  "why": "The resolution is dropped for a leading assignment's value: `D=.factory; P=$D/holdout/HS-001.md cat /etc/hosts` reads the denied scenario unmeasured again."
+ },
+ {
+  "id": "rsn-readings-cut-to-the-first-literal",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+  "old": "    held = _held(seg)\n    if not held:\n        return []\n    return _readings(dataclasses.replace(\n        seg, args=(*seg.args, *(value for _name, value in seg.assignments))\n    ), held)\n",
+  "new": "    held = _held(seg)\n    if not held:\n        return []\n    return [{name: values[0] for name, values in held.items()}]\n",
+  "tests": [
+   "tests/hooks/test_read_side_names.py::test_a_name_of_many_literals_is_read_at_every_literal"
+  ],
+  "why": "A name of several literals is read at its first only: the second arm's assembly (`D=.factory/holdout; cat \"$D/holdout/HS-001.md\"`) names no path the reader returns."
+ },
+ {
+  "id": "rsn-r2-value-partitions-the-typed-word",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+  "old": "            if \"=\" in word and not word.startswith(\"-\"):\n                name, _sep, value = word.partition(\"=\")\n",
+  "new": "            if \"=\" in word and not word.startswith(\"-\"):\n                name, _sep, value = arg.partition(\"=\")\n",
+  "tests": [
+   "tests/hooks/test_read_side_names.py::test_hook_row[r-implementer-export-value-through-name]"
+  ],
+  "why": "The R2 value of a plain NAME=value argument word is partitioned from the typed argument, so its reading through the name is lost: `D=.factory; export P=\"$D/holdout/HS-001.md\"` passes the read wall unmeasured again (co-final-product-304-C1-2 (1)). Its env twin does not turn under this break: the parse unwraps `env` and the value is read as a leading assignment, which the row rsn-assignment-value-variants-dropped holds (co-final-product-304-C2-1)."
+ },
+ {
+  "id": "rsn-several-names-collapse",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+  "old": "    held = _held(seg)\n    if not held:\n        return []\n",
+  "new": "    held = _held(seg)\n    if len(held) != 1:\n        return []\n",
+  "tests": [
+   "tests/hooks/test_read_side_names.py::test_hook_row[r-implementer-two-names-tail]",
+   "tests/hooks/test_read_side_names.py::test_hook_row[r-implementer-two-names-middle]",
+   "tests/hooks/test_read_side_names.py::test_hook_row[r-main-two-names-tail]",
+   "tests/hooks/test_read_side_names.py::test_an_assembled_word_is_read_through_the_name"
+  ],
+  "why": "A word assembled from two known names is read through neither: `D=.factory; F=HS-001.md; cat \"$D/holdout/$F\"` and `D=.factory; H=holdout; cat \"$D/$H/HS-001.md\"` pass the read wall unmeasured again (co-final-product-304-C1-2 (2))."
+ },
+ {
+  "id": "rsn-assignment-values-out-of-the-readings",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+  "old": "    return _readings(dataclasses.replace(\n        seg, args=(*seg.args, *(value for _name, value in seg.assignments))\n    ), held)\n",
+  "new": "    return _readings(seg, held)\n",
+  "tests": [
+   "tests/hooks/test_read_side_names.py::test_hook_row[r-implementer-assignment-value-many-literals]"
+  ],
+  "why": "The readings are picked from the arguments and redirect targets alone, so a leading assignment's value that goes through a name of several literals is read at the name's first literal only: `if [ -d src ]; then D=src; else D=.factory; fi; P=\"$D/holdout/HS-001.md\" cat /etc/hosts` reads `src/holdout/HS-001.md` and no denied path (co-final-product-304-C1-5)."
+ },
+ {
+  "id": "rsn-a-resolved-word-with-a-blank-left-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+  "old": "        if resolved is not None:\n            words.append(resolved)",
+  "new": "        if resolved is not None and \" \" not in resolved:\n            words.append(resolved)",
+  "tests": [
+   "tests/hooks/test_read_side_names.py::test_hook_row[r-implementer-blank-in-the-name]"
+  ],
+  "why": "A word the names resolve is left out when it holds a blank: `D=.factory; cat \"$D/holdout/HS 2.md\"`, a scenario whose name holds a blank, passes the read wall unmeasured (co-final-product-304-X1)."
+ },
+ {
+  "id": "rsn-a-resolved-hidden-file-left-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+  "old": "        if resolved is not None:\n            words.append(resolved)",
+  "new": "        if resolved is not None and \"/.\" not in resolved:\n            words.append(resolved)",
+  "tests": [
+   "tests/hooks/test_read_side_names.py::test_hook_row[r-implementer-hidden-scenario]"
+  ],
+  "why": "A word the names resolve is left out when it names a hidden file: `D=.factory; cat \"$D/holdout/.HS-002.md\"`, a hidden scenario, passes the read wall unmeasured (co-final-product-304-X1)."
+ },
+ {
+  "id": "rsn-a-resolved-glob-left-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+  "old": "        if resolved is not None:\n            words.append(resolved)",
+  "new": "        if resolved is not None and \"*\" not in resolved:\n            words.append(resolved)",
+  "tests": [
+   "tests/hooks/test_read_side_names.py::test_hook_row[r-implementer-glob-behind-the-name]"
+  ],
+  "why": "A word the names resolve is left out when a glob stands behind the name: `D=.factory; cat \"$D\"/hold*/HS-001.md` is no longer expanded to the scenario and passes (co-final-product-304-X1)."
+ },
+ {
+  "id": "rsn-a-word-of-three-references-as-typed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+  "old": "    if not readings or \"$\" not in text:\n        return [text]",
+  "new": "    if not readings or \"$\" not in text or text.count(\"$\") > 2:\n        return [text]",
+  "tests": [
+   "tests/hooks/test_read_side_names.py::test_hook_row[r-implementer-three-names]"
+  ],
+  "why": "A word of three references is read as typed alone: `D=.factory; H=holdout; F=HS-001.md; cat \"$D/$H/$F\"` passes the read wall unmeasured (co-final-product-304-X1)."
+ },
+ {
+  "id": "rsn-an-absolute-resolved-word-left-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+  "old": "        if resolved is not None:\n            words.append(resolved)",
+  "new": "        if resolved is not None and not resolved.startswith(\"/\"):\n            words.append(resolved)",
+  "tests": [
+   "tests/hooks/test_read_side_names.py::test_hook_row[r-implementer-absolute-literal]"
+  ],
+  "why": "A word the names resolve is left out when it is absolute: a name that holds the project's own state directory (`<root>/.factory`) and a tail of `/holdout/HS-001.md` passes the read wall unmeasured (co-final-product-304-X1)."
+ },
+ {
+  "id": "rsn-typed-recursive-roots-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+  "old": "    typed = _segment_targets(seg, home, depth=0, resolve=False)\n    directories = [t for t in typed if os.path.isdir(t)]\n    if directories:\n        roots = _dedupe(directories)\n    else:\n        roots = [seg.where] if seg.where else []\n",
+  "new": "    roots = []\n",
+  "tests": [
+   "tests/hooks/test_read_side_names.py::test_hook_row[r-holdout-evaluator-recursive-plain]",
+   "tests/hooks/test_read_side_names.py::test_hook_row[r-scenario-reviewer-recursive-second-root]"
+  ],
+  "why": "The recursive roots are the resolved targets alone: the roots the typed words give — the segment's working directory among them — are dropped, and a recursive reader whose root word holds a name is judged by the resolved folder alone, weaker than its base (ORCH-1643)."
+ },
+ {
+  "id": "rsn-class-memo-outlives-the-call",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/model.py",
+  "old": "        store = self._cache\n",
+  "new": "        store = globals().setdefault(\"_CALL_MEMO\", {})\n",
+  "tests": [
+   "tests/hooks/test_read_side_names.py::test_the_class_question_is_kept_for_one_call_alone"
+  ],
+  "why": "The class question's memo is kept on a module dictionary a second hook call in the same process reads: two calls on one project, the configuration's class table changed between them, answer by the first call's table (ORCH-1644, sentence B — the memo lives on the call's own Ctx alone)."
+ },
+ {
+  "id": "rsn-the-why-names-the-target-again",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+  "old": "            for target in reads.read_targets(placed, _home(ctx), origins):\n                block = _path_block(ctx, row, target, _made_shown(origins, target))\n",
+  "new": "            for target in reads.read_targets(placed, _home(ctx), origins):\n                block = _path_block(ctx, row, target)\n",
+  "tests": [
+   "tests/hooks/test_read_side_names.py::test_the_why_names_the_word_as_typed",
+   "tests/hooks/test_read_side_names.py::test_the_typed_twins_why_is_untouched"
+  ],
+  "why": "The Why names the target's own path again for a target the reader made: a glob behind a name (`D=.factory; cat \"$D\"/holdout/HS-00?.md`) and the typed glob across the folder name a holdout file the command did not type (ORCH-1645)."
+ },
+ {
+  "id": "rsn-only-the-first-argument-resolved",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+  "old": "        for word in _variants(arg, readings):\n",
+  "new": "        for word in _variants(arg, readings if arg is args[0] else []):\n",
+  "tests": [
+   "tests/hooks/test_read_side_names.py::test_hook_row[r-implementer-second-argument]",
+   "tests/hooks/test_read_side_names.py::test_hook_row[r-implementer-middle-argument]",
+   "tests/hooks/test_read_side_names.py::test_hook_row[r-implementer-last-of-three-arguments]",
+   "tests/hooks/test_read_side_names.py::test_hook_row[r-implementer-second-word-of-one-name]"
+  ],
+  "why": "The names are resolved in a segment's first argument alone: `D=.factory; head -5 \"$D/holdout/HS-001.md\"`, a middle argument of diff, the last of cmp's three and the second of two words through one name are read as typed and the implementer's read of the scenario passes (exit 0 where the mark answers 10 read-walls/class_denied)."
+ },
+ {
+  "id": "rsn-only-the-last-argument-resolved",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+  "old": "        for word in _variants(arg, readings):\n",
+  "new": "        for word in _variants(arg, readings if arg is args[-1] else []):\n",
+  "tests": [
+   "tests/hooks/test_read_side_names.py::test_hook_row[r-implementer-middle-argument]"
+  ],
+  "why": "The names are resolved in a segment's last argument alone: the middle argument of `D=.factory; diff README.md \"$D/holdout/HS-001.md\" list.txt` is read as typed and the read passes."
+ },
+ {
+  "id": "rsn-nothing-resolved-behind-an-option-word",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+  "old": "        for word in _variants(arg, readings):\n",
+  "new": "        for word in _variants(arg, readings if not any(a.startswith(\"-\") for a in args[:args.index(arg)]) else []):\n",
+  "tests": [
+   "tests/hooks/test_read_side_names.py::test_hook_row[r-implementer-second-argument]",
+   "tests/hooks/test_read_side_names.py::test_hook_row[r-implementer-behind-the-double-dash]"
+  ],
+  "why": "A word behind an option word is read as typed: `head -5 \"$D/...\"` and `cat -- \"$D/...\"` pass for the implementer."
+ },
+ {
+  "id": "rsn-resolved-for-the-named-programs-alone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+  "old": "        for word in _variants(arg, readings):\n",
+  "new": "        for word in _variants(arg, readings if seg.program in (\"cat\", \"head\", \"export\", \"env\", \"true\", \"ls\", \"diff\", \"cmp\", \"dd\", \"curl\", \"sh\") else []):\n",
+  "tests": [
+   "tests/hooks/test_read_side_names.py::test_hook_row[r-implementer-program-by-its-path]",
+   "tests/hooks/test_read_side_names.py::test_hook_row[r-implementer-a-program-of-no-reader-name]"
+  ],
+  "why": "The names are resolved for a list of program words alone: a program called by its path (`/bin/cat`) and a program the list does not hold (`mytool`) read the scenario through the name."
+ },
+ {
+  "id": "rsn-a-resolved-word-with-a-tab-left-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+  "old": "        if resolved is not None:\n",
+  "new": "        if resolved is not None and \"\\t\" not in resolved:\n",
+  "tests": [
+   "tests/hooks/test_read_side_names.py::test_hook_row[r-implementer-tab-in-the-name]"
+  ],
+  "why": "A resolved word that holds a tab is left out: `D=.factory; cat \"$D/holdout/HS<tab>1.md\"` passes for the implementer."
+ },
+ {
+  "id": "rsn-a-resolved-word-with-a-single-quote-left-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+  "old": "        if resolved is not None:\n",
+  "new": "        if resolved is not None and \"'\" not in resolved:\n",
+  "tests": [
+   "tests/hooks/test_read_side_names.py::test_hook_row[r-implementer-single-quote-in-the-name]"
+  ],
+  "why": "A resolved word that holds a single quote is left out: `D=.factory; cat \"$D/holdout/HS'1.md\"` passes for the implementer."
+ },
+ {
+  "id": "rsn-a-resolved-word-with-a-double-quote-left-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+  "old": "        if resolved is not None:\n",
+  "new": "        if resolved is not None and '\"' not in resolved:\n",
+  "tests": [
+   "tests/hooks/test_read_side_names.py::test_hook_row[r-implementer-double-quote-in-the-name]"
+  ],
+  "why": "A resolved word that holds a double quote is left out: `D=.factory; cat \"$D/holdout/HS\\\"1.md\"` passes for the implementer."
+ },
+ {
+  "id": "rsn-only-a-resolved-md-file-read",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+  "old": "        if resolved is not None:\n",
+  "new": "        if resolved is not None and resolved.endswith(\".md\"):\n",
+  "tests": [
+   "tests/hooks/test_read_side_names.py::test_hook_row[r-implementer-directory-through-name]",
+   "tests/hooks/test_read_side_names.py::test_hook_row[r-implementer-upper-case-extension]",
+   "tests/hooks/test_read_side_names.py::test_hook_row[r-implementer-no-extension]"
+  ],
+  "why": "Only a resolved word that ends in .md is read: the holdout's folder through a name (`ls \"$D/holdout\"`), a file of an upper-case extension and a file of no extension pass for the implementer."
+ },
+ {
+  "id": "rsn-a-name-with-a-digit-unresolved",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+  "old": "    if not readings or \"$\" not in text:\n",
+  "new": "    if not readings or \"$\" not in text or re.search(r\"\\$\\{?[A-Za-z_]*[0-9]\", text):\n",
+  "tests": [
+   "tests/hooks/test_read_side_names.py::test_hook_row[r-implementer-name-with-a-digit]"
+  ],
+  "why": "A word whose name holds a digit is read as typed: `D1=.factory; cat \"$D1/holdout/HS-001.md\"` passes for the implementer."
+ },
+ {
+  "id": "rsn-a-name-of-two-characters-unresolved",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+  "old": "    if not readings or \"$\" not in text:\n",
+  "new": "    if not readings or \"$\" not in text or re.search(r\"\\$\\{?\\w{2,}\", text):\n",
+  "tests": [
+   "tests/hooks/test_read_side_names.py::test_hook_row[r-implementer-name-with-a-digit]",
+   "tests/hooks/test_read_side_names.py::test_hook_row[r-implementer-name-with-an-underscore]"
+  ],
+  "why": "A word whose name is longer than one character is read as typed: `D1`, `MY_DIR` and every longer name pass the read through."
+ },
+ {
+  "id": "rsn-adjacent-references-unresolved",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+  "old": "    if not readings or \"$\" not in text:\n",
+  "new": "    if not readings or \"$\" not in text or re.search(r\"\\$\\{?\\w+\\}?\\$\", text):\n",
+  "tests": [
+   "tests/hooks/test_read_side_names.py::test_hook_row[r-implementer-adjacent-names]"
+  ],
+  "why": "A word of two references side by side is read as typed: `D=.factory; E=/holdout/HS-001.md; cat \"$D$E\"` passes for the implementer."
+ },
+ {
+  "id": "rsn-a-brace-behind-the-words-start-unresolved",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+  "old": "    if not readings or \"$\" not in text:\n",
+  "new": "    if not readings or \"$\" not in text or (\"${\" in text and not text.startswith(\"${\")):\n",
+  "tests": [
+   "tests/hooks/test_read_side_names.py::test_hook_row[r-implementer-brace-not-at-the-start]"
+  ],
+  "why": "A brace reference that does not begin the word is read as typed: `F=holdout/HS-001.md; cat .factory/${F}` passes for the implementer."
+ },
+ {
+  "id": "rsn-a-brace-glued-to-a-tail-unresolved",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+  "old": "    if not readings or \"$\" not in text:\n",
+  "new": "    if not readings or \"$\" not in text or re.search(r\"\\$\\{\\w+\\}[A-Za-z0-9]\", text):\n",
+  "tests": [
+   "tests/hooks/test_read_side_names.py::test_hook_row[r-implementer-name-ends-in-a-slash]"
+  ],
+  "why": "A brace reference glued to the letters behind it is read as typed: `D=.factory/; cat \"${D}holdout/HS-001.md\"` passes for the implementer."
+ },
+ {
+  "id": "rsn-a-name-with-an-underscore-unresolved",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+  "old": "    if not readings or \"$\" not in text:\n",
+  "new": "    if not readings or \"$\" not in text or re.search(r\"\\$\\{?\\w*_\", text):\n",
+  "tests": [
+   "tests/hooks/test_read_side_names.py::test_hook_row[r-implementer-name-begins-with-an-underscore]",
+   "tests/hooks/test_read_side_names.py::test_hook_row[r-implementer-name-with-an-underscore]"
+  ],
+  "why": "A word whose name holds an underscore is read as typed: `_D` and `MY_DIR` pass the read through."
+ },
+ {
+  "id": "rsn-a-long-name-unresolved",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+  "old": "    if not readings or \"$\" not in text:\n",
+  "new": "    if not readings or \"$\" not in text or re.search(r\"\\$\\{?\\w{12,}\", text):\n",
+  "tests": [
+   "tests/hooks/test_read_side_names.py::test_hook_row[r-implementer-long-name]"
+  ],
+  "why": "A word whose name is twelve characters or longer is read as typed: the read through a long name passes."
+ },
+ {
+  "id": "rsn-a-brace-in-a-redirect-unresolved",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+  "old": "            for word in _variants(redirect.target, readings):\n",
+  "new": "            for word in _variants(redirect.target, readings if \"${\" not in redirect.target else []):\n",
+  "tests": [
+   "tests/hooks/test_read_side_names.py::test_hook_row[r-implementer-brace-in-a-redirect]"
+  ],
+  "why": "A brace reference in an input redirect's word is read as typed: `D=.factory; cat < \"${D}/holdout/HS-001.md\"` passes for the implementer."
+ },
+ {
+  "id": "rsn-only-the-first-redirect-resolved",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+  "old": "            for word in _variants(redirect.target, readings):\n",
+  "new": "            for word in _variants(redirect.target, readings if redirect is seg.redirects[0] else []):\n",
+  "tests": [
+   "tests/hooks/test_read_side_names.py::test_hook_row[r-implementer-second-redirect]"
+  ],
+  "why": "Only a segment's first redirect is resolved: `D=.factory; cat < /dev/null < \"$D/holdout/HS-001.md\"` passes for the implementer."
+ },
+ {
+  "id": "rsn-a-descriptor-redirect-unresolved",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+  "old": "            for word in _variants(redirect.target, readings):\n",
+  "new": "            for word in _variants(redirect.target, readings if redirect.op == \"<\" else []):\n",
+  "tests": [
+   "tests/hooks/test_read_side_names.py::test_hook_row[r-implementer-descriptor-redirect]"
+  ],
+  "why": "An input redirect that names its descriptor is read as typed: `D=.factory; cat 0< \"$D/holdout/HS-001.md\"` passes for the implementer."
+ },
+ {
+  "id": "rsn-a-brace-in-an-option-value-unresolved",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+  "old": "        for word in _variants(arg, readings):\n",
+  "new": "        for word in _variants(arg, readings if not (arg.startswith(\"--\") and \"${\" in arg) else []):\n",
+  "tests": [
+   "tests/hooks/test_read_side_names.py::test_hook_row[r-implementer-brace-in-an-option-value]"
+  ],
+  "why": "A brace reference in a long option's value is read as typed: `D=.factory; cat --filter=${D}/holdout/HS-001.md` passes for the implementer."
+ },
+ {
+  "id": "rsn-a-brace-in-a-pair-argument-unresolved",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+  "old": "        for word in _variants(arg, readings):\n",
+  "new": "        for word in _variants(arg, readings if not (\"=\" in arg and not arg.startswith(\"-\") and \"${\" in arg) else []):\n",
+  "tests": [
+   "tests/hooks/test_read_side_names.py::test_hook_row[r-implementer-brace-in-an-export-value]"
+  ],
+  "why": "A brace reference in a NAME=value argument is read as typed: `D=.factory; export P=\"${D}/holdout/HS-001.md\"` passes for the implementer."
+ },
+ {
+  "id": "rsn-a-pair-argument-unresolved",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+  "old": "        for word in _variants(arg, readings):\n",
+  "new": "        for word in _variants(arg, readings if not (\"=\" in arg and not arg.startswith(\"-\")) else []):\n",
+  "tests": [
+   "tests/hooks/test_read_side_names.py::test_hook_row[r-implementer-value-of-a-plain-pair]"
+  ],
+  "why": "A NAME=value argument is read as typed: `D=.factory; dd if=\"$D/holdout/HS-001.md\"` passes for the implementer."
+ },
+ {
+  "id": "rsn-a-brace-in-a-leading-assignment-unresolved",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+  "old": "        for word in _variants(value, readings):\n",
+  "new": "        for word in _variants(value, readings if \"${\" not in value else []):\n",
+  "tests": [
+   "tests/hooks/test_read_side_names.py::test_hook_row[r-implementer-brace-in-a-leading-assignment]"
+  ],
+  "why": "A brace reference in a leading assignment's value is read as typed: `D=.factory; P=${D}/holdout/HS-001.md cat /etc/hosts` passes for the implementer."
+ },
+ {
+  "id": "rsn-only-the-first-leading-assignment-resolved",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+  "old": "        for word in _variants(value, readings):\n",
+  "new": "        for word in _variants(value, readings if value == seg.assignments[0][1] else []):\n",
+  "tests": [
+   "tests/hooks/test_read_side_names.py::test_hook_row[r-implementer-second-leading-assignment]"
+  ],
+  "why": "Only a segment's first leading assignment is resolved: `D=.factory; A=1 P=$D/holdout/HS-001.md cat /etc/hosts` passes for the implementer."
+ },
+ {
+  "id": "rsn-the-address-of-a-resolved-word-unread",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+  "old": "            address = _address_or_none(word)\n",
+  "new": "            address = _address_or_none(word) if word == arg else None\n",
+  "tests": [
+   "tests/hooks/test_read_side_names.py::test_hook_row[r-implementer-file-address-through-name]"
+  ],
+  "why": "The file: address is taken from the typed word alone: `D=<root>/.factory; curl \"file://$D/holdout/HS-001.md\"` is still refused, but as a stray state path (read-walls/stray_state_path) and no longer as a read of the holdout class (read-walls/class_denied): the row's tag turns."
+ },
+ {
+  "id": "rsn-a-very-long-resolved-word-left-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+  "old": "        if resolved is not None:\n",
+  "new": "        if resolved is not None and len(resolved) < 120:\n",
+  "tests": [
+   "tests/hooks/test_read_side_names.py::test_hook_row[r-implementer-very-long-path]"
+  ],
+  "why": "A resolved word of 120 characters or more is left out: a scenario five folders deep under the holdout passes for the implementer through the name."
+ },
+ {
+  "id": "rsn-a-resolved-word-that-begins-dot-slash-left-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+  "old": "        if resolved is not None:\n",
+  "new": "        if resolved is not None and not resolved.startswith(\"./\"):\n",
+  "tests": [
+   "tests/hooks/test_read_side_names.py::test_hook_row[r-implementer-dot-slash-start]"
+  ],
+  "why": "A resolved word that begins ./ is left out: `D=./.factory; cat \"$D/holdout/HS-001.md\"` passes for the implementer."
+ },
+ {
+  "id": "rsn-a-resolved-word-with-a-double-slash-left-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+  "old": "        if resolved is not None:\n",
+  "new": "        if resolved is not None and \"//\" not in resolved:\n",
+  "tests": [
+   "tests/hooks/test_read_side_names.py::test_hook_row[r-implementer-double-slash]"
+  ],
+  "why": "A resolved word that holds two slashes side by side is left out: `D=.factory/; cat \"$D/holdout/HS-001.md\"` passes for the implementer."
+ },
+ {
+  "id": "rsn-a-mixed-case-name-unresolved",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+  "old": "    if not readings or \"$\" not in text:\n",
+  "new": "    if not readings or \"$\" not in text or re.search(r\"\\$\\{?[A-Z][a-z]\", text):\n",
+  "tests": [
+   "tests/hooks/test_read_side_names.py::test_hook_row[r-implementer-mixed-case-name]"
+  ],
+  "why": "A word whose name mixes upper and lower case is read as typed: `Dir=.factory; cat \"$Dir/holdout/HS-001.md\"` passes for the implementer."
+ },
+ {
+  "id": "rsn-spike-memo-outlives-the-call",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/model.py",
+  "old": "        key = (\"spike_at\", str(directory))\n        found = self._cache.get(key, _MISSING)\n        if found is not _MISSING:\n            return found\n        detected = _project.detect(directory)\n        answer = detected is not None and detected.in_spike\n        self._cache[key] = answer\n",
+  "new": "        store = globals().setdefault(\"_CALL_MEMO\", {})\n        key = (\"spike_at\", str(directory))\n        found = store.get(key, _MISSING)\n        if found is not _MISSING:\n            return found\n        detected = _project.detect(directory)\n        answer = detected is not None and detected.in_spike\n        store[key] = answer\n",
+  "tests": [
+   "tests/hooks/test_read_side_names.py::test_the_spike_detection_is_kept_for_one_call_alone"
+  ],
+  "why": "The spike question's memo kept at module level outlives the hook call: the next call in the same process answers by the first call's tree and walks nothing (co-final-product-304-r2-C2-1)."
+ },
+ {
+  "id": "rsn-spike-memo-key-collapsed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/model.py",
+  "old": "        key = (\"spike_at\", str(directory))\n",
+  "new": "        key = (\"spike_at\",)\n",
+  "tests": [
+   "tests/hooks/test_read_side_names.py::test_the_spike_detection_is_kept_for_one_call_alone"
+  ],
+  "why": "One spike answer for every directory of a call: the project's root, asked behind a spike's worktree, is answered as in a spike (co-final-product-304-r2-C2-1)."
+ },
+ {
+  "id": "rsn-story-memo-key-collapsed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/model.py",
+  "old": "        key = (\"story_at\", str(directory))\n",
+  "new": "        key = (\"story_at\",)\n",
+  "tests": [
+   "tests/hooks/test_read_side_names.py::test_one_call_answers_each_directory_and_each_place_by_itself"
+  ],
+  "why": "One story answer for every directory of a call: the project's root, asked behind the story's worktree, is answered with that story's id."
+ },
+ {
+  "id": "rsn-class-memo-key-without-the-place",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/model.py",
+  "old": "        key = (\"classes_of\", str(path), str(where or self.cwd))\n",
+  "new": "        key = (\"classes_of\", str(path))\n",
+  "tests": [
+   "tests/hooks/test_read_side_names.py::test_one_call_answers_each_directory_and_each_place_by_itself"
+  ],
+  "why": "The class question's memo keyed by the path alone: a path asked from two places in one call takes the first place's answer, so a file of a story's worktree stays own-worktree when it is asked from the project's root."
+ },
+ {
+  "id": "rsn-the-why-names-a-question-mark-globs-file",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+  "old": "    if word and (\"$\" in word or \"*\" in word or \"?\" in word or \"[\" in word):\n",
+  "new": "    if word and (\"$\" in word or \"*\" in word or \"[\" in word):\n",
+  "tests": [
+   "tests/hooks/test_read_side_names.py::test_the_why_names_the_word_as_typed"
+  ],
+  "why": "The question mark leaves the marks of a made target: the Why of the typed `cat .factory/holdou?/HS-00?.md` names the expanded file again (`<root>/.factory/holdout/HS-000.md`), a scenario's name the command did not type (ORCH-1645)."
+ },
+ {
+  "id": "rsn-the-why-names-a-bracket-globs-file",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+  "old": "    if word and (\"$\" in word or \"*\" in word or \"?\" in word or \"[\" in word):\n",
+  "new": "    if word and (\"$\" in word or \"*\" in word or \"?\" in word):\n",
+  "tests": [
+   "tests/hooks/test_read_side_names.py::test_the_why_names_the_word_as_typed"
+  ],
+  "why": "The bracket leaves the marks of a made target: the Why of the typed `cat .factory/holdou[t]/HS-00[0-9].md` names the expanded file again, a scenario's name the command did not type (ORCH-1645)."
+ },
+ {
+  "id": "rsn-stale-table-left-on-project",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/model.py",
+  "old": "            self._cache[key] = table\n        return table",
+  "new": "            self._cache[key] = table\n            import vsdd.project as _outside\n            _outside._STALE = table\n        return table",
+  "tests": [
+   "tests/hooks/test_read_side_names.py::test_an_outside_caller_follows_the_changed_table"
+  ],
+  "why": "The context leaves the table it parsed on the project module: a name of the product holds state between hook calls, the ruling's NO STATE BETWEEN CALLS broken, and the next break reads it (co-final-product-304-r3-C1-1 (1))."
+ },
+ {
+  "id": "rsn-stale-table-sways-an-outside-caller",
+  "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+  "old": "    if classes is None:\n        classes = load_policy(\"classes\")",
+  "new": "    if classes is None:\n        classes = globals().get(\"_STALE\") or load_policy(\"classes\")",
+  "tests": [
+   "tests/hooks/test_read_side_names.py::test_an_outside_caller_follows_the_changed_table"
+  ],
+  "why": "compiled_class_globs' default answers by a table left on the module instead of by the policy as it holds now: a caller outside the hook follows a stale table (co-final-product-304-r3-C1-1 (1))."
+ },
+ {
+  "id": "rsn-class-table-only-the-first-form",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py",
+  "old": "        names = _union(names, _classify(form, project, where, plugin_root, classes=classes))",
+  "new": "        names = _union(names, _classify(form, project, where, plugin_root))",
+  "tests": [
+   "tests/hooks/test_read_side_names.py::test_a_word_through_a_symlinked_folder_is_one_chain"
+  ],
+  "why": "Only the first form is classified by the call's own table: a path whose resolved form differs parses the table again per form (co-final-product-304-r3-C1-1 (2))."
+ },
+ {
+  "id": "rsn-class-table-without-a-project",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/model.py",
+  "old": "        if self.project is None:\n            return None\n        key = (\"classes_table\",)",
+  "new": "        key = (\"classes_table\",)",
+  "tests": [
+   "tests/hooks/test_read_side_names.py::test_no_project_answers_without_the_table"
+  ],
+  "why": "The context with no project loads the shipped table for nothing: the no-project guard gone, the class question parses although no answer of it can name a project class (co-final-product-304-r3-C1-1 (3))."
+ }
+]

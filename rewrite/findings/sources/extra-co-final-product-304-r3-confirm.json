@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-304-r3-C1-1",
+  "origin": "co-final-product-304-r3, confirmation",
+  "severity": "major",
+  "where": "next/tests/hooks/test_read_side_names.py",
+  "problem": "Caused by the fix of ORCH-1644 (T1); no shipped answer is wrong and it is not on the path of ordinary use. The class table's keep is held by one test of one form: ::test_the_class_table_is_parsed_once_a_hook_call counts the chained parses of the time test's word (single-form paths, a project present). Three breaks of the new conditions, each applied to an export of the mark a05eb7d1 and played through the queue, turn no test. (1) A caller outside the hook handed a stale table: Ctx._class_table leaves the table it parsed in vsdd.project._STALE and compiled_class_globs' default reads `globals().get(\"_STALE\") or load_policy(\"classes\")`. 172 passed, 1 skipped over test_read_side_names.py, tests/hooks/test_classes.py, tests/unit/test_project.py and tests/unit/test_project_paths.py. The play (one process: a hook call, then vsdd.policy.load changed so that source.from_config names nothing, then vsdd.project.path_class(<root>/src/x.py, root=<root>)) answers null on the mark and \"source\" under the break. That is the ruling's 'every other caller ... by a default that loads as today; NO STATE BETWEEN CALLS', held by no test. (2) paths.classes_of hands the table to forms[0] alone (_classify of forms[1:] without classes=): 123 passed. A path whose resolved form differs parses the table again for each form, and that is cost only. (3) Ctx._class_table loads with no project (its `if self.project is None: return None` removed): 123 passed over test_read_side_names.py and 17 over test_classes.py. That is cost only, and reachable only by a context with no session root.",
+  "proposed_resolution": "In next/tests/hooks/test_read_side_names.py, beside ::test_the_class_table_is_parsed_once_a_hook_call: (1) a test in which, in one process, one hook call runs, then vsdd.policy.load is monkeypatched to a table whose source.from_config names nothing, then vsdd.project.path_class(<root>/src/x.py, root=<root>) is asserted None, and compiled_class_globs(None, data) with a counting loader is asserted to parse once. It turns red under part (1)'s break. (2) A row of the count test whose read word reaches a project file through a symlinked folder (two forms), still one chained parse; red under part (2)'s break. (3) A Ctx(payload, env, 'gate', None) whose cwd is outside any project, asked classes_of, with zero parses of classes; red under part (3)'s break. Each gets a row in next/tests/hooks/read_side_names_breaks.json with that break as its new text.",
+  "packages": ["S1"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-304-r3-C1-2",
+  "origin": "co-final-product-304-r3, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/project.py",
+  "problem": "Caused by the fix of ORCH-1644. The ruling's text behind its markers lets this pass change in ::compiled_class_globs 'its parameters and the lines that read the table AND NO OTHER LINE OF ITS BODY', because round co-final-product-257 changes that function too. The pass also changed its docstring: the closing line `the two readings of the classes above a class cannot drift apart.\"\"\"` lost its quotes, and three lines (837 to 839 at the mark) were added: ``classes`` is the shipped table a caller parsed for its own call ... as every other caller answers. The fixer's outcome says 'parameters and the lines that read the table only'. No behaviour moves, but these are four more lines in the function where the two units meet at the join.",
+  "proposed_resolution": "Put the docstring of project.py::compiled_class_globs back to its form on e50d89a8: the closing line ends in the three quotes and the three added lines go. Keep the parameter `classes: dict | None = None` and the two lines `if classes is None:` / `classes = load_policy(\"classes\")`. The sentence about `classes` may stand in ::path_class's docstring, which the ruling allows. Otherwise the orchestrating session accepts the four lines when it replays the join with round co-final-product-257.",
+  "packages": ["S1"],
+  "on_slice_path": false
+ }
+]
