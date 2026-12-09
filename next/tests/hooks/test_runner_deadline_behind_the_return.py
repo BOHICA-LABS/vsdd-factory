@@ -190,6 +190,18 @@ class _BehindReturn:
 
     def __enter__(self):
         self._previous = sys.gettrace()
+        # CPython 3.12 emits 'opcode' events only where some frame's
+        # f_trace_opcodes was set True BEFORE sys.settrace() was called
+        # (documented "Changed in version 3.12", taken back in 3.13;
+        # python/cpython issue 114480): without the flip below the first
+        # sweep of a process collects no delivery point under 3.12 and
+        # fails at the sweep's ``assert points``. Setting the flag once
+        # on this caller's frame arms the interpreter-wide behaviour for
+        # the settrace call that follows; 3.11, 3.13, 3.14 and 3.15 do
+        # not mind (measured on 2026-12-09, ORCH-1372's rider).
+        here = sys._getframe()
+        here.f_trace_opcodes = True
+        here.f_trace_opcodes = False
         sys.settrace(self._global)
         return self
 
@@ -437,15 +449,42 @@ def test_no_alarm_is_left_armed_past_the_runner(tmp_path):
 
 # --- the ``blocked`` line's helper (co-final-product-203-C2-1) ------------
 
-#: The opcodes at which the interpreter's own advance can run the handler of
-#: a pending signal in ``_run_guarded``'s frame: the conditional back-jumps,
-#: the resumes and the call family. NOT_TAKEN, NOP and POP_EXCEPT run no
-#: handler and are excluded (NEVER_A_DELIVERY_POINT, above) — the strike of a
-#: real alarm is never delivered there, and the compiler may leave them
-#: outside every entry of the table.
+#: The opcodes the static walk below treats as delivery points of a pending
+#: signal's handler in ``_run_guarded``'s frame: the resumes, the call family
+#: (with 3.11's PRECALL), the backward jumps, the conditional pop jumps
+#: (3.11's FORWARD and BACKWARD spellings, and the merged spelling that 3.12
+#: and every later build compile to) and COMPARE_OP. The measured delivery
+#: points (ORCH-1372, a real 20 µs timer over a
+#: guard-shaped loop): under 3.11.17 the handler fired at CALL (39,066
+#: strikes), PRECALL (21,356), JUMP_BACKWARD (47,230) and a COMPARE_OP fused
+#: with a backward conditional jump (1,774); under 3.12.15, 3.14.10 and
+#: 3.15.0rc3 at CALL and JUMP_BACKWARD alone. The other members stand in the
+#: set on purpose beyond those measured points, so a delivery the
+#: interpreter moves to one of them -- a conditional jump the compiler fuses
+#: differently on some build -- is still read by the static walk instead of
+#: passing it unseen (the walk is
+#: test_the_guard_covers_every_delivery_point_of_its_region, below).
+#: NOT_TAKEN, NOP and POP_EXCEPT run no handler and are excluded
+#: (NEVER_A_DELIVERY_POINT, above) — the strike of a real alarm is never
+#: delivered there, and the compiler may leave them outside every entry of
+#: the table. The static walk of the region leaves nothing uncovered under
+#: any of the four on 2026-12-09 but NOP, one JUMP_FORWARD
+#: (3.11) and NOT_TAKEN (3.15) — every PRECALL, POP_JUMP_*_IF_* and
+#: COMPARE_OP instruction of the region lies in a chain that reaches the
+#: ``except _Deadline`` — so the widened roster holds there, and a future
+#: uncovered member can no longer pass the static test unseen under 3.11
+#: or 3.12. Names absent from an interpreter's own bytecode never match
+#: and are harmless (measured on the base 106ab755).
 HANDLER_OPCODES = frozenset({
     "JUMP_BACKWARD", "JUMP_BACKWARD_NO_INTERRUPT", "RESUME", "RESUME_CHECK",
     "CALL", "CALL_KW", "CALL_FUNCTION", "CALL_FUNCTION_EX", "CALL_METHOD",
+    "PRECALL", "COMPARE_OP",
+    "POP_JUMP_FORWARD_IF_FALSE", "POP_JUMP_FORWARD_IF_TRUE",
+    "POP_JUMP_FORWARD_IF_NONE", "POP_JUMP_FORWARD_IF_NOT_NONE",
+    "POP_JUMP_BACKWARD_IF_FALSE", "POP_JUMP_BACKWARD_IF_TRUE",
+    "POP_JUMP_BACKWARD_IF_NONE", "POP_JUMP_BACKWARD_IF_NOT_NONE",
+    "POP_JUMP_IF_FALSE", "POP_JUMP_IF_TRUE",
+    "POP_JUMP_IF_NONE", "POP_JUMP_IF_NOT_NONE",
 })
 
 

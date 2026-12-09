@@ -1171,5 +1171,15 @@
       "tests/unit/test_e2e_smoke_runner.py::test_judged_removal_refuses_no_project_folder"
     ],
     "why": "a judged try's removal goes quiet about a session whose records stand in no project folder, as only the courteous sweep should (fix-smoke-identity-C1-2)"
+  },
+  {
+    "id": "cfp400-end-session-group-ps-width",
+    "file": "next/tests/e2e/smoke/runner.py",
+    "old": "[\"ps\", \"-ww\", \"-o\", \"command=\", \"-p\", str(pid)]",
+    "new": "[\"ps\", \"-o\", \"command=\", \"-p\", str(pid)]",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_the_group_end_proof_reads_the_whole_line_under_columns"
+    ],
+    "why": "taking the width word out of the group end's ps read cuts the line at COLUMNS even into a pipe (procps 4.0.4; COLUMNS stands there by GNU readline's doing when it is loaded with no terminal, and wherever a wrapper exports it): the --plugin-dir path at the line's end is lost, the proof fails closed as 'no ps' and the crashed session's group is left running (ORCH-1952). Measured on 2026-12-09 against the base 106ab755: the test is red there ('no ps' against 'ended') and green with the word; it sets COLUMNS=40 itself, so it holds on every interpreter, and macOS ps reads -ww as 'as many columns as necessary'"
   }
 ]

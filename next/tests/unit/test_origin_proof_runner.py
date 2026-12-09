@@ -711,6 +711,56 @@ def test_kill_proof_ends_only_the_run_s_own_process(tmp_path, plain_dir):
     assert sess._end_group(Dead(), attempt_dir) is False
 
 
+def test_the_end_group_proof_reads_the_whole_ps_line_under_columns(
+        tmp_path, plain_dir, monkeypatch):
+    """The ps proof of 5.3 is read at ps's own unlimited width (-ww,
+    ORCH-1952): with COLUMNS=40 in the environment the proof's read is not
+    cut before the ``--plugin-dir`` path that ends the command line, and
+    the run's own process is ended. A plain read cuts at COLUMNS even into
+    a pipe (procps), the proof fails closed as False and the process is
+    left running; one ``-w`` alone cuts at procps' 132-column floor, so
+    the flag stands past column 132 here and the line ends with exactly
+    this run's plugin path (held by the row
+    cfp400-sessions-end-group-ps-width in origin_proof_breaks.json). The
+    test sets COLUMNS itself, so it holds on every interpreter -- among
+    them Ubuntu's 3.12.3, whose readline puts COLUMNS=80 into the process
+    without a terminal."""
+    own_plugin = plain_dir / "plugin"
+    attempt_dir = plain_dir / "attempt-columns"
+    attempt_dir.mkdir()
+    script = plain_dir / "sleeper-columns.sh"
+    script.write_text("sleep 60\n")
+    # the run's own child: the marker rides the command line, whose
+    # 150-character argument carries the flag past procps' 132-column
+    # single -w floor and ends with the plugin path
+    own = subprocess.Popen(["sh", str(script), "a" * 150,
+                            "--plugin-dir", str(own_plugin)],
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                           start_new_session=True)
+    try:
+        seen = ""
+        deadline = time.monotonic() + 30
+        while time.monotonic() < deadline:
+            seen = subprocess.run(
+                ["ps", "-ww", "-o", "command=", "-p", str(own.pid)],
+                capture_output=True, text=True,
+            ).stdout.strip()
+            if seen.endswith(str(own_plugin)):
+                break
+            time.sleep(0.25)
+        assert seen.endswith(str(own_plugin)), seen  # this run's own line
+        # the flag stands past column 132, where a single -w still cuts
+        assert seen.index("--plugin-dir") > 132, seen
+        # the child inherits COLUMNS=40 from this process (monkeypatched)
+        monkeypatch.setenv("COLUMNS", "40")
+        assert sess._end_group(own, attempt_dir) is True
+        assert own.wait(timeout=10) != 0
+    finally:
+        if own.poll() is None:
+            own.kill()
+            own.wait(timeout=10)
+
+
 # ------------------------------------------------------------------ tested
 
 

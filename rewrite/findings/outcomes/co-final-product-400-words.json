@@ -1,0 +1,14 @@
+[
+ {
+  "id": "co-final-product-400-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "WORDS ALONE, by the fork that took the round's report from its journal (06:56 on 2026-12-09): part (2), which the second confirmer left open, is levelled in the confirmer's own words: the lead sentence of the comment above HANDLER_OPCODES no longer says that the forward and merged conditional jumps and COMPARE_OP are points at which the handler can run; it says what the set is: the opcodes the static walk treats as delivery points (the resumes, the call family with 3.11's PRECALL, the backward jumps, the conditional pop jumps in 3.11's two spellings and the merged one, and COMPARE_OP), and the sentences on the measured points (CALL, PRECALL, JUMP_BACKWARD and the fused COMPARE_OP under 3.11.17; CALL and JUMP_BACKWARD under 3.12.15, 3.14.10 and 3.15.0rc3) stand as they were. The set and every line of code are untouched: the file's syntax tree without docstrings is equal before and after; the one break row anchored in the file stands once.",
+  "where": "next/tests/hooks/test_runner_deadline_behind_the_return.py (the comment above HANDLER_OPCODES, its first six lines)"
+ },
+ {
+  "id": "co-final-product-400-C2-1",
+  "outcome": "not-fixed",
+  "what_was_done": "PART (2) IS LEVELLED IN WORDS ALONE by the same fork: the docstring of test_the_killed_watch_reads_the_whole_ps_line_under_columns no longer says that sleep takes no trailing operands; it says that sleep itself cannot carry the arguments because it refuses non-numeric operands and options (measured again by the fork with /usr/bin/sleep: `invalid time interval` for a word, `unrecognized option` for the flag, exit 1 each); the syntax tree without docstrings is equal. PART (1) IS NOT MADE AND IS LEFT FOR A BUILDER WITH A RIDER: on its red path alone (the row cfp400-sessions-end-group-ps-width laid, or a single -w) the sessions test tests/unit/test_origin_proof_runner.py::test_the_end_group_proof_reads_the_whole_ps_line_under_columns ends only the sh it holds, and the `sleep 60` that dash forked runs on for at most sixty seconds; the green path leaves nothing (the real group end takes the child's own session group). It is a change of a test's code, not of words, so it is not the fork's to level.",
+  "where": "next/tests/conformance/test_origin_proof_facts.py (the docstring of test_the_killed_watch_reads_the_whole_ps_line_under_columns); next/tests/unit/test_origin_proof_runner.py::test_the_end_group_proof_reads_the_whole_ps_line_under_columns (its sleeper, left)"
+ }
+]

@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-final-product-400-C1-3",
+    "outcome": "not-fixed",
+    "what_was_done": "Part (1) is made: the comment now says 3.11 has the FORWARD and BACKWARD spellings and 3.12 and later the merged one (dis.opname read under 3.11.17, 3.12.15, 3.12.3, 3.14.10 and 3.15.0rc3 agrees), and it names the measured delivery points and says the other members are taken on purpose. Part (2) is not made. The lead sentence was kept: 'The opcodes at which the interpreter's own advance can run the handler of a pending signal in _run_guarded's frame: the call family (with 3.11's PRECALL), the backward jumps and the conditional pop jumps -- in 3.11's FORWARD and BACKWARD spellings both, and in the merged spelling that 3.12 and every later build compile to -- and the COMPARE_OP that stands before one.' It still calls the forward and merged conditional jumps and COMPARE_OP points at which the handler can run, and three sentences later the same comment says the handler ran only at CALL and JUMP_BACKWARD under 3.12 and later. The rewrite also dropped 'the resumes' from the list, though RESUME and RESUME_CHECK are still in HANDLER_OPCODES. The set is unchanged, as asked.",
+    "where": "next/tests/hooks/test_runner_deadline_behind_the_return.py"
+  }
+]

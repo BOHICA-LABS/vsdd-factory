@@ -352,7 +352,11 @@ def _kill_watch(world: dict):
         # pid's command line holds this run's plugin directory.
         plugin = Path(attempt_dir).parent / "plugin"
         try:
-            line = subprocess.run(["ps", "-o", "command=", "-p", str(pid)],
+            # -ww: ps's unlimited width (procps: twice for unlimited; macOS
+            # ps: "specified more than once, as many columns as necessary"),
+            # so a COLUMNS in the inherited environment (GNU readline's,
+            # among others) cannot cut the line before this run's plugin path.
+            line = subprocess.run(["ps", "-ww", "-o", "command=", "-p", str(pid)],
                                   capture_output=True, text=True).stdout or ""
         except OSError:
             return ""

@@ -1052,6 +1052,74 @@ def test_crash_group_proofs(smoke_env, tmp_path, monkeypatch):
     waiter.wait(timeout=30)
 
 
+def test_the_group_end_proof_reads_the_whole_line_under_columns(
+        smoke_env, tmp_path, monkeypatch):
+    """The ps proof is read at ps's own unlimited width (-ww, ORCH-1952):
+    with COLUMNS=40 in the environment the proof's read is not cut before
+    the ``--plugin-dir`` path that ends the command line, and a session of
+    this run whose line is longer than the width is still ended. A plain
+    read cuts at COLUMNS even into a pipe (procps), the proof fails closed
+    as ``no ps`` and the crashed session's group is left running; one
+    ``-w`` alone cuts at procps' 132-column floor, so the flag stands past
+    column 132 here and the line ends with exactly this run's plugin path
+    (held by the row cfp400-end-session-group-ps-width in
+    e2e_smoke_breaks.json). The group's own signal is taken by a recorder
+    of ``os.killpg`` -- no real signal leaves the test -- and the child is
+    ended in the finally through its own handle. The test sets COLUMNS
+    itself, so it holds on every interpreter -- among them Ubuntu's
+    3.12.3, whose readline puts COLUMNS=80 into the process without a
+    terminal."""
+    world_dir = tmp_path / "world-columns"
+    world_dir.mkdir()
+    (world_dir / "sleeper.json").write_text(
+        json.dumps({"sleep": 30, "session_id": "smoke-columns"}), encoding="utf-8")
+    real_run = tmp_path / "run-columns-real"
+    real_run.mkdir()
+    attempt = tmp_path / "attempt-columns"
+    attempt.mkdir()
+    # the command line to read: a 150-character prompt carries the flag
+    # past procps' 132-column single -w floor, and the line ENDS with this
+    # run's own plugin path -- the place a cut line loses its proof
+    own_plugin = real_run / "plugin"
+    killed = []
+    live = subprocess.Popen(
+        [sys.executable, "-B", str(WORLD), "-p", "p" * 150,
+         "--plugin-dir", str(own_plugin)],
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        env={**os.environ, "SMOKE_WORLD": str(world_dir), "SMOKE_LEG": "sleeper",
+             "CLAUDE_CONFIG_DIR": str(tmp_path / "claude")},
+        start_new_session=True,
+    )
+    try:
+        (attempt / "pid").write_text(str(live.pid), encoding="utf-8")
+        seen = ""
+        deadline = time.monotonic() + 120
+        while time.monotonic() < deadline:
+            seen = subprocess.run(
+                ["ps", "-ww", "-o", "command=", "-p", str(live.pid)],
+                capture_output=True, text=True,
+            ).stdout.strip()
+            if seen.endswith(str(own_plugin)):
+                break
+            time.sleep(0.25)
+        assert seen.endswith(str(own_plugin)), seen  # this run's own line
+        # the flag stands past column 132, where a single -w still cuts
+        assert seen.index("--plugin-dir") > 132, seen
+        # the child inherits COLUMNS=40 from this process (monkeypatched)
+        monkeypatch.setenv("COLUMNS", "40")
+        with monkeypatch.context() as quiet:
+            # the recorder stands in place of the group's signal: it
+            # records and passes nothing on
+            quiet.setattr(runner.os, "killpg",
+                          lambda group, sig: killed.append((group, sig)))
+            assert runner.end_session_group(attempt, real_run) == "ended"
+        assert killed == [(os.getpgid(live.pid), signal.SIGTERM)], killed
+    finally:
+        if live.poll() is None:
+            live.kill()
+            live.wait(timeout=30)
+
+
 def test_interrupt(smoke_env, tmp_path, monkeypatch):
     """An interrupt ends the children, the report says interrupted, and the
     command exits 130 (rn::interrupt). The tier runs as a child process of

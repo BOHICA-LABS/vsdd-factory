@@ -609,7 +609,15 @@ def end_session_group(attempt_dir: Path, run_dir: Path) -> str:
     plugin_flag = f"--plugin-dir {Path(run_dir) / 'plugin'}"
     try:
         listing = subprocess.run(
-            ["ps", "-o", "command=", "-p", str(pid)],
+            # -ww: ps's own word for an unlimited line width, so the read
+            # is not cut at COLUMNS (procps: "w -- wide; use this option
+            # twice for unlimited width"; macOS ps: "-w use at least 131
+            # columns ... specified more than once, as many columns as
+            # necessary"). Where COLUMNS stands in the inherited
+            # environment (GNU readline's doing, loaded with no terminal),
+            # a plain read cuts the line even into a pipe and the proof
+            # fails closed although the process is this run's own.
+            ["ps", "-ww", "-o", "command=", "-p", str(pid)],
             capture_output=True,
             text=True,
             timeout=30,

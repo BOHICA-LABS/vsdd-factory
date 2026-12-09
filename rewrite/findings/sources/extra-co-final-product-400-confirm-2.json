@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-400-C2-1",
+    "origin": "co-final-product-400, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_origin_proof_runner.py",
+    "problem": "Caused by the ORCH-1952 fix; the same class as co-final-product-400-C1-2 (3), which was cured only in the facts test. (1) test_the_end_group_proof_reads_the_whole_ps_line_under_columns starts `sh <script> <150 a's> --plugin-dir <plain_dir>/plugin` with the script `sleep 60`. dash forks the sleep as a child of the sh. On the green path _end_group's killpg of the child's own group ends both processes. On the red path (the row cfp400-sessions-end-group-ps-width laid, or a single -w), _end_group answers False and own.kill() in the finally ends only the sh, so `sleep 60` is left running. Measured on 2026-12-09 in a scratch export of the mark 9fb0c3b6, run through the queue: after the red line, pid 186359 `sleep 60` (ppid 1, pgid 186345, cwd the scratch tree's next/) was still running 42 s after the line ended, and the same happened after the single -w break (pid 4039739). It ended by itself after 60 s. After the green run nothing was left. (2) The facts test's docstring gives the reason for its python sleeper as 'sleep takes no trailing operands'. That is wrong: GNU sleep takes several numeric operands and refuses others. Measured: `/usr/bin/sleep 0 aaaa --plugin-dir /x` gives `unrecognized option '--plugin-dir'` (exit 1), and `dash -c 'exec sleep 0 \"$@\"' sh aaa` gives `invalid time interval 'aaa'` (exit 1).",
+    "proposed_resolution": "(1) In tests/unit/test_origin_proof_runner.py::test_the_end_group_proof_reads_the_whole_ps_line_under_columns, write the sleeper as the facts test does: `exec \"<sys.executable>\" -B -c 'import time; time.sleep(60)' \"$@\"`. The handle's process is then the sleeper itself, carrying the long argument and the trailing --plugin-dir <plain_dir>/plugin, and own.kill() in the finally ends it on every path. The green path's real killpg of the child's own group stays. Test: lay cfp400-sessions-end-group-ps-width, run the test through the queue (1 failed), and see that no process whose cwd lies under the run's tree is left after the line. (2) In the docstring of tests/conformance/test_origin_proof_facts.py::test_the_killed_watch_reads_the_whole_ps_line_under_columns, write the reason as: sleep refuses non-numeric operands and options, so it cannot carry the long argument and the --plugin-dir flag.",
+    "packages": ["tests"],
+    "on_slice_path": false
+  }
+]

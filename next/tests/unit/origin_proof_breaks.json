@@ -1086,5 +1086,25 @@
    "tests/unit/test_origin_proof_legs.py::test_the_odriver_expectation_fails_alone"
   ],
   "why": "widen-origin-proof-r4: the marker accounts for the test's own planted refusal in project-changed; taken off, the teardown guard fails the test and the row is held."
+ },
+ {
+  "id": "cfp400-sessions-end-group-ps-width",
+  "file": "next/tests/e2e/origin/sessions.py",
+  "old": "[\"ps\", \"-ww\", \"-o\", \"command=\", \"-p\", str(process.pid)]",
+  "new": "[\"ps\", \"-o\", \"command=\", \"-p\", str(process.pid)]",
+  "tests": [
+   "tests/unit/test_origin_proof_runner.py::test_the_end_group_proof_reads_the_whole_ps_line_under_columns"
+  ],
+  "why": "taking the width word out of _end_group's ps read cuts the line at COLUMNS even into a pipe (procps 4.0.4; COLUMNS stands there by GNU readline's doing when it is loaded with no terminal, and wherever a wrapper exports it): the --plugin-dir path at the line's end is lost, the proof fails closed as False and the run's own process is left running (ORCH-1952). Measured on 2026-12-09 against the base 106ab755: the test is red there (False is True) and green with the word; it sets COLUMNS=40 itself, so it holds on every interpreter, and macOS ps reads -ww as 'as many columns as necessary'"
+ },
+ {
+  "id": "cfp400-kill-watch-ps-width",
+  "file": "next/tests/e2e/origin/facts.py",
+  "old": "[\"ps\", \"-ww\", \"-o\", \"command=\", \"-p\", str(pid)]",
+  "new": "[\"ps\", \"-o\", \"command=\", \"-p\", str(pid)]",
+  "tests": [
+   "tests/conformance/test_origin_proof_facts.py::test_the_killed_watch_reads_the_whole_ps_line_under_columns"
+  ],
+  "why": "taking the width word out of the kill watch's ps read cuts the line at COLUMNS even into a pipe (procps 4.0.4; COLUMNS stands there by GNU readline's doing when it is loaded with no terminal, and wherever a wrapper exports it): the --plugin-dir path at the line's end is lost, the watch answers '' and the killed fact waits four minutes for a kill that never comes (ORCH-1952). Measured on 2026-12-09 against the base 106ab755: the test is red there ('' against 'kill') and green with the word; it sets COLUMNS=40 itself, so it holds on every interpreter, and macOS ps reads -ww as 'as many columns as necessary'"
  }
 ]

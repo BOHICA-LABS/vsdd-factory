@@ -7,9 +7,11 @@ from __future__ import annotations
 
 import json
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 import pytest
@@ -309,6 +311,83 @@ def test_the_killed_watch_fires_on_the_logged_slow_step(tmp_path, plain_dir):
     # nothing logged of the slow step: no signal at all
     quiet = {"log": str(plain_dir / "quiet.log"), "plugin": world["plugin"]}
     assert facts_mod._kill_watch(quiet)(run_dir, first_dir) == ""
+
+
+def test_the_killed_watch_reads_the_whole_ps_line_under_columns(
+        tmp_path, plain_dir, monkeypatch):
+    """The watch's ps proof is read at ps's own unlimited width (-ww,
+    ORCH-1952): with COLUMNS=40 in the environment the proof's read is not
+    cut before the ``--plugin-dir`` path that ends the command line, and
+    the watch fires its kill on the logged slow step. A plain read cuts at
+    COLUMNS even into a pipe (procps), the proof answers '' and the fact
+    waits for a kill that never comes; one ``-w`` alone cuts at procps'
+    132-column floor, so the flag stands past column 132 here and the line
+    ends with exactly this run's plugin path (held by the row
+    cfp400-kill-watch-ps-width in origin_proof_breaks.json). The kill is
+    taken by a recorder of ``os.kill`` -- no real signal leaves the test --
+    and the sleeper's sh execs a sleeper that keeps the arguments on its
+    own command line (``sleep`` itself cannot carry them: it refuses
+    non-numeric operands and options, measured 2026-12-09), so the
+    handle's process is the sleeper itself, ended through its own handle
+    in the finally. The test sets COLUMNS itself, so it holds on every
+    interpreter -- among them Ubuntu's 3.12.3, whose readline puts
+    COLUMNS=80 into the process without a terminal."""
+    log = plain_dir / "columns.log"
+    payload = {"hook_event_name": "PreToolUse", "tool_name": "Bash",
+               "tool_input": {"command": "sleep 30 && echo done",
+                              "description": ""},
+               "session_id": "ofix-columns", "agent_id": "col1",
+               "transcript_path": str(plain_dir / "t.jsonl")}
+    run_dir = plain_dir / "run"
+    attempt_dir = run_dir / "attempt-1"
+    attempt_dir.mkdir(parents=True)
+    world = {"log": str(log), "plugin": str(run_dir / "plugin")}
+    # the pid's command line: a 150-character argument carries the flag
+    # past procps' 132-column single -w floor, and the line ENDS with this
+    # run's own plugin path -- the place a cut line loses its proof
+    own_plugin = run_dir / "plugin"
+    long_arg = "a" * 150
+    sleeper = plain_dir / "sleeper-columns.sh"
+    sleeper.write_text(
+        'trap "" TERM\n'
+        f'exec "{sys.executable}" -B -c \'import time; time.sleep(30)\' "$@"\n',
+        encoding="utf-8")
+    proc = subprocess.Popen(["sh", str(sleeper), long_arg,
+                             "--plugin-dir", str(own_plugin)],
+                            start_new_session=True)
+    killed = []
+    watch = facts_mod._kill_watch(world)
+    try:
+        (attempt_dir / "pid").write_text(str(proc.pid), encoding="utf-8")
+        assert watch(run_dir, attempt_dir) == ""  # the baseline is taken
+        with open(log, "a", encoding="utf-8") as handle:
+            handle.write(json.dumps({"payload": dict(payload), "computed": {}}) + "\n")
+        seen = ""
+        deadline = time.monotonic() + 30
+        while time.monotonic() < deadline:
+            seen = subprocess.run(
+                ["ps", "-ww", "-o", "command=", "-p", str(proc.pid)],
+                capture_output=True, text=True,
+            ).stdout.strip()
+            if seen.endswith(str(own_plugin)):
+                break
+            time.sleep(0.25)
+        assert seen.endswith(str(own_plugin)), seen  # this run's own line
+        # the flag stands past column 132, where a single -w still cuts
+        assert seen.index("--plugin-dir") > 132, seen
+        # the child inherits COLUMNS=40 from this process (monkeypatched)
+        monkeypatch.setenv("COLUMNS", "40")
+        with monkeypatch.context() as quiet:
+            # the recorder stands in place of the kill: it records and
+            # passes nothing on
+            quiet.setattr(facts_mod.os, "kill",
+                          lambda pid, sig: killed.append((pid, sig)))
+            assert watch(run_dir, attempt_dir) == "kill"
+        assert killed == [(proc.pid, signal.SIGTERM)], killed
+        assert str(proc.pid) in world["found"], world
+    finally:
+        proc.kill()
+        proc.wait(timeout=10)
 
 
 def test_killed_judges_every_session_folder(tmp_path):
