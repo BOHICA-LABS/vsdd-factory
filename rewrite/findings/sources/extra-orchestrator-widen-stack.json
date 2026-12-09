@@ -24974,5 +24974,55 @@
   "where": "rewrite/spec/commands/story-deliver.md and rewrite/spec/commands/checkpoint.md, as the unit co-final-product-332 holds them at its last mark ed697fbebea4750c33d15888a2977a375b16f1b9 (against its label seal 04aeed0fdd35cce6457406145ab1e84c9441596d)",
   "problem": "THE SECOND PASS PAID FOR ITS OWN SENTENCES BY SAYING LANDED SENTENCES OF OTHER PARAGRAPHS SHORTER, AND FOUR OF THE CUTS DROP A FACT OR A SOURCE. story-deliver.md stands at 16,378 bytes of its cap of 16,384 on the last mark (16,374 on the first, 16,360 on the label seal): six bytes are left for every later unit. Between the label seal and the last mark about twenty sentences outside the unit's own paragraphs were shortened. Most keep their sense. These do not, read by me in the diff (U/.check/co-final-product-332-r2-report/out/diff-since-mark-spec.txt): (1) story-deliver.md, `([[command:gate-plan]] reads the same fact through vsdd.delivery.checks.ci_required)` became `reads the same fact`: the reader's name is gone; (2) story-deliver.md, the examples of project-relative text lost `.worktrees/_integration`; (3) story-deliver.md, `([[command:doctor]], \"The integration and release branches\")` lost the section's name; (4) checkpoint.md, the sources of the quoted digest sentence lost `[[record:decision]]`, and decision D7's bullet lost the sentence that states the one-reading rule's effect (the next bullet states it). The confirmers' entry r2-C1-6 names two shortenings; it does not name these. No lint read them red on the lay.",
   "proposed_resolution": "Under way (a) of (Q1) of r3/entry-r3-proposed-by-the-report.txt the clause `judged before the merge and before any push` leaves the page and about forty bytes return: (prop V5) forbids the pass any further shortening outside its own paragraphs. The four dropped facts go back where the cap allows, in the pass (story-deliver.md) or in a spec round (checkpoint.md, which this unit's third pass does not touch); or the orchestrating session rules that they are not missed. co-final-product-369's fixer named story-deliver.md as a page that still says `git patch-id` bare: with six bytes left that word has no room there until this unit's clause leaves."
+ },
+ {
+  "id": "ORCH-2010",
+  "origin": "the fork of the orchestrating session that took the report of co-final-product-281-r5 at 04:37 on 2026-12-09, measuring the director's term (3) of the answer on USER row 133 with worlds of its own (U/.check/co-final-product-281-r5-report/out/THE-CELLS-WORD-FOR-WORD.txt; whole-table-worlds-base-beside-last-mark-ANY-REFUSAL.txt)",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "H7",
+   "hooks"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py::_walls_read and ::_grounding on the last mark of co-final-product-281's fifth pass (96a474a3749ae1b528c069726daf7c19e8d9fbef), and on every earlier mark of the unit; not on the trunk (the unit is not joined)",
+  "problem": "THE GROUNDING'S READER QUESTION ASKS THE READ WALLS' CHECK ALONE, AND A READ IS REFUSED BY OTHER RULES TOO. The unit hands a caller that may read the cited file the lines where its quote stands (a finding grounded behind its citation). Who may read is asked of vsdd.rules.read_walls.check alone, as the fifth ruling's (N1) and (V1) word it. The shipped table judges a Read by three gates: secrets, read-walls and spike-bounds. MEASURED THROUGH THE HOOK WITH THE WHOLE SHIPPED REGISTRY (the origin recorder alone the fixture's stand-in), the base 33354c05 beside the last mark and the stack's top cbde78a2 beside the unit laid over it, alike: (1) an env file of the reviewed tree (`.env`): the Read is refused for every caller (`secrets/env_file_read_direct`); a finding that cites it at lines outside the file with a quote that stands at line 2 is refused on the base with the line count alone (`lines 20-20 are outside .env (8 lines)`, the same sentence whether the quote stands or not) and on the mark is accepted at once, the changed input handed back with lines 2-2 and the store keeping 2-2: 20 cells of ten callers told a line, 11 pairs in which the standing of the text is told apart; (2) a spike runner with no open ledger entry (`spike-bounds/no_open_entry` on its Read): the same on a source file and on 23 of the 31 class worlds of the fourth report's probe. The four earlier reports and both passes' fixers read 0 such cells because the comparer (cmp281.py, wall_compare.py's twin) counted a cell as refused only where the refusal's tag began with read-walls/: on the fourth report's own kept cells the same count with a refusal by any rule reads 35 cells a line and 30 pairs the standing. A walled spike worktree (`spike-bounds/walled_worktree`) is of the same kind and was not played. What the base itself already tells any caller of any file (its line count; whether a quote stands near a cited range inside the file; ORCH-1581) is not this finding's.",
+  "proposed_resolution": "WHERE THE UNIT IS TAKEN UP AGAIN (after 1.0, or by the owner's word): the reader question is the whole Read's: every gate of the shipped table that judges a Read of the file for the caller (secrets, read-walls, spike-bounds; read from the registry, never typed) is asked with the ask's payload, and the caller is a reader only where none blocks; a fault of any keeps the base's answer; the differential test walks the registry's Read gates and an env file, a spike runner without an entry and a walled spike worktree beside the classes; the report's comparer counts a Read refused by any rule (U/.check/co-final-product-281-r5-report/tools/cmp281any.py)."
+ },
+ {
+  "id": "ORCH-2011",
+  "origin": "the same report; U/.check/co-final-product-281-r5-report/out/cost.txt (tools/cost281r5.py)",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "H7",
+   "hooks"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py::_walls_read on the last mark of co-final-product-281's fifth pass: one ask of the walls' check for each cited path (a context made, the entry's configuration built, the check asked)",
+  "problem": "A STEP RESULT WITH FINDINGS ON MANY FILES PASSES THE HOOK'S FOUR-SECOND LIMIT ON THE MARK AND NOT ON THE BASE. One hook call, measured alone by the report (load 117 to 122 under the core mask, in process, Python 3.14.10): 40 findings on 40 files: base 12 to 13 ms, mark 151 to 204 ms (inside the ruling's half second); 200 on 200 files: base 41 to 52 ms, mark 829 to 908 ms; 1,000 on 1,000 files: base 188 to 216 ms, MARK 4,011 to 4,050 ms AND `step-results/runner_timeout` for a reader and for a walled caller alike. About 4 to 4.5 ms a cited path alone; in a loaded pytest line the unit's own timed test read 0.85 s for 40 files (21 ms a path), so on a busy machine the limit is met near 200 files. What the step then meets: its return is refused with the deadline's sentence, nothing is stored, and a second return ends the same way: the step cannot return its result. Off the path of ordinary use (a review returns tens of findings); a class of ORCH-1839's kind.",
+  "proposed_resolution": "WITH THE UNIT, WHERE IT IS TAKEN UP AGAIN: what does not depend on the path is made once a hook call (the ask's context parts, the entry's configuration, the caller's row), the check asked per path; DONE WHEN 1,000 findings on 1,000 files are judged in under a second alone and the timed test holds 200 files beside its 40."
+ },
+ {
+  "id": "ORCH-2012",
+  "origin": "the same report; U/.check/co-final-product-281-r5-report/out/hosted-shape-py3.15-on-the-lay.txt and the-timed-test-alone.txt",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "tests"
+  ],
+  "where": "next/tests/unit/test_co_final_product_281_round.py::test_forty_findings_on_forty_files_judge_under_half_a_second (the second pass's; on the unit's last mark)",
+  "problem": "THE UNIT'S TIMED TEST IS RED IN A LOADED LINE. Its bound is half a second times a scale taken from a workload of its own; in the report's hosted-shape leg under Python 3.15.0rc3 (one line through the queue, load about 150 under the core mask) it read 0.850 s against 0.523 s (scale 1.046) and failed; alone it passed 15 of 15 (five each under 3.15.0rc3, 3.11.17 and 3.14.10, load about 120). The scale does not follow the load the measured call meets (a project made, forty files, git). A join's whole suite would read it red as it reads the time tests of ORCH-1917 and ORCH-1644.",
+  "proposed_resolution": "TESTS ALONE, with the unit: the bound becomes a ratio against a call measured in the same test (the same hook call on one file, or the base's refusal of the same result), as round co-final-product-391 did for the time test of round 150."
+ },
+ {
+  "id": "ORCH-2013",
+  "origin": "the same report",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_a72698c8-c4b of co-final-product-281-r5 (two fixers, two confirmers: 347 Bash commands, read from the transcripts by counts and command lines alone: U/.check/co-final-product-281-r5-report/out/process-scan.txt)",
+  "problem": "THE RUN'S PROCESS. grep or find typed bare in 13 commands of three agents; one wait of the first fixer keyed on a process search by a pattern (pgrep -f of a pytest line), which (V7) of the pass's own notes rules out; 42 commands hold a sleep (in until-loops as far as the cut lines show). No removal fed by a pattern, no kill, no py_compile, no copy of a worktree (one cp -a of the fixer's own git archive export), one git add in a confirmer's own scratch clone after its top level was read; the stand-ins named claude were made and none of the four reports a call.",
+  "proposed_resolution": "No row. The notes of the next ruled pass of any unit carry (V7)'s sentence on waits as they do."
  }
 ]
