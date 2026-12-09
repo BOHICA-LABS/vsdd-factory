@@ -142,5 +142,21 @@
     "new": "        return True\n    del record[\"checks\"]\n    record[\"diff_patch\"] = record[\"diff_patch\"][-30:]",
     "tests": ["tests/unit/test_co_final_product_314_round.py::test_the_record_survives_where_the_base_kept_it", "tests/unit/test_co_final_product_314_round.py::test_the_walk_of_the_band_keeps_every_record", "tests/unit/test_co_final_product_314_round.py::test_a_mixed_map_sheds_whole_rows_without_a_key_error"],
     "why": "The map's leaving cuts the record's `diff_patch` short: the kept record without `checks` no longer names the patch the gate wrote beside it. The answer's `diff_patch`, being the record's own, is cut the same; the red is the cut path against the path of the patch that stands beside the record (ORCH-1730, the band's steps where the map leaves)."
+  },
+  {
+    "id": "C19",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "_shed_checks(record):\n                continue",
+    "new": "_shed_checks(record):\n                _shed_checks(record)\n                continue",
+    "tests": ["tests/unit/test_co_final_product_314_round.py::test_the_walk_of_the_band_keeps_every_record"],
+    "why": "One shedding step more than the store's refusals asked for (the look's D23, ORCH-1900), as a second ::_shed_checks call that cannot refuse, taken after the retry's own shed succeeded, before the write is tried again: at the two-part world's step of 1,000 bytes of room the kept rows hold a named entry fewer than the cap allows (725 bytes of map against 927, measured on the repair's mark 0c5de671 on 2026-12-08) and every test of the base's file passes, for no base test held that the map keeps the most the cap allows; the walk's room-under-the-cap assertion alone reads it — the map one shedding step before does not fit, so one shedding step fewer would not have been kept. The row's first form shed twice inside the `if`, and the base's own assertions already read that mutant; this form leaves every base assertion green."
+  },
+  {
+    "id": "C20",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "            row.pop(\"new\", None)",
+    "new": "            row[\"exit\"] = 1\n            row.pop(\"new\", None)",
+    "tests": ["tests/unit/test_co_final_product_314_round.py::test_the_walk_of_the_band_keeps_every_record"],
+    "why": "A part's exit changes where the lists leave (the look's D10, ORCH-1900): the walk's bare-rows step reads an exit that is not the fake lint's own 0, which the walk held by the key's presence alone before, so only the direct mixed-map call caught a changed exit."
   }
 ]

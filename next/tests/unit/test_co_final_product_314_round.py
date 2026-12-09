@@ -34,6 +34,11 @@ against the store's own measure — the named entries of the longest list
 leave, then every ``new`` list, then the map — so a failed gate keeps its
 record wherever the base kept one, and a record that is over the cap
 without ``checks`` is refused in the base's words.
+
+The bound's two edges are held by the walk itself (ORCH-1900, rows C19 and
+C20): where the store's own cap binds, the kept map keeps the most the cap
+allows — one shedding step fewer would not have been kept — and the walk's
+bare rows hold a part's ``exit`` by its value, not the key's presence.
 """
 
 import json
@@ -530,7 +535,7 @@ def test_the_walk_of_the_band_keeps_every_record(tmp_path):
     world's own facts; one byte over the cap the gate answers the base's
     refusal word for word. Walked in the one-row world (g13's) and in the
     two-part world (g14's)."""
-    from vsdd.gates.gatelib import _checks_bytes
+    from vsdd.gates.gatelib import CHECKS_BYTES, _checks_bytes
 
     refusal = re.compile(
         r"^the evidence record was refused: over_cap: "
@@ -547,6 +552,7 @@ def test_the_walk_of_the_band_keeps_every_record(tmp_path):
         (45, None), (10, None), (1, None), (0, None), (-1, "refused"),
         (1_000, "rows"), (2_100, "rows"),
     ]
+    maximality_ran = []  # (label, step) where the store's cap bound the map
     for label, count, findings, two, stranger, steps in (
         ("one", 253, None, False, True, one_row_steps),
         ("two", 204, {"linty": [{"rule": f"R{i:02d}",
@@ -587,14 +593,57 @@ def test_the_walk_of_the_band_keeps_every_record(tmp_path):
                     new = row["new"]
                     assert new[-1].startswith("and ")
                     assert len(new) - 1 + int(new[-1].split()[1]) == 30
+                # ORCH-1900: where the store's own cap binds — the room the
+                # record leaves under the cap is smaller than the map's own
+                # budget of CHECKS_BYTES would leave — the kept map holds the
+                # most the cap allows: one shedding step fewer would not have
+                # been kept. No guard of the kept rows' contents stands
+                # beside it (a world that sheds every named entry is held
+                # too): the entry that left is read from the world's own
+                # findings, in their spoken form (`linty R<nn> <path>:<line>`),
+                # never off the kept record alone, and the map one shedding
+                # step before — that entry put back on each row that can
+                # take it, its `and <n> more` line rewritten — is measured
+                # whole against the room the record leaves (the walk's step
+                # at 1,000 bytes).
+                encoded = _checks_bytes(record["checks"])
+                room = step - len(b',"checks":') - encoded
+                spare = CHECKS_BYTES - encoded
+                if room < spare:
+                    maximality_ran.append((label, step))
+                    tool = next(iter(findings))
+                    spoken = [f"{tool} {one['rule']} {one['path']}:{one['line']}"
+                              for one in findings[tool]]
+                    for name, row in record["checks"].items():
+                        held = len(row["new"]) - 1  # the count line stands last
+                        assert row["new"][:-1] == spoken[:held], (step, name)
+                        count = int(row["new"][-1].split()[1])
+                        one_back = {one: dict(item)
+                                    for one, item in record["checks"].items()}
+                        one_back[name]["new"] = (
+                            row["new"][:-1]
+                            + [spoken[held], f"and {count - 1} more"])
+                        left = step - len(b',"checks":') \
+                            - _checks_bytes(one_back)
+                        assert left < 0, (step, name, encoded,
+                                          _checks_bytes(one_back))
             elif shape == "bare rows":
                 assert set(record["checks"]) == {"lint", "format_check"}, record
                 assert _checks_bytes(record["checks"]) <= step, step
                 for row in record["checks"].values():
                     assert "new" not in row, row
                     assert row["passed"] is False and "exit" in row
+                    # ORCH-1900: the exit is held by its value, the fake
+                    # lint's own status over its findings (0) — not the
+                    # key's mere presence (break row C20).
+                    assert row["exit"] == 0, (step, row)
             else:
                 assert record["checks"] == shape, (step, record["checks"])
+        if label == "two":
+            # ORCH-1900: the maximality check stood where the store's cap
+            # binds — it ran at the step of 1,000 bytes, and no guard of
+            # the kept rows' contents could have skipped it there.
+            assert ("two", 1_000) in maximality_ran, maximality_ran
 
 
 def test_a_mixed_map_sheds_whole_rows_without_a_key_error(tmp_path):
