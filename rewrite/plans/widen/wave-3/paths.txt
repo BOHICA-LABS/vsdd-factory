@@ -9678,3 +9678,13 @@ co-final-product-392  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py
 co-final-product-392  hunk next/tests/unit/test_co_final_product_236_round.py
 co-final-product-392  hunk next/tests/unit/test_co_final_product_249_round.py
 co-final-product-392  hunk next/tests/unit/test_fix_release_gate_baseline.py
+
+# The round co-final-product-394 (2026-12-09; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-394  own  rewrite/findings/outcomes/co-final-product-394*.json
+co-final-product-394  own  next/tests/unit/test_co_final_product_394_round.py
+co-final-product-394  own  next/tests/unit/co_final_product_394_breaks.json
+co-final-product-394  hunk next/tests/unit/test_co_final_product_373_round.py
+
+# Added by the orchestrating session at the take of co-final-spec-26 (co-final-spec-26-C1-1): the rider of co-final-product-335-C2-1 owes the third assertion of one landed test, which follows the page's sentence word for word; co-final-product-360, which held a hunk of the file, is landed.
+co-final-spec-26  hunk next/tests/unit/test_co_final_product_335_round.py
