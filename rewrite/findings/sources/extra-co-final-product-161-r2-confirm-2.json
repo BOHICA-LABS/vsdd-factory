@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-161-r2-C2-1",
+  "origin": "co-final-product-161-r2, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_161_round.py::test_frame_open_words_are_the_decision_s_own_loops (lines 444 to 448)",
+  "problem": "Caused by the fix of co-final-product-161-C2-1. The test's last assertion can never fail. It reads verdicts.verdict(root, 'scenarios', workflow='spec', waivers_from='') and asserts that the walled word (walled:<12 hex>) is not among the blocking keys. But verdicts.verdict returns findings under their raw keys: only public_verdict masks a walled finding by its word, and _rebuild expands a waived walled word to the raw key through _waived_expanded. So the walled word never stands in that list, whether the waive acts or not. Measured in a scratch export of refs/widen/co-final-product-161/last: with `waived = _waived_expanded(waived, classified[\"walled\"])` in verdicts.py::_rebuild changed to `waived = list(waived)` (the waive is taken and acts on nothing), and the _cap_review_state assertion at line 443 replaced by a print, the test passes (1 passed). The scenario loop's blocking list printed ['scenario:expires-early'] after the waive. The part of the test that does guard is line 443 (_cap_review_state (True, 3, True) -> (True, 2, True)): under that break with line 443 kept, the test fails there. The fixer's outcome cites the vacuous assertion as evidence that the waive acts.",
+  "proposed_resolution": "In test_frame_open_words_are_the_decision_s_own_loops, read the scenario loop's verdict by its raw key. Before the walled-word waive, assert that `scenario` is in [one.get('key') for one in verdicts.verdict(root, 'scenarios', workflow='spec', waivers_from='').get('blocking') or []]. After the waive, assert it is not there (or that the list is []). Drop the comparison with walled_word, or keep it beside the raw-key assertion only as a check that nothing leaks. Test change only. The break: verdicts.py::_rebuild `waived = _waived_expanded(waived, classified[\"walled\"])` -> `waived = list(waived)`, with line 443 commented out in the scratch copy: the raw-key assertion turns the test red.",
+  "packages": ["S3", "S2b"],
+  "on_slice_path": false
+ }
+]

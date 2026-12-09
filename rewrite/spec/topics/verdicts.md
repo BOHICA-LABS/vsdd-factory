@@ -86,7 +86,14 @@ replays `converge()` ([[topic:prelude-converge]]) over each loop with these inpu
 - **Rulings** come from the arbitration record of the loop.
 - **Waivers** are the keys and coverage items of settled `finding` decisions for the unit
   ([[record:decision]]); a waiver word `walled:<12 hex>` also waives every walled finding key of the unit
-  that hashes to it. A run of one of the judged frames — `spec`, `plan`, `ingest`, `feature` (plan
+  that hashes to it. The settle takes a waiver's word only where a verdict the unit's settled waivers
+  act on holds it open — the story's own verdict, and for a judged frame's decision every review loop
+  of the frame whose waivers the decision's own are (the fixed `scenarios` loop is read with
+  `finding.scenarios`'s waivers). A key not among the blocking findings, or an item not among the uncovered
+  ones, refuses the settle with the open words named — the first eight and the count of the rest, a
+  walled finding by its `walled:<12 hex>` word — and nothing is written ([[topic:decisions]]). Where no
+  verdict behind the decision holds anything open — a `finding` decision with no verdict behind it, the
+  maintain frame's, among them — the settle judges no word. A run of one of the judged frames — `spec`, `plan`, `ingest`, `feature` (plan
   widen/wave-3/survey-build.md 3.8) — is a project run under subject `''`: the tool reads its verdict and
   its counter at the subject the run's own records carry, and the waivers that count are the ones the
   person settles on `finding.<workflow>` (WR-wf-ingest-C2-3); the stages row, the review verdict and the

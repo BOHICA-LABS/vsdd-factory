@@ -60,7 +60,7 @@ Settle with one of:
 vsdd decide blocked.S-9.01 retry [-- note]
   - runs the blocked step once more with your note as guidance and keeps every stage that is done
 vsdd decide blocked.S-9.01 direct -- <note>
-  - writes the frame again from its first stage with your note in every task
+  - runs the unit once more with your note in every task of the run that follows
 vsdd decide blocked.S-9.01 descope [-- note]
   - takes the unit out of the cycle
 A person settles this: type /vsdd-factory:decide blocked.S-9.01 <choice> in the session, or run vsdd decide blocked.S-9.01 <choice> in a terminal.

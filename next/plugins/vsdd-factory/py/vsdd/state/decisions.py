@@ -174,8 +174,8 @@ KINDS: dict[str, dict[str, tuple[Choice, ...]]] = {
                effect="leaves the blocked step out and goes on"),
         ]),
         "revise": _group([_c("direct -- <guidance>", status="revise", note=True,
-                             effect="writes the frame again from its first "
-                                    "stage with your note in every task")]),
+                             effect="runs the unit once more with your note in "
+                                    "every task of the run that follows")]),
         "rejected": _group([_c("descope", status="rejected",
                                effect="takes the unit out of the cycle")]),
     },
@@ -799,7 +799,8 @@ def settle_decision(
     ``not_built``; on a team clone then
     ``no_identity`` (T-WHO), then the refusal of a settle check
     (:data:`SETTLE_CHECKS`: F-APPROVE's row, then the capped close's
-    ``note_required``, ORCH-712), and ``bad_name`` last (an ``open-spike``
+    ``note_required``, ORCH-712, then the waive's open-word row,
+    ORCH-562), and ``bad_name`` last (an ``open-spike``
     name that is not a spike name) — the two writes follow it
     (WR-team-records-11).
     The read-modify-write holds ``flush.lock``
@@ -1129,6 +1130,7 @@ def _stored_settlement(path, record: dict) -> bool:
 SETTLE_CHECKS: tuple[str, ...] = (
     "vsdd.flags.lifecycle:settle_check",
     "vsdd.state.decisions:_cap_note_settle_check",
+    "vsdd.state.decisions:_waive_open_settle_check",
 )
 # <<< settle checks
 
@@ -1245,6 +1247,36 @@ def _cap_opening_runs(project, cycle: str, kind: str, record: dict) -> list[dict
     return found
 
 
+def _frame_loop_reads(project, workflow: str, subject: str = ""):
+    """Every review loop of one judged frame, read as the close's packet
+    prints it and :func:`_cap_review_state` counts it — one function, not a
+    copy: :func:`vsdd.state.surveys.packet.review_loops` yields the loops
+    with the one subject rule's ``(read at, waivers at)``
+    (:func:`vsdd.state.surveys.row_stages._judge_subject`), each loop's
+    verdict is read through :func:`vsdd.state.verdicts.verdict`, and the
+    loop's walled set — read only where the loop holds an open or advisory
+    finding, the packet's own economy — is
+    :func:`vsdd.state.verdicts.rebuilt`'s. Yields ``(loop, read_at,
+    waivers_at, verdict, walled)`` in table order. A fault of a read leaves
+    as raised, as every reader here."""
+    from types import SimpleNamespace
+
+    from . import verdicts
+    from .surveys import packet as packet_mod
+
+    frame = import_module(f".surveys.{workflow}", __package__).FRAME
+    ctx = SimpleNamespace(frame=frame, subject=subject)
+    for loop, read_at, waivers_at in packet_mod.review_loops(ctx):
+        verdict = verdicts.verdict(project, read_at, workflow=workflow,
+                                   waivers_from=waivers_at)
+        open_there = any(verdict.get(position)
+                         for position in ("blocking", "deferred", "advisory"))
+        walled = (
+            set(verdicts.rebuilt(project, read_at, workflow=workflow).get("walled") or [])
+            if open_there else set())
+        yield loop, read_at, waivers_at, verdict, walled
+
+
 def _cap_review_state(project, workflow: str) -> tuple[bool, int, bool]:
     """The review state of one close's workflow: ``(whether its review
     stopped at its cap, the blocking findings it left open, whether the read
@@ -1265,22 +1297,16 @@ def _cap_review_state(project, workflow: str) -> tuple[bool, int, bool]:
     A finding the person waived
     is not open: the verdict is read with the waivers, as the packet reads
     it. Making this and the packet's summary one function is a rider for
-    after fix-stuck-packet-wall is stacked (the ruling's D1)."""
-    from types import SimpleNamespace
-
+    after fix-stuck-packet-wall is stacked (the ruling's D1); the loops'
+    shared read is :func:`_frame_loop_reads`."""
     from . import steps
-    from . import verdicts
-    from .surveys import packet as packet_mod
 
-    frame = import_module(f".surveys.{workflow}", __package__).FRAME
-    ctx = SimpleNamespace(frame=frame, subject="")
     at_cap = False
     capped = 0
-    for _loop, read_at, waivers_at in packet_mod.review_loops(ctx):
+    for _loop, read_at, _waivers_at, verdict, _walled in _frame_loop_reads(
+            project, workflow):
         records_stand = bool(
             steps.steps_list(project, workflow=workflow, subject=read_at))
-        verdict = verdicts.verdict(project, read_at, workflow=workflow,
-                                   waivers_from=waivers_at)
         outcome = str(verdict.get("outcome", "") or "")
         if outcome == "converged":
             continue
@@ -1458,6 +1484,113 @@ def _cap_note_settle_check(project, cycle, record, choice, values, note, *, now)
         f"say why in the same command, "
         f"{typed} approve -- <why the open findings are accepted>",
     )
+
+
+#: The bound on the open words a waiver refusal names (the stuck packet's
+#: own bound: the first eight and the count of the rest).
+_WAIVE_OPEN_SHOWN = 8
+
+#: The choices the waive row judges, and the values key each reads.
+_WAIVE_OPEN_CHOICES = {"waive": "key", "waive-coverage": "item"}
+
+
+def _waive_open_set(project, unit: str) -> tuple[list[str], list[str]]:
+    """The words a waiver of the decision unit may name, as ORCH-562's row
+    reads them: ``(the blocking keys, the uncovered items)`` of every verdict
+    the unit's settled waivers act on. The story row at the unit through
+    :func:`vsdd.state.verdicts.public_verdict` — a walled finding masked by
+    that reader — and, where the unit is a judged frame's decision unit, every
+    review loop of the frame whose waivers are the decision unit's own
+    (:func:`_frame_loop_reads`, ORCH-754; the loop's waivers are read at the
+    unit ``waivers_at`` names, the empty word meaning the subject read, so a
+    loop read with another decision's waivers — the fixed ``scenarios``
+    loop's are ``finding.scenarios``'s — holds no open word here,
+    co-final-product-161-C2-1): the frame whose name the unit bears at the
+    subject a project run's records carry (``''``, the one subject rule's
+    ``finding.<workflow>``), and every judged frame whose step records stand
+    at the unit as their subject — a member's own run, whose waivers are the
+    ones settled on ``finding.<member>`` (ORCH-903). A walled finding of a
+    frame's loop stands by its ``walled:<12 hex>`` word alone, never its
+    text. An empty pair is the row's signal to judge nothing: no verdict
+    holds anything open, and a finding decision with no verdict behind it —
+    the maintain frame's, say — is left as the base keeps it."""
+    from . import steps
+    from . import verdicts
+    from .surveys.row_stages import JUDGED
+
+    keys: list[str] = []
+    items: list[str] = []
+    story = verdicts.public_verdict(project, unit)
+    keys.extend(str(finding.get("key", ""))
+                for finding in story.get("blocking") or []
+                if isinstance(finding, dict) and finding.get("key"))
+    items.extend(str(one) for one in story.get("coverage_missing") or [])
+    for frame in JUDGED:
+        if unit != frame and not steps.steps_list(project, workflow=frame,
+                                                  subject=unit):
+            continue
+        for _loop, _read_at, _waivers_at, verdict, walled in _frame_loop_reads(
+                project, frame, "" if unit == frame else unit):
+            if (_waivers_at or _read_at) != unit:
+                continue
+            for finding in verdict.get("blocking") or []:
+                key = str(finding.get("key", "")) if isinstance(finding, dict) else ""
+                if not key:
+                    continue
+                word = verdicts.walled_key(key) if key in walled else key
+                if word not in keys:
+                    keys.append(word)
+            for one in verdict.get("coverage_missing") or []:
+                word = str(one)
+                if word and word not in items:
+                    items.append(word)
+    return keys, items
+
+
+def _waive_open_settle_check(project, cycle, record, choice, values, note, *, now) -> None:
+    """ORCH-562, the row of :data:`SETTLE_CHECKS`: a ``waive`` of a
+    ``finding`` decision names keys of the unit's blocking findings and a
+    ``waive-coverage`` its uncovered items — the evidence the decision's
+    packet printed — and a word that names nothing open is refused with the
+    open words named, the decision left open and nothing written. The open
+    words are the unit's verdicts read through the verdicts' own readers
+    (:func:`_waive_open_set`: the story row's own reader, a judged frame's
+    loops whose waivers the decision's own are through
+    :func:`vsdd.state.verdicts.verdict`), never a copied
+    rule; a walled finding stands there by its ``walled:<12 hex>`` word
+    alone, so the refusal names a walled finding by its word and never its
+    text. The row judges only where something is open at all: a waive of a
+    decision whose every verdict is converged or empty names nothing open to
+    miss and is taken as on the base, while a ``waive-coverage`` beside a
+    blocking finding with no uncovered item is refused, its refusal naming
+    ``none``. The list of open words is bounded at
+    :data:`_WAIVE_OPEN_SHOWN`. A fault of the verdict's read leaves as raised
+    (:func:`_settle_checks`): never a pass."""
+    field = _WAIVE_OPEN_CHOICES.get(choice)
+    if field is None or str(record.get("kind", "")) != "finding":
+        return
+    ident = str(record.get("id", "") or "")
+    unit = ident[len("finding."):] if ident.startswith("finding.") else ""
+    if not unit:
+        return
+    open_keys, open_items = _waive_open_set(project, unit)
+    named = str(values.get(field, "") or "").split()
+    if not named or not (open_keys or open_items):
+        return
+    if choice == "waive":
+        open_words, listing = open_keys, "the open keys are"
+    else:
+        open_words, listing = open_items, "the uncovered items are"
+    for word in named:
+        if word not in open_words:
+            shown = open_words[:_WAIVE_OPEN_SHOWN]
+            rest = len(open_words) - len(shown)
+            listed = ", ".join(shown) if shown else "none"
+            more = f" — and {rest} more" if rest > 0 else ""
+            raise StoreRefused(
+                "bad_key",
+                f"{choice} names {word}, which is not open: {listing} {listed}{more}",
+            )
 
 
 def _place(project, kind: str, subject: str, record: dict) -> list[str]:

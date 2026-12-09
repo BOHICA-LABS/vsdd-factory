@@ -25,7 +25,17 @@ A packet lists a choice only with the one line of what the choice does to the ru
 the verb in the choice table `py/vsdd/state/decisions.py`, which [[table:decision-kinds]]'s note repeats —
 and only when its reasons admit the decision's own; `skip` of a
 `blocked` decision is listed only where the step is one the script may leave out, and refused with the
-packet's own words otherwise. Every decision packet ends with "A person settles this: type
+packet's own words otherwise. The `direct` of a `blocked` decision runs the unit once more with the note
+in every task of the run that follows: the frame from its first stage, the story with every stage it has
+delivered kept, and the passes already used still count toward the cap. A `waive` of a `finding` decision
+names keys the unit's verdicts still hold open, and a `waive-coverage` its uncovered items — the story's
+verdict, and for a judged frame's decision every review loop of the frame whose waivers the decision's
+own are (the fixed `scenarios` loop is read with `finding.scenarios`'s waivers): the settle refuses a word
+that names nothing open, with the open words named (the first eight and the count of the rest; a walled
+finding by its `walled:<12 hex>` word), and leaves the decision open. Where no verdict behind the
+decision holds anything open — a `finding` decision with no verdict behind it, such as the maintain
+frame's — the settle judges no word. Every
+decision packet ends with "A person settles this: type
 `/vsdd-factory:decide <id> <choice>` in the session, or run `vsdd decide <id> <choice>` in a terminal."
 
 ## Qualified identifiers

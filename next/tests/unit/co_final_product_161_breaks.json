@@ -1,0 +1,155 @@
+[
+ {
+  "id": "c161-direct-effect-one-truth",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+  "old": "                             effect=\"runs the unit once more with your note in \"\n                                    \"every task of the run that follows\")]),\n",
+  "new": "                             effect=\"writes the frame again from its first \"\n                                    \"stage with your note in every task\")]),\n",
+  "tests": [
+   "tests/unit/test_co_final_product_161_round.py::test_blocked_direct_line_holds_both_truths"
+  ],
+  "why": "ORCH-561: the story's truth gone — for a blocked story the packet says again what does not happen: the run that follows keeps every stage the story has delivered and begins where they leave it; the broken sentence is the stage frames' old sentence and is false for a story. Brought level with the shorter line the packet's budget bears (ORCH-1818)."
+ },
+ {
+  "id": "c161-waive-open-row-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+  "old": "    \"vsdd.state.decisions:_waive_open_settle_check\",\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_co_final_product_161_round.py::test_waive_refuses_a_key_that_names_nothing_open",
+   "tests/unit/test_co_final_product_161_round.py::test_waive_refused_whole_when_one_key_is_not_open"
+  ],
+  "why": "ORCH-562: the refusal gone — a waive that names a key the verdict does not hold open settles approved, waives nothing, and the stray key stays among the unit's waivers for the release packet to list."
+ },
+ {
+  "id": "c161-waive-coverage-refusal-narrowed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+  "old": "        open_words, listing = open_items, \"the uncovered items are\"\n",
+  "new": "        return\n",
+  "tests": [
+   "tests/unit/test_co_final_product_161_round.py::test_waive_coverage_refused_where_the_item_is_not_uncovered"
+  ],
+  "why": "ORCH-562: the waive-coverage refusal gone — a coverage waiver of an item the verdict does not miss settles approved and covers nothing the loop left open."
+ },
+ {
+  "id": "c161-nothing-uncovered-taken",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+  "old": "    if not named or not (open_keys or open_items):\n        return\n",
+  "new": "    if not open_items:\n        return\n",
+  "tests": [
+   "tests/unit/test_co_final_product_161_round.py::test_waive_coverage_refused_when_nothing_is_uncovered"
+  ],
+  "why": "ORCH-562 still open, the rider's own second play: the row judges only where the choice's own list is not empty, so a waive-coverage of a decision with nothing uncovered settles approved, waives nothing, and the person is asked a second time with no word of why."
+ },
+ {
+  "id": "c161-frame-loops-unjudged",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+  "old": "        for _loop, _read_at, _waivers_at, verdict, walled in _frame_loop_reads(\n                project, frame, \"\" if unit == frame else unit):\n",
+  "new": "        for _loop, _read_at, _waivers_at, verdict, walled in ():\n",
+  "tests": [
+   "tests/unit/test_co_final_product_161_round.py::test_frame_finding_waive_is_judged_at_the_frame"
+  ],
+  "why": "ORCH-562 still open, the frame unjudged: a judged frame's finding decision reads the empty story row alone, so a waive of a key the frame's verdict does not hold settles approved and waives nothing."
+ },
+ {
+  "id": "c161-waive-bound-eight-gone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+  "old": "            shown = open_words[:_WAIVE_OPEN_SHOWN]\n",
+  "new": "            shown = open_words\n",
+  "tests": [
+   "tests/unit/test_co_final_product_161_round.py::test_refusal_names_the_first_eight_and_counts_the_rest"
+  ],
+  "why": "ORCH-562: the bound on the open list gone — the refusal names every open key whatever its length, and a long list floods the terminal the person decides in."
+ },
+ {
+  "id": "c161-direct-effect-over-the-room",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+  "old": "                             effect=\"runs the unit once more with your note in \"\n                                    \"every task of the run that follows\")]),\n",
+  "new": "                             effect=\"runs the unit once more with your note in every \"\n                                    \"task of the run that follows: the frame from its \"\n                                    \"first stage, the story with every stage it has \"\n                                    \"delivered kept; the passes already used still \"\n                                    \"count toward the cap\")]),\n",
+  "tests": [
+   "tests/unit/test_fix_blocked_step_opens.py::test_the_caps_hold_the_blocks_and_the_last_measure_under_earlier_measures"
+  ],
+  "why": "ORCH-1818: the effect line lengthened past the room the four landed tests of the blocked packet bear at the store's caps — the step's own account is cut out of the packet, and the named test's `assert DETAIL in text` fails. The landed file is read, never changed."
+ },
+ {
+  "id": "c161-frame-open-words-condition-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+  "old": "        for _loop, _read_at, _waivers_at, verdict, walled in _frame_loop_reads(\n                project, frame, \"\" if unit == frame else unit):\n            if (_waivers_at or _read_at) != unit:\n                continue\n",
+  "new": "        for _loop, _read_at, _waivers_at, verdict, walled in _frame_loop_reads(\n                project, frame, \"\" if unit == frame else unit):\n",
+  "tests": [
+   "tests/unit/test_co_final_product_161_round.py::test_frame_open_words_are_the_decision_s_own_loops",
+   "tests/unit/test_co_final_product_161_round.py::test_frame_finding_waive_is_judged_at_the_frame"
+  ],
+  "why": "co-final-product-161-C2-1: the loop's condition taken out — a judged frame's decision lists words of a loop its waivers do not act on: the scenario review's walled word stands among finding.spec's open keys and a waive of it on finding.spec is taken, settling the decision and waiving nothing."
+ },
+ {
+  "id": "c161-member-own-run-loop-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+  "old": "        if unit != frame and not steps.steps_list(project, workflow=frame,\n                                                  subject=unit):\n            continue\n",
+  "new": "        if unit != frame:\n            continue\n",
+  "tests": [
+   "tests/unit/test_co_final_product_161_round.py::test_a_member_s_finding_is_judged_by_the_member_s_own_run"
+  ],
+  "why": "co-final-product-161-C2-2 (m11): the member's own run is left unread — a member's finding decision is judged by the empty story row alone and takes every waiver, the class of ORCH-562's part (2)."
+ },
+ {
+  "id": "c161-waive-coverage-always-refused",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+  "old": "        if word not in open_words:\n",
+  "new": "        if choice == \"waive-coverage\" or word not in open_words:\n",
+  "tests": [
+   "tests/unit/test_co_final_product_161_round.py::test_waive_coverage_takes_an_uncovered_item"
+  ],
+  "why": "co-final-product-161-C2-2 (m12): every waive-coverage is refused wherever anything is open — the taking side of the row is unguarded and a person cannot waive a coverage gap by hand."
+ },
+ {
+  "id": "c161-key-case-blind",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+  "old": "        if word not in open_words:\n",
+  "new": "        if word.lower() not in (one.lower() for one in open_words):\n",
+  "tests": [
+   "tests/unit/test_co_final_product_161_round.py::test_waive_refuses_a_key_in_another_case"
+  ],
+  "why": "ORCH-1816 (m03): the open words are compared without their case — a key in another case is taken, settles the decision and waives nothing."
+ },
+ {
+  "id": "c161-advisory-keys-counted",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+  "old": "    keys.extend(str(finding.get(\"key\", \"\"))\n                for finding in story.get(\"blocking\") or []\n                if isinstance(finding, dict) and finding.get(\"key\"))\n",
+  "new": "    keys.extend(str(finding.get(\"key\", \"\"))\n                for finding in (story.get(\"blocking\") or [])\n                + (story.get(\"advisory\") or [])\n                if isinstance(finding, dict) and finding.get(\"key\"))\n",
+  "tests": [
+   "tests/unit/test_co_final_product_161_round.py::test_waive_refuses_an_advisory_key_beside_a_blocking_finding"
+  ],
+  "why": "ORCH-1816 (m04): an advisory finding's key counts as open — its waive is taken beside a blocking finding, settles the decision and waives nothing."
+ },
+ {
+  "id": "c161-corrupt-read-swallowed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+  "old": "    open_keys, open_items = _waive_open_set(project, unit)\n",
+  "new": "    try:\n        open_keys, open_items = _waive_open_set(project, unit)\n    except Exception:\n        return\n",
+  "tests": [
+   "tests/unit/test_co_final_product_161_round.py::test_waive_answer_while_the_review_record_does_not_parse"
+  ],
+  "why": "ORCH-1814: the read's error swallowed into a pass — where a review record does not parse, the waive is taken instead of refused with the store's corrupt sentence, and the settle writes a waiver that no verdict was read behind."
+ },
+ {
+  "id": "c161-scenarios-loop-unjudged",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+  "old": "        if unit != frame and not steps.steps_list(project, workflow=frame,\n                                                  subject=unit):\n            continue\n",
+  "new": "        if unit != frame and (unit == \"scenarios\" or not steps.steps_list(\n                project, workflow=frame, subject=unit)):\n            continue\n",
+  "tests": [
+   "tests/unit/test_co_final_product_161_round.py::test_frame_open_words_are_the_decision_s_own_loops"
+  ],
+  "why": "co-final-product-161-C2-1: the fixed scenarios loop is left unjudged at finding.scenarios — the decision reads the empty story row alone and judges nothing, so a waive of a stray word there is taken and waives nothing, and the test's pin of the refusal that names the walled word breaks."
+ },
+ {
+  "id": "c161-no-review-stored-keyed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+  "old": "    story = verdicts.public_verdict(project, unit)\n    keys.extend(str(finding.get(\"key\", \"\"))\n",
+  "new": "    story = verdicts.public_verdict(project, unit)\n    if unit.startswith(\"S-\") and not steps.steps_list(project, workflow=\"story\",\n                                                      subject=unit):\n        keys.append(\"x:no-review-stored\")\n    keys.extend(str(finding.get(\"key\", \"\"))\n",
+  "tests": [
+   "tests/unit/test_co_final_product_161_round.py::test_waive_taken_where_nothing_is_open",
+   "tests/unit/test_verdicts.py::test_waivers_from_settled_decision"
+  ],
+  "why": "ORCH-1815: a story decision with no review record stored is keyed as if a finding stood open — the gate judges, the waive of any word is refused with 'the open keys are x:no-review-stored', and the taken waive the base keeps is gone."
+ }
+]

@@ -453,8 +453,8 @@ def test_blocked_packet_holds_the_step_the_kind_and_the_whole_reason(tmp_path):
         "  - runs the blocked step once more with your note as guidance and "
         "keeps every stage that is done",
         "vsdd decide blocked.spec direct -- <note>",
-        "  - writes the frame again from its first stage with your note in "
-        "every task",
+        "  - runs the unit once more with your note in every task of the run "
+        "that follows",
         "vsdd decide blocked.spec descope",
         "  - takes the unit out of the cycle",
     ):

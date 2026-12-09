@@ -1,0 +1,8 @@
+[
+ {
+  "id": "co-final-product-161-C1-1",
+  "outcome": "not-fixed",
+  "what_was_done": "Confirmation of pass 2 (mark 5b784001). The account is true, and the entry stays open as the entry itself directs: it is the orchestrating session's to admit, not a fixer's. git diff 27404a4f shows the two moves word for word as reported. next/tests/unit/test_fix_persons_word.py line 63: the direct line of the blocked tail goes from 'writes the frame again from its first stage with your note in every task' to ORCH-561's sentence. next/tests/unit/test_packet_sections_units.py lines 456-459: the same move in test_blocked_packet_holds_the_step_the_kind_and_the_whole_reason. No assertion was weakened, skipped or deleted: each pin holds the new sentence as strictly as it held the old one. Both files pass on the tree (inside the bound line: 22 files, 458 passed) and on the base (458 passed). Both files are still outside co-final-product-161's lines in wave-3/paths.txt. Pass 2 did not touch them.",
+  "where": "next/tests/unit/test_fix_persons_word.py (line 63); next/tests/unit/test_packet_sections_units.py (lines 456-459)"
+ }
+]

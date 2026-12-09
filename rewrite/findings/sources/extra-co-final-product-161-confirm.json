@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-161-C1-1",
+  "origin": "co-final-product-161, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_fix_persons_word.py; next/tests/unit/test_packet_sections_units.py",
+  "problem": "Pass 1 of this round changed two landed tests that are outside co-final-product-161's lines in rewrite/plans/widen/wave-3/paths.txt. (1) next/tests/unit/test_fix_persons_word.py line 63, the direct line of the blocked tail. (2) next/tests/unit/test_packet_sections_units.py lines 456-459 of test_blocked_packet_holds_the_step_the_kind_and_the_whole_reason. Each moved '  - writes the frame again from its first stage with your note in every task' to the new effect sentence of ORCH-561, word for word. The first file is fix-persons-word's own. The second holds hunks of co-final-product-7, fix-spec-close-packet and co-final-product-71. The round's notes say a file outside the lines is named and left, and that a pin of another unit the change turns red is a stop for that wording. Ruling (7) needs one sentence for both a frame and a story, so both pins had to move or go red. The fixer reported the moves. No assertion was weakened, skipped or deleted: each pin holds the new sentence as strictly as it held the old one.",
+  "proposed_resolution": "A fixer changes nothing here: reverting either move turns that test red against ruling (7)'s sentence. The orchestrating session admits next/tests/unit/test_fix_persons_word.py (line 63) and next/tests/unit/test_packet_sections_units.py (lines 456-459) as hunks of co-final-product-161 at its join, or rules otherwise. Before the join it checks with holders_of.py that no unit in flight holds either file.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]
