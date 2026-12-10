@@ -1,0 +1,42 @@
+[
+ {
+  "id": "co-final-product-443-C1-1",
+  "origin": "co-final-product-443, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "problem": "A STOP OF THE ROUND'S NOTES ('the fold of the holdout class undone or moved in any cell'), caused by this round's fix of ORCH-2236: in status_checks.py::_check_validate the first widened word REPLACES the validate_failed line's text whenever no file is left shown (`answer[0][\"text\"] = f\"{body}. {word}\" if problems else word`), and the holdout block above it had already set that text to the holdout's own word alone because `problems`, narrowed by fold_denied before the holdout block runs, was empty: the holdout's word is discarded. Measured through the real bin/vsdd on exports of the base 55557b00 and of the mark 85f2ed2c (code-reviewer marker, fresh per call; a failing .factory/analysis/codebase/auth.md and a failing .factory/holdout/HS-443.md, both changed, nothing else failing): base line `1 changed file(s) fail their checks: .factory/analysis/codebase/auth.md: frontmatter_invalid: ... . 1 file(s) or folder(s) inside the holdout wall fail their checks; the product-owner runs: vsdd validate`; mark line `1 file(s) or folder(s) of the analysis class fail their checks; a caller whose row admits the class runs: vsdd validate` (plain and --json alike), the fix unchanged (`the product-owner runs vsdd validate, which names each one; fix or waive the files, then flush`). `vsdd validate` in the same world keeps both words. No test plays status in that world (test_the_holdout_and_a_denied_class_keep_each_their_own_word plays validate only). The code-reviewer's row denies every state class but evidence and guidance, so any failing holdout file beside any other failing state file reaches this cell.",
+  "proposed_resolution": "Returned to the orchestrating session as a stop; the confirmer proposes no build (the round's notes: a stop is never an ordinary open entry and no second fixer builds over it). Whatever the session rules, the cell needs a status test in this world (the holdout's word and the class word both on the line, no name, no value) and a breaks row that drops the holdout's word.",
+  "packages": ["S3"],
+  "on_slice_path": true
+ },
+ {
+  "id": "co-final-product-443-C1-2",
+  "origin": "co-final-product-443, confirmation",
+  "severity": "major",
+  "where": "rewrite/spec/topics/walled-findings.md",
+  "problem": "The round's new sentence on rewrite/spec/topics/walled-findings.md says 'no answer to a caller whose row denies a class carries a file's name, a word of a problem's text, a value or an absolute place', and rewrite/spec/commands/validate.md says such a caller is answered 'one class_walled error per denied class'. Both overclaim, for findings marked fixed: (1) status's uncommitted_state line names a modified tracked file of a denied class in the same answer whose validate_failed line folds it (measured on the mark and the base: the code-reviewer is told `the state directory holds uncommitted changes: M analysis/codebase/auth.md`); (2) the two residual status cells the fixer itself measured (the records reader's `unreadable` lines and the spikes check's `check_failed`) still name such files; (3) the spike-runner of a code-reviewer is told the file and its value by both commands (ORCH-2247); (4) on validate.md the holdout class answers `holdout_walled`, not `class_walled`. No limit sentence names the residuals (USER row 86 takes every limit's sentence).",
+  "proposed_resolution": "On walled-findings.md, say what the fold covers as it stands — the problems of `vsdd validate` and the `validate_failed` line of `vsdd status`, for the rows whose deny list is their own until ORCH-2247's spike part lands — and name in one sentence, as a limit of 1.0, the status lines outside the fold that still name a file of a class the caller's row denies (uncommitted_state's entries of a class other than holdout, the records reader's unreadable lines, the spikes check's check_failed); on validate.md, say that the holdout class answers its own `holdout_walled` error. spec_lint stays at 0 problems.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-443-C1-3",
+  "origin": "co-final-product-443, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_validate.py",
+  "problem": "The `cls == \"holdout\"` branch the round added in cmd_validate.py::_run (a second holdout_walled error for a holdout bucket of fold_denied) and the same branch in status_checks.py::_check_validate (the holdout word for such a bucket) are reached by no test: with either condition made false (`if cls == \"holdout\" and False:`), tests/unit/test_co_final_product_443_round.py, test_co_final_product_275_round.py, test_co_final_product_384_round.py and test_status_checks.py all pass (measured in the export of the mark). Every row that denies holdout is folded first by fold_behind_holdout (gates.planlib.reads_holdout reads the same read_deny and denies the spike row), so the branch is reached only by a file the walls class holdout that resolves_behind_holdout does not hold, if any exists among validate's problems.",
+  "proposed_resolution": "Either remove both branches, with the reason held by a test (a holdout file of a caller whose row denies holdout is folded by fold_behind_holdout before fold_denied, so fold_denied returns no holdout bucket), or add a test of a world that reaches them and a breaks row for each.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-443-C1-4",
+  "origin": "co-final-product-443, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "problem": "THE TRUNK'S OWN, NOT CAUSED BY THIS ROUND, AND OUTSIDE ITS LINES (the notes bound this round to status_checks.py::_check_validate): status_checks.py::_check_uncommitted names to a caller the entries of the state worktree's `git status --porcelain` of a class its row denies; only entries behind the holdout wall are folded. Measured through the real bin/vsdd on exports of the base 55557b00 and of the mark 85f2ed2c: with .factory/analysis/codebase/auth.md committed in the state worktree and then changed, the code-reviewer (whose row denies analysis, and whose `ls` of the folder the read walls refuse) is told `the state directory holds uncommitted changes: M analysis/codebase/auth.md`, in the same status answer whose validate_failed line now folds that file; equal on both trees.",
+  "proposed_resolution": "A round that owns state/status_checks.py::_check_uncommitted folds each entry of a class the caller's row denies to a count and the walls' word by the same one judgment as validate (artifacts.fold_denied's reading over each record's paths, the holdout's fold kept as it landed), the admitted caller's line byte for byte; a test with a tracked analysis file changed (the code-reviewer told a count and no name, the product-owner the base line) and a breaks row that drops the fold; or, by the orchestrating session's word, a named limit of 1.0 on rewrite/spec/topics/walled-findings.md.",
+  "packages": ["S3"],
+  "on_slice_path": true
+ }
+]

@@ -2486,3 +2486,162 @@ def holdout_wall_word(count: int) -> str:
     ``file(s) or folder(s)`` is true in both worlds."""
     return (f"{count} file(s) or folder(s) inside the holdout wall fail "
             "their checks; the product-owner runs: vsdd validate")
+
+
+#: The fold's own boundary lines, exempt from the widened fold: the
+#: ``holdout_walled`` error and the ``holdout_link`` warning are this
+#: module's own answer at the wall's edge — the boundary's own name is no
+#: leak, and neither line names a file behind it.
+_FOLD_OWN_CODES = frozenset({"holdout_walled", "holdout_link"})
+
+
+def class_wall_word(cls: str, count: int) -> str:
+    """The walls' word for a folded count of one denied class's failing
+    files (ORCH-2247, ORCH-2236): the count and the class — the walls
+    themselves name a denied class in every refusal of their own — and who
+    may read them, a caller whose row admits the class, and no name, no
+    word of a problem's text, no value, no absolute place. The holdout's
+    own word is :func:`holdout_wall_word`, byte for byte as it landed."""
+    return (f"{count} file(s) or folder(s) of the {cls} class fail "
+            "their checks; a caller whose row admits the class runs: "
+            "vsdd validate")
+
+
+def _walled_row(root, inv):
+    """The caller's wall row for the widened fold, with the marker it was
+    read from: the marker read as :func:`gates.planlib.reads_holdout` reads
+    it — a marker that cannot be read, an unknown caller and a policy table
+    that does not parse are denied, and a call with no caller key is the
+    terminal's own — the agent type asked of the shipped wall table
+    (:func:`hooks.policy.tables`, one home; ``main`` for an empty type,
+    ``other`` for a type not listed). ``(None, None)`` when no row can be
+    asked: the widened judgment is then asked nothing, and the holdout's
+    own judgment alone answers, as the base answers."""
+    if inv is None:
+        return None, None
+    key = getattr(inv, "caller_key", "")
+    if not key:
+        return None, None
+    from ..hooks.policy import PolicyInvalid, tables
+    from ..state.callers import caller
+    from ..state.store import StoreCorrupt
+
+    try:
+        marker = caller(key, project=getattr(inv, "root", root))
+    except StoreCorrupt:
+        return None, None
+    if not marker:
+        return None, None
+    try:
+        return tables().row(str(marker.get("agent_type", ""))), marker
+    except PolicyInvalid:
+        return None, None
+
+
+def _fold_project(root):
+    """The governing project for the widened fold's class readings: the
+    project the walls' own rule sees for a call at this root, built by the
+    one builder of that shape (:func:`hooks.model._HookProject.build` —
+    the configuration a product class's ``from_config`` reads included, so
+    a form of the path that reaches outside the state tree is classified
+    as the rule classifies it, never by a shape typed here). ``None``
+    where no project root stands: the widened judgment is asked nothing,
+    and the holdout's own judgment alone answers."""
+    from ..hooks.model import _HookProject
+
+    return _HookProject.build(Path(os.path.realpath(root)),
+                              env=dict(os.environ))
+
+
+class _FoldCaller:
+    """The call the fold's joined deny list is asked by: the marker's
+    ``agent_id`` and ``cwd`` over the fold's project — the attributes
+    :func:`hooks.admissions.runner_entry` reads of a hook context, the
+    cache the one reading a call sits in."""
+
+    def __init__(self, project, marker):
+        self.project = project
+        self.agent_id = str((marker or {}).get("agent_id", ""))
+        self.cwd = str((marker or {}).get("cwd", ""))
+        self._cache = {}
+
+
+def _joined_deny(root, row, marker):
+    """The classes the walls deny the caller (ORCH-2247, the spike row):
+    the read wall's own join asked (:func:`rules.read_walls.deny_list`, the
+    one home of the joining) — the row's list and, for the spike row alone,
+    the ``read_deny`` of the asker recorded in the runner's ledger entry
+    (:func:`hooks.admissions.read_deny` over a context built from the
+    marker's ``agent_id`` and the fold's project), never a list typed in
+    the tool. A ledger that cannot be read or a store that answers nothing
+    leaves the row's own list: the answer the walls gave before the entry
+    could be read."""
+    deny = list(row.get("read_deny", []) or [])
+    if not row.spike:
+        return deny
+    from ..rules.read_walls import deny_list as walls_deny_list
+    from ..state.store import StoreBusy, StoreCorrupt, StoreRefused
+
+    try:
+        return list(walls_deny_list(_FoldCaller(_fold_project(root), marker),
+                                    row))
+    except (StoreBusy, StoreCorrupt, StoreRefused):
+        return deny
+
+
+def fold_denied(root, problems, inv) -> tuple[list, list]:
+    """The walls' fold widened (ORCH-2247, ORCH-2236): of ``problems`` —
+    the list the holdout's own fold has answered already, its judgment
+    asked first — the problems of a file whose class the caller's row
+    denies are taken out and returned as ``(class, items)`` buckets, one
+    per denied class, a problem bucketed by the first class of its file
+    the row denies, in the row's own deny order. The judgment is the
+    walls' own, never a list of classes or callers typed in the tool:
+    :func:`hooks.reads.denied` over the file's classes as
+    :func:`hooks.paths.classes_of` gives them, with the caller's row and
+    the walls' own joined deny list for it (:func:`_joined_deny`; the
+    spike row's asker joined by the read wall's own home). The answer is
+    the problems kept, in order, and the buckets. A caller no row denies
+    anything of, and a call with no row at hand, answers with nothing
+    folded — byte for byte the base's answer — and the fold's own
+    boundary lines (``holdout_walled``, ``holdout_link``) keep their place
+    for every caller."""
+    row, marker = _walled_row(root, inv)
+    if row is None:
+        return list(problems), []
+    from ..hooks import paths as hooks_paths
+    from ..hooks import reads as hooks_reads
+    from ..hooks.policy import PolicyInvalid, tables
+
+    try:
+        class_table = tables().classes
+    except PolicyInvalid:
+        return list(problems), []
+    deny = _joined_deny(root, row, marker)
+    allow = row.get("read_allow", []) or []
+    project = _fold_project(root)
+    kept: list = []
+    buckets: list = []
+    by_class: dict = {}
+    for problem in problems:
+        if getattr(problem, "code", "") in _FOLD_OWN_CODES:
+            kept.append(problem)
+            continue
+        rel = str(getattr(problem, "rel", ""))
+        try:
+            names = (hooks_paths.classes_of(str(Path(root) / rel), project)
+                     if project is not None else ())
+        except (OSError, PolicyInvalid):
+            kept.append(problem)
+            continue
+        hits = hooks_reads.denied(names, deny, allow, class_table)
+        if not hits:
+            kept.append(problem)
+            continue
+        bucket = by_class.get(hits[0])
+        if bucket is None:
+            bucket = []
+            by_class[hits[0]] = bucket
+            buckets.append((hits[0], bucket))
+        bucket.append(problem)
+    return kept, buckets

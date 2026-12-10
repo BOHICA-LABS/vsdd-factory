@@ -84,4 +84,10 @@ with exit 0, in every mode, so it can never turn a project's CI red. A structura
 answer (exit 1); a usage or environment error exits 2. The one exception is the lock's no-mount answer
 and its kin: when the lock cannot be read — the state directory not mounted, a record it must read that
 does not parse, a git fault — the answer is the `lock_unreadable` error with exit 1, an environment
-fault that is still a defect of the check.
+fault that is still a defect of the check. A caller whose row denies a class of a failing file is
+answered in that file's stead: one `class_walled` error per denied class — the holdout class
+answering its own `holdout_walled`, by the judgment and the word of the holdout's fold — the count
+and the walls' word — `N file(s) or folder(s) of the <class> class fail their checks; a caller whose
+row admits the class runs: vsdd validate` — and no file's name, no word of a problem's text, no
+value and no absolute place, while a caller whose row denies none of the failing files' classes
+reads every problem named ([[topic:walled-findings]]; ORCH-2247).

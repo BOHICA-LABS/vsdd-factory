@@ -1,0 +1,14 @@
+[
+ {
+  "id": "ORCH-2247",
+  "outcome": "not-fixed",
+  "what_was_done": "Fixed for every row whose deny list is its own (the code-reviewer and scenario-reviewer cells, measured: a failing analysis file answers the class_walled word, no name, no value; the lift of read_allow kept), but not for the spike row: artifacts.py::_walled_row reads tables().row(agent_type) and fold_denied reads only that row's own read_deny, while the walls' judgment for the spike row is that list joined with the asker's read_deny from the runner's ledger entry (rules/read_walls.py::_deny_list via hooks.admissions.read_deny; walls.toml's spike row: 'plus the read_deny of the asker recorded in its ledger entry'). Measured on the export of the mark 85f2ed2c, the entry laid as tests/hooks/test_spike_bounds_walls.py::test_inherits_reviewer_architecture lays it (a code-reviewer's step asked the spike; the entry's read_deny holds analysis): the runner's Read of .factory/analysis/codebase/auth.md is refused read-walls/class_denied ('in the analysis class, which the vsdd-factory:spike-runner caller may not read'), the gate allows its `vsdd validate --json` (permissionDecision allow, marker injected), and `vsdd validate --json` with the runner's marker names .factory/analysis/codebase/auth.md with `frontmatter line 2: expected 'key: value', got 'zz443 = [ZZ443V-spike'`, byte for byte the base's answer; `vsdd status --json` names the same file and value in validate_failed. The new sentence of rewrite/spec/topics/walled-findings.md ('no answer to a caller whose row denies a class carries a file's name ...') is therefore untrue for this row (see co-final-product-443-C1-2).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py (_walled_row, fold_denied)"
+ },
+ {
+  "id": "ORCH-2236",
+  "outcome": "not-fixed",
+  "what_was_done": "The status line's own cells are folded for the code-reviewer and the scenario-reviewer (measured), but the cure shares ORCH-2247's gap: for a spike-runner whose asker is the code-reviewer, `vsdd status --json` still names .factory/analysis/codebase/auth.md and its value `zz443 = [ZZ443V-spike` in validate_failed, byte for byte the base's (fold_denied asks the spike row's own read_deny, not the walls' joined list). Settled by the same change as ORCH-2247 (one home, artifacts.fold_denied). The cure also drops the holdout's own word from the same line in one cell: that is a STOP of the round's notes, entered apart as co-final-product-443-C1-1 for the orchestrating session.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py (_check_validate), with next/plugins/vsdd-factory/py/vsdd/state/artifacts.py (fold_denied)"
+ }
+]

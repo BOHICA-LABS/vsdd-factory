@@ -188,7 +188,8 @@ def _holdout_place_line(exc) -> str | None:
 
 def _check_validate(root, obj, inv) -> list[dict]:
     from ..config import load
-    from .artifacts import changed_paths, check_paths, fold_behind_holdout, holdout_wall_word
+    from .artifacts import (changed_paths, check_paths, class_wall_word,
+                            fold_behind_holdout, fold_denied, holdout_wall_word)
     from .commits import refused_paths
 
     config = load(root / ".factory" / "factory.toml")
@@ -227,6 +228,14 @@ def _check_validate(root, obj, inv) -> list[dict]:
     _shown, walled = fold_behind_holdout(
         root, [(item.rel, item) for item in problems], inv)
     problems = _shown
+    # ORCH-2236, way (b): the fold widened beside the holdout's own (which
+    # answered just above, by its own judgment): the failing files of a
+    # class the caller's row denies fold here to a count and the walls'
+    # word, the walls' own judgment asked (:func:`artifacts.fold_denied`,
+    # the file's classes as hooks.paths.classes_of gives them). The shown
+    # files keep the base's line, and a caller no row denies anything of
+    # answers byte for byte as the base does.
+    problems, class_buckets = fold_denied(root, problems, inv)
     # One line per problem, as `vsdd validate` prints it (never the dataclass's
     # repr), and the count is of the distinct files (co-final-product-8-r2-O1):
     # two problems on one file are one file to fix.
@@ -257,6 +266,45 @@ def _check_validate(root, obj, inv) -> list[dict]:
                 if all((Path(root) / item.rel).is_file() for item in walled)
                 else "the product-owner runs vsdd validate and reads the "
                 "holdout; fix or waive the files, then flush")
+    # ORCH-2236: the widened fold's words, appended after the holdout's own
+    # word, whose line and fix stand byte for byte above. Where every
+    # failing file is of a denied class the line still says that files fail
+    # and who reads them; the fix names who runs the command — the reader
+    # the walls admit, never a step refused to the caller it is printed to
+    # (`vsdd validate` is in the walls' read group for every row).
+    if class_buckets:
+        for index, (cls, items) in enumerate(class_buckets):
+            # no ``holdout`` word is worded here, and no holdout bucket is
+            # made: a holdout file of a caller whose row denies the holdout
+            # is folded by ``fold_behind_holdout`` above, before this fold
+            # reads, so every bucket is another denied class (
+            # test_co_final_product_443_round.py::
+            # test_status_keeps_the_holdouts_word_beside_the_class_word).
+            word = class_wall_word(cls, len({item.rel for item in items}))
+            body = answer[0]["text"]
+            if index == 0:
+                # the holdout's own word may already stand here: where no
+                # shown file is left, the block above answered its word
+                # alone (co-final-product-443-C1-1) — the class's word is
+                # added beside it, both walls' words on the line, no name
+                # and no value; where nothing is folded yet the class's
+                # word is the whole line, as the walls' word stands alone
+                # for a world whose every failing file is of one class.
+                stand = body if (problems or walled) else ""
+                answer[0]["text"] = f"{stand}. {word}" if stand else word
+            else:
+                answer[0]["text"] = f"{body}. {word}"
+        base_fix_now = answer[0]["fix"] == _VALIDATE_FIX_BASE
+        if base_fix_now:
+            standing = all(
+                (Path(root) / item.rel).is_file()
+                for _cls, items in class_buckets for item in items)
+            answer[0]["fix"] = (
+                "a caller whose row admits the class runs vsdd validate, "
+                "which names each one; fix or waive the files, then flush"
+                if standing else
+                "a caller whose row admits the class runs vsdd validate and "
+                "reads them; fix or waive the files, then flush")
     return answer
 
 

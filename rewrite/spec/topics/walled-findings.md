@@ -61,7 +61,21 @@ is called no file — and `vsdd status` fold the same files in its `validate_fai
 resolves, the uncommitted line judges each entry by its own record of `git status --porcelain=v1
 -z` (a rename's or a copy's original path judged with its record's new name), and a problem whose
 message names a holdout place while its own path lies outside the wall — the lock's
-`lock_unreadable` at `.factory` — folds with the others. A check that cannot measure because an
+`lock_unreadable` at `.factory` — folds with the others. The fold is asked of the walls' own
+judgment — for the spike row, the row's list joined with the `read_deny` of the asker recorded in
+the runner's ledger entry, the read wall's own joining — and answers for every class a caller's row
+denies, not the holdout's alone, in two places: `vsdd validate`'s problems and `vsdd status`'s
+`validate_failed` line. `vsdd validate` answers one `class_walled` error per denied class —
+`N file(s) or folder(s) of the <class> class fail their checks; a caller whose row admits the class
+runs: vsdd validate`, the holdout class answered by its own judgment and `holdout_walled` word as
+above — and `vsdd status` folds the same files into its `validate_failed` line, its fix naming the
+reader the walls admit. Within those two places no answer to a caller whose row denies a class
+carries a file's name, a word of a problem's text, a value or an absolute place; a caller whose row
+denies none of the failing files' classes and a call with no caller key read the full forms in both
+commands, and nobody is refused a command by it. A limit of 1.0: status lines outside the fold still
+name a file of a class the caller's row denies — the `uncommitted_state` entries outside the
+holdout's, the records reader's unreadable lines and the spikes check's `check_failed` — as the
+holdout's fold left them (ORCH-2247, ORCH-2236). A check that cannot measure because an
 error's text names a holdout place answers `check_failed` with `the <id> check could not run: `
 and the gate's refusal line, the error's class and the folder alone, and the remedy that gives the
 folder its read and search permission again; where the status's route cannot be computed over such

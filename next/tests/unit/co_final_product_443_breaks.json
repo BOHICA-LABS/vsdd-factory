@@ -1,0 +1,74 @@
+[
+ {
+  "id": "B1",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_validate.py",
+  "old": "    problems, buckets = artifacts.fold_denied(root, problems, inv)",
+  "new": "    problems, buckets = problems, []",
+  "tests": [
+   "tests/unit/test_co_final_product_443_round.py::test_validate_folds_a_denied_class_to_the_walls_word",
+   "tests/unit/test_co_final_product_443_round.py::test_the_holdout_and_a_denied_class_keep_each_their_own_word"
+  ],
+  "why": "ORCH-2247, the widened fold's ask taken out of validate: a failing file of a class the caller's row denies is named with its code and value again (the base's 44 leak cells), where the cure answers a count and the walls' word; the holdout's own fold keeps answering, so only the widened cells turn"
+ },
+ {
+  "id": "B2",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "    problems, class_buckets = fold_denied(root, problems, inv)",
+  "new": "    problems, class_buckets = problems, []",
+  "tests": [
+   "tests/unit/test_co_final_product_443_round.py::test_status_folds_a_denied_class_and_names_its_reader"
+  ],
+  "why": "ORCH-2236, the widened fold's ask taken out of the status: the validate_failed line names a failing file of a denied class with its offending frontmatter line again (the base's 6 leak cells), where the cure folds it to a count and the walls' word and names the reader in the fix"
+ },
+ {
+  "id": "B3",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "        hits = hooks_reads.denied(names, deny, allow, class_table)",
+  "new": "        hits = tuple(name for name in deny\n                     if name in names)",
+  "tests": [
+   "tests/unit/test_co_final_product_443_round.py::test_the_lift_of_a_read_allow_keeps_the_file_shown"
+  ],
+  "why": "the walls' own reader taken out for a match typed in the tool: a read_allow no longer lifts a containing class's denial (hooks.reads.denied's D4 judgment gone), so the conventions file hides behind the denied spec-arch class where the walls' judgment names it"
+ },
+ {
+  "id": "B4",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "        base_fix_now = answer[0][\"fix\"] == _VALIDATE_FIX_BASE\n        if base_fix_now:",
+  "new": "        if False:",
+  "tests": [
+   "tests/unit/test_co_final_product_443_round.py::test_status_folds_a_denied_class_and_names_its_reader"
+  ],
+  "why": "the folded line's fix left as the base sentence: a caller whose row is denied the class is told 'vsdd validate names each one' of files the line itself no longer names, where the cure's fix names who runs the command"
+ },
+ {
+  "id": "B5",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "    return (f\"{count} file(s) or folder(s) of the {cls} class fail \"\n            \"their checks; a caller whose row admits the class runs: \"\n            \"vsdd validate\")",
+  "new": "    return (f\"{count} file(s) or folder(s) of the {cls} class fail \"\n            \"their checks; the writer of the class runs: vsdd validate\")",
+  "tests": [
+   "tests/unit/test_co_final_product_443_round.py::test_validate_folds_a_denied_class_to_the_walls_word",
+   "tests/unit/test_co_final_product_443_round.py::test_the_holdout_and_a_denied_class_keep_each_their_own_word"
+  ],
+  "why": "the walls' word reworded: the folded answer no longer says who reads the denied class's files in the sentence the round's tests pin (the holdout's own word stands byte for byte beside it, by its own home)"
+ },
+ {
+  "id": "B6",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "                stand = body if (problems or walled) else \"\"\n                answer[0][\"text\"] = f\"{stand}. {word}\" if stand else word",
+  "new": "                answer[0][\"text\"] = f\"{body}. {word}\" if problems else word",
+  "tests": [
+   "tests/unit/test_co_final_product_443_round.py::test_status_keeps_the_holdouts_word_beside_the_class_word"
+  ],
+  "why": "the holdout's own word dropped from the validate_failed line (co-final-product-443-C1-1): where no shown file is left the widened fold's word replaces the word the holdout's fold answered, so the line carries the analysis class's word alone and both walls' words are no longer on it"
+ },
+ {
+  "id": "B7",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "    deny = _joined_deny(root, row, marker)",
+  "new": "    deny = list(row.get(\"read_deny\", []) or [])",
+  "tests": [
+   "tests/unit/test_co_final_product_443_round.py::test_the_spike_runner_folds_its_askers_classes"
+  ],
+  "why": "the walls' joined list taken out of the fold (ORCH-2247's spike row): the row's own list is read alone, so for a spike runner whose asker's entry denies the class the failing file is named with its value again, in validate and in the status line, byte for byte the base's answer"
+ }
+]

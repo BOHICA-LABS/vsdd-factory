@@ -153,6 +153,31 @@ def _run(inv, args) -> Reply:
                 "error",
             )
         )
+    # ORCH-2247, way (b): the fold widened — the problems of a file whose
+    # class the caller's row denies fold the same way, the walls' own
+    # judgment asked (:func:`artifacts.fold_denied`; the holdout's fold has
+    # answered above, by its own judgment). One folded error per denied
+    # class: the count and the walls' word, no name, no word of a problem's
+    # text, no value, no absolute place; the word says who may read them.
+    # A caller no row denies anything of, and every call with no row at
+    # hand, answer byte for byte as before.
+    problems, buckets = artifacts.fold_denied(root, problems, inv)
+    # no ``holdout`` bucket is answered here, and none is made: a holdout
+    # file of a caller whose row denies the holdout is folded by
+    # ``fold_behind_holdout`` above, before this fold reads — the holdout's
+    # own word answers there, once (
+    # test_co_final_product_443_round.py::
+    # test_the_holdout_and_a_denied_class_keep_each_their_own_word), so
+    # every bucket this loop answers is another denied class.
+    for cls, items in buckets:
+        problems.append(
+            artifacts.Problem(
+                cls,
+                "class_walled",
+                artifacts.class_wall_word(cls, len({p.rel for p in items})),
+                "error",
+            )
+        )
     # co-final-product-275-C2-4: whole-tree validate says that the files
     # under a holdout folder that is itself a link are not checked — one
     # line naming the path alone, to every caller (the boundary's own name
