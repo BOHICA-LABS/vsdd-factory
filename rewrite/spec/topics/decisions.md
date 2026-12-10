@@ -34,7 +34,10 @@ own are (the fixed `scenarios` loop is read with `finding.scenarios`'s waivers):
 that names nothing open, with the open words named (the first eight and the count of the rest; a walled
 finding by its `walled:<12 hex>` word), and leaves the decision open. Where no verdict behind the
 decision holds anything open — a `finding` decision with no verdict behind it, such as the maintain
-frame's — the settle judges no word. A word settled there stays among the unit's waivers and waives
+frame's — the settle judges no word. Where a judged frame's finding decision has nothing open of its
+own while another review loop of the frame stands at its cap, a waive on it is taken and waives
+nothing: the capped finding is settled on the frame's close decision (a named limit of 1.0). A word
+settled there stays among the unit's waivers and waives
 a finding of that key raised later. Every
 decision packet ends with "A person settles this: type
 `/vsdd-factory:decide <id> <choice>` in the session, or run `vsdd decide <id> <choice>` in a terminal."

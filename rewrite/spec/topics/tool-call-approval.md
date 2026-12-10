@@ -198,8 +198,9 @@ spelling would keep the permits.
 The git form's readings, relocated from [[rule:auto-allow]] with the round's
 changes so that the one table stays the rule page's: a write verb's operand
 holds no part named `.git`, in any reading — in `add` and `commit` after a
-pathspec's magic too — nor does the `-C` folder, case-folded (`.gitignore`
-and friends are not it). A path that does not exist passes (a deleted file, a
+pathspec's magic too — nor does the folder the call runs in (a `-C` folder as
+typed and resolved, a leading `cd`; no link followed), case-folded
+(`.gitignore` and friends are not it). A path that does not exist passes (a deleted file, a
 rename's new name nobody holds — no parent of it an entry); for `restore` and
 `rm` off the disk, the index overlaid with HEAD's tree
 (`git ls-files --with-tree=HEAD`) answers the reading: the path's one entry,

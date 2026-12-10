@@ -59,7 +59,7 @@ The tool merges only when all of these hold, and returns `refused` naming the fi
   decision of the cycle is stored `rejected` — one that is refuses with
   `<story> was descoped by decision merge.<story>: it is not delivered` (11b);
 
-Verdict binding: "The verdict and the green evidence are bound to the head commit and to the `git patch-id`
+Verdict binding: "The verdict and the green evidence are bound to the head commit and to the patch id
 of the story's diff. After a clean rebase the patch id is unchanged, so both still hold and the tool runs
 the build command only; the base is then recorded anew and the red record is found by its patch id. After
 a repair, or when a rebase changed the patch, the review loop runs once more
@@ -109,7 +109,7 @@ repaired by the adoption, which writes the event only when the log holds none.
 request conflicts. The rebase form is tried when the closure holds no `hand_commits`, the story's
 own commits contain no merge commit, and the branch head is the pushed head: the commits are
 replayed onto the fetched target in a detached worktree, and kept only when the replay exits 0, the
-commit counts match pair by pair in `git patch-id`, and every frozen file of the red record is the
+commit counts match pair by pair in patch id, and every frozen file of the red record is the
 same blob. Kept: `delivery.rebased` records `{from, to, base, onto, built}`, `built` saying
 whether the build has passed; then the reset, and
 `record_base` records the fetched target as the base — D8's order; the next call finishes a kill at

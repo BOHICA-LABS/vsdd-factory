@@ -151,7 +151,11 @@ would hold no amendment where one is owed — with the sentence that says which.
 - Produces: the baseline closure record in `cycles/_standing/`, and decision `spec` on the recovered
   baseline. The packet is the ingest report, in the frame's own declared sections: low-confidence areas
   and any critical security finding first, then the recovered contract set (the count and the ids), the
-  measured baseline's parts — a part of mode `none` naming the `[commands]` key it was not measured by —
+  measured baseline's parts — a part of mode `none` naming the `[commands]` key it was not measured by,
+  a finding part measured `exit` by a failing status with its report key unset naming the gates its
+  excuse holds at and when it ends, or that no gate excuses it, and the tests part measured `exit` by
+  a failing status saying in words of its own what that record
+  does at the gates ([[record:baseline]]) —
   the toolchain lines the approval will write, and the review line: the tool's verdict of the review,
   and where the review stopped at its cap of 2 the packet's summary says so for the recovered baseline
   and how many findings are open, each printed with its key, severity and title (a walled finding as

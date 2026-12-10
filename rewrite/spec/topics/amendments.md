@@ -17,7 +17,10 @@ open wave can run, the route returns `feature` with `amend: true` ([[table:route
 
 That run is not queued: its survey takes every `spec-gap` decision settled `amend` in the cycle as
 its request, so one run covers the wave's gaps, holds the amendment that unlocks the specification
-set for the planners, and ends at decision `spec`. An amendment run that entered no stage — of its
+set for the planners, and ends at decision `spec`. In a single project the change analysis the
+amendment run gives `vsdd feature route` with `--delta-file` replaces the first request's stored
+analysis ([[command:feature-route]]): the run's later stages and the spec decision's packet read
+the amendment's. An amendment run that entered no stage — of its
 own, and of no run of the cycle begun at or after the request's receipt — opens no `spec` decision
 and marks no request done: its checkpoint answers `partial` with the one sentence "the amendment
 owed nothing: no stage was entered in this run, so no spec decision is opened". A stage entry the

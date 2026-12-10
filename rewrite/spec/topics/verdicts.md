@@ -119,7 +119,7 @@ cycle or in `_standing`, never in another open one, with these inputs:
 The replay does not stop at the first pass with nothing open: the verdict of a loop is the one its last
 recorded pass gives. A unit's verdict is the verdict of the last loop in that order. It covers a head when,
 counting back from that loop to the nearest loop 1, every loop converged in the recorded order, and the last
-one's head is that head or a commit with the same `git patch-id` ([[topic:evidence-lookup]]). The loops are
+one's head is that head or a commit with the same patch id ([[topic:evidence-lookup]]). The loops are
 tied to one another by their recorded order and subject alone: no review pass stores the commit the loop
 before it converged on, so no covering condition reads one. A unit's `rounds_used` is the largest of its
 distinct loop-1 `(run, pass)` pairs, the closure's stored count and each loop-1 verdict's own

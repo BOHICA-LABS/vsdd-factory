@@ -31,7 +31,9 @@ opens again — absent (a kill), `revise`, or open with another digest; the same
 too — and `progress` is false. Refusals at exit 1, each with its remedy: another cycle that is
 neither product nor hotfix names it ("cycle <id> is open"); a `brief` decision already approved; the
 decision dropped, with
-"the brief was dropped; close the cycle: `vsdd cycle close --cycle <id>`"; no brief file, or one
+"the brief was dropped; close the cycle: `vsdd cycle close --cycle <id>`"; a `brief` decision record
+the store cannot read, the store's own words with the record's path ("the decisions cannot be read:
+<fault>"); no brief file, or one
 failing `check_paths`. The brief is a draft when no `decisions/brief.json` of any cycle holds its
 digest — that is the route's draft row.
 

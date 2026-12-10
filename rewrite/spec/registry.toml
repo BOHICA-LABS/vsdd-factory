@@ -345,6 +345,16 @@ package = "H3"
 group = "rules"
 sources = ["hooks.md#2.11.2", "hooks.md#2.10"]
 
+[topic.bash-read-grammar]
+summary = "The grammar the read walls' Bash item reads by, per segment at every depth, and the limits stated beside it."
+group = "rules"
+sources = ["hooks.md#2.10", "hooks.md#2.11.2", "BLUEPRINT.md#5.4"]
+
+[topic.bash-destructive-limit]
+summary = "The limit of forms of the destructive rule: what its reader reads, what it does not see, and the deadline over a long here-document message."
+group = "rules"
+sources = ["hooks.md#2.10", "hooks.md#2.11.1"]
+
 [topic.seams-hooks]
 summary = "The interfaces the hook design provides to and needs from the other designs, each linked to the thing that now defines it."
 group = "rules"

@@ -53,7 +53,7 @@ measuring again; a failing record never is.
 
 ## Evidence
 
-Every gate writes an evidence record, one per gate and commit, carrying the `git patch-id` of the subject's
+Every gate writes an evidence record, one per gate and commit, carrying the patch id of the subject's
 diff; look-up after a clean rebase is by patch id ([[record:evidence]], [[topic:evidence-lookup]]). The
 output shape is the gate result schema ([[schema:gate-result]]). Gates that build or test run detached and
 re-attach ([[topic:long-commands]]). Against a baseline record the measured gates "fail only on what is new

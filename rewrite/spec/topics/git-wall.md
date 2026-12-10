@@ -139,8 +139,10 @@ the shell reader does not enter; a git call inside a file the caller runs; what 
 alias or a configuration in the repository's config, a stash in the state directory (`stash pop`), a
 branch or worktree of an earlier state commit, read at a HEAD form, another repository whose HEAD is an
 earlier state commit, and any such worktree's files `cat` reads; a configuration, a hook or an
-attribute file the caller writes into the git directory without git (`printf ... >> .git/config &&
-git diff HEAD~1`), with the object store, the git directory outside the walls (ORCH-730's family); the
+attribute file the caller writes into the git directory without git (`python3 -c
+"open('.git/config','a').write(...)" && git diff HEAD~1`), with the object store; the
+write walls refuse a tool call's readable write into the git directory (check 8 of
+[[rule:write-scopes]], ORCH-1471) and no other; a write they do not read reaches it; the
 program word an expansion (`$G log -p --all`, `$(echo git) log`, `git${IFS}log`); a `trap` string,
 beside `eval`; a place the same command makes, a link or a copy, read before it stands; the names, ids
 and messages (W7) prints (`branch -v`, `tag -n`, a `--format` of the message atoms); a `cd` the shell

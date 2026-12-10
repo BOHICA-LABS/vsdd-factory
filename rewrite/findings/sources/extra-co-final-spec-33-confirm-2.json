@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-spec-33-C2-1",
+    "origin": "co-final-spec-33, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/workflows/ingest.md",
+    "problem": "Off the path of ordinary use. The fix did not cause this: the pass-1 wording had it too, and the pass-2 wording copies the first confirmer's proposed text. The close step's clause now reads 'a finding part measured `exit` with its report key unset naming the gates its excuse holds at and when it ends, or that no gate excuses it'. That is wider than the packet. The packet writes this line only when the part's recorded status is not zero (next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py:288-291: part.mode == 'exit' and (part.exit or 0) != 0, a SARIF part, its command key present, its report key named and unset). But a finding part whose command is set and whose report key is unset is recorded in mode `exit` whatever its status (rewrite/spec/records/baseline.md:43-45), so it can be recorded as `exit` with status 0. For such a part the packet prints neither the gates nor 'no gate excuses it'. Read literally, the clause promises one of the two for every such part, and for a passing `scan` it reads as the packet printing 'no gate excuses it'. The tests part's half of the same sentence does name the condition ('measured `exit` by a failing status'), so the two halves do not match.",
+    "proposed_resolution": "In the close step of rewrite/spec/workflows/ingest.md, make the finding part's half 'a finding part measured `exit` by a failing status with its report key unset naming the gates its excuse holds at and when it ends, or that no gate excuses it,'. This adds 21 bytes and takes the page from 16,251 to 16,271 of 16,384. Words only, with no test (ORCH-397). Check: python3 -B rewrite/tools/spec_lint.py reports 0 problems, and tests/unit/test_co_final_product_333_round.py, which reads the page, passes through the queue.",
+    "packages": ["W9"],
+    "on_slice_path": false
+  }
+]

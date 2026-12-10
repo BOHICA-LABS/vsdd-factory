@@ -60,7 +60,7 @@ The risks the pipeline design names and what mitigates each.
 
 - Effect: a change that passed alone breaks the branch after another merge.
 - Mitigation: delivery does not rebase because the base moved: it rebases only when the pull request
-  conflicts, and then a clean rebase (same `git patch-id`) keeps the verdict and the green evidence
+  conflicts, and then a clean rebase (same patch id) keeps the verdict and the green evidence
   and needs a build check only, while a changed patch gets a scoped review. The merge passes the
   current head, whose patch id must match the verdict's. The wave gate runs the full suite on the
   integration head, and breakage found there is fixed forward as stories.

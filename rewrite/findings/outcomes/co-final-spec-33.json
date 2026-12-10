@@ -1,0 +1,62 @@
+[
+  {
+    "id": "co-final-product-413-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "In the close step of rewrite/spec/workflows/ingest.md, after 'a part of mode `none` naming the `[commands]` key it was not measured by', the clause now continues: 'a finding part measured `exit` with its report key unset naming the excuse and the gates it holds at, and the tests part measured `exit` by a failing status saying in words of its own what that record does at the gates ([[record:baseline]])'. Both halves read against the product on my tree: the finding part's excuse-and-gates line is ORCH-481's, printed at next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py:288-322 (its module docstring lines 15-20), and the tests part's own words at row_ingest_packet.py:206-244 and :328-335 (_tests_exit_words, ORCH-1025); rewrite/spec/records/baseline.md lines 95-101 hold the same tests sentence. Page 15,963 -> 16,211 bytes (lint cap 16,384).",
+    "where": "rewrite/spec/workflows/ingest.md (close step); spec_lint 0 problems"
+  },
+  {
+    "id": "ORCH-1636",
+    "outcome": "fixed",
+    "what_was_done": "The one sentence of rewrite/spec/topics/git-wall.md turned: the example is now the interpreter one-liner `python3 -c \"open('.git/config','a').write(...)\" && git diff HEAD~1` (a form the write walls do not read), and 'the git directory outside the walls (ORCH-730's family)' became 'the write walls refuse a tool call's readable write into the git directory (check 8 of [[rule:write-scopes]], ORCH-1471) and no other; a write they do not read reaches it'. Both forms handed to the hook's own gate entry on my tree (tests.hooks.runner_helpers.run_hook, full registry, judge-only): the one-liner answers exit 0 with no write-scopes tag, the readable append `printf ... >> .git/config` is refused exit 10 with write-scopes/git_directory. Check 8's wording read at rewrite/spec/rules/write-scopes.md lines 95-112 and :124. Page 14,923 -> 15,060 bytes.",
+    "where": "rewrite/spec/topics/git-wall.md (the git-directory item of 'What the git wall cannot see'); spec_lint 0 problems"
+  },
+  {
+    "id": "ORCH-1723",
+    "outcome": "fixed",
+    "what_was_done": "Behind 'ends at decision `spec`' in rewrite/spec/topics/amendments.md the sentence stands, with the ruling's 'In a single project': 'In a single project the change analysis the amendment run gives `vsdd feature route` with `--delta-file` replaces the first request's stored analysis ([[command:feature-route]]): the run's later stages and the spec decision's packet read the amendment's.' Read against rewrite/spec/commands/feature-route.md as it stands on my tree (lines 50-68: 'the cycle's `feature` closure holds it when the call answers, and the run's later stages, each handed the closure's file, and the spec packet's analysis lines read it'). Page 3,424 -> 3,679 bytes.",
+    "where": "rewrite/spec/topics/amendments.md (second paragraph); spec_lint 0 problems"
+  },
+  {
+    "id": "ORCH-1950",
+    "outcome": "fixed",
+    "what_was_done": "The limit paragraph of rewrite/spec/topics/walled-findings.md gained, behind the sentence on the specification loop's hand-overs (which ends '(ORCH-1864)'), the clause 'A path that reaches the holdout folder through a symbolic link's name is read as outside by the tool's own text reading and by every script's mask, so its text can be named to an agent the wall denies; the read walls, which resolve the path, still refuse the read.', and behind it the limit's words for the list: 'Where a symbolic link that leads into the holdout folder stands in the project, a workflow may tell an agent the path of a file inside the holdout folder as it is spelled through the link (the path's text, never the file's content; the read walls still refuse the read itself). Off the path of ordinary use. What a person does: keeps no symbolic link into the holdout folder.' Read on my tree: the tool's text reading is next/plugins/vsdd-factory/py/vsdd/state/steps.py:133-143 (_under_holdout, posixpath.normpath on the text only), the scripts' mask is next/plugins/vsdd-factory/workflows/spec.js:4768-4779 (underWall/shownPath, segments folded, no file system), and the read walls resolve the path: next/plugins/vsdd-factory/py/vsdd/hooks/paths.py:144-152 (classes_of, 'the literal and the resolved form of the path taken together'). Page 6,804 -> 7,445 bytes.",
+    "where": "rewrite/spec/topics/walled-findings.md (limit paragraph); spec_lint 0 problems"
+  },
+  {
+    "id": "ORCH-1989",
+    "outcome": "fixed",
+    "what_was_done": "The five sentences of the four pages now say 'the patch id': story-deliver.md 'bound to the head commit and to the patch id' and 'commit counts match pair by pair in patch id'; gates.md 'carrying the patch id of the subject's' (its sentence already pointed at [[record:evidence]] and [[topic:evidence-lookup]], so no pointer added); verdicts.md 'a commit with the same patch id ([[topic:evidence-lookup]])'; risks-pipeline.md 'a clean rebase (same patch id)'. /usr/bin/grep -rn 'git patch-id' over rewrite/spec outside conflicts/ finds no hit: the term survives only on the record's own page, rewrite/spec/records/evidence.md line 31, spelled there 'Git's own `patch-id` is not the hash' (the sentence that git's hasher is not asked) — a spelling difference from the rider's expectation said here. The schema's two descriptions and the verdicts.py docstring are next/'s, and their small product round is not this call's. story-deliver.md 16,381 -> 16,369 bytes.",
+    "where": "rewrite/spec/commands/story-deliver.md, rewrite/spec/topics/gates.md, rewrite/spec/topics/verdicts.md, rewrite/spec/topics/risks-pipeline.md; spec_lint 0 problems"
+  },
+  {
+    "id": "ORCH-2053",
+    "outcome": "fixed",
+    "what_was_done": "The refusal list in 'The states' of rewrite/spec/commands/checkpoint-brief.md gained, behind the dropped decision and before the missing brief file: 'a `brief` decision record the store cannot read, the store's own words with the record's path (\"the decisions cannot be read: <fault>\")'. The product change is on my base: next/plugins/vsdd-factory/py/vsdd/state/surveys/brief.py:183-184 (brief_refusal catching StoreError and returning 'the decisions cannot be read: {exc}') with the store's words carrying the record's path; the refusal reaches the checkpoint through brief.py:90 and gates/repos.py:328-332. Page 2,417 -> 2,554 bytes.",
+    "where": "rewrite/spec/commands/checkpoint-brief.md (The states, refusal list); spec_lint 0 problems"
+  },
+  {
+    "id": "ORCH-2086",
+    "outcome": "fixed",
+    "what_was_done": "The Bash grammar's detail moved word for word (whitespace-collapsed equality verified against the base) from rewrite/spec/rules/read-walls.md to the new page rewrite/spec/topics/bash-read-grammar.md: from 'The grammar reads, per segment at every depth:' to '(@(...), cut at its parenthesis).' plus the sentence 'The rule over-approximates, following no descriptor.' The Bash item of the rule's page keeps the quoted limit (from 'In Bash the rule blocks what it can read' to 'a holdout scenario's included.'), one sentence naming the new page with its link ('The grammar and its stated limits stand on [[topic:bash-read-grammar]].'), the sentence on a denied class's own path prefix in the raw command text, and the sentence on a here-document's body. New registry line [topic.bash-read-grammar] (group rules) beside [topic.ancestor-searches]. Rule's page 16,378 -> 12,915 bytes (cap for the page 15,984); the new page 3,753 bytes. rewrite/spec/packages/ untouched: generated, and the registry line names group 'rules' as the others do — whether the generator is owed for the page is the orchestrating session's.",
+    "where": "rewrite/spec/rules/read-walls.md, rewrite/spec/topics/bash-read-grammar.md (new), rewrite/spec/registry.toml; spec_lint 0 problems; tests/lint/test_lint_tree.py and tests/lint/test_seam_2_schema_names.py green through the queue"
+  },
+  {
+    "id": "ORCH-2112",
+    "outcome": "fixed",
+    "what_was_done": "First the move: the section '## Limit' of rewrite/spec/rules/bash-destructive.md (from 'The rule blocks what it reads: a command called by its own name with literal words.' to 'The fix a refused person reads: download to a file, read it, and only then run it.', 11,089 bytes on my tree) moved word for word (whitespace-collapsed equality verified) to the new page rewrite/spec/topics/bash-destructive-limit.md under the head '# The limit of bash-destructive'; the rule's page keeps its '## Limit' heading and one sentence naming the new page by its link, as rules/merge-guard.md does. Then the rider's two sentences word for word on the new page's Limit: sentence (1) after the eval/xargs download reading it refines, sentence (2) before the Limit's closing fix sentence. Both handed to the hook's own gate entry on my base, judge-only, full registry: the here-string reader behind each of the eight programs passes (exit 0, no bash-destructive code; 8 of 8), the four nested-substitution forms pass, the plain-pipe controls are refused with bash-destructive/rce_pipe_to_shell (su -c, sudo sh -c, sh -c, eval); sentence 2's forms: the commit alone and with '-F message.txt' pass (exit 0), the here-document message behind 'python3 -m pytest -q &&' reads 2.1 s at 300,000 characters, and the deadline (4.0 s, hooks/registry.py PreToolUse row) is crossed by the message's length: runner_timeout three times of three at 600,000 and 800,000 here, as the rider's play had it at 400,000 on a contended machine (2.7-3.0 s at 400,000 on this idle worker — the crossing lies above the rider's number here, the sentence's 'about three hundred thousand' kept as the rider words it). New registry line [topic.bash-destructive-limit] (group rules, package H2 as the rule's). Rule's page 15,326 -> 4,319 bytes; the new page 11,973 bytes (cap 15,984).",
+    "where": "rewrite/spec/rules/bash-destructive.md, rewrite/spec/topics/bash-destructive-limit.md (new), rewrite/spec/registry.toml; spec_lint 0 problems"
+  },
+  {
+    "id": "ORCH-2128",
+    "outcome": "fixed",
+    "what_was_done": "Behind the sentence that ends 'the settle judges no word' in rewrite/spec/topics/decisions.md the rider's sentence stands: 'Where a judged frame's finding decision has nothing open of its own while another review loop of the frame stands at its cap, a waive on it is taken and waives nothing: the capped finding is settled on the frame's close decision (a named limit of 1.0).' Read on my tree at next/plugins/vsdd-factory/py/vsdd/state/decisions.py:1280-1293 (_cap_review_state), :1415-1443 (_cap_note_settle_check: the approve of a decision whose close's review stopped at its cap with findings open is the person's own acceptance, the settlement the frame's close decision's), the ORCH-1912 cure's measured behavior. Page 4,486 -> 4,739 bytes.",
+    "where": "rewrite/spec/topics/decisions.md (behind 'the settle judges no word'); spec_lint 0 problems"
+  },
+  {
+    "id": "ORCH-2138",
+    "outcome": "fixed",
+    "what_was_done": "The clause in rewrite/spec/topics/tool-call-approval.md now says 'nor does the folder the call runs in (a `-C` folder as typed and resolved, a leading `cd`), case-folded (`.gitignore` and friends are not it)' — the folder the call runs in, as the rule's page (rewrite/spec/rules/auto-allow.md lines 104-106, 'a `-C` folder as typed and resolved, a leading `cd`') and the code (next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py:2177-2185, _holds_dotgit over the typed -C word and over the resolved where) read it since co-final-spec-32; the .gitignore clarification stays on this page, which holds it once. Page 14,235 -> 14,301 bytes.",
+    "where": "rewrite/spec/topics/tool-call-approval.md (the git form's readings); spec_lint 0 problems"
+  }
+]

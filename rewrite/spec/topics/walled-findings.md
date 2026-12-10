@@ -46,7 +46,11 @@ than the tool's own: the tool's `under_holdout` reads the pair only at the path'
 mask reads it anywhere — a path with a `.factory/holdout` pair anywhere in it, or a holdout segment
 at its start (backslashes as slashes, dot segments resolved, the two segments' ASCII letters
 folded), is named to neither, whatever a nested `.factory/` maps its place to; the place reading and
-the routing do not move (ORCH-1864).
+the routing do not move (ORCH-1864). A path that reaches the holdout folder through a symbolic
+link's name is read as outside by the tool's own text reading and by every script's mask, so its
+text can be named to an agent the wall denies; the read walls, which resolve the path, still refuse
+the read. Off the path of ordinary use. What a person does: keeps no symbolic link into the holdout
+folder.
 
 The state's two readers of artifacts fold the same way ([[command:validate]], [[command:status]]):
 a caller who may not read `holdout` has `vsdd validate` answer one `holdout_walled` error — the
