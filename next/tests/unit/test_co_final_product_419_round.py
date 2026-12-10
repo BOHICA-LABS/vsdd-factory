@@ -175,12 +175,25 @@ _RUN_SHAPE_PIECES = (
 )
 _SIZE = 1_000_000
 _BOUND_SECONDS = 5.0
+# (ORCH-2216) The child is bounded as the hooks tests' helper bounds one (ORCH-1717): the 4 GiB
+# limit where the platform takes the setting (macOS refuses it), its own peak answered and held
+# against the same 4 GiB everywhere; a child bounded in neither way ends itself loudly.
 _CHILD_SOURCE = (
     "import resource, sys\n"
-    "resource.setrlimit(resource.RLIMIT_AS, (4 << 30, 4 << 30))\n"
+    "bound_taken = True\n"
+    "try:\n"
+    "    resource.setrlimit(resource.RLIMIT_AS, (4 << 30, 4 << 30))\n"
+    "except (ValueError, OSError):\n"
+    "    bound_taken = False\n"
     "sys.path.insert(0, sys.argv[1])\n"
     "from vsdd.events import redact\n"
     "redact(sys.argv[2] * int(sys.argv[3]))\n"
+    "peak = 0\ntry:\n    lines = open('/proc/self/status').readlines()\n"
+    "except FileNotFoundError:\n    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss\n"
+    "    if sys.platform == 'darwin': peak //= 1024\n"
+    "else:\n    for line in lines:\n        if line.startswith('VmHWM'): peak = int(line.split()[1])\n"
+    "if not bound_taken and peak <= 0:\n    sys.exit('no bound taken and no peak read')\n"
+    "print(peak)\n"
 )
 
 
@@ -193,13 +206,14 @@ def test_the_report_s_three_run_shapes_answer_promptly(piece):
     assert len(piece) * count >= 990_000
     began = time.monotonic()
     try:
-        subprocess.run(
+        done = subprocess.run(
             [sys.executable, "-B", "-c", _CHILD_SOURCE, plugin_py, piece, str(count)],
             timeout=60,
             env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"),
-            check=True,
+            check=True, stdout=subprocess.PIPE, text=True,
         )
     except subprocess.TimeoutExpired as err:
         pytest.fail("the shape did not finish in 60 s: %r" % err)
     spent = time.monotonic() - began
     assert spent < _BOUND_SECONDS, (piece, spent)
+    assert 0 < int(done.stdout.split()[-1]) * 1024 <= 4 << 30, (piece, done.stdout)

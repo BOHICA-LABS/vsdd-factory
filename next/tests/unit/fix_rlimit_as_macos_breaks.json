@@ -1,0 +1,12 @@
+[
+  {
+    "id": "orch-2216-the-childs-limit-set-bare-again",
+    "file": "next/tests/unit/test_co_final_product_419_round.py",
+    "old": "    \"try:\\n\"\n    \"    resource.setrlimit(resource.RLIMIT_AS, (4 << 30, 4 << 30))\\n\"\n    \"except (ValueError, OSError):\\n\"\n    \"    bound_taken = False\\n\"\n",
+    "new": "    \"resource.setrlimit(resource.RLIMIT_AS, (4 << 30, 4 << 30))\\n\"\n",
+    "tests": [
+      "tests/unit/test_fix_rlimit_as_macos.py::test_no_test_file_sets_the_address_space_limit_bare"
+    ],
+    "why": "The repair of ORCH-2216 taken out of the timing test's child: the address-space limit is set by a bare call again. Linux takes the setting, so the three cases stay green on the worker and on the ubuntu legs, which is why no leg here saw the fault; the test that reads every test file's text turns red by its first assertion, naming the file and the line of the bare call. On a macOS leg the child ends at that call with `ValueError: current limit exceeds maximum limit` before the redactor runs."
+  }
+]
