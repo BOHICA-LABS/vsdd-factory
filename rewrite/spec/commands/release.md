@@ -49,7 +49,8 @@ the release's own readers can write (`pyproject.toml` `project.version`, `Cargo.
 `package.version`, `package.json` `version`): the commit and every release after it write the
 manifest's version (the same detection runs at the toolchain's application,
 [[table:config-keys]]'s `release.version_files` row). A manifest whose version is dynamic, or two
-candidates, set nothing and say why — the release's `notes` hold the why, and the toolchain's plan
+candidates, or a manifest that is no UTF-8 text at the approved commit, set nothing and say
+why — the release's `notes` hold the why, and the toolchain's plan
 says it where the answer is not one. A value a person set is never replaced; a list a person
 emptied reads as unset, the by-code set's own ground, until a value of it stands again. At a hub
 nothing is set by code: the version files are a person's to name, per member. Nothing is set by
@@ -87,7 +88,8 @@ approve`, and for `stale`, `revise` and a target that is not at the approved com
 -d <tag>) if it is no release`; M-BRANCH, `<branch> holds commits this release did not make: remove it
 (git branch -D <branch>)`; M-DIRTY, `the checkout that holds <b> has changes the release would
 overwrite: commit or stash them`; M-CONFLICT, `release <V> does not merge into <b>: merge it by hand
-(git merge <W>, or the pull request <url>)`; M-PUBLISH, `publish command <n> failed (exit <k>): <text>;
+(git merge <W>, or the pull request <url>); then run /vsdd-factory:release again; the merge runs in
+your own terminal`; M-PUBLISH, `publish command <n> failed (exit <k>): <text>;
 log: <log>`; M-FILE, `<path>: <why>: set release.version_files` — a version file's faults, and the
 change log's, name `set release.version_files`; the tag format's own faults name
 `set release.tag_format`. Before any part is written, the

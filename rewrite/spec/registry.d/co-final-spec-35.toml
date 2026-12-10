@@ -1,0 +1,8 @@
+# Registration of the round co-final-spec-35 (ORCH-1736, ORCH-1928): the reading where a shell is fed
+# left topics/bash-destructive-limit.md for room: the design caps a page at 16 KB (README rule 4,
+# spec_lint). Same format as rewrite/spec/registry.toml.
+
+[topic.bash-destructive-fed-shells]
+summary = "What the destructive rule reads where a shell reader is fed by a here-string or a here-document, and where that reading ends."
+group = "rules"
+sources = ["hooks.md#2.10", "hooks.md#2.11.1"]

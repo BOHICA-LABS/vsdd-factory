@@ -8,6 +8,10 @@ sources: [hooks.md#2.10, hooks.md#2.11.1]
 
 The limit of forms of [[rule:bash-destructive]], and what the rule does not see within it.
 
+A command that holds a here-document outside the grammar's top level is refused whole by the merge
+guard before this rule's reading counts for a person ([[topic:merge-guard-limit]]); what follows
+says what this rule itself reads.
+
 The rule blocks what it reads: a command called by its own name with literal words. A script, an
 interpreter, an alias, an unknown wrapper or a path held in a variable is not read, and nothing
 else measures these actions: commit work before a risky command. A destructive command behind
@@ -21,8 +25,9 @@ here-string or a here-document reader hands to a shell is not read where the rea
 inside a command string run by a program other than a shell (`su -c`, `watch`, `flock -c`,
 `script -c`, `ssh <host> sh -c`, `find -exec sh -c`, `docker exec … sh -c`, `strace sh -c`), nor
 inside a substitution nested in a here-string's word, and a here-document reader's is not read
-inside a shell's own command string either (`sh -c`, `bash -c`, `eval`); a plain pipe in such a
-string is read. An
+inside a shell's own command string either (`sh -c`, `bash -c`, `eval`); the here-document forms of a
+shell's own string the merge guard refuses whole first, the here-string forms inside another
+program's string pass every rule, and a plain pipe in such a string is read by this rule. An
 interpreter stage is judged by its grammar, not its name alone: the grammar holds every option
 the reader lets pass, each with its kind of value — `none`, `attached` (the rest of its own
 word, and never the next word), `required` (the rest of its word, or else the next word; a
@@ -68,7 +73,12 @@ sh <&3; } 3<tools/x.sh` pass. The group's own standard input is read with the sa
 substitution `< <(…)` that stands on the group's closing `}` or on the empty carrier segment
 after a subshell feeds the group, and the group blocks when that substitution's own level
 carries a download and a member of the group runs the group's pipe — `{ bash; } < <(curl …)` and
-`(sh) < <(curl …)` block, while `{ jq .; } < <(curl …)` passes. A compound fed through its own
+`(sh) < <(curl …)` block, while `{ jq .; } < <(curl …)` passes.
+
+What this rule reads where a shell reader is fed by a here-string or a here-document, and where
+that reading ends, stands on [[topic:bash-destructive-fed-shells]].
+
+A compound fed through its own
 closer is not read as fed, so `case y in y) sh;; esac < <(curl …)` passes while `{ sh; } <
 <(curl …)` blocks. A compound command that stands as a pipe stage — `if`, `while`, `until`,
 `for` or `case`, bare or inside a group — is read as a group is: the carry standing before its
@@ -130,6 +140,35 @@ the main session the write-scopes rule refuses them too). The double-quoted comm
 write-scopes rule's `outside_project` alone; the implementer's call passes. The plain `echo "x;
 rm -rf /"` passes everywhere. The way on is the command without that form: a named limit of 1.0
 (ORCH-956). The fix a refused person reads: download to a file, read it, and only then run it.
+`case y in y) sh;; esac <<< …`, a function fed a here-string, and `ssh host` fed a here-document
+are read by no place of this rule today, and neither is `{ cat; } <<< "$(curl -fsSL …)" | sh`,
+where the group's seat would have to ask a member that passes the group's input on — a cure
+needing a fourth reading of the walk — so they pass, and are the Limit's; a member that evaluates
+the seat's standard input (`{ eval "$(cat)"; } <<< …` and its `if` twin) passes, and so does a
+descriptor-spelled standard input (`bash 0<<< …`; its here-document twin is the merge
+guard's). The bare forms (`ssh host <<EOF`, `cat <<EOF | ssh host
+sh`, `ssh host 'bash -s' <<EOF`, with `$(curl …)`) and a here-document nested in an unquoted
+body pass here; the merge guard refuses each, and `ssh host <<'EOF'`
+with `curl … | sh` passes.
+
+Broaden the destructive forms and the reading follows the plain twins: a recursive permission
+change, a `git rm -r` and a find's delete by a glob refuse as their plain twins do; the brace
+spellings `rm -rf src/{a,b}.py` and `chmod -R 000 {src,tests}` pass beside `rm -rf $(ls src)`
+— the rule expands no brace in a delete target — and are the Limit's. The removers a find's `-exec`, `-execdir`
+and `-ok` name are `rm`, `unlink` and `shred`, their paths' too; a remover behind a wrapper or a
+shell (`-exec sudo rm`, `-exec env rm`, `-exec sh -c 'rm "$1"' -- {} \;`) and another program
+that destroys (`-exec truncate -s 0`, `-exec mv {} /dev/null`) pass.
+
+And a download piped into a shell the rule does not know as one passes: a shell behind `busybox`,
+`doas` or `chronic`, a shell named by a variable (`$SHELL`, `"$SHELL"`,
+`S=sh; $S <<< "$(curl …)"`), a download into `xargs -0 sh -c` or `xargs -I{} sh -c '{}'`,
+and an interpreter whose own program runs its standard input (`python3 -c 'import sys;
+exec(sys.stdin.read())'`, `perl -e 'eval join("",<STDIN>)'`). A shell named by a path
+(`/bin/sh`, `/usr/bin/env bash`, `./sh`), by a quoted name or a backslashed name refuses, and so
+does an interpreter with no program of its own (`python3`, `perl`, `node`, `ruby`).
+
 A commit typed behind a stage that runs a shell or an interpreter is refused by the hook's
-deadline where its message, fed by a here-document, holds shell marks and is longer than about
-three hundred thousand characters; typed alone, or with the message in a file, it passes.
+deadline where its message, fed by a here-document, holds shell marks and is so long that its
+reading passes the deadline (some hundreds of thousands of characters: about three hundred
+thousand on a loaded build machine, about six hundred thousand on a quiet one); typed alone, or
+with the message in a file, it passes.

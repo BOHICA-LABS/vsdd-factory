@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-spec-35-C1-1",
+    "origin": "co-final-spec-35, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/bash-destructive-limit.md",
+    "problem": "Caused by this round's fix. The rider of ORCH-1736 with ORCH-1928 and the launch notes bound the page at 15,984 bytes behind the rider ('THE PAGE HOLDS 12,087 BYTES ... AND AT MOST 15,984 BEHIND THIS RIDER'; 'at most 15,984 behind the rider'). The fix left it at 16,375 bytes (wc -c on the worktree; 12,087 on the base aba1d0f2): 391 bytes over the rider's bound and 9 bytes under the lint's 16,384, so the sentences ORCH-1736 still owes (its parts (2) to (6) in still_open) have no room. The outcome record gives the growth (12,087 to 16,375) and does not say that the bound was passed. Some of the new words repeat what the page already says: the ORCH-1928 paragraph's python3 -c 'import sys; exec(sys.stdin.read())' passing and its bare interpreters reading the pipe stand already at lines 46-50.",
+    "proposed_resolution": "Bring the page to at most 15,984 bytes while ORCH-1736's corrections are written: write each owed sentence in place of words it makes needless and say which (the repeated python3 -c exec form and the bare-interpreter clause of the ORCH-1928 paragraph against lines 46-50; the H80 tail that does not hold), cut no fact; where the owed sentences still do not fit, stop for the entry and return to the orchestrating session with the count, as the rider says. Check: wc -c of the page and python3 -B rewrite/tools/spec_lint.py (0 problems).",
+    "packages": ["H2"],
+    "on_slice_path": false
+  }
+]

@@ -129,7 +129,7 @@ back.
 | `unpushed` | Combined here; the push got no answer and the remote could not be asked | Run it again |
 | `unreachable` | The listing or the fetch failed or ran out of time; nothing changed | Restore the network or the credential; `vsdd sync` for a clone far behind |
 | `missing` | The remote has no state branch; nothing changed | Restore the branch with the push the message gives |
-| `rewritten` | The remote's state branch lost commits this clone built on; nothing changed | Push the old head back, or move the mount onto the remote's history |
+| `rewritten` | The remote's state branch lost commits this clone built on; nothing changed | Push the old head back, or move the mount onto the remote's history, which drops the commits the remote lost |
 | `diverged` | A text conflict, or a combined file that fails its check; nothing changed | Merge in `.factory/` with git, then run it again; where a git merge itself succeeds and the merged file does not load or parse, the answer says which and the remedy names the file to repair first |
 | `blocked` | The mount could not move without overwriting an uncommitted file, which is named | Correct or remove that file |
 | `refused` | The preflight, T-SOLO, T-SWITCH or T-LOCAL refused (at the push, or on the tree that arrived), or the remote did not take the push though nobody else had moved the branch; `error` names which, with the line to change or git's own line | Change that line, or the rule of the remote |
@@ -137,6 +137,9 @@ back.
 | `off`, `no_remote` | Team use off: the built state push answered; with no remote there was nothing to push | Nothing |
 | `partial` | Team use off, and the state directory is not mounted on the state branch | Mount it, then run it again |
 | `failed` | The configuration does not load, the sandbox refused a write, or a surprise; `error` names it | Read `error`, act on it |
+
+The git commands of the last column run in a person's own terminal — the walls refuse them to a
+session — and the sync's answer says so beside each of them.
 
 - `refused` with a path under `local/`: remove it with a commit (`git -C .factory rm --cached <path>`, at the remote for a tree that arrived), then run it again.
 
