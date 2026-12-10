@@ -1,0 +1,32 @@
+[
+  {
+    "id": "co-final-product-409-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "Ruling (T1): rules/step_results.py::_wall_refusal now asks the class question of the citation as it is spelled (_holdout_denied(ctx, literal), joined unresolved, the read walls' judged form) first, and a denial answers _WALL_SENTENCE with no resolve at all; only then is the mapped file found, its fault handed to the grounding as before (the (OSError, ValueError, RuntimeError) catch at the mapping kept). Red first under CPython 3.11.17 on a git-archive export of since (d8f3cdc8): tests/hooks/test_step_results.py::test_a_loop_inside_the_wall_answers_the_sentence[self-link] and [folder-link] both failed on the export (the grounding's 'location cannot be checked' world told apart) and pass on the mark under 3.11; both skip with their reason on the worktree's 3.14 (resolve does not fault). The order is held on every interpreter by test_the_spelled_citation_is_asked_before_any_resolve (a stand-in whose _mapped_file raises; the sentence answers without reaching it). Two break rows: wall-asks-the-resolved-path-before-the-spelling and -folder. Witnesses: red-first export leg 2 failed, mark-under-3.11 leg 7 passed.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py::_wall_refusal; next/tests/hooks/test_step_results.py::test_a_loop_inside_the_wall_answers_the_sentence, ::test_the_spelled_citation_is_asked_before_any_resolve; next/tests/unit/co_final_product_409_breaks.json rows wall-asks-the-resolved-path-before-the-spelling[-folder]"
+  },
+  {
+    "id": "ORCH-2148",
+    "outcome": "fixed",
+    "what_was_done": "Ruling (N3)/(T2), way (i): rules/step_results.py::_holdout_denied asks the walls' judged form of the path - ctx.classes_of(read_walls._judged(resolved)), the walls' own function, asked and not copied - so a finding citing .factory/holdout itself (the wall's own folder) is answered the fixed sentence for a caller the walls keep from the holdout, agreeing with the walls' own refusal. Red first: the new grid cell test_the_rules_answer_agrees_with_the_walls_refusal[.factory/holdout] failed on the since-export leg under 3.11 and on the worktree before the fix, and passes behind it; break row wall-question-asks-the-unjudged-path held (1 failed).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py::_holdout_denied; next/tests/unit/test_co_final_product_409_round.py (WALL_GRID cell .factory/holdout); next/tests/unit/co_final_product_409_breaks.json row wall-question-asks-the-unjudged-path"
+  },
+  {
+    "id": "co-final-product-409-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "Part (1): _wall_refusal keeps the pair handed to ::_behind_wall(ctx, literal, mapped) - break row wall-pair-asks-the-literal-alone held; witness test_a_tree_link_into_the_wall_answers_the_sentence (the cell .factory/../lnk/s.md behind a tree link into the wall answers the sentence, never 'path is outside the reviewed tree'). Part (2): the S4R-rules-20 clause of ::_mapped_file stands unmoved and gets its witness - break row wall-mapping-drops-the-s4r-clause held on the same cell. Part (3): the pair cache keys by the citation - break row wall-cache-keyed-by-nothing held; witness test_the_paired_cache_keeps_each_citations_answer (one call, src/missing.rs first and .factory/../lnk/s.md 20-20 second: the second answer is the sentence and names no line count; the second citation rides the tree link because the ruled first-shape second finding is answered by (T1)'s early ask before the cache line - the adapted cell is the pair question the cache still guards). Part (4), by way (i) of (Q3)/(N4): the catch of ::_behind_wall that could not be reached (its _holdout_denied catches every Exception) is taken out; _behind_wall is one expression.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py::_behind_wall; next/tests/hooks/test_step_results.py::test_a_tree_link_into_the_wall_answers_the_sentence, ::test_the_paired_cache_keeps_each_citations_answer; next/tests/unit/co_final_product_409_breaks.json rows wall-pair-asks-the-literal-alone, wall-mapping-drops-the-s4r-clause, wall-cache-keyed-by-nothing"
+  },
+  {
+    "id": "co-final-product-409-C2-3",
+    "outcome": "fixed",
+    "what_was_done": "Ruling (T4): ::test_the_rules_answer_agrees_with_the_walls_refusal asserts again for the six spellings of s.md that the scenario-reviewer's Read passes outright (assert not refused - the old oracle, named here with the new: pass 1's 'assert refused == expected'; the new explicit 'assert not refused' beside the retained 'assert not holdout_refused'). The looser oracle stays for the outward link's cell (.factory/holdout/scenarios/out.md, whose reviewer is refused for the destination's own class) and for the vanished spelling and the outside file, which no strict demand was ruled for.",
+    "where": "next/tests/unit/test_co_final_product_409_round.py::test_the_rules_answer_agrees_with_the_walls_refusal"
+  },
+  {
+    "id": "co-final-product-409-X1",
+    "outcome": "fixed",
+    "what_was_done": "Nothing was built for it in this pass, as ruled: the report's tests-only repair stands in since (d8f3cdc8) - next/tests/unit/test_survey_build_frames.py::test_wave_finding_grounds_in_the_integration_tree hands the rule a real context, and the two break rows wave-grounding-handed-the-agent-type and wall-question-answers-every-file stand held (both 'held: 1 failed' in the breaks run). The first confirmer holds it by the round's line; the file was not changed here. It is in the pytest line and passed.",
+    "where": "next/tests/unit/test_survey_build_frames.py::test_wave_finding_grounds_in_the_integration_tree (unchanged); next/tests/unit/co_final_product_409_breaks.json rows wave-grounding-handed-the-agent-type, wall-question-answers-every-file"
+  }
+]

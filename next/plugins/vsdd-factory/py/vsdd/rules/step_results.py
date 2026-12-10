@@ -32,6 +32,13 @@ _UNGROUNDED_FIX = (
     "(grounded: false)."
 )
 
+# ORCH-1581: the one sentence the rule answers a caller the read walls keep
+# from the holdout with — it says nothing of the cited file: not whether it
+# stands, not its length, not its text.
+_WALL_SENTENCE = (
+    "a finding of this step cannot cite a file inside the holdout wall"
+)
+
 _UNANCHORED_FIX = (
     "Anchor each: `spec_ref` names the clause it breaks, or `repro` gives a "
     "command or the lines that show it; or lower its severity. Return again; "
@@ -97,7 +104,7 @@ def check(ctx, cfg):
     blocks.extend(_gate_blocks(project, result))
     blocks.extend(_pre_run_artifact_blocks(project, ctx, step, result))
 
-    failing = _grounding(project, result, step, blocks, ctx.agent_type)
+    failing = _grounding(project, result, step, blocks, ctx)
     unanchored = _unanchored(step, result, ctx.agent_type)
     marker = _marker_path(ctx, step)
     if failing or unanchored:
@@ -456,17 +463,21 @@ def _mismatch(gate, subject, sha, record=None):
     )
 
 
-def _grounding(project, result, step, blocks, agent_type):
+def _grounding(project, result, step, blocks, ctx):
     """Ground every finding with a place to check; ``tree_unknown`` when the
     reviewed tree cannot be found and a finding needed it. Returns the failing
     findings as ``(position, key, reason)`` triples, the position naming the
     node in the findings list — the mark is by position, and the key only
     dresses the block text (S4R-rules-8). A walled finding is dressed by its
-    walled key, its path cut from the reason (decision D8)."""
+    walled key, its path cut from the reason (decision D8). A finding whose
+    cited file the read walls keep this call's caller from is not grounded
+    against the file at all (ORCH-1581): the rule reads nothing of it — no
+    stat, no read — and the finding fails with :data:`_WALL_SENTENCE`."""
     from .. import grounding
     from ..state import worktrees
     from pathlib import Path
 
+    agent_type = ctx.agent_type
     nodes = _finding_nodes(result)
     needs_tree = [
         node
@@ -489,12 +500,17 @@ def _grounding(project, result, step, blocks, agent_type):
         )
         return failing
     walled = _walled_pred()
+    wall_cache: dict = {}  # one question per distinct pair of files, a call
     for position, node in enumerate(nodes):
         if not isinstance(node, dict):
             continue
         if node.get("category") == "holdout" or not _path_of(node):
             continue
-        why = grounding.ground(node, tree=tree, project_root=Path(project.root))
+        behind_the_wall = _wall_refusal(ctx, project, node, tree, wall_cache)
+        if behind_the_wall is not None:
+            why = behind_the_wall
+        else:
+            why = grounding.ground(node, tree=tree, project_root=Path(project.root))
         if why:
             key = str(node.get("key", "?"))
             if walled is not None and walled(agent_type, node):
@@ -502,6 +518,157 @@ def _grounding(project, result, step, blocks, agent_type):
                 why = why.replace(str(_path_of(node)), "").strip()
             failing.append((position, key, why))
     return failing
+
+
+def _wall_refusal(ctx, project, node, tree, cache):
+    """The fixed sentence when the read walls keep this call's caller from
+    the file the finding cites (ORCH-1581); ``None`` — ground it as before —
+    when they do not. The caller-and-wall question is the read walls' own,
+    asked (see :func:`_holdout_denied`), about two files: the citation as the
+    finding spells it, joined unresolved against the base its spelling names
+    (the project root for a ``.factory`` spelling, the reviewed tree
+    otherwise), and the file the grounding would open, found by the
+    grounding's own mapping with the S4R-rules-20 clause
+    (:func:`_mapped_file`). The spelled citation's question comes first
+    (co-final-product-409-C2-2), before anything of the citation is resolved:
+    its denial answers the sentence with no resolve at all, and a link loop
+    inside the wall is the sentence on every interpreter
+    (:func:`tests.hooks.test_step_results.test_a_loop_inside_the_wall_answers_the_sentence`).
+    Only then is the mapped file found, its fault handed to the grounding as
+    before. Asked before anything of the file is read: the spelled citation's
+    question is asked for every finding, and the pair's question — the mapped
+    file's, the citation's own having been asked already — once per distinct
+    pair of files a call, the cache keyed by the pair. A fault of the mapping
+    is not a denial — the grounding answers as it always did, its catch-all
+    naming the fault."""
+    from pathlib import Path
+
+    path = str(_path_of(node))
+    literal = Path(project.root if _read_from_project_root(path) else tree) / path
+    if _holdout_denied(ctx, literal):
+        return _WALL_SENTENCE
+    try:
+        mapped = _mapped_file(project, path, tree)
+    except (OSError, ValueError, RuntimeError):
+        return None
+    pair = (str(literal), str(mapped))
+    if pair not in cache:
+        cache[pair] = _behind_wall(ctx, literal, mapped)
+    return _WALL_SENTENCE if cache[pair] else None
+
+
+def _mapped_file(project, path, tree):
+    """The file the grounding opens for ``path``, found by the grounding's
+    own mapping with the S4R-rules-20 clause: the project root answers for a
+    ``.factory`` path only while the resolved path stays under its
+    ``.factory/`` (``.factory/../src`` names the tree's source, not the state
+    directory's), the reviewed tree otherwise. The resolves are the
+    grounding's own; a fault of one is a fault of the grounding, caught by
+    :func:`_wall_refusal`."""
+    from pathlib import Path
+
+    if _read_from_project_root(path):
+        factory_root = (Path(project.root) / ".factory").resolve()
+        candidate = (Path(project.root) / path).resolve()
+        if factory_root == candidate or factory_root in candidate.parents:
+            return candidate
+    return (Path(tree) / path).resolve()
+
+
+def _behind_wall(ctx, literal, mapped) -> bool:
+    """Whether the mapped file of the question's pair is inside the holdout
+    wall for this call's caller: its class question, the walls' own judgment
+    asked (:func:`_holdout_denied`) — the spelled citation's own question was
+    asked before the mapping (:func:`_wall_refusal`), so only the mapped file
+    is asked here. The question's faults are answered there too — a caught
+    fault of a spelled path under the holdout folder is the sentence for a
+    caller the walls keep from the holdout (N5), and every other fault is
+    handed on as on the base."""
+    return _holdout_denied(ctx, mapped)
+
+
+def _holdout_denied(ctx, resolved) -> bool:
+    """Whether a Read of ``resolved`` by this call's caller is refused by the
+    read walls for the class ``holdout``: the walls' own judgment, asked, not
+    copied — the walls' judged form of the path (:func:`read_walls._judged`,
+    the form the walls' own refusal judges a Read's target by;
+    ORCH-2148), the public ``deny_list`` of the caller's row (the row named
+    by the agent type, the main session's included, its own relaxation read
+    through ``ctx.row``), :func:`vsdd.hooks.reads.denied` and the shipped
+    class table. A fault of the question is never read as a pass (N5): for a
+    caller the walls' own table keeps from the holdout whose path, as spelled
+    with ``.`` and ``..`` folded and nothing resolved, stands under the
+    project root's own ``.factory/holdout`` — the folded spelling against the
+    root as it is spelled, the mapped file beside it against the root
+    resolved — the fault answers the wall's fixed sentence — the same in
+    every world of the file
+    (:func:`tests.hooks.test_step_results.test_a_fault_of_the_question_inside_the_wall_answers_the_sentence`);
+    every other fault is handed on as on the base, the grounding answers as
+    it always did. The spelled citation is folded with no question to the
+    file system."""
+    try:
+        from ..hooks import reads
+        from ..hooks.policy import tables
+        from .read_walls import _judged, deny_list
+
+        row = ctx.row
+        names = ctx.classes_of(_judged(resolved))
+        hits = reads.denied(
+            names, deny_list(ctx, row), row.get("read_allow", []) or [], tables().classes
+        )
+        return "holdout" in hits
+    except Exception:  # noqa: BLE001 — a fault of the question is (N5)'s to answer
+        try:
+            from .read_walls import deny_list
+
+            row = ctx.row
+            if "holdout" not in deny_list(ctx, row) or "holdout" in (
+                row.get("read_allow", []) or []
+            ):
+                return False
+        except Exception:  # noqa: BLE001 — a row that cannot be read keeps nothing
+            return False
+        root = str(ctx.project.root)
+        try:
+            from pathlib import Path
+
+            homes = (root, str(Path(root).resolve()))
+        except Exception:  # noqa: BLE001 — a root that cannot be resolved is spelled as it is
+            homes = (root,)
+
+        def fold(spelling: str) -> list[str]:
+            """The spelling's segments, ``.`` and ``..`` folded and nothing
+            resolved: one fold for the citation and for each home alike."""
+            parts: list[str] = []
+            for part in spelling.split("/"):
+                if part in ("", "."):
+                    continue
+                if part == "..":
+                    if parts:
+                        parts.pop()
+                    continue
+                parts.append(part)
+            return parts
+
+        parts = fold(str(resolved))
+        for home in homes:
+            head = fold(home)
+            head += [".factory", "holdout"]
+            if parts[: len(head)] == head:
+                return True
+        return False
+
+
+def _read_from_project_root(path: str) -> bool:
+    """Whether the grounding reads a ``.factory`` path from the project root
+    (the mapping :mod:`vsdd.grounding` documents and follows): the path's
+    first segment — backslashes and ``./`` prefixes normalised away — is
+    ``.factory``."""
+    text = path.replace("\\", "/")
+    while text.startswith("./"):
+        text = text[2:]
+    head, _separator, rest = text.partition("/")
+    return bool(rest) and head == ".factory"
 
 
 def _walled_pred():

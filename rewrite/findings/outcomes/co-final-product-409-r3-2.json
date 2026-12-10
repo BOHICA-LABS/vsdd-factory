@@ -1,0 +1,14 @@
+[
+  {
+    "id": "co-final-product-409-r3-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "In _holdout_denied the root line that feeds the taken branch is now `        root = str(ctx.project.root)` — the unreachable `else None` arm leaves, as (T3) rules the branch no call can reach leaves; no other line of the function moved and no answer moves. The break row wall-question-fault-passes-inside-the-wall is anchored again by its `old` alone, on the new line (`old`: the plain root line, `new`: still `        return False`), and its test test_a_fault_of_the_question_inside_the_wall_answers_the_sentence stays red on the break: the unit's whole breaks table, run by the run_breaks tool with the worktree's own table, holds all 20 rows including this one. The targeted line and the full line (2015 passed, 20 skipped) are equal to the tree's own baseline taken before the change.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py::_holdout_denied (the root line, one line); next/tests/unit/co_final_product_409_breaks.json row wall-question-fault-passes-inside-the-wall (re-anchored); its test tests/hooks/test_step_results.py::test_a_fault_of_the_question_inside_the_wall_answers_the_sentence stays red on the row"
+  },
+  {
+    "id": "co-final-product-409-r3-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "test_the_fault_answers_a_root_spelled_through_a_link now takes monkeypatch and makes Ctx.classes_of raise PermissionError before the fired call, as test_a_fault_answers_inside_the_spelled_wall_alone does, so the fired half runs under the fault of the class question and not under the walls' own answering question. The fired citation is `.factory/wl/scenarios/s.md` at lines 20-20, so the grounding's own answer would be `lines 20-20 are outside (8 lines)`, and the test asserts that err holds the wall's sentence and holds none of `are outside`, `file not found` and `rule_error`. Proof: with the direct-ask assert replaced by `pass` and the row fault-home-resolved-dropped applied by hand (homes cut to `(root,)`), the test fails (no wall sentence; the grounding's blocked answer instead); the files were then written back byte-identical and the test is green again. The test stays the sole member of the row's tests, so the row's tests list needed no change; the docstring says the fired half faults now.",
+    "where": "next/tests/hooks/test_step_results.py::test_the_fault_answers_a_root_spelled_through_a_link (fired half faulted, lines-20-20 citation, the three no-word asserts); next/tests/unit/co_final_product_409_breaks.json row fault-home-resolved-dropped (unchanged, the test already named)"
+  }
+]

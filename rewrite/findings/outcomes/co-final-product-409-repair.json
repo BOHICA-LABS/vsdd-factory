@@ -1,0 +1,8 @@
+[
+ {
+  "id": "co-final-product-409-X1",
+  "outcome": "fixed",
+  "what_was_done": "A SMALL TESTS-ONLY REPAIR BY THE REPORT'S FORK (the owner's word of 2026-12-05 on small test-only repairs; U/.orch/speed-push-20261205/fork_small_test_repair.txt), NOT YET CONFIRMED BY AN INDEPENDENT SEAT. Red first on the unit's last mark (1 failed: AttributeError: 'str' object has no attribute 'agent_type'; the base: 1 passed). The landed test's two calls of step_results._grounding hand it a real hook context of the same caller in the place of the agent type's string; no assertion changed; no product line changed. Two rows added to the unit's table (wave-grounding-handed-the-agent-type: the repair taken out; wall-question-answers-every-file: the rule answering its sentence for every cited file), each red on the landed test.",
+  "where": "next/tests/unit/test_survey_build_frames.py::test_wave_finding_grounds_in_the_integration_tree; next/tests/unit/co_final_product_409_breaks.json (rows 6 and 7)"
+ }
+]

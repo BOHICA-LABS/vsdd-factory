@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-409-r2-C2-1",
+    "origin": "co-final-product-409-r2, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py::_holdout_denied (fault branch, the line `homes = (root, str(Path(root).resolve()))`)",
+    "problem": "Caused by this pass's fix of co-final-product-409-C2-2. The fault branch matches a mapped file, which is resolved, against the resolved project root. That is the second member of `homes`. No test fails when it is dropped. find_project_root resolves no link by design, so project.root can be spelled through a link: a cwd through a symlink, or /tmp on macOS. In such a world, under a fault of the class question, only the resolved home places the mapped file of `.factory/wl/scenarios/s.md` (wl -> .factory/holdout) under the wall. Measured on an export of the mark. (a) The break `homes = (root,)` leaves tests/hooks/test_step_results.py and tests/unit/test_co_final_product_409_round.py green (66 passed, 5 skipped). Every test's root is pytest's resolved tmp_path, so the two homes are equal. (b) A direct ask with the stand-in context of test_a_row_that_allows_the_holdout_hands_the_fault_on: root = <tmp>/link -> <tmp>/real, classes_of raising, mapped file <tmp>/real/.factory/holdout/scenarios/s.md. The mark answers True; with the break it answers False. By reading: in that world the citation is then handed on and grounded for the implementer, so the file's worlds are told apart. That is the shape of stop (1) of (T6), in a fault world. Not on the path of ordinary use.",
+    "proposed_resolution": "In tests/hooks/test_step_results.py add a stand-in test (Ctx.classes_of raising PermissionError, as test_a_fault_answers_inside_the_spelled_wall_alone does). Its project root is spelled through a symlink to the real folder. Either call step_results._holdout_denied with a stand-in context whose project.root is the link and pass the resolved holdout file (assert True), or fire the rule with cwd and VSDD_FACTORY_ROOT spelled through the link and cite `.factory/wl/scenarios/s.md` for the implementer (assert the wall's sentence and no 'file not found' or 'are outside'). Add a break row fault-home-resolved-dropped (old `            homes = (root, str(Path(root).resolve()))`, new `            homes = (root,)`) that is red on that test.",
+    "packages": ["H7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-409-r2-C2-2",
+    "origin": "co-final-product-409-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py::_holdout_denied (fault branch: `if root is None`, the catch around `Path(root).resolve()`, the home's own `..` fold)",
+    "problem": "Caused by this pass's fix of co-final-product-409-C2-2: three conditions of the new fault branch that no test reaches. Each was broken on an export of the mark, and tests/hooks/test_step_results.py with tests/unit/test_co_final_product_409_round.py stayed green (66 passed, 5 skipped). (1) `if root is None: return False`, broken to `return True`. ctx.project is never None here: _grounding answers tree_unknown before any _wall_refusal when worktrees.unit_tree(None, ...) raises, and _wall_refusal reads project.root before it asks. The branch is dead. (2) `except Exception: homes = (root,)` around `Path(root).resolve()`, broken to `homes = ()`. A non-strict resolve raises only for a loop in the root's own spelling (3.11) or never (3.13 and later), and a project cannot be found under such a root. (3) The home's `..` fold (`if head: head.pop()`), broken to `head.append(part)`. A direct ask with a stand-in context whose root is <tmp>/x/../real still answers True, because the resolved home covers it. The fold decides only where the root's `..` crosses a link.",
+    "proposed_resolution": "In step_results.py::_holdout_denied, drop the `root is None` branch: read `str(ctx.project.root)` inside the fault branch's own try, whose fault already hands the question on. Drop the catch around the root's resolve, or test it with a stand-in context whose root's resolve raises. Fold the citation and each home through one local helper, so that the fold's tests (fault-fold-dotdot-kept) cover both sides. Or test the home's fold directly with a stand-in context whose root is spelled <tmp>/lnk/../proj, where lnk is a link, citing <tmp>/proj/.factory/holdout/s.md (assert True), and add a break row for it.",
+    "packages": ["H7"],
+    "on_slice_path": false
+  }
+]

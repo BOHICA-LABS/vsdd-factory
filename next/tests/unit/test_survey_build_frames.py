@@ -565,16 +565,30 @@ def test_wave_finding_grounds_in_the_integration_tree(tmp_path):
     sbp.integration_tree(root, sbp.head_of(root))
     result = {"findings": [{"key": "k", "category": "code",
                             "location": {"path": "README.md"}}]}
+    def reviewer():
+        # co-final-product-409 (ORCH-1581): the rule's grounding takes the
+        # call's own context, where it took the agent type: it asks the read
+        # walls for this caller before anything of a cited file is read
+        from vsdd.hooks.model import Ctx
+
+        payload = {
+            "hook_event_name": "PreToolUse", "tool_name": "StructuredOutput",
+            "session_id": "sess-wave-grounding",
+            "agent_type": "vsdd-factory:reviewer", "agent_id": "agent-7",
+            "cwd": str(root), "tool_input": result,
+        }
+        return Ctx(payload, {"VSDD_FACTORY_ROOT": str(root)}, "gate", str(root))
+
     blocks: list = []
     failing = step_results._grounding(
         root, result, {"workflow": "wave", "subject": ""}, blocks,
-        "vsdd-factory:reviewer")
+        reviewer())
     assert not blocks and not failing, (blocks, failing)
 
     shutil.rmtree(worktrees.integration_path(root))
     blocks: list = []
     step_results._grounding(root, result, {"workflow": "wave", "subject": ""},
-                            blocks, "vsdd-factory:reviewer")
+                            blocks, reviewer())
     assert blocks and "tree_unknown" in str(blocks), blocks
 
 

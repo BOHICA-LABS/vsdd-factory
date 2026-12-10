@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-final-product-409-r2-C1-3",
+    "outcome": "not-fixed",
+    "what_was_done": "Still as the finding says, on the mark c1fcffcd: step_results.py::_holdout_denied (line 612) imports `_judged` from rules/read_walls.py, an underscore name across the module's edge (WR-rules-bash-19, recorded beside `deny_list = _deny_list` at read_walls.py:155). read_walls.py has no public name for it. The fixer's reason holds: read_walls.py is not on this unit's lines in wave-3/paths.txt, and the notes forbid an edit off the lines. So the finding stays open for H3 and then H7. Resolution: in rules/read_walls.py (H3) add `judged = _judged` beside `deny_list = _deny_list`. Then change the import in step_results.py::_holdout_denied to `from .read_walls import judged, deny_list` and call `judged(resolved)`. Behaviour is unchanged. Anchor the row wall-question-asks-the-unjudged-path again on the new line. That row holds today (run_breaks: held, 1 failed).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py::_holdout_denied; next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (beside deny_list = _deny_list)"
+  }
+]

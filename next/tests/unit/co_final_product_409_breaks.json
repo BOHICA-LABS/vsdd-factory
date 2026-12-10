@@ -1,0 +1,229 @@
+[
+  {
+    "id": "wall-question-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+    "old": "        behind_the_wall = _wall_refusal(ctx, project, node, tree, wall_cache)\n        if behind_the_wall is not None:\n            why = behind_the_wall\n        else:\n            why = grounding.ground(node, tree=tree, project_root=Path(project.root))",
+    "new": "        why = grounding.ground(node, tree=tree, project_root=Path(project.root))",
+    "tests": [
+      "tests/hooks/test_step_results.py::test_the_wall_answers_one_sentence_in_every_world_of_the_file[absent-0]",
+      "tests/hooks/test_step_results.py::test_the_wall_answers_one_sentence_in_every_world_of_the_file[quote-elsewhere-4]",
+      "tests/unit/test_co_final_product_409_round.py::test_the_rules_answer_agrees_with_the_walls_refusal[.factory/holdout/scenarios/s.md]"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-1581: the wall question is the one line that keeps the grounding out of the holdout file for a caller the read walls keep from it; dropped, the base's six answers return - whether the file stands, its line count, the quote's own line."
+  },
+  {
+    "id": "wall-sentence-names-the-file",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+    "old": "_WALL_SENTENCE = (\n    \"a finding of this step cannot cite a file inside the holdout wall\"\n)",
+    "new": "_WALL_SENTENCE = (\n    \"a finding of this step cannot cite a holdout file: it does not stand there\"\n)",
+    "tests": [
+      "tests/hooks/test_step_results.py::test_the_wall_answers_one_sentence_in_every_world_of_the_file[absent-0]"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-1581: the fixed sentence says nothing of the cited file; a sentence that names its standing answers the absent world differently from the standing one, and the six worlds no longer answer one way."
+  },
+  {
+    "id": "wall-resolution-fault-narrowed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+    "old": "    try:\n        mapped = _mapped_file(project, path, tree)\n    except (OSError, ValueError, RuntimeError):\n        return None",
+    "new": "    try:\n        mapped = _mapped_file(project, path, tree)\n    except OSError:\n        return None",
+    "tests": [
+      "tests/hooks/test_step_results.py::test_a_citation_that_cannot_be_resolved_is_grounded_as_before[vsdd-factory:implementer]",
+      "tests/hooks/test_step_results.py::test_a_citation_that_cannot_be_resolved_is_grounded_as_before[vsdd-factory:scenario-reviewer]"
+    ],
+    "runner": "pytest",
+    "why": "C1-1: a citation whose spelling cannot be resolved (a NUL character, a link loop on the floor) faults the wall question's resolution with ValueError or RuntimeError, not OSError alone; narrowed back, the fault crashes the rule ([step-results/rule_error]) where the base answers the grounding's own catch-all and stores the finding advisory."
+  },
+  {
+    "id": "wall-question-fault-denies",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+    "old": "        try:\n            from .read_walls import deny_list\n\n            row = ctx.row\n            if \"holdout\" not in deny_list(ctx, row) or \"holdout\" in (\n                row.get(\"read_allow\", []) or []\n            ):\n                return False\n        except Exception:  # noqa: BLE001 — a row that cannot be read keeps nothing\n            return False",
+    "new": "        return True",
+    "tests": [
+      "tests/hooks/test_step_results.py::test_a_fault_of_the_class_question_grounded_as_before"
+    ],
+    "runner": "pytest",
+    "why": "C1-1: a fault of the class question denies nothing - the grounding answers as on the base; the question's fault branch returning True makes the rule answer the wall's sentence for an ordinary tree path whose walls' ask faulted, a denial the base never made."
+  },
+  {
+    "id": "wall-question-asks-the-resolved-path-alone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+    "old": "    if _holdout_denied(ctx, literal):\n        return _WALL_SENTENCE\n    try:\n        mapped = _mapped_file(project, path, tree)\n    except (OSError, ValueError, RuntimeError):\n        return None\n    pair = (str(literal), str(mapped))\n    if pair not in cache:\n        cache[pair] = _behind_wall(ctx, literal, mapped)\n    return _WALL_SENTENCE if cache[pair] else None",
+    "new": "    try:\n        mapped = _mapped_file(project, path, tree)\n    except (OSError, ValueError, RuntimeError):\n        return None\n    pair = (str(literal), str(mapped))\n    if pair not in cache:\n        cache[pair] = _holdout_denied(ctx, mapped)\n    return _WALL_SENTENCE if cache[pair] else None",
+    "tests": [
+      "tests/unit/test_co_final_product_409_round.py::test_the_rules_answer_agrees_with_the_walls_refusal[.factory/holdout/scenarios/out.md]"
+    ],
+    "runner": "pytest",
+    "why": "C1-2: the question asked of the resolved path alone loses the class the walls give the literal spelling, so a citation whose file is a link that leads out of the wall is grounded through its destination (the base's file-not-found with the link standing) where the walls refuse the spelling - the outward-link cell of the grid. Anchored again by co-final-product-409-r2-2 on the pair: the cache is keyed by the pair of the citation and the mapped file again (r2-C1-1), the early ask of the spelled citation before it."
+  },
+  {
+    "id": "wave-grounding-handed-the-agent-type",
+    "file": "next/tests/unit/test_survey_build_frames.py",
+    "old": "        reviewer())",
+    "new": "        \"vsdd-factory:reviewer\")",
+    "tests": [
+      "tests/unit/test_survey_build_frames.py::test_wave_finding_grounds_in_the_integration_tree"
+    ],
+    "runner": "pytest",
+    "why": "co-final-product-409-X1: the rule's grounding takes the call's context since ORCH-1581; the landed wave test handed it the agent type as a string and was red on the unit's tree (AttributeError: 'str' object has no attribute 'agent_type'). The repair taken out turns it red again."
+  },
+  {
+    "id": "wall-question-answers-every-file",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+    "old": "    return _WALL_SENTENCE if cache[pair] else None",
+    "new": "    return _WALL_SENTENCE",
+    "tests": [
+      "tests/unit/test_survey_build_frames.py::test_wave_finding_grounds_in_the_integration_tree"
+    ],
+    "runner": "pytest",
+    "why": "co-final-product-409-X1: with a real context the landed wave test reaches the wall question: a rule that answers the sentence for every cited file fails the grounding of a wave finding in the integration tree, a file outside the wall."
+  },
+  {
+    "id": "wall-asks-the-resolved-path-before-the-spelling",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+    "old": "    path = str(_path_of(node))\n    literal = Path(project.root if _read_from_project_root(path) else tree) / path\n    if _holdout_denied(ctx, literal):\n        return _WALL_SENTENCE\n    try:\n        mapped = _mapped_file(project, path, tree)\n    except (OSError, ValueError, RuntimeError):\n        return None",
+    "new": "    path = str(_path_of(node))\n    try:\n        literal = Path(project.root if _read_from_project_root(path) else tree) / path\n        mapped = _mapped_file(project, path, tree)\n    except (OSError, ValueError, RuntimeError):\n        return None\n    if _holdout_denied(ctx, literal):\n        return _WALL_SENTENCE",
+    "tests": [
+      "tests/hooks/test_step_results.py::test_a_loop_inside_the_wall_answers_the_sentence[self-link]",
+      "tests/hooks/test_step_results.py::test_the_spelled_citation_is_asked_before_any_resolve"
+    ],
+    "runner": "pytest",
+    "why": "co-final-product-409-C2-2 (T1): the class question of the spelled citation is asked before anything is resolved; the mapping asked first, a link loop inside the wall faults the resolve before the question and answers the grounding's catch-all where every world answers the sentence (red on the floor interpreters; the stand-in test holds the order on every one)."
+  },
+  {
+    "id": "wall-asks-the-resolved-path-before-the-spelling-folder",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+    "old": "    path = str(_path_of(node))\n    literal = Path(project.root if _read_from_project_root(path) else tree) / path\n    if _holdout_denied(ctx, literal):\n        return _WALL_SENTENCE\n    try:\n        mapped = _mapped_file(project, path, tree)\n    except (OSError, ValueError, RuntimeError):\n        return None",
+    "new": "    path = str(_path_of(node))\n    try:\n        literal = Path(project.root if _read_from_project_root(path) else tree) / path\n        mapped = _mapped_file(project, path, tree)\n    except (OSError, ValueError, RuntimeError):\n        return None\n    if _holdout_denied(ctx, literal):\n        return _WALL_SENTENCE",
+    "tests": [
+      "tests/hooks/test_step_results.py::test_a_loop_inside_the_wall_answers_the_sentence[folder-link]",
+      "tests/hooks/test_step_results.py::test_the_spelled_citation_is_asked_before_any_resolve"
+    ],
+    "runner": "pytest",
+    "why": "co-final-product-409-C2-2 (T1), the second loop world: a citation behind a folder of the wall that links to itself is answered the sentence by the spelled citation's question; mapped first, the floor's resolve faults first and the grounding's catch-all names it, telling the world apart."
+  },
+  {
+    "id": "wall-question-asks-the-unjudged-path",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+    "old": "        names = ctx.classes_of(_judged(resolved))",
+    "new": "        names = ctx.classes_of(resolved)",
+    "tests": [
+      "tests/unit/test_co_final_product_409_round.py::test_the_rules_answer_agrees_with_the_walls_refusal[.factory/holdout]"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-2148 (T2): the rule's question is the read walls' judged form, asked and not copied; unjudged, the wall's own folder cited by itself grounds to file not found where the walls refuse a Read of it for the holdout class, and the rule's answer disagrees with the walls' own refusal."
+  },
+  {
+    "id": "wall-question-fault-passes-inside-the-wall",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+    "old": "        root = str(ctx.project.root)",
+    "new": "        return False",
+    "tests": [
+      "tests/hooks/test_step_results.py::test_a_fault_of_the_question_inside_the_wall_answers_the_sentence"
+    ],
+    "runner": "pytest",
+    "why": "N5 (class (B) of the independent look, a part of co-final-product-409-C2-2): a caught fault of the class question is no longer read as not denied — the fold of the fault branch answers inside the spelled wall instead. Re-anchored in the third pass (co-final-product-409-r2-C2-2, (T3)): the branch no call can reach, `if root is None`, has left, and the row anchors on the root line that stays. Re-anchored again by the third pass's second fixer (co-final-product-409-r3-C1-1): the root line lost its unreachable `else None` arm, and the row anchors on the plain root line."
+  },
+  {
+    "id": "wall-pair-asks-the-literal-alone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+    "old": "        cache[pair] = _behind_wall(ctx, literal, mapped)",
+    "new": "        cache[pair] = _holdout_denied(ctx, literal)",
+    "tests": [
+      "tests/hooks/test_step_results.py::test_a_tree_link_into_the_wall_answers_the_sentence"
+    ],
+    "runner": "pytest",
+    "why": "co-final-product-409-C2-1 (1), restated by co-final-product-409-r2-C1-2 against the mapped question: the cache line asks the mapped file - the spelled citation's own question was asked before the mapping; asking the literal here instead loses the holdout class the walls give the mapping through the reviewed tree's link, and the cell answers the grounding's outside-the-tree where the mark answers the sentence."
+  },
+  {
+    "id": "wall-mapping-drops-the-s4r-clause",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+    "old": "        if factory_root == candidate or factory_root in candidate.parents:",
+    "new": "        if True:",
+    "tests": [
+      "tests/hooks/test_step_results.py::test_a_tree_link_into_the_wall_answers_the_sentence"
+    ],
+    "runner": "pytest",
+    "why": "co-final-product-409-C2-1 (2): the S4R-rules-20 clause of the mapping - the project root answers for a .factory spelling only while the resolved path stays under its .factory; dropped, the same cell maps outside the state directory, dodges the wall and answers the grounding's outside-the-tree where the mark answers the sentence."
+  },
+  {
+    "id": "wall-cache-keyed-by-nothing",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+    "old": "    if pair not in cache:\n        cache[pair] = _behind_wall(ctx, literal, mapped)\n    return _WALL_SENTENCE if cache[pair] else None",
+    "new": "    if \"any\" not in cache:\n        cache[\"any\"] = _behind_wall(ctx, literal, mapped)\n    return _WALL_SENTENCE if cache[\"any\"] else None",
+    "tests": [
+      "tests/hooks/test_step_results.py::test_the_paired_cache_keeps_each_citations_answer"
+    ],
+    "runner": "pytest",
+    "why": "co-final-product-409-C2-1 (3): the pair cache keys by the citation; keyed by nothing, one call's first answer is lent to every later finding of the call, and a tree finding first makes a finding mapped into the wall through the tree's link second grounded - the grounding's outside-the-tree answer - where the mark answers the sentence."
+  },
+  {
+    "id": "wall-cache-keyed-by-the-literal-alone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+    "old": "    pair = (str(literal), str(mapped))",
+    "new": "    pair = str(literal)",
+    "tests": [
+      "tests/hooks/test_step_results.py::test_each_citation_answers_as_it_does_alone"
+    ],
+    "runner": "pytest",
+    "why": "co-final-product-409-r2-C1-1: the cache is keyed by the pair of the citation and the file the grounding maps it to - the mapped file is not a function of the literal. Keyed by the literal alone, an absolute spelling of the root and the .factory/.. spelling joined to the root (one literal, one mapping out of the wall, one into it through the tree's link) lend each other their answers in one call, and each answers differently than it does alone, in either order."
+  },
+  {
+    "id": "fault-fold-dotdot-kept",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+    "old": "                if part == \"..\":\n                    if parts:\n                        parts.pop()\n                    continue",
+    "new": "                if part == \"..\":\n                    continue",
+    "tests": [
+      "tests/hooks/test_step_results.py::test_a_fault_answers_inside_the_spelled_wall_alone",
+      "tests/hooks/test_step_results.py::test_the_fault_folds_each_homes_dotdot_alike"
+    ],
+    "runner": "pytest",
+    "why": "co-final-product-409-C2-2: the fold keeps the whole leading parts of a spelling, a .. popping the part before it - kept unread, a spelling that leaves the wall through a .. is answered the sentence. Re-anchored in the third pass (co-final-product-409-r2-C2-2, (T3)): the citation and each home fold through the one local helper, so the row's text is the helper's, and the home side answers by its own named test beside the landed one."
+  },
+  {
+    "id": "fault-pair-anywhere",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+    "old": "            head += [\".factory\", \"holdout\"]\n            if parts[: len(head)] == head:\n                return True",
+    "new": "            if \".factory\" in parts and \"holdout\" in parts:\n                return True",
+    "tests": [
+      "tests/hooks/test_step_results.py::test_a_fault_answers_inside_the_spelled_wall_alone"
+    ],
+    "runner": "pytest",
+    "why": "co-final-product-409-C2-2: the fault answers inside the project root's own holdout folder alone, whole leading parts against the root as spelled and, for the mapped file, the root resolved - the pair read anywhere in the folded spelling answers the sentence for a vendor .factory/holdout folder named under the reviewed tree, which is handed on and grounded."
+  },
+  {
+    "id": "fault-fold-backslash-returned",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+    "old": "            for part in spelling.split(\"/\"):",
+    "new": "            for part in spelling.replace(\"\\\\\", \"/\").split(\"/\"):",
+    "tests": [
+      "tests/hooks/test_step_results.py::test_a_sealed_wall_answers_a_backslashed_citation_as_the_base",
+      "tests/hooks/test_step_results.py::test_a_fault_answers_a_backslashed_citation_outside_the_wall"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-2201 (T1): the fault branch's fold takes the slash alone as a separator - turned back into a folding of backslashes, a citation spelled with backslashes, which names no file of the wall on the systems the rule runs on, is answered the wall's sentence where the base answers file not found:."
+  },
+  {
+    "id": "fault-home-resolved-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+    "old": "            homes = (root, str(Path(root).resolve()))",
+    "new": "            homes = (root,)",
+    "tests": [
+      "tests/hooks/test_step_results.py::test_the_fault_answers_a_root_spelled_through_a_link"
+    ],
+    "runner": "pytest",
+    "why": "co-final-product-409-r2-C2-1 (T2): the fault branch matches the mapped file against the resolved home beside the root as spelled - the resolved home dropped, a project root spelled through a link has the fault handed on and the grounding tells the mapped file's worlds apart."
+  },
+  {
+    "id": "fault-resolve-catch-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+    "old": "        except Exception:  # noqa: BLE001 — a root that cannot be resolved is spelled as it is\n            homes = (root,)",
+    "new": "        except Exception:  # noqa: BLE001 — a root that cannot be resolved is spelled as it is\n            raise",
+    "tests": [
+      "tests/hooks/test_step_results.py::test_the_fault_keeps_a_root_it_cannot_resolve"
+    ],
+    "runner": "pytest",
+    "why": "co-final-product-409-r2-C2-2 (T3): the catch around the root's resolve spells the root as it is and the fold answers on it - the catch taken out, a root whose resolve faults is a crash of the rule where the base hands the fault on."
+  }
+]

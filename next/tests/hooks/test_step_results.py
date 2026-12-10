@@ -8,6 +8,8 @@ import json
 import os
 import stat
 
+import pytest
+
 from tests.hooks import rule_projects
 from tests.hooks.runner_helpers import run_hook
 from tests.hooks.test_runner import base_env
@@ -888,3 +890,818 @@ def test_one_rejection_event_for_one_refused_call(tmp_path):
     counted = events(p, "step.rejected")
     assert len(counted) == 1, counted
     assert stored(p) is None
+
+
+# --- the holdout wall's grounding (ORCH-1581) -----------------------------------------
+
+REL = ".factory/holdout/scenarios/s.md"
+
+WALL_SCENARIO = [f"Scenario line {n}: the attacker reads the ledger." for n in range(1, 9)]
+
+#: the one fixed sentence of the wall (ORCH-1581): it says nothing of the
+#: cited file — not whether it stands, not its length, not its text
+WALL_SENTENCE = "a finding of this step cannot cite a file inside the holdout wall"
+
+WALLED_CALLERS = (
+    "vsdd-factory:implementer",
+    "vsdd-factory:test-writer",
+    "vsdd-factory:adversary",
+)
+
+ALLOWED_CALLERS = (
+    "vsdd-factory:scenario-reviewer",
+    "vsdd-factory:holdout-evaluator",
+)
+
+#: the six worlds of one holdout file; the third member is the base's own
+#: answer for an allowed caller (``None``: grounded and stored at once)
+WORLDS = (
+    ("absent", lambda: _wall_finding(".factory/holdout/scenarios/gone.md"), "file not found"),
+    ("range-inside", lambda: _wall_finding(REL, 2, 3), None),
+    ("range-past-end", lambda: _wall_finding(REL, 20, 20), "lines 20-20 are outside"),
+    ("quote-at-lines", lambda: _wall_finding(REL, 2, 2, quote=WALL_SCENARIO[1]), None),
+    ("quote-elsewhere", lambda: _wall_finding(REL, 2, 2, quote=WALL_SCENARIO[7]), "the quote stands at line 8"),
+    ("quote-nowhere", lambda: _wall_finding(REL, 2, 3, quote="no such text anywhere"), "quote not found in"),
+)
+
+
+def wall_project(tmp_path):
+    """A surveyed story whose project carries one holdout scenario of eight
+    lines: the wall's file, spelled ``REL``."""
+    p = rule_projects.story_project(tmp_path)
+    holdout = p.root / ".factory" / "holdout" / "scenarios"
+    holdout.mkdir(parents=True, exist_ok=True)
+    (holdout / "s.md").write_text("\n".join(WALL_SCENARIO) + "\n", encoding="utf-8")
+    return p
+
+
+def _wall_finding(path, start=None, end=None, quote=None):
+    location = {"path": path}
+    if start is not None:
+        location["line_start"] = start
+        location["line_end"] = end
+    if quote is not None:
+        location["quote"] = quote
+    return {
+        "key": "wall:probe", "title": "wall", "severity": "low", "category": "code",
+        "scope": "unit", "owner": "implementer", "spec_ref": "", "repro": "",
+        "observed": "o", "expected": "e", "location": location,
+    }
+
+
+@pytest.mark.parametrize("world,index", [(name, index) for index, (name, *_rest) in enumerate(WORLDS)])
+def test_the_wall_answers_one_sentence_in_every_world_of_the_file(tmp_path, world, index):
+    """ORCH-1581: for a caller the read walls keep from the holdout, no
+    answer of the grounding differs by whether the cited file stands, by its
+    length or by its text: the six worlds of one holdout file answer the one
+    fixed sentence on the first return, and the second return is stored with
+    the finding advisory (grounded: false). Each cell answers under a step
+    attempt of its own, so no once-per-step marker stands between cells."""
+    p = wall_project(tmp_path)
+    _name, maker, _base = WORLDS[index]
+    for place, agent in enumerate(WALLED_CALLERS):
+        attempt = index * 10 + place + 1
+        result = a_result(p, data={"findings": [maker()]})
+        result["step"]["attempt"] = attempt
+        code, err, _r = call(p, result, agent_type=agent)
+        assert code == 10, err
+        assert "step-results/findings_ungrounded" in err, err
+        assert WALL_SENTENCE in err, err
+        assert "file not found" not in err, err
+        assert "are outside" not in err, err
+        assert "quote not found in" not in err, err
+        assert "the quote stands at line" not in err, err
+        assert WALL_SCENARIO[1] not in err, err
+
+        code, err, _r = call(p, result, agent_type=agent)
+        assert code == 0, err
+        record = stored(p, attempt=attempt)
+        assert record is not None, err
+        finding = record["data"]["findings"][0]
+        assert finding["grounded"] is False, record
+
+
+@pytest.mark.parametrize("world,index", [(name, index) for index, (name, *_rest) in enumerate(WORLDS)])
+def test_the_allowed_caller_is_grounded_as_before(tmp_path, world, index):
+    """ORCH-1581's bound: for a caller the read walls let read the holdout,
+    every answer is byte for byte the base's — the six worlds answer six
+    ways, under the base's own words."""
+    p = wall_project(tmp_path)
+    _name, maker, base = WORLDS[index]
+    for place, agent in enumerate(ALLOWED_CALLERS):
+        attempt = index * 10 + place + 1
+        result = a_result(p, data={"findings": [maker()]})
+        result["step"]["attempt"] = attempt
+        code, err, _r = call(p, result, agent_type=agent)
+        if base is None:
+            assert code == 0, err
+        else:
+            assert code == 10, err
+            assert base in err, err
+        assert WALL_SENTENCE not in err, err
+
+
+def test_the_main_session_is_answered_behind_the_wall(tmp_path):
+    """ORCH-1581, the fourth cell of the 04:28 measure: the main session's
+    first return reads the wall's one sentence in the place of the
+    grounding's reasons, in every world of the file — its result is never
+    stored (bad_identity), and the wall's word is the same wherever the file
+    stands."""
+    p = wall_project(tmp_path)
+    result = a_result(p, data={"findings": [_wall_finding(".factory/holdout/scenarios/gone.md")]})
+    code, err, _r = call(p, result, agent_type="")
+    assert code == 10, err
+    assert WALL_SENTENCE in err, err
+    assert "file not found" not in err, err
+    assert "step-results/findings_ungrounded" in err, err
+
+
+def test_the_relaxed_main_session_is_grounded_as_before(tmp_path):
+    """The wall relaxed (``[hooks] main_session_wall = false``), the main
+    session's row reads the holdout by the read walls' own word, and the
+    grounding answers as it always did: the base's file-not-found block for
+    an absent file, and a silent store where the citation holds."""
+    p = wall_project(tmp_path)
+    cfg = p.root / ".factory" / "factory.toml"
+    cfg.write_text(
+        cfg.read_text(encoding="utf-8").replace(
+            "main_session_wall = true", "main_session_wall = false"
+        ),
+        encoding="utf-8",
+    )
+    absent = a_result(p, data={"findings": [_wall_finding(".factory/holdout/scenarios/gone.md")]})
+    code, err, _r = call(p, absent, agent_type="")
+    assert code == 10, err
+    assert "file not found" in err, err
+    assert WALL_SENTENCE not in err, err
+
+    inside = a_result(
+        p,
+        data={"findings": [_wall_finding(REL, 2, 2, quote=WALL_SCENARIO[1])]},
+    )
+    inside["step"]["attempt"] = 2
+    code, err, _r = call(p, inside, agent_type="")
+    # the main session's result is never stored: the store's own refusal, and
+    # the finding grounded with no block — the base's answers, word for word
+    assert code == 10, err
+    assert "step-results/bad_identity" in err, err
+    assert "findings_ungrounded" not in err, err
+    assert WALL_SENTENCE not in err, err
+
+
+def test_paths_outside_the_wall_are_grounded_as_before(tmp_path):
+    """ORCH-1581's bound, for the paths: a finding of a tree file, grounded
+    or not, keeps the base's answer, and a file merely named holdout outside
+    the wall is no holdout file."""
+    p = wall_project(tmp_path)
+    p.worktree.mkdir(parents=True, exist_ok=True)
+    (p.worktree / "src").mkdir(exist_ok=True)
+    (p.worktree / "src" / "main.rs").write_text("pub fn one() {}\n", encoding="utf-8")
+    notes = p.worktree / "notes"
+    notes.mkdir(exist_ok=True)
+    (notes / "holdout").write_text("a file named holdout outside the wall\n", encoding="utf-8")
+
+    missing = a_result(p, data={"findings": [_wall_finding("src/missing.rs")]})
+    code, err, _r = call(p, missing, agent_type="vsdd-factory:implementer")
+    assert code == 10, err
+    assert "file not found" in err, err
+    assert WALL_SENTENCE not in err, err
+
+    grounded = a_result(
+        p,
+        data={"findings": [_wall_finding("src/main.rs", 1, 1, quote="pub fn one()")]},
+    )
+    grounded["step"]["attempt"] = 2
+    code, err, _r = call(p, grounded, agent_type="vsdd-factory:implementer")
+    assert code == 0, err
+
+    outside = a_result(
+        p,
+        data={"findings": [_wall_finding("notes/holdout")]},
+    )
+    outside["step"]["attempt"] = 3
+    code, err, _r = call(p, outside, agent_type="vsdd-factory:implementer")
+    assert code == 0, err
+
+
+# --- faults of the resolution and of the wall question (C1-1) --------------------------
+
+#: a finding whose cited spelling can never be resolved: a NUL character in
+#: the path, which ``Path.resolve`` answers with ``ValueError`` on the floor
+#: and on every interpreter after it
+NUL_IN_PATH = "src/a\x00b.rs"
+
+#: a builder the read walls keep from the holdout and a caller the walls let
+#: read it: the fault of the resolution owes each the base's own answer
+FAULT_CALLERS = ("vsdd-factory:implementer", "vsdd-factory:scenario-reviewer")
+
+
+@pytest.mark.parametrize("agent", FAULT_CALLERS)
+def test_a_citation_that_cannot_be_resolved_is_grounded_as_before(tmp_path, agent):
+    """C1-1: a citation whose spelling cannot be resolved — a NUL character
+    in the path — is not a rule crash. A fault of the wall question's own
+    resolution is no denial: the grounding answers its catch-all, ``location
+    cannot be checked: ValueError``, once, and the second return is stored
+    with the finding advisory (grounded: false), as an ungrounded one — for
+    a builder the walls keep from the holdout as for a caller they let
+    read."""
+    p = rule_projects.story_project(tmp_path)
+    result = a_result(p, data={"findings": [_wall_finding(NUL_IN_PATH, 1, 1)]})
+    code, err, _r = call(p, result, agent_type=agent)
+    assert code == 10, err
+    assert "step-results/findings_ungrounded" in err, err
+    assert "location cannot be checked: ValueError" in err, err
+    assert "rule_error" not in err, err
+    assert "the step-results rule crashed" not in err, err
+    assert WALL_SENTENCE not in err, err
+
+    code, err, _r = call(p, result, agent_type=agent)
+    assert code == 0, err
+    record = stored(p)
+    assert record is not None, err
+    finding = record["data"]["findings"][0]
+    assert finding["grounded"] is False, record
+
+
+def test_a_link_loop_in_the_citation_is_grounded_as_before(tmp_path):
+    """C1-1: a path through a symlink loop is answered as on the base,
+    whatever the interpreter makes of it — the floor (3.11, 3.12) raises
+    ``RuntimeError`` in ``resolve`` and the grounding's catch-all names it,
+    a later interpreter resolves the loop and answers ``file not found`` —
+    and the rule crashes on neither. The expected reason is read off the
+    grounding itself, so the test holds under both."""
+    from pathlib import Path
+
+    from vsdd import grounding
+
+    p = rule_projects.story_project(tmp_path)
+    p.worktree.mkdir(parents=True, exist_ok=True)
+    (p.worktree / "src").mkdir(exist_ok=True)
+    (p.worktree / "src" / "self").symlink_to("self")
+    location = {"path": "src/self/x.rs", "line_start": 1, "line_end": 1}
+    expected = grounding.ground(
+        {"location": location}, tree=Path(p.worktree), project_root=Path(p.root)
+    )
+
+    result = a_result(p, data={"findings": [_wall_finding("src/self/x.rs", 1, 1)]})
+    code, err, _r = call(p, result, agent_type="vsdd-factory:implementer")
+    assert code == 10, err
+    assert expected in err, err
+    assert "rule_error" not in err, err
+    assert "the step-results rule crashed" not in err, err
+    assert WALL_SENTENCE not in err, err
+
+
+def test_a_fault_of_the_class_question_grounded_as_before(tmp_path, monkeypatch):
+    """C1-1: a fault of the class question denies nothing. The walls' ask
+    raising inside the question, the grounding answers a tree path as on the
+    base; the question's own fault branch is reached here, and the break
+    that turns its denial-nothing into a denial is red on this test."""
+    from vsdd.hooks.model import Ctx
+
+    def raising(self, path, where=None):
+        raise RuntimeError("the class question is asked of nothing")
+
+    monkeypatch.setattr(Ctx, "classes_of", raising)
+    p = rule_projects.story_project(tmp_path)
+    result = a_result(p, data={"findings": [_wall_finding("src/missing.rs")]})
+    code, err, _r = call(p, result, agent_type="vsdd-factory:implementer")
+    assert code == 10, err
+    assert "file not found" in err, err
+    assert WALL_SENTENCE not in err, err
+    assert "rule_error" not in err, err
+    assert "the step-results rule crashed" not in err, err
+
+
+def test_the_class_question_fault_reaches_the_second_return(tmp_path, monkeypatch):
+    """C1-1, the store: with the class question faulting, the second return
+    is stored — the finding grounded false by the grounding's own answer, not
+    by the wall's."""
+    from vsdd.hooks.model import Ctx
+
+    def raising(self, path, where=None):
+        raise RuntimeError("the class question is asked of nothing")
+
+    monkeypatch.setattr(Ctx, "classes_of", raising)
+    p = rule_projects.story_project(tmp_path)
+    result = a_result(p, data={"findings": [_wall_finding("src/missing.rs")]})
+    code, err, _r = call(p, result, agent_type="vsdd-factory:implementer")
+    assert code == 10, err
+    code, err, _r = call(p, result, agent_type="vsdd-factory:implementer")
+    assert code == 0, err
+    record = stored(p)
+    assert record is not None, err
+    finding = record["data"]["findings"][0]
+    assert finding["grounded"] is False, record
+    assert "rule_error" not in err, err
+
+
+# --- the spelled citation before any resolve, the judged form, the fault
+# --- answered (co-final-product-409-C2-2, ORCH-2148, co-final-product-409-C2-1, N5)
+
+#: the two loop worlds of co-final-product-409-C2-2: a cited holdout path
+#: that is a link to itself, and one behind a folder of the wall that links
+#: to itself — the spellings the floor's ``resolve`` faults on
+LOOP_WORLDS = (
+    ("self-link", ".factory/holdout/scenarios/loop.md"),
+    ("folder-link", ".factory/holdout/scenarios/down/s.md"),
+)
+
+#: the walled callers of the pass's own worlds: a builder the walls keep
+#: from the holdout and the main session
+WALLED_AND_MAIN = ("vsdd-factory:implementer", "")
+
+
+def _loop_project(tmp_path, world):
+    """The wall project with ``world``'s link laid inside the wall."""
+    p = wall_project(tmp_path)
+    scenarios = p.root / ".factory" / "holdout" / "scenarios"
+    if world == "self-link":
+        (scenarios / "loop.md").symlink_to("loop.md")
+    else:
+        (scenarios / "down").symlink_to("down")
+    return p
+
+
+def _resolve_loop_raises(tmp_path):
+    """Whether this interpreter's ``Path.resolve`` faults on a symlink loop:
+    the floor (CPython 3.11, 3.12) raises ``RuntimeError``, 3.13 and later
+    answer the loop tolerantly."""
+    probe = tmp_path / "resolve-probe"
+    probe.mkdir()
+    (probe / "self").symlink_to("self")
+    try:
+        (probe / "self" / "x.md").resolve()
+    except RuntimeError:
+        return True
+    return False
+
+
+@pytest.mark.parametrize("world,spelling", LOOP_WORLDS, ids=[w for w, _s in LOOP_WORLDS])
+def test_a_loop_inside_the_wall_answers_the_sentence(tmp_path, world, spelling):
+    """co-final-product-409-C2-2: the spelled citation's class question is
+    asked before anything is resolved, so a link loop inside the wall
+    answers the wall's fixed sentence on the floor interpreters too — never
+    the grounding's catch-all, which names the fault, and never a rule
+    crash. Skipped where the running interpreter's ``resolve`` does not
+    fault; the order itself is held on every interpreter by
+    :func:`test_the_spelled_citation_is_asked_before_any_resolve`."""
+    if not _resolve_loop_raises(tmp_path):
+        pytest.skip("the running interpreter's resolve does not raise on a symlink loop")
+    p = _loop_project(tmp_path, world)
+    for place, agent in enumerate(WALLED_AND_MAIN):
+        result = a_result(p, data={"findings": [_wall_finding(spelling, 1, 1)]})
+        result["step"]["attempt"] = place + 1
+        code, err, _r = call(p, result, agent_type=agent)
+        assert code == 10, err
+        assert WALL_SENTENCE in err, err
+        assert "location cannot be checked" not in err, err
+        assert "rule_error" not in err, err
+
+
+def test_the_spelled_citation_is_asked_before_any_resolve(tmp_path, monkeypatch):
+    """co-final-product-409-C2-2, the order on every interpreter: the class
+    question of the spelled citation answers the sentence although the
+    mapping would fault — the fault is never reached, and the sentence says
+    nothing of it."""
+    from vsdd.rules import step_results
+
+    def faulting(project, path, tree):
+        raise RuntimeError("the mapping is asked of nothing")
+
+    monkeypatch.setattr(step_results, "_mapped_file", faulting)
+    p = wall_project(tmp_path)
+    for place, agent in enumerate(WALLED_AND_MAIN):
+        result = a_result(
+            p, data={"findings": [_wall_finding(REL, 2, 2, quote=WALL_SCENARIO[1])]}
+        )
+        result["step"]["attempt"] = place + 1
+        code, err, _r = call(p, result, agent_type=agent)
+        assert code == 10, err
+        assert WALL_SENTENCE in err, err
+        assert "location cannot be checked" not in err, err
+        assert "rule_error" not in err, err
+
+
+def test_a_tree_link_into_the_wall_answers_the_sentence(tmp_path):
+    """co-final-product-409-C2-1: the wall question is asked of the pair —
+    the mapped file too. A ``.factory`` spelling that leaves the state
+    directory in its spelling is mapped by the grounding's own S4R-rules-20
+    clause to the reviewed tree, whose link leads into the wall: the
+    sentence, never the grounding's outside-the-tree answer, and never a
+    ground through the mapping that dodges the wall."""
+    p = wall_project(tmp_path)
+    p.worktree.mkdir(parents=True, exist_ok=True)
+    (p.worktree / "lnk").symlink_to(p.root / ".factory" / "holdout" / "scenarios")
+    for place, agent in enumerate(WALLED_AND_MAIN):
+        result = a_result(p, data={"findings": [_wall_finding(".factory/../lnk/s.md", 1, 1)]})
+        result["step"]["attempt"] = place + 1
+        code, err, _r = call(p, result, agent_type=agent)
+        assert code == 10, err
+        assert WALL_SENTENCE in err, err
+        assert "outside the reviewed tree" not in err, err
+
+
+def test_the_paired_cache_keeps_each_citations_answer(tmp_path):
+    """co-final-product-409-C2-1: one call's cache keys by the citation — a
+    tree finding first and a finding mapped into the wall through the tree's
+    link second are asked separately, and the second answers the wall's
+    sentence, never the grounding's answer for the citation the cache lent
+    it."""
+    p = wall_project(tmp_path)
+    p.worktree.mkdir(parents=True, exist_ok=True)
+    (p.worktree / "src").mkdir(exist_ok=True)
+    (p.worktree / "lnk").symlink_to(p.root / ".factory" / "holdout" / "scenarios")
+    first = _wall_finding("src/missing.rs", 1, 1)
+    second = _wall_finding(".factory/../lnk/s.md", 20, 20)
+    result = a_result(p, data={"findings": [first, second]})
+    code, err, _r = call(p, result, agent_type="vsdd-factory:implementer")
+    assert code == 10, err
+    assert WALL_SENTENCE in err, err
+    assert "are outside" not in err, err
+    assert "outside the reviewed tree" not in err, err
+    assert "file not found" in err, err
+    assert "rule_error" not in err, err
+
+
+def test_a_fault_of_the_question_inside_the_wall_answers_the_sentence(tmp_path, monkeypatch):
+    """N5, on every interpreter: the class question faulting, a caller the
+    walls keep from the holdout whose spelled citation stands under the
+    holdout folder is answered the wall's fixed sentence — the same in every
+    world of the file; a caller the walls let read the holdout keeps the
+    grounding's own answer, and a spelled citation outside the holdout
+    folder is handed on as before, the grounding's catch-all naming the
+    fault."""
+    from vsdd.hooks.model import Ctx
+
+    def raising(self, path, where=None):
+        raise PermissionError("the worktrees' listing is sealed")
+
+    monkeypatch.setattr(Ctx, "classes_of", raising)
+    p = wall_project(tmp_path)
+    for place, agent in enumerate(WALLED_AND_MAIN):
+        result = a_result(p, data={"findings": [_wall_finding(REL, 20, 20)]})
+        result["step"]["attempt"] = place + 1
+        code, err, _r = call(p, result, agent_type=agent)
+        assert code == 10, err
+        assert WALL_SENTENCE in err, err
+        assert "rule_error" not in err, err
+
+    reviewer = a_result(
+        p, data={"findings": [_wall_finding(REL, 2, 2, quote=WALL_SCENARIO[1])]}
+    )
+    reviewer["step"]["attempt"] = 10
+    code, err, _r = call(p, reviewer, agent_type="vsdd-factory:scenario-reviewer")
+    assert WALL_SENTENCE not in err, err
+    assert "rule_error" not in err, err
+
+    outside = a_result(p, data={"findings": [_wall_finding("src/missing.rs", 1, 1)]})
+    outside["step"]["attempt"] = 11
+    code, err, _r = call(p, outside, agent_type="vsdd-factory:implementer")
+    assert "file not found" in err, err
+    assert WALL_SENTENCE not in err, err
+    assert "rule_error" not in err, err
+
+
+@pytest.mark.parametrize("world,length", (("absent", 0), ("three", 3), ("eight", 8)))
+def test_a_sealed_folder_inside_the_wall_answers_one_sentence(tmp_path, world, length):
+    """N5, the independent look's world: a sealed folder of the wall (its
+    mode laid zero and put back inside this test's own temp folder) faults
+    the class question, and the fault answers the wall's fixed sentence for
+    a caller the walls keep from the holdout — the same sentence in every
+    world of the cited file: absent, three lines, eight lines. Skipped where
+    the running interpreter's path question does not fault; held on every
+    interpreter by
+    :func:`test_a_fault_of_the_question_inside_the_wall_answers_the_sentence`."""
+    p = wall_project(tmp_path)
+    scenarios = p.root / ".factory" / "holdout" / "scenarios"
+    sealed = p.root / ".factory" / "holdout" / "evaluations"
+    sealed.mkdir()
+    sealed.chmod(0)
+    try:
+        try:
+            (sealed / "probe").is_dir()
+        except PermissionError:
+            pass
+        else:
+            pytest.skip(
+                "the running interpreter's path question does not fault on a sealed folder"
+            )
+        if length == 0:
+            (scenarios / "s.md").unlink()
+        elif length == 3:
+            (scenarios / "s.md").write_text("l1\nl2\nl3\n", encoding="utf-8")
+        for place, agent in enumerate(WALLED_AND_MAIN):
+            result = a_result(p, data={"findings": [_wall_finding(REL, 20, 20)]})
+            result["step"]["attempt"] = place + 1
+            code, err, _r = call(p, result, agent_type=agent)
+            assert code == 10, err
+            assert WALL_SENTENCE in err, err
+            assert "location cannot be checked" not in err, err
+            assert "rule_error" not in err, err
+    finally:
+        sealed.chmod(0o755)
+
+
+@pytest.mark.parametrize("order", (("absolute", "relative"), ("relative", "absolute")))
+def test_each_citation_answers_as_it_does_alone(tmp_path, order):
+    """co-final-product-409-r2-C1-1: the wall cache is keyed by the pair of
+    the citation and the file the grounding maps it to. An absolute spelling
+    of the project root and the ``.factory/..`` spelling joined to the root
+    share one literal and map to different files — the first outside the
+    wall, the second through the reviewed tree's link into it — so each
+    answers as it does alone, in either order, where a cache keyed by the
+    literal alone lends one finding the other's answer."""
+    p = wall_project(tmp_path)
+    p.worktree.mkdir(parents=True, exist_ok=True)
+    (p.worktree / "lnk").symlink_to(p.root / ".factory" / "holdout" / "scenarios")
+    spellings = {
+        "absolute": str(p.root / ".factory" / ".." / "lnk" / "s.md"),
+        "relative": ".factory/../lnk/s.md",
+    }
+    findings = [
+        _wall_finding(spellings[name], place + 1, place + 1)
+        for place, name in enumerate(order)
+    ]
+    result = a_result(p, data={"findings": findings})
+    code, err, _r = call(p, result, agent_type="vsdd-factory:implementer")
+    assert code == 10, err
+    assert WALL_SENTENCE in err, err  # the relative spelling's own answer
+    assert "outside the reviewed tree" in err, err  # the absolute spelling's own
+    assert "rule_error" not in err, err
+
+
+@pytest.mark.parametrize(
+    "spelling,said",
+    (
+        ("vendor/.factory/holdout/x.md", False),
+        (".factory/holdout/../../src/missing.rs", False),
+        (".factory/x/../holdout/scenarios/s.md", True),
+        (".factory/wl/scenarios/s.md", True),
+    ),
+)
+def test_a_fault_answers_inside_the_spelled_wall_alone(tmp_path, monkeypatch, spelling, said):
+    """co-final-product-409-C2-2, the stand-in on every interpreter: the
+    fault of the class question answers the wall's fixed sentence for a
+    spelled citation that folds under the project root's own holdout folder
+    — the mapped file's fold beside it — and nowhere else. A ``.factory``
+    folder named under the reviewed tree is handed on, a ``..`` that leaves
+    the wall is handed on, a dot segment inside the wall's own spelling is
+    the sentence, and the tree's ``wl`` link into the wall answers the
+    sentence through the mapped file."""
+    from vsdd.hooks.model import Ctx
+
+    def raising(self, path, where=None):
+        raise PermissionError("the worktrees' listing is sealed")
+
+    monkeypatch.setattr(Ctx, "classes_of", raising)
+    p = wall_project(tmp_path)
+    (p.root / ".factory" / "wl").symlink_to(p.root / ".factory" / "holdout")
+    result = a_result(p, data={"findings": [_wall_finding(spelling, 2, 2)]})
+    code, err, _r = call(p, result, agent_type="vsdd-factory:implementer")
+    assert code == 10, err
+    assert "rule_error" not in err, err
+    if said:
+        assert WALL_SENTENCE in err, err
+        assert "file not found" not in err, err
+    else:
+        assert "file not found" in err, err
+        assert WALL_SENTENCE not in err, err
+
+
+def test_a_row_that_allows_the_holdout_hands_the_fault_on(tmp_path):
+    """co-final-product-409-r2-C1-2: the fault branch reads the caller's row
+    whole — a row whose ``read_allow`` lifts the holdout has the fault handed
+    on (the grounding answers as it always did), where a row the walls keep
+    from the holdout has the spelled holdout folder answer the sentence."""
+    from vsdd.rules import step_results
+
+    class _Row:
+        spike = False
+        name = "vsdd-factory:probe"
+
+        def __init__(self, allow):
+            self._data = {"read_deny": ["holdout"], "read_allow": allow}
+
+        def get(self, key, default=None):
+            return self._data.get(key, default)
+
+    class _ProbeCtx:
+        def __init__(self, root, allow):
+            self.row = _Row(allow)
+            self.project = type("Project", (), {"root": root})()
+
+        def classes_of(self, path, where=None):
+            raise PermissionError("the worktrees' listing is sealed")
+
+    cited = tmp_path / ".factory" / "holdout" / "s.md"
+    allowed = step_results._holdout_denied(_ProbeCtx(tmp_path, ["holdout"]), cited)
+    assert allowed is False
+    kept = step_results._holdout_denied(_ProbeCtx(tmp_path, []), cited)
+    assert kept is True
+
+
+# --- the third pass: the fault's fold reads the spelling the walls judge
+# --- (ORCH-2201, co-final-product-409-r2-C2-1, co-final-product-409-r2-C2-2)
+
+#: the holdout scenario cited with backslashes: on the systems the rule
+#: runs, every backslash is a character of the file's own name, so the
+#: spelling names no file of the wall
+BACKSLASHED_CITATION = ".factory\\holdout\\scenarios\\s.md"
+
+#: the two spellings ORCH-2201's cells turn on: the backslashed citation is
+#: answered as the base answers it (``file not found:``), the plain
+#: spelling of the same file is inside the wall and answers the sentence
+FAULT_SPELLINGS = (
+    (BACKSLASHED_CITATION, False),
+    (REL, True),
+)
+
+
+def _faulting_ctx(root, allow=()):
+    """A stand-in context whose class question faults (the fold's own world)
+    and whose row the walls keep from the holdout, the root as spelled."""
+
+    class _FaultRow:
+        spike = False
+        name = "vsdd-factory:probe"
+
+        def __init__(self, allow):
+            self._data = {"read_deny": ["holdout"], "read_allow": list(allow)}
+
+        def get(self, key, default=None):
+            return self._data.get(key, default)
+
+    class _FaultCtx:
+        def __init__(self, root):
+            self.row = _FaultRow(allow)
+            self.project = type("Project", (), {"root": str(root)})()
+
+        def classes_of(self, path, where=None):
+            raise PermissionError("the worktrees' listing is sealed")
+
+    return _FaultCtx(root)
+
+
+@pytest.mark.parametrize(
+    "spelling,said", FAULT_SPELLINGS, ids=("backslashed", "plain")
+)
+def test_a_sealed_wall_answers_a_backslashed_citation_as_the_base(tmp_path, spelling, said):
+    """ORCH-2201, the look's world W17 under an interpreter of the floor: a
+    folder inside the wall laid mode zero (and put back inside this test's
+    own temp folder) faults the class question, and the fault branch reads a
+    spelling as the walls' judged form does — a citation spelled with
+    backslashes names no file of the wall on the systems the rule runs on, so
+    the grounding answers ``file not found:`` as on the base, while the plain
+    spelling of the same file is inside the wall and answers the fixed
+    sentence, for the implementer and for the main session alike. Skipped
+    where the running interpreter's path question does not fault; held on
+    every interpreter by
+    :func:`test_a_fault_answers_a_backslashed_citation_outside_the_wall`."""
+    p = wall_project(tmp_path)
+    sealed = p.root / ".factory" / "holdout" / "evaluations"
+    sealed.mkdir()
+    sealed.chmod(0)
+    try:
+        try:
+            (sealed / "probe").is_dir()
+        except PermissionError:
+            pass
+        else:
+            pytest.skip(
+                "the running interpreter's path question does not fault on a sealed folder"
+            )
+        for place, agent in enumerate(WALLED_AND_MAIN):
+            result = a_result(p, data={"findings": [_wall_finding(spelling, 1, 1)]})
+            result["step"]["attempt"] = place + 1
+            code, err, _r = call(p, result, agent_type=agent)
+            assert code == 10, err
+            assert "rule_error" not in err, err
+            if said:
+                assert WALL_SENTENCE in err, err
+                assert "file not found" not in err, err
+            else:
+                assert "file not found" in err, err
+                assert WALL_SENTENCE not in err, err
+    finally:
+        sealed.chmod(0o755)
+
+
+@pytest.mark.parametrize(
+    "spelling,said", FAULT_SPELLINGS, ids=("backslashed", "plain")
+)
+def test_a_fault_answers_a_backslashed_citation_outside_the_wall(
+    tmp_path, monkeypatch, spelling, said
+):
+    """ORCH-2201, on every interpreter, by a stand-in whose class question
+    faults: the fault branch's fold takes the slash alone as a separator, so
+    the backslashed citation is no more read into the wall than the walls
+    themselves would read it — the grounding answers ``file not found:`` as
+    on the base — and the plain spelling of the same file keeps the wall's
+    fixed sentence."""
+    from vsdd.hooks.model import Ctx
+
+    def raising(self, path, where=None):
+        raise PermissionError("the worktrees' listing is sealed")
+
+    monkeypatch.setattr(Ctx, "classes_of", raising)
+    p = wall_project(tmp_path)
+    result = a_result(p, data={"findings": [_wall_finding(spelling, 1, 1)]})
+    code, err, _r = call(p, result, agent_type="vsdd-factory:implementer")
+    assert code == 10, err
+    assert "rule_error" not in err, err
+    if said:
+        assert WALL_SENTENCE in err, err
+        assert "file not found" not in err, err
+    else:
+        assert "file not found" in err, err
+        assert WALL_SENTENCE not in err, err
+
+
+def test_the_fault_answers_a_root_spelled_through_a_link(tmp_path, monkeypatch):
+    """co-final-product-409-r2-C2-1: the fault branch matches the mapped file
+    against the resolved home beside the root as spelled, and the project's
+    root can be spelled through a link (``find_project_root`` resolves no
+    link): the mapped file of the citation stands under the resolved home
+    alone, so the wall's sentence is answered for the implementer with no
+    word of the grounding — where the homes cut to the root as spelled leave
+    the fault handed on and the grounding tells the file's worlds apart. The
+    class question faults through the fired half too (as
+    test_a_fault_answers_inside_the_spelled_wall_alone does), and the
+    citation carries lines the eight-line scenario cannot hold, so a word of
+    the grounding (``lines 20-20 are outside``) would betray it."""
+    from tests.hooks.origin_steps import SHIPPED_ROW
+    from tests.hooks.runner_helpers import run_hook
+    from vsdd.hooks.model import Ctx
+    from vsdd.rules import step_results
+
+    p = wall_project(tmp_path)
+    (p.root / ".factory" / "wl").symlink_to(p.root / ".factory" / "holdout")
+    link = tmp_path / "linked-root"
+    link.symlink_to(p.root)
+
+    # the direct ask: the mapped file, under the resolved home alone
+    cited = p.root / ".factory" / "holdout" / "scenarios" / "s.md"
+    assert step_results._holdout_denied(_faulting_ctx(link), cited) is True
+
+    # fired through the real rule, the caller's root spelled through the link
+    # and the class question faulting: the implementer holds the sentence with
+    # no word of the grounding
+    def raising(self, path, where=None):
+        raise PermissionError("the worktrees' listing is sealed")
+
+    monkeypatch.setattr(Ctx, "classes_of", raising)
+    result = a_result(p, data={"findings": [_wall_finding(".factory/wl/scenarios/s.md", 20, 20)]})
+    result["step"]["attempt"] = 1
+    payload = {
+        "hook_event_name": "PreToolUse",
+        "tool_name": "StructuredOutput",
+        "session_id": "sess-linked-root",
+        "agent_type": "vsdd-factory:implementer",
+        "agent_id": "agent-7",
+        "cwd": str(link),
+        "tool_input": result,
+    }
+    code, _out, err = run_hook(payload, "gate", entries=(SHIPPED_ROW, ROW), env=base_env(link))
+    assert code == 10, err
+    assert WALL_SENTENCE in err, err
+    assert "file not found" not in err, err
+    assert "are outside" not in err, err
+    assert "rule_error" not in err, err
+
+
+def test_the_fault_keeps_a_root_it_cannot_resolve(tmp_path, monkeypatch):
+    """co-final-product-409-r2-C2-2: the catch around the root's resolve
+    holds — a root whose resolve faults is spelled as it is, and the fold
+    answers on it: the direct ask under the spelled root's own holdout is
+    inside the wall, never a crash."""
+    import pathlib
+
+    from vsdd.rules import step_results
+
+    def boom(self, *, strict=False):
+        raise OSError("the root cannot be resolved")
+
+    monkeypatch.setattr(pathlib.Path, "resolve", boom)
+    cited = tmp_path / ".factory" / "holdout" / "s.md"
+    assert step_results._holdout_denied(_faulting_ctx(tmp_path), cited) is True
+
+
+def test_the_fault_folds_each_homes_dotdot_alike(tmp_path):
+    """co-final-product-409-r2-C2-2: the fold is one fold for the citation
+    and for each home alike — a ``..`` in the root's own spelling is popped
+    on the home side too. With the root spelled through a link that reaches
+    deeper than the project (``<root>/lnk/../proj``, ``lnk`` into
+    ``<root>/a/b``), the spelled home and the resolved home part ways, and
+    the spelled home's own fold decides: the direct ask under the project's
+    holdout is inside the wall."""
+    from vsdd.rules import step_results
+
+    (tmp_path / "a" / "b").mkdir(parents=True)
+    proj = tmp_path / "proj"
+    (proj / ".factory" / "holdout").mkdir(parents=True)
+    (tmp_path / "lnk").symlink_to(tmp_path / "a" / "b")
+    cited = proj / ".factory" / "holdout" / "s.md"
+    assert step_results._holdout_denied(
+        _faulting_ctx(tmp_path / "lnk" / ".." / "proj"), cited
+    ) is True

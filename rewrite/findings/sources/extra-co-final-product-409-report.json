@@ -1,0 +1,14 @@
+[
+ {
+  "id": "co-final-product-409-X1",
+  "severity": "major",
+  "where": "next/tests/unit/test_survey_build_frames.py::test_wave_finding_grounds_in_the_integration_tree (landed; lines 569 and 576 on the unit's base 989fcecd73af12e54bc0930ff5f75c6ea0df6c78); next/plugins/vsdd-factory/py/vsdd/rules/step_results.py::_grounding",
+  "problem": "Caused by the fix of ORCH-1581. The rule's ::_grounding took the agent type as its fifth argument and takes the hook call's context since the unit's first pass. One landed test calls the function itself with the agent type as a string, twice, and is red on the unit's tree: `AttributeError: 'str' object has no attribute 'agent_type'` (measured on a git-archive export of the last mark 0b54bf6bf1e70d52a6ece260e5e20900adb87b38: 1 failed; on the base: 1 passed; on the lay over the stack's top: the one red of 18,068 tests). The round's line did not name the file, and neither fixer nor confirmer ran it: a join's whole suite would have read red on it.",
+  "proposed_resolution": "Tests alone: the landed test hands the function a real context of the same caller (vsdd.hooks.model.Ctx over a StructuredOutput payload with agent type vsdd-factory:reviewer); its two assertions stand word for word. Two rows in the unit's table: the repair taken out, and the wall question answering the sentence for every file, both red on that test.",
+  "origin": "co-final-product-409, the report (a fork of the orchestrating session, 2026-12-09), the lay's line over co-final-product-292",
+  "packages": [
+   "H7"
+  ],
+  "on_slice_path": false
+ }
+]

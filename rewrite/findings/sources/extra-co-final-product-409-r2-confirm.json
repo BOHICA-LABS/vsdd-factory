@@ -1,0 +1,32 @@
+[
+  {
+    "id": "co-final-product-409-r2-C1-1",
+    "origin": "co-final-product-409-r2, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py::_wall_refusal (the line `pair = str(literal)`)",
+    "problem": "Caused by this pass's fix. The ruling did not ask for it. The wall cache used to be keyed by the pair (str(literal), str(mapped)), and since keys it that way. The fixer now keys it by the literal alone. But the mapped file is not a function of the literal. An absolute spelling is joined to nothing, so <root>/.factory/../lnk/s.md gives the same literal as .factory/../lnk/s.md joined to the root. The absolute spelling maps to <root>/lnk/s.md; the S4R-rules-20 clause maps .factory/../lnk/s.md to <tree>/lnk/s.md. Measured on mark and since exports under 3.14, in the ruled (T3) world <tree>/lnk -> <root>/.factory/holdout/scenarios, for the implementer, with two findings in one call. Case (a), the absolute spelling first and .factory/../lnk/s.md second. The mark answers the second 'path is outside the reviewed tree: .factory/../lnk/s.md'. Since answers the wall's sentence, and so does the mark when that finding stands alone. This has the shape of stop (1) of (T6): the Read of <tree>/lnk/s.md is refused for the holdout class and the answer holds a word of the grounding. Case (b), the reverse order. The mark answers the sentence for the absolute spelling, whose path <root>/lnk/s.md stands outside the wall. Since answers 'path is outside the reviewed tree: <the absolute path>'. This has the shape of stop (2): an answer that moves for a path outside the wall. Not on the path of ordinary use: it needs an absolute spelling of the project root beside a .factory/.. spelling in one return.",
+    "proposed_resolution": "In _wall_refusal, key the cache by the pair again: pair = (str(literal), str(mapped)), as on since. Put the docstring back to 'once per distinct pair of files a call'. Add a test in next/tests/hooks/test_step_results.py with the two findings above in one call, in both orders: each answers as it does alone. Add a break row wall-cache-keyed-by-the-literal-alone (`pair = str(literal)`) that is red on it. Anchor wall-question-asks-the-resolved-path-alone again, because its old text holds the key line. Keep wall-cache-keyed-by-nothing held.",
+    "packages": ["H7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-409-r2-C1-2",
+    "origin": "co-final-product-409-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py::_behind_wall, ::_holdout_denied, ::_wall_refusal (docstring)",
+    "problem": "Caused by this pass's fix: code that no test reaches, and a docstring that is now false. (1) In _behind_wall, `_holdout_denied(ctx, literal) or` is always False when reached. _wall_refusal already asked the same literal at line 546 and returned the sentence if it was denied, and the question is memoised on ctx by the path string. The break `return _holdout_denied(ctx, mapped)` turns no test: 302 passed over the rule's eight test files under 3.14. This is the same kind of unreachable code that C2-1 (4) removed. (2) In the fault branch of _holdout_denied, the clause `or \"holdout\" in (row.get(\"read_allow\", []) or [])` is reached by no test, and no shipped row of walls.toml allows holdout. Dropping the clause turns no test (302 passed). (3) The docstring of _wall_refusal says the same question of the same citation is not asked twice. It is asked at line 546 for every finding, and again inside _behind_wall.",
+    "proposed_resolution": "Make _behind_wall ask the mapped file alone, or put the mapped question inline in _wall_refusal. Then the break row that asks the literal alone (wall-pair-asks-the-literal-alone) has to be stated against the mapped question instead. Either give the read_allow clause a test with a table row that allows holdout, or drop it. Correct the docstring sentence about asking twice.",
+    "packages": ["H7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-409-r2-C1-3",
+    "origin": "co-final-product-409-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py::_holdout_denied (`from .read_walls import _judged, deny_list`); next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (beside `deny_list = _deny_list`)",
+    "problem": "Caused by this pass's fix of ORCH-2148. The rule imports read_walls' underscore name _judged across the module's edge. read_walls.py itself records the rule that no underscore name crosses a module's edge (finding WR-rules-bash-19, at deny_list). An earlier finding in the ledger treats such an import as a breach of that rule and of the one-home check [K8]. The rule's file cannot give the name a public alias, because read_walls.py is not on this unit's lines.",
+    "proposed_resolution": "In rules/read_walls.py (H3, walls-read), add the public name `judged = _judged` beside `deny_list = _deny_list`. Then step_results.py::_holdout_denied imports `judged`. The behaviour stays the same; the row wall-question-asks-the-unjudged-path is anchored again on the new name.",
+    "packages": ["H3", "H7"],
+    "on_slice_path": false
+  }
+]

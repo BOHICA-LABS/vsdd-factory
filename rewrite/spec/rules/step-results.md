@@ -49,33 +49,37 @@ hook does it (`pipeline.md` needs H1 and H2).
    carries, which an agent could forge — and blocks (`gate_result_mismatch`) unless the record exists
    and its gate, subject, commit and `passed` equal the entry's. The fix line says to run the step's
    closing command and return its output unchanged. A gate result an agent wrote itself is therefore
-   never stored. Where the lookup does find a record of the same gate and subject under the returned
+   never stored. Where the lookup finds a record of the same gate and subject under the returned
    id's first twelve characters and its commit is another, the block names both ids whole — `the sha
    you returned (<n> characters: <as returned>) is not the stored record's (<the record's sha>).`,
    with `, which is not forty hexadecimal characters` after the returned id when that is so, and the
    fix `Return the gate's output unchanged.` — so a copy slip in a repeated part of the id is seen
-   (ORCH-725); every other mismatch keeps the sentence above word for word, and the result is refused
-   in every case exactly as before: no prefix is accepted.
+   (ORCH-725); every other mismatch keeps the sentence above word for word: no prefix is accepted.
 5. **Grounding.** For each finding in a review result, the rule checks `location`. The path is relative
    to the root of the reviewed tree, which the rule gets from the state design's
    `unit_tree(project, workflow, subject)` ([[topic:state-api]]): the story's worktree, the
-   integration worktree, or the project root for specification files. The path must exist; `line_start` and `line_end` must lie
-   inside the file, and a finding that gives only one of the two is read as that one line; and the `quote`, if given, must occur within three lines of that range, comparing
-   with whitespace normalised. Holdout symptoms have no location and are not checked, and neither is a
-   finding of category `holdout`, which the tool builds from scenario scores with no location
+   integration worktree, or the project root for specifications. The path must exist; `line_start` and `line_end` must lie
+   inside the file; a finding that gives only one is read as that one line; and the `quote`, if given, must stand within three lines of that range,
+   whitespace normalised. Holdout symptoms have no location and are not checked, and neither is a
+   finding of category `holdout`, which the tool builds from scenario scores
    (`pipeline.md` 2.7). A fault while the cited file is read is answered — never `""`, which would
    ground the finding by accident — with `location cannot be checked: <exception type>`.
-   If any finding fails, the rule blocks the call once per step, with one line per
+   For a caller the read walls refuse a Read for the holdout class — the walls' judgment, asked
+   through `deny_list`, `reads.denied` and the class table, reading nothing of the file — the file's
+   every world answers `a finding of this step cannot cite a file inside the holdout wall`; the
+   second return stores the finding advisory, as an ungrounded one; a caller the walls let read
+   grounds as above.
+   If any finding fails, the rule blocks the call once per step, one line a
    finding (`finding <key>: quote not found in <path>`, or, when the quote stands elsewhere in the
    cited file, `finding <key>: the quote stands at lines <n>-<m> of <path>, not at the lines cited`
    — `at line <n>` when the quote stands on one line — so the author can cite the file's own lines;
    on a cited file over 1,048,576 bytes the file is not searched beyond the window, and the reason
-   is the first of the two, `quote not found in <path>`, however the quote stands in it),
+   is the first of the two, `quote not found in <path>`, however it stands),
    so the reviewer can correct it. On the next
    return it does not block again: it stores the result with each still-ungrounded finding marked
-   `grounded: false`, which makes it advisory. One bad citation therefore cannot use up the platform's
-   retries and lose the pass. On that second return the rule also returns `updatedInput` for the call,
-   the same result with the mark on those findings, so the script judges what the tool stored
+   `grounded: false`, which makes it advisory. One bad citation cannot spend the platform's
+   retries and lose the pass. On that second return the rule also returns `updatedInput`,
+   the same result with the mark, so the script judges what the tool stored
    ([[topic:verdicts]]). The platform honours the rewrite on a `StructuredOutput` call in a step, in the
    default mode, while the finding object stays open ([[topic:platform-proven-2]], items 37 and 38).
    "Once per step" is a marker file, `<hooks_dir>/steps/<32 hex of sha256("run/workflow/subject/name.attempt")>`,
@@ -92,9 +96,9 @@ hook does it (`pipeline.md` needs H1 and H2).
    rule's own `HARD` — of a category other than `holdout`, and that finding carries neither a truthy
    `spec_ref` nor a truthy `repro` (the convergence rule's own test of an anchor, read from the state
    design's convergence module and typed nowhere else), the rule refuses the call once per step with
-   the code `findings_unanchored`, beside the grounding block and beside every other block: one line a
+   the code `findings_unanchored`, beside the grounding block and every other block: one line a
    finding, ``finding <key> (<severity>) carries neither `spec_ref` nor `repro` ``, a walled finding
-   named by its walled key alone, then the sentence that a critical or high finding with no anchor is
+   named by its walled key alone, then the sentence that an unanchored critical or high one is
    read as advisory: it blocks nothing and starts no fix. The marker is the grounding's own and
    shared — one soft refusal a step, whatever the two blocks name — and on the next return the result
    is stored as it stands: an unanchored finding is stored untouched, with no mark and no new key, and
@@ -102,8 +106,8 @@ hook does it (`pipeline.md` needs H1 and H2).
    ([[topic:convergence]]; no reviewer is held in a loop).
 6. **Storing.** The rule writes the step record through the state design's store function
    ([[topic:state-api]]), keyed by run, workflow, subject, name and attempt, before the call
-   completes. It logs `step.recorded`. The store validates the record against the step-result schema
-   before it is written, and the tool honours the record's stored `grounded` mark when it counts the
+   completes, logging `step.recorded`. The store validates the record against the step-result schema
+   before it is written, and the tool honours the stored `grounded` mark when it counts the
    record toward a verdict — it does not ground the findings again ([[topic:verdicts]]).
 7. **Walled findings.** A finding in a result from the `scenario-reviewer`, and any finding whose
    `location.path` lies under `.factory/holdout/`, quotes or names a hidden scenario. The store

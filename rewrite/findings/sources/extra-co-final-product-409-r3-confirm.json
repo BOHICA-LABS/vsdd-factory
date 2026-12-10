@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-409-r3-C1-1",
+    "origin": "co-final-product-409-r3, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py::_holdout_denied (line 631 on the mark 951d5911: `root = str(ctx.project.root) if ctx.project is not None else None`)",
+    "problem": "Caused by this pass's fix of co-final-product-409-r2-C2-2 part (1). The fix took out `if root is None: return False` but kept the conditional expression that fed it. Its `else None` arm is the same branch no call can reach: check sets project = ctx.project, and _wall_refusal reads project.root (line 547) before it asks; a None project ends in tree_unknown first. No test reaches the arm. If it is reached, it now raises where it used to answer False. Measured with a direct ask (stand-in context: project None, row read_deny holdout, classes_of raising PermissionError), run as a bounded child under CPython 3.14.10 on the exports of since c1fcffcd and of the mark 951d5911: since answers False; the mark raises AttributeError: 'NoneType' object has no attribute 'split'. Path(None) raises TypeError, the catch makes homes = (None,), and then fold(None) fails. No cell that can be reached moves: the report probe's since-to-mark diff is 0 of 5,324 cells under 3.14 and under 3.11.",
+    "proposed_resolution": "In _holdout_denied, write that line as `        root = str(ctx.project.root)`, so the unreachable arm leaves as (T3) rules for that branch. Then anchor break row wall-question-fault-passes-inside-the-wall again, by its `old` alone, on the new line. Its `new` stays `        return False`, and its test test_a_fault_of_the_question_inside_the_wall_answers_the_sentence stays red on it. No other line and no answer moves; the report probe's since-to-mark diff stays empty.",
+    "packages": ["H7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-409-r3-C1-2",
+    "origin": "co-final-product-409-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_step_results.py::test_the_fault_answers_a_root_spelled_through_a_link (and the row fault-home-resolved-dropped of next/tests/unit/co_final_product_409_breaks.json)",
+    "problem": "Added by this pass's fix of co-final-product-409-r2-C2-1. The test has two halves: a direct ask, and a call fired through the real hook (the implementer, cwd and root through the link). The fired half runs with the class question NOT faulting, because no Ctx.classes_of stand-in is set. So it never reaches the fault branch, though the docstring reads it as the resolved home's answer under the fault ('where the homes cut to the root as spelled leave the fault handed on and the grounding tells the file's worlds apart'). Measured in a scratch tree of the mark under CPython 3.14.10 and 3.11.17: with the direct-ask assert replaced by `pass` and the row fault-home-resolved-dropped (homes = (root,)) applied, the test passes. What (T2) asks — 'the sentence for the implementer, no word of the grounding' under a raising class question — is therefore held only by the direct ask, through a stand-in row (vsdd-factory:probe), and never through the rule for the implementer. The break row is held by the direct ask alone.",
+    "proposed_resolution": "In that test, or in a new test beside it (reading (iii)): take monkeypatch and make Ctx.classes_of raise PermissionError before the fired call, as test_a_fault_answers_inside_the_spelled_wall_alone does. Cite `.factory/wl/scenarios/s.md` at lines 20-20, so that the grounding's own answer would be 'lines 20-20 are outside (8 lines)'. Assert that err holds the wall's sentence and holds none of 'are outside', 'file not found' and 'rule_error'. Name the test in the tests of row fault-home-resolved-dropped. I measured this form in a scratch copy of the mark under 3.14.10: it passes on the mark and fails under the row's break, where the grounding answers instead. If the fired half stays without a fault, its docstring should say that the walls' own question answers it there.",
+    "packages": ["H7"],
+    "on_slice_path": false
+  }
+]
