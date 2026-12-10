@@ -165,3 +165,16 @@ folder the rule cannot read must end in a refused call, never in a pass.
 
 The platform facts under the rule, and the probes that hold them to each new Claude Code, are in
 [[packaging:proof-script-origin]]. If one changes, the verdict is a refusal and no run opens.
+
+## At the checkpoint (decision D36)
+
+Not on the thin slice path. The checkpoint gains no check of its own: it is refused like every run
+command when its caller is not a step of a judged-shipped run, and the step records it reads were
+stored only for such steps (O-RUN and O-STORE in [[table:script-origin-checks]]).
+
+Every return after a successful survey still goes through the checkpoint, failure included,
+releasing the lock. A run is judged at launch, so a plugin rebuilt or updated under an open
+run does not turn its checkpoint away ([[packaging:workflow-manifest]]); a run never
+judged shipped holds no lock: its survey opened none. Where an open run's verdict turns
+to a refusal — the session's records gone — the lock is released as for a run that
+died: at the session's end or when it goes stale ([[topic:run-lock]]).

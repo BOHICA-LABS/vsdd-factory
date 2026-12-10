@@ -58,7 +58,12 @@ redact-then-cut order keeps secret material out of the 200-character prefix — 
 hook call, before both, the call's own secret values — of each environment variable whose name is
 secret-shaped and whose value is 8 characters or more, raw and percent-encoded — are masked in every
 field of the event; events a tool writes through `EventLog` directly carry only the redactor's
-shapes. Files
+shapes. The value of a secret-bearing header (a name that is or ends in api-key, authorization,
+cookie or auth-token) is masked from the first character behind its colon to the quote that closes
+its argument, else to its line's end; and the token formats are read over the text as it came, so
+that the scheme word `Bearer` (so capitalised), white space (a line end among it) and sixteen or
+more token characters are masked together even where the header's, a flag's or an assignment's rule
+took the scheme word first. Files
 older than `log_retention_days` (default 30) are deleted at session end. If a day's file passes
 20 MB, only blocks and errors are written for the rest of the day.
 

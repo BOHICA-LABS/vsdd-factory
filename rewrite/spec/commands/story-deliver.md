@@ -157,7 +157,7 @@ That fast-forward is the one thing the tool does in a checkout it does not own. 
 the release branch the same way in local mode ([[command:release]]).
 
 The mechanics of the built local delivery, stated once: the merge commit's message is `<id>: <title>`, a
-blank line and the `Factory-Story: <id>` trailer — no squashed message, no attribution
+blank line and the `Factory-Story: <id>` trailer, nothing else — no squashed message, no attribution
 carried over, and `pre-merge-commit` never runs. The file lock
 `.factory/local/deliver.lock` is held around the merge, the branch move and the conflict merge-in. From
 the merge commit to the record's event an intent sits at `.factory/local/delivery/<story>.json` (`story`, `run`,

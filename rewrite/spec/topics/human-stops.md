@@ -91,7 +91,8 @@ holds the waves after it ([[workflow:wave]]).
   `reviewer` (a reviewer returned blocked, for example because it declined the material or an input
   was missing; opened the first time it happens); `spike_limit` (a step still needs an experiment
   after the spike limits, [[topic:spikes]]); `environment` (a credential, access right or tool is
-  missing and cannot be supplied by an agent); `stuck` (the unit failed in two runs for no reason a
+  missing and cannot be supplied by an agent); `stuck` (a story's delivery was refused with no commit
+  above its base, which opens it at once with the true words, or the unit failed in two runs for no reason a
   person was asked about, or a story's step stopped at the red gate with no honest red, as where the
   behaviour stands already). The packet holds the blocked step's name and method, the kind and the whole
   reason the step gave; a blocked step of a walled review loop (the scenario review) prints, in the
@@ -128,7 +129,10 @@ review loop that ended at its cap opens `finding`. A review loop whose verdict r
 `spike_limit` opens `blocked` with the reason `spike_limit`; `environment` opens `blocked` with the
 reason `environment`. A step blocked with kind `gate`, `conflict` or `other`, and a unit that
 `failed`, open nothing the first time: the next run retries, and the second failure opens `blocked`
-with the reason `stuck`. One such stop is not retried: a story's step blocked with kind `conflict`
+with the reason `stuck`. The delivery's refusal is such a stop a retry does not cure while the
+branch holds no commit above its base: the checkpoint opens `blocked.<story>` at once, in the
+local and in the pull-request mode; a branch whose commits merge to nothing opens it at once
+under the local squash delivery alone. One such stop is not retried: a story's step blocked with kind `conflict`
 whose final record holds a failed `red` gate entry with `no red test` or a line that begins
 `red by removal`, and whose last `red` gate entry is a failed one — a record whose last `red` entry
 passed holds an honest red, and opens nothing; the next run retries — opens `blocked` with the

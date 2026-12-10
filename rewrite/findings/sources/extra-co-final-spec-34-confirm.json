@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-spec-34-C1-1",
+  "origin": "co-final-spec-34, confirmation",
+  "severity": "major",
+  "where": "rewrite/spec/topics/human-stops.md",
+  "problem": "CAUSED BY THE FIX of co-final-product-332-C2-4. The third `stuck` case was written inside the anchor of the landed breaks row fix_blocked_step_opens_breaks.json::B9-gloss-sentence-dropped. The row's `old` ('  person was asked about, or a story's step stopped at the red gate with no honest red, as where the\\n  behaviour stands already). The packet holds') stands once on the base 7aa4b8b7 and 0 times on the mark f9edc7c9. So tests/lint/test_breaks_rows_stand.py::test_every_row_of_every_table_stands_once is red ('its old stands 0 times in rewrite/spec/topics/human-stops.md, the row proves nothing (ORCH-554: re-anchor it or own it in the record)'), and `uv run --no-sync python tools/check.py static` ends 'check: static failed' (1 failed, 1699 passed). The rider's DONE WHEN ('green on the round's tree with no test changed') does not hold. The break that guards tests/unit/test_fix_blocked_step_opens.py::test_the_gloss_names_the_second_case can no longer be applied.",
+  "proposed_resolution": "Words alone, on the page, with no test changed: put the delivery's case first in the parenthesis so that the B9 anchor stands byte for byte. Lines 94-97 become: '  missing and cannot be supplied by an agent); `stuck` (a story's delivery was refused with no commit\\n  above its base, which opens it at once with the true words, or the unit failed in two runs for no reason a\\n  person was asked about, or a story's step stopped at the red gate with no honest red, as where the\\n  behaviour stands already). The packet holds the blocked step's name and method, the kind and the whole'. Measured in a scratch export of the mark: the page stays at 16,375 bytes; rows B9, B10, B13, B25, B35 and c1-2 each stand once; spec_lint reports 0 problems; tests/lint/test_breaks_rows_stand.py, tests/unit/test_fix_blocked_step_opens.py, test_fix_frame_descope_pr.py, test_fix_persons_word.py and test_fix_spec_closes_on_failed_scenarios.py pass. The other way, re-anchoring B9 in its table or in KNOWN_STALE, is a test file and is not a spec round's.",
+  "packages": ["spec"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-spec-34-C1-2",
+  "origin": "co-final-spec-34, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/topics/event-log.md",
+  "problem": "CAUSED BY THE FIX of ORCH-2039, in the rider's words, which the fixer wrote word for word as ruled. 'a scheme word, white space (a line end among it) and sixteen or more token characters are masked together even where the header's, a flag's or an assignment's rule took the scheme word first' says more than the redactor does. The only token format that holds a scheme word is vsdd/events.py TOKEN_PATTERNS `Bearer\\s+[A-Za-z0-9._-]{16,}`: case-sensitive, Bearer alone. Played through vsdd.events.redact with made-up values: 'Authorization: Bearer\\n' + 25 characters -> masked together (as the sentence says); but 'Authorization: Basic\\n' + 25, 'Authorization: Token\\n' + 25, 'Authorization: bearer\\n' + 25 (lower case) and '--token Basic\\n' + 25 each answer '... <redacted>\\n' with the 25 characters left to read.",
+  "proposed_resolution": "Needs the orchestrating session's word, because the rider's sentence stands word for word. On rewrite/spec/topics/event-log.md, paragraph Hygiene, write 'the scheme word `Bearer` (so capitalised)' in place of 'a scheme word'. The page is at 4,990 of 16,384 bytes. No product line. spec_lint at 0 problems.",
+  "packages": ["spec"],
+  "on_slice_path": false
+ }
+]

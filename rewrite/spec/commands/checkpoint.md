@@ -81,7 +81,7 @@ the release step (P3REQ-12).
 
 Digest computation for the decisions it opens: "`vsdd checkpoint` computes the digest of what is being
 decided (the specification file set for `spec`, the commit for `release`), over the files exactly as they
-are" ([[topic:digests]]).
+are" ([[topic:digests]], [[record:decision]]).
 
 For `story`, each story of the run whose closure is not yet `closed` is assessed from the run's step
 records, the evidence and the tool's verdict — a closure already `closed`, left by a checkpoint killed
@@ -158,7 +158,13 @@ refusal's, as for the survey. The build's decisions:
   A close drops the evidence of each gate the frame measured, under the gate's own name.
 - D7: a unit's exceptional decision is `<kind>.<unit>`, the unit its subject, else its workflow; a
   blocked record or the stuck count (`limits.failed_runs_before_stuck` runs without a stage entry or
-  a decision) opens `blocked.<unit>` and the result is `blocked` — save the one-reading rule below.
+  a decision) opens `blocked.<unit>` and the result is `blocked` — save the one-reading rule below:
+  when that decision reads otherwise than `open` at the answer and `next` is a workflow, the result
+  is the workflow's, not `blocked`. The `next` the checkpoint returns is the route's
+  ([[table:routes]]), and the route answers an open `blocked.<frame>` of the open cycle with the
+  person's line `the decisions: <ids>` and the ids in `args.decisions` (the rule is ORCH-1516's), so
+  `blocked` stands beside a `next` that names no workflow while the decision reads open; `<frame>`
+  is a frame whose unit is the frame's own name (not wave, story or spike).
 - One answer, one reading (ORCH-1363, the remainder of part (2) of ORCH-660). When the route's `next`
   is a workflow and every decision the close opened reads otherwise than `open` at the answer — a
   decision can go stale, or be settled, between its opening and the route's read — the status is the
@@ -171,7 +177,10 @@ refusal's, as for the survey. The build's decisions:
   `required` equal to `properties`, so the schema takes no optional key): the relay under S_CLOSE
   need not carry it, and no workflow script reads it — each script's `end()` copies `status`,
   `progress`, `decisions` and `next` alone; a workflow result that shows the reading is a separate
-  change to every script's `end()` (W packages).
+  change to every script's `end()` (W packages). In the one healing case a hub-level ingest
+  checkpoint answers `notes` beside `ok` true, naming the members baselined by the records the run
+  took ([[topic:survey-at-a-hub]]); the key stands outside [[schema:checkpoint-result]] for the
+  same relay reason, and a hub's first close holds none.
 - An ended run answers from the closures and writes nothing: `done`, or `needs_human` while the
   closure's decision pointer stands open; a closure that is not closed answers `blocked` with the
   open `blocked.<unit>` or `spec-gap.<unit>` decision of the unit held in `decisions`, spelled as
@@ -208,13 +217,4 @@ team-claims' round; the shipped schema lists them required until then). A sync n
 
 ## Shipped scripts only (decision D36; built when the build widens)
 
-Not on the thin slice path. The checkpoint gains no check of its own: it is refused like every run
-command when its caller is not a step of a judged-shipped run, and the step records it reads were
-stored only for such steps (O-RUN and O-STORE in [[table:script-origin-checks]]).
-
-Every return after a successful survey still goes through the checkpoint, failure included,
-releasing the lock. A run is judged at launch, so a plugin rebuilt or updated under an open
-run does not turn its checkpoint away ([[packaging:workflow-manifest]]); a run never
-judged shipped holds no lock: its survey opened none. Where an open run's verdict turns
-to a refusal — the session's records gone — the lock is released as for a run that
-died: at the session's end or when it goes stale ([[topic:run-lock]]).
+The section's words stand on [[rule:script-origin]], under its heading At the checkpoint.
