@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-final-product-354-r3-C1-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Partly fixed. The 22 class-* rows stand in ::UNDER_EVERY_READING_ROWS word for word from the-109-forms-of-the-class.json (all 22 found there verbatim). Played through the hook entry on git-archive exports, both callers, each reads base RR, since PP, mark RR with bash-git/ai_attribution_generated, so each is red on since by its own `assert code == 10`. The comment is still wrong in part. The header comment (lines 775-788, the sentence at 781-783) says the rows under '# --- the fourth reading's own cells' (line 883) are cells where 'no readable set the base hands divides the value there, so the base passes them and the mark refuses them by the fourth reading alone'. That is false for five of the 29 rows under that heading, the five the finding itself named as cells the base refuses. percent-set, semicolon-set, tilde-set and bar-set read base RR: their readable set's character divides the value, the class shape. earlier-nine-set-keys-the-value reads base RR and is refused on the mark by the earlier-set reading, which the fourth reading cannot be, because it never tries a digit. two-earlier-sets-first-divides reads base PP but is refused by the earlier-set reading as well as the fourth, so not 'alone'. The finding asked that only the ':'-first rows carry the fourth-reading label. Test-only comment, minor.",
+    "where": "next/tests/hooks/test_commit_rule_unread_spellings.py (the comment above ::UNDER_EVERY_READING_ROWS, lines 775-788, and the heading at line 883)"
+  }
+]

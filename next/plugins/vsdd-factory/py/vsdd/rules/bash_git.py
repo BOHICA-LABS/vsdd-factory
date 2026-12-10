@@ -133,6 +133,30 @@ _WORD_END_OPERATOR = re.compile(r"[ \t]*(?:[|&;)]|[0-9]*[<>])", re.ASCII)
 
 _MAX_FILE_BYTES = 65536
 
+#: The stand-in for the set of a ``-c trailer.separators=<set>`` pair that
+#: cannot be read: the shell reader hands a literal dollar sign and an
+#: expansion the same way (measured — in single quotes, escaped in double
+#: quotes and escaped bare the pair's value arrives ``<set-with-$>`` alike),
+#: so the set is not the rule's to read (the finding ORCH-1657, form 1).
+#: Where the command's last pair holds such a set,
+#: :func:`_carried_separators` answers the pair of this stand-in and every
+#: earlier set of the command's that can be read, in the command's order,
+#: so the fail-closed branch refuses the value under them too — a guard
+#: that refuses what it cannot read leaves no pattern of its base out (the
+#: finding ORCH-2131).
+_UNREADABLE_SET = object()
+
+#: The advice reason for a ``--trailer`` value whose text git writes the
+#: rule cannot know: a substitution that is no ``echo`` of plain words nor
+#: a ``printf`` of ``%s`` and plain operands, or a variable outside one
+#: (the finding ORCH-1657, form 6, the ruling's (T1)(iii): the call answers
+#: the advice ``message_unread``, exit 0, and the typed text beside it is
+#: judged as ever — nothing is refused for words git does not write).
+_UNREAD_SUBSTITUTION = (
+    "the --trailer value holds a substitution or a variable the rule "
+    "cannot read here"
+)
+
 SELFTEST_CASES = (
     {
         "code": "git_push_force",
@@ -397,6 +421,25 @@ def _message_blocks(ctx, seg, call, attribution: str):
     the separator set the call itself carries read beside the default (the
     finding fix-commit-trailer-spellings-C1-1).
 
+    Four spellings the finding ORCH-1657 names are read beside those: a
+    value that holds the shell reader's ``$`` marker anywhere is read a
+    second time with the escapes bash decodes behind it decoded, a refusal
+    of either reading standing (forms 2 and 3); a value a read substitution
+    wrote is judged as the text git writes where the rule can know it —
+    each value bound to its own word by its place (an attached
+    ``--trailer=`` whose whole value is a substitution is bound to none:
+    the page's Limit), the word's substitutions
+    of ``echo`` and of ``printf`` resolved to their operands and the one
+    text judged exactly as a typed value is — and advised as an unread
+    message where it cannot (form 6, the ruling's (T1): nothing is refused
+    for words git does not write); a
+    value a ``trailer.<token>.cmd``/``.command`` pair of the call's own
+    configuration writes advises as an unread message does, the command's
+    literal words judged for the patterns beside it, whatever was typed
+    (form 4); and a long option typed by a beginning git takes for the whole
+    word (``--trail`` for ``--trailer``, on every verb whose beginnings the
+    rule holds) is read as the whole word is (form 5).
+
     A commit's, merge's or tag's read texts — not a trailer's value — are
     read line by line for a session line, and its ``--trailer`` values as git
     splits them for a session trailer (the finding ORCH-696): the texts the
@@ -423,10 +466,45 @@ def _message_blocks(ctx, seg, call, attribution: str):
     # with the kind of the text (ORCH-759, and the ruling of
     # fix-session-link-attribution-r2-C2-1)
     pairs = call.values if rebase_trailer else call.free_text
+    pairs = pairs + _abbreviated_pairs(call)
+    saw_trailer = False
+    carried = _carried_separators(call)
+    trailer_words = _trailer_words_of(seg, call)
+    trailer_at = 0
     for option, value in pairs:
         if rebase_trailer and option not in _TRAILER_OPTIONS:
             continue
         if option in _MESSAGE_OPTIONS or option in _TRAILER_OPTIONS:
+            if option in _TRAILER_OPTIONS:
+                saw_trailer = True
+            if option in _TRAILER_OPTIONS and call.verb in _TRAILER_JUDGED_VERBS:
+                # the text git writes for the value, judged where the rule
+                # can know it and advised where it cannot (the finding
+                # ORCH-1657, form 6, the ruling's (T1)): the pair is bound
+                # to its own word by its place; where every substitution of
+                # that word is an echo of plain words, or a printf whose
+                # directives are %s alone with plain operands, the typed
+                # text with each substitution replaced, where it stood, by
+                # its operand is judged exactly as a typed value is; where
+                # a substitution is anything else, or a variable stands
+                # outside one, the call answers the advice
+                # message_unread — nothing is refused for words git does
+                # not write, and the typed text beside it is judged as
+                # ever, below
+                if trailer_at < len(trailer_words):
+                    word = trailer_words[trailer_at]
+                else:
+                    word = None
+                trailer_at += 1
+                if word is None:
+                    written, knowable = None, True
+                else:
+                    written, knowable = _written_text(word)
+                if not knowable:
+                    if _UNREAD_SUBSTITUTION not in unread:
+                        unread.append(_UNREAD_SUBSTITUTION)
+                elif written:
+                    _read_trailer_text(texts, trailers, written)
             if not value and seg.inner is not None:
                 # the value rode a read substitution — the here-document
                 # form of 9.2: its lines are held in the command text and
@@ -440,6 +518,21 @@ def _message_blocks(ctx, seg, call, attribution: str):
                     unread.append("the -m value is a variable")
                 continue
             texts.append(value)
+            if "$" in value:
+                # the ANSI-C second reading (the finding ORCH-1657, forms 2
+                # and 3): the text behind every dollar sign the shell reader
+                # hands is read with the escapes bash decodes there decoded,
+                # beside the reading as typed, a refusal of either standing.
+                # The markers are the packaging of the handover: the decoded
+                # reading answers only where an escape really decoded, the
+                # reading beside the value's own text, markers dropped
+                body = "".join(value.split("$"))
+                decoded = _ansi_c_decode_beside(value)
+                if decoded != body:
+                    texts.append(decoded)
+                    if (option in _TRAILER_OPTIONS
+                            and call.verb in _TRAILER_JUDGED_VERBS):
+                        trailers.append(decoded)
             if option in _TRAILER_OPTIONS and call.verb in _TRAILER_JUDGED_VERBS:
                 trailers.append(value)
             elif option in _MESSAGE_OPTIONS:
@@ -453,7 +546,22 @@ def _message_blocks(ctx, seg, call, attribution: str):
             elif text is not None:
                 texts.append(text)
                 lines.append((text, "command" if value == "-" else "plain"))
-    carried = _carried_separators(call)
+    cmds = _trailer_cmd_values(call)
+    if cmds and saw_trailer:
+        # a value a command of the call's own configuration writes (the
+        # finding ORCH-1657, form 4): git runs the command of any
+        # trailer.<token>.cmd/.command pair on the call and writes its
+        # output for the --trailer value, whatever was typed, so the
+        # trailer's text is unreadable here — the call answers the advice
+        # message_unread as an unread message does, and the command's own
+        # literal words are judged for the patterns beside it
+        why = ("the --trailer value is written by a command of the call's "
+               "configuration")
+        if why not in unread:
+            unread.append(why)
+        for cmd in cmds.values():
+            if "$" not in cmd and "`" not in cmd:
+                texts.append(cmd)
     found = _scan_texts(texts, unread, attribution) + _scan_trailers(
         trailers, attribution, carried)
     if call.verb in _SESSION_VERBS:
@@ -472,6 +580,171 @@ def _one_variable(value: str) -> bool:
     if not body or not body.isidentifier():
         return False
     return "$" not in body and "`" not in body and "(" not in body
+
+
+#: The escapes bash decodes in an ANSI-C word (``$'...'``), the finding
+#: ORCH-1657's forms 2 and 3: the single-letter escapes, and the numeric
+#: forms ``\\nnn``, ``\\xHH``, ``\\uHHHH`` and ``\\UHHHHHHHH``, read beside.
+_ANSI_C_ESCAPES = {
+    "a": "\a", "b": "\b", "e": "\x1b", "E": "\x1b", "f": "\f", "n": "\n",
+    "r": "\r", "t": "\t", "v": "\v", "\\": "\\", "'": "'", '"': '"',
+    "?": "?",
+}
+
+_OCTAL_DIGITS = "01234567"
+_HEX_DIGITS = "0123456789abcdefABCDEF"
+
+
+def _ansi_c_decode(text: str) -> str:
+    """The text of an ANSI-C word with the escapes bash decodes there
+    decoded — the single-letter escapes of :data:`_ANSI_C_ESCAPES` and the
+    ``\\nnn``, ``\\xHH``, ``\\uHHHH``, ``\\UHHHHHHHH`` forms. An escape bash
+    leaves standing (``\\q``, a ``\\9``) stands as it is."""
+    out: list[str] = []
+    at = 0
+    count = len(text)
+    while at < count:
+        ch = text[at]
+        if ch != "\\" or at + 1 >= count:
+            out.append(ch)
+            at += 1
+            continue
+        nxt = text[at + 1]
+        if nxt in _ANSI_C_ESCAPES:
+            out.append(_ANSI_C_ESCAPES[nxt])
+            at += 2
+            continue
+        if nxt in _OCTAL_DIGITS:
+            digits = ""
+            end = at + 1
+            while end < count and len(digits) < 3 and text[end] in _OCTAL_DIGITS:
+                digits += text[end]
+                end += 1
+            out.append(chr(int(digits, 8)))
+            at = end
+            continue
+        if nxt == "x":
+            digits = ""
+            end = at + 2
+            while end < count and len(digits) < 2 and text[end] in _HEX_DIGITS:
+                digits += text[end]
+                end += 1
+            if digits:
+                out.append(chr(int(digits, 16)))
+                at = end
+            else:
+                out.append(ch)
+                at += 1
+            continue
+        if nxt in ("u", "U"):
+            # bash reads \u with 1 to 4 hex digits and \U with 1 to 8: the
+            # digits end at the first character that is no hex digit (the
+            # finding ORCH-1657, forms 2 and 3: $'\u43laude' is 'Claude')
+            width = 4 if nxt == "u" else 8
+            digits = ""
+            end = at + 2
+            while end < count and len(digits) < width and text[end] in _HEX_DIGITS:
+                digits += text[end]
+                end += 1
+            if digits:
+                out.append(chr(int(digits, 16)))
+                at = end
+            else:
+                out.append(ch)
+                at += 1
+            continue
+        out.append(ch)
+        at += 1
+    return "".join(out)
+
+
+def _ansi_c_decode_beside(value: str) -> str:
+    """The value's second reading: the text behind every ``$`` the shell
+    reader hands is read with the escapes bash decodes in an ANSI-C word
+    decoded, the text before it standing as it is (the finding ORCH-1657,
+    forms 2 and 3). The marker is handed for a pure ANSI-C word and for a
+    double-quoted value that begins with a variable alike, and it may stand
+    beside literal text (`"Co-authored-by: "$'\\x43laude'`), so the reading
+    runs on any value that holds one, beside the reading as typed."""
+    parts = value.split("$")
+    if len(parts) == 1:
+        return value
+    out = [parts[0]]
+    for part in parts[1:]:
+        out.append(_ansi_c_decode(part))
+    return "".join(out)
+
+
+#: The beginnings of ``--trailer`` and ``--message`` git takes for a verb by
+#: its own abbreviation rule — an unambiguous beginning of a long option is
+#: that option — measured against git 2.43.0's option table per verb
+#: (``git <verb> -h``, 2026-12-08: ``commit``'s ``--t`` is ``--template``'s
+#: to ``--tr``, ``tag``'s ``--m`` and ``--me`` are ``--merged``'s, and
+#: ``merge``'s and ``notes``' ``--message`` stands alone behind ``--m``).
+#: Every beginning here was played against the real program.
+_LONG_OPTION_BEGINNINGS = {
+    "commit": {
+        "--trailer": ("--tr", "--tra", "--trai", "--trail", "--traile"),
+        "--message": ("--m", "--me", "--mes", "--mess", "--messa", "--messag"),
+    },
+    "tag": {
+        "--message": ("--mes", "--mess", "--messa", "--messag"),
+    },
+    "merge": {
+        "--message": ("--m", "--me", "--mes", "--mess", "--messa", "--messag"),
+    },
+    "notes": {
+        "--message": ("--m", "--me", "--mes", "--mess", "--messa", "--messag"),
+    },
+}
+
+
+def _abbreviated_pairs(call) -> tuple[tuple[str, str], ...]:
+    """The ``(option, value)`` pairs of a ``--trailer`` or ``--message``
+    typed by an abbreviated long option of the verb (the finding ORCH-1657,
+    form 5): git reads an unambiguous beginning of a long option for the
+    option, spelled with its value attached (``--messag=x``) or in the next
+    word (``--trail x``), and the parsed free-text table holds the whole
+    words alone."""
+    table = _LONG_OPTION_BEGINNINGS.get(call.verb)
+    if not table:
+        return ()
+    found: list[tuple[str, str]] = []
+    words = list(call.rest)
+    for index, word in enumerate(words):
+        if word == "--":
+            break
+        bare, eq, attached = word.partition("=")
+        for full, beginnings in table.items():
+            if bare not in beginnings:
+                continue
+            if eq:
+                found.append((full, attached))
+            elif index + 1 < len(words):
+                found.append((full, words[index + 1]))
+    return tuple(found)
+
+
+def _trailer_cmd_values(call) -> dict[str, str]:
+    """The ``trailer.<token>.cmd``/``.command`` values of the call's own
+    ``-c`` pairs, the token case folded, the last one winning as git's last
+    ``-c`` does (the finding ORCH-1657, form 4): git writes a ``--trailer``
+    value whose token one names as the command's output."""
+    found: dict[str, str] = {}
+    globals_seen = list(call.globals)
+    for index, word in enumerate(globals_seen):
+        if index and globals_seen[index - 1] == "-c":
+            key, _sep, value = word.partition("=")
+            lowered = key.lower()
+            if lowered.startswith("trailer.") and lowered.endswith(".cmd"):
+                stem = key[len("trailer."):-len(".cmd")]
+            elif lowered.startswith("trailer.") and lowered.endswith(".command"):
+                stem = key[len("trailer."):-len(".command")]
+            else:
+                stem = None
+            if stem:
+                found[stem.strip().casefold()] = value
+    return found
 
 
 def _file_base(seg, call) -> str:
@@ -579,12 +852,14 @@ def _attribution_pattern(text: str):
 # --- a --trailer value read as git reads it (ORCH-542) ------------------------------
 
 
-def _scan_trailers(trailers, attribution: str, carried: str | None = None):
+def _scan_trailers(trailers, attribution: str, carried: str | tuple | None = None):
     """The verdicts of a commit's, merge's or tag's ``--trailer`` values, at
     the strength the attribution check answers at: git writes the value as
     ``Key: value`` whatever separator was typed, so the value is split as git
     splits it and the token answers (ORCH-542). ``carried`` is the separator
-    set the call itself carries by ``-c trailer.separators=<set>``; its
+    set the call itself carries by ``-c trailer.separators=<set>`` — or,
+    where the call's last such set cannot be read, that fact beside every
+    earlier set of the call's that can be read (the finding ORCH-2131); its
     reading stands beside the default and a refusal of either reading stands,
     fail closed (the finding fix-commit-trailer-spellings-C1-1)."""
     found = []
@@ -626,9 +901,25 @@ def _trailer_hit(value: str, carried: str | None = None):
     value (:func:`_beginning_hit`); and, when the call itself carries a
     separator set (``-c trailer.separators=<set>``), the value is split as
     git splits it under that set — ``=`` plus the set, git's command-line
-    set — judged as the default reading is judged, the token reading or the
-    whole judgment for no key, and a refusal there stands (the rider of
-    fix-commit-trailer-spellings-C1-1). The readings beside the default
+    set — judged as the default reading is judged, the token reading for a
+    key, the beginning reading for a value the call's set leaves keyless
+    that the blind split keys, and the whole judgment for no key, and a
+    refusal there stands (the rider of fix-commit-trailer-spellings-C1-1,
+    the beginning reading the finding co-final-product-256-C2-1 brings).
+    A set the call carries whose value holds a dollar sign cannot be read
+    here — the shell reader hands a literal dollar sign and an expansion the
+    same way — and, wherever the last such pair's set holds a dollar sign,
+    the call fails closed: each ``--trailer`` value is refused where any
+    reading refuses it — the whole-value reading as it stands, an AI's name
+    behind any character (:func:`_names_the_ai_behind_any_character`); the
+    keyed reading under each earlier set of the call's that can be read
+    (the keyed reading alone: where a beginning reading could answer
+    there, the default reading above or the whole-value reading has
+    answered first); the default set's
+    reading, already asked above; and every pattern of the base, asked with
+    each character that is no letter and no digit as the separator
+    (:func:`_unreadable_readings_hit`, the findings ORCH-1657, form 1, and
+    ORCH-2131). The readings beside the default
     read the value with the shell reader's ANSI-C ``$`` marker dropped —
     the marker is the packaging of the handover, no part of the value git
     sees, and a value the marker hides keyed stays keyed. A stored
@@ -655,18 +946,65 @@ def _trailer_hit(value: str, carried: str | None = None):
         )
         if _names_the_ai(value):
             return ("ai_attribution_trailer", detail)
+    if isinstance(carried, tuple):
+        # the call's last separator set cannot be read (the finding ORCH-1657,
+        # form 1): fail closed — the value is refused where any reading
+        # refuses it (the finding ORCH-2131): the whole-value reading as it
+        # stands, an AI's name behind any character; the reading under each
+        # earlier readable set the call carries, the default set's reading
+        # already asked above; and every pattern of the base, asked with
+        # each character that is no letter and no digit as the separator
+        if _names_the_ai_behind_any_character(value):
+            detail = (
+                "the call's separator set cannot be read, so the value was "
+                f"judged whole, and it names an AI ({value.strip()})."
+            )
+            return ("ai_attribution_trailer", detail)
+        hit = _unreadable_readings_hit(
+            value, carried[1] if isinstance(carried, tuple) else ())
+        if hit is not None:
+            return hit
+        return None
     if carried is not None:
         c_token, c_tail = _split_trailer(body, "=" + carried)
         hit = _keyed_hit(value, c_token, c_tail)
         if hit is not None:
             return hit
-        if not c_token and token and _names_the_ai(value):
-            detail = (
-                "the value carries no key the call's separator set divides, "
-                "so it was judged whole, and it names an AI "
-                f"({value.strip()})."
-            )
-            return ("ai_attribution_trailer", detail)
+        if not c_token and token:
+            begin = _beginning_hit(body)
+            if begin is not None:
+                return begin
+    return None
+
+
+def _unreadable_readings_hit(value: str, earlier: tuple[str, ...]):
+    """The readings beside the whole one and the default one that the
+    fail-closed branch asks where the call's last separator set cannot be
+    read (the finding ORCH-2131): the keyed reading under each earlier
+    readable set of the call's, and every pattern the base applies to a
+    ``--trailer`` value, asked of the value with each character of it that
+    is no letter and no digit taken, one at a time, as the separator. The
+    first refusal answers, with its reading's code and a reason that says
+    the call's separator set cannot be read, or ``None``."""
+
+    def refusal(judged):
+        return (
+            judged[0],
+            "the call's separator set cannot be read, so the value was "
+            f"judged under every reading; {judged[1]}",
+        )
+
+    body = value[1:] if value.startswith("$") else value
+    for one in earlier:
+        judged_token, judged_tail = _split_trailer(body, "=" + one)
+        judged = _keyed_hit(value, judged_token, judged_tail)
+        if judged is not None:
+            return refusal(judged)
+    for character in dict.fromkeys(c for c in body if not c.isalnum()):
+        char_token, char_tail = _split_trailer(body, "=" + character)
+        judged = _keyed_hit(value, char_token, char_tail)
+        if judged is not None:
+            return refusal(judged)
     return None
 
 
@@ -710,26 +1048,49 @@ def _keyed_hit(value: str, token: str, tail: str):
     return None
 
 
-def _carried_separators(call) -> str | None:
+def _carried_separators(call) -> str | tuple | None:
     """The separator set the git call itself carries by ``-c
-    trailer.separators=<set>`` — the last readable one, for git lets the
-    last ``-c`` win — and ``None`` when the call carries none this rule can
-    read. The walk takes the globals alone: a ``-c`` after the verb is the
-    verb's own option (commit's ``--reedit-message``). A ``--config-env``
-    value names an environment variable, not the set, and a set stored in
-    the configuration — a file, or the environment's
+    trailer.separators=<set>`` — the last one, for git lets the last
+    ``-c`` win — and ``None`` when the call carries none this rule can
+    read. A pair whose set holds a dollar sign cannot be read: the shell
+    reader hands a literal dollar sign and an expansion the same way (in
+    single quotes, escaped in double quotes and escaped bare alike the
+    value arrives with its ``$``). The last pair decides: where the last
+    pair's set can be read it is answered alone, and where it holds a
+    dollar sign the answer is the pair of :data:`_UNREADABLE_SET` and
+    every earlier set of the same command that can be read, in the
+    command's order — the call fails closed under them all, and a
+    readable pair before an unreadable one is no longer lost with the
+    answer (the findings ORCH-1657, form 1, and ORCH-2131). A readable
+    pair behind an unreadable one stands. A backtick is never in a pair's
+    value here:
+    the reader hands a ``-c`` pair whose value holds a command substitution
+    with the substitution cut out — an empty carried set, which is the set
+    of ``=`` alone, a value it leaves keyless judged as the readings beside
+    the default judge one. The walk takes the globals alone: a ``-c`` after the
+    verb is the verb's own option (commit's ``--reedit-message``). A
+    ``--config-env`` value names an environment variable, not the set, and
+    a set stored in the configuration — a file, or the environment's
     ``GIT_CONFIG_KEY_n``/``GIT_CONFIG_VALUE_n`` — is not read here: the
     page's named limit (the finding fix-commit-trailer-spellings-C1-1)."""
     previous = ""
-    carried = None
+    readable: list[str] = []
+    unreadable = False
     for word in call.globals:
         if previous == "-c":
             key, _, value = word.partition("=")
-            quoted = "$" not in value and "`" not in value
-            if key.lower() == "trailer.separators" and quoted:
-                carried = value
+            if key.lower() == "trailer.separators":
+                if "$" in value:
+                    unreadable = True
+                else:
+                    readable.append(value)
+                    unreadable = False
         previous = word
-    return carried
+    if unreadable:
+        return (_UNREADABLE_SET, tuple(readable))
+    if readable:
+        return readable[-1]
+    return None
 
 
 def _split_trailer(value: str, separators: str | None = None):
@@ -790,6 +1151,282 @@ def _names_the_ai(value: str) -> bool:
                 return True
             at = lowered.find(name, at + 1)
     return False
+
+
+def _names_the_ai_behind_any_character(value: str) -> bool:
+    """Whether the display part of a value names a name of the patterns
+    behind any character at all — the fail-closed reading of a value whose
+    separator set cannot be read (the finding ORCH-1657, form 1): no word
+    boundary holds, and the name still ends before a character that is no
+    letter or digit."""
+    lowered = _normalized(value.partition("<")[0]).lower()
+    for name in _COAUTHOR_NAMES:
+        at = lowered.find(name)
+        while at != -1:
+            end = at + len(name)
+            if not lowered[end:end + 1].isalnum():
+                return True
+            at = lowered.find(name, at + 1)
+    return False
+
+
+def _span_ranges(word: str) -> tuple[tuple[int, int, str], ...]:
+    """The ``(start, end, body)`` of every ``$(...)`` and backtick span of
+    one word, in its order: what the shell reader cut out of the word's
+    text and holds in its inner segments. A span holds everything to its
+    closing parenthesis or backtick, nesting in the parenthesis form."""
+    ranges: list[tuple[int, int, str]] = []
+    at = 0
+    count = len(word)
+    while at < count:
+        ch = word[at]
+        if ch == "$" and word[at + 1:at + 2] == "(":
+            depth = 1
+            end = at + 2
+            while end < count and depth:
+                if word[end] == "(":
+                    depth += 1
+                elif word[end] == ")":
+                    depth -= 1
+                end += 1
+            if depth:
+                break
+            ranges.append((at, end, word[at + 2:end - 1]))
+            at = end
+        elif ch == "`":
+            close = word.find("`", at + 1)
+            if close == -1:
+                break
+            ranges.append((at, close + 1, word[at + 1:close]))
+            at = close + 1
+        else:
+            at += 1
+    return tuple(ranges)
+
+
+def _trailer_words_of(seg, call) -> tuple[str, ...]:
+    """The word each ``--trailer`` pair of the call is bound to, by its
+    place (the finding ORCH-1657, form 6, the ruling's (T1)(i)): the n-th
+    ``--trailer`` pair the pairs walk consumes — the parsed free-text pairs
+    first, then the abbreviated beginnings' pairs, each walk in the words'
+    own order — is the n-th word here, attached or separate. The words are
+    the reader's own, the substitution spans standing where they stood: an
+    attached word is read behind its option's ``=``. The binding is never
+    by the equality of a cut text. ONE FORM IS NOT BOUND (the page's Limit;
+    the finding co-final-product-354-r2-C1-1): an attached ``--trailer=``
+    whose whole value is a substitution is cut to an empty text, the pairs
+    walk records no pair for it and this walk records its word, so that
+    word is read by no pair and each later pair is judged in the word
+    before its own."""
+    raw = list(seg.args)
+    cut = [shell.without_spans(word) for word in raw]
+    found: list[str] = []
+    index = 0
+    count = len(raw)
+    while index < count:  # gitcmd._free_text's walk, the raw word beside it
+        word = cut[index]
+        if word in ("--trailer", "-m", "--message", "-F", "--file"):
+            if word == "--trailer" and index + 1 < count:
+                found.append(raw[index + 1])
+            index += 2
+            continue
+        if word.startswith("--") or not word.startswith("-") or word == "-":
+            attached = "--trailer="
+            if word.startswith(attached):
+                # a word cut to the option alone is an empty value the
+                # pairs walk does not record, unless a substitution's body
+                # was cut out of it (``--trailer="$(echo x)"``, whose cut
+                # word is ``--trailer=`` and whose raw tail is not empty)
+                tail_word = raw[index][len(attached):]
+                if tail_word:
+                    found.append(tail_word)
+        index += 1
+    beginnings = _LONG_OPTION_BEGINNINGS.get(call.verb, {}).get("--trailer")
+    if beginnings:
+        words = list(call.rest)  # _abbreviated_pairs' own walk
+        raw_rest = raw[len(raw) - len(words):] if len(words) <= len(raw) else []
+        for at, word in enumerate(words):
+            if word == "--":
+                break
+            bare, eq, _attached = word.partition("=")
+            if bare not in beginnings:
+                continue
+            if eq:
+                found.append(raw_rest[at][len(bare) + 1:])
+            elif at + 1 < len(words):
+                found.append(raw_rest[at + 1])
+    return tuple(found)
+
+
+def _written_text(word: str):
+    """The text git writes for the ``--trailer`` value whose word is
+    ``word``, and whether it can be known (the finding ORCH-1657, form 6,
+    the ruling's (T1)(ii) and (iii)). Where every substitution of the word
+    is an ``echo`` of plain words, or a ``printf`` whose directives are
+    ``%s`` alone with plain operands, the text is the word's typed text
+    with each substitution replaced, where it stood, by its operand as the
+    shell hands it (quotes removed, words joined by one blank, the last
+    line feed dropped); a variable outside a substitution, or a
+    substitution that is anything else — another program, a
+    here-document, a nested substitution, a pipe, a list of commands —
+    leaves the value unknowable. A word that holds no substitution at all
+    is the text git writes when it holds no variable either: the typed
+    value, judged as ever, needs no second reading."""
+    spans = _span_ranges(word)
+    if not spans:
+        return None, not _holds_a_variable(word)
+    written: list[str] = []
+    at = 0
+    for start, end, body in spans:
+        if _holds_a_variable(word[at:start]):
+            return None, False
+        operand = _echo_operand(body)
+        if operand is None:
+            operand = _printf_operand(body)
+        if operand is None:
+            return None, False
+        written.append(word[at:start])
+        written.append(operand)
+        at = end
+    if _holds_a_variable(word[at:]):
+        return None, False
+    written.append(word[at:])
+    return "".join(written), True
+
+
+def _holds_a_variable(text: str) -> bool:
+    """Whether a word's text holds a variable or another expansion: a
+    ``$`` whose follower is no ANSI-C marker's quote. The content of a
+    ``$'...'`` marker is literal — bash decodes its escapes, and the
+    second reading decodes them beside the typed text — so a ``$`` there
+    is no variable."""
+    at = 0
+    count = len(text)
+    while at < count:
+        if text[at] != "$":
+            at += 1
+            continue
+        if text[at + 1:at + 2] == "'":
+            close = text.find("'", at + 2)
+            if close == -1:
+                return True
+            at = close + 1
+            continue
+        return True
+    return False
+
+
+def _plain_words(body: str):
+    """The words of a body of plain words — blanks separating them, quotes
+    removed — or ``None`` when the body is no such body: a backslash, an
+    expansion, a glob character, an operator, a newline that would begin
+    another command, or a comment standing where a word's text would be
+    read as one. A word's quoted parts are read literally, their quotes
+    dropped."""
+    words: list[str] = []
+    at = 0
+    count = len(body)
+    while at < count:
+        while at < count and body[at] in " \t":
+            at += 1
+        if at >= count:
+            break
+        if body[at] == "#":
+            break
+        buf: list[str] = []
+        singles = doubles = False
+        while at < count:
+            ch = body[at]
+            if ch == "'" and not doubles:
+                singles = not singles
+                at += 1
+                continue
+            if ch == '"' and not singles:
+                doubles = not doubles
+                at += 1
+                continue
+            if not singles and not doubles and ch in " \t":
+                break
+            if ch in "\\$`":
+                if not singles:
+                    return None
+            elif not singles and not doubles and ch in "*?[](|&;<>)\n":
+                return None
+            buf.append(ch)
+            at += 1
+        if singles or doubles:
+            return None
+        words.append("".join(buf))
+    return words
+
+
+def _echo_operand(body: str):
+    """The words ``echo`` writes for a body of plain words — joined by one
+    blank, the last line feed dropped — or ``None``: no option but ``-n``,
+    and no word that is no plain word."""
+    words = _plain_words(body)
+    if words is None or not words or words[0] != "echo":
+        return None
+    rest = words[1:]
+    if rest and rest[0] == "-n":
+        rest = rest[1:]
+    if any(word.startswith("-") and word != "-" for word in rest):
+        return None
+    return " ".join(rest)
+
+
+def _printf_operand(body: str):
+    """The text ``printf`` writes for a format whose directives are ``%s``
+    alone with plain operands, or ``None``: the operands fill the
+    directives in their order, and every other directive, an escape in the
+    format, or a count that does not match the operands leaves the output
+    unknowable."""
+    words = _plain_words(body)
+    if words is None or len(words) < 2 or words[0] != "printf":
+        return None
+    fmt = words[1]
+    operands = words[2:]
+    out: list[str] = []
+    used = 0
+    at = 0
+    count = len(fmt)
+    while at < count:
+        ch = fmt[at]
+        if ch == "%":
+            nxt = fmt[at + 1:at + 2]
+            if nxt == "%":
+                out.append("%")
+            elif nxt == "s":
+                if used >= len(operands):
+                    return None
+                out.append(operands[used])
+                used += 1
+            else:
+                return None
+            at += 2
+            continue
+        if ch == "\\":
+            return None
+        out.append(ch)
+        at += 1
+    if used != len(operands):
+        return None
+    return "".join(out)
+
+
+def _read_trailer_text(texts, trailers, text: str) -> None:
+    """A ``--trailer`` value's text judged exactly as a typed value is (the
+    finding ORCH-1657, form 6, the ruling's (T1)(ii)): the whole-text
+    reading, the ANSI-C second reading beside it, and the trailer
+    reading."""
+    texts.append(text)
+    if "$" in text:
+        body = "".join(text.split("$"))
+        decoded = _ansi_c_decode_beside(text)
+        if decoded != body:
+            texts.append(decoded)
+            trailers.append(decoded)
+    trailers.append(text)
 
 
 # --- the session link (ORCH-696) ---------------------------------------------------

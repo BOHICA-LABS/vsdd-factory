@@ -108,15 +108,17 @@
   "tests": [
    "tests/hooks/test_fix_commit_trailer_spellings.py::test_the_calls_separator_set_resolves_the_key[calls-set-colon-value-main]",
    "tests/hooks/test_fix_commit_trailer_spellings.py::test_the_calls_separator_set_resolves_the_key[calls-set-equals-value-vsdd-factory:implementer]",
-   "tests/hooks/test_fix_commit_trailer_spellings.py::test_the_calls_separator_set_resolves_the_key[calls-set-spaced-value-main]"
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_the_calls_separator_set_resolves_the_key[calls-set-spaced-value-main]",
+   "tests/hooks/test_commit_rule_unread_spellings.py::test_the_differential_holds_the_calls_sets_own_shapes['Co-authored-by9Claude: pairing day 2'-Co-authored-by9Claude: pairing day 2-calls-set-colon-value-:9]",
+   "tests/hooks/test_commit_rule_unread_spellings.py::test_the_differential_holds_the_calls_sets_own_shapes['Co-authored-by9Claude=1'-Co-authored-by9Claude=1-calls-set-equals-value-:9]"
   ],
   "why": "putting back the early return for a keyed token before the carried reading consults the call's set where the blind split found no key at all, and the co-author line the call's set resolves under a keyed token passes where the round refuses it (fix-commit-trailer-spellings-C1-1)"
  },
  {
   "id": "co-final-product-256-C1-1-base-blind-split-out",
   "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
-  "old": "    token, tail = _split_trailer(value)",
-  "new": "    token, tail = _split_trailer(value, _TRAILER_SPLIT_SEPARATORS)",
+  "old": "    token, tail = _split_trailer(value)\n    hit = _keyed_hit(value, token, tail)",
+  "new": "    token, tail = _split_trailer(value, _TRAILER_SPLIT_SEPARATORS)\n    hit = _keyed_hit(value, token, tail)",
   "tests": [
    "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_lt_before_the_first_separator_stays_refused[address-before-the-colon-main]",
    "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_lt_before_the_first_separator_stays_refused[address-before-the-colon-vsdd-factory:implementer]",
@@ -140,18 +142,18 @@
  {
   "id": "co-final-product-256-C1-2-dollar-valued-set-read",
   "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
-  "old": "            if key.lower() == \"trailer.separators\" and quoted:",
-  "new": "            if key.lower() == \"trailer.separators\":",
+  "old": "            if key.lower() == \"trailer.separators\":\n                if \"$\" in value:",
+  "new": "            if key.lower() == \"trailer.separators\":\n                if \"$\" not in value:",
   "tests": [
-   "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_dollar_valued_set_is_skipped_and_the_readable_one_stands"
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_the_dollar_valued_last_pair_fails_closed"
   ],
-  "why": "a dollar-valued set read as its own text makes the variable's name the separator set, the value the earlier readable set passes is refused under it, and the row's clean answer is lost (co-final-product-256-C1-2)"
+  "why": "a dollar-valued set read as its own text makes the variable's name the separator set, the value the earlier readable set passes is refused under it, and the row's clean answer is lost (co-final-product-256-C1-2; re-anchored on the last-pair-decides reading of ORCH-1657's form 1)"
  },
  {
   "id": "co-final-product-256-C1-2-first-set-wins",
   "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
-  "old": "                carried = value",
-  "new": "                carried = carried if carried is not None else value",
+  "old": "    if readable:\n        return readable[-1]\n",
+  "new": "    if readable:\n        return readable[0]\n",
   "tests": [
    "tests/hooks/test_fix_commit_trailer_spellings.py::test_of_two_readable_sets_the_last_wins"
   ],
@@ -190,19 +192,19 @@
  {
   "id": "co-final-product-256-C1-2-unreadable-set-resets",
   "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
-  "old": "            if key.lower() == \"trailer.separators\" and quoted:\n                carried = value",
-  "new": "            if key.lower() == \"trailer.separators\" and quoted:\n                carried = value\n            elif key.lower() == \"trailer.separators\":\n                carried = None",
+  "old": "                if \"$\" in value:\n                    unreadable = True",
+  "new": "                if \"$\" in value:\n                    unreadable = False",
   "tests": [
-   "tests/hooks/test_fix_commit_trailer_spellings.py::test_the_readable_set_stands_beside_an_unreadable_one[main]",
-   "tests/hooks/test_fix_commit_trailer_spellings.py::test_the_readable_set_stands_beside_an_unreadable_one[vsdd-factory:implementer]"
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_the_last_unreadable_pair_fails_closed[main]",
+   "tests/hooks/test_fix_commit_trailer_spellings.py::test_the_last_unreadable_pair_fails_closed[vsdd-factory:implementer]"
   ],
-  "why": "an unreadable -c pair that resets the call's set to none loses the readable set before it, and the co-author line that set keys passes (co-final-product-256-C1-2, part 5: the earlier readable one stands)"
+  "why": "an unreadable -c pair taken for a readable one hands the call the dollar value for its set, and the fail-closed whole judgment of the last pair is lost (co-final-product-256-C1-2, part 5: the earlier readable one carried the call before ORCH-1657's form 1 made the last pair decide; re-anchored on that reading)"
  },
  {
   "id": "co-final-product-256-C2-1-carried-whole-judgment-off",
   "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
-  "old": "        if not c_token and token and _names_the_ai(value):",
-  "new": "        if False:",
+  "old": "        if not c_token and token:\n            begin = _beginning_hit(body)\n            if begin is not None:\n                return begin\n",
+  "new": "        if False:\n            begin = _beginning_hit(body)\n            if begin is not None:\n                return begin\n",
   "tests": [
    "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_value_the_calls_set_leaves_keyless_is_judged_whole[main]",
    "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_value_the_calls_set_leaves_keyless_is_judged_whole[vsdd-factory:implementer]"
@@ -223,8 +225,8 @@
  {
   "id": "co-final-product-256-C1-2-set-key-case-kept",
   "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
-  "old": "            if key.lower() == \"trailer.separators\" and quoted:",
-  "new": "            if key == \"trailer.separators\" and quoted:",
+  "old": "            if key.lower() == \"trailer.separators\":\n                if \"$\" in value:",
+  "new": "            if key == \"trailer.separators\":\n                if \"$\" in value:",
   "tests": [
    "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[set-key-in-another-case-main]",
    "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[set-key-in-another-case-vsdd-factory:implementer]"
@@ -289,8 +291,8 @@
  {
   "id": "co-final-product-256-C2-1-carried-whole-judgment-skips-ansi-c",
   "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
-  "old": "        if not c_token and token and _names_the_ai(value):",
-  "new": "        if not c_token and token and not value.startswith(\"$\") and _names_the_ai(value):",
+  "old": "        if not c_token and token:\n            begin = _beginning_hit(body)\n            if begin is not None:\n                return begin\n",
+  "new": "        if not c_token and token and not value.startswith(\"$\"):\n            begin = _beginning_hit(body)\n            if begin is not None:\n                return begin\n",
   "tests": [
    "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[ansi-c-value-the-set-leaves-keyless-main]",
    "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[ansi-c-value-the-set-leaves-keyless-vsdd-factory:implementer]"
@@ -311,8 +313,8 @@
  {
   "id": "co-final-product-256-C1-2-set-cut-to-two-characters",
   "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
-  "old": "                carried = value",
-  "new": "                carried = value[:2]",
+  "old": "                    readable.append(value)\n",
+  "new": "                    readable.append(value[:2])\n",
   "tests": [
    "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[set-of-three-characters-main]",
    "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[set-of-three-characters-vsdd-factory:implementer]"
@@ -322,8 +324,8 @@
  {
   "id": "co-final-product-256-C1-2-set-letters-folded",
   "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
-  "old": "                carried = value",
-  "new": "                carried = value.lower()",
+  "old": "                    readable.append(value)\n",
+  "new": "                    readable.append(value.lower())\n",
   "tests": [
    "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[set-with-a-capital-letter-main]",
    "tests/hooks/test_fix_commit_trailer_spellings.py::test_a_spelling_git_reads_as_the_ai_line_is_refused_with_its_code[set-with-a-capital-letter-vsdd-factory:implementer]"

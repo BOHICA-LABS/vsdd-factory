@@ -1,0 +1,322 @@
+[
+  {
+    "id": "co-final-product-256-C2-1-beginning-reading-off",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+    "old": "        if not c_token and token:\n            begin = _beginning_hit(body)\n            if begin is not None:\n                return begin\n",
+    "new": "        if not c_token and token and _names_the_ai(value):\n            detail = (\n                \"the value carries no key the call's separator set divides, \"\n                \"so it was judged whole, and it names an AI \"\n                f\"({value.strip()}).\"\n            )\n            return (\"ai_attribution_trailer\", detail)\n",
+    "tests": [
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_value_the_calls_set_leaves_keyless_is_read_by_its_beginning[two-word-key-under-the-calls-set-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_value_the_calls_set_leaves_keyless_is_read_by_its_beginning[two-word-key-under-the-calls-set-vsdd-factory:implementer]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_value_the_calls_set_leaves_keyless_is_read_by_its_beginning[sentence-under-the-calls-set-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_value_the_calls_set_leaves_keyless_is_read_by_its_beginning[sentence-under-the-calls-set-vsdd-factory:implementer]"
+    ],
+    "why": "putting the whole judgment back in the place of the beginning reading searches an AI's name anywhere in a value the call's set leaves keyless, and the two-word key and the sentence it passes are refused (co-final-product-256-C2-1, part 1)"
+  },
+  {
+    "id": "co-final-product-256-C2-1-carried-branch-off",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+    "old": "        if not c_token and token:\n            begin = _beginning_hit(body)\n            if begin is not None:\n                return begin\n",
+    "new": "        if False:\n            begin = _beginning_hit(body)\n            if begin is not None:\n                return begin\n",
+    "tests": [
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_value_the_calls_set_leaves_keyless_is_read_by_its_beginning[set-leaves-it-keyless-and-it-names-an-ai-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_value_the_calls_set_leaves_keyless_is_read_by_its_beginning[set-leaves-it-keyless-and-it-names-an-ai-vsdd-factory:implementer]"
+    ],
+    "why": "with the branch off, a value the call's set leaves keyless that begins with an AI's name passes where the round refuses it (co-final-product-256-C2-1, part 2)"
+  },
+  {
+    "id": "co-final-product-256-C2-1-carried-split-keeps-the-ansi-c-marker",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+    "old": "        c_token, c_tail = _split_trailer(body, \"=\" + carried)",
+    "new": "        c_token, c_tail = _split_trailer(value, \"=\" + carried)",
+    "tests": [
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_value_the_calls_set_leaves_keyless_is_read_by_its_beginning[ansi-c-twin-under-the-calls-set-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_value_the_calls_set_leaves_keyless_is_read_by_its_beginning[ansi-c-twin-under-the-calls-set-vsdd-factory:implementer]"
+    ],
+    "why": "a carried split that keeps the shell reader's ANSI-C marker breaks the key run at the dollar sign, and the ANSI-C twin of a value the call's set keys passes (co-final-product-256-C2-1, part 3)"
+  },
+  {
+    "id": "orch-1657-unreadable-set-fail-closed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+    "old": "                if \"$\" in value:\n                    unreadable = True\n",
+    "new": "                if \"$\" in value:\n                    unreadable = False\n",
+    "tests": [
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_an_unreadable_set_judges_the_trailer_whole[literal-dollar-single-quoted-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_an_unreadable_set_judges_the_trailer_whole[literal-dollar-escaped-in-double-quotes-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_an_unreadable_set_judges_the_trailer_whole[literal-dollar-escaped-bare-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_an_unreadable_set_judges_the_trailer_whole[generated-line-main]"
+    ],
+    "why": "a carrier that skips a dollar-valued set as it did leaves the call's set unread and judges nothing beside the default, and the co-author line the set's real character keys passes (ORCH-1657, form 1)"
+  },
+  {
+    "id": "orch-1657-last-pair-decides",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+    "old": "    if unreadable:\n        return (_UNREADABLE_SET, tuple(readable))\n    if readable:\n        return readable[-1]\n",
+    "new": "    if readable:\n        return readable[-1]\n    if unreadable:\n        return (_UNREADABLE_SET, tuple(readable))\n",
+    "tests": [
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_an_unreadable_set_judges_the_trailer_whole[readable-set-before-the-dollar-one-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_an_unreadable_set_judges_the_trailer_whole[readable-set-before-the-dollar-one-vsdd-factory:implementer]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_an_unreadable_set_judges_the_trailer_whole[day-2-after-a-readable-set-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_an_unreadable_set_judges_the_trailer_whole[day-2-after-a-readable-set-vsdd-factory:implementer]",
+      "tests/hooks/test_fix_commit_trailer_spellings.py::test_the_dollar_valued_last_pair_fails_closed"
+    ],
+    "why": "putting back the gate that answers the unreadable set only where no readable pair stands anywhere lets a readable pair before the dollar one carry the call, and the co-author line git's last -c writes through the dollar set passes (ORCH-1657, form 1)"
+  },
+  {
+    "id": "orch-1657-ansi-c-u-width-exact",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+    "old": "            digits = \"\"\n            end = at + 2\n            while end < count and len(digits) < width and text[end] in _HEX_DIGITS:\n                digits += text[end]\n                end += 1\n",
+    "new": "            end = at + 2 + width\n            digits = text[at + 2:end]\n            if len(digits) != width or any(d not in _HEX_DIGITS for d in digits):\n                digits = \"\"\n",
+    "tests": [
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_the_trailer_escapes_differentially[u-three-hex-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_the_trailer_escapes_differentially[u-upto4-hex-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_the_trailer_escapes_differentially[U-three-hex-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_the_message_escapes_differentially[u-three-hex]"
+    ],
+    "why": "reading \\u and \\U as an exact four- and eight-digit count is not what bash reads there \u2014 1 to 4 and 1 to 8 \u2014 so the co-author line behind $'\\u43laude' stands undecoded and passes (ORCH-1657, forms 2 and 3)"
+  },
+  {
+    "id": "orch-1657-ansi-c-second-reading-off",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+    "old": "                decoded = _ansi_c_decode_beside(value)\n",
+    "new": "                decoded = body\n",
+    "tests": [
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_the_trailer_escapes_differentially[hex-escape-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_the_message_escapes_differentially[hex-escape]"
+    ],
+    "why": "without the second reading the escapes of an ANSI-C word stand undecoded in the value, and the co-author line git writes through the escape passes, in a trailer value and in a message (ORCH-1657, forms 2 and 3)"
+  },
+  {
+    "id": "orch-1657-second-reading-for-every-dollar",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+    "old": "            if \"$\" in value:\n                # the ANSI-C second reading (the finding ORCH-1657, forms 2\n",
+    "new": "            if value.startswith(\"$\"):\n                # the ANSI-C second reading (the finding ORCH-1657, forms 2\n",
+    "tests": [
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_the_second_reading_runs_for_a_value_that_holds_a_dollar"
+    ],
+    "why": "a reading that runs on a value that begins with the marker alone misses the word assembled of a double-quoted part and an ANSI-C part, and the co-author line git writes through its escape passes (ORCH-1657, forms 2 and 3)"
+  },
+  {
+    "id": "orch-1657-configuration-command-exact-match",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+    "old": "    if cmds and saw_trailer:\n",
+    "new": "    if cmds and saw_trailer and any(v.strip().casefold() in cmds for v in trailers):\n",
+    "tests": [
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_the_configuration_command_advises_whatever_is_typed[typed-colon-value-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_the_configuration_command_advises_whatever_is_typed[typed-equals-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_the_configuration_command_advises_whatever_is_typed[typed-bare-letter-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_the_configuration_command_advises_whatever_is_typed[typed-key-whole-main]"
+    ],
+    "why": "putting the typed value's exact match back into the gate makes the advice answer for the configured token's spelling alone, and the four commands git runs the command for \u2014 a typed value that carries a value, is shorter, or spells another token \u2014 pass with no word (ORCH-1657, form 4)"
+  },
+  {
+    "id": "orch-1657-configuration-command-advice-off",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+    "old": "    cmds = _trailer_cmd_values(call)",
+    "new": "    cmds = {}\n",
+    "tests": [
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_trailer_value_a_configuration_command_writes_advises"
+    ],
+    "why": "without the reading of the call's own trailer.<token>.cmd and .command pairs, a value the configuration's command writes passes with no word, where the round answers the advice message_unread (ORCH-1657, form 4)"
+  },
+  {
+    "id": "orch-1657-long-option-beginnings-off",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+    "old": "    pairs = pairs + _abbreviated_pairs(call)",
+    "new": "    pairs = pairs\n",
+    "tests": [
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_an_abbreviated_long_option_is_read_as_git_reads_it[trail-separate]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_an_abbreviated_long_option_is_read_as_git_reads_it[messag-attached]"
+    ],
+    "why": "without the beginnings of a long option, an abbreviated --trailer or --message is read by no reading of the rule, and the co-author line git writes for it passes (ORCH-1657, form 5)"
+  },
+  {
+    "id": "orch-1657-tag-beginnings-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+    "old": "    \"tag\": {\n        \"--message\": (\"--mes\", \"--mess\", \"--messa\", \"--messag\"),\n    },\n",
+    "new": "",
+    "tests": [
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_tags_message_by_its_abbreviation_is_refused"
+    ],
+    "why": "dropping the tag row of the beginnings table reads an abbreviated --message of a tag by no reading of the rule, and the co-author line git writes into the tag's message passes (ORCH-1657, form 5)"
+  },
+  {
+    "id": "orch-1657-substitution-binding",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+    "old": "                if trailer_at < len(trailer_words):\n                    word = trailer_words[trailer_at]\n                else:\n                    word = None\n",
+    "new": "                word = trailer_words[0] if trailer_words else None\n",
+    "tests": [
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_the_text_git_writes_for_the_value_is_refused[second-of-two-trailers-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_the_text_git_writes_for_the_value_is_refused[signed-off-before-it-main]"
+    ],
+    "why": "binding every pair to the first recorded word unties the second pair from its own word, and the co-author line the second echo writes passes where the pair is judged by its place (ORCH-1657, form 6, the ruling's (T1)(i))"
+  },
+  {
+    "id": "orch-1657-substituted-words-judged-off",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+    "old": "                elif written:\n                    _read_trailer_text(texts, trailers, written)\n",
+    "new": "                elif written:\n                    pass\n",
+    "tests": [
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_substituted_trailer_value_is_judged_in_its_words"
+    ],
+    "why": "without the judgment of the text git writes, a --trailer value an echo wrote passes with no word, where the rule refuses what the words name (ORCH-1657, form 6, the ruling's (T1)(ii))"
+  },
+  {
+    "id": "orch-1657-substitution-advice-off",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+    "old": "                if not knowable:\n                    if _UNREAD_SUBSTITUTION not in unread:\n                        unread.append(_UNREAD_SUBSTITUTION)\n",
+    "new": "                if not knowable:\n                    pass\n",
+    "tests": [
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_an_unknowable_trailer_value_advises[cat-of-a-file-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_an_unknowable_trailer_value_advises[a-variable-main]"
+    ],
+    "why": "a carrier that answers no advice lets a value no reading knows \u2014 a substitution of another program, a variable outside one \u2014 pass without a word, where the call answers the advice message_unread (ORCH-1657, form 6, the ruling's (T1)(iii))"
+  },
+  {
+    "id": "co-final-product-354-C2-2-merge-beginnings-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+    "old": "    \"merge\": {\n        \"--message\": (\"--m\", \"--me\", \"--mes\", \"--mess\", \"--messa\", \"--messag\"),\n    },\n",
+    "new": "",
+    "tests": [
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_merges_message_by_its_abbreviation_is_refused"
+    ],
+    "why": "dropping the merge row of the beginnings table reads an abbreviated --message of a merge by no reading of the rule, and the co-author line git writes into the merge's message passes (co-final-product-354-C2-2, part a)"
+  },
+  {
+    "id": "co-final-product-354-C2-2-notes-beginnings-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+    "old": "    \"notes\": {\n        \"--message\": (\"--m\", \"--me\", \"--mes\", \"--mess\", \"--messa\", \"--messag\"),\n    },\n",
+    "new": "",
+    "tests": [
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_notes_message_by_its_abbreviation_is_refused"
+    ],
+    "why": "dropping the notes row of the beginnings table reads an abbreviated --message of a notes add by no reading of the rule, and the co-author line git writes into the note's message passes (co-final-product-354-C2-2, part a)"
+  },
+  {
+    "id": "co-final-product-354-C2-2-readable-set-behind-unreadable",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+    "old": "                    readable.append(value)\n                    unreadable = False\n",
+    "new": "                    readable.append(value)\n",
+    "tests": [
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_readable_set_behind_an_unreadable_one_stands[main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_readable_set_behind_an_unreadable_one_stands[vsdd-factory:implementer]"
+    ],
+    "why": "a carrier that never clears the unreadable mark behind a readable pair fails the call closed whatever follows, and the two-word key git writes through the readable set is refused (co-final-product-354-C2-2, part b)"
+  },
+  {
+    "id": "orch-1657-carried-keyless-only-for-the-differential",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+    "old": "    if carried is not None:",
+    "new": "    if carried is not None and not token:",
+    "tests": [
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_the_differential_holds_the_calls_sets_own_shapes['Co-authored-by9Claude: pairing day 2'-Co-authored-by9Claude: pairing day 2-calls-set-colon-value-:9]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_the_differential_holds_the_calls_sets_own_shapes['Co-authored-by9Claude=1'-Co-authored-by9Claude=1-calls-set-equals-value-:9]"
+    ],
+    "why": "putting back the early return for a keyed token before the carried reading consults the call's set leaves the class's own shapes unjudged, and the differential over them is red (co-final-product-256-C2-1, part 4)"
+  },
+  {
+    "id": "orch-2131-earlier-sets-handed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+    "old": "    if unreadable:\n        return (_UNREADABLE_SET, tuple(readable))\n",
+    "new": "    if unreadable:\n        return (_UNREADABLE_SET, ())\n",
+    "tests": [
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_the_fail_closed_branch_judges_under_every_reading[earlier-nine-set-keys-the-value-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_the_fail_closed_branch_judges_under_every_reading[earlier-nine-set-keys-the-value-vsdd-factory:implementer]"
+    ],
+    "why": "a carrier that loses the readable sets before the last one judges the value under no earlier set, and the generated-by line the earlier set's digit keys passes (ORCH-2131)"
+  },
+  {
+    "id": "orch-2131-earlier-reading-left-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+    "old": "        hit = _unreadable_readings_hit(\n            value, carried[1] if isinstance(carried, tuple) else ())\n        if hit is not None:\n            return hit\n",
+    "new": "        hit = None\n",
+    "tests": [
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_the_fail_closed_branch_judges_under_every_reading[hash-spaced-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_the_fail_closed_branch_judges_under_every_reading[hash-spaced-vsdd-factory:implementer]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_the_fail_closed_branch_judges_under_every_reading[percent-set-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_the_fail_closed_branch_judges_under_every_reading[earlier-nine-set-keys-the-value-main]"
+    ],
+    "why": "leaving the reading under the earlier sets out of the fail-closed branch loses the base's keyed reading, and the generated-by line the readable set keys passes (ORCH-2131)"
+  },
+  {
+    "id": "orch-2131-fourth-reading-left-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+    "old": "    for character in dict.fromkeys(c for c in body if not c.isalnum()):\n        char_token, char_tail = _split_trailer(body, \"=\" + character)\n        judged = _keyed_hit(value, char_token, char_tail)\n        if judged is not None:\n            return refusal(judged)\n",
+    "new": "    judged = None\n",
+    "tests": [
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_the_fail_closed_branch_judges_under_every_reading[lone-set-its-own-character-divides-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_the_fail_closed_branch_judges_under_every_reading[lone-set-its-own-character-divides-vsdd-factory:implementer]"
+    ],
+    "why": "leaving the fourth reading out loses the base's pattern where no set can be read, and the generated-by line divided by the unreadable set's own character passes (ORCH-2131)"
+  },
+  {
+    "id": "orch-2131-six-names-alone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+    "old": "        judged = _keyed_hit(value, char_token, char_tail)\n        if judged is not None:\n            return refusal(judged)\n    return None\n",
+    "new": "        judged = _keyed_hit(value, char_token, char_tail)\n        if judged is not None and _names_the_ai_behind_any_character(value):\n            return refusal(judged)\n    return None\n",
+    "tests": [
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_the_fail_closed_branch_judges_under_every_reading[hash-spaced-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_the_fail_closed_branch_judges_under_every_reading[hash-spaced-vsdd-factory:implementer]"
+    ],
+    "why": "gating the new readings behind the six names answers the base's literal keys nowhere, and the generated-by line, whose display part names no AI, passes (ORCH-2131)"
+  },
+  {
+    "id": "orch-2131-every-earlier-set-handed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+    "old": "    if unreadable:\n        return (_UNREADABLE_SET, tuple(readable))\n",
+    "new": "    if unreadable:\n        return (_UNREADABLE_SET, tuple(readable[-1:]))\n",
+    "tests": [
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_the_four_readings_over_the_unreadable_grid[2-earlier-first-nine-last-9-before-plain-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_the_four_readings_over_the_unreadable_grid[2-earlier-first-nine-last-9-before-plain-vsdd-factory:implementer]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_the_four_readings_over_the_unreadable_grid[3-earlier-middle-letter-last-q-expansion-plain-main]"
+    ],
+    "why": "a carrier that hands the last readable set alone loses every earlier one, and the generated-by line only a non-last set's character keys passes (the check co-final-product-354-r3-C1-1, part 1)"
+  },
+  {
+    "id": "orch-2131-last-earlier-set-handed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+    "old": "    if unreadable:\n        return (_UNREADABLE_SET, tuple(readable))\n",
+    "new": "    if unreadable:\n        return (_UNREADABLE_SET, tuple(readable[:1]))\n",
+    "tests": [
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_the_four_readings_over_the_unreadable_grid[2-earlier-last-nine-last-9-before-plain-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_the_four_readings_over_the_unreadable_grid[2-earlier-last-nine-last-9-before-plain-vsdd-factory:implementer]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_the_four_readings_over_the_unreadable_grid[3-earlier-last-letter-last-q-behind-plain-main]"
+    ],
+    "why": "a carrier that hands the first readable set alone loses every later one, and the generated-by line only the last set's character keys passes (the check co-final-product-354-r3-C1-1, part 1)"
+  },
+  {
+    "id": "orch-2131-earlier-split-keeps-the-ansi-c-marker",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+    "old": "        judged_token, judged_tail = _split_trailer(body, \"=\" + one)\n",
+    "new": "        judged_token, judged_tail = _split_trailer(value, \"=\" + one)\n",
+    "tests": [
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_the_four_readings_over_the_unreadable_grid[1-earlier-first-nine-last-9-before-ansi-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_the_four_readings_over_the_unreadable_grid[1-earlier-first-nine-last-9-before-ansi-vsdd-factory:implementer]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_the_four_readings_over_the_unreadable_grid[2-earlier-first-nine-last-9-before-ansi-main]"
+    ],
+    "why": "splitting the marked value under an earlier set hides its key behind the shell reader's ANSI-C dollar, and the marked generated-by line the earlier set keys passes (the check co-final-product-354-r3-C1-1, part 2)"
+  },
+  {
+    "id": "orch-2131-fourth-split-keeps-the-ansi-c-marker",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+    "old": "        char_token, char_tail = _split_trailer(body, \"=\" + character)\n",
+    "new": "        char_token, char_tail = _split_trailer(value, \"=\" + character)\n",
+    "tests": [
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_the_four_readings_over_the_unreadable_grid[0-earlier-none-hash-last-#-before-ansi-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_the_four_readings_over_the_unreadable_grid[0-earlier-none-hash-last-#-before-ansi-vsdd-factory:implementer]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_the_four_readings_over_the_unreadable_grid[1-earlier-none-hash-last-#-before-ansi-main]"
+    ],
+    "why": "splitting the marked value under its own characters hides their key behind the shell reader's ANSI-C dollar, and the marked generated-by line no set keys passes (the check co-final-product-354-r3-C1-1, part 2)"
+  },
+  {
+    "id": "orch-2131-refusal-carries-the-reason",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+    "old": "    def refusal(judged):\n        return (\n            judged[0],\n            \"the call's separator set cannot be read, so the value was \"\n            f\"judged under every reading; {judged[1]}\",\n        )\n",
+    "new": "    def refusal(judged):\n        return judged\n",
+    "tests": [
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_the_four_readings_over_the_unreadable_grid[1-earlier-first-hash-last-#-before-plain-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_the_four_readings_over_the_unreadable_grid[1-earlier-first-hash-last-#-before-plain-vsdd-factory:implementer]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_the_four_readings_over_the_unreadable_grid[1-earlier-first-nine-last-9-before-plain-main]"
+    ],
+    "why": "a refusal answered without its own reason says nothing about the call's unreadable set, and the grid's refused cells demand the reason (the check co-final-product-354-r3-C1-1, part 3)"
+  }
+]

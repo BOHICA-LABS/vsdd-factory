@@ -1,0 +1,8 @@
+[
+ {
+  "id": "co-final-product-354-r2-C1-5",
+  "outcome": "not-fixed",
+  "what_was_done": "Marked fixed; the code did not change. On the mark 71f0b4fb ::_bash_witness still asks `printf %s \"${BASH_VERSINFO[0]}\"` alone and returns only when that number is below 4 (`int(heard.stdout.strip()) < 4`), so a bash 4.0 or 4.1, which does not decode \\u and \\U, is still asked as a witness and would turn the six unicode parameters red; `git diff df82bb9c 71f0b4fb -- next/tests/hooks/test_commit_rule_unread_spellings.py` touches no line of the function. The docstring still promises '4.2 or newer'. Resolution as proposed: ask `printf '%s %s' \"${BASH_VERSINFO[0]}\" \"${BASH_VERSINFO[1]}\"` and skip the witness below (4, 2); the assertions stay as they are.",
+  "where": "next/tests/hooks/test_commit_rule_unread_spellings.py (::_bash_witness)"
+ }
+]

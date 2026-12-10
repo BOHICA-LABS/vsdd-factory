@@ -431,18 +431,22 @@ def test_a_lt_before_the_first_separator_stays_refused(
 
 # --- the carrier's own corners (C1-2) ----------------------------------------
 
-def test_a_dollar_valued_set_is_skipped_and_the_readable_one_stands(tmp_path):
-    """A ``-c`` pair whose set is a dollar expansion is skipped — its value
-    names an environment variable, and the reading of it here would mistake
-    the variable's name for a set — and the earlier readable one stands: the
-    value the readable ``:#`` set passes is passed (the finding
-    co-final-product-256-C1-2, part 5)."""
+def test_the_dollar_valued_last_pair_fails_closed(tmp_path):
+    """A ``-c`` pair whose set is a dollar expansion cannot be read — the
+    shell reader hands a literal dollar sign and an expansion the same way
+    — and the last pair decides, as git's last ``-c`` does: the dollar
+    pair is the call's last, so the call fails closed and each ``--trailer``
+    value is judged whole, an AI's name behind any character refused (the
+    finding co-final-product-256-C1-2, part 5, moved to the cure of
+    ORCH-1657's form 1: the old assertion was ``code == 0``, the readable
+    set standing; the last pair now decides)."""
     code, verdict = _judge(
         tmp_path, 'git -c trailer.separators=:# -c '
                   'trailer.separators=$SEPS commit --allow-empty -m x '
                   '--trailer "Co-authored-bySClaude <c@example.com> '
                   '(p: day 2)"')
-    assert code == 0, verdict
+    assert code == 10, verdict
+    assert "ai_attribution_trailer" in verdict, verdict
 
 
 def test_of_two_readable_sets_the_last_wins(tmp_path):
@@ -504,20 +508,22 @@ def test_a_dash_c_after_the_verb_is_not_read(tmp_path):
 
 
 @pytest.mark.parametrize("caller", ["main", "vsdd-factory:implementer"])
-def test_the_readable_set_stands_beside_an_unreadable_one(tmp_path, caller):
+def test_the_last_unreadable_pair_fails_closed(tmp_path, caller):
     """Where a ``-c`` pair this rule cannot read (a dollar expansion) stands
-    behind a readable one, the readable set is still the call's set: the
-    value it keys is refused as the colon form is, so an unreadable pair does
-    not reset the set to none (the finding co-final-product-256-C1-2, part 5,
-    the half its second confirmer left open; a repair of the round's report,
-    tests alone)."""
+    behind a readable one, the last pair decides and the call fails closed:
+    the value is judged whole, an AI's name behind any character refused
+    (the finding co-final-product-256-C1-2, part 5, the half its second
+    confirmer left open, moved to the cure of ORCH-1657's form 1: the old
+    assertion was ``ai_attribution_coauthor``, the value keyed by the
+    earlier readable set; the last pair now decides, and the refusal is the
+    fail-closed whole judgment's)."""
     code, verdict = _judge(
         tmp_path, 'git -c trailer.separators=:# -c '
                   'trailer.separators=$SEPS commit --allow-empty -m x '
                   '--trailer "Co-authored-by#Claude <c@example.com> '
                   '(p: day 2)"', agent=caller)
     assert code == 10, verdict
-    assert "ai_attribution_coauthor" in verdict, verdict
+    assert "ai_attribution_trailer" in verdict, verdict
 
 
 @pytest.mark.parametrize("caller", ["main", "vsdd-factory:implementer"])

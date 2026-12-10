@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-354-C1-1",
+  "origin": "co-final-product-354, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+  "problem": "Caused by the fix of this pass; off the path of ordinary use. Two new branches are reached by no test, and one landed test's words went stale. (a) In ::_substituted_trailers, the branch `if attribution == \"advise\": found.append(Advise(code, reason))` is reached by no test. No test of tests/hooks/test_commit_rule_unread_spellings.py, test_fix_commit_trailer_spellings.py, test_rules_bash_git.py, test_fix_hosted_8.py or test_fix_session_link_attribution.py runs a substituted --trailer under `attribution = 'advise'` (searched: the only advise case with a `$(` is a heredoc -m). Breaking that branch to Block would fail no test. (b) ::_ansi_c_decode's \\U (eight-digit) branch is reached by no test (no row holds \\U), and nor are the fallbacks for a \\x or \\u with no hex digit after it. (c) The landed test tests/hooks/test_fix_commit_trailer_spellings.py::test_a_value_the_calls_set_leaves_keyless_is_judged_whole is still named and documented 'is judged whole'. The re-anchored break row co-final-product-256-C2-1-carried-whole-judgment-off now holds the beginning reading (_beginning_hit) that replaced the whole judgment.",
+  "proposed_resolution": "In next/tests/hooks/test_commit_rule_unread_spellings.py add: a test that `git commit --allow-empty -m x --trailer \"$(echo Co-authored-by=Claude)\"` under `[hooks.rules.bash-git] attribution = 'advise'` exits 0 with the advice code ai_attribution_trailer and no block; and an ANSI-C row `$'Co-authored-by: \\U00000043laude <c@example.com>'` that is refused with ai_attribution_coauthor. In next/tests/hooks/commit_rule_unread_spellings_breaks.json add a break row for each: `found.append(Block(code, reason, _FIX_ATTRIBUTION))` in place of the Advise line of ::_substituted_trailers turns the advise test red, and `width = 4 if nxt == \"u\" else 7` turns the \\U row red. When round co-final-product-340 has left the landed file, rename and correct (c) to say the value is read by its beginning; its assertions stay as they are.",
+  "packages": ["H2"],
+  "on_slice_path": false
+ }
+]

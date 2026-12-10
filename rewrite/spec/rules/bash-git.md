@@ -54,11 +54,41 @@ Blocked:
   answer there carried under the `ai_attribution_trailer` code; and a separator set the call itself
   carries (`-c trailer.separators=<set>`) is read where the default leaves the value passing, the
   value split as git splits it under that set — `=`, git's command-line set, plus the set — and
-  judged as the default judges it, the token reading or the whole judgment for no key. The named
+  judged as the default judges it: the token reading for a key, the beginning reading for a value
+  the call's set leaves keyless that the blind split keys, and the whole judgment for no key. A set
+  the call carries whose value holds a `$` cannot be read — the shell reader hands a literal dollar
+  sign and an expansion the same way — and the last pair decides, as git's last `-c` does: where
+  the last pair's set holds a `$` the call fails closed, every readable set the call carries before
+  that pair judged beside it, and a readable pair behind an unreadable one stands; there each
+  `--trailer` value is judged under every reading — whole, under each readable set the call
+  carries before it, and with each character that is no letter or digit as the separator, beside
+  the default set's reading — and a refusal of any stands, an AI's name behind any character
+  refused under the `ai_attribution_trailer` code (the findings ORCH-1657, form 1, and ORCH-2131).
+  A value that holds the shell reader's ANSI-C `$` marker anywhere
+  is read a second time with the escapes bash decodes behind each `$` decoded — a tab, an octal, a
+  hex, a unicode escape of one to four digits (`\U`: one to eight) and the single-letter kin —
+  beside the reading as typed, a refusal of either standing; the marker is handed for a pure
+  ANSI-C word and for a double-quoted value that begins with a variable alike, and may stand
+  beside literal text (forms 2 and 3); a value a read substitution wrote is judged as the text
+  git writes where the rule can know it — each value bound to its own word by its place (an
+  attached `--trailer=` of a whole substitution is bound to none: see Limit), every
+  substitution of that word an `echo` of plain words, or a `printf` whose directives are `%s`
+  alone with plain operands, resolved to its operand as the shell hands it, the one text judged
+  exactly as a typed value is — and advised where it cannot, as where a `trailer.<token>.cmd`
+  or `.command` pair of the call's own configuration stands beside any `--trailer`, the call
+  answering the advice `message_unread` — the command's own literal words judged for the
+  patterns beside it; nothing is refused for words git does not write (forms 4 and 6); and a
+  `--trailer` or `--message` typed by a beginning git takes for the whole word
+  (`--trail` for `--trailer`, the beginnings held per verb of the message verbs, measured against
+  git 2.43.0's option tables — `tag`'s `--mes` to `--messag` for `--message`, `merge`'s and
+  `notes`' `--m` to `--messag`) is read as the whole word is (form 5).
+  The named
   limit: a `trailer.separators` held anywhere else — a configuration file, a `--config-env` pair
   (its value names an environment variable), or the environment's
-  `GIT_CONFIG_KEY_n`/`GIT_CONFIG_VALUE_n` — stays unread, and a value only such a set would split
-  differently is judged by the default and the readings beside it alone. The
+  `GIT_CONFIG_KEY_n`/`GIT_CONFIG_VALUE_n` and `GIT_CONFIG_PARAMETERS` — stays unread, and a value
+  only such a set would split differently is judged by the default and the readings beside it
+  alone; a `trailer.<token>.cmd`/`.command` pair of the call's own is no part of that limit — its
+  advice answers as the forms above give. The
   patterns are matched over the text with markdown links flattened and runs of white space
   collapsed, so the platform's own footer line, `Generated with [Claude Code](...)`, is held; the
   value-carrying letters of a bundle (`-am`, `-qm`, `-aF`) are read as `-m` and `-F` are.
@@ -114,7 +144,21 @@ The rule blocks what it reads: a command called by its own name with literal wor
 interpreter, an alias, an unknown wrapper or a path held in a variable is not read, and nothing else
 measures these actions: commit work before a risky command. A message the rule cannot read (a `-F`
 file absent at the call, unreadable or named with an expansion; an `-m` value that is one variable)
-passes, with an advice that says so.
+passes, with an advice that says so. An `-m` text that holds a variable or a substitution is judged
+as typed (the trunk's own limit, ORCH-1945): the substitutions' own words are no message reading of
+this rule in 1.0. The ANSI-C `$` marker the trailer readings drop is the shell
+reader's packaging of the handover, and the readings cannot tell the marker of an ANSI-C word from a
+literal `$` typed first in a single-quoted value: `--trailer '$Claude <c@example.com> (pairing:
+day 2)'`, whose value git writes whole, as a key, is refused as its twin without the `$` is, and a
+separator set the call carries that holds a literal `$` is read no better than an expansion — the
+call's `--trailer` values are judged under every reading for it. Three forms pass whatever git writes, as before
+this reading (a named limit of 1.0): a `--trailer=<value>` typed attached with the whole word whose
+whole value is a substitution (`--trailer="$(echo ...)"`) is read by no reading, and each later
+`--trailer` value of that command is then judged in the word before its own; a `--trailer` whose
+whole value is a substitution behind a short bundle whose message word is an option's name
+(`-qm --trailer --trailer "$(echo ...)"`); and an `echo` whose operand the shell expands by a
+brace. A `--trailer` value typed as an ANSI-C word that no reading refuses answers the advice
+`message_unread`.
 
 The session link line is read where it begins a line of a text as the rule holds it (an `-m` value
 as typed, the command text where a value rode a substitution, a `-F` file's text), and, where the
