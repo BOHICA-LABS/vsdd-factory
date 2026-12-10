@@ -10861,3 +10861,18 @@ co-final-product-463  hunk next/tests/unit/test_fix_persons_word.py
 co-final-product-463  hunk next/tests/unit/fix_persons_word_breaks.json
 co-final-product-463  hunk next/tests/unit/fix_feature_dead_end_breaks.json
 co-final-product-463  hunk next/tests/unit/fix_frame_descope_pr_breaks.json
+
+# The round co-final-product-442 (2026-12-10; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-442  own  rewrite/findings/outcomes/co-final-product-442*.json
+co-final-product-442  own  next/tests/unit/test_co_final_product_442_round.py
+co-final-product-442  own  next/tests/unit/co_final_product_442_breaks.json
+co-final-product-442  hunk next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py
+co-final-product-442  hunk next/tests/hooks/test_rules_bash_destructive.py
+co-final-product-442  hunk next/tests/hooks/rules_bash_breaks.json
+co-final-product-442  hunk next/tests/hooks/co_final_product_4_bash_breaks.json
+co-final-product-442  hunk next/tests/hooks/fix_shell_interior_quoting_breaks.json
+co-final-product-442  hunk next/tests/hooks/glob_target_delete_breaks.json
+co-final-product-442  hunk next/tests/unit/co_final_product_56_breaks.json
+co-final-product-442  hunk rewrite/spec/topics/bash-destructive-limit.md
+co-final-product-442  hunk rewrite/spec/rules/bash-destructive.md
