@@ -120,7 +120,17 @@ def flush(root, reason: str, *, run: str = "", paths=None) -> dict:
     caller (ORCH-182): the survey's row sets them aside. When the runs tree
     cannot be read, the selection stands down to its classified half and
     the answer names the fault (fix-run-leftovers-r3-C1-2): the rest still
-    commits."""
+    commits. A whole flush leaves out, beside them, a never-committed
+    record under the covers of a claim this clone's own sync reported lost
+    while the claim of the scope is absent from the mount (ORCH-2251): the
+    run whose claim was taken away by hand writes no more of its unit to
+    the remote (T-HOLD, scenario 9). The loss is over — and the exclusion
+    with it — where this clone holds a claim of the scope again, its take
+    having cleared the lost list, or where this clone closes the cycle
+    itself. The way back ``status`` names ``vsdd claim take``, which
+    answers that the scope is free and names the workflow's start; the
+    workflow started again takes the claim, and its closing checkpoint
+    publishes the record with the claim's removal."""
     from .store import locked
 
     root = root_of(root)
@@ -190,6 +200,37 @@ def _flush_locked(root: Path, reason: str, *, run: str, paths=None) -> dict:
         if excluded:
             changed = [
                 rel for rel in changed if rel[len(".factory/"):] not in excluded
+            ]
+        # A claim this clone's own sync reported lost (the flush row's lost
+        # list, T-HOLD): the records under its covers that no commit of the
+        # state branch holds yet stay out of the commit while the claim of
+        # the scope is absent from the mount — the run whose claim was taken
+        # away by hand publishes nothing more of the unit behind it
+        # (ORCH-2251, scenario 9). The loss is over, and the scope's entry
+        # leaves the list, where this clone takes the scope's claim again
+        # (claims.take's clearing) or closes the cycle itself: the close
+        # hands this whole flush a reason that names the cycle and the
+        # close, and its entries leave before the selection reads them, so
+        # the close's first flush — whose HEAD becomes the archive commit —
+        # holds the record, and the close's pruning removes no record that
+        # was never committed (the ruling (P1)(b)). The way back `status`
+        # names is `vsdd claim take`, which answers that the scope is free
+        # and names the workflow's start; the workflow started again takes
+        # the claim, and its closing checkpoint publishes the record.
+        parts = (reason or "").split()
+        if len(parts) >= 3 and parts[0] == "cycle" and parts[2] in ("close", "closed"):
+            from .claims import team_on as _close_team_on
+            from .claims_sync import forget_lost_cycle
+
+            if _close_team_on(root):
+                forget_lost_cycle(root, parts[1])
+        lost_paths, lost_fault = _lost_claim_paths(root, base, changed)
+        if lost_fault and not fault:
+            fault = lost_fault
+        if lost_paths:
+            changed = [
+                rel for rel in changed
+                if rel[len(".factory/"):] not in lost_paths
             ]
 
         def named(answer: dict) -> dict:
@@ -385,6 +426,69 @@ def _flush_locked(root: Path, reason: str, *, run: str, paths=None) -> dict:
         })
     except GitError as exc:
         return _failure(str(exc), exc.stderr)
+
+
+def _lost_claim_paths(root: Path, base: Path, changed: list[str]) -> tuple[set[str], str]:
+    """ORCH-2251's whole-flush selection: the state-relative paths of
+    ``changed`` that lie under the covers of a claim this clone's own sync
+    reported lost (the flush row's ``lost`` list,
+    :func:`vsdd.state.claims_sync.flush_row`, T-HOLD) and whose claim is
+    absent from the mount — :func:`vsdd.state.claims.read` answers ``None``
+    for an absent claim file, the one reading that excludes — limited to
+    the records no commit of the state branch's ``HEAD`` holds yet, so a
+    record already committed publishes its later changes as any other
+    change does. A claim of the scope that stands in the mount — this
+    clone's or another clone's, the sync's set-asides being the base's own
+    case — ends the exclusion for that flush. The scope and the cycle are
+    read from the sync's lost record; the covering is the guard's own
+    bound reading (:func:`vsdd.state.claims.bound_covering`). The
+    exclusion's exits are the lost list's own clearings
+    (:func:`vsdd.state.claims_sync.forget_lost` at the take,
+    :func:`vsdd.state.claims_sync.forget_lost_cycle` at the close): the
+    way back ``status`` names ``vsdd claim take``, which answers that the
+    scope is free and names the workflow's start; the workflow started
+    again takes the claim, and its closing checkpoint publishes the
+    record. Team use off judges nothing (T-HOLD is a team check). Answers
+    ``(paths, fault)``: the paths to leave out and a fault text for a
+    selection that stood down (a corrupt flush row, a git that cannot
+    answer), never a raise — the flush commits the rest."""
+    from .claims import bound_covering, read as read_claim, team_on
+    from .claims_sync import flush_row as claims_flush_row
+    from .gitrun import GitError, git as run_git
+    from .store import StoreCorrupt
+
+    if not team_on(root):
+        return set(), ""
+    try:
+        lost = claims_flush_row(root).get("lost") or []
+    except StoreCorrupt as exc:
+        return set(), f"the lost-claim selection stood down: {exc}"
+    lost_by_scope = {}
+    for entry in lost:
+        scope = str((entry or {}).get("scope", "") or "")
+        cycle = str((entry or {}).get("cycle", "") or "")
+        if scope and cycle:
+            lost_by_scope.setdefault(scope, set()).add(cycle)
+    if not lost_by_scope:
+        return set(), ""
+    candidates: set[str] = set()
+    for rel in changed:
+        state_rel = rel[len(".factory/"):]
+        for scope_id, cycle, _kind in bound_covering(state_rel):
+            if cycle not in lost_by_scope.get(scope_id, ()):
+                continue
+            if read_claim(root, cycle, scope_id) is None:
+                candidates.add(state_rel)
+                break
+    if not candidates:
+        return set(), ""
+    try:
+        committed = set(
+            run_git(base, "ls-tree", "-r", "--name-only", "-z", "HEAD").split("\0")
+        )
+    except GitError as exc:
+        return set(), f"the lost-claim selection stood down: {exc}"
+    return {rel for rel in candidates if rel not in committed}, ""
 
 
 def _stands(path: Path) -> bool:

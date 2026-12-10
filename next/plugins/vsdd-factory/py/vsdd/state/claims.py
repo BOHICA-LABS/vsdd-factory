@@ -767,10 +767,81 @@ def _guard_free(root, template: Scope, relative: str, bound: dict,
         if story and story not in bound.get("stories", ()) \
                 and bound.get("subject", "") != story:
             return
+    if _release_baseline_free(root, bound, relative, template):
+        return
     raise StoreRefused(
         "claim_not_held",
         not_held_message(relative, template.id, "no clone"),
     )
+
+
+def _release_baseline_free(root, bound: dict, relative: str, template) -> bool:
+    """ORCH-2252's pass inside case 2 of D4: the release run of the clone
+    that holds the cycle's claim may write the standing baseline records its
+    own parts name, and nothing else under ``cycles/_standing`` — no other
+    workflow's run, no release run of a clone that does not hold the cycle's
+    claim, and no path the baseline's parts do not name. The names are
+    gates/baseline.py's: the summary
+    ``cycles/_standing/units/<name>[.<repo>].json`` (``name`` the bound run's
+    own workflow) and the page records
+    ``cycles/_standing/units/baseline-page.<name>[.<repo>]-<part>-<NNN>.json``
+    (``part`` the create's ``contracts`` or a row of :data:`PARTS`). The
+    cycle's claim is read from this clone's mount: a claim that does not
+    stand or does not read is no pass, and case 2's own refusal follows.
+    Held by ``tests/unit/test_co_final_product_451_round.py`` beside the
+    twenty kept cells of the co-final-product-417 report's probe."""
+    if template.id != "cycle" or str(bound.get("workflow", "")) != "release":
+        return False
+    head, _, stem = relative.rpartition("/")
+    if head != f"cycles/{STANDING}/units" or not stem.endswith(".json"):
+        return False
+    if not _baseline_stem(stem[:-len(".json")], str(bound.get("workflow", ""))):
+        return False
+    from .runs import run_read
+
+    record = run_read(root, str(bound.get("run", ""))) or {}
+    cycle = str(record.get("cycle", "") or "")
+    if not cycle or cycle == STANDING:
+        return False
+    claim = read(root, cycle, "cycle")
+    if claim is None or claim.get("unreadable"):
+        return False
+    holder = claim.get("holder") or {}
+    return bool(holder) and str(holder.get("clone", "")) == clone_id(root)
+
+
+def _baseline_stem(stem: str, workflow: str) -> bool:
+    """Whether a ``cycles/_standing/units`` stem names a baseline record its
+    workflow's own parts write (gates/baseline.py: the summary of
+    :func:`create` and the ``baseline-page`` records of :func:`create` and
+    :func:`_write_part`). A page's name is not typed here a second time:
+    the stem's rest is read as ``<full>-<part>-<digits>`` — ``part``
+    ``contracts`` or a row of :data:`PARTS` — and passes when
+    :func:`gates.baseline.page_subject`, the one home of the form (the
+    ruling (K2) of co-final-product-101-r4; the same reading in
+    ``state/preconditions.py``), builds the rest back from the full name
+    and the number, so a page past the three-digit padding (page 1000,
+    co-final-product-451-C1-2) passes with its writer and a number the
+    writer would not spell (``-01``) is refused."""
+    from ..gates.baseline import PARTS, page_subject
+
+    if stem == workflow or stem.startswith(f"{workflow}."):
+        return True
+    if not stem.startswith("baseline-page."):
+        return False
+    rest = stem[len("baseline-page."):]
+    for part in ("contracts", *(row.name for row in PARTS)):
+        cut = rest.rfind(f"-{part}-")
+        if cut <= 0:
+            continue
+        digits = rest[cut + len(part) + 2:]
+        if not digits or not (digits.isascii() and digits.isdigit()):
+            continue
+        full = rest[:cut]
+        if full == workflow or full.startswith(f"{workflow}."):
+            if page_subject(full, part, int(digits)) == rest:
+                return True
+    return False
 
 
 def _opening_claim_held(root) -> bool:
@@ -1056,6 +1127,16 @@ def take(root, wants, *, run: str, workflow: str, subject: str = "",
             final = _held_answer(root, wants, optional, commit=commit)
             if final is not None:
                 return final
+            # The take carried (T-PUBLISH): each taken scope's claim names
+            # this clone in the mount again, so its entry of that cycle
+            # leaves the flush row's lost list — the lost-claim exclusion's
+            # exit (ORCH-2251, the ruling (P1)(a)). This clone's own closing
+            # checkpoint then publishes the record with the claim's removal,
+            # never the removal ahead of the work it covered.
+            from .claims_sync import forget_lost
+
+            for scope, cycle in wants:
+                forget_lost(root, scope, cycle)
             held_ids = [scope for scope, _cycle in wants]
             held_ids += [scope for scope, _cycle in optional
                          if scope not in held_ids]

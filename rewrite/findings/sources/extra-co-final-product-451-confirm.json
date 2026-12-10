@@ -1,0 +1,32 @@
+[
+ {
+  "id": "co-final-product-451-C1-1",
+  "origin": "co-final-product-451, confirmation",
+  "severity": "major",
+  "where": "next/tests/unit/test_co_final_product_451_round.py (the narrowing of state/claims.py::_release_baseline_free and ::_baseline_stem)",
+  "problem": "Caused by the fix (ORCH-2252's cure): two narrowing conditions of the new pass are held by no test. Breaks played by the confirmer in a git-archive export of the mark d7b9e485, each through the queue: (O3) the head check `if head != f\"cycles/{STANDING}/units\" or not stem.endswith(\".json\"):` reduced to `if not stem.endswith(\".json\"):`; (O5) the page's own-name check `if full == workflow or full.startswith(f\"{workflow}.\"):` replaced by `if True:`. Under each alone test_the_release_baseline_pass_is_narrow reads 1 passed; with both applied, the round's file with test_team_claims_hold/store/report/publish/survey, test_co_final_product_417_round and test_release_cmd reads 150 passed, 1 skipped. What the two conditions hold (a scratch cell test, a release run of clone B bound, B holding product-0's cycle claim): on the mark cycles/_standing/units/baseline-page.ingest-contracts-001.json, cycles/_standing/units/baseline-page.import-tests-001.json and cycles/feature-9/units/release.json (a cycle that holds no claim) are each refused claim_not_held; under O3+O5 all three pass. The first two are the rider's stop class (a write under cycles/_standing for a path the release's own parts do not name), held today by code no test reaches. The table's four rows and three other breaks of the confirmer (the pass inverted; any bound workflow passing the workflow gate; a missing cycle claim passing) were red.",
+  "proposed_resolution": "In next/tests/unit/test_co_final_product_451_round.py::test_the_release_baseline_pass_is_narrow (or a sibling test in the same file and world), add cells for the bound release run with the cycle claim held: another baseline's pages (cycles/_standing/units/baseline-page.ingest-contracts-001.json and baseline-page.import-tests-001.json) -> refused:claim_not_held, and release.json under a cycle that holds no claim (cycles/feature-9/units/release.json) -> refused:claim_not_held. Add two rows to next/tests/unit/co_final_product_451_breaks.json: the head check reduced to the .json test, and the page own-name gate replaced by `if True:`, each measured red before it is kept and run whole by the breaks tool.",
+  "packages": ["S3", "M2"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-451-C1-2",
+  "origin": "co-final-product-451, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py (::_baseline_stem)",
+  "problem": "Caused by the fix: _baseline_stem types its own pattern for a baseline page file's name (`-<part>-` then exactly three digits) where gates/baseline.py::page_subject is the ruled one home of that form (ruling (K2) of co-final-product-101-r4; state/preconditions.py asks page_subject, 'never a second pattern typed here'). The two disagree past page 999: measured with python -B on the mark, _baseline_stem('baseline-page.' + page_subject('release', 'tests', 1000), 'release') is False while page 1 is True; the writer (_write_pages_of) and the reader (_pages_of, `[0-9]{3}|[1-9][0-9]{3,}`) both take page 1000, so on a team a release part of more than 999 pages (399,600 items at PAGE_ITEMS 400) would meet claim_not_held at its page 1000.",
+  "proposed_resolution": "In state/claims.py::_baseline_stem, split the page stem as state/preconditions.py does (`<full>-<part>-<digits>`, part `contracts` or a row of gates/baseline.py PARTS) and pass only when f\"{page_subject(full, part, int(digits))}\" equals the stem's rest and full is the bound workflow or `<workflow>.<repo>`. Test in next/tests/unit/test_co_final_product_451_round.py: for the bound release run with the cycle claim held, baseline-page.release-tests-1000.json passes and baseline-page.release-tests-01.json is refused claim_not_held; break row: the three-digit test put back -> red.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-451-C1-3",
+  "origin": "co-final-product-451, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/tables/work-claim-checks.toml ([T-CLAIM] refuses, the limits sentence)",
+  "problem": "Made stale by the fix: T-CLAIM's limits sentence ('Their limits (D4): the first judges the unit/run scopes; the second the story.<id> and cycle ones of a run bound here no older than the clone record's created ...') no longer says what the guard does: since this round case 2 passes a bound release run's own standing baseline records (cycles/_standing/units/release[.<repo>].json and its baseline-page records) while this clone holds the cycle claim the run's record names. The spec is off this round's lines; the fixer returned the owed sentence but not the page's byte count the notes ask for (the file is 16,339 bytes on the worktree).",
+  "proposed_resolution": "A spec call adds to [T-CLAIM]'s limits in rewrite/spec/tables/work-claim-checks.toml the sentence the fixer owed, word for word: 'the write guard passes, beside the opening's own cycle record, the standing baseline records a bound release run of the claim-holding clone writes through its own parts'; rewrite/spec/topics/team-claims.md is read for the same limit and given the same sentence where it states case 2's limits; spec_lint 0 problems.",
+  "packages": ["M2"],
+  "on_slice_path": false
+ }
+]

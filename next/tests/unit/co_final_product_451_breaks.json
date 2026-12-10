@@ -1,0 +1,123 @@
+[
+ {
+  "id": "451-standing-baseline-pass-gone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+  "old": "    if _release_baseline_free(root, bound, relative, template):\n        return\n    raise StoreRefused(\n        \"claim_not_held\",\n        not_held_message(relative, template.id, \"no clone\"),\n    )",
+  "new": "    raise StoreRefused(\n        \"claim_not_held\",\n        not_held_message(relative, template.id, \"no clone\"),\n    )",
+  "tests": [
+   "tests/unit/test_co_final_product_451_round.py::test_the_teams_release_writes_its_standing_baseline",
+   "tests/unit/test_co_final_product_451_round.py::test_the_release_baseline_pass_is_narrow"
+  ],
+  "why": "ORCH-2252: without the pass the release run of the clone that holds the cycle's claim meets case 2 of D4 for the standing baseline records its own parts write — the summary and the baseline-page records under cycles/_standing — and the team's own release is refused at its baseline part with a line that names a step the product then refuses again."
+ },
+ {
+  "id": "451-release-workflow-gate-gone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+  "old": "    if template.id != \"cycle\" or str(bound.get(\"workflow\", \"\")) != \"release\":\n        return False",
+  "new": "    if template.id != \"cycle\" or str(bound.get(\"workflow\", \"\")) not in (\"release\", \"feature\"):\n        return False",
+  "tests": [
+   "tests/unit/test_co_final_product_451_round.py::test_the_release_baseline_pass_is_narrow"
+  ],
+  "why": "ORCH-2252's bound: the pass is the release run's own — a feature run bound to this process whose cycle claim this clone holds then passes the workflow gate and the name gate (its own workflow's summary name), and writes a standing summary where the cure holds case 2's refusal."
+ },
+ {
+  "id": "451-baseline-name-gate-gone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+  "old": "    if not _baseline_stem(stem[:-len(\".json\")], str(bound.get(\"workflow\", \"\"))):\n        return False",
+  "new": "    if not _baseline_stem(stem[:-len(\".json\")], \"\"):\n        return False",
+  "tests": [
+   "tests/unit/test_co_final_product_451_round.py::test_the_release_baseline_pass_is_narrow"
+  ],
+  "why": "ORCH-2252's bound: the pass names the baseline records the release's own parts write (the summary and the baseline-page records) and nothing else under cycles/_standing — with the name gate deaf to the bound workflow, even the release summary and its page are refused: the pass is gone beside the whole-pass row's finer split."
+ },
+ {
+  "id": "451-cycle-claim-holder-gate-gone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+  "old": "    holder = claim.get(\"holder\") or {}\n    return bool(holder) and str(holder.get(\"clone\", \"\")) == clone_id(root)",
+  "new": "    return True",
+  "tests": [
+   "tests/unit/test_co_final_product_451_round.py::test_the_release_baseline_pass_is_narrow"
+  ],
+  "why": "ORCH-2252's bound: the pass asks this clone's hold of the cycle's claim on the mount — without the holder gate a release run of a clone that does not hold the cycle's claim writes the standing baseline records, where the kept cells hold case 2's refusal."
+ },
+ {
+  "id": "451-standing-head-gate-gone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+  "old": "    head, _, stem = relative.rpartition(\"/\")\n    if head != f\"cycles/{STANDING}/units\" or not stem.endswith(\".json\"):\n        return False",
+  "new": "    head, _, stem = relative.rpartition(\"/\")\n    if not stem.endswith(\".json\"):\n        return False",
+  "tests": [
+   "tests/unit/test_co_final_product_451_round.py::test_the_release_baseline_pass_is_narrow"
+  ],
+  "why": "ORCH-2252's bound, the head check (co-final-product-451-C1-1, O3): the pass names the standing folder's records only — with the head check reduced to the .json test, the bound release run of the claim-holding clone writes cycles/feature-9/units/release.json, a unit record of a cycle whose claim no clone holds, where the kept cells hold case 2's refusal."
+ },
+ {
+  "id": "451-page-own-name-gate-gone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+  "old": "        if full == workflow or full.startswith(f\"{workflow}.\"):",
+  "new": "        if True:",
+  "tests": [
+   "tests/unit/test_co_final_product_451_round.py::test_the_release_baseline_pass_is_narrow"
+  ],
+  "why": "ORCH-2252's bound, the page's own-name gate (co-final-product-451-C1-1, O5): a baseline-page record of the standing folder passes only when its full name is the bound run's own workflow or the workflow's hub member — with the gate deaf, the release run writes another baseline's pages (ingest-contracts-001, import-tests-001), paths the release's own parts do not name."
+ },
+ {
+  "id": "451-page-number-form-gone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+  "old": "            if page_subject(full, part, int(digits)) == rest:\n                return True",
+  "new": "            if len(digits) == 3 and digits.isdigit():\n                return True",
+  "tests": [
+   "tests/unit/test_co_final_product_451_round.py::test_the_release_baseline_pass_is_narrow"
+  ],
+  "why": "co-final-product-451-C1-2: the page stem's reading is gates/baseline.py::page_subject, the one home of the form (the ruling (K2) of co-final-product-101-r4) — the writer spells page 1000 as -1000 and never -001 past three digits — with the three-digit test put back, a release part of more than 999 pages meets claim_not_held at its page 1000 while its writer and reader take the page."
+ },
+ {
+  "id": "451-lost-list-taking-clearing-gone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+  "old": "            from .claims_sync import forget_lost\n\n            for scope, cycle in wants:\n                forget_lost(root, scope, cycle)\n            held_ids = [scope for scope, _cycle in wants]",
+  "new": "            held_ids = [scope for scope, _cycle in wants]",
+  "tests": [
+   "tests/unit/test_co_final_product_451_round.py::test_a_lost_claim_leaves_the_units_record_off_the_remote"
+  ],
+  "why": "ORCH-2251's exit at the take (the ruling (P1)(a)): the take carried the claim names this clone in the mount again, and the scope's entry of that cycle leaves the flush row's lost list — with the clearing taken out, the entry stands when the clone's own closing checkpoint removes the claim before its whole flush, so the selection excludes the never-committed record again: the checkpoint publishes the claim's removal alone, the record stays untracked and off the remote, and the status names claim_lost and uncommitted_state at the end."
+ },
+ {
+  "id": "451-lost-list-close-clearing-gone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "        parts = (reason or \"\").split()\n        if len(parts) >= 3 and parts[0] == \"cycle\" and parts[2] in (\"close\", \"closed\"):\n            from .claims import team_on as _close_team_on\n            from .claims_sync import forget_lost_cycle\n\n            if _close_team_on(root):\n                forget_lost_cycle(root, parts[1])",
+  "new": "        pass  # 451: the clearing at the close taken out",
+  "tests": [
+   "tests/unit/test_co_final_product_451_round.py::test_the_clone_own_close_publishes_the_lost_record"
+  ],
+  "why": "ORCH-2251's exit at the close (the ruling (P1)(b)): the close hands its first whole flush a reason that names the cycle and the close, and the cycle's entries leave the lost list before that flush reads them, so the flush whose HEAD becomes the archive commit holds the never-committed record — with the clearing taken out, the selection excludes the record at the close's own flush, the archive commit lacks it, and the entry stays in the lost list."
+ },
+ {
+  "id": "451-selection-claim-absent-always",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "            if read_claim(root, cycle, scope_id) is None:",
+  "new": "            if True:  # 451: the claim's read answers absent always",
+  "tests": [
+   "tests/unit/test_co_final_product_451_round.py::test_the_selection_ends_where_a_claim_stands_or_head_holds"
+  ],
+  "why": "ORCH-2251's narrowing (the ruling (P1)(d)): a claim of the scope that stands in the mount — this clone's or another clone's, the sync's set-asides being the base's own case — ends the exclusion for that whole flush, because the exclusion reads only an ABSENT claim file; with the claim's read answering absent always, the standing claim no longer ends it and the never-committed record is withheld behind a claim that stands."
+ },
+ {
+  "id": "451-selection-head-limit-gone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "    return {rel for rel in candidates if rel not in committed}, \"\"",
+  "new": "    return candidates, \"\"  # 451: the HEAD limit taken out",
+  "tests": [
+   "tests/unit/test_co_final_product_451_round.py::test_the_selection_ends_where_a_claim_stands_or_head_holds"
+  ],
+  "why": "ORCH-2251's narrowing (the ruling (P1)(d), and (W2)): a record the state branch's HEAD already holds publishes its later changes behind a loss, as on the base — the selection is limited to the records no commit of HEAD holds yet; with the limit taken out, the later change of a committed record is withheld where the loss stands."
+ },
+ {
+  "id": "451-lost-claim-flush-exclusion-gone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "        lost_paths, lost_fault = _lost_claim_paths(root, base, changed)\n        if lost_fault and not fault:\n            fault = lost_fault\n        if lost_paths:\n            changed = [\n                rel for rel in changed\n                if rel[len(\".factory/\"):] not in lost_paths\n            ]",
+  "new": "        lost_paths, lost_fault = (), \"\"\n        if lost_fault and not fault:\n            fault = lost_fault",
+  "tests": [
+   "tests/unit/test_co_final_product_451_round.py::test_a_lost_claim_leaves_the_units_record_off_the_remote"
+  ],
+  "why": "ORCH-2251: the whole flush leaves out a never-committed record under the covers of a claim this clone's own sync reported lost while no claim of the scope stands — with the selection removed, the checkpoint's whole flush commits the story closure record behind the reported loss and the push publishes it, and the remote's state branch moves for a unit whose claim is gone (scenario 9)."
+ }
+]

@@ -1,0 +1,32 @@
+[
+ {
+  "id": "co-final-product-451-r2-C1-1",
+  "origin": "co-final-product-451-r2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py::_flush_locked",
+  "problem": "Caused by the fix, found by reading: the clearing at the close (forget_lost_cycle, read from the reason 'cycle <id> close') runs at the close's first flush, before the close knows it will close. A close refused after that flush has already cleared the cycle's lost entries, so the loss is forgotten though this clone closed nothing, against (P1)(c) 'cleared where the loss is over and nowhere else'. Two ways after state/cycles.py::cycle_close's first flush: (i) the cycle record's write (cycles.py line 672) refused claim_not_held where another clone holds the cycle's claim (claims.guard: the cycle scope covers cycles/<cycle>/cycle.json as a path) - the claim_lost line of the story whose loss stands disappears, the never-committed record is committed locally by that flush, and only the sync's set-asides of T-HOLD keep it off the remote; (ii) a first flush answered partial (a rejected record elsewhere) - the rest, the lost run's record among it, is committed, the close is refused flush_failed, and with no clone holding the cycle's claim the next sync publishes the record (the defect of ORCH-2251). Not on the path of ordinary use: a person's `vsdd cycle close` behind a loss on a clone that does not hold the cycle's claim, or a close beside a record that does not validate.",
+  "proposed_resolution": "In state/commits.py::_flush_locked, clear the cycle's entries at the 'close' flush only where this clone may write the cycle record the close writes next: ask vsdd.state.claims.guard on <root>/.factory/cycles/<id>/cycle.json in a try before forget_lost_cycle and keep the entries when it raises StoreRefused; for the partial first flush the clearing belongs behind the close's own record write, a line of state/cycles.py::cycle_close (S3; held by co-final-product-441), for its rider. Test in test_co_final_product_451_round.py, the kept cell world in process: a loss remembered for story.S-1 of product-0, a never-committed record under its covers, the cycle's claim planted for another clone (holder_override, as test_the_release_baseline_pass_is_narrow plants it); cycle_close raises claim_not_held; the lost entry stands and HEAD does not hold the record (red on the mark 8990e085). Break row: the guard ask taken out.",
+  "packages": ["M2", "S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-451-r2-C1-2",
+  "origin": "co-final-product-451-r2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py::forget_lost",
+  "problem": "Caused by the fix, found by reading: claims.take, whose docstring says 'Never raises', now calls claims_sync.forget_lost after the take-in, and forget_lost's write_flush_row takes flush.lock with store.locked's default wait of 3 s and catches StoreCorrupt, OSError, ValueError and TypeError only; store.StoreBusy is a StoreError, not an OSError (store.py lines 37-55), so when another process of the clone holds flush.lock for more than 3 s (a whole flush holds it for its whole run; commits.FLUSH_WAIT is 5 s) StoreBusy is raised out of the take after the claim was pushed and taken in, and the survey's claim row (surveys/row_team_claims.py::survey_claim) raises instead of answering. forget_lost's own docstring ('Best-effort ... a row that cannot be written is left as it stands') is untrue for a busy lock. A race that needs overlapping calls; the next take clears the entry, so nothing is lost.",
+  "proposed_resolution": "claims_sync.forget_lost catches StoreBusy (or StoreError) around write_flush_row and leaves the row as it stands (forget_lost_cycle runs under the flush's own lock, re-entrant, and needs nothing). Test in test_co_final_product_451_round.py: a child process holds <root>/.factory/local/flush.lock through store.locked for 5 s while forget_lost runs in the test's process: it returns within the wait without raising and the entry stands. Break row: the catch taken out (StoreBusy raised).",
+  "packages": ["M2"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-451-r2-C1-3",
+  "origin": "co-final-product-451-r2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/env.py::stop (and state/status_checks.py::_check_jobs)",
+  "problem": "Not this unit's file and not caused by it (met on the way; named here for its owner, not under still_open): the status's jobs_running line names 'vsdd env stop ends them; vsdd status --fix prunes the records', but vsdd env stop ends records of kind product only (gates/env.py::stop calls gates/jobs.py::stop_products, which walks _products); a release's detached kind-job worker (gates/job_worker.py) is not ended. Measured on co-final-product-451's mark 8990e085 on 2026-12-10: test_the_teams_release_writes_its_standing_baseline types `vsdd env stop` for its world, and the world's job worker (key ac33dbe79585966f, work vsdd.gates.release:work, parent 1) stayed alive after the test and after its line had ended, until its own limit. It is why ORCH-2251's (P2) part (the round's release test ends its job by the product command the status names) cannot be built in that unit's files.",
+  "proposed_resolution": "gates/env.py::stop also ends the caller's running kind-job records by each record's own lock and nonce, the form stop_products uses for products (never a typed process id), or the status's jobs_running line names a command that does end them. Test in G1's tests: a job started through gates.jobs.attach with run_sleep, then `vsdd env stop`: gates.jobs.list_jobs holds no running record and the worker is gone. Break: the job half of the stop taken out.",
+  "packages": ["G1", "S2c"],
+  "on_slice_path": false
+ }
+]

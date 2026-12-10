@@ -78,7 +78,9 @@ clone and reported, and never a mixed record.
 A decision's settlement is never withheld. Any clone may settle a decision of a held story or cycle,
 and the guard lets it write the decision's record; the packet beside it stays the holder's to write.
 A decision that does not stand is still the holder's to create, and its packet is the holder's to
-write; the open scopes' standing cycle record stays refused while their claim cannot be read.
+write; the open scopes' standing cycle record stays refused while their claim cannot be read: the
+write guard passes, beside the opening's own cycle record, the standing baseline records a bound
+release run of the claim-holding clone writes through its own parts.
 
 ## A wave on a team
 

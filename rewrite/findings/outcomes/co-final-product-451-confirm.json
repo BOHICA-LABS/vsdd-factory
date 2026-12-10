@@ -1,0 +1,8 @@
+[
+ {
+  "id": "ORCH-2251",
+  "outcome": "not-fixed",
+  "what_was_done": "Confirmed not fixed, and rightly not built under the rider (reading (b)). Replayed on the mark d7b9e485 through the real launcher (the kept probe test_zz_probe_r4_report.py::test_zz_probe_s09 copied under the confirmer's temp root with a mount recorder, proof-team-2's tests/team files laid over a git-archive export of the mark, through the queue): A's story closure record cycles/c-1/units/story.S-1.01.json is written at A's survey (state open, no stages, 16 lines, sha256 aba4a9a7c8c79aca), stands untracked in A's mount ('?? cycles/c-1/units/story.S-1.01.json', not in HEAD, not on the remote) after the first sync and after the loss sync (lost: scope story.S-1.01, cycle c-1, by Hand, commit 49ed20d1), is not rewritten by the checkpoint (same sha and mtime before and after), and the checkpoint answers exit 0, status partial, ok true, sync synced, pushed 1, while the remote's factory-artifacts gains 'cycles/c-1/units/story.S-1.01.json | 16 ++++++++++++++++'; vsdd status then names claim_lost. No write is made behind the loss, so no refusal of the guard in state/claims.py can keep the unit off the remote: the write that reaches the remote is the checkpoint's whole flush (state/commits.py::_flush_locked's selection, which asks no claim guard), a file off this round's lines. Scenario 9's sentence ('A's run writes nothing more to the unit') still fails on the mark.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py (_flush_locked's whole-flush selection); the finding's own file next/plugins/vsdd-factory/py/vsdd/state/claims.py is unchanged for it"
+ }
+]

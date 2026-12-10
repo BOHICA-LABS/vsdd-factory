@@ -91,6 +91,41 @@ def _record_lost(root, entry: dict) -> None:
     write_flush_row(root, mutate)  # best-effort: the loss rides the answer too
 
 
+def forget_lost(root, scope: str, cycle: str) -> None:
+    """One loss forgotten — the exit of the lost-claim exclusion
+    (ORCH-2251, the ruling (P1)(a)): the scope's entry of ``cycle`` leaves
+    the flush row's ``lost`` list, under ``flush.lock``, once a take has
+    carried the claim again (this clone's holder stands in the mount). The
+    whole flush then commits the scope's never-committed records, so the
+    closing checkpoint that removes the claim publishes the record with
+    the removal, never the removal ahead of the work it covered.
+    Best-effort, like :func:`_record_lost`: a row that cannot be written
+    is left as it stands."""
+
+    def mutate(record: dict) -> None:
+        record["lost"] = [e for e in record.get("lost", [])
+                          if not (e.get("scope") == scope
+                                  and e.get("cycle") == cycle)]
+
+    write_flush_row(root, mutate)  # best-effort: the take's answer carries it
+
+
+def forget_lost_cycle(root, cycle: str) -> None:
+    """Every scope's entry of ``cycle`` leaves the flush row's ``lost``
+    list — the exit of the lost-claim exclusion at this clone's own close
+    of the cycle (ORCH-2251, the ruling (P1)(b)): the close hands its first
+    whole flush a reason that names the cycle and the close, the entries
+    leave before that flush reads them, and the flush whose HEAD becomes
+    the archive commit holds the records the exclusion kept back.
+    Best-effort, like :func:`_record_lost`."""
+
+    def mutate(record: dict) -> None:
+        record["lost"] = [e for e in record.get("lost", [])
+                          if e.get("cycle") != cycle]
+
+    write_flush_row(root, mutate)  # best-effort: the close's answer carries it
+
+
 # -------------------------------------------------------- the measures ----
 
 
