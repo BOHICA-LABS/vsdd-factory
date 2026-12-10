@@ -10367,3 +10367,42 @@ co-final-product-426  own  next/tests/unit/co_final_product_426_breaks.json
 co-final-product-426  hunk next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py
 co-final-product-426  hunk rewrite/spec/rules/merge-guard.md
 co-final-product-426  hunk rewrite/spec/topics/merge-guard-limit.md
+
+# The round co-final-product-440 (2026-12-09; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+# BUT, RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-439: this round changes next/plugins/vsdd-factory/py/vsdd/hooks/shell.py, next/tests/hooks/test_merge_guard.py in the lines its notes name and no other; whichever is joined second is replayed over the other. RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-424: this round changes next/plugins/vsdd-factory/py/vsdd/hooks/writes.py, next/tests/hooks/fix_shell_variable_targets_breaks.json in the lines its notes name and no other; whichever is joined second is replayed over the other. RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-425: this round changes next/plugins/vsdd-factory/py/vsdd/hooks/writes.py, next/tests/hooks/fix_shell_variable_targets_breaks.json in the lines its notes name and no other; whichever is joined second is replayed over the other. RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-435: this round changes next/plugins/vsdd-factory/py/vsdd/hooks/reads.py in the lines its notes name and no other; whichever is joined second is replayed over the other.
+co-final-product-440  own  rewrite/findings/outcomes/co-final-product-440*.json
+co-final-product-440  own  next/tests/unit/test_co_final_product_440_round.py
+co-final-product-440  own  next/tests/unit/co_final_product_440_breaks.json
+co-final-product-440  hunk next/plugins/vsdd-factory/py/vsdd/hooks/writes.py
+co-final-product-440  hunk next/plugins/vsdd-factory/py/vsdd/hooks/shell.py
+co-final-product-440  hunk next/plugins/vsdd-factory/py/vsdd/hooks/reads.py
+co-final-product-440  hunk next/tests/hooks/test_fix_shell_variable_targets.py
+co-final-product-440  hunk next/tests/hooks/fix_shell_variable_targets_breaks.json
+co-final-product-440  hunk next/tests/hooks/test_read_side_names.py
+co-final-product-440  hunk rewrite/spec/rules/read-walls.md
+co-final-product-440  hunk next/tests/hooks/test_shell.py
+co-final-product-440  hunk next/tests/hooks/test_walls_read_reads.py
+co-final-product-440  hunk next/tests/hooks/test_fix_holdout_git_wall.py
+co-final-product-440  hunk next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py
+co-final-product-440  hunk next/tests/unit/test_co_final_product_334_round.py
+co-final-product-440  hunk next/tests/unit/co_final_product_334_breaks.json
+co-final-product-440  hunk next/tests/hooks/test_merge_guard.py
+
+# The round co-final-spec-35 (2026-12-09; a last round of the close-out, cut from the stack's top): sentences of rewrite/spec that say what 1.0 is: the read walls' named limits, the latency bound said once, and what the riders of this hour give; no product line and no test.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-spec-35  own  rewrite/findings/outcomes/co-final-spec-35*.json
+co-final-spec-35  hunk rewrite/spec/topics/bash-destructive-limit.md
+co-final-spec-35  hunk rewrite/spec/commands/sync.md
+co-final-spec-35  hunk rewrite/spec/commands/release.md
+co-final-spec-35  hunk rewrite/spec/topics/project-configuration.md
+co-final-spec-35  hunk rewrite/spec/tables/config-keys.toml
+
+# co-final-product-428, PATH LINES OWED (the report of round co-final-product-428, 2026-12-09). THE FIRST IS OWED FOR THE LAST MARK AS IT STANDS;
+# THE SECOND ONLY IF THE NEXT PASS BRINGS THE CALLERS' PIN LEVEL (the entry proposed in r2/). Both files are landed; the first is held by
+# co-final-product-250 by a hunk line (its third pass anchors ANOTHER row of the same table again: the two join with no stop); nobody holds the second.
+# The last mark changes, in the first file: the row verify-rejected-decisions-way-out-names-the-decide-command in its `old` and `new` alone, AND one
+# byte form of another row's `why` (line 563: two dashes written as characters where the base holds escapes; the JSON reads equal): the proposed
+# pass puts that line back to the base's bytes.
+co-final-product-428  hunk next/tests/unit/co_final_product_299_breaks.json
+co-final-product-428  hunk next/tests/unit/test_fix_frame_descope_pr.py
