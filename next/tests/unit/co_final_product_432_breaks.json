@@ -1,0 +1,24 @@
+[
+ {
+  "id": "chain-review-items-unmasked",
+  "file": "next/plugins/vsdd-factory/workflows/ingest.js",
+  "old": "        const shown = r.artifacts.filter(shownPath)",
+  "new": "        const shown = r.artifacts",
+  "tests": [
+   "tests/workflows/co_final_product_432_chain_review_items.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The chain's extraction review is handed the analyze step's artifacts as the review loop's own mask shows them (ORCH-1865): dropping the mask names the artifacts as they come, and the review task again carries the four walled spellings the finding played (.factory/holdout/HS-001.md, .factory/holdout/sub/.factory/specs/product/BC-nested.md, .factory/Holdout/HS-009.md, holdout/HS-007.md) beside the analysis file, to the adversary whom the wall denies."
+ },
+ {
+  "id": "chain-review-items-empty-mask-fallback",
+  "file": "next/plugins/vsdd-factory/workflows/ingest.js",
+  "old": "        if (shown.length) reviewItems = shown",
+  "new": "        reviewItems = shown",
+  "tests": [
+   "tests/workflows/co_final_product_432_chain_review_items.test.mjs"
+  ],
+  "runner": "node",
+  "why": "Where the mask shows none of the analyze step's artifacts - every one walled - the chain's own items stand, the same rule as for a step that returns no artifact (the close-out's empty-mask finding on ORCH-1865): dropping the fallback hands the reviewer the empty list, the review task naming 'The items to review: []' with the four walled spellings returned and neither the walled paths nor the chain's own analysis file (.../module-core.md), so an extraction converges with nothing examined."
+ }
+]

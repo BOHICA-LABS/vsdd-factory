@@ -4903,8 +4903,19 @@ try {
         return { id, outcome: stopWords[cause].word, by, cause, detail }
       }
       // The review accounts for the files the analyze step wrote, not the paths that went in
-      // (plan 3.3: a chunk's artifacts are the validate stage's items).
-      if (Array.isArray(r.artifacts) && r.artifacts.length) reviewItems = r.artifacts
+      // (plan 3.3: a chunk's artifacts are the validate stage's items). The reviewer is the
+      // adversary, whom the wall denies: the items are the artifacts the review loop's own
+      // mask shows (shownPath below, ORCH-1776's reading) - no path any reading places behind
+      // the holdout wall is named among them, and every shown one is (ORCH-1865; held by
+      // tests/workflows/co_final_product_432_chain_review_items.test.mjs). Where the mask
+      // shows none of them, the chain's own items stand - the same rule as for a step that
+      // returns no artifact, or one whose analysis a run before the kill already recorded
+      // (held by the close-out's empty-mask test beside the other two in that file): an empty
+      // list would hand the reviewer nothing to examine.
+      if (Array.isArray(r.artifacts) && r.artifacts.length) {
+        const shown = r.artifacts.filter(shownPath)
+        if (shown.length) reviewItems = shown
+      }
     }
     const v = await converge({
       perimeter: 'spec', subject: id, cap: CHAIN_CAP,
