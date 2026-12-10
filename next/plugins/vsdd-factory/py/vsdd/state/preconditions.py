@@ -990,46 +990,86 @@ def _done_or_descoped(root, cycle: str, story: str) -> bool:
     return bool((closure.get("delivery") or {}).get("merged_sha"))
 
 
+def _amendment_hold(root, cycle: str, story: str) -> dict | None:
+    """The story's hold — an amendment's or a spike's — read the
+    write-free way the route reads it (:func:`surveys.settle.held_by`):
+    the clause's hold cell names the hold's step as the story survey words
+    it (co-final-product-418-C2-1, T2; the words themselves at their one
+    home, :func:`surveys.story.hold_words`,
+    co-final-product-428-C1-3). A hold the reader cannot take is no
+    hold here: the row's verdict moves in no world, the line only says
+    where to go."""
+    from .store import StoreError
+
+    try:
+        from .surveys.settle import held_by
+
+        return held_by(root, cycle, story)
+    except StoreError:
+        return None
+
+
 def _open_story_clause(root, cycle: str, story: str) -> str:
     """The fast routes' refusal clause for one open admitted story
     (ORCH-1695, ruled way (a), words): the story named and — where the
     story's own run answers, the story survey handing the unit — the step
     that works there; where a decision of the story stands open to be
-    settled, that decision's own descope, named by its id (a merge decision
-    has no descope verb, and is offered none); where the story's blocking
-    decision is settled ``rejected`` — a descope or a merge ``reject`` the
-    person typed — the story's own run refuses a descoped story and the
-    verify survey is refused at its first row, so the clause names no step
-    and says that no step of the cycle takes the story out (ORCH-1695's
-    settled cell); and on a cycle whose kind is ``hotfix`` no story run is
-    built, and the clause says so. The row's verdict moves in no world: the
-    survey is refused on, the line only says where to go."""
+    settled, that decision's own commands and no story run, which waits on
+    the decision (co-final-product-418-C2-1, Q2) — a blocked, finding or
+    spec-gap decision its descope, a merge decision its two verbs; where
+    the story waits on a request's hold — an amendment's or a spike's —
+    the hold's step as the story survey words it
+    (co-final-product-428-C1-3); where the story's blocking decision is
+    settled
+    ``rejected`` — a descope or a merge ``reject`` the person typed — the
+    story's own run, whose first step takes the story out by the one
+    taking-out rule (co-final-product-418-C2-1); and on a cycle whose kind
+    is ``hotfix`` no story run is built, and the clause says the limit in
+    plain words, offering no descope (co-final-product-418-C2-2). The
+    row's verdict moves in no world: the survey is refused on, the line
+    only says where to go."""
     from .cycles import cycle_read
     from .story_unit import unit_decisions
 
     head = (f"story {story} is admitted to the cycle and neither delivered "
             f"nor descoped: ")
-    blocking = unit_decisions(root, cycle, story)["blocking"]
-    if (blocking is not None and blocking["status"] == "open"
-            and str(blocking.get("kind", "") or "")
-            in ("spec-gap", "blocked", "finding")):
-        offer = f", or descope it (vsdd decide {blocking['id']} descope)"
-    else:
-        offer = ""
-    if blocking is not None and blocking["status"] == "rejected":
-        # the person's answer is settled: the story's own run refuses a
-        # descoped story and the verify survey is refused at its first row,
-        # so no step of the cycle takes the story out and none is named
-        # (ORCH-1695's settled cell; the round's differential holds it)
-        return head + (f"its decision {blocking['id']} is settled, and no"
-                       " step of this cycle takes the story out")
     if str((cycle_read(root, cycle) or {}).get("kind", "") or "") == "hotfix":
         # the story survey refuses a hotfix cycle outright: no run is named
-        # where none runs (ORCH-1834, cell 2; the round's differential
-        # holds it)
+        # where none runs, and no descope is offered where no step of the
+        # cycle takes the story out (co-final-product-418-C2-2; the
+        # differential's hotfix legs hold the whole line)
         return head + ("the hotfix cycle is not built yet, and no step of"
-                       " it takes the story out") + offer
-    return head + f"run /vsdd-factory:story {story}" + offer
+                       " it takes the story out; the story stands where"
+                       " it is")
+    blocking = unit_decisions(root, cycle, story)["blocking"]
+    if blocking is not None and blocking["status"] == "rejected":
+        # the person's answer is settled: the story's own run takes the
+        # story out by the one taking-out rule the verification's
+        # admission uses, and the line names that run and what its first
+        # step does (co-final-product-418-C2-1) — the run's own rows heal
+        # a request the settle road left active before the waits row
+        return head + (f"run /vsdd-factory:story {story}: its first step"
+                       " takes the story out")
+    held = _amendment_hold(root, cycle, story)
+    if held:
+        # the story waits on the request — an amendment's or a spike's:
+        # the line names the hold's step as the story survey words it
+        # (T2), no run, which would answer the wait; the words are the
+        # one home's (surveys.story.hold_words,
+        # co-final-product-428-C1-3)
+        from .surveys.story import hold_words
+
+        return head + f"the story {hold_words(root, held)}"
+    if blocking is not None and blocking["status"] == "open":
+        # a decision stands open: the refusal names that decision's own
+        # commands and no story run, which waits on the decision
+        # (co-final-product-418-C2-1, Q2)
+        ident = str(blocking.get("id", "") or "")
+        if str(blocking.get("kind", "") or "") == "merge":
+            return head + (f"merge it (vsdd decide {ident} approve) or"
+                           f" descope it (vsdd decide {ident} reject)")
+        return head + f"descope it (vsdd decide {ident} descope)"
+    return head + f"run /vsdd-factory:story {story}"
 
 
 def _row_verify_ready(root, cycle: str, subject: str) -> tuple[bool, str]:
@@ -1043,12 +1083,10 @@ def _row_verify_ready(root, cycle: str, subject: str) -> tuple[bool, str]:
     del subject
     from .cycles import cycle_read
     from .decisions import decision_status
+    from .surveys.verify import fast_route
 
     try:
-        record = cycle_read(root, cycle) or {}
-        kind = str(record.get("kind", "") or "")
-        route = str(record.get("route", "standard") or "standard")
-        if kind in ("product", "feature") and route == "standard":
+        if not fast_route(cycle_read(root, cycle) or {}):
             from .admission import open_wave as _open_wave
             from .cycles import closure_read as _closure_read
 

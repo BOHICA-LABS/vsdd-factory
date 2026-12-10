@@ -164,13 +164,21 @@ asks nothing, and the gate and the release frame's close keep refusing until the
 delivered. On
 the other routes of 1.0 — a cycle whose route is bugfix, hotfix or trivial, or whose kind is
 maintenance — an undelivered fix story stops the verification at its first row, `verify_ready`:
-the refusal names the story and, where the story's own run answers, the step that works there
-— `/vsdd-factory:story <id>`, whose survey hands the unit — or the open decision's own descope
-where a decision of the story stands to be settled; where the story's blocking decision is
-settled `descope`, the run refuses a descoped story and the refusal names no step: it says
-that the decision is settled and that no step of the cycle takes the story out; on a cycle
-whose kind is `hotfix` no story run is built, and the refusal says so; and no verify survey
-begins on those routes while the story stands.
+the refusal names the story and, where no decision of the story stands, the step that works
+there — `/vsdd-factory:story <id>`, whose survey hands the unit; where a decision of the story
+stands to be settled, the refusal names that decision's own commands and no story run, which
+waits on the decision — a blocked, finding or spec-gap decision its descope
+(`vsdd decide <kind>.<story> descope`), which the story's own run then makes true, a merge
+decision its two verbs; where the story waits on a request's hold — an amendment's or a
+spike's — the hold's step as the story survey words it; where the story's blocking decision
+is settled `descope` — or its merge
+decision `reject` — the story's own run takes the story out, and the refusal names that run
+and what its first step does, `/vsdd-factory:story <id>: its first step takes the story out`;
+on a cycle whose kind is `hotfix` no story run is built, and the refusal says the limit in
+plain words, offering no descope; and no verify survey
+begins on those routes while the story stands. On a hotfix kind the cycle's own close
+refuses too — no release decision is approved, so no version can be given — and no command
+of 1.0 ends such a cycle while the story stands.
 
 Required checks by the cycle's route ([[table:routes]]): standard and first release, all that apply; a
 maintenance cycle (no route), all that apply, in delta scope; `trivial`, the suite and traceability

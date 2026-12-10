@@ -75,6 +75,22 @@ def _route_of(route: str, kind: str, first_release: bool) -> str:
                      + ", ".join(sorted(VERIFY_REQUIRED)))
 
 
+def fast_route(record: dict) -> bool:
+    """True off the standard product or feature cycle: a kind that is no
+    ``product`` or ``feature``, or a route that is no ``standard`` — a
+    trivial, bugfix or hotfix route, or the maintenance kind. The one
+    reading of the cycle's record for the three fast-route readers — the
+    way-out helper below, the verify-ready row
+    (``preconditions.py::_row_verify_ready``) and the story survey's own
+    guard (``story.py::_fast_route``) — that a new kind or route moves all
+    three alike (co-final-product-428-r2-C1-2; the five shapes held equal
+    by the round's shapes test in
+    ``test_co_final_product_428_round.py``)."""
+    kind = str(record.get("kind", "") or "")
+    route = str(record.get("route", "standard") or "standard")
+    return not (kind in ("product", "feature") and route == "standard")
+
+
 def _gate_required(route: str) -> tuple:
     """``GR.required(route)``; while ``gate-release`` is not on the tree the
     gate's own part is empty and the checks are the steps alone. A corrupt
@@ -484,11 +500,16 @@ _WAY_OUT_FIRST_STEP = "run /vsdd-factory:verify: its first step takes the story 
 #: The hotfix kind's limit (ORCH-1834, cell 2): the story survey refuses a
 #: hotfix cycle outright and the verify survey is refused at its first row
 #: while the story stands, so no step of the cycle takes the story out and
-#: the line names none. Held by the round's differential test
+#: the line names none: the close of the cycle itself refuses there (an
+#: open cycle not dropped needs the released version, played through the
+#: real command by tests/unit/test_co_final_product_428_round.py::
+#: test_the_cycle_close_refuses_in_the_hotfix_cell), so the page says the
+#: limit in plain words. Held by the round's differential test
 #: (tests/unit/test_co_final_product_418_round.py::
-#: test_every_named_step_answers), whose hotfix legs assert it.
+#: test_every_named_step_answers), whose hotfix legs assert the whole
+#: lines.
 _HOTFIX_LIMIT = ("the hotfix cycle is not built yet, and no step of it"
-                 " takes the story out")
+                 " takes the story out; the story stands where it is")
 
 
 def _story_way_out(root, cycle: str, story: str, *, opens: bool) -> str:
@@ -503,10 +524,9 @@ def _story_way_out(root, cycle: str, story: str, *, opens: bool) -> str:
     names its own descope command (r3, co-final-product-299-r3-C2-1); it
     reads ``rejected`` — the person has answered: on a standard cycle the
     line is the verification's first step, which takes the story out
-    (r2-C1-2, 3a), and on a fast route no step of the cycle takes the story
-    out (the story's own run refuses a descoped story, the verify survey is
-    refused at its first row beside it) and the line names none and says so
-    (ORCH-1834, cell 1); the story's closure's pointer names a decision
+    (r2-C1-2, 3a), and on a fast route the line is the story's own run,
+    whose first step takes the story out by the one taking-out rule
+    (co-final-product-418-C2-1); the story's closure's pointer names a decision
     settled with another choice while the person's descope of the
     ``blocked`` decision stands — no survey reads that descope, the
     round's limit said on ``rewrite/spec/workflows/verify.md``, and the
@@ -519,28 +539,50 @@ def _story_way_out(root, cycle: str, story: str, *, opens: bool) -> str:
     cycle whose route is bugfix, hotfix or trivial, or whose kind is
     maintenance — the verify survey is refused at its first row
     (ORCH-1695), so every line that would name the verify step names the
-    story's own run, whose survey hands the unit (ORCH-1834) — none where
-    the kind is ``hotfix``, whose stories no survey runs, where the line
-    says the hotfix cycle's limit; on a standard product or feature cycle
-    every line stands as before."""
+    story's own run, whose survey hands the unit (ORCH-1834) — where the
+    story waits on a request's hold, the hold's step as the story survey
+    words it instead of the run, which would answer the wait
+    (co-final-product-418-C2-1's amendment cell; one wording,
+    co-final-product-428-C1-3) — none where the kind is ``hotfix``,
+    whose stories no survey runs, where every state's line is the hotfix
+    cycle's limit, returned before any decision-state branch as the
+    verify_ready clause reads it (co-final-product-418-C2-2, T3); on a
+    standard product or feature cycle every line stands as before."""
     from ..cycles import cycle_read
     from ..decisions import decision_read
     from ..store import StoreRefused
     from ..story_unit import unit_decisions
 
     record = cycle_read(root, cycle) or {}
-    route = str(record.get("route", "standard") or "standard")
     kind = str(record.get("kind", "") or "")
-    fast = not (kind in ("product", "feature") and route == "standard")
+    fast = fast_route(record)
+    if fast and kind == "hotfix":
+        # the hotfix kind's limit before any decision-state branch, as the
+        # verify_ready clause reads it (co-final-product-418-C2-2, T3): the
+        # story survey refuses a hotfix cycle outright, so no decision's
+        # commands — open or settled — name a step that answers there, and
+        # no descope is offered where no step takes the story out; this
+        # early return alone holds the hotfix kind (co-final-product-428-C2-4)
+        return _HOTFIX_LIMIT
 
     def step_line(verify_line: str) -> str:
         if not fast:
             return verify_line
-        if kind == "hotfix":
-            # the story survey refuses a hotfix cycle outright: no run is
-            # named where none runs (ORCH-1834, cell 2; the differential's
-            # hotfix legs hold it)
-            return _HOTFIX_LIMIT
+        from ..store import StoreError as _StoreError
+        from .settle import held_by
+        from .story import hold_words
+
+        try:
+            held = held_by(root, cycle, story)
+        except _StoreError:
+            held = None
+        if held:
+            # the story waits on the request — an amendment's or a
+            # spike's: the line names the hold's step as the story survey
+            # words it (co-final-product-418-C2-1, T2; one wording,
+            # co-final-product-428-C1-3), no run, which would answer the
+            # wait
+            return f"the story {hold_words(root, held)}"
         return f"run /vsdd-factory:story {story}"
 
     try:
@@ -555,15 +597,17 @@ def _story_way_out(root, cycle: str, story: str, *, opens: bool) -> str:
         return (f"descope it (vsdd decide {blocking['id']} descope)"
                 " or deliver it")
     if blocking is not None and blocking["status"] == "rejected":
-        # the person's answer is settled: the story's own run refuses a
-        # descoped story, and on a fast route the verify survey is refused
-        # at its first row beside it, so on a fast route no step of the
-        # cycle takes the story out and the line names none (ORCH-1834,
-        # cell 1; the differential's settled legs hold it)
-        if fast:
-            return (f"its decision {blocking['id']} is settled, and no step"
-                    " of this cycle takes the story out")
-        return _WAY_OUT_FIRST_STEP
+        # the person's answer is settled: the story's own run takes the
+        # story out by the one taking-out rule the verification's
+        # admission uses (surveys/units.py::descope), so on a fast route
+        # the line names that run and what its first step does
+        # (co-final-product-418-C2-1); on a standard cycle the
+        # verification's first step does (r2-C1-2, 3a; the differential's
+        # settled legs hold it)
+        if not fast:
+            return _WAY_OUT_FIRST_STEP
+        return (f"run /vsdd-factory:story {story}: its first step takes"
+                " the story out")
     try:
         blocked = decision_read(root, f"blocked.{story}@{cycle}")
     except StoreRefused:

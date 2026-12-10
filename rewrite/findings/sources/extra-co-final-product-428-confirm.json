@@ -1,0 +1,42 @@
+[
+ {
+  "id": "co-final-product-428-C1-1",
+  "origin": "co-final-product-428, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py::_story_waits",
+  "problem": "A STOP for the orchestrating session, caused by the fix. The new answer of the story survey's waits row turns three landed tests of other units red. They are not in the round's pytest line, and the fixer's account does not report them. Each is green on an export of the base 8d9dfb05 (3 passed) and red on an export of the mark 5be38277 (3 failed): tests/unit/test_survey_build_frames.py::test_remedy_lines_m6_and_m10, tests/unit/test_co_final_product_332_round.py::test_a_settled_descope_and_the_two_surveys_behind_it, and tests/unit/test_survey_decisions.py::test_survey_refuses_descoped. Each asserts `story <id> was descoped by decision <id>`; the mark answers `story <id> was taken out of the cycle by decision <id>`. With it a cell moves on every route, the standard route included: a plan-admitted wave story whose decision is stored rejected used to be refused with nothing written, and its taking-out was left to the wave survey's admission (units.admit_units, row 8). Now the story survey itself closes the closure, closes the pull request and removes the worktree. T1 rules the taking-out but no new words. The launch notes make a pin of another unit that the change turns red a stop for that wording. The other 473 tests of the 14 landed files that drive the story survey near a descope pass on the mark.",
+  "proposed_resolution": "Recommended: keep the base's words for the taking-out's answer, `raise Stop(f\"story {ctx.subject} was descoped by decision {ident}\")` after units.descope answers descoped. The sentence is then true (the closure's descoped is written), the three pins stand, and T1's 'answers the taking-out' holds. Move the 418 and 428 round tests' asserted words and the 418 break row story-waits-keeps-the-descoped-story with it. Then run the three pins and test_co_final_product_332_round.py whole through the queue: its later assertions (the wave survey names no unit, the delivered count stays 0) run only after the first one passes. Otherwise, the orchestrating session rules the three pins' assertions wrong and adds their files to a round's lines.",
+  "packages": ["S3"],
+  "on_slice_path": true
+ },
+ {
+  "id": "co-final-product-428-C1-2",
+  "origin": "co-final-product-428, confirmation",
+  "severity": "major",
+  "where": "next/tests/unit/co_final_product_299_breaks.json (row verify-rejected-decisions-way-out-names-the-decide-command), anchored on next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py::_story_way_out",
+  "problem": "Caused by the fix. Rewording _story_way_out's rejected branch leaves a landed row of another unit's table unable to apply. The round's own pytest line is red because of it: tests/lint/test_breaks_rows_stand.py::test_every_row_of_every_table_stands_once fails with 'co_final_product_299_breaks.json::verify-rejected-decisions-way-out-names-the-decide-command: its old stands 0 times in next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py, the row proves nothing (ORCH-554: re-anchor it or own it in the record)'. The line ends 1 failed, 1736 passed, 13 skipped, and `tools/check.py static` ends `check: static failed` on the same test. The row's old stands once in the base's verify.py and 0 times on the mark. Of the 157 landed rows on the three changed product files, this is the only one that no longer applies. The fixer's account does not name it, although the launch notes require it.",
+  "proposed_resolution": "Re-anchor the row's old and new on the new text of _story_way_out's rejected branch. old = '    if blocking is not None and blocking[\"status\"] == \"rejected\":\\n        # the person\\'s answer is settled: the story\\'s own run takes the\\n' (it stands once in verify.py); new = the same text with \"kept\" in place of \"rejected\". Keep its id, why and tests. The table is not on co-final-product-428's lines, so the orchestrating session adds a hunk line for next/tests/unit/co_final_product_299_breaks.json. Then run the breaks tool over that table whole, and tests/lint/test_breaks_rows_stand.py, through the queue.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-428-C1-3",
+  "origin": "co-final-product-428, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py::_open_story_clause (the _amendment_hold branch)",
+  "problem": "Caused by the fix. The clause's new hold branch words every hold as an amendment. surveys.settle.held_by also answers a spike request, which a blocked decision settled `open-spike name=<n>` writes, and the branch does not read held['spike']. Measured through the real commands on an export of the mark, bugfix route, blocked.S-9.02 opened with reason spike_limit and settled `vsdd decide blocked.S-9.02 open-spike name=probe-one` (exit 0). `vsdd survey verify` exits 1 with 'verify_ready: story S-9.02 is admitted to the cycle and neither delivered nor descoped: the story waits on amendment CR-001: /vsdd-factory:feature --amend'. `vsdd survey story --subject S-9.02` exits 1 with 'story S-9.02 waits on spike probe-one: /vsdd-factory:spike open probe-one -- s'. So the clause names the wrong kind of request and another workflow's step. On the base the clause named `run /vsdd-factory:story S-9.02`, whose answer names the spike's own step.",
+  "proposed_resolution": "Give the hold's words one home that both surveys/story.py::settle_hold and _open_story_clause call: a spike hold is worded 'waits on spike <spike>: /vsdd-factory:spike open <spike> -- <mission>', an amendment hold as now. Use the same helper in verify.py::_story_way_out on a fast route (see co-final-product-418-C2-1). Test in tests/unit/test_co_final_product_428_round.py: the spike cell on a bugfix route, the clause's tail equal to the story survey's error. Add a break row in next/tests/unit/co_final_product_428_breaks.json that takes the spike branch out.",
+  "packages": ["S3"],
+  "on_slice_path": true
+ },
+ {
+  "id": "co-final-product-428-C1-4",
+  "origin": "co-final-product-428, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py::_story_waits",
+  "problem": "Caused by the fix. The new taking-out loses what units.descope answers beside its state, and one of its branches has no test. (1) A worktree the removal could not take is silent, against WR-survey-build-14: answer['error'] is appended to ctx.errors, but the Stop carries no fields and run_survey never reads ctx.errors on a stop. Measured on the mark (bugfix route, the story's worktree holding an uncommitted file, blocked.S-9.02 settled descope): `vsdd survey story --subject S-9.02` answers error 'story S-9.02 was taken out of the cycle by decision blocked.S-9.02', errors null and notes [], while the worktree and its file stand. The verify road's notes say 'the worktree could not be removed'. (2) The dependents' sentence, answer['note'] (ORCH-1467 D2), is never read: with S-9.03 naming S-9.02 in depends_on, the answer names no dependent, while the verify survey's notes on the standard road hold 'S-9.03 names S-9.02 as a dependency and no longer waits on it.'. (3) The kept branch has no test: with the branch taken away in an export of the mark, all 36 tests of the 418, 428 and 299 round files pass. The kept branch is reached when another clone holds the story's claim or the host refuses `pr close`.",
+  "proposed_resolution": "In _story_waits, gather answer['error'] and answer['note'] and raise the Stop with fields={'errors': list(ctx.errors)}, as verify.py::_admit_into_run's kept branch and feature.py::_descope_out do, or join them into the stop's sentence. Tests in tests/unit/test_co_final_product_428_round.py, all through `vsdd survey story` on a bugfix route: a dirty worktree (299's _dirty_worktree), a dependent story (299's _write_dependent_story, compared with units.dependents_sentence), and the host refusing `pr close` in 299's _pr_fix_world (the stop's error is the kept answer's own sentence, the decision reads rejected and the closure is untouched). Add a break row for each in next/tests/unit/co_final_product_428_breaks.json.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]

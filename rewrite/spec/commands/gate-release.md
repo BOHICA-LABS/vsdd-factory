@@ -90,7 +90,8 @@ descoped`), asked again where the gate would otherwise pass. The gate spares a s
 live run's own fix round admitted — the story closure's `admitted_by` is the asking run; a story
 an earlier run admitted, which the survey handed into the run, is refused for until it is
 delivered, a run with `only=` among the forms. A person's descope
-(`vsdd decide <kind>.<story> descope`) is the way out; the refusal's line takes one of three
+(`vsdd decide <kind>.<story> descope`) is the way out on every route but the hotfix kind; the
+refusal's line takes one of three
 forms by the state of the story's blocking decision — the one the verification's admission
 reads, the story closure's `decision` or the first of `spec-gap.<story>`, `blocked.<story>` and
 `finding.<story>` that stands open or settled rejected — and of `merge.<story>`: the merge
@@ -106,14 +107,21 @@ route — `trivial`, `bugfix` or `hotfix`, or kind `maintenance` — the verify 
 at its first row, and every line of these forms that would name the verify step names the
 story's own run instead (`run /vsdd-factory:story <story>`) where that run answers: no
 decision of the story stands, or its blocking decision is settled with a choice that is no
-descope and no reject. Where the story's blocking decision is settled `descope` — or its merge
-decision `reject` — the story's own run refuses a descoped story too, and the line names no
-step: it says that the decision is settled and that no step of the cycle takes the story out.
-On a cycle whose kind is `hotfix` no story run is built, and the line says that in the step's
-place. The gate and the release frame's close keep refusing until the story is out of the
-cycle: on a standard cycle a typed descope settles the decision and the next verification's
-first step takes the story out; on a fast route the story's own run delivers it, and where
-the line names no step, no step of the cycle takes the story out. The plan's own wave stories
+descope and no reject; where the story waits on a request's hold — an amendment's or a
+spike's — the hold's step as the story survey words it, no run, whose survey answers the
+wait. Where the story's blocking decision is settled `descope` — or its merge
+decision `reject` — the story's own run takes the story out, and the line names that run and
+what its first step does: `run /vsdd-factory:story <story>: its first step takes the story
+out`; typed, the run takes the story out through the one rule the verification's admission
+uses, and the story closure's `descoped` names the decision. On a cycle whose kind is
+`hotfix` no story run is built, and the line says the limit in plain words: the hotfix cycle
+is not built yet, and no step of it takes the story out; it offers no descope there. The gate
+and the release frame's close keep refusing until the story is out of the cycle: on a
+standard cycle a typed descope settles the decision and the next verification's first step
+takes the story out; on a fast route the story's own run takes a descoped story out; and on
+a hotfix kind no step of the cycle takes the story out — the cycle's own close refuses
+there too, for no release decision is approved, so no version can be given, and no command
+of 1.0 ends such a cycle while the story stands. The plan's own wave stories
 stay the wave gate's police. At a member, that member's stories alone are judged.
 
 Coverage is never measured: a floor in `coverage.min` fails the baseline with the remedy to remove it

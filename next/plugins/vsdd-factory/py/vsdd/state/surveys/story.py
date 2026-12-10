@@ -76,7 +76,50 @@ def survey_begin(ctx) -> None:
     """The story's admission, after ``run_begin`` took the lock (D1): a
     story in the open wave is admitted by the plan — the closure's
     ``admitted_by`` — never by the run. A failed admission is a checked end:
-    the lock is released first, and the answer names the fault."""
+    the lock is released first, and the answer names the fault. At the
+    hook's head, before the admission, the taking-out of a story whose
+    blocking decision is stored ``rejected`` stands — behind ``begin`` and
+    its lock, so a story taken out admits nothing: no branch, no worktree,
+    no delivery fields written to be undone
+    (co-final-product-428-r2-C1-1, held by this round's
+    ``test_the_taken_out_story_admits_nothing``) — a checked end whose Stop
+    releases the lock as the frame's other checked ends do (ORCH-2196 N2),
+    on the fast routes alone, which ``waits`` guards (N3), with the answer
+    the taking-out has always given (N4); a story no decision blocks falls
+    through to the admission."""
+    from ..story_unit import unit_decisions
+
+    blocking = unit_decisions(ctx.root, ctx.cycle, ctx.subject)["blocking"]
+    if blocking is not None:
+        ident = blocking["id"]
+        if blocking["status"] == "rejected":
+            # the person's answer is settled: the story leaves the cycle by
+            # the one rule (surveys/units.py::descope, as the verification's
+            # admission calls it) and the survey answers the descope, in the
+            # base's own words, with the closure's ``descoped`` naming the
+            # decision (co-final-product-418-C2-1, co-final-product-428-C1-1);
+            # a taking-out that is kept stops with the kept answer's own
+            # sentence, as the admission does. What the taking-out gathered —
+            # a worktree the removal could not take (WR-survey-build-14), the
+            # dependents' sentence of ORCH-1467 D2 — rides the stop's
+            # ``errors`` key, the key the feature survey's close path fills,
+            # for the notes step is never reached (co-final-product-428-C1-4,
+            # as verify.py::_admit_into_run's kept branch gathers it)
+            from ...config import load
+            from .units import descope
+
+            answer = descope(ctx.root, ctx.cycle, ctx.subject, blocking,
+                             config=load(ctx.root / ".factory" / "factory.toml"))
+            if answer.get("state") != "descoped":
+                raise Stop(answer.get("error")
+                           or f"story {ctx.subject} was kept",
+                           fields={"errors": list(ctx.errors)})
+            if answer.get("error"):
+                ctx.errors.append(answer["error"])
+            if answer.get("note"):
+                ctx.errors.append(answer["note"])
+            raise Stop(f"story {ctx.subject} was descoped by decision {ident}",
+                       fields={"errors": list(ctx.errors)})
     from ..admission import AdmissionError, admit
     from ..store import StoreError
     from ..worktrees import WorktreeError
@@ -94,7 +137,9 @@ def survey_settle(ctx) -> None:
     of ``--wait``. A pending gate answers the gates' own pending object and
     keeps the run and the lock; failed or unrestorable is a checked end that
     releases the lock first (the frame machine's path H with the run
-    forgotten)."""
+    forgotten). The taking-out of a story whose blocking decision is stored
+    ``rejected`` stands no longer here but at the head of
+    :func:`survey_begin` (co-final-product-428-r2-C1-1)."""
     from ...gates.jobs import clamp_wait
     from .. import remeasure
     from ..admission import AdmissionError
@@ -319,10 +364,43 @@ def answer(ctx) -> None:
     ctx.output["next"] = route_next(ctx.root)
 
 
+def hold_words(root, held: dict) -> str:
+    """The one wording of a story's hold (P3OPS-14 part 2; SP-F4), at its
+    one home (co-final-product-428-C1-3): the story survey's settlement
+    row (:func:`settle_hold`), the verify_ready clause
+    (:func:`state.preconditions._open_story_clause`) and the gate's and the
+    release frame's close's way-out line
+    (:func:`state.surveys.verify._story_way_out`) all word the same hold
+    with these sentences — a spike hold names the spike and the command
+    that opens it with its mission, an amendment hold the amendment
+    request and the feature survey's amend step. ``held`` is the hold the
+    readers report (:func:`settle.hold`, :func:`settle.held_by`) — the
+    keys ``request`` and ``spike`` among them; the sentences here are the
+    predicates': what a hold ``held_by`` reports is worded as what a hold
+    ``hold`` would answer."""
+    from ..requests import request_read
+    from ..store import StoreError
+
+    if held.get("spike"):
+        mission = ""
+        try:
+            record = request_read(root, held["request"])
+        except StoreError:  # the mission is decoration (5.4)
+            record = None
+        if record is not None:
+            mission = _spike_mission(str(record.get("body", "")))
+        return (f"waits on spike {held['spike']}: "
+                f"/vsdd-factory:spike open {held['spike']} -- {mission}")
+    return (f"waits on amendment {held.get('request', '')}: "
+            f"/vsdd-factory:feature --amend")
+
+
 def settle_hold(ctx) -> None:
     """The settlement hold (P3OPS-14 part 2; SP-F4) — the row placed after
     ``preconditions``: a story an active spike or amendment request holds
-    waits on it (M3's answer, remedy with the mission)."""
+    waits on it (M3's answer, remedy with the mission), worded by the one
+    home of the hold's words (:func:`hold_words`,
+    co-final-product-428-C1-3)."""
     from ..store import StoreError, StoreRefused
     from .settle import hold
 
@@ -338,24 +416,7 @@ def settle_hold(ctx) -> None:
         raise Stop(f"the story's requests cannot be read: {exc}") from exc  # kept typed
     if not held:
         return
-    from ..requests import request_read
-
-    if held["spike"]:
-        mission = ""
-        try:
-            record = request_read(ctx.root, held["request"])
-        except StoreError:  # the mission is decoration (5.4)
-            record = None
-        if record is not None:
-            mission = _spike_mission(str(record.get("body", "")))
-        raise Stop(
-            f"story {ctx.subject} waits on spike {held['spike']}: "
-            f"/vsdd-factory:spike open {held['spike']} -- {mission}"
-        )
-    raise Stop(
-        f"story {ctx.subject} waits on amendment {held['request']}: "
-        f"/vsdd-factory:feature --amend"
-    )
+    raise Stop(f"story {ctx.subject} {hold_words(ctx.root, held)}")
 
 
 def _spike_mission(body: str) -> str:
@@ -389,11 +450,27 @@ def _preconditions(ctx) -> None:
     preconditions_step(ctx, stale_reopen=True)
 
 
+def _fast_route(ctx) -> bool:
+    """True off the standard product or feature cycle (ORCH-2196 N3): the
+    one reading :func:`state.surveys.verify.fast_route` makes of the
+    cycle's record, the predicate shared with the way-out helper and the
+    verify-ready row (co-final-product-428-r2-C1-2, the five shapes held
+    equal by this round's shapes test)."""
+    from ..cycles import cycle_read
+    from .verify import fast_route
+
+    return fast_route(cycle_read(ctx.root, ctx.cycle) or {})
+
+
 def _story_waits(ctx) -> None:
     """The story's own wait line (D6, M1, M6): a story whose blocking
-    decision is stored ``rejected`` was descoped — running it again would be
-    wrong; an open one waits on the person, the remedy naming the decide
-    line and the packet."""
+    decision is stored ``rejected`` is taken out of the cycle by the one
+    taking-out rule the verification's admission uses — on a fast route
+    behind ``begin`` (:func:`survey_begin`, under the run's lock;
+    ORCH-2196 N2/N3), on a standard product or feature cycle answered here
+    as the base answers it, nothing written, for the verification's first
+    step takes the story out; an open one waits on the person, the remedy
+    naming the decide line and the packet."""
     from ..cycles import cycle_dir
     from ..story_unit import unit_decisions
 
@@ -402,6 +479,13 @@ def _story_waits(ctx) -> None:
         return
     ident = blocking["id"]
     if blocking["status"] == "rejected":
+        if _fast_route(ctx):
+            # the fast route's taking-out stands behind ``begin``, under
+            # the run's lock (ORCH-2196 N2); this step writes nothing
+            return
+        # a standard product or feature cycle: the verification's first
+        # step takes the story out, so the story stands descoped to this
+        # survey — the base's own answer, nothing written (N3)
         raise Stop(f"story {ctx.subject} was descoped by decision {ident}")
     if blocking["status"] == "open":
         packet = cycle_dir(ctx.root, ctx.cycle) / "decisions" / f"{ident}.md"

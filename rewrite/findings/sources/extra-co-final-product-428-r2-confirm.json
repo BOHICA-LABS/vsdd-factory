@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-428-r2-C1-1",
+  "origin": "co-final-product-428-r2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py::survey_settle (with ::survey_begin)",
+  "problem": "Caused by the fix. The taking-out now stands at `settle`, after the story's admission at `begin` (story.py::survey_begin -> admission.admit) and the rows after `begin` (team_claims_claim, team_delivery_branch, unrecorded_hand_commits). For a story whose blocking decision is stored rejected and whose branch is absent, the story's own run first admits it - creating branch story/<story> and its worktree and writing the closure's delivery fields - and then the taking-out removes the worktree; the branch stays, a ref neither the base nor `since` wrote. Measured on the last mark 99ebae10 (bugfix route, no worktree laid, blocked.S-9.02 settled descope, `vsdd survey story --subject S-9.02` through the dispatcher): exit 1 'story S-9.02 was descoped by decision blocked.S-9.02', closure closed and descoped blocked.S-9.02@c-1, refs added: refs/heads/story/S-9.02. Likewise an admission refusal (AdmissionError, WorktreeError, StoreError) now ends the run with 'the story could not be admitted: ...' before the taking-out, where `since` took the story out. Off the ordinary path: a fix story the verification admitted already holds its branch, and in that world no ref moves (measured).",
+  "proposed_resolution": "Take the story out at the head of story.py::survey_begin - the frame module's hook, which runs after steps.survey_begin's run_begin has taken the lock and before admit() - with the same checked end (a Stop under the lock, released by run_survey), the fast routes alone, the same answer and `errors` key; the pin test_fix_frame_descope_pr.py::test_the_callers_of_close_pull_and_descope_are_only_these then names ('state/surveys/story.py', 'survey_begin'). Test in next/tests/unit/test_co_final_product_428_round.py: bugfix route, no worktree laid, the blocked decision settled descope; after the story's run `git for-each-ref refs/heads/story/` is unchanged and the closure reads descoped. Row in co_final_product_428_breaks.json: the block moved back below admit(), measured red before kept.",
+  "packages": ["W5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-428-r2-C1-2",
+  "origin": "co-final-product-428-r2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py::_fast_route",
+  "problem": "Added by the fix: a third spelling of the fast-route predicate, `not (kind in (\"product\", \"feature\") and route == \"standard\")` read from the cycle record. story.py::_fast_route copies the inline reading of verify.py::_story_way_out, and preconditions.py::_row_verify_ready spells the same condition; the notes asked the fixer to read how the product names a route in the code (verify.py::_route_of) and never by a word of its own. The three agree today (the kept play's five shapes measured equal to `since`); a later change to one of them (a new kind or route) would let the story's own run take a story out on a route whose verification also takes it out, or keep it where the gate's line names the story's run.",
+  "proposed_resolution": "One predicate - e.g. vsdd.state.cycles.fast_route(record) -> bool, or a module-level helper in verify.py beside _route_of - imported by story.py::_fast_route, verify.py::_story_way_out and preconditions.py::_row_verify_ready; a test that walks the five shapes (standard, bugfix, trivial, maintenance, hotfix) and holds the three readers equal; a row that changes the shared predicate's kind tuple, measured red.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]

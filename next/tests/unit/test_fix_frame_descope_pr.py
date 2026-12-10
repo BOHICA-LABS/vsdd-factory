@@ -890,9 +890,13 @@ def _descope_and_close_call_sites(package_root=None) -> dict:
 
 def test_the_callers_of_close_pull_and_descope_are_only_these(tmp_path):
     """(vii) ``close_pull`` is called from ``surveys/units.py::descope``
-    alone, and ``descope`` from exactly four places — the story units' own
+    alone, and ``descope`` from exactly five places — the story units' own
     rejected decision, the row's rejected ``merge.<story>``, the feature
-    survey's ``_descope_out``, and the verify survey's ``_admit_into_run``
+    survey's ``_descope_out``, the verify survey's ``_admit_into_run``, and
+    the story's own run at ``survey_begin`` (co-final-product-418-C2-1,
+    Q1 way (i), T1: on a fast route a story whose blocking decision is
+    stored rejected is taken out by its own run, the taking-out standing
+    behind ``begin``, under the run's lock — ORCH-2196 N2)
     (co-final-product-299: a fix story an ended verify run admitted, whose
     blocking decision is stored rejected (a spec-gap, a blocked, a finding
     or a merge decision; a merge's reject among them), is taken out by the
@@ -911,6 +915,7 @@ def test_the_callers_of_close_pull_and_descope_are_only_these(tmp_path):
     assert sites["descope"] == {
         ("state/surveys/units.py", "admit_units"),
         ("state/surveys/row_units.py", "child_stories"),
+        ("state/surveys/story.py", "survey_begin"),
         ("state/surveys/feature.py", "_descope_out"),
         ("state/surveys/verify.py", "_admit_into_run"),
     }, sites

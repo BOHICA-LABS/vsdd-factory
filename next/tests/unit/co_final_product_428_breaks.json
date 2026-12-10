@@ -1,0 +1,132 @@
+[
+ {
+  "id": "amendment-cell-names-the-run",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "    held = _amendment_hold(root, cycle, story)\n    if held:\n        # the story waits on the request — an amendment's or a spike's:\n        # the line names the hold's step as the story survey words it\n        # (T2), no run, which would answer the wait; the words are the\n        # one home's (surveys.story.hold_words,\n        # co-final-product-428-C1-3)\n        from .surveys.story import hold_words\n\n        return head + f\"the story {hold_words(root, held)}\"\n",
+  "new": "    pass\n",
+  "tests": [
+   "tests/unit/test_co_final_product_428_round.py::test_the_clauses_amendment_cell_names_the_amendments_step"
+  ],
+  "why": "the clause's amendment cell names the story's own run again (co-final-product-418-C2-1, T2): the run answers the amendment's wait and takes nothing out, so the line names a step that stops before anybody is asked"
+ },
+ {
+  "id": "open-cell-names-the-run",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "        ident = str(blocking.get(\"id\", \"\") or \"\")\n        if str(blocking.get(\"kind\", \"\") or \"\") == \"merge\":\n            return head + (f\"merge it (vsdd decide {ident} approve) or\"\n                           f\" descope it (vsdd decide {ident} reject)\")\n        return head + f\"descope it (vsdd decide {ident} descope)\"\n",
+  "new": "        return head + f\"run /vsdd-factory:story {story}\"\n",
+  "tests": [
+   "tests/unit/test_co_final_product_428_round.py::test_the_open_cells_line_names_the_decisions_own_commands"
+  ],
+  "why": "the open cell names the story's own run beside the decision's own commands again (co-final-product-418-C2-1, Q2): the run waits on the open decision, and no line the product prints names a step the product then stops"
+ },
+ {
+  "id": "the-way-out-names-the-holds-step",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "        try:\n            held = held_by(root, cycle, story)\n        except _StoreError:\n            held = None\n        if held:\n            # the story waits on the request — an amendment's or a\n            # spike's: the line names the hold's step as the story survey\n            # words it (co-final-product-418-C2-1, T2; one wording,\n            # co-final-product-428-C1-3), no run, which would answer the\n            # wait\n            return f\"the story {hold_words(root, held)}\"\n        return f\"run /vsdd-factory:story {story}\"\n",
+  "new": "        return f\"run /vsdd-factory:story {story}\"\n",
+  "tests": [
+   "tests/unit/test_co_final_product_428_round.py::test_the_amendment_cells_lines_name_the_amendments_step"
+  ],
+  "why": "the gate's line and the release frame's close's line name the story's own run in the amendment cell again (co-final-product-418-C2-1, the part the confirm left): the run answers the wait and takes nothing out, so the line names a step that stops before anybody is asked"
+ },
+ {
+  "id": "the-hold-words-know-one-kind",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py",
+  "old": "    if held.get(\"spike\"):\n        mission = \"\"\n        try:\n            record = request_read(root, held[\"request\"])\n        except StoreError:  # the mission is decoration (5.4)\n            record = None\n        if record is not None:\n            mission = _spike_mission(str(record.get(\"body\", \"\")))\n        return (f\"waits on spike {held['spike']}: \"\n                f\"/vsdd-factory:spike open {held['spike']} -- {mission}\")\n",
+  "new": "    mission = \"\"\n",
+  "tests": [
+   "tests/unit/test_co_final_product_428_round.py::test_the_clauses_spike_cell_words_the_spike"
+  ],
+  "why": "the one home of the hold's words words every hold as an amendment again (co-final-product-428-C1-3): the clause names another workflow's step where the story waits on a spike, and the clause's tail is no longer the story survey's own error"
+ },
+ {
+  "id": "the-removals-refusal-is-silent",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py",
+  "old": "            if answer.get(\"error\"):\n                ctx.errors.append(answer[\"error\"])\n",
+  "new": "            pass\n",
+  "tests": [
+   "tests/unit/test_co_final_product_428_round.py::test_a_worktree_the_removal_could_not_take_rides_the_stop"
+  ],
+  "why": "a worktree the removal could not take is silent again (co-final-product-428-C1-4 (1), WR-survey-build-14): the story is descoped, the worktree stands with files in it, and the stop's errors name nothing"
+ },
+ {
+  "id": "the-dependents-sentence-is-silent",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py",
+  "old": "            if answer.get(\"note\"):\n                ctx.errors.append(answer[\"note\"])\n",
+  "new": "            pass\n",
+  "tests": [
+   "tests/unit/test_co_final_product_428_round.py::test_the_dependents_sentence_rides_the_stop"
+  ],
+  "why": "nothing of a descope is silent again and the dependents' sentence is lost (co-final-product-428-C1-4 (2), ORCH-1467 D2): the story is taken out and the stories that named it as a dependency are named nowhere"
+ },
+ {
+  "id": "the-kept-stop-keeps-its-sentence",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py",
+  "old": "            if answer.get(\"state\") != \"descoped\":\n                raise Stop(answer.get(\"error\")\n                           or f\"story {ctx.subject} was kept\",\n                           fields={\"errors\": list(ctx.errors)})\n",
+  "new": "            if answer.get(\"state\") != \"descoped\":\n                raise Stop(f\"story {ctx.subject} was kept\")\n",
+  "tests": [
+   "tests/unit/test_co_final_product_428_round.py::test_the_kept_stop_carries_the_kept_answers_sentence"
+  ],
+  "why": "a taking-out that is kept stops with a sentence of the break's own again (co-final-product-428-C1-4 (3)): the person's decision stays settled and the closure is untouched, but the stop names nothing the person can answer"
+ },
+ {
+  "id": "spike-cell-line-names-the-holds-step",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "        if held:\n            # the story waits on the request — an amendment's or a\n",
+  "new": "        if held and not held.get(\"spike\"):\n            # the story waits on the request — an amendment's or a\n",
+  "tests": [
+   "tests/unit/test_co_final_product_428_round.py::test_the_spike_cells_lines_name_the_holds_step"
+  ],
+  "why": "the spike cell's gate line and release-close line name the story's own run again (co-final-product-428-C2-3, T3): the run answers the wait (exit 1, waits on the spike), so the line names a step that stops before anybody is asked"
+ },
+ {
+  "id": "hotfix-merge-open-cell-names-no-step",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "    if fast and kind == \"hotfix\":\n        # the hotfix kind's limit before any decision-state branch, as the\n        # verify_ready clause reads it (co-final-product-418-C2-2, T3): the\n        # story survey refuses a hotfix cycle outright, so no decision's\n        # commands — open or settled — name a step that answers there, and\n        # no descope is offered where no step takes the story out; this\n        # early return alone holds the hotfix kind (co-final-product-428-C2-4)\n        return _HOTFIX_LIMIT\n",
+  "new": "    if fast and kind == \"hotfix\" and not (\n            (decision_read(root, f\"merge.{story}@{cycle}\") or {}).get(\"status\")\n            == \"open\"):\n        # the hotfix kind's limit before any decision-state branch, as the\n        # verify_ready clause reads it (co-final-product-418-C2-2, T3): the\n        # story survey refuses a hotfix cycle outright, so no decision's\n        # commands — open or settled — name a step that answers there, and\n        # no descope is offered where no step takes the story out; this\n        # early return alone holds the hotfix kind (co-final-product-428-C2-4)\n        return _HOTFIX_LIMIT\n",
+  "tests": [
+   "tests/unit/test_co_final_product_428_round.py::test_the_hotfix_merge_open_cell_names_no_step"
+  ],
+  "why": "the hotfix kind's merge-open cell offers the merge decision's own two verbs again (co-final-product-428-C2-3, T3; the cell co-final-product-418-C2-2 named): the story survey refuses a hotfix cycle outright, so no step the line names answers there"
+ },
+ {
+  "id": "standard-route-takes-the-story-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py",
+  "old": "        if _fast_route(ctx):\n            # the fast route's taking-out stands behind",
+  "new": "        if True:\n            # the fast route's taking-out stands behind",
+  "tests": [
+   "tests/unit/test_co_final_product_428_round.py::test_the_standard_cells_rejected_story_answers_as_the_base"
+  ],
+  "why": "on a standard product or feature cycle the story's own run then takes the story out at `begin`, where the base's cell answers the sentence and writes nothing — the closure closed, the worktree removed (ORCH-2196 N3)"
+ },
+ {
+  "id": "the-taking-out-runs-before-the-lock",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py",
+  "old": "            # the run's lock (ORCH-2196 N2); this step writes nothing\n            return\n",
+  "new": "            # the run's lock (ORCH-2196 N2); this step writes nothing\n            survey_begin(ctx)\n",
+  "tests": [
+   "tests/unit/test_co_final_product_428_round.py::test_a_held_lock_bars_the_taking_out"
+  ],
+  "why": "the taking-out then writes at `waits`, before `begin`'s lock — a held lock bars nothing and the closure closes while another run's lock entry stands (ORCH-2196 N2)"
+ },
+ {
+  "id": "the-taking-out-back-below-the-admission",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py",
+  "old": "    if blocking is not None:\n        ident = blocking[\"id\"]\n        if blocking[\"status\"] == \"rejected\":\n            # the person's answer is settled: the story leaves the cycle by\n            # the one rule (surveys/units.py::descope, as the verification's\n            # admission calls it) and the survey answers the descope, in the\n            # base's own words, with the closure's ``descoped`` naming the\n            # decision (co-final-product-418-C2-1, co-final-product-428-C1-1);\n            # a taking-out that is kept stops with the kept answer's own\n            # sentence, as the admission does. What the taking-out gathered —\n            # a worktree the removal could not take (WR-survey-build-14), the\n            # dependents' sentence of ORCH-1467 D2 — rides the stop's\n            # ``errors`` key, the key the feature survey's close path fills,\n            # for the notes step is never reached (co-final-product-428-C1-4,\n            # as verify.py::_admit_into_run's kept branch gathers it)\n            from ...config import load\n            from .units import descope\n\n            answer = descope(ctx.root, ctx.cycle, ctx.subject, blocking,\n                             config=load(ctx.root / \".factory\" / \"factory.toml\"))\n            if answer.get(\"state\") != \"descoped\":\n                raise Stop(answer.get(\"error\")\n                           or f\"story {ctx.subject} was kept\",\n                           fields={\"errors\": list(ctx.errors)})\n            if answer.get(\"error\"):\n                ctx.errors.append(answer[\"error\"])\n            if answer.get(\"note\"):\n                ctx.errors.append(answer[\"note\"])\n            raise Stop(f\"story {ctx.subject} was descoped by decision {ident}\",\n                       fields={\"errors\": list(ctx.errors)})\n    from ..admission import AdmissionError, admit\n    from ..store import StoreError\n    from ..worktrees import WorktreeError\n\n    try:\n        admit(ctx.root, cycle=ctx.cycle, story=ctx.subject, run=ctx.run_id,\n              admitted_by=\"plan\")\n    except (AdmissionError, WorktreeError, StoreError) as exc:\n        raise Stop(f\"the story could not be admitted: {exc}\") from exc\n",
+  "new": "    from ..admission import AdmissionError, admit\n    from ..store import StoreError\n    from ..worktrees import WorktreeError\n\n    try:\n        admit(ctx.root, cycle=ctx.cycle, story=ctx.subject, run=ctx.run_id,\n              admitted_by=\"plan\")\n    except (AdmissionError, WorktreeError, StoreError) as exc:\n        raise Stop(f\"the story could not be admitted: {exc}\") from exc\n    if blocking is not None:\n        ident = blocking[\"id\"]\n        if blocking[\"status\"] == \"rejected\":\n            # the person's answer is settled: the story leaves the cycle by\n            # the one rule (surveys/units.py::descope, as the verification's\n            # admission calls it) and the survey answers the descope, in the\n            # base's own words, with the closure's ``descoped`` naming the\n            # decision (co-final-product-418-C2-1, co-final-product-428-C1-1);\n            # a taking-out that is kept stops with the kept answer's own\n            # sentence, as the admission does. What the taking-out gathered —\n            # a worktree the removal could not take (WR-survey-build-14), the\n            # dependents' sentence of ORCH-1467 D2 — rides the stop's\n            # ``errors`` key, the key the feature survey's close path fills,\n            # for the notes step is never reached (co-final-product-428-C1-4,\n            # as verify.py::_admit_into_run's kept branch gathers it)\n            from ...config import load\n            from .units import descope\n\n            answer = descope(ctx.root, ctx.cycle, ctx.subject, blocking,\n                             config=load(ctx.root / \".factory\" / \"factory.toml\"))\n            if answer.get(\"state\") != \"descoped\":\n                raise Stop(answer.get(\"error\")\n                           or f\"story {ctx.subject} was kept\",\n                           fields={\"errors\": list(ctx.errors)})\n            if answer.get(\"error\"):\n                ctx.errors.append(answer[\"error\"])\n            if answer.get(\"note\"):\n                ctx.errors.append(answer[\"note\"])\n            raise Stop(f\"story {ctx.subject} was descoped by decision {ident}\",\n                       fields={\"errors\": list(ctx.errors)})\n",
+  "tests": [
+   "tests/unit/test_co_final_product_428_round.py::test_the_taken_out_story_admits_nothing"
+  ],
+  "why": "the admission then runs first and creates the story's branch and worktree for the taking-out to undo — the branch stays, a ref neither the base nor the round wrote (co-final-product-428-r2-C1-1)"
+ },
+ {
+  "id": "the-shared-fast-route-tuple",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "    return not (kind in (\"product\", \"feature\") and route == \"standard\")\n",
+  "new": "    return not (kind in () and route == \"standard\")\n",
+  "tests": [
+   "tests/unit/test_co_final_product_428_round.py::test_the_fast_route_readings_agree_on_the_five_shapes"
+  ],
+  "why": "the shared predicate's kind tuple emptied: every shape reads fast, and the standard cell's guard, verify-ready row and way-out line move together (co-final-product-428-r2-C1-2)"
+ }
+]

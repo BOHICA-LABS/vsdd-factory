@@ -1,0 +1,14 @@
+[
+ {
+  "id": "co-final-product-418-C2-1",
+  "outcome": "not-fixed",
+  "what_was_done": "The core of the cure is confirmed: on the bugfix and trivial routes, the maintenance kind, a feature cycle on route bugfix and a product cycle on route hotfix, a typed blocked or finding descope or a merge reject now leads to `run /vsdd-factory:story S-9.02: its first step takes the story out`. Typed, that run takes the story out: the closure's `descoped` is the qualified id, the verify survey then begins with exit 0, the gate gets past its story row, and the release close passes. The kept play agrees: (i) and (iv) hold, with 0 initial verdicts moved and the standard cycle unchanged. One part is still wrong, (T2) and bound (ii): in the amendment cell (spec-gap settled amend under the closure's pointer) on the bugfix and trivial routes and the maintenance kind, verify.py::_story_way_out still names `run /vsdd-factory:story S-9.02`. That run answers exit 1, `story S-9.02 waits on amendment CR-001: /vsdd-factory:feature --amend`. The gate prints '...: story S-9.02; run /vsdd-factory:story S-9.02, then measure again' and the release close prints '...: run /vsdd-factory:story S-9.02 before the cycle is closed'. The kept play still counts these 3 cells among those where a named step is not taken. Only the verify_ready clause was changed for this cell.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py::_story_way_out"
+ },
+ {
+  "id": "co-final-product-418-C2-2",
+  "outcome": "not-fixed",
+  "what_was_done": "Fixed: part (2), the tails now read right (the gate's and the release close's whole hotfix lines are asserted, and the break rows hold), part (3), the docstring, and part (1) for the verify_ready clause. Still wrong, part (1) as T3 and bound (iii) extend it to 'the clause and the line': on a hotfix kind with a decision open, verify.py::_story_way_out still offers the decision's commands in the gate's line and the release close's line. The kept play shows it in hotfix/blocked-open, finding-open, finding-open-beside-blocked-descope, merge-open and specgap-open, for example 'descope it (vsdd decide blocked.S-9.02 descope) or deliver it before the cycle is closed' and 'merge it (vsdd decide merge.S-9.02 approve) or descope it (vsdd decide merge.S-9.02 reject)'. Typed, the command exits 0 and the line becomes the hotfix limit, so the offered step takes nothing out. Also, neither page says what a person does in the hotfix cell. Measured: `vsdd cycle close --cycle c-1` exits 2 ('c-1 is open; give the released version ...'), also after a typed descope, and with `--version 0.1.1` it exits 1 ('no approved release decision for c-1; the release checkpoint is the authority').",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py::_story_way_out; rewrite/spec/commands/gate-release.md; rewrite/spec/workflows/verify.md"
+ }
+]
