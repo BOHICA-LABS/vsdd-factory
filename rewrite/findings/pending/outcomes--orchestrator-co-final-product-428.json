@@ -1,0 +1,116 @@
+[
+ {
+  "id": "co-final-product-418-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "On a fast route (a cycle whose route is trivial or bugfix, or whose kind is maintenance) the story's own run takes out a story whose blocking decision is stored rejected, through the one taking-out rule the verification's admission uses, under the run's lock (the ruled pass co-final-product-428-r2, ORCH-2196), and the lines of the verify precondition, the release gate and the release frame's close name that run; with a decision of the story open they name that decision's own commands (a descope; a merge decision its two verbs) and no story run; where the story waits on a request's hold they name the hold's step. Measured by the report of the ruled pass through the real launcher on exports of the base, of the first run's last mark and of the last mark bf0ff78d4d68b8030ec16f1b15135b94fe802f5c: the kept play's 65 cells: no road that ended with the story out or the release close passing on the base is lost; commands a line names that answer refused when typed as printed: 0 (15 on the base); roads that end with the release close passing: 39 of 69 (12 of 82 on the base); the 13 standard cells equal the base whole. THE WHOLE SUITE OF THE JOINED TREE 87409bf615d504aac232eb4ec91406a73ce1ba90 (co-final-product-428-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33469, 'xfailed': 12, 'skipped': 59} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py::survey_begin, ::_story_waits; next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py::_story_way_out; next/plugins/vsdd-factory/py/vsdd/state/preconditions.py::_open_story_clause; next/tests/unit/test_co_final_product_428_round.py; next/tests/unit/test_co_final_product_418_round.py"
+ },
+ {
+  "id": "co-final-product-418-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "On a cycle whose kind is hotfix every line names no step and offers no descope (`the hotfix cycle is not built yet, and no step of it takes the story out; the story stands where it is`): no hotfix cell of the kept play names a command, on the first run's last mark and on the last mark alike; the two pages say it in plain words. WHAT THE LINE SAYS IS LESS THAN THE PRODUCT DOES ON A HOTFIX CYCLE OPENED BY A CRITICAL REQUEST: that is ORCH-2197's row. THE WHOLE SUITE OF THE JOINED TREE 87409bf615d504aac232eb4ec91406a73ce1ba90 (co-final-product-428-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33469, 'xfailed': 12, 'skipped': 59} failed 0.",
+  "where": "state/surveys/verify.py::_HOTFIX_LIMIT, ::_story_way_out; state/preconditions.py::_open_story_clause; rewrite/spec/commands/gate-release.md; rewrite/spec/workflows/verify.md"
+ },
+ {
+  "id": "co-final-product-428-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The story survey's answer of a taking-out is the base's own sentence (`story <id> was descoped by decision <id>`, exit status 1): the second fixer of the first run put it back over the first confirmer's stop, and the orchestrating session ruled that build in ((H2)(a) and (N4) of the ruling of the pass co-final-product-428-r2); the landed tests that read the sentence are in the lay's line. THE WHOLE SUITE OF THE JOINED TREE 87409bf615d504aac232eb4ec91406a73ce1ba90 (co-final-product-428-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33469, 'xfailed': 12, 'skipped': 59} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py::survey_begin, ::_story_waits; next/tests/unit/test_survey_build_frames.py, test_co_final_product_332_round.py, test_survey_decisions.py (read, not changed)"
+ },
+ {
+  "id": "co-final-product-428-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "(T2) of the pass's ruling: next/tests/unit/co_final_product_299_breaks.json differs from the unit's base in the old and the new of the row verify-rejected-decisions-way-out-names-the-decide-command and in nothing else (read by the report from git: one hunk, two lines); line 563 holds the base's bytes again; the path line was added by the orchestrating session at 20:23 on 2026-12-09; slip and scope are silent on the last mark; the row is held by the breaks tool. THE WHOLE SUITE OF THE JOINED TREE 87409bf615d504aac232eb4ec91406a73ce1ba90 (co-final-product-428-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33469, 'xfailed': 12, 'skipped': 59} failed 0.",
+  "where": "next/tests/unit/co_final_product_299_breaks.json"
+ },
+ {
+  "id": "co-final-product-428-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The words of a story's hold stand at one home (surveys/story.py::hold_words): a spike hold names the spike and the command that opens it, an amendment hold the amendment's step, in the story survey, the verify precondition's clause and the way-out line alike; confirmed by the second confirmer; the amendment's step typed in its cell answers exit 0 on the base, on the first run's last mark and on the last mark (the reports' own measure). THE WHOLE SUITE OF THE JOINED TREE 87409bf615d504aac232eb4ec91406a73ce1ba90 (co-final-product-428-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33469, 'xfailed': 12, 'skipped': 59} failed 0.",
+  "where": "state/surveys/story.py::hold_words, ::settle_hold; state/preconditions.py::_amendment_hold; state/surveys/verify.py::_story_way_out"
+ },
+ {
+  "id": "co-final-product-428-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "The stop of a taking-out carries what the rule gathered (a worktree the removal could not take, the dependents' sentence) under the key `errors`; three tests through the real survey; confirmed by the second confirmer. Since the ruled pass the stop stands at the head of ::survey_begin with the same key. THE WHOLE SUITE OF THE JOINED TREE 87409bf615d504aac232eb4ec91406a73ce1ba90 (co-final-product-428-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33469, 'xfailed': 12, 'skipped': 59} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py::survey_begin; next/tests/unit/test_co_final_product_428_round.py"
+ },
+ {
+  "id": "co-final-product-428-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "(T1) of the pass's ruling, tests alone: the landed callers' pin tests/unit/test_fix_frame_descope_pr.py::test_the_callers_of_close_pull_and_descope_are_only_these names the fifth caller of the taking-out rule, state/surveys/story.py::survey_begin, in its set and in its docstring; nothing else of the file moved (read by the report from git: the docstring and one line of the set); the pin is green on the last mark and in the lay's line; the rows that read control_failed with it are held by the breaks tool. THE WHOLE SUITE OF THE JOINED TREE 87409bf615d504aac232eb4ec91406a73ce1ba90 (co-final-product-428-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33469, 'xfailed': 12, 'skipped': 59} failed 0.",
+  "where": "next/tests/unit/test_fix_frame_descope_pr.py"
+ },
+ {
+  "id": "co-final-product-428-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "(T5) of the pass's ruling: rewrite/spec/commands/gate-release.md's fast-route sentence says that where the story waits on a request's hold (an amendment's or a spike's) the line names the hold's step, as rewrite/spec/workflows/verify.md says it since the first run (12,883 and 14,763 of the lint's 16,384 bytes; spec lint 0 problems by both confirmers). The sentence rewrite/spec/commands/survey.md owes for the fast routes is on no line of the unit and is ORCH-2249's row. THE WHOLE SUITE OF THE JOINED TREE 87409bf615d504aac232eb4ec91406a73ce1ba90 (co-final-product-428-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33469, 'xfailed': 12, 'skipped': 59} failed 0.",
+  "where": "rewrite/spec/commands/gate-release.md"
+ },
+ {
+  "id": "co-final-product-428-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "(T3) of the pass's ruling, tests alone, each red first by its row: on a fast route the spike cell's gate line and release-close line name the hold's step and not the story's run (the row spike-cell-line-names-the-holds-step); the hotfix kind's merge-open cell names no step (the row hotfix-merge-open-cell-names-no-step). THE WHOLE SUITE OF THE JOINED TREE 87409bf615d504aac232eb4ec91406a73ce1ba90 (co-final-product-428-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33469, 'xfailed': 12, 'skipped': 59} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_428_round.py; next/tests/unit/co_final_product_428_breaks.json"
+ },
+ {
+  "id": "co-final-product-428-C2-4",
+  "outcome": "fixed",
+  "what_was_done": "(T4) of the pass's ruling: the two branches no call could reach behind the early return for the hotfix kind left ::_story_way_out and the comments say what holds each line; the landed rows anchored on that text were anchored again in their old and new alone (five of the 418 table, one of the 299 table); both tables are held by the breaks tool. THE WHOLE SUITE OF THE JOINED TREE 87409bf615d504aac232eb4ec91406a73ce1ba90 (co-final-product-428-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33469, 'xfailed': 12, 'skipped': 59} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py::_story_way_out; next/tests/unit/co_final_product_418_breaks.json; next/tests/unit/co_final_product_299_breaks.json"
+ },
+ {
+  "id": "ORCH-2196",
+  "outcome": "fixed",
+  "what_was_done": "THE TAKING-OUT STANDS UNDER THE RUN'S LOCK, ON THE FAST ROUTES ALONE ((N2), (N3), (N4) of the pass's ruling): it stands at the head of state/surveys/story.py::survey_begin, behind the lock the frame's begin took and before the story's admission, a checked end that releases the lock; ::_story_waits writes nothing, and on a standard product or feature cycle it answers the base's sentence before begin is reached. MEASURED BY THE REPORT through the real launcher, 20 cells on each of three trees (U/.check/co-final-product-428-r2-report/out/lock-read-by-signature.txt): on the last mark, in the three fast shapes alike, with a foreign live run or the story's own earlier run holding the cycle's lock the run answers `the lock is held by a live run: ...` and nothing is written (on the first run's last mark the story was taken out beside the other run's lock, with no run begun); with no run alive the story is taken out under a run of its own that ends checked and leaves no lock; the other run released, the same command takes the story out; the four standard cells equal the base whole; the hotfix cells equal the first run's last mark. Two tests and two rows hold the two conditions, each red first (standard-route-takes-the-story-out, the-taking-out-runs-before-the-lock). THE WHOLE SUITE OF THE JOINED TREE 87409bf615d504aac232eb4ec91406a73ce1ba90 (co-final-product-428-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33469, 'xfailed': 12, 'skipped': 59} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py::survey_begin, ::_story_waits, ::_fast_route; next/tests/unit/test_co_final_product_428_round.py; next/tests/unit/co_final_product_428_breaks.json"
+ },
+ {
+  "id": "co-final-product-428-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The taking-out moved from ::survey_settle to the head of ::survey_begin, before the admission, so that a story taken out admits nothing. PLAYED BY THE REPORT in the cell with no worktree laid, on the last mark, in the three fast shapes: after the story's run the closure reads closed and descoped, no branch story/<story> stands, git's worktrees are as before and the closure's delivery reads as before the run; what stays is the run's own ended record, one for each typing. The test test_the_taken_out_story_admits_nothing and the row the-taking-out-back-below-the-admission hold it; the callers' pin names ::survey_begin. THE WHOLE SUITE OF THE JOINED TREE 87409bf615d504aac232eb4ec91406a73ce1ba90 (co-final-product-428-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33469, 'xfailed': 12, 'skipped': 59} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py::survey_begin, ::survey_settle; next/tests/unit/test_co_final_product_428_round.py; next/tests/unit/test_fix_frame_descope_pr.py"
+ },
+ {
+  "id": "co-final-product-428-r2-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "One reading of the fast routes, state/surveys/verify.py::fast_route (new, beside ::_route_of), read by ::_story_way_out, by state/surveys/story.py::_fast_route and by the guard of state/preconditions.py::_row_verify_ready; no answer moved by it (the kept play: the first run's last mark against the last mark, 65 of 65 cells equal whole). The function and the guard are places of the unit's own files that (S) of the ruling does not name by function: RULED IN by the orchestrating session at 03:10 on 2026-12-10; the one independent look held that no answer moves by them. THE WHOLE SUITE OF THE JOINED TREE 87409bf615d504aac232eb4ec91406a73ce1ba90 (co-final-product-428-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33469, 'xfailed': 12, 'skipped': 59} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py::fast_route; next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py::_fast_route; next/plugins/vsdd-factory/py/vsdd/state/preconditions.py::_row_verify_ready"
+ },
+ {
+  "id": "co-final-product-428-r2-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "TESTS' STRENGTH ALONE (the second confirmer's entry of the ruled pass; minor; the product is right and nobody is misled): tests/unit/test_co_final_product_428_round.py::test_the_fast_route_readings_agree_on_the_five_shapes walks its maintenance and hotfix shapes on a route already fast, so the kind side of the one predicate is held by the landed 418 test alone; the docstrings of ::fast_route and ::_fast_route cite the shapes test for all five. Its rider for the close-out's last tests pass stands in the unit's for-leftovers folder. The rider carries two points more, the one independent look's, both tests' strength: the 418 round file's settled hotfix cell no longer pins that the verify step is absent from the verify-ready line; the feature-kind and empty-route sides of the one reading are held only by a landed file off the unit's line. THE WHOLE SUITE OF THE JOINED TREE 87409bf615d504aac232eb4ec91406a73ce1ba90 (co-final-product-428-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33469, 'xfailed': 12, 'skipped': 59} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_428_round.py; next/tests/unit/co_final_product_428_breaks.json"
+ },
+ {
+  "id": "ORCH-2197",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT THIS UNIT'S: (N5) of the pass's ruling: nothing of the hotfix kind was built, and the hotfix cells equal the first run's last mark. ITS ONE PLAY WAS MADE BY THE UNIT'S REPORT, on the orchestrating session's word (U/.check/co-final-product-428-r2-report/tools/test_zz428r2_hotfix2.py, cell F; equal on the unit's base and on its last mark): on a cycle of the hotfix kind opened by a critical request through the real feature survey (hotfix-1.2.1), one story admitted and not delivered: the feature survey hands the story's unit (exit status 0); with the frame's decision blocked.feature settled descope by the person's own command, the next feature survey takes the story out and closes the cycle with no release (the request dropped). THE STOP ENDS THERE: the finding's sentence that no command of 1.0 ends it holds only in a cycle whose kind was flipped by hand, a shape no project reaches. WHAT IS LEFT IS WORDS: the two lines and the two pages say on the hotfix kind that no step takes the story out. BY THE ORCHESTRATING SESSION'S WORD OF 03:10 ON 2026-12-10 it is a words entry for a spec call (the two pages), its rider placed at the unit's stacking; the product's own two lines say the same sentence and are a product entry's. The frame's decision was opened the way the landed tests open it; whether the frame's own runs open it there is not shown by the play. THE WHOLE SUITE OF THE JOINED TREE 87409bf615d504aac232eb4ec91406a73ce1ba90 (co-final-product-428-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33469, 'xfailed': 12, 'skipped': 59} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py::_HOTFIX_LIMIT; next/plugins/vsdd-factory/py/vsdd/state/preconditions.py::_open_story_clause; rewrite/spec/commands/gate-release.md; rewrite/spec/workflows/verify.md"
+ },
+ {
+  "id": "ORCH-2198",
+  "outcome": "left-for-builder",
+  "what_was_done": "The run's process (no row of the product): two stops handed on as ordinary entries and built over; a table off the lines changed with no path line and one other row's bytes with it; the round's line did not hold the landed tests that read the changed answer or walk for the rule's callers; the second confirmer's outcome file is empty; 13 lines started detached. THE WHOLE SUITE OF THE JOINED TREE 87409bf615d504aac232eb4ec91406a73ce1ba90 (co-final-product-428-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33469, 'xfailed': 12, 'skipped': 59} failed 0.",
+  "where": "the run wf_9e29ee4b-060"
+ },
+ {
+  "id": "ORCH-2249",
+  "outcome": "left-for-builder",
+  "what_was_done": "A spec entry behind the unit's stacking: rewrite/spec/commands/survey.md says of every route that a story a decision descoped is refused and nothing is written; on the unit that holds on a standard cycle and no longer on a fast route, where the story's own run takes the story out under the run's lock (the report's lock play). The page is on no line of the unit ((T5) of the pass's ruling) and holds 16,363 of the lint's 16,384 bytes: the room first. Its rider stands in the unit's for-leftovers folder. THE WHOLE SUITE OF THE JOINED TREE 87409bf615d504aac232eb4ec91406a73ce1ba90 (co-final-product-428-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33469, 'xfailed': 12, 'skipped': 59} failed 0.",
+  "where": "rewrite/spec/commands/survey.md"
+ },
+ {
+  "id": "ORCH-2250",
+  "outcome": "left-for-builder",
+  "what_was_done": "The run's process (no row of the product): one break applied by hand in the unit's worktree and one `git checkout --` with no path there by the first fixer (nothing written by it; the worktree equals the last mark byte for byte); the second fixer's scratch tree made by a tar of the worktree without its .git; five lines started detached and eight bare sleeps of a minute or more; both confirmers' notes written into the session's scratchpad and removed. No start of the real claude program, no removal by pattern, no signal, no git config without --file. THE WHOLE SUITE OF THE JOINED TREE 87409bf615d504aac232eb4ec91406a73ce1ba90 (co-final-product-428-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33469, 'xfailed': 12, 'skipped': 59} failed 0.",
+  "where": "the run wf_b33637a7-181"
+ },
+ {
+  "id": "ORCH-2259",
+  "outcome": "left-for-builder",
+  "what_was_done": "THE ONE INDEPENDENT LOOK'S FINDING (minor; the look answered CONFIRMED and this is no stop): on a fast route the story's own run typed again after the story is out runs the taking-out again under a new run's lock: the closure's closed time moves to the later typing and, in pr mode, the pull request is asked for again (read from the code by the look, not played; the unit's first run behaved the same; the base never wrote). Its rider for the close-out stands in the unit's for-leftovers folder, the measure first. THE WHOLE SUITE OF THE JOINED TREE 87409bf615d504aac232eb4ec91406a73ce1ba90 (co-final-product-428-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33469, 'xfailed': 12, 'skipped': 59} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py::survey_begin; next/plugins/vsdd-factory/py/vsdd/state/surveys/units.py::descope"
+ }
+]

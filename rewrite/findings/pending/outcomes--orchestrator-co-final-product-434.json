@@ -1,0 +1,68 @@
+[
+ {
+  "id": "ORCH-1362",
+  "outcome": "fixed",
+  "what_was_done": "`vsdd status` and `vsdd status --json` name a release decision of an open cycle that reads stale as a problem line with its remedy, where the status's own next step is the verify workflow: the commit the cycle was verified at and, single project, the record's ref with the commit it names now (`names no commit` with the reader's code where git cannot resolve it), at a hub the hub head the decision is measured by; in every other world (another next step, a closed cycle, a hub whose head cannot be measured) the check prints nothing; measured by the report of the second pass on exports of the base and of the last mark through the real dispatcher (the kept ten worlds): the line stands in the three worlds where the survey typed as printed exits 0 (local delivery, pull-request delivery, a ref git cannot resolve) and in none of the seven others; in all ten the rest of the status, both exit statuses, `vsdd status --fix` and the survey's own answer equal the base's. The page's row `release` says it (9,242 bytes). THE WHOLE SUITE OF THE JOINED TREE 2db15bd403f91831e533f1621e5e80b991b213b9 (co-final-product-434-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33469, 'xfailed': 12, 'skipped': 59} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py::_check_release, ::_hub_release_head, _CHECK_IDS; next/tests/unit/test_co_final_product_434_round.py; next/tests/unit/co_final_product_434_breaks.json; rewrite/spec/commands/status.md"
+ },
+ {
+  "id": "co-final-product-434-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "A released and closed cycle's decision is named never (the first round's second pass, ruled in by (H1)), and the check reads only what it judges (the second pass, (T3)): the candidates come from the release records' file names, each candidate's own cycle record is read, no record of another cycle is parsed; a cycle record or a closed cycle's release record that does not parse takes the check down in no world; tests and rows hold each condition (the breaks tool by the report: 12 of 12 held). THE WHOLE SUITE OF THE JOINED TREE 2db15bd403f91831e533f1621e5e80b991b213b9 (co-final-product-434-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33469, 'xfailed': 12, 'skipped': 59} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py::_check_release; next/tests/unit/test_co_final_product_434_round.py; next/tests/unit/co_final_product_434_breaks.json"
+ },
+ {
+  "id": "co-final-product-434-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "At a hub whose head is measured the line names the hub head and the commit the cycle was verified at (the first round's second pass; test_a_hub_names_the_hub_head; a mirror test holds the check's reading of the hub head equal to the decisions module's in four states). THE WHOLE SUITE OF THE JOINED TREE 2db15bd403f91831e533f1621e5e80b991b213b9 (co-final-product-434-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33469, 'xfailed': 12, 'skipped': 59} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py::_check_release, ::_hub_release_head; next/tests/unit/test_co_final_product_434_round.py"
+ },
+ {
+  "id": "co-final-product-434-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "Tests alone: in the round's file each verify run of the local and the pull-request worlds keeps its own whole second (four steps past the second, each with the comment that says why: run starts are whole seconds and runs of one start are ordered by their random ids; the tie itself is ORCH-2184, ruled after 1.0; the landed helpers take no stamp). Measured by the report: the file alone 24 times through the queue on the last mark's export, 24 green (20 passed each); on the first round's last mark it read red in 6 of 24. THE WHOLE SUITE OF THE JOINED TREE 2db15bd403f91831e533f1621e5e80b991b213b9 (co-final-product-434-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33469, 'xfailed': 12, 'skipped': 59} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_434_round.py"
+ },
+ {
+  "id": "co-final-product-434-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "THE STOP IS CURED: the release line is printed only where the object the checks are handed holds a next step of kind workflow and command verify ((N2)), and at a hub whose head cannot be measured the check prints nothing ((N3)); measured by the report of the second pass on exports of the base and of the last mark through the real dispatcher (the kept ten worlds): the line stands in the three worlds where the survey typed as printed exits 0 (local delivery, pull-request delivery, a ref git cannot resolve) and in none of the seven others; in all ten the rest of the status, both exit statuses, `vsdd status --fix` and the survey's own answer equal the base's; on the first round's last mark the line stood in eight worlds and the named step was refused in five of them. The second round added the mirror test and the silence of a failed check to the unit-weight test, with their rows. THE WHOLE SUITE OF THE JOINED TREE 2db15bd403f91831e533f1621e5e80b991b213b9 (co-final-product-434-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33469, 'xfailed': 12, 'skipped': 59} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py::_check_release; next/tests/unit/test_co_final_product_434_round.py; next/tests/unit/co_final_product_434_breaks.json"
+ },
+ {
+  "id": "ORCH-2227",
+  "outcome": "fixed",
+  "what_was_done": "The wider class is closed by the same gate: no line names a step the product refuses when the step is typed as printed, in any of the ten worlds (the hub with a member moved, a member that is no git checkout, a member not cloned, a cycle open beside a released one, the plan unit open again among them: no release line there; the survey's answer equals the base's in each). THE WHOLE SUITE OF THE JOINED TREE 2db15bd403f91831e533f1621e5e80b991b213b9 (co-final-product-434-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33469, 'xfailed': 12, 'skipped': 59} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py::_check_release; next/tests/unit/test_co_final_product_434_round.py"
+ },
+ {
+  "id": "co-final-product-434-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Tests and rows alone (the pass's second round): the three conditions of the rebuilt listing each have a unit-weight test and a row that holds alone (a corrupt record of another kind beside the release record; a cycle without a release record is never tried; a release decision laid in the standing cycle is named never). THE WHOLE SUITE OF THE JOINED TREE 2db15bd403f91831e533f1621e5e80b991b213b9 (co-final-product-434-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33469, 'xfailed': 12, 'skipped': 59} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_434_round.py; next/tests/unit/co_final_product_434_breaks.json"
+ },
+ {
+  "id": "ORCH-2228",
+  "outcome": "left-for-builder",
+  "what_was_done": "The process finding of the unit's first round (no product line): its second fixer built over the first confirmer's stop; the build was ruled in by (H1) of the second pass's ruling and no further build over a stop was made in this pass. Nothing is built. THE WHOLE SUITE OF THE JOINED TREE 2db15bd403f91831e533f1621e5e80b991b213b9 (co-final-product-434-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33469, 'xfailed': 12, 'skipped': 59} failed 0.",
+  "where": "the run wf_ec371edc-b25 (task wexkm9jof)"
+ },
+ {
+  "id": "ORCH-2260",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT MEASURED, a finding of the report: the release line names the stale release decision of every open cycle while its one step verifies the cycle the survey picks; where two cycles are open (a hotfix cycle beside a product cycle) it is not measured whether the step reaches the decision the line speaks of: the report's one try at such a world was refused by the cycle's own door. Its rider (the measure first) is placed at the stacking for a round behind this unit. THE WHOLE SUITE OF THE JOINED TREE 2db15bd403f91831e533f1621e5e80b991b213b9 (co-final-product-434-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33469, 'xfailed': 12, 'skipped': 59} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py::_check_release"
+ },
+ {
+  "id": "ORCH-2261",
+  "outcome": "left-for-builder",
+  "what_was_done": "AFTER 1.0 by the report's reading (code shape alone; nobody is misled): the check reads two underscore names of state/decisions.py, tells a release record by its file name itself and carries a private copy of the hub head's reading, held equal by one test; the public reader in state/decisions.py is a later round's by (T1) of the pass's ruling. Its rider stands in the join folder's after-1-0/ for the orchestrating session's hand. THE WHOLE SUITE OF THE JOINED TREE 2db15bd403f91831e533f1621e5e80b991b213b9 (co-final-product-434-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33469, 'xfailed': 12, 'skipped': 59} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py::_check_release, ::_hub_release_head; next/plugins/vsdd-factory/py/vsdd/state/decisions.py"
+ },
+ {
+  "id": "ORCH-2262",
+  "outcome": "left-for-builder",
+  "what_was_done": "The process finding of the pass's run (no product line): 372 tool calls and 269 Bash commands by four agents in two rounds; the first fixer queued its first temp root for the remover while a run still wrote in it and lost that run's logs; both confirmers wrote a notes file into the orchestrating session's scratchpad before their temp root stood; one removal fed from find in the worktree (the fixer's own compiled-cache folders); 11 detached starts; no git config without --file, no signal, no start of the real claude program, no worktree copy. Nothing is built. THE WHOLE SUITE OF THE JOINED TREE 2db15bd403f91831e533f1621e5e80b991b213b9 (co-final-product-434-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33469, 'xfailed': 12, 'skipped': 59} failed 0.",
+  "where": "the run wf_80971c0c-feb (task wrfjuu3mp)"
+ }
+]

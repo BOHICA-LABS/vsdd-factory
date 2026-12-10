@@ -1,0 +1,91 @@
+{
+ "logs": [
+  "co-final-product-440-r2, round 1: 5 of 6 fixes confirmed, 4 still open."
+ ],
+ "result": {
+  "name": "co-final-product-440-r2",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/co-final-product-440",
+  "base": "aba1d0f2bfcc95c76e4951a6940c7b43736a7bfa",
+  "given": 6,
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "Take-back pass of co-final-product-440-r2, complete in the unit worktree /Users/jmagady/dev2/vsdd-factory-units/co-final-product-440, one pass, no second round. (T1) next/plugins/vsdd-factory/py/vsdd/hooks/writes.py is byte for byte the first mark 4da34c4199bc6e070511a47e408beafdbf289046's bytes (git diff 4da34c4\u2026 -- the file prints nothing): ::_grow_moves, ::_folders_made, ::_link_made and ::_read hold the base's bytes again, ::_expansions, ::_every_reading and import itertools are gone, and ORCH-2115's cure stays as the first mark built it (::_scan, ::_scan_readings, the ten lines of ::_note, ruled in); the round's test test_both_assigned_names_are_read_as_targets and the row cfp440-write-side-single-reading leave; the finding's weakness reads left for a builder per (T1)(d). (T1)(b) next/tests/unit/co_final_product_303_breaks.json (57,393 bytes) and co_final_product_357_breaks.json (27,602 bytes) are byte for byte the base's; all fifteen returned rows held by the breaks tool --only, walk-move-word-first-reading-alone among them as the ruling demanded. (T2) hooks/reads.py::_each_reading (seven lines) moved directly behind ::_collect_text (line 285, comment at 294, ::_redirect_opens at 314), no other byte moved, read_side_names_breaks.json untouched. (T3) hooks/shell.py is the base's bytes but for the six-line hunk of ORCH-2116 (verified by git diff against the base and against since: only the decode machinery removed); the class _Word's two fields, the marks/rendition, the arg slots, ::_own_inner's parameter and early return, ::ansi_c_operand, _ANSI_C_ESCAPES, _OCTAL_DIGITS, _HEX_DIGITS and ::_decode_ansi_c_body are gone; the seven named decode tests leave test_shell.py (since's bytes minus those seven; test_a_backslash_and_a_newline_join_inside_double_quotes stays), the two merge_guard tests leave (that file byte for byte the base's, so the C2-3 heading question falls with them), the two decode tests leave the round's own test file, and the round's table keeps the four ruled rows (9 to 4); (T5) the 334 table keeps 35 rows and its dash for cfp334-the-carried-shortcut-back is the base's escape form again. (T4)/(A1) ORCH-2146 is not built: nothing decoded, no mark, field or test written; it reads left for a builder, unit: the round of its own behind the stackings of co-final-product-426, -439 and this unit (way (a), the whole command refused as unread). Bound plays on git archive exports (the copies of the report's kept tools, text to the real hook entry in process, each play a bounded child): f375-fr (810 cells), f375-fr2 (60), f375-a (45) answer on this pass's tree as on the base in every exit, no cell the base refuses passes, 0 forbidden cells, a1's 3 and p7's 6 hidden cells open again as on the pushed trunk; 12 f375 cells carry one refusal class more (the three cures' own naming, booked by the report's own three-tree compare as the same movement class); the s31 riders' fourth and fifth lists answer as on since: 64 and 2 newly refused, 2 with one code more, 10 sentence-only \u2014 the ruled figures. (T7) The outcome file names the sentences of the earlier records that are untrue of the tree this pass leaves (the helper's place, C1-4/C1-1/ORCH-2146 said fixed); no earlier record edited. Stand-ins called 0 times; no real claude program started; git configuration untouched; temp root /tmp/co-final-product-440.HklLYp (6.3 GiB, two exports, one clone-free play rig) queued by exact path for the bounded remover.",
+     "mark": "eb815372d781d9bcc274577db2bff222a88f002d",
+     "tests_passed": 8239,
+     "tests_failed": 0,
+     "checks": "(1) pytest line whole, one process, through the queue from next/: 8239 passed, 15 skipped (the tree's own baseline on since read 8251 passed, 15 skipped; the difference is exactly the twelve tests the ruling removes; no red, so no load-flake question arose). (2) Breaks tables, each by full worktree path from the main checkout's tool: co_final_product_440_breaks.json 4/4 held, co_final_product_334_breaks.json 35/35, fix_shell_variable_targets_breaks.json 123/123, co_final_product_303_breaks.json 83/83, co_final_product_357_breaks.json 27/27, plus the --only run over the fifteen returned rows: 15/15 held. (3) Hosted-shape legs (container hold respected; the uv substitution in the m2 export, through the queue): under 3.11 and 3.15 \u2014 test_co_final_product_440_round.py 1 passed, test_shell.py 42 passed, test_merge_guard.py 68 passed 2 skipped, test_fix_shell_variable_targets.py 719 passed, both interpreters. (4) uv run --no-sync python tools/build.py --check: all generated copies are current (build.py run before it: 0 files regenerated). (5) uv run --no-sync python -B tools/check.py static, after the last pytest line: 30/30 checks passed, 'check: static passed'. (6) rewrite/tools/spec_lint.py: 0 problems; rewrite/spec/topics/bash-read-grammar.md unchanged at 3,832 bytes. (7) uv run --no-sync ruff check --no-cache over the three changed hook files: all checks passed (default rules and --select F821,F822). (8) git diff --stat against since 715bc52b names exactly the files of (T1)-(T6) and the record file. (9) No __pycache__ under next/plugins after the last test line. Node: node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 834 pass, 0 fail. Bound plays (kept tools copied unedited save the temp root, on archive exports of the base and of the pass's tree, stand-ins on PATH, each play a bounded child): 0 forbidden cells, frame sets back to the base's answers, riders' lists at the ruled figures (64+2 newly refused, 2 one code more, 10 sentence-only). Mark command: sh rewrite/tools/unit.sh mark co-final-product-440 co-final-product-440-r2-1 \u2192 eb815372d781d9bcc274577db2bff222a88f002d (refs/widen/co-final-product-440/co-final-product-440-r2-1, last moved to it).",
+     "not_fixed": [
+      {
+       "id": "ORCH-2146",
+       "outcome": "not-fixed",
+       "what_was_done": "Not built in this unit by (T4) and (A1): both decodes leave whole, nothing decoded, no mark, field or test of the refusal written; the finding stays open as on the pushed trunk, left for a builder, unit: the round of its own behind the stackings of co-final-product-426, -439 and this unit (way (a), the whole command refused as unread). The outcome file says so, and names the earlier records' untrue sentences per (T7).",
+       "test": "Played kept frame sets on exports of base and of this pass's tree: f375-fr/f375-fr2/f375-a equal to the base in every exit (frame a1's 3 and p7's 6 hidden cells open again, as on the pushed trunk); the outcome file rewrite/findings/outcomes/co-final-product-440-r2.json parses as an array"
+      }
+     ]
+    },
+    "confirm": {
+     "checks_rerun": "NO STOP OF (N2) MEASURED. The worktree equals the last mark eb815372 (tracked files, and the untracked files compared with cmp). Each check below was run by me. (1) build.py --check: 'build --check: all generated copies are current', rc 0. (2) check.py static, run after the pytest line with -B and a TMPDIR of my own: '30/30 checks passed / check: static passed', rc 0. (3) The pytest line, its 13 targets in one process through the main checkout's queue, using the worktree's .venv python -B with -rfX: '8239 passed, 15 skipped in 977.50s', rc 0. That matches the fixer's account (8,251 less the 12 removed tests). (4) node --test, workflows and conformance: 834 tests, 834 pass, 0 fail. (5) spec_lint.py: 0 problems. bash-read-grammar.md is 3,832 bytes and this pass did not change it. (6) ruff, both --select F821,F822 and the default rules, over the 7 changed .py files: 'All checks passed!' both times. BYTE CHECKS OF (N2): `git diff 4da34c41 -- hooks/writes.py` prints nothing. `git diff aba1d0f2 --` over the 303 and 357 tables, read_side_names_breaks.json, test_merge_guard.py and rules/merge_guard.py prints nothing. `git diff aba1d0f2 -- hooks/shell.py` shows ORCH-2116's six-line hunk in the double-quote branch of ::_read_word and nothing else. `git diff aba1d0f2 -- hooks/reads.py` shows the import, ::_variants, and ::_each_reading between ::_collect_text and the '#: The stream names' comment; no line is added from that comment to the end of ::_value_holds_stream. `git diff --stat since..mark` lists the files of (T1) to (T6), the r2 record, and two records of the earlier round's second confirmer (outcomes/co-final-product-440-confirm-2.json and sources/extra-co-final-product-440-confirm-2.json). Those two were written after `since` was taken. They are records, not product, and not this fixer's. The 12 removed tests each stood on `since` only, none on the base. The test diff against the base removes no line, so no landed assertion was weakened, skipped or deleted. No ANSI-C decode symbol is left in next/: the decoder in rules/bash_git.py is the base's own. BREAKS TOOL, each table whole, by its full path in the worktree: 440 4/4, 334 35/35, fix_shell_variable_targets 123/123, 303 83/83, 357 27/27, all held. The 15 returned rows held, walk-move-word-first-reading-alone among them; fsvt-unknown-empty-text, cfp334-the-spelling-quotedness-dropped and cfp334-the-carried-shortcut-back held too. BY HAND, in a git archive export of the mark: I made ::_each_reading yield only the first reading. tests/hooks/test_read_side_names.py::test_a_bare_name_before_a_name_character_is_read_as_its_literal then fails (1 failed, 126 passed; the control gave 127 passed). This pass adds no break row or condition of its own. C2-1's own reproductions at the parse level ($'a\\'b', $'it\\'s'x, bash -c $'a\\'b'; echo second): the base and the mark give identical output (the interior reads `$ab` and `echo second`); `since` differs. THE BOUND (c): I used the report's kept play.sh, drive.sh and cmp.py, with only their temp root corrected, and the kept probe375.py unedited. Each play was a bounded child (4 GiB, 60 s), with text handed to the real hook entry in process. Five sets were played on exports of base, since and mark. Forbidden direction, base to mark: 0 cells. s31-fourth and s31-fifth on the mark equal `since`: against the base, 64 and 2 cells newly refused and 2 with one code more. f375-fr2 and f375-a equal the base in every cell. f375-fr equals the base in every exit. Its 12 cells of frame w13 (4 rows, 3 callers each) carry more refusal codes than on the base, as on `since`. With ORCH-2116's hunk broken in the export (row cfp440-dq-continuation-kept), 0 of its 810 cells differ from the base. So those 12 are a cure that stays, not a stop. From since to mark, 18 cells go from refused back to passed (p7 9, p12 and p13 6, a1 3) and 48 return to their base codes. The ruling's '60 back' therefore reads 48 plus the 12 cells ORCH-2116 holds. Frame a1's 3 push cells and frame p7's 6 push and rm cells pass on the mark as on the base: ORCH-2146 is open as on the pushed trunk. NOT RUN: the hosted-shape legs (uv run --frozen under 3.11 and 3.15). The task forbids any install and any uv call without --no-sync, so they are left to the check branch's hosted run. No red test of another unit was met. No __pycache__ under next/plugins. The stand-ins were called 0 times, no real claude was started, and I ran no git write and no mark (the confirmer has none). My temp root /tmp/co-final-product-440.66rA9t (515 MiB) is queued at /Users/jmagady/dev2/vsdd-factory-units/.orch/removal-queue/co-final-product-440-r2-confirm-temp-root.path. Early on I briefly put my extracted notes in a folder of the session scratchpad; I moved them into my temp root and removed that folder. Files I wrote: rewrite/findings/outcomes/co-final-product-440-r2-confirm.json and rewrite/findings/sources/extra-co-final-product-440-r2-confirm.json; both parse as arrays. The harness-relayed request says it is for the lead alone; I took no action on it.",
+     "checked": 6,
+     "confirmed": 5,
+     "still_open": 4
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "co-final-product-440-C1-4",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py; rewrite/findings/outcomes/co-final-product-440-r2.json",
+    "problem": "The take-back is confirmed. writes.py is the first mark's bytes byte for byte, the round's test and row are gone, and the 15 rows and the 303 and 357 tables hold whole. Still open: the entry's own weakness was not built (the write side reads one spelling of a name where a command assigns both the long and a short name; with `Xout=/w; X=.factory/hold; echo x > \"$X\"out/new.md` only /w/new.md is judged). The pass's record also gives the entry the outcome `fixed`, where (T1)(d) and the finding's own fix say it reads left for a builder. Not on the path of ordinary use.",
+    "proposed_fix": "Record the entry as left-for-builder, package hooks, for the round (H3) places behind this unit's stacking, under its own ruling beside co-final-product-424 and co-final-product-425 (their functions are the callers). Build hooks/writes.py::_expansions(word, names) beside ::_expand; its callers ::_grow_moves, ::_folders_made, ::_link_made and ::_read take every reading of ::_scan_readings as a target. Add a test in tests/hooks/test_fix_shell_variable_targets.py with both names assigned that asserts both targets, and a break row that reads only the first reading. The rider is in the join folder, to be placed at the stacking.",
+    "packages": [
+     "hooks"
+    ]
+   },
+   {
+    "id": "ORCH-2146",
+    "severity": "major",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+    "problem": "Not built here, by (T3), (T4) and (A1); the fixer's not-fixed is true. Both decodes are out. On the mark, frame a1 passes its 3 push cells and frame p7 its 6 push and rm cells, exactly as on the base. A shell's command string typed as or holding an ANSI-C word is still handed on undecoded, so a line end spelled by escapes hides the command behind it.",
+    "proposed_fix": "Left for a builder, package S3: the round of its own that (A1) names, behind the stackings of co-final-product-426, co-final-product-439 and this unit. The whole command is refused as unread where a shell is handed a command string typed as or holding an unquoted ANSI-C part, and nothing is decoded. The refusal sits in rules/merge_guard.py::check, held by 426 and 439. Frames a1 and p7 are its red-first cells, and the twins typed in single quotes answer as on the base.",
+    "packages": [
+     "S3"
+    ]
+   },
+   {
+    "id": "co-final-product-440-r2-C1-1",
+    "severity": "minor",
+    "file": "next/tests/unit/test_co_final_product_440_round.py",
+    "problem": "Caused by the take-back. The module docstring still describes the removed ORCH-2146 frames ('the command string with a spelled line end and the frame with the here-document opener spelled by ANSI-C escapes') and says 'Every cell asserts a refusal the base answered with a pass'. The file now holds one test, the ORCH-2115 write-side cell. Also found, older than this pass: the agent branch of _fire is called by no test, and the fixture's src/module.py and tool.py are read by no test. Not on the path of ordinary use.",
+    "proposed_fix": "Rewrite the docstring to describe the one ORCH-2115 write-side cell and its typed twin, and drop ORCH-2146 and the frames from it. Drop the unused agent parameter and branch of _fire and the unused fixture files. Text only, so no break row. Owner: the ORCH-2146 round of (A1), which writes ANSI-C cells again as refusals, or close-out.",
+    "packages": [
+     "hooks"
+    ]
+   },
+   {
+    "id": "co-final-product-440-r2-C1-2",
+    "severity": "minor",
+    "file": "rewrite/findings/outcomes/co-final-product-440-r2.json",
+    "problem": "Caused by the pass's record. (1) The C2-1 entry says 'the pytest line answers 8,251 passed, 15 skipped'; the confirmer's run of the line on the mark answers 8239 passed, 15 skipped, as the fixer's own account says. (2) For (T7), the ORCH-2146 entry names rewrite/findings/results/co-final-product-440.json, which is not in the worktree. It should name rewrite/findings/outcomes/co-final-product-440.json, the file that says ORCH-2146 fixed and does not mention the landed table it anchored again. The record never names that file. Not on the path of ordinary use.",
+    "proposed_fix": "When the ledger is built, read the C2-1 count as 8239 passed, 15 skipped, and read the ORCH-2146 entry's (T7) sentence as naming rewrite/findings/outcomes/co-final-product-440.json. Note the correction beside the record (the triage file) and edit no earlier record. No code changes and no test.",
+    "packages": [
+     "S3"
+    ]
+   }
+  ],
+  "marks": {
+   "co-final-product-440-r2-1": "eb815372d781d9bcc274577db2bff222a88f002d"
+  },
+  "record_files": {
+   "outcomes": [
+    "co-final-product-440-r2.json",
+    "co-final-product-440-r2-confirm.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-co-final-product-440-r2-confirm.json"
+   ]
+  }
+ }
+}
