@@ -46,10 +46,10 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest]
         python: ["3.11", "3.15"]   # the roster's floor; the newest stable CPython
-        part: [unit-1, unit-2, unit-3, unit-4, unit-5, unit-6, unit-7, unit-8, hooks-1, hooks-2, hooks-3, hooks-4]
+        part: [unit-1, unit-2, unit-3, unit-4, unit-5, unit-6, unit-7, unit-8, unit-9, hooks-1, hooks-2, hooks-3, hooks-4]
         exclude:
-          # macOS runs the twelve parts on the floor Python only (CI-10): a
-          # second Python there is twelve more legs of about 34 to 43 minutes
+          # macOS runs the thirteen parts on the floor Python only (CI-10): a
+          # second Python there is thirteen more legs of about 34 to 43 minutes
           # (the macOS legs of check/10), and ubuntu already holds the newest
           # stable CPython.
           - os: macos-latest
@@ -125,7 +125,30 @@ jobs:
           # test_co_final_product.py and test_co_final_product_0.py among
           # them — in no part until a word is added, as test_f.py is for the
           # 2026-12-07 cut. L1 refuses a file of such a name the day it is
-          # added (`falls in no part`): none runs in no leg unseen.
+          # added (`falls in no part`): none runs in no leg unseen. The split
+          # of unit-8 (ORCH-2269, 2026-12-10): its hosted macOS leg of run
+          # 48513696398 (check/22) was cancelled at the bound of 75 with its
+          # pytest line at 97 per cent and no failure, 3,600 of 3,708 cases
+          # shown; the same leg of run 48478930774 (check/21) had ended at
+          # 73.1 minutes of test time, the part more than twice the 32.6 the
+          # cut of 2026-12-09 measured for it. The cut stands at the first
+          # digit behind test_co_final_product_: unit-8 keeps the 3* products;
+          # the new part unit-9 takes the 4* to 9* products and the seed r
+          # with the test_d names, so the two words take together exactly the
+          # names the one word [3-9r]* took, each name once, and the names
+          # the cut of 2026-12-09 leaves in no part stay in no part. Measured
+          # on the two runs' progress lines against the order collected on
+          # the check/22 commit: the 3* products about 41 minutes of the leg,
+          # the 4* to 9* products about 16, the test_d names 17 or more
+          # (about 16 to 17 on the run that ended): about 41 minutes for
+          # unit-8 and, an estimate until a hosted run measures it, about 33
+          # for unit-9. In both runs one stretch of 1,214 seconds lies
+          # between the 2,016th and the 2,088th case of the leg, cases of the
+          # products 37, 384, 387, 38, 390, 392 and 395: a case of unit-8
+          # waits about twenty minutes on macOS and passes; without that wait
+          # unit-8 measures about 21 minutes. The leg's pytest line prints its
+          # slowest cases since this cut (--durations), so the next hosted log
+          # names the case that waits.
           - part: unit-1
             tests: "tests/unit/test_[!c-z]*.py tests/unit/test_c[!o]*.py tests/unit/test_co[!_]*.py tests/unit/test_co_[!f]*.py tests/unit/test_co_final_product_1*.py"
           - part: unit-2
@@ -141,7 +164,9 @@ jobs:
           - part: unit-7
             tests: "tests/unit/test_co_final_product_2*.py"
           - part: unit-8
-            tests: "tests/unit/test_co_final_product_[3-9r]*.py tests/unit/test_d*.py"
+            tests: "tests/unit/test_co_final_product_3*.py"
+          - part: unit-9
+            tests: "tests/unit/test_co_final_product_[4-9r]*.py tests/unit/test_d*.py"
           - part: hooks-1
             tests: "tests/hooks/test_[!f-z]*.py tests/hooks/test_f[!i]*.py tests/hooks/test_fi[!x]*.py tests/hooks/test_fix_[!s]*.py"
           - part: hooks-2
@@ -172,7 +197,7 @@ jobs:
         run: |
           shopt -s failglob
           LC_ALL=C
-          uv run --frozen --python "${{ matrix.python }}" pytest -q ${{ matrix.tests }}
+          uv run --frozen --python "${{ matrix.python }}" pytest -q --durations=40 --durations-min=5.0 ${{ matrix.tests }}
 
   workflows:
     name: workflows
