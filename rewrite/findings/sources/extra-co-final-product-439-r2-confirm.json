@@ -1,0 +1,52 @@
+[
+ {
+  "id": "co-final-product-439-r2-C1-1",
+  "origin": "co-final-product-439-r2, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py (::_message_form_read, ::_heredoc_typed_alone)",
+  "problem": "A STOP OF (N1), READ ON THE MARK eab5fb29 AND NOT PLAYED ('a form the list leaves out that passes'; 'a cell the base refuses that passes on your mark other than the cells of the list's own form'). Caused by the fix of ORCH-2029 (T3): the middle of the opener's line is no longer held to plain characters, and ::_message_form_read binds the substitution to a ruled command by the opener line's whitespace-split words alone: the first words are matched against the ruled command, the last word against that command's own option words, and what stands between is walked by the three views for a lone `<<` only. A separator standing as a word of its own in the middle (`&&`, `||`, `;`, `|`, `&`) ends the ruled command there, and the option word before the value's opening quote then belongs to the command behind the separator. For a text whose opener line is the commit's two words, a separator, another program and the commit's own `-m` before the form's `\"$(cat <<'M'`, the grammar's reason is the opener-inside-a-substitution reason at that line (no branch of ::_heredoc_grammar_line stops at `&`, `;` or `|`), the reader answers the form (program prefix git commit, option -m among its options, previous word no message option, end line, closer `)\"`, remainder free of `<<`), the head holds no `<<`, and ::_heredoc_typed_alone returns \"\": the substitution passes as the value of a program the list does not name. On `since` the separator failed _MESSAGE_FORM_MIDDLE and the text was refused; on the base no form passed. The topic page says the form is the substitution that is the whole value of a message option of a ruled command, and (N6) that the form's command begins its line; here the command that carries the value does not. Found by reading; no spelling of my own was handed to the hook, the reader or a function.",
+  "proposed_resolution": "None proposed by the confirmer: a stop of (N1) is returned to the orchestrating session for its ruling, and no fixer builds over it. The place it names: ::_message_form_read's reading of the opener line's head (the ruled command's words, the command's own option word and what stands between), beside ORCH-2029's still-open quote-state condition of (T3).",
+  "packages": ["B7"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-439-r2-C1-2",
+  "origin": "co-final-product-439-r2, confirmation",
+  "severity": "minor",
+  "where": "next/tests/hooks/test_fix_session_link_attribution.py (::test_where_no_line_end_is_made_the_line_passes)",
+  "problem": "Caused by the fix of ORCH-2256 (T4): the w20 row `w20-a-sentence-in-a-here-document` is back in RUNTIME_PASS_ROWS, as the file held it at ee39fea8, and ::test_where_no_line_end_is_made_the_line_passes asserts code 0 and no session code for it for every caller; but the test's docstring still ends with the levelled sentence `The same sentence typed through a here-document inside a substitution — the w20 spelling — is the here-document rule's own answer, named beside it (r3 (T6))`, which is untrue of the cells it now runs. The ruling (T4) asks that the docstrings say what the cells now hold. Beside it, the return's count of levelled cells (92) does not count the four cells the pass restored beyond the 92 (the heredoc parameter of test_at_advise_the_session_line_is_an_advice and of test_at_off_the_session_line_answers_nothing, and w20 for two callers). Read against `git show ee39fea8:next/tests/hooks/test_fix_session_link_attribution.py`: the docstring sentence is not there.",
+  "proposed_resolution": "Tests alone, in next/tests/hooks/test_fix_session_link_attribution.py: take the levelled sentence out of ::test_where_no_line_end_is_made_the_line_passes's docstring, or say that the w20 spelling is the message form's own and passes as its attribution reading answers; no assertion moves. State the restored cells' count beside the 92 in the next record.",
+  "packages": ["B7"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-439-r2-C1-3",
+  "origin": "co-final-product-439-r2, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/co_final_product_439_breaks.json (row cfp439-message-form-read)",
+  "problem": "Caused by the fix of ORCH-2029: the row was re-anchored on the four-name unpacking, and its `new` text unpacks the reader's four-tuple into three names, so the break raises `ValueError: too many values to unpack (expected 3, got 4)` at shell.py:1291 for every text that reaches the heal. Measured in a scratch export of the mark through the queue: all four named tests fail with that ValueError (tests/unit/test_co_final_product_439_round.py::test_the_ruled_message_forms_are_read and the three cells of tests/unit/test_co_final_product_375_round.py::test_the_message_form_passes). The row is held, but by a crash of the reader, not by what its `why` names (`a reader that heals no text leaves every ruled form refused with the opener-inside-a-substitution reason`); such a row says nothing of the condition, as ORCH-1541 says of a break that does not parse. On `since` the row's `new` text was `healed = None`, which does measure it.",
+  "proposed_resolution": "In next/tests/unit/co_final_product_439_breaks.json, row cfp439-message-form-read: keep `old` and make `new` `healed = None` with the four-name unpacking line unchanged (`form_bodies, opener_at, closer_at, opener_head = healed`), so the break is a reader that heals no text; run the breaks tool on the table and see the row held with the forms refused, not raised.",
+  "packages": ["B7"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-439-r2-C1-4",
+  "origin": "co-final-product-439-r2, confirmation",
+  "severity": "minor",
+  "where": "rewrite/findings/outcomes/co-final-product-439-r2.json (the entry co-final-product-439-C1-1)",
+  "problem": "The pass's notes ask the outcome to name, for each earlier record of the run, the sentence that is untrue of the tree behind this pass, `the first fixer's exits 0 ... for all three callers among them`. The r2 outcome's C1-1 entry names none: rewrite/findings/outcomes/co-final-product-439.json, entry co-final-product-375-r3-C1-2, still reads `The single-quoted commit message whose body backticks a git push origin develop exits 0 in a story worktree for all three callers`, and rewrite/findings/outcomes/co-final-product-439-2.json, entry co-final-product-439-C1-1, describes ::_typed_span_single_quoted and ::_inner_is_quoted_text as the tree's decision; on the mark both functions are gone and the single-quoted message is refused with push_to_guarded for every caller (the landed cell of tests/hooks/test_merge_guard.py::test_commit_message_punctuation_is_message_text; the kept world row c1-2-quoted-message-with-a-backticked-note does not move base against mark in my measure). The r2 entries of ORCH-2029, co-final-product-375-r2-C1-4 and co-final-product-439-C2-1 do name their earlier sentences.",
+  "proposed_resolution": "In the seal's record (no earlier record edited): name the two sentences above as untrue of the tree behind the pass, beside the r2 outcome's C1-1 entry.",
+  "packages": ["H5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-439-r2-C1-5",
+  "origin": "co-final-product-439-r2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py (__all__, ::heredoc_lone_opens)",
+  "problem": "Caused by the fix of co-final-product-439-C2-4: the merge guard now reads the reader's lone-`<<` count by the new public name shell.heredoc_lone_opens, but the reader's __all__ (line 53), which lists every other name the merge guard reads of it (HEREDOC_SHELL_READERS, free_text_value_words, shell_command_string, parse, data_heredoc_only), does not list it. A nit of the reader's stated interface; nothing fails.",
+  "proposed_resolution": "Add \"heredoc_lone_opens\" to hooks/shell.py's __all__ (tests/lint/test_hooks_wiring.py already holds that every __all__ name exists).",
+  "packages": ["H5"],
+  "on_slice_path": false
+ }
+]

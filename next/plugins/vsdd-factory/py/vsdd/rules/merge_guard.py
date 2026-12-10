@@ -178,17 +178,39 @@ _HEREDOC_ONELINE_FIX = (
 
 #: The remedy of the two characters that are no opener of the command's own
 #: at all — in a quoted word, a comment or a here-document's body — and of
-#: the spans the grammar reads nowhere that hide them (an arithmetic span
-#: among them): the file ways, the command's own file option among them for
-#: a message or a body (r3 (T3), (N5); co-final-product-375-r2-C1-4 (2),
-#: (3)).
+#: the spans the grammar reads nowhere that hide them: the file ways, the
+#: command's own file option among them for a message or a body (r3 (T3),
+#: (N5); co-final-product-375-r2-C1-4 (2), (3)).
 _HEREDOC_FILE_FIX = (
     "Write the text the two characters stand in to a file with the Write "
     "tool and hand the file to the program by name; for a commit's message "
     "or a pull request's body, hand the message to the command from a file "
     "by the command's own file option (-F, --body-file); search by a "
-    "pattern that does not hold them side by side, and type an arithmetic "
-    "shift as a multiplication."
+    "pattern that does not hold them side by side."
+)
+
+#: The span's own way, printed beside the file ways for the arithmetic span
+#: and the span marks alone (co-final-product-439-C2-1): the span typed in
+#: a Bash call of its own — the span in one call and the here-document in
+#: another — and, where the multiplication is not already named beside the
+#: file ways, a shift retyped a multiplication in its own call.
+_HEREDOC_SPAN_CALL_FIX = (
+    " Or run the span a Bash call of its own: the span in one call and the "
+    "here-document in another, and a shift a multiplication in its own call."
+)
+
+#: The span's own way where the arithmetic sentence already names the
+#: multiplication (co-final-product-439-C2-1: the multiplication is named
+#: once).
+_HEREDOC_SPAN_CALL_PLAIN_FIX = (
+    " Or run the span a Bash call of its own: the span in one call and the "
+    "here-document in another."
+)
+
+#: The remedy of an arithmetic span that hides the shift's own two
+#: characters (ORCH-2191): the span retyped, the shift a multiplication.
+_HEREDOC_ARITHMETIC_FIX = (
+    " Type an arithmetic shift as a multiplication."
 )
 
 
@@ -209,18 +231,66 @@ _HEREDOC_SPAN_MARKS = (
 )
 
 
+def _message_option_word(word: str) -> bool:
+    """Whether one word names a message option the way the parse reads its
+    options: ``-m``, ``--message``, ``--body``, ``-b``, their attached
+    ``=`` forms, and a short bundle that ends in the message letter
+    (``-am``; co-final-product-375-r2-C1-4 (2), the reader's own
+    readings)."""
+    if word in ("-m", "--message", "--body", "-b"):
+        return True
+    if word.startswith("--message=") or word.startswith("--body="):
+        return True
+    return (len(word) > 2 and word.startswith("-")
+            and not word.startswith("--") and word[1:-1].isalpha()
+            and word.endswith("m"))
+
+
+def _message_option_value_begins(value: str) -> bool:
+    """Whether the value the option carries is the message form's
+    substitution — the value as the parse keeps it, its opening quote
+    kept."""
+    return value.startswith("$(cat <<'") or value.startswith("\"$(cat <<'")
+
+
 def _heredoc_message_option(command) -> bool:
     """Whether the command carries a message option the message form's way
-    answers — a ``-m`` or a ``--body`` among the parse's own words. The
-    kind of the reason ``an opener inside a substitution`` is the
-    command's: behind such an option the substitution is the message, and
-    the quoted text is its way; behind none (an assignment, the rest) the
-    file ways cure (r3 (N5); co-final-product-375-r2-C1-4 (2))."""
-    return any(
-        any(arg == "-m" or arg == "--body" or arg.startswith("--body=")
-            for arg in segment.args)
-        for segment in command.segments
-    )
+    answers — the option the substitution is the value of: the word before
+    it, or the word it is attached to (``--message=…``, ``-m…``), a short
+    bundle that ends in the message letter among them. An attached value
+    answers behind the two attached message options alone, ``--message=``
+    and ``--body=`` (co-final-product-375-r2-C1-4 (3)). The kind of the
+    reason ``an opener inside a substitution`` is the command's: behind
+    such an option the substitution is the message, and the quoted text is
+    its way; behind none (an assignment, the rest) the file ways cure (r3
+    (N5); co-final-product-375-r2-C1-4 (2))."""
+    for segment in command.segments:
+        args = segment.args
+        for index, arg in enumerate(args):
+            name, _, attached = arg.partition("=")
+            if (attached and name in ("--message", "--body")
+                    and _message_option_value_begins(attached)):
+                return True
+            if _message_option_word(arg):
+                if attached:
+                    continue
+                if index + 1 < len(args) and _message_option_value_begins(
+                        args[index + 1]):
+                    return True
+            elif arg.startswith("-m") and _message_option_value_begins(
+                    arg[2:]):
+                return True
+    return False
+
+
+def _shift_is_the_only_left(text: str) -> bool:
+    """Whether the typed text's only lone ``<<`` is the shift the arithmetic
+    span hides (ORCH-2191): the multiplication's own call cures there, and
+    nowhere wider — a here-document in the same command keeps the span's
+    two characters standing when only the shift is retyped. The count is
+    the reader's own, read by its public name (the finding
+    co-final-product-439-C2-4)."""
+    return shell.heredoc_lone_opens(text) == 1
 
 
 def _heredoc_grammar_block(ctx):
@@ -252,11 +322,28 @@ def _heredoc_grammar_block(ctx):
     elif ("a backslash" in left or "a backquote" in left
           or "a # inside a word" in left):
         fix = _HEREDOC_ONELINE_FIX
+    elif "an arithmetic span" in left:
+        # the multiplication is named only where the shift's own two
+        # characters are the ones the reason points at and the typed text
+        # holds no other `<<` (ORCH-2191): a here-document in the same
+        # command is cured by the span's own call, not by the retyped
+        # shift, whose command would still hold the document beside it.
+        # The span's call is named for the arithmetic span and the span
+        # marks alone, and its multiplication half is left out where the
+        # arithmetic sentence already names it, so the multiplication is
+        # named once (co-final-product-439-C2-1)
+        if _shift_is_the_only_left(ctx.command.text):
+            fix = (_HEREDOC_FILE_FIX + _HEREDOC_ARITHMETIC_FIX
+                   + _HEREDOC_SPAN_CALL_PLAIN_FIX)
+        else:
+            fix = _HEREDOC_FILE_FIX + _HEREDOC_SPAN_CALL_FIX
     elif ("inside a here-document's body" in left
           or "no here-document opener" in left
           or "an opener inside a substitution" in left
           or any(mark in left for mark in _HEREDOC_SPAN_MARKS)):
         fix = _HEREDOC_FILE_FIX
+        if any(mark in left for mark in _HEREDOC_SPAN_MARKS):
+            fix = fix + _HEREDOC_SPAN_CALL_FIX
     else:
         fix = _HEREDOC_END_WORD_FIX
     return Block(
@@ -565,13 +652,15 @@ def _segment(ctx, seg, poisoned, heads):
     extras, values_unread = _command_value_segments(seg)
     # What the segment runs inside itself is judged first, each inner
     # segment at its own place, the thread and the poison carried in
-    # (decision D2).
+    # (decision D2). Every inner is walked as on the base: the gate that
+    # spared a single-quoted value's inner left whole (the ruling (H2) of
+    # the round's second pass, on co-final-product-439-C1-1).
     if seg.inner is not None or extras:
         block = _walk_inner(ctx, seg, poisoned, heads, extras)
         if block is not None:
             return block
-        # A subshell, and a shell interpreter running a command string, are
-        # judged not at all beyond their interior (decision D2).
+        # A subshell, and a shell interpreter running a command string,
+        # are judged not at all beyond their interior (decision D2).
         if not program:
             return None
         if program in HEREDOC_SHELL_READERS and shell_command_string(list(seg.args)):

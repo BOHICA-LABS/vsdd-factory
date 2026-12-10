@@ -55,7 +55,7 @@ __all__ = ["Redirect", "Segment", "Command", "parse", "second_reading",
            "GIT_GLOBAL_VALUE_OPTIONS",
            "GIT_FREE_TEXT_OPTIONS", "free_text_value_words", "HEREDOC_SHELL_READERS",
            "shell_command_string", "cut_heredocs", "INNER_DEPTH", "spans",
-           "without_spans", "data_heredoc_only", "walk"]
+           "without_spans", "data_heredoc_only", "walk", "heredoc_lone_opens"]
 
 # No "\r": a carriage return is an ordinary word character in sh, bash, dash
 # and zsh, so it cannot end a word or start a comment
@@ -947,6 +947,15 @@ _HEREDOC_GRAMMAR_OPENER = re.compile(
 #: here-document (ORCH-10).
 _HEREDOC_GRAMMAR_LONE = re.compile(r"(?<!<)<<(?!<)")
 
+
+def heredoc_lone_opens(text: str) -> int:
+    """The count of lone ``<<`` spans the typed text holds — two, not three
+    or more, a here-string's arm among them no opener (ORCH-10) — the
+    grammar's own count. The merge guard's arithmetic remedy reads it by
+    this public name, as it reads no other part of the reader (the finding
+    co-final-product-439-C2-4)."""
+    return len(_HEREDOC_GRAMMAR_LONE.findall(text))
+
 #: A substitution of plain characters only: it runs nothing of its own.
 _HEREDOC_GRAMMAR_PLAIN = re.compile(r"\$\([A-Za-z0-9 _./:=+%@,-]*\)")
 
@@ -997,6 +1006,9 @@ def _heredoc_grammar_line(line: str, state, start: int = 0):
                 if state is None else None
             if message and message.end() == size:
                 return ops, (i, "an opener inside a substitution"), state
+            if line.startswith("$((", i):
+                if _HEREDOC_GRAMMAR_LONE.search(line, i + 2):
+                    return ops, (i, "an arithmetic span"), state
             if line.startswith("$(", i):
                 plain = _HEREDOC_GRAMMAR_PLAIN.match(line, i)
                 if not plain:
@@ -1011,6 +1023,8 @@ def _heredoc_grammar_line(line: str, state, start: int = 0):
                 i = brace.end()
                 continue
             if line.startswith("$[", i):
+                if _HEREDOC_GRAMMAR_LONE.search(line, i + 2):
+                    return ops, (i, "an arithmetic span"), state
                 return ops, (i, "a $["), state
             if state is None and line[i + 1:i + 2] in ("'", '"'):
                 return ops, (i, "a $' or a $\""), state
@@ -1038,6 +1052,9 @@ def _heredoc_grammar_line(line: str, state, start: int = 0):
             return ops, (i, "a # inside a word"), state
         for banned in _HEREDOC_GRAMMAR_BANNED:
             if line.startswith(banned, i):
+                if banned in ("((", "$[") and _HEREDOC_GRAMMAR_LONE.search(
+                        line, i + 2):
+                    return ops, (i, "an arithmetic span"), state
                 return ops, (i, "a " + banned), state
         if ch == "<" and line.startswith("<<", i):
             run = i
@@ -1147,6 +1164,175 @@ _HEREDOC_ALONE_HEAD = (
     "level (")
 
 
+#: The message form's ruled command of the reader's own (ORCH-2029; the
+#: orchestrating session's ruling on the list): the substitution may be the
+#: whole value of a message option of this command and of the host module's
+#: five message-form commands, and of no others. The host commands are the
+#: host module's own table
+#: (:data:`vsdd.delivery.host.MESSAGE_FORM_COMMANDS`), read from there by a
+#: public name as the merge guard reads
+#: :data:`vsdd.delivery.host.MERGE_ARGV` (the finding ORCH-2257). A short
+#: bundle (``-am``) and the plain ``-b`` answer the rule's sentence beside
+#: them; the form itself is read only behind the ruled options.
+_MESSAGE_FORM_PROGRAMS = (((("git", "commit"), ("-m", "--message")),))
+
+
+def _message_form_programs():
+    """The message form's ruled commands and their own option words: the
+    commit with its two message options, each of the host module's five
+    message-form commands with its body option, the attached form of each
+    read behind the same names (ORCH-2029's ruling (T1): the option word is
+    held against the matched command's own option words and no other; the
+    finding ORCH-2257)."""
+    from ..delivery import host
+
+    return _MESSAGE_FORM_PROGRAMS + host.MESSAGE_FORM_COMMANDS
+
+
+_MESSAGE_FORM_SUBSTITUTION = re.compile(
+    r"\"\$\(cat <<'(?P<endword>[A-Za-z_][A-Za-z0-9_]*)'$")
+
+#: One middle word of the opener's line (the ruling (G2) on the third pass
+#: of ORCH-2029): exactly one of a plain word of the characters the first
+#: round's middle pattern allowed, one double-quoted value that holds no
+#: double quote, dollar sign, backquote or backslash, or one single-quoted
+#: value that holds no single quote.
+_MESSAGE_FORM_MIDDLE_WORD = (
+    r"-?[A-Za-z0-9_./=@%,:+~-]+"
+    r"|\"[^\"$`\\]*\""
+    r"|'[^']*'")
+
+_MESSAGE_FORM_MIDDLE = re.compile(_MESSAGE_FORM_MIDDLE_WORD)
+
+
+def _message_form_patterns():
+    """The opener line's patterns, one per ruled command and its own option
+    word (the ruling (G2) on the third pass of ORCH-2029): each matched
+    from the line's first character to its last — blanks or tabs or none,
+    the ruled command's words with one run of blanks or tabs between them,
+    then any count of middle words each behind a run of blanks or tabs,
+    then a run of blanks or tabs and the command's own option word, then,
+    for a long option, one ``=`` or another run of blanks or tabs, the
+    value's opening double quote, the substitution's opener and the line's
+    end. A separator, a second command, a quote that a word opens and does
+    not close, a quoted piece glued to a word and a word of any other
+    character stand nowhere in such a line."""
+    patterns = []
+    for ruled, options in _message_form_programs():
+        program = r"[ \t]*" + r"[ \t]+".join(re.escape(w) for w in ruled)
+        for option in options:
+            attached = (r"(?:[ \t]+|=)" if option.startswith("--")
+                        else r"[ \t]+")
+            patterns.append(re.compile(
+                r"(?P<head>[ \t]*" + program
+                + r"(?P<middles>(?:[ \t]+(?:" + _MESSAGE_FORM_MIDDLE_WORD
+                + r"))*)[ \t]+(?P<option>" + re.escape(option) + ")"
+                + attached + r")" + _MESSAGE_FORM_SUBSTITUTION.pattern))
+    return patterns
+
+
+def _message_form_opener(line):
+    """The opener line's own match (the ruling (G2) on the third pass of
+    ORCH-2029): one anchored pattern per ruled command and its own option
+    word, matched from the line's first character to its last, and nothing
+    read off the line by a split into words. Answers the match, or
+    ``None``."""
+    for pattern in _message_form_patterns():
+        matched = pattern.match(line)
+        if matched:
+            return matched
+    return None
+
+
+def _message_form_read(text):
+    """The message form's lines, or ``None`` when the text is not exactly
+    the list's form (ORCH-2029). The form: the substitution
+    ``$(cat <<'WORD'`` ... ``WORD`` ... ``)`` as the whole value of a ruled
+    command's message option, the value inside one pair of double quotes;
+    ``cat`` alone as the command of the substitution, the end word quoted
+    and alone, no dash; the body's lines between the opener's line and the
+    end line, the line behind the end line beginning with ``)`` and the
+    quote closed; every other line of the text free of the two characters,
+    so no second here-document and no lone ``<<`` rides beside the form.
+    The opener's line is read by a positive grammar of the whole line, and
+    nothing else passes (the ruling (G2) on the third pass of ORCH-2029):
+    one anchored pattern from the line's first character to its last, the
+    ruled command's words at the line's start behind blanks or tabs or
+    none, then middle words of the three kinds alone, each closed, then the
+    command's own option word and the value's opening double quote, with
+    nothing read off the line by a split into words. By that grammar and
+    by the fold of the grammar's own line reader over the lines before the
+    opener's line (the ruling (G1)), no quote stands open before the
+    opener's line, across its head or behind its closer: where the fold
+    names a place the text leaves the grammar on one of the lines before
+    it, or a quote stands open behind the last of them, there is no form.
+    The middle word directly before the option word is no message-capable
+    word, as on the second pass's mark. Answers the body lines with the
+    end line, as the grammar's reader holds them, the opener line's index,
+    the index of the line that closes the substitution, whose two
+    characters ``)"`` are the form's own — the tail behind them is no line
+    the form excuses: the views of the typed text read it like any other
+    line, with the ``)"`` taken off (the finding co-final-product-439-C1-2)
+    — and the opener line's own text before the value's opening quote,
+    which the views walk while the form excuses the substitution (the
+    ruling (T3) on ORCH-2029)."""
+    lines = text.split("\n")
+    for index, line in enumerate(lines):
+        found = _message_form_opener(line)
+        if found is None:
+            continue
+        # (G1) the opener's line begins outside every quote: the grammar's
+        # own line reader, called and unmoved, folds over the lines before
+        # it from the text's first line on; where it names a place the text
+        # leaves the grammar on one of them, or a quote stands open behind
+        # the last of them, there is no form
+        state = None
+        lost = None
+        for earlier in lines[:index]:
+            _ops, lost, state = _heredoc_grammar_line(earlier, state)
+            if lost:
+                break
+        if lost or state is not None:
+            continue
+        head = found.group("head")
+        # the option word takes one value: a message-capable word directly
+        # before it has taken the option word itself as its value, and the
+        # quoted text is no message (the shell reads ``-m -m "x"`` so) — as
+        # on the second pass's mark
+        previous = None
+        for middle in _MESSAGE_FORM_MIDDLE.finditer(found.group("middles")):
+            previous = middle.group(0)
+        if previous is not None and (
+                previous in ("-m", "--message", "--body", "-b") or (
+                    previous.startswith("-")
+                    and not previous.startswith("--")
+                    and len(previous) > 1 and previous[-1] in "mb")):
+            continue
+        word = found.group("endword")
+        body_at = None
+        for follow in range(index + 1, len(lines)):
+            if lines[follow] == word:
+                body_at = follow
+                break
+        if body_at is None or body_at + 1 >= len(lines):
+            return None
+        closer = lines[body_at + 1]
+        if not closer.startswith(")\""):
+            return None
+        # the value's closing quote closes the word: a word character glued
+        # behind it (``)"x"``) means the value was not the substitution
+        # alone
+        if len(closer) > 2 and closer[2] not in " \t;|&":
+            return None
+        remainder = "\n".join(
+            lines[:index] + [closer[2:]] + lines[body_at + 2:])
+        if "<<" in remainder:
+            return None
+        bodies = frozenset(range(index + 1, body_at + 1))
+        return bodies, index, body_at + 1, head
+    return None
+
+
 def _heredoc_typed_alone(text: str) -> str:
     """Why the typed text is refused by the rule of the typed text alone
     (r3 (T1), ORCH-1883), or ``""``. The top level is read by the closed
@@ -1158,15 +1344,58 @@ def _heredoc_typed_alone(text: str) -> str:
     continued line joined and every quote character taken away; the same
     with every backslash taken away. One such `<<`, and the whole command
     is refused. One function of the typed text: no parse is asked, and
-    nothing is carried up from an inner text."""
+    nothing is carried up from an inner text. The message form (ORCH-2029)
+    is the one exception: a here-document inside a substitution that is the
+    whole value of a ruled command's message option is read as its own
+    opener, body and end line, and nothing wider. The form is given back
+    only where the reason is the opener-inside-a-substitution reason at the
+    form's own opener line; a reason of any other kind, or on any other
+    line, is returned as the base returns it (the finding
+    co-final-product-439-C1-2). Of the form's own lines the opener's line
+    is excused in its substitution alone: the text before the value's
+    opening quote is walked through the three views like any other line —
+    and by the form's grammar no quote stands open before the opener's
+    line, across its head or behind its closer, so the walk carries no
+    quote over it — and the line that closes the
+    substitution gives the views its tail behind ``)``"`` and keeps its
+    ``)"`` — the three views read that tail like any other line."""
     reason, bodies = (_heredoc_grammar_read(text)
                       if "<<" in text else ("", frozenset()))
+    consumed: frozenset[int] = frozenset()
+    closer_at: int = -1
+    opener_head = ""
     if reason:
-        return reason
+        healed = _message_form_read(text)
+        if healed is None:
+            return reason
+        form_bodies, opener_at, closer_at, opener_head = healed
+        # the form is given back only where both readings take exactly the
+        # list's form and nothing wider (ORCH-2029; the finding
+        # co-final-product-439-C1-2): the grammar's reason must be the
+        # opener-inside-a-substitution reason at the form's own opener
+        # line, and no other reason on any other line is healed away
+        if reason != (f"at line {opener_at + 1}: an opener inside a "
+                      "substitution before a `<<`"):
+            return reason
+        bodies, consumed = form_bodies, frozenset((opener_at,))
     lines = text.split("\n")
+    if closer_at >= 0:
+        # the line that closes the substitution: its `)"` are the form's
+        # own, and its tail behind them is walked through the three views
+        # like any other line (the finding co-final-product-439-C1-2)
+        lines[closer_at] = lines[closer_at][2:]
     state = None
     walked = []
     for index, line in enumerate(lines):
+        if index in consumed:
+            # the form's own opener line: the substitution is excused, and
+            # the text before the value's opening quote — the middle among
+            # it — is walked through the three views like any other line;
+            # by the form's grammar (G1) and (G2) no quote stands open
+            # before the opener's line or across its head, so the walk
+            # carries no quote over it (the ruling (T3) on ORCH-2029)
+            walked.append(opener_head)
+            continue
         if index in bodies:
             if _HEREDOC_GRAMMAR_LONE.search(line):
                 return (f"at line {index + 1}: a `<<` inside a "

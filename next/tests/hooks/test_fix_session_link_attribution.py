@@ -469,12 +469,18 @@ def test_a_coauthor_line_and_a_session_line_answer_both_codes(tmp_path, caller):
 # --- the strengths ------------------------------------------------------------
 
 @pytest.mark.parametrize("command", [
+    pytest.param('git commit --allow-empty -m "$(cat <<\'EOF\'\nfix: x\n\n'
+                 f'Claude-Session: {LINK}\nEOF\n)"', id="heredoc"),
     pytest.param(f'git commit --allow-empty -m x --trailer "Claude-Session: {LINK}"',
                  id="trailer"),
 ])
 def test_at_advise_the_session_line_is_an_advice(tmp_path, command):
     """At ``attribution = advise`` the session line answers the advice with
-    the new code, and the call passes (ORCH-696)."""
+    the new code, and the call passes (ORCH-696). The message typed through
+    a here-document inside a substitution is the message form's own, part
+    of the grammar, and answers the advice as its spelling's own rule
+    answers it (levelled again, tests alone, by the message form's round's
+    second ruled pass, (T4))."""
     code, verdict = _judge(tmp_path, command, config=_ADVISE_CONFIG)
     assert code == 0, verdict
     assert f"advice [{NEW}]" in verdict, verdict
@@ -484,21 +490,20 @@ def test_at_advise_the_session_line_is_an_advice(tmp_path, command):
 def test_at_advise_the_here_document_is_refused_as_its_spelling(
         tmp_path, caller):
     """At ``attribution = advise`` the message typed through a
-    here-document inside a substitution is refused by the here-document's
-    own code, and no advice prints beside the refusal — the refusal is the
-    here-document's own, the attribution check is not read for it
-    (measured; levelled, tests alone, by the rule of the typed text alone,
-    r3 (T6); co-final-product-375-r2-C1-1 (2)); the same message typed
-    inside one pair of quotes behind -m, the allowed spelling, passes and
-    answers the advice."""
+    here-document inside a substitution is the message form's own and
+    answers the advice as its spelling's own rule answers it (levelled
+    again, tests alone, by the message form's round's second ruled pass,
+    (T4): the cell asserts the attribution's own answer for the spelling,
+    as the file did before co-final-product-375's third pass levelled
+    it); the same message typed inside one pair of quotes behind -m, the
+    allowed spelling, passes and answers the advice."""
     code, verdict = _judge(
         tmp_path,
         'git commit --allow-empty -m "$(cat <<\'EOF\'\nfix: x\n\n'
         f'Claude-Session: {LINK}\nEOF\n)"',
         config=_ADVISE_CONFIG, agent=caller)
-    assert code == 10, verdict
-    assert "merge-guard/opaque_heredoc" in verdict, verdict
-    assert "advice [" not in verdict, verdict
+    assert code == 0, verdict
+    assert f"advice [{NEW}]" in verdict, verdict
     code, verdict = _judge(
         tmp_path,
         'git commit --allow-empty -m \'fix: x\n\n'
@@ -509,12 +514,16 @@ def test_at_advise_the_here_document_is_refused_as_its_spelling(
 
 
 @pytest.mark.parametrize("command", [
+    pytest.param('git commit --allow-empty -m "$(cat <<\'EOF\'\nfix: x\n\n'
+                 f'Claude-Session: {LINK}\nEOF\n)"', id="heredoc"),
     pytest.param(f'git commit --allow-empty -m x --trailer "Claude-Session: {LINK}"',
                  id="trailer"),
 ])
 def test_at_off_the_session_line_answers_nothing(tmp_path, command):
     """At ``attribution = off`` nothing of the attribution check is read,
-    the session line included (ORCH-696)."""
+    the session line included (ORCH-696). The message form's own spelling
+    passes as its spelling's own rule answers it (levelled again, tests
+    alone, by the message form's round's second ruled pass, (T4))."""
     code, verdict = _judge(tmp_path, command, config=_OFF_CONFIG)
     assert code == 0, verdict
     assert "ai_attribution_" not in verdict, verdict
@@ -524,18 +533,19 @@ def test_at_off_the_session_line_answers_nothing(tmp_path, command):
 def test_at_off_the_here_document_is_refused_as_its_spelling(
         tmp_path, caller):
     """At ``attribution = off`` nothing of the attribution check is read,
-    the session line included — and the message typed through a
-    here-document inside a substitution is still refused by the
-    here-document's own code (levelled, tests alone, by the rule of the
-    typed text alone, r3 (T6)); the same message typed inside one pair of
-    quotes behind -m, the allowed spelling, passes."""
+    the session line included, and the message typed through a
+    here-document inside a substitution passes as its spelling's own rule
+    answers it (levelled again, tests alone, by the message form's round's
+    second ruled pass, (T4): the cell asserts the attribution's own answer
+    for the spelling, as the file did before co-final-product-375's third
+    pass levelled it); the same message typed inside one pair of quotes
+    behind -m, the allowed spelling, passes."""
     code, verdict = _judge(
         tmp_path,
         'git commit --allow-empty -m "$(cat <<\'EOF\'\nfix: x\n\n'
         f'Claude-Session: {LINK}\nEOF\n)"',
         config=_OFF_CONFIG, agent=caller)
-    assert code == 10, verdict
-    assert "merge-guard/opaque_heredoc" in verdict, verdict
+    assert code == 0, verdict
     assert "ai_attribution_" not in verdict, verdict
     code, verdict = _judge(
         tmp_path, 'git commit --allow-empty -m "fix: x\n\n'
@@ -543,6 +553,24 @@ def test_at_off_the_here_document_is_refused_as_its_spelling(
         config=_OFF_CONFIG, agent=caller)
     assert code == 0, verdict
     assert "ai_attribution_" not in verdict, verdict
+
+
+@pytest.mark.parametrize("caller", CALLERS)
+def test_a_short_bundle_here_document_is_refused_as_its_spelling(
+        tmp_path, caller):
+    """A here-document inside a substitution behind a short bundle that
+    ends in no ruled option word — the kept near miss the message form's
+    rows hold — is no message form of the list: the grammar's own refusal
+    stands (one refusal of the here-document's own code beside the levelled
+    cells, the director's term (3) on USER row 157; the round's second
+    ruled pass, (T4))."""
+    code, verdict = _judge(
+        tmp_path,
+        'git commit --allow-empty -am "$(cat <<\'EOF\'\nfix: x\n\n'
+        f'Claude-Session: {LINK}\nEOF\n)"',
+        config=_ADVISE_CONFIG, agent=caller)
+    assert code == 10, verdict
+    assert "merge-guard/opaque_heredoc" in verdict, verdict
 
 
 # --- the narrowing (ruling 1 of the second round, ORCH-696) -------------------
@@ -646,6 +674,9 @@ RUNTIME_PASS_ROWS = [
                  f'{LINK}"', id="w09-typed-in-a-plain-quoted-value"),
     pytest.param('git commit --allow-empty -m "docs: a line Claude-Session: '
                  f'{LINK} is refused in a text"', id="w19-a-sentence-that-quotes-the-line"),
+    pytest.param('git commit --allow-empty -m "$(cat <<\'EOF\'\ndocs: x\n\n'
+                 f'we refuse the line Claude-Session: {LINK} now\nEOF\n)"',
+                 id="w20-a-sentence-in-a-here-document"),
     pytest.param("git commit --allow-empty -m $'fix: x\\n\\nsee "
                  f"{LINK} for the talk'", id="v08-a-link-in-a-sentence-after-escapes"),
     pytest.param("printf 'fix: x\\n\\nsee "
@@ -685,7 +716,8 @@ def test_where_no_line_end_is_made_the_line_passes(tmp_path, command, caller):
     that holds a backslash and an n is no line end; a note's text is read
     for the eleven patterns alone (ruling 3, ORCH-759). The same sentence
     typed through a here-document inside a substitution — the w20 spelling
-    — is the here-document rule's own answer, named beside it (r3 (T6))."""
+    — is the message form's own, and passes as its attribution reading
+    answers."""
     code, verdict = _judge(tmp_path, command, agent=caller)
     assert code == 0, verdict
     assert NEW not in verdict, verdict
@@ -695,17 +727,20 @@ def test_where_no_line_end_is_made_the_line_passes(tmp_path, command, caller):
 def test_a_sentence_in_a_here_document_is_refused_as_its_spelling(
         tmp_path, caller):
     """The w20 spelling — a sentence typed through a here-document inside a
-    substitution — is refused by the here-document's own code, the
-    session line's answer riding beside it (levelled, tests alone, by the
-    rule of the typed text alone, r3 (T6)); the same sentence typed in a
-    plain quoted value, the allowed spelling above, passes."""
+    substitution — is the message form's own and answers as its spelling's
+    own rule answers it: the line rides in the body as data, and no session
+    code answers (levelled again, tests alone, by the message form's
+    round's second ruled pass, (T4): the cell asserts the attribution's own
+    answer for the spelling, as the file did before co-final-product-375's
+    third pass levelled it); the same sentence typed in a plain quoted
+    value, the allowed spelling above, passes."""
     code, verdict = _judge(
         tmp_path,
         'git commit --allow-empty -m "$(cat <<\'EOF\'\ndocs: x\n\n'
         f'we refuse the line Claude-Session: {LINK} now\nEOF\n)"',
         agent=caller)
-    assert code == 10, verdict
-    assert "merge-guard/opaque_heredoc" in verdict, verdict
+    assert code == 0, verdict
+    assert NEW not in verdict, verdict
 
 
 def test_a_notes_text_is_read_for_the_eleven_patterns_alone(tmp_path):
@@ -903,13 +938,6 @@ def _grid_cases():
         return f"git commit --allow-empty -m x --trailer $'{body}'", {}
 
     def expected(kind, escapes, place, sep_name, form_name):
-        # The message typed through a here-document inside a substitution
-        # is refused by the here-document's own code, whatever the session
-        # line holds (levelled, tests alone, by the rule of the typed text
-        # alone, r3 (T6)); the same text typed the allowed way is the
-        # grid's m-plain kind, whose cells answer as today.
-        if kind == "subst-m":
-            return "refused"
         # the page's sentence: a line ends at a real newline everywhere, at
         # the escape only where the shell makes the text's lines at run
         # time, never after a doubled backslash. A first line has no line
@@ -1009,16 +1037,12 @@ def test_the_grid_over_the_line_grammar(tmp_path, command, expectation, files,
     text, the line end before the line, the line's place, the form — has a
     case, with the expectation computed from the page's sentence, so each
     clause's break turns its own cases red. The message typed through a
-    here-document inside a substitution — the subst-m kind — is refused by
-    the here-document's own code, whatever the session line holds
-    (levelled, tests alone, by the rule of the typed text alone, r3 (T6));
-    the same text typed the allowed way is the grid's m-plain kind, whose
-    cells answer as today."""
+    here-document inside a substitution — the subst-m kind — is the
+    message form's own, part of the grammar, and its cells answer the
+    attribution's own reading of their session line, as the m-plain kind's
+    do (levelled again, tests alone, by the message form's round's second
+    ruled pass, (T4))."""
     code, verdict = _judge(tmp_path, command, agent=caller, files=files)
-    if '"$(cat <<' in command:
-        assert code == 10, verdict
-        assert "merge-guard/opaque_heredoc" in verdict, verdict
-        return
     if expectation == "refused":
         assert code == 10, verdict
         assert NEW in verdict, verdict

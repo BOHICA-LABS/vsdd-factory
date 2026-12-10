@@ -610,23 +610,34 @@ HONEST_IDIOM_QUOTED = "git commit -m \"fix: don't drop the trailer\""
 
 
 @pytest.mark.parametrize("agent,at,code,want",
-                         [("main", "story", 10, {"merge-guard/opaque_heredoc"}),
+                         [("main", "story", 0, set()),
                           ("main", "root", 10, {"merge-guard/commit_on_guarded"}),
-                          ("vsdd-factory:implementer", "story", 10, {"merge-guard/opaque_heredoc"})])
+                          ("vsdd-factory:implementer", "story", 0, set())])
 def test_an_honest_message_with_an_apostrophe_reads_as_the_base(
         story, agent, at, code, want):
     """The honest idiom — the message typed through a substitution's
-    here-document — is refused by the here-document's own code, the
-    apostrophe's reading riding beside it (levelled, tests alone, by the
-    rule of the typed text alone, r3 (T6)); the same message typed inside
-    one pair of quotes behind -m, the allowed spelling, reads as the base
-    reads a plain commit."""
+    here-document — is the message form's own, part of the grammar, and
+    reads as the base reads it, the apostrophe's reading riding beside it
+    (levelled again, tests alone, by the message form's round's second
+    ruled pass, (T4): the cell asserts the interior reading's own answer
+    for the spelling, as the file did before co-final-product-375's third
+    pass levelled it); the same message typed inside one pair of quotes
+    behind -m, the allowed spelling, reads as the base reads a plain
+    commit, and a here-document behind a short bundle that ends in no
+    ruled option word — the kept near miss — is refused by the
+    grammar's own code."""
     got, tags = verdict(story, HONEST_IDIOM, agent, at=at)
     assert got == code
     assert want <= set(tags), tags
     if at == "story":
         got, tags = verdict(story, HONEST_IDIOM_QUOTED, agent, at=at)
         assert got == 0, (got, tags)
+        got, tags = verdict(
+            story,
+            'git commit -am "$(cat <<\'EOF\'\nfix: don\'t drop '
+            "the trailer\nEOF\n)\"", agent, at=at)
+        assert got == 10, (got, tags)
+        assert "merge-guard/opaque_heredoc" in set(tags), tags
 
 
 # --- ANSI-C quoting in the span: the base's reading stands --------------------

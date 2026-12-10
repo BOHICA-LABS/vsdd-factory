@@ -46,16 +46,44 @@ or key of the rule's own configuration stands. The refusal names the reason and 
 the command instead, for each kind of reason: for a here-document inside a substitution that is a
 commit's message or a pull request's body, the text itself typed inside one pair of quotes behind
 `-m` (or `--body`), over as many lines as it has, and nothing else is printed for that reason; for
-a reason that stands before the `<<` on the opener's own
-line (a continued line, a backquote, a `#` inside a word), the command typed up to the opener on
-one line; for a `<<` that is no opener of the command's own — in a quoted word, a comment or a
-body — the text written to a file with the Write tool and the file handed to the program by name,
-the message or body handed to the command from a file by the command's own file option where the
-command carries one, a search by a pattern that does not hold the two characters side by side, an
-arithmetic shift as a
-multiplication; for the rest, the end word a name wholly inside one pair of quotes on a plain line
-and the end word alone on its line. What the rule refuses beyond the grammar's own reading is
-given back by a later round that shows its bound, the message form's round first.
+a reason that stands before the `<<` in the command's own text (a continued line, a backquote, a
+`#` inside a word), the command typed up to the opener on one line; for an arithmetic span, the
+file ways, and beside them the shift typed as a multiplication where the shift is the typed text's
+only lone `<<`; for the other spans the grammar reads nowhere, for a substitution it reads no
+further, and for a `<<` that is no opener of the command's own — in a quoted word, a comment or a
+body — the file ways: the text written to a file with the Write tool and the file handed to the
+program by name, the message or body handed to the command from a file by the command's own file
+option where the command carries one, a search by a pattern that does not hold the two characters
+side by side — and, for the arithmetic span and the spans the grammar reads nowhere alone, the
+span run a Bash call of its own beside the file ways: the span in one call and the here-document
+in another, and a shift a multiplication in its own call where the multiplication is not already
+named beside them; for the rest, the end word a name wholly inside one pair
+of quotes on a plain line and the end word alone on its line.
+
+The message form is part of the grammar. A here-document inside a substitution is read as its own
+opener, body and end line where the substitution is the whole value of a message option of a ruled
+command, the value inside one pair of double quotes: `git commit` with `-m` or `--message`, and
+`gh pr create`, `gh pr edit`, `gh issue create`, `gh issue comment` and `gh pr comment` with
+`--body`. The command of the substitution is `cat` alone, the end word quoted and alone, no second
+here-document rides beside the form, and no pipe or a redirect stands inside the substitution.
+Every other `<<` in a quoted word, a comment, a body or a substitution stays refused, and the body
+of the form's own here-document is data the walls read as they read any here-document's body. The
+form is given back only where the grammar's reason is the opener-inside-a-substitution reason at
+the form's own opener line: a reason of any other kind, or on any other line, is answered as the
+closed grammar answers it. The ruled command's words begin the line and the command's own option
+word stands directly before the value's opening quote; what stands between is read by the three
+readings like any other line, so a quoted value of another option stands as the typed-text rule
+reads it and a lone `<<` in it is still refused. The opener's line is read by a positive grammar
+of the whole line, and nothing else passes: the ruled command's words stand at the line's start
+behind blanks or tabs, between them and the option word stand middle words of three kinds alone —
+a plain word of the first round's characters, one double-quoted value and one single-quoted
+value, each closed — and nothing else: no separator, no second command, no quote a word opens and
+does not close, no quoted piece glued to a word. No quote stands open before the opener's line,
+across its head or behind its closer: the grammar's own line reader walks the lines before the
+opener's line, and where the text leaves the grammar on one of them, or a quote stands open
+behind the last of them, the form is not given back. Of the form's own lines the opener's line is
+excused in its substitution alone: the line that closes the substitution gives the three readings
+its tail behind `)"`, and the readings walk that tail like any other line.
 
 A shell that takes its COMMANDS from its standard input is refused whole with `opaque_stdin`,
 before any placement question, for every caller and whatever grant, mode, branch or key of the

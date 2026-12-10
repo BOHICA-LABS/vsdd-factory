@@ -70,6 +70,20 @@ PULL_TEXT_ARGV = (
 PULL_TEXT_OPTIONS = ("-t", "--title", "-b", "--body")
 PULL_TEXT_FILE_OPTIONS = ("-F", "--body-file")
 
+#: The message form's ruled host commands (ORCH-2029, the round
+#: co-final-product-439): the commands whose body option may carry the
+#: message form's substitution, the reader in :mod:`vsdd.hooks.shell`
+#: reading them from here by a public name, as the merge guard reads
+#: :data:`MERGE_ARGV` (the finding ORCH-2257: no file but this module and
+#: the secrets rule spells the tool).
+MESSAGE_FORM_COMMANDS = (
+    (("gh", "pr", "create"), ("--body",)),
+    (("gh", "pr", "edit"), ("--body",)),
+    (("gh", "issue", "create"), ("--body",)),
+    (("gh", "issue", "comment"), ("--body",)),
+    (("gh", "pr", "comment"), ("--body",)),
+)
+
 #: The call that opens a pull request, and the options whose value names the
 #: head branch it opens from: read by ``bash-git``'s spike check.
 PULL_OPEN_ARGV = ((("gh", "pr", "create"), True),)

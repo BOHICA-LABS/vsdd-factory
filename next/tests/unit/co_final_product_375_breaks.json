@@ -191,7 +191,7 @@
   "tests": [
    "tests/unit/test_co_final_product_375_round.py::test_the_arm_answers_beside_the_rule_blocks"
   ],
-  "why": "The grammar's refusal is printed beside this rule's own per-segment answers, never in their place: an arm that answers alone hides what the segments carry (co-final-product-375-r2-C1-1; the row's test is the one whose commands the break turns — the message-way test's commands hold no here-document)."
+  "why": "The grammar's refusal is printed beside this rule's own per-segment answers, never in their place: an arm that answers alone hides what the segments carry (co-final-product-375-r2-C1-1; the row's test is the one whose commands the break turns \u2014 the message-way test's commands hold no here-document)."
  },
  {
   "id": "cfp375-r3-typed-alone-body-walked",
@@ -201,7 +201,7 @@
   "tests": [
    "tests/unit/test_co_final_product_375_round.py::test_the_typed_text_alone_reads_each_form"
   ],
-  "why": "The body's lines ride the three views as the stand-in's reader reads them (r3 (T1)(b), ORCH-1883): a reader that checks a body line as typed and walks on leaves the body out of every view, and the `<<` the body holds only once the quotes are gone — `'<'<x`, `\"<\"<x` — or once the lines are joined is refused by no view."
+  "why": "The body's lines ride the three views as the stand-in's reader reads them (r3 (T1)(b), ORCH-1883): a reader that checks a body line as typed and walks on leaves the body out of every view, and the `<<` the body holds only once the quotes are gone \u2014 `'<'<x`, `\"<\"<x` \u2014 or once the lines are joined is refused by no view."
  },
  {
   "id": "cfp375-r3-typed-alone-join",
@@ -271,6 +271,27 @@
   "tests": [
    "tests/unit/test_co_final_product_375_round.py::test_the_assignment_substitution_names_the_file_ways"
   ],
-  "why": "The message form's kind is the command's own: behind a message option the quoted text is the way, behind none the file ways cure (r3 (N5); co-final-product-375-r2-C1-4 (2)) — an arm that reads no option hands an assignment the -m way the command cannot follow."
+  "why": "The message form's kind is the command's own: behind a message option the quoted text is the way, behind none the file ways cure (r3 (N5); co-final-product-375-r2-C1-4 (2)) \u2014 an arm that reads no option hands an assignment the -m way the command cannot follow."
+ },
+ {
+  "id": "cfp439-arith-span-reason",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "            if line.startswith(\"$((\", i):\n                if _HEREDOC_GRAMMAR_LONE.search(line, i + 2):\n                    return ops, (i, \"an arithmetic span\"), state",
+  "new": "            if line.startswith(\"$((\", i):\n                pass",
+  "tests": [
+   "tests/unit/test_co_final_product_375_round.py::test_the_arithmetic_span_names_the_file_ways",
+   "tests/unit/test_co_final_product_439_round.py::test_the_arithmetic_span_reason_is_the_shifts"
+  ],
+  "why": "An arithmetic span that hides the shift's own two characters has its reason (ORCH-2191): a reader that keeps the substitution-not-plain reason for a $(( span leaves the shift under a kind whose sentence does not cure it."
+ },
+ {
+  "id": "cfp375-r3-typed-alone-double-quote",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "    bare = joined.replace(\"'\", \"\").replace('\"', \"\")",
+  "new": "    bare = joined.replace(\"'\", \"\")",
+  "tests": [
+   "tests/unit/test_co_final_product_375_round.py::test_the_typed_text_alone_reads_each_form"
+  ],
+  "why": "The double-quote condition of the rule of the typed text is its own view: a reader that takes only the single quotes away sees no `<<` at the \"<\"<x body and refuses nothing (co-final-product-375-r3-C2-1, the row the first confirmer's TO DO asked for)."
  }
 ]

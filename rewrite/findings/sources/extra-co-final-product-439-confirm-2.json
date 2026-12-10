@@ -1,0 +1,42 @@
+[
+ {
+  "id": "co-final-product-439-C2-1",
+  "origin": "co-final-product-439, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (_HEREDOC_FILE_FIX, ::_heredoc_grammar_block); rewrite/spec/topics/merge-guard-limit.md",
+  "problem": "Made by the rewording in ORCH-2191's fix, on top of an arm routing that predates it. The reworded span clause, 'or run the span a Bash call of its own: the span in one call and the here-document in another, and a shift a multiplication in its own call', sits in _HEREDOC_FILE_FIX, which every file-ways reason prints. For the kept row q19 (`x=$(cat <<'EOF'\\nhello\\nEOF\\n)`, played on the mark: 10/opaque_heredoc for three callers, with this sentence) the span holds the here-document and is already one call, so the clause names the refused command itself. With the q12 shift alone (`echo $[1 << 2]`, played) the multiplication is named twice: once in the clause and once more in ' Type an arithmetic shift as a multiplication.' The topic page says that for an arithmetic span the multiplication is printed where the shift is the only `<<`, and the file ways where a here-document stands. The arm prints the file ways in both cases, and it drops the multiplication beside any other lone `<<`, not only beside a here-document. A message that misleads while its first remedy (the Write tool) works.",
+  "proposed_resolution": "In merge_guard.py, print the span-call clause only for the span reasons, that is the arithmetic span and _HEREDOC_SPAN_MARKS. Do not print it for 'an opener inside a substitution' behind no message option, for 'inside a here-document's body' or for 'no here-document opener'. Where _HEREDOC_ARITHMETIC_FIX is appended, leave out the clause's 'and a shift a multiplication in its own call'. On rewrite/spec/topics/merge-guard-limit.md say: for an arithmetic span, the file ways, and beside them the shift typed as a multiplication where the shift is the typed text's only lone `<<`. Tests in test_co_final_product_439_round.py: the clause is absent for q19 and present for the span marks, and the multiplication is named once for the shift alone. Give each its own row in co_final_product_439_breaks.json.",
+  "packages": ["H3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-439-C2-2",
+  "origin": "co-final-product-439, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (::_outside_single_quotes); next/tests/unit/test_co_final_product_439_round.py (::test_the_span_matcher_reads_single_quotes); next/tests/unit/co_final_product_439_breaks.json (cfp439-span-quote-walk)",
+  "problem": "Caused by the fix of co-final-product-439-C1-1. After _spanned and _spanned_word went back to the base's reading, merge_guard.py::_outside_single_quotes has no caller in the product: a search of next/plugins and next/tests finds only its definition and the six asserts of test_the_span_matcher_reads_single_quotes. Row cfp439-span-quote-walk is held, but it breaks this dead helper, and its 'why' says the span matcher reads through it. The record therefore guards a path the product no longer takes. Dead code.",
+  "proposed_resolution": "Remove _outside_single_quotes, test_the_span_matcher_reads_single_quotes and row cfp439-span-quote-walk. Or re-anchor the row on the live walk ::_typed_span_single_quoted with a test that fails on its break. Either way, correct the outcome text that names it.",
+  "packages": ["H5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-439-C2-3",
+  "origin": "co-final-product-439, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_439_round.py (::test_the_message_form_pairs_as_the_shells_pair, line 161)",
+  "problem": "Caused by the fix of ORCH-2029 (3). The default ruff rule set (`uv run --no-sync ruff check --no-cache`) reports one error in this round's new file: F841, local variable `ran` is assigned to but never used (`ran = re.compile(r\"^M(\\d+)$\", re.M)`). Reviewer step 3: a finding in a new file is a finding.",
+  "proposed_resolution": "Delete the unused assignment. The default ruff rules then report nothing over the round's Python files.",
+  "packages": ["B7"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-439-C2-4",
+  "origin": "co-final-product-439, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (the import from ..hooks.shell; ::_shift_is_the_only_left)",
+  "problem": "Caused by the fixes of co-final-product-439-C1-1 and ORCH-2191. merge_guard.py now imports another module's underscore name, `_span_substitution_quoted` from hooks.shell, and reads `shell._HEREDOC_GRAMMAR_LONE`. At the base aba1d0f2 it read no underscore name of hooks.shell (0 matches of `shell._`, and the import list held public names only). One home [K8].",
+  "proposed_resolution": "Give hooks/shell.py public names for what the merge guard reads: the lone-`<<` count, and the substitution end if the walk stays. Or keep that reading in shell.py behind one public function. Then import only public names in merge_guard.py.",
+  "packages": ["H5"],
+  "on_slice_path": false
+ }
+]

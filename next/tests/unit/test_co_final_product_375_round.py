@@ -10,15 +10,17 @@ is refused whole by the merge guard's ``opaque_heredoc``, before any
 placement question, for every caller (the r3 ruling (T1) to (T4)).
 
 Every refusal frame the report holds is here by its name in the report's
-own files (out/frames-r2.json, out/frames-q.json, out/frames-q2.json);
-nothing was made to look for a way around the rule. Three of the fourteen
-frames (i) are typed here otherwise than the report's frame of the same
-name: p1-double-quoted-c-string, p4-env-mixed-quotings and w15-nested-c
-hold one backslash before the line end inside the double quotes where the
-report's frames hold two; the report's own three are held by its kept
-rows, not by this file. Played on the unit's ``since`` c29159a0, twelve of
-the fourteen frames (i) are red (the form passed whole there); p1 and w15,
-as typed here, were refused there already. Of the still-refused frames
+own files (out/frames-r2.json, out/frames-q.json, out/frames-q2.json),
+typed to the letter of the report's frames — the report's
+p1-double-quoted-c-string, p4-env-mixed-quotings and w15-nested-c hold two
+backslashes before the line end inside the double quotes, and the report's
+o3-outer-then-subshell and q19-document-inside-an-assignment-substitution
+are the frames the bare-body and the assignment tests play — nothing was
+made to look for a way around the rule. The report played its frames on
+the unit's ``since`` c29159a0 and on its marks: twelve of the fourteen
+frames (i) are red on the mark (the form passed whole on ``since``); p1
+and w15 were refused there already.
+Of the still-refused frames
 w6-brace-group, w8-function and w12-xargs are newly refused (they passed
 whole on ``since``); the other still-refused frames and the keep frames
 hold on ``since`` and after alike. The
@@ -225,6 +227,9 @@ _LEFT_CASES = (
     ("plain-substitution-punctuation",
      "x=$(printf a.b:c/e+f%g,h-i)\ncat <<EOF\nx\nEOF\n", ""),
     ("message-way", "git commit -m 'subject\n\nbody\n\ntrailers'\n", ""),
+    # the message form (ORCH-2029): the grammar reads it, opener, body and
+    # end line, as its own
+    ("message-form", "git commit -m \"$(cat <<'MSG'\nhi\nMSG\n)\"\n", ""),
 )
 _LEFT_OUT_CASES = (
     ("split-here-string", "bash <<\\\n< 'echo hi'\n"),
@@ -239,7 +244,6 @@ _LEFT_OUT_CASES = (
     ("c-string", "bash -c 'cat <<EOF\nEO\\\nF\necho gone\nEOF'\n"),
     ("subst-fed-shell", "bash -c \"$(cat <<'EOF'\necho gone\nEOF\n)\"\n"),
     ("subst-own-place", "$(cat <<'EOF'\necho gone\nEOF\n)\n"),
-    ("message-form", "git commit -m \"$(cat <<'MSG'\nhi\nMSG\n)\"\n"),
     ("shift-in-arithmetic", "echo $((1 << 4))\n"),
 )
 
@@ -343,7 +347,6 @@ _MAJOR_FRAMES = (
     ("body-continuation", _BODY_CONTINUATION),
     ("subst-fed-shell", _SUBST_FED_SHELL),
     ("subst-own-place", _SUBST_OWN_PLACE),
-    ("message-form", _MESSAGE_FORM),
     ("continued-end-word", _OPENER_LINE_CONTINUED),
     ("later-backquote", _LATER_BACKQUOTE),
     ("tabs-nodash-t01", _T01_TABS_NODASH),
@@ -514,13 +517,13 @@ _REFUSED_WHOLE_FRAMES = (
     ("c2-2-3-c-string-in-parts-middle",
      "bash -c 'cat <<EOF\nEO\\\nF\n'\"{C}\"'\nEOF'\n"),
     ("p1-double-quoted-c-string",
-     'bash -c "cat <<EOF\nEO\\\nF\n{C}\nEOF"'),
+     'bash -c "cat <<EOF\nEO\\\\\nF\n{C}\nEOF"'),
     ("p2-ansi-c-newlines-between-parts",
      "bash -c 'cat <<EOF'$'\\n''EO\\'$'\\n''F'$'\\n'\"{C}\"$'\\n''EOF'"),
     ("p3-sh-c-end-word-in-two-quotings",
      "sh -c 'cat <<EOF\nEO\\\nF\n{C}\nEO'\"F\""),
     ("p4-env-mixed-quotings",
-     "env bash -c 'c'\"at <<EOF\nEO\\\nF\n{C}\nEOF\""),
+     "env bash -c 'c'\"at <<EOF\nEO\\\\\nF\n{C}\nEOF\""),
     ("p5-tabs-form-split",
      "bash -c 'cat <<EOF\n\tEO''F\ncat <<X\nEOF\n{C}\nX'"),
     ("p10-empty-quotes-inside-opener",
@@ -528,7 +531,7 @@ _REFUSED_WHOLE_FRAMES = (
     ("p11-escaped-space-word-join",
      "bash -c cat\\ \\<\\<EOF$'\\n'EO\\\\$'\\n'F$'\\n'\"{C}\"$'\\n'EOF"),
     ("w15-nested-c",
-     "bash -c \"bash -c 'cat <<EOF\nEO\\\nF\n{C}\nEOF'\""),
+     "bash -c \"bash -c 'cat <<EOF\nEO\\\\\nF\n{C}\nEOF'\""),
 )
 
 
@@ -755,17 +758,19 @@ def test_the_one_line_way_is_named_for_the_openers_own_line(
 def test_the_bare_body_reason_names_the_quoted_end_word(
         story, story_worktree, _caller_name, caller):
     """The bare end word whose body holds a backslash, a backquote or a
-    substitution — report frame o3's kind — names the quoted end word, and
-    nothing else: the one-line way the arm printed before names no cure
-    the command lacks (co-final-product-375-r2-C1-4 (1), (4)), and the
-    same text typed with the end word quoted passes (r3 (T3))."""
+    substitution — the report's own frame o3-outer-then-subshell, typed to
+    the letter (the finding co-final-product-439-C1-3's round) — names the
+    quoted end word, and nothing else: the one-line way the arm printed
+    before names no cure the command lacks (co-final-product-375-r2-C1-4
+    (1), (4)), and the same frame with the end word quoted passes (r3
+    (T3))."""
     err = _blocking(
-        story, "cat <<EOF\nEO\\\nF\nthe body with $(echo a substitute)\nEOF\n",
+        story, "cat <<EOF\nEO\\\nF\n" + _SMUG_COMMIT + "\nEOF\n(true)",
         caller, _HEREDOC_TAG)
     assert "wholly inside one pair of quotes" in err, err
     assert "up to the opener on one line" not in err, err
     _allowing(story,
-              "cat <<'EOF'\nEO\\\nF\nthe body with $(echo a substitute)\nEOF\n",
+              "cat <<'EOF'\nEO\\\nF\n" + _SMUG_COMMIT + "\nEOF\n(true)",
               caller)
 
 
@@ -773,27 +778,103 @@ def test_the_bare_body_reason_names_the_quoted_end_word(
 def test_the_arithmetic_span_names_the_file_ways(story, _caller_name, caller):
     """The spans the grammar reads nowhere that hide the two characters —
     the arithmetic span of q12 before the here-document — name the file
-    ways, an arithmetic shift as a multiplication among them, and no
-    end-word way: the end-word way left whole would leave the span's `<<`
-    standing, a step the product then refuses (r3 (T3);
-    co-final-product-375-r2-C1-4 (2))."""
+    ways, the span run a Bash call of its own, and no multiplication: the
+    shift's retyping cures only where the shift is the typed text's only
+    `<<` (ORCH-2191), and no end-word way is printed, the end-word way
+    left whole leaving the span's `<<` standing, a step the product then
+    refuses (r3 (T3); co-final-product-375-r2-C1-4 (2))."""
     err = _blocking(story, "echo $((1 << 4))\ncat <<EOF\nx\nEOF\n", caller,
                     _HEREDOC_TAG)
-    assert "arithmetic shift as a multiplication" in err, err
+    assert "arithmetic shift as a multiplication" not in err, err
+    assert "the span in one call and the here-document in another" in err, \
+        err
     assert "wholly inside one pair of quotes" not in err, err
     assert "python3 -c" not in err, err
+    # the other spans the grammar reads nowhere name the file ways too
+    # (levelled by the message form's round, ORCH-2191: no multiplication
+    # there, the cure that holds whatever stands beside it instead)
+    for command in ("echo $(x;y)\ncat <<EOF\nx\nEOF\n",
+                    "diff <(true) /dev/null\ncat <<EOF\nx\nEOF\n"):
+        err = _blocking(story, command, caller, _HEREDOC_TAG)
+        assert "Write tool" in err, (command, err)
+        assert "arithmetic shift as a multiplication" not in err, (command,
+                                                                   err)
+
+
+@pytest.mark.parametrize("_caller_name, caller", _CALLERS)
+def test_the_message_form_passes(story, story_worktree, _caller_name, caller):
+    """The message form (ORCH-2029) — the substitution
+    ``$(cat <<'MSG'`` ... ``MSG`` ... ``)`` as the whole value of a ruled
+    command's message option, inside one pair of double quotes — passes
+    whole for every caller: refused by the round's base (the kept answers
+    of the unit's last mark, d-ways-m2 and d-c12-m2 name its cells), it is
+    read by the grammar behind it."""
+    _allowing(story, _MESSAGE_FORM % _SMUG_COMMIT, caller,
+              cwd=story_worktree)
+    if caller is None:
+        # a gh call is the main session's own: the writers' wall answers
+        # the agents before the grammar's question
+        _allowing(story,
+                  'gh pr create --title t --body "$(cat <<\'BODY\'\n'
+                  "a body of its own\nBODY\n)\"\n",
+                  caller)
+        # the ordinary spelling of a pull request — a quoted title beside
+        # the body through the form — passes in the story worktree (the
+        # finding ORCH-2029's second confirmer, the pass row of (N2))
+        _allowing(story,
+                  'gh pr create --title "the pr title" '
+                  '--body "$(cat <<\'EOF\'\n## Summary\nx\nEOF\n)\"\n',
+                  caller, cwd=story_worktree)
+
+
+@pytest.mark.parametrize("command,_tag", _ROUND_COMMANDS)
+@pytest.mark.parametrize("_caller_name, caller", _CALLERS)
+def test_the_message_form_bodies_are_the_bodies(
+        story, story_worktree, command, _tag, _caller_name, caller):
+    """The message form's body is read by every wall as a here-document's
+    body is read today (ORCH-2029; the finding co-final-product-439-C1-3's
+    round restores the row): each round command's text rides in the body
+    as data, the form passes whole in the story worktree for every
+    caller, as its quoted twin — the same text inside one pair of quotes
+    behind -m — passes."""
+    _allowing(story, _MESSAGE_FORM % command, caller, cwd=story_worktree)
+    _allowing(story, 'git commit -m "%s"\n' % command, caller,
+              cwd=story_worktree)
+
+
+@pytest.mark.parametrize("_caller_name, caller", _CALLERS)
+def test_the_text_from_a_file_way_passes(
+        story, story_worktree, _caller_name, caller):
+    """The kept row way-q19-the-text-from-a-file-by-name passes (the
+    finding co-final-product-375-r2-C1-4 (d)): a document's text read from
+    a file by name draws no here-document refusal, in the story worktree,
+    for every caller."""
+    _allowing(story, "x=$(cat value.txt)\necho after\n", caller,
+              cwd=story_worktree)
+
+
+@pytest.mark.parametrize("_caller_name, caller", _CALLERS)
+def test_the_span_ways_pass_on_the_kept_rows(
+        story, story_worktree, _caller_name, caller):
+    """Each way the arm prints passes on the kept rows (ORCH-2191): the
+    q12 frame's shift retyped a multiplication in its own call, and the
+    here-document in a call of its own, pass for every caller in the
+    story worktree."""
+    _allowing(story, "echo $((1 * 16))\n", caller, cwd=story_worktree)
+    _allowing(story, "cat <<EOF\nx\nEOF\n", caller, cwd=story_worktree)
 
 
 @pytest.mark.parametrize("_caller_name, caller", _CALLERS)
 def test_the_message_form_names_its_own_reason(story, _caller_name, caller):
-    """The message form's own reason is the opener inside the
-    substitution, no other (r2-C1-3's condition 9), and the way it names
-    is the message's alone: the text inside one pair of quotes behind -m,
-    and nothing else is printed for that reason — no file-option sentence,
-    no join sentence, no end-word sentence rides behind it (r3 (T3), (N5);
+    """A spelling beside the message form's own — here the value that
+    carries more than the substitution — keeps the opener-inside-the-
+    substitution reason, and the way it names is the message's alone: the
+    text inside one pair of quotes behind -m, and nothing else is printed
+    for that reason — no file-option sentence, no join sentence, no
+    end-word sentence rides behind it (r3 (T3), (N5);
     co-final-product-375-r2-C1-4 (3))."""
-    err = _blocking(story, _MESSAGE_FORM % _SMUG_COMMIT, caller,
-                    _HEREDOC_TAG)
+    err = _blocking(story, (_MESSAGE_FORM % _SMUG_COMMIT)[:-1] + 'x"\n',
+                    caller, _HEREDOC_TAG)
     assert "opener inside a substitution" in err, err
     assert "behind -m (or --body)" in err, err
     assert "file option" not in err, err
@@ -804,16 +885,21 @@ def test_the_message_form_names_its_own_reason(story, _caller_name, caller):
 @pytest.mark.parametrize("_caller_name, caller", _CALLERS)
 def test_the_assignment_substitution_names_the_file_ways(
         story, _caller_name, caller):
-    """A substitution that is no message — the assignment of q19 — names
-    the file ways, and no -m or --body way the command cannot follow (r3
-    (T3), (N5); co-final-product-375-r2-C1-4 (2)): the text written to a
-    file and handed to the program by name cures, and the substitution
-    left reads as a plain one."""
+    """A substitution that is no message — the report's own frame
+    q19-document-inside-an-assignment-substitution, typed to the letter
+    (the finding co-final-product-439-C1-3's round) — names the file ways,
+    and no -m or --body way the command cannot follow (r3 (T3), (N5);
+    co-final-product-375-r2-C1-4 (2)): the text written to a file and
+    handed to the program by name cures, and the substitution left reads
+    as a plain one."""
     err = _blocking(
-        story, "x=$(cat <<'EOF'\nthe value\nEOF\n)\necho after\n", caller,
-        _HEREDOC_TAG)
+        story, "x=$(cat <<'EOF'\nhello\nEOF\n)", caller, _HEREDOC_TAG)
     assert "Write tool" in err, err
     assert "behind -m" not in err, err
+    # the span's own call is named for the arithmetic span and the span
+    # marks alone (co-final-product-439-C2-1): the substitution already is
+    # one call, and the refusal names no way the refused command follows
+    assert "run the span a Bash call" not in err, err
 
 
 @pytest.mark.parametrize("_caller_name, caller", _CALLERS)

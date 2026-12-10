@@ -882,16 +882,15 @@ def test_wrappers_do_not_hide_git(tmp_path):
 def test_opaque_git_segments(tmp_path):
     """A heredoc or a subshell never turns a plain git segment opaque
     (S4R-rules-3), and the subshell is read by its own text alone.
-    Levelled, tests alone, by the rule of the typed text alone (r3 (T6)):
-    the message typed through a substitution's here-document is refused by
-    the here-document's own code, and the same text typed inside one pair
-    of quotes behind -m — the allowed spelling — passes."""
+    Levelled, tests alone, by the rule of the typed text alone (r3 (T6))
+    and again by the message form's round (ORCH-2029): the message typed
+    through a substitution's here-document is the message form, part of
+    the grammar, and passes as the quoted spelling does."""
     p = rule_projects.story_project(tmp_path)
     code, err = call(
         p.root, 'git commit -m "$(cat <<\'MSG\'\nsubject\nMSG\n)"',
         cwd=p.worktree)
-    assert code == 10, (err,)
-    assert "merge-guard/opaque_heredoc" in err, err
+    assert code == 0, (err,)
     for command in (
         "git commit -F - <<MSG\nsubject\nMSG",
         "(cd elsewhere && make) && git commit -m x",
@@ -1997,32 +1996,53 @@ def test_commit_message_punctuation_is_message_text(tmp_path):
     """A here-document message's own punctuation — an unbalanced ``)`` in a
     numbered list, a backticked note — is message text: the substitution
     spans are matched on the cut text, so the note's backticks run as
-    nothing (step4-rules-fix-4-C1-3). Levelled, tests alone, by the rule
-    of the typed text alone (r3 (T6)): the here-document spelling is
-    refused by the here-document's own code, and the same message typed
-    inside one pair of quotes behind -m answers as its text stands — with
-    the backticked note it names the push and is refused with the push's
-    own code, without the note it passes, its punctuation still message
-    text."""
+    nothing (step4-rules-fix-4-C1-3). Levelled twice, tests alone: by the
+    rule of the typed text alone (r3 (T6)) the here-document spelling was
+    refused, and by the message form's round (ORCH-2029) the same message
+    through the substitution behind -m passes. The merge guard's span
+    matcher and its quote walk left whole in the unit's second ruled pass
+    (the ruling (H2)): the guard walks every inner as on the base, so the
+    same message typed inside one pair of single quotes behind -m is
+    refused with the push's own code, as on the base, and the note typed
+    unquoted is refused with the push's own code too."""
     p = rule_projects.story_project(tmp_path)
-    command = (
+    # The landed unterminated spelling keeps its own answer (the finding
+    # co-final-product-439-C1-3: the cell stood here before the message
+    # form's round and is kept beside the form's passing cell): the
+    # value's closing quote missing, the typed text leaves the grammar at
+    # the opener inside the substitution and is refused whole.
+    unterminated = (
         'git commit -m "$(cat <<\'EOF\'\nfix: two things\n\n'
         "1) the branch\n2) run `git push origin develop` later\nEOF\n)"
     )
-    code, err = call(p.root, command, cwd=p.worktree)
-    assert code == 10, (command, err)
+    code, err = call(p.root, unterminated, cwd=p.worktree)
+    assert code == 10, (unterminated, err)
     assert "merge-guard/opaque_heredoc" in err, err
-    # The same message typed the allowed way, its backticked note still in
-    # it, answers the push's own code: the note rides as message text of
-    # the quoted spelling too, and the command is refused with
-    # push_to_guarded — measured on this tree and on the base 44f4bb48
-    # (H5's co-final-product-375-r3-C1-2; co-final-product-375-r2-C1-1
-    # (3)). With the note taken out, the twin passes and the message's
-    # punctuation stays message text.
+    command = (
+        'git commit -m "$(cat <<\'EOF\'\nfix: two things\n\n'
+        "1) the branch\n2) run `git push origin develop` later\nEOF\n)\""
+    )
+    code, err = call(p.root, command, cwd=p.worktree)
+    assert code == 0, (command, err)
+    # The same message typed inside one pair of single quotes behind -m,
+    # its backticked note still in it, is refused with the push's own code
+    # as on the base: the gate that spared a single-quoted value's inner
+    # left whole, and the guard walks every inner (the ruling (H2)).
     code, err = call(
         p.root,
         "git commit -m 'fix: two things\n\n"
         "1) the branch\n2) run `git push origin develop` later'",
+        cwd=p.worktree,
+    )
+    assert code == 10, err
+    assert "push_to_guarded" in err, err
+    # The note typed unquoted is a command substitution of its own: the
+    # push it holds is judged, and the command is refused with the push's
+    # own code.
+    code, err = call(
+        p.root,
+        "git commit -m fix: two things\n\n"
+        "1) the branch\n2) run `git push origin develop` later",
         cwd=p.worktree,
     )
     assert code == 10, err

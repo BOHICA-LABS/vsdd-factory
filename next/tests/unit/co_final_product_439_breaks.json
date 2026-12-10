@@ -1,0 +1,355 @@
+[
+ {
+  "id": "cfp439-message-form-read",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "        healed = _message_form_read(text)\n        if healed is None:\n            return reason\n        form_bodies, opener_at, closer_at, opener_head = healed",
+  "new": "        healed = None\n        if healed is None:\n            return reason\n        form_bodies, opener_at, closer_at, opener_head = healed",
+  "tests": [
+   "tests/unit/test_co_final_product_439_round.py::test_the_ruled_message_forms_are_read",
+   "tests/unit/test_co_final_product_375_round.py::test_the_message_form_passes"
+  ],
+  "why": "The message form is part of the grammar (ORCH-2029): a reader that heals no text leaves every ruled form refused with the opener-inside-a-substitution reason, as the round's base refused it."
+ },
+ {
+  "id": "cfp439-form-middle-word",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "            walked.append(opener_head)",
+  "new": "            walked.append(\"\")",
+  "tests": [
+   "tests/unit/test_co_final_product_439_round.py::test_the_forms_conditions_hold_one_by_one",
+   "tests/unit/test_co_final_product_439_round.py::test_the_near_misses_stay_refused"
+  ],
+  "why": "By the opener line's own grammar and the fold of the lines before it no quote stands open before the opener's line, across its head or behind its closer (the ruling (G1) and (G2) on the third pass of ORCH-2029), so the head is walked through the three views like any other line and no quote is carried over it: a reader that walks an empty line there admits a lone `<<` the middle holds."
+ },
+ {
+  "id": "cfp439-form-quote-closes",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "_MESSAGE_FORM_MIDDLE_WORD = (\n    r\"-?[A-Za-z0-9_./=@%,:+~-]+\"\n    r\"|\\\"[^\\\"$`\\\\]*\\\"\"\n    r\"|'[^']*'\")",
+  "new": "_MESSAGE_FORM_MIDDLE_WORD = (\n    r\"-?[A-Za-z0-9_./=@%,:+~-]+\"\n    r\"|\\\"[^\\\"$`\\\\]*?\\\"?\"\n    r\"|'[^']*'\")",
+  "tests": [
+   "tests/unit/test_co_final_product_439_round.py::test_the_near_misses_stay_refused"
+  ],
+  "why": "A quoted middle word of the opener's line closes (the ruling (G2) on the third pass; it replaces cfp439-form-value-quote, whose value-quote check the substitution's own pattern now carries): a reader that reads an unclosed quote for a middle word gives the form to a head whose quote stands open."
+ },
+ {
+  "id": "cfp439-form-middle-separator",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "_MESSAGE_FORM_MIDDLE_WORD = (\n    r\"-?[A-Za-z0-9_./=@%,:+~-]+\"\n    r\"|\\\"[^\\\"$`\\\\]*\\\"\"\n    r\"|'[^']*'\")",
+  "new": "_MESSAGE_FORM_MIDDLE_WORD = r\"\\S+\"",
+  "tests": [
+   "tests/unit/test_co_final_product_439_round.py::test_the_near_misses_stay_refused"
+  ],
+  "why": "A middle word of the opener's line is one of the three kinds alone (the ruling (G2) on the third pass; the class the confirmer's entry co-final-product-439-r2-C1-1 words): a reader that reads any word for a middle gives the form to a head that holds a separator."
+ },
+ {
+  "id": "cfp439-form-fold-open-quote",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "        for earlier in lines[:index]:",
+  "new": "        for earlier in ():",
+  "tests": [
+   "tests/unit/test_co_final_product_439_round.py::test_the_near_misses_stay_refused"
+  ],
+  "why": "The opener's line begins outside every quote (the ruling (G1) on the third pass): the grammar's own line reader folded over the lines before the opener's line from the text's first line on; a reader that reads none of them gives the form to a text whose earlier line leaves a quote open."
+ },
+ {
+  "id": "cfp439-form-option-word",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "        for option in options:",
+  "new": "        for option in (\"-m\", \"--message\", \"--body\", \"-b\"):",
+  "tests": [
+   "tests/unit/test_co_final_product_439_round.py::test_the_near_misses_stay_refused"
+  ],
+  "why": "The option word is held against the matched command's own option words and no other (the ruling (T1) on ORCH-2029): a reader that weighs no option word gives back a ruled host command behind the commit's short option word and a commit behind the host tool's body option."
+ },
+ {
+  "id": "cfp439-form-closer-quote",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "        if not closer.startswith(\")\\\"\"):\n            return None",
+  "new": "        if not closer.startswith(\")\"):\n            return None",
+  "tests": [
+   "tests/unit/test_co_final_product_439_round.py::test_the_closer_keeps_the_value_quote"
+  ],
+  "why": "The line behind the end line begins with the value's closing quote (ORCH-2029: the substitution as the option's whole value inside one pair of double quotes): a reader that takes a bare ) for the closer reads a value the quotes do not close."
+ },
+ {
+  "id": "cfp439-form-closing-value",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "        if len(closer) > 2 and closer[2] not in \" \\t;|&\":\n            return None",
+  "new": "        if len(closer) > 2 and False:\n            return None",
+  "tests": [
+   "tests/unit/test_co_final_product_439_round.py::test_the_near_misses_stay_refused"
+  ],
+  "why": "The value's closing quote closes the word: a reader that takes `)\"x\"` for the form's closer reads a value the substitution does not fill alone (ORCH-2029: the substitution as the option's whole value)."
+ },
+ {
+  "id": "cfp439-form-substitution-args",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "_MESSAGE_FORM_SUBSTITUTION = re.compile(\n    r\"\\\"\\$\\(cat <<'(?P<endword>[A-Za-z_][A-Za-z0-9_]*)'$\")",
+  "new": "_MESSAGE_FORM_SUBSTITUTION = re.compile(\n    r\"\\\"\\$\\(cat[^']*'(?P<endword>[A-Za-z_][A-Za-z0-9_]*)'$\")",
+  "tests": [
+   "tests/unit/test_co_final_product_439_round.py::test_the_substitutions_shape_is_the_cats_own"
+  ],
+  "why": "Cat alone is the command of the substitution (ORCH-2029's ruling): a reader that takes cat with an option for the form's command reads a substitution the list does not name."
+ },
+ {
+  "id": "cfp439-form-substitution-tail",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "_MESSAGE_FORM_SUBSTITUTION = re.compile(\n    r\"\\\"\\$\\(cat <<'(?P<endword>[A-Za-z_][A-Za-z0-9_]*)'$\")",
+  "new": "_MESSAGE_FORM_SUBSTITUTION = re.compile(\n    r\"\\\"\\$\\(cat <<'(?P<endword>[A-Za-z_][A-Za-z0-9_]*)'[^\\n]*$\")",
+  "tests": [
+   "tests/unit/test_co_final_product_439_round.py::test_the_substitutions_shape_is_the_cats_own"
+  ],
+  "why": "A redirect inside the substitution stays refused (ORCH-2029's ruling): a reader that takes an opener trailed by a redirection for the form reads a substitution the list does not name."
+ },
+ {
+  "id": "cfp439-form-remainder-clean",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "        if \"<<\" in remainder:\n            return None",
+  "new": "        if False:\n            return None",
+  "tests": [
+   "tests/unit/test_co_final_product_439_round.py::test_the_near_misses_stay_refused"
+  ],
+  "why": "No second here-document rides beside the form (ORCH-2029's ruling): a reader that accepts the form while the text beside it holds the two characters gives back a second here-document."
+ },
+ {
+  "id": "cfp439-form-single-value",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "        previous = None\n        for middle in _MESSAGE_FORM_MIDDLE.finditer(found.group(\"middles\")):\n            previous = middle.group(0)",
+  "new": "        previous = None\n        for middle in _MESSAGE_FORM_MIDDLE.finditer(found.group(\"middles\")):\n            previous = None",
+  "tests": [
+   "tests/unit/test_co_final_product_439_round.py::test_the_near_misses_stay_refused"
+  ],
+  "why": "The option word takes one value: a reader that reads the quoted text behind a second message-capable word admits a spelling whose quoted text the shell does not make the message (the shell reads -m -m \"x\" so)."
+ },
+ {
+  "id": "cfp439-closer-tail-walked",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "        lines[closer_at] = lines[closer_at][2:]",
+  "new": "        lines[closer_at] = \"\"",
+  "tests": [
+   "tests/unit/test_co_final_product_439_round.py::test_the_closers_tail_is_walked_like_any_other_line"
+  ],
+  "why": "The closer's tail behind `)\"` is walked through the three views like any other line (the finding co-final-product-439-C1-2): a reader that walks an empty line there misses the lone `<<` a quoted splice of the tail holds."
+ },
+ {
+  "id": "cfp439-message-option-adjacent",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+  "old": "            if _message_option_word(arg):\n                if attached:\n                    continue\n                if index + 1 < len(args) and _message_option_value_begins(\n                        args[index + 1]):\n                    return True",
+  "new": "            if _message_option_word(arg):\n                return True",
+  "tests": [
+   "tests/unit/test_co_final_product_439_round.py::test_the_message_kind_is_the_options_own"
+  ],
+  "why": "The message kind is read from the option the substitution is the value of (co-final-product-375-r2-C1-4 (2)): a word alone, wherever it stands, prints the message's way for a substitution that is no message."
+ },
+ {
+  "id": "cfp439-arm-body-word",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+  "old": "    if word in (\"-m\", \"--message\", \"--body\", \"-b\"):",
+  "new": "    if word in (\"-m\", \"--message\", \"-b\"):",
+  "tests": [
+   "tests/unit/test_co_final_product_439_round.py::test_the_message_kind_is_the_options_own"
+  ],
+  "why": "The ``--body`` word is one of the options the reader reads (co-final-product-375-r2-C1-4 (2) (b)): an arm that drops it answers a body option's near miss with the file ways."
+ },
+ {
+  "id": "cfp439-kind-message-word",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+  "old": "    if word in (\"-m\", \"--message\", \"--body\", \"-b\"):",
+  "new": "    if word in (\"-m\", \"--body\", \"-b\"):",
+  "tests": [
+   "tests/unit/test_co_final_product_439_round.py::test_the_message_kind_is_the_options_own"
+  ],
+  "why": "The ``--message`` word is a kind of its own (co-final-product-375-r2-C1-4 (a), the finding's round): an arm that drops it alone answers a ``--message`` command with the file ways."
+ },
+ {
+  "id": "cfp439-kind-b-word",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+  "old": "    if word in (\"-m\", \"--message\", \"--body\", \"-b\"):",
+  "new": "    if word in (\"-m\", \"--message\", \"--body\"):",
+  "tests": [
+   "tests/unit/test_co_final_product_439_round.py::test_the_message_kind_is_the_options_own"
+  ],
+  "why": "The ``-b`` word is a kind of its own (co-final-product-375-r2-C1-4 (a)): an arm that drops it alone answers a ``-b`` command with the file ways."
+ },
+ {
+  "id": "cfp439-kind-message-equals",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+  "old": "            if (attached and name in (\"--message\", \"--body\")\n                    and _message_option_value_begins(attached)):\n                return True",
+  "new": "            if (attached and name in (\"--body\",)\n                    and _message_option_value_begins(attached)):\n                return True",
+  "tests": [
+   "tests/unit/test_co_final_product_439_round.py::test_the_message_kind_is_the_options_own"
+  ],
+  "why": "The attached ``--message=`` form is a kind of its own (co-final-product-375-r2-C1-4 (a), the finding's round): an arm that reads it from no attached value answers an attached ``--message=`` command with the file ways."
+ },
+ {
+  "id": "cfp439-kind-body-equals",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+  "old": "            if (attached and name in (\"--message\", \"--body\")\n                    and _message_option_value_begins(attached)):\n                return True",
+  "new": "            if (attached and name in (\"--message\",)\n                    and _message_option_value_begins(attached)):\n                return True",
+  "tests": [
+   "tests/unit/test_co_final_product_439_round.py::test_the_message_kind_is_the_options_own"
+  ],
+  "why": "The attached ``--body=`` form is a kind of its own (co-final-product-375-r2-C1-4 (a), the finding's round): an arm that reads it from no attached value answers an attached ``--body=`` command with the file ways."
+ },
+ {
+  "id": "cfp439-kind-attached-m",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+  "old": "            elif arg.startswith(\"-m\") and _message_option_value_begins(\n                    arg[2:]):\n                return True",
+  "new": "            elif False and arg.startswith(\"-m\") and \\\n                    _message_option_value_begins(arg[2:]):\n                return True",
+  "tests": [
+   "tests/unit/test_co_final_product_439_round.py::test_the_message_kind_is_the_options_own"
+  ],
+  "why": "The attached ``-m<value>`` form is a kind of its own (co-final-product-375-r2-C1-4 (a)): an arm that drops it alone answers a ``-m\"$(cat \u2026)\"`` command with the file ways."
+ },
+ {
+  "id": "cfp439-kind-short-bundle",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+  "old": "    return (len(word) > 2 and word.startswith(\"-\")\n            and not word.startswith(\"--\") and word[1:-1].isalpha()\n            and word.endswith(\"m\"))",
+  "new": "    return False",
+  "tests": [
+   "tests/unit/test_co_final_product_439_round.py::test_the_message_kind_is_the_options_own"
+  ],
+  "why": "A short bundle that ends in the message letter is a kind of its own (co-final-product-375-r2-C1-4 (a)): an arm that reads no bundle answers ``-am`` with the file ways."
+ },
+ {
+  "id": "cfp439-span-mark-dollar-bracket",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+  "old": "    \"a $[\",\n    \"a $'\",",
+  "new": "    \"a $'\",",
+  "tests": [
+   "tests/unit/test_co_final_product_439_round.py::test_the_span_marks_name_the_file_ways"
+  ],
+  "why": "Each span the grammar reads nowhere names the file ways (co-final-product-375-r2-C1-4 (b)): an arm that drops the ``$[``'s mark answers the bracket span's command with the end-word way, whose retyping leaves the span's `<<` standing."
+ },
+ {
+  "id": "cfp439-span-mark-dollar-quote",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+  "old": "    \"a $'\",\n    \"a ((\",",
+  "new": "    \"a ((\",",
+  "tests": [
+   "tests/unit/test_co_final_product_439_round.py::test_the_span_marks_name_the_file_ways"
+  ],
+  "why": "Each span the grammar reads nowhere names the file ways (co-final-product-375-r2-C1-4 (b)): an arm that drops the ``$'``'s mark answers the ANSI-C span's command with the end-word way."
+ },
+ {
+  "id": "cfp439-span-mark-double-paren",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+  "old": "    \"a ((\",\n    \"a [[\",",
+  "new": "    \"a [[\",",
+  "tests": [
+   "tests/unit/test_co_final_product_439_round.py::test_the_span_marks_name_the_file_ways"
+  ],
+  "why": "Each span the grammar reads nowhere names the file ways (co-final-product-375-r2-C1-4 (b)): an arm that drops the ``((``'s mark answers the arithmetic command's spelling with the end-word way."
+ },
+ {
+  "id": "cfp439-span-mark-double-bracket",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+  "old": "    \"a [[\",\n    \"a <(\",",
+  "new": "    \"a <(\",",
+  "tests": [
+   "tests/unit/test_co_final_product_439_round.py::test_the_span_marks_name_the_file_ways"
+  ],
+  "why": "Each span the grammar reads nowhere names the file ways (co-final-product-375-r2-C1-4 (b)): an arm that drops the ``[[``'s mark answers the test command's spelling with the end-word way."
+ },
+ {
+  "id": "cfp439-span-mark-out-proc",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+  "old": "    \"a [[\",\n    \"a <(\",\n    \"a >(\",",
+  "new": "    \"a [[\",\n    \"a <(\",",
+  "tests": [
+   "tests/unit/test_co_final_product_439_round.py::test_the_span_marks_name_the_file_ways"
+  ],
+  "why": "Each span the grammar reads nowhere names the file ways (co-final-product-375-r2-C1-4 (b)): an arm that drops the ``>(``'s mark answers the out-process substitution's command with the end-word way."
+ },
+ {
+  "id": "cfp439-span-mark-carriage-return",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+  "old": "    \"a >(\",\n    \"a carriage return\",\n)",
+  "new": "    \"a >(\",\n)",
+  "tests": [
+   "tests/unit/test_co_final_product_439_round.py::test_the_span_marks_name_the_file_ways"
+  ],
+  "why": "Each span the grammar reads nowhere names the file ways (co-final-product-375-r2-C1-4 (b)): an arm that drops the carriage return's mark answers its command with the end-word way."
+ },
+ {
+  "id": "cfp439-multiplication-gated-positive",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+  "old": "        if _shift_is_the_only_left(ctx.command.text):\n            fix = (_HEREDOC_FILE_FIX + _HEREDOC_ARITHMETIC_FIX\n                   + _HEREDOC_SPAN_CALL_PLAIN_FIX)",
+  "new": "        if True:\n            fix = (_HEREDOC_FILE_FIX + _HEREDOC_ARITHMETIC_FIX\n                   + _HEREDOC_SPAN_CALL_PLAIN_FIX)",
+  "tests": [
+   "tests/unit/test_co_final_product_439_round.py::test_the_multiplication_is_named_for_its_own_span"
+  ],
+  "why": "The multiplication is named only where the shift's own two characters are the typed text's only `<<` (ORCH-2191, the finding's round): an arm that names it beside a here-document in the same command names a way whose command still holds the document beside the span."
+ },
+ {
+  "id": "cfp439-multiplication-gated-negative",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+  "old": "_HEREDOC_SPAN_CALL_FIX = (\n    \" Or run the span a Bash call of its own: the span in one call and the \"\n    \"here-document in another, and a shift a multiplication in its own call.\"\n)",
+  "new": "_HEREDOC_SPAN_CALL_FIX = (\n    \" Or type the span a command of its own, on a line of its own.\"\n)",
+  "tests": [
+   "tests/unit/test_co_final_product_439_round.py::test_the_multiplication_is_named_for_its_own_span"
+  ],
+  "why": "The span's way names a Bash call of its own (ORCH-2191, the finding's round): the old clause named a way the refused command already follows, the span standing on a line of its own and refused still."
+ },
+ {
+  "id": "cfp439-arith-span-banned",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "                if banned in (\"((\", \"$[\") and _HEREDOC_GRAMMAR_LONE.search(\n                        line, i + 2):\n                    return ops, (i, \"an arithmetic span\"), state",
+  "new": "                if False:\n                    return ops, (i, \"an arithmetic span\"), state",
+  "tests": [
+   "tests/unit/test_co_final_product_439_round.py::test_the_arithmetic_span_reason_is_the_shifts"
+  ],
+  "why": "An arithmetic span that hides the shift's own two characters has its reason: a reader that keeps the bare mark's reason names the span under a kind whose sentence does not cure it (ORCH-2191)."
+ },
+ {
+  "id": "cfp439-kind-attached-message-or-body",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+  "old": "            if (attached and name in (\"--message\", \"--body\")\n                    and _message_option_value_begins(attached)):\n                return True",
+  "new": "            if attached and _message_option_value_begins(attached):\n                return True",
+  "tests": [
+   "tests/unit/test_co_final_product_439_round.py::test_the_message_kind_is_the_options_own"
+  ],
+  "why": "An attached value answers behind the two attached message options alone, --message= and --body= (co-final-product-375-r2-C1-4 (3)): an arm that reads the message kind from any attached value answers an attached title option with the message's way, whose command the list does not name."
+ },
+ {
+  "id": "cfp439-form-attached-option-word",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "            attached = (r\"(?:[ \\t]+|=)\" if option.startswith(\"--\")\n                        else r\"[ \\t]+\")",
+  "new": "            attached = r\"[ \\t]+\"",
+  "tests": [
+   "tests/unit/test_co_final_product_439_round.py::test_the_ruled_message_forms_are_read"
+  ],
+  "why": "The attached form of each option word is the command's own (the ruling (T1) on ORCH-2029): a reader that reads no attached form refuses the attached spelling of the list's own forms."
+ },
+ {
+  "id": "cfp439-form-ruled-program",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "        program = r\"[ \\t]*\" + r\"[ \\t]+\".join(re.escape(w) for w in ruled)",
+  "new": "        program = r\"[ \\t]*\"",
+  "tests": [
+   "tests/unit/test_co_final_product_439_round.py::test_the_ruled_message_forms_are_read",
+   "tests/unit/test_co_final_product_439_round.py::test_the_near_misses_stay_refused"
+  ],
+  "why": "The ruled command's words begin the line (the ruling (T3) on ORCH-2029): a reader that binds no program gives the commit's message way to a command the list does not name."
+ },
+ {
+  "id": "cfp439-shift-span-call",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+  "old": "            fix = (_HEREDOC_FILE_FIX + _HEREDOC_ARITHMETIC_FIX\n                   + _HEREDOC_SPAN_CALL_PLAIN_FIX)",
+  "new": "            fix = (_HEREDOC_FILE_FIX + _HEREDOC_ARITHMETIC_FIX\n                   + _HEREDOC_SPAN_CALL_FIX)",
+  "tests": [
+   "tests/unit/test_co_final_product_439_round.py::test_the_multiplication_is_named_for_its_own_span"
+  ],
+  "why": "The span's call is named for the arithmetic span and the span marks alone, and its multiplication half is left out where the arithmetic sentence already names it, so the shift alone is told the multiplication exactly once (co-final-product-439-C2-1): a block that names the multiplication twice in the shift's own cure names it beside the file ways in vain."
+ },
+ {
+  "id": "cfp375-r2-file-option-clause",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+  "old": "\"by the command's own file option (-F, --body-file); search by a \"",
+  "new": "\"by the command's own file option; search by a \"",
+  "tests": [
+   "tests/unit/test_co_final_product_439_round.py::test_the_span_marks_name_the_file_ways"
+  ],
+  "why": "The file ways name the command's own file option (co-final-product-375-r2-C1-4 (i), the row the second pass's confirmer spelled): a file ways sentence that names no file option leaves the message's way unnamed."
+ }
+]
