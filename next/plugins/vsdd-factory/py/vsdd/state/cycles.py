@@ -386,7 +386,9 @@ def cycle_dropped(project, cycle: str, *, typed_version: str = "") -> bool:
     (widen-survey-plan-r3-C1-2). One clause more (ORCH-504): a cycle of
     the feature workflow, kind ``feature`` or ``hotfix``, whose route is
     a fast one or not yet written, whose
-    ``blocked.feature`` decision is stored ``rejected`` — the person's
+    frame's own decision — ``blocked.feature``, or ``spec-gap.feature``
+    at the frame's own gap on a fast route (ORCH-944) — is stored
+    ``rejected`` — the person's
     ``descope`` — whose every story closure is descoped and none of whose
     stories is merged — was descoped out of the cycle: it closes with no
     version too. A clause beside it (ORCH-853): a cycle of kind
@@ -416,33 +418,80 @@ def cycle_dropped(project, cycle: str, *, typed_version: str = "") -> bool:
     return False
 
 
-def _descoped_feature(project, cycle: str) -> bool:
-    """ORCH-504's clause of :func:`cycle_dropped`: a cycle of the feature
-    workflow, kind ``feature`` or ``hotfix``, whose route is a fast one or
-    not yet written, whose ``blocked.feature``
-    decision is stored ``rejected`` (read as the close reads the release's,
-    D6), whose every story closure is descoped — none left that is neither
-    merged nor descoped — and none of whose stories is merged: the cycle's
-    whole work was taken out of it, so there is no released version to
-    close with. The decision alone does not take the stories out — the
-    survey does (:func:`surveys.feature._descope_out`) — so a close typed
-    between the person's ``descope`` and the next survey still refuses
-    (fix-feature-dead-end-C1-1); an empty story list holds, the unrouted
-    case."""
-    from .decisions import decision_read
-    from .store import StoreRefused
-
+def feature_cycle_on_a_fast_route(project, cycle: str) -> dict | None:
+    """The cycle's record when the cycle is of the feature workflow — the
+    kinds :func:`surveys.feature.survey_begin` opens (``feature`` and
+    ``hotfix``) — and its route is a fast one (``trivial``, ``bugfix``,
+    ``hotfix``) or not yet written; ``None`` otherwise. Two callers ask
+    it: the reader :func:`frame_rejected_decision` — the three seats of
+    the dead-end rule read its answer through that reader — and, since
+    ORCH-944, the settle check
+    :func:`state.requests.fast_route_amend_check`, so one wording of the
+    kinds and the route stands for the reader and the check both: a cycle
+    of another kind, a standard route and a route written so hold no
+    fast-route answer. It is not the only spelling of the two conditions:
+    :func:`feature_survey_pending` keeps its own kind and route lines on
+    the cycle record and asks the reader behind them
+    (co-final-product-441-C2-1; folding them into this predicate is left
+    for after 1.0)."""
     record = cycle_read(project, cycle)
     # the kinds surveys/feature.py::survey_begin opens
     if record is None or str(record.get("kind", "")) not in ("feature", "hotfix"):
-        return False
+        return None
     if str(record.get("route", "") or "") not in ("", "trivial", "bugfix", "hotfix"):
-        return False
-    try:
-        blocked = decision_read(project, f"blocked.feature@{cycle}")
-    except StoreRefused:
-        return False
-    if str(blocked.get("status", "")) != "rejected":
+        return None
+    return record
+
+
+def frame_rejected_decision(project, cycle: str, workflow: str = "feature") -> dict | None:
+    """The frame's own decision of this cycle stored ``rejected`` — the
+    person's ``descope`` — or ``None``. The one home of the question, asked
+    by the three seats of the dead-end rule:
+    :func:`surveys.feature._rejected_frame_decision` (with
+    :func:`surveys.feature._descope_out`), :func:`_descoped_feature` and
+    :func:`delivery.governed._frame_descoped`. The decision is the
+    ``blocked.<workflow>`` one, read first as the base read it (ORCH-504),
+    or — since ORCH-944, at the frame's own gap on a fast route — the
+    ``spec-gap.<workflow>`` one beside it. The cycle record is read through
+    :func:`feature_cycle_on_a_fast_route`, which holds the kinds and
+    the route it turns on (``feature`` and ``hotfix`` on a fast route or
+    unrouted — a cycle of another kind, a standard route and a route
+    written so hold no frame descope of this kind). The stored status,
+    read as the close reads the release's (D6: the record through the
+    reader's door, never the computed status); a refusal of the store for
+    the decision's id reads as no such decision."""
+    from .decisions import decision_read
+    from .store import StoreRefused
+
+    if feature_cycle_on_a_fast_route(project, cycle) is None:
+        return None
+    for kind in ("blocked", "spec-gap"):
+        try:
+            frame = decision_read(project, f"{kind}.{workflow}@{cycle}")
+        except StoreRefused:
+            continue
+        if str(frame.get("status", "")) == "rejected":
+            return frame
+    return None
+
+
+def _descoped_feature(project, cycle: str) -> bool:
+    """ORCH-504's clause of :func:`cycle_dropped`: a cycle of the feature
+    workflow, kind ``feature`` or ``hotfix``, whose route is a fast one or
+    not yet written, whose frame's own decision — ``blocked.feature`` (the
+    person's ``descope``, ORCH-504) or, at the frame's own gap on a fast
+    route, ``spec-gap.feature`` (ORCH-944) — is stored ``rejected`` (read
+    as the close reads the release's, D6, through
+    :func:`frame_rejected_decision`), whose every story closure is
+    descoped — none left that is neither merged nor descoped — and none of
+    whose stories is merged: the cycle's whole work was taken out of it, so
+    there is no released version to close with. The decision alone does not
+    take the stories out — the survey does
+    (:func:`surveys.feature._descope_out`) — so a close typed between the
+    person's ``descope`` and the next survey still refuses
+    (fix-feature-dead-end-C1-1); an empty story list holds, the unrouted
+    case."""
+    if frame_rejected_decision(project, cycle) is None:
         return False
     stories = [
         closure for closure in closures_list(project, cycle)
@@ -484,11 +533,12 @@ def feature_survey_pending(project, cycle: str) -> str:
     """The window between the person's ``descope`` and the next feature
     survey (fix-feature-dead-end-C2-3): a cycle of the feature workflow,
     kind ``feature`` or ``hotfix``, whose route is a fast one or not yet
-    written, whose ``blocked.feature`` decision is stored ``rejected`` —
-    the decision of :func:`_descoped_feature`'s clause — and none of whose
+    written, whose frame's own decision — ``blocked.feature`` or, at the
+    frame's own gap on a fast route, ``spec-gap.feature`` (ORCH-944) — is
+    stored ``rejected``, the decision of :func:`_descoped_feature`'s
+    clause through :func:`frame_rejected_decision` — and none of whose
     story closures holds a merged delivery yet (a closure whose
-    ``delivery`` holds a ``merged_sha``), read as
-    :func:`_descoped_feature` reads it, beside it. The one read of the
+    ``delivery`` holds a ``merged_sha``). The one read of the
     cycle record decides the window and gives the request: the answer is
     the change request's id the cycle record names (its ``request``,
     ``CR-`` and three digits or more, :data:`state.requests.REQUEST_ID_RE`),
@@ -505,7 +555,11 @@ def feature_survey_pending(project, cycle: str) -> str:
     :func:`_descoped_feature` — the kinds surveys/feature.py::survey_begin
     opens, the route, the decision read as the close reads the release's
     (D6), the story closures :func:`closures_list` reads — and asked
-    beside it, each reader of the four facts holding its own predicate.
+    beside it. Since ORCH-944 the decision is read through
+    :func:`frame_rejected_decision`, which asks the kinds and the route
+    again (:func:`feature_cycle_on_a_fast_route`); the two conditions on
+    the cycle record stand written out here as well, before the reader is
+    asked (co-final-product-441-C2-1; the fold is left for after 1.0).
     Not at a hub: there the survey the sentence names refuses the member's
     story worktree (ORCH-850's false sentence) and closes nothing, so the
     predicate answers empty — the project read by :func:`_hub_reading` —
@@ -534,9 +588,8 @@ def feature_survey_pending(project, cycle: str) -> str:
     the version remedy the base says: never a step the typed survey would
     refuse. A read of records and decisions, never of the
     configuration."""
-    from .decisions import decision_read
     from .requests import REQUEST_ID_RE
-    from .store import StoreError, StoreRefused
+    from .store import StoreError
     from .surveys.feature import baseline_of
 
     record = cycle_read(project, cycle)
@@ -547,11 +600,7 @@ def feature_survey_pending(project, cycle: str) -> str:
     request = str(record.get("request", ""))
     if not REQUEST_ID_RE.fullmatch(request):
         return ""
-    try:
-        blocked = decision_read(project, f"blocked.feature@{cycle}")
-    except StoreRefused:
-        return ""
-    if str(blocked.get("status", "")) != "rejected":
+    if frame_rejected_decision(project, cycle) is None:
         return ""
     stories = [
         closure for closure in closures_list(project, cycle)

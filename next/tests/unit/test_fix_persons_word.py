@@ -40,17 +40,21 @@ BASE_DONE = ["outline", "schedule", "schedule-scenarios-1",
 
 #: The spec-gap choice lines, as packets.py prints them (the measured effect
 #: of each choice; none is over 110 characters). The amend line is true for
-#: both frames: on a story's spec-gap the story's next survey refuses and
-#: waits for the amendment run (measured: exit 1, 'story S-9.01 waits on
-#: amendment CR-001', the status's next = workflow feature {amend: true});
-#: on a plan's or feature's own the frame's next survey runs the frame.
+#: both frames on the standard route and in a plan run: on a story's
+#: spec-gap the story's next survey refuses and waits for the amendment run
+#: (measured: exit 1, 'story S-9.01 waits on amendment CR-001', the status's
+#: next = workflow feature {amend: true}); on a plan's or feature's own the
+#: frame's next survey runs the frame — and, since ORCH-944, the line names
+#: the fast route's refusal (1.0 keeps amendments out of a fast-route
+#: cycle), the dead end every later run met at the route gate.
 SPEC_GAP_LINES = {
-    "amend": ("writes an amendment request (requests/CR-<n>.md); a story "
-              "waits for the amendment run, a frame runs on"),
+    "amend": ("writes an amendment request; a story waits for the "
+              "amendment run; refused on a fast route: descope, file again"),
     "not-a-gap": ("runs the frame's next step once more with your reason as "
                   "guidance and keeps every stage that is done"),
-    "descope": ("takes the unit out of the cycle; a frame with no story of "
-                "its own loses nothing and runs on"),
+    "descope": ("takes the unit out; "
+                "on a fast route the cycle closes with no release and a "
+                "request filed again starts at once"),
 }
 
 #: The choice section of the blocked and finding packets, as the base printed

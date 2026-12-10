@@ -11,9 +11,9 @@
  },
  {
   "id": "orch-619-route-condition-dropped",
-  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/governed.py",
-  "old": "    if str(record.get(\"route\", \"\") or \"\") not in (\"\", \"trivial\", \"bugfix\", \"hotfix\"):\n        return False\n",
-  "new": "    if False:\n        return False\n",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+  "old": "    if str(record.get(\"route\", \"\") or \"\") not in (\"\", \"trivial\", \"bugfix\", \"hotfix\"):\n        return None\n",
+  "new": "    if False:\n        return None\n",
   "tests": [
    "tests/unit/test_fix_frame_descope_pr.py::test_nothing_wider_cells_a_b_c_e_f_g_keep_the_bases_answers"
   ],
@@ -21,9 +21,9 @@
  },
  {
   "id": "orch-619-kind-condition-dropped",
-  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/governed.py",
-  "old": "    if record is None or str(record.get(\"kind\", \"\")) not in (\"feature\", \"hotfix\"):\n        return False\n",
-  "new": "    if record is None:\n        return False\n",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+  "old": "    record = cycle_read(project, cycle)\n    # the kinds surveys/feature.py::survey_begin opens\n    if record is None or str(record.get(\"kind\", \"\")) not in (\"feature\", \"hotfix\"):\n        return None\n",
+  "new": "    record = cycle_read(project, cycle)\n    # the kinds surveys/feature.py::survey_begin opens\n    if record is None:\n        return None\n",
   "tests": [
    "tests/unit/test_fix_frame_descope_pr.py::test_nothing_wider_cell_b_a_product_cycle",
    "tests/unit/test_fix_frame_descope_pr.py::test_the_tie_helper_and_the_cycles_head_conditions"
@@ -32,9 +32,9 @@
  },
  {
   "id": "orch-619-stored-status-loosened",
-  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/governed.py",
-  "old": "    return str(frame.get(\"status\", \"\")) == \"rejected\"\n",
-  "new": "    return str(frame.get(\"status\", \"\")) != \"open\"\n",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+  "old": "        if str(frame.get(\"status\", \"\")) == \"rejected\":\n            return frame\n",
+  "new": "        if str(frame.get(\"status\", \"\")) != \"open\":\n            return frame\n",
   "tests": [
    "tests/unit/test_fix_frame_descope_pr.py::test_nothing_wider_cells_a_b_c_e_f_g_keep_the_bases_answers"
   ],
@@ -42,9 +42,9 @@
  },
  {
   "id": "orch-619-store-refused-read-as-rejected",
-  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/governed.py",
-  "old": "    try:\n        frame = decision_read(root, f\"blocked.feature@{cycle}\")\n    except StoreRefused:\n        return False\n",
-  "new": "    try:\n        frame = decision_read(root, f\"blocked.feature@{cycle}\")\n    except StoreRefused:\n        return True\n",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+  "old": "        try:\n            frame = decision_read(project, f\"{kind}.{workflow}@{cycle}\")\n        except StoreRefused:\n            continue\n",
+  "new": "        try:\n            frame = decision_read(project, f\"{kind}.{workflow}@{cycle}\")\n        except StoreRefused:\n            return {\"status\": \"rejected\"}\n",
   "tests": [
    "tests/unit/test_fix_frame_descope_pr.py::test_nothing_wider_cells_a_b_c_e_f_g_keep_the_bases_answers"
   ],
@@ -52,9 +52,9 @@
  },
  {
   "id": "orch-619-the-cycle-not-read",
-  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/governed.py",
-  "old": "    record = cycle_read(root, cycle)\n    # the kinds surveys/feature.py::survey_begin opens\n    if record is None or str(record.get(\"kind\", \"\")) not in (\"feature\", \"hotfix\"):\n        return False\n    if str(record.get(\"route\", \"\") or \"\") not in (\"\", \"trivial\", \"bugfix\", \"hotfix\"):\n        return False\n",
-  "new": "    if False:\n        return False\n",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+  "old": "    record = cycle_read(project, cycle)\n    # the kinds surveys/feature.py::survey_begin opens\n    if record is None or str(record.get(\"kind\", \"\")) not in (\"feature\", \"hotfix\"):\n        return None\n",
+  "new": "    if False:\n        return None\n",
   "tests": [
    "tests/unit/test_fix_frame_descope_pr.py::test_nothing_wider_cell_b_a_product_cycle",
    "tests/unit/test_fix_frame_descope_pr.py::test_the_tie_helper_and_the_cycles_head_conditions"
@@ -63,9 +63,9 @@
  },
  {
   "id": "orch-619-kind-feature-alone",
-  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/governed.py",
-  "old": "    if record is None or str(record.get(\"kind\", \"\")) not in (\"feature\", \"hotfix\"):\n        return False\n",
-  "new": "    if record is None or str(record.get(\"kind\", \"\")) != \"feature\":\n        return False\n",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+  "old": "    record = cycle_read(project, cycle)\n    # the kinds surveys/feature.py::survey_begin opens\n    if record is None or str(record.get(\"kind\", \"\")) not in (\"feature\", \"hotfix\"):\n        return None\n",
+  "new": "    record = cycle_read(project, cycle)\n    # the kinds surveys/feature.py::survey_begin opens\n    if record is None or str(record.get(\"kind\", \"\")) != \"feature\":\n        return None\n",
   "tests": [
    "tests/unit/test_fix_frame_descope_pr.py::test_a_hotfix_cycle_takes_the_undelivered_story_out",
    "tests/unit/test_fix_frame_descope_pr.py::test_the_tie_helper_and_the_cycles_head_conditions",

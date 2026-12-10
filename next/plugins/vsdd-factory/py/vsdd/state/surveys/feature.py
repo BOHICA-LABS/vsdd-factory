@@ -1086,24 +1086,18 @@ def units(ctx) -> list:
 
 
 def _rejected_frame_decision(ctx) -> dict | None:
-    """The frame's ``blocked.<workflow>`` decision of this cycle when its
-    status is stored ``rejected`` — the person's ``descope`` (ORCH-504) —
-    else ``None``. The stored status, read as the close reads the
-    release's (D6: the record through the reader's door, never the
-    computed status): the same refusal of an id that names no decision
-    reads as no rejected decision here."""
-    from ..decisions import decision_read
-    from ..store import StoreRefused
+    """The frame's own decision of this cycle when its
+    status is stored ``rejected`` — the person's ``descope`` (ORCH-504;
+    since ORCH-944 the frame's ``spec-gap.<workflow>`` beside the
+    ``blocked.<workflow>`` one) — else ``None``. The one question's one
+    home is :func:`state.cycles.frame_rejected_decision`, the seat here
+    asking it with the frame's workflow. The stored status, read as the
+    close reads the release's (D6: the record through the reader's door,
+    never the computed status): the same refusal of an id that names no
+    decision reads as no rejected decision here."""
+    from ..cycles import frame_rejected_decision
 
-    try:
-        decision = decision_read(
-            ctx.root, f"blocked.{ctx.frame.workflow}@{ctx.cycle}"
-        )
-    except StoreRefused:
-        return None
-    if str(decision.get("status", "")) != "rejected":
-        return None
-    return decision
+    return frame_rejected_decision(ctx.root, ctx.cycle, ctx.frame.workflow)
 
 
 def _descope_out(ctx, decision: dict) -> list:
@@ -1111,8 +1105,10 @@ def _descope_out(ctx, decision: dict) -> list:
     cycle that is neither merged nor descoped is taken out by the story's
     own rule (:func:`surveys.units.descope`), the frame's decision as the
     one that descoped it — the qualified id is passed, so the closure's
-    ``descoped`` names ``blocked.feature@<cycle>`` and is not rewritten to
-    a story's id. A story the rule keeps stops the survey with the rule's
+    ``descoped`` names the decision that really descoped
+    (``blocked.feature@<cycle>``, or at the frame's own gap on a fast route
+    ``spec-gap.feature@<cycle>``, ORCH-944) and is not rewritten to a
+    story's id. A story the rule keeps stops the survey with the rule's
     own error, and the next survey repeats. With nothing left that is
     neither merged nor descoped and none merged, the survey closes the
     cycle itself with no version — decision D39's close, through
@@ -1126,7 +1122,13 @@ def _descope_out(ctx, decision: dict) -> list:
     from .units import descope
 
     config = load(ctx.root / ".factory" / "factory.toml")
-    qualified = f"blocked.{ctx.frame.workflow}@{ctx.cycle}"
+    # The closure names the decision that really descoped — the reader's
+    # answer, ``blocked.<workflow>@<cycle>`` on the base (ORCH-504) and the
+    # frame's own ``spec-gap.<workflow>@<cycle>`` at the frame's own gap
+    # (ORCH-944). The record's ``id`` is the bare one: the cycle is added
+    # here, the built blocked form behind both for a record without an id.
+    bare = str(decision.get("id", "")) or f"blocked.{ctx.frame.workflow}"
+    qualified = bare if "@" in bare else f"{bare}@{ctx.cycle}"
     standing: list[str] = []
     for record in closures_list(ctx.root, ctx.cycle):
         if record.get("workflow") != "story":

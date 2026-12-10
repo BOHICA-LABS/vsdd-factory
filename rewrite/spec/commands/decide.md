@@ -81,6 +81,11 @@ file ([[record:decision]], [[artifact:change-request]]).
 
 The settled record; refusal of an agent call, of an ambiguous bare id, and of an undocumented choice.
 A decision whose digest no longer matches "reads as `stale` and cannot be settled" ([[topic:digests]]).
+On the feature frame's own `spec-gap.feature` decision of a fast-route cycle (trivial, bugfix,
+hotfix), or of a cycle whose route was never written, `amend` is refused `fast_route_amend` with
+exit 1 and nothing written — 1.0 keeps amendments out of a fast-route cycle: descope this change,
+then file it again with the request corrected; on a standard route and in a plan run the `amend`
+settle answers as before and the amendment request is written.
 
 ## Feature flags (decision D31; built when the build widens)
 

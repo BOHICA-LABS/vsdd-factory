@@ -1,9 +1,9 @@
 [
   {
     "id": "ORCH-504-rejected-read-taken-out",
-    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
-    "old": "    if str(decision.get(\"status\", \"\")) != \"rejected\":\n        return None\n    return decision\n",
-    "new": "    if str(decision.get(\"status\", \"\")) != \"rejected\":\n        return None\n    return None\n",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+    "old": "        if str(frame.get(\"status\", \"\")) == \"rejected\":\n            return frame\n    return None\n",
+    "new": "        if str(frame.get(\"status\", \"\")) != \"rejected\":\n            continue\n    return None\n",
     "tests": [
       "tests/unit/test_fix_feature_dead_end.py::test_the_descope_takes_the_story_out_and_closes_the_cycle"
     ],
@@ -63,11 +63,11 @@
     "id": "ORCH-504-standard-route-descoped-too",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
     "old": "    if route not in (\"trivial\", \"bugfix\", \"hotfix\"):\n        return []\n    rejected = _rejected_frame_decision(ctx)\n",
-    "new": "    if False:\n        return []\n    rejected = _rejected_frame_decision(ctx)\n",
+    "new": "    if False:\n        return []\n    from ..decisions import decision_read as _frame_read\n    from ..store import StoreRefused as _FrameRefused\n    try:\n        rejected = _frame_read(ctx.root, f\"blocked.{ctx.frame.workflow}@{ctx.cycle}\")\n    except _FrameRefused:\n        rejected = None\n    if rejected is not None and str(rejected.get(\"status\", \"\")) != \"rejected\":\n        rejected = None\n",
     "tests": [
       "tests/unit/test_fix_feature_dead_end.py::test_a_standard_route_rejected_decision_changes_nothing"
     ],
-    "why": "with the route guard out a standard route takes the descope path too, and the standard case's survey stops with the dead-end sentence instead of listing its units untouched"
+    "why": "with the route guard out a standard route takes the descope path too, and the standard case's survey stops with the dead-end sentence instead of listing its units untouched; since co-final-product-441 the seat asks the reader state.cycles.frame_rejected_decision, which holds the route too, so the break takes the guard out and reads the frame's decision as the base's seat read it"
   },
   {
     "id": "ORCH-504-cycle-close-page-sentence-reverted",

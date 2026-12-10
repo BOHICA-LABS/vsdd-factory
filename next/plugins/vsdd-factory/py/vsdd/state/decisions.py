@@ -800,7 +800,8 @@ def settle_decision(
     ``no_identity`` (T-WHO), then the refusal of a settle check
     (:data:`SETTLE_CHECKS`: F-APPROVE's row, then the capped close's
     ``note_required``, ORCH-712, then the waive's open-word row,
-    ORCH-562), and ``bad_name`` last (an ``open-spike``
+    ORCH-562, then the fast-route spec-gap ``amend``'s row, ORCH-944), and
+    ``bad_name`` last (an ``open-spike``
     name that is not a spike name) — the two writes follow it
     (WR-team-records-11).
     The read-modify-write holds ``flush.lock``
@@ -1131,6 +1132,7 @@ SETTLE_CHECKS: tuple[str, ...] = (
     "vsdd.flags.lifecycle:settle_check",
     "vsdd.state.decisions:_cap_note_settle_check",
     "vsdd.state.decisions:_waive_open_settle_check",
+    "vsdd.state.requests:fast_route_amend_check",
 )
 # <<< settle checks
 

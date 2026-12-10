@@ -86,7 +86,9 @@ holds the waves after it ([[workflow:wave]]).
 - `spec-gap` — a reviewer showed that the approved specification is silent or wrong on a point the
   story depends on. Choices: `amend` (the gap joins the amendment run, [[topic:amendments]]),
   `not-a-gap -- <reason>`, `descope`. The reason typed for `not-a-gap` is the next run's guidance,
-  once, as a `retry`'s note is.
+  once, as a `retry`'s note is. On the feature frame's own `spec-gap.feature` of a fast route
+  (trivial, bugfix, hotfix) or a cycle whose route was never written, `amend` is refused
+  (1.0 keeps amendments out of a fast-route cycle): `descope`, then file the change again.
 - `blocked` — a unit cannot continue. The reason is in the record, the packet and the briefing line:
   `reviewer` (a reviewer returned blocked, for example because it declined the material or an input
   was missing; opened the first time it happens); `spike_limit` (a step still needs an experiment

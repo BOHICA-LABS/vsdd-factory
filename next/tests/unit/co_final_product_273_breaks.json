@@ -26,12 +26,12 @@
   {
     "id": "cofp273-route-guard-taken-out",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
-    "old": "    record = cycle_read(project, cycle)\n    if record is None or str(record.get(\"kind\", \"\")) not in (\"feature\", \"hotfix\"):\n        return \"\"\n    if str(record.get(\"route\", \"\") or \"\") not in (\"\", \"trivial\", \"bugfix\", \"hotfix\"):\n        return \"\"\n",
-    "new": "    record = cycle_read(project, cycle)\n    if record is None or str(record.get(\"kind\", \"\")) not in (\"feature\", \"hotfix\"):\n        return \"\"\n    if False:\n        return \"\"\n",
+    "old": "    record = cycle_read(project, cycle)\n    if record is None or str(record.get(\"kind\", \"\")) not in (\"feature\", \"hotfix\"):\n        return \"\"\n    if str(record.get(\"route\", \"\") or \"\") not in (\"\", \"trivial\", \"bugfix\", \"hotfix\"):\n        return \"\"\n    request = str(record.get(\"request\", \"\"))\n    if not REQUEST_ID_RE.fullmatch(request):\n        return \"\"\n    if frame_rejected_decision(project, cycle) is None:\n        return \"\"\n",
+    "new": "    record = cycle_read(project, cycle)\n    if record is None or str(record.get(\"kind\", \"\")) not in (\"feature\", \"hotfix\"):\n        return \"\"\n    if False:\n        return \"\"\n    request = str(record.get(\"request\", \"\"))\n    if not REQUEST_ID_RE.fullmatch(request):\n        return \"\"\n    from .decisions import decision_read as _frame_read\n    from .store import StoreRefused as _FrameRefused\n    try:\n        blocked = _frame_read(project, f\"blocked.feature@{cycle}\")\n    except _FrameRefused:\n        return \"\"\n    if str(blocked.get(\"status\", \"\")) != \"rejected\":\n        return \"\"\n",
     "tests": [
       "tests/unit/test_co_final_product_273_round.py::test_a_standard_route_names_the_version"
     ],
-    "why": "the route guard out of cycles.feature_survey_pending: a standard route whose blocked.feature decision is stored rejected would name the survey remedy, though the survey takes no story out on a standard route, and the standard-route case through the command fails"
+    "why": "the route guard out of cycles.feature_survey_pending: a standard route whose blocked.feature decision is stored rejected would name the survey remedy, though the survey takes no story out on a standard route, and the standard-route case through the command fails; since co-final-product-441 the window asks the reader frame_rejected_decision, which holds the route too, so the break takes the guard out and reads the decision as the base's window read it; the row cfp441-window-route-guard-out-with-the-predicates of co_final_product_441_breaks.json takes both conditions out where they stand"
   },
   {
     "id": "cofp273-kind-guard-narrowed",
@@ -221,8 +221,8 @@
   {
     "id": "cofp273-store-refusal-of-the-decision-read-not-caught",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
-    "old": "    try:\n        blocked = decision_read(project, f\"blocked.feature@{cycle}\")\n    except StoreRefused:\n        return \"\"\n    if str(blocked.get(\"status\", \"\")) != \"rejected\":\n        return \"\"\n    stories = [\n",
-    "new": "    try:\n        blocked = decision_read(project, f\"blocked.feature@{cycle}\")\n    except StoreRefused:\n        raise\n    if str(blocked.get(\"status\", \"\")) != \"rejected\":\n        return \"\"\n    stories = [\n",
+    "old": "        try:\n            frame = decision_read(project, f\"{kind}.{workflow}@{cycle}\")\n        except StoreRefused:\n            continue\n",
+    "new": "        try:\n            frame = decision_read(project, f\"{kind}.{workflow}@{cycle}\")\n        except StoreRefused:\n            raise\n",
     "tests": [
       "tests/unit/test_co_final_product_273_round.py::test_a_cycle_with_no_blocked_decision_answers_the_base"
     ],
@@ -231,8 +231,8 @@
   {
     "id": "cofp273-approved-blocked-decision-counted",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
-    "old": "    try:\n        blocked = decision_read(project, f\"blocked.feature@{cycle}\")\n    except StoreRefused:\n        return \"\"\n    if str(blocked.get(\"status\", \"\")) != \"rejected\":\n        return \"\"\n    stories = [\n",
-    "new": "    try:\n        blocked = decision_read(project, f\"blocked.feature@{cycle}\")\n    except StoreRefused:\n        return \"\"\n    if str(blocked.get(\"status\", \"\")) not in (\"rejected\", \"approved\"):\n        return \"\"\n    stories = [\n",
+    "old": "        if str(frame.get(\"status\", \"\")) == \"rejected\":\n            return frame\n",
+    "new": "        if str(frame.get(\"status\", \"\")) not in (\"rejected\", \"approved\"):\n            continue\n        return frame\n",
     "tests": [
       "tests/unit/test_co_final_product_273_round.py::test_a_blocked_decision_settled_otherwise_answers_the_base"
     ],
@@ -241,8 +241,8 @@
   {
     "id": "cofp273-revise-blocked-decision-counted",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
-    "old": "    try:\n        blocked = decision_read(project, f\"blocked.feature@{cycle}\")\n    except StoreRefused:\n        return \"\"\n    if str(blocked.get(\"status\", \"\")) != \"rejected\":\n        return \"\"\n    stories = [\n",
-    "new": "    try:\n        blocked = decision_read(project, f\"blocked.feature@{cycle}\")\n    except StoreRefused:\n        return \"\"\n    if str(blocked.get(\"status\", \"\")) not in (\"rejected\", \"revise\"):\n        return \"\"\n    stories = [\n",
+    "old": "        if str(frame.get(\"status\", \"\")) == \"rejected\":\n            return frame\n",
+    "new": "        if str(frame.get(\"status\", \"\")) not in (\"rejected\", \"revise\"):\n            continue\n        return frame\n",
     "tests": [
       "tests/unit/test_co_final_product_273_round.py::test_a_blocked_decision_settled_otherwise_answers_the_base"
     ],

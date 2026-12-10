@@ -440,27 +440,19 @@ def _rejected(root, cycle: str, story: str) -> bool:
 
 def _frame_descoped(root, cycle: str) -> bool:
     """ORCH-619's third reading of the predicate: the frame's own
-    ``descope`` — the cycle's record is of kind ``feature`` or ``hotfix``,
-    its route one of the fast routes or never written, and its
-    ``blocked.feature`` decision is stored ``rejected`` (D6: the stored
-    record, never the computed status; a refusal of the store reads as no
-    such decision). The three conditions of
-    :func:`state.cycles._descoped_feature`'s head, written out here."""
-    from ..state.cycles import cycle_read
-    from ..state.decisions import decision_read
-    from ..state.store import StoreRefused
+    ``descope`` — the frame's own decision of the cycle stored
+    ``rejected`` (D6: the stored record, never the computed status; a
+    refusal of the store reads as no such decision). The three conditions —
+    the cycle's record is of kind ``feature`` or ``hotfix``, its route one
+    of the fast routes or never written, and its ``blocked.feature``
+    decision is stored ``rejected``, beside it, since ORCH-944, the
+    frame's own ``spec-gap.feature`` — are the one reader's,
+    :func:`state.cycles.frame_rejected_decision`, asked here; the head's
+    conditions stand written out there once, beside
+    :func:`state.cycles._descoped_feature`."""
+    from ..state.cycles import frame_rejected_decision
 
-    record = cycle_read(root, cycle)
-    # the kinds surveys/feature.py::survey_begin opens
-    if record is None or str(record.get("kind", "")) not in ("feature", "hotfix"):
-        return False
-    if str(record.get("route", "") or "") not in ("", "trivial", "bugfix", "hotfix"):
-        return False
-    try:
-        frame = decision_read(root, f"blocked.feature@{cycle}")
-    except StoreRefused:
-        return False
-    return str(frame.get("status", "")) == "rejected"
+    return frame_rejected_decision(root, cycle) is not None
 
 
 def _kept(reason: str) -> dict:

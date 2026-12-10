@@ -476,6 +476,39 @@ def settlement_wants(kind: str, choice: str, values) -> str:
     return wanted
 
 
+def fast_route_amend_check(project, cycle, record, choice: str, values, note: str,
+                           *, now: str) -> None:
+    """ORCH-944's settle check, a row of
+    :data:`state.decisions.SETTLE_CHECKS`: an ``amend`` of the feature
+    frame's own ``spec-gap`` decision — the bare id ``spec-gap.feature`` —
+    in a cycle of the feature workflow whose route is a fast one or not yet
+    written (the kinds and the route asked of
+    :func:`state.cycles.feature_cycle_on_a_fast_route`, the predicate the
+    dead-end rule's reader asks too, beside the decision's kind and choice
+    here) refuses
+    ``fast_route_amend``, the named limit C1's sentence with the way out.
+    Nothing is written; on a standard route, and in a plan run, the settle
+    answers as the base answers and the amendment request is written. The
+    refusal stands where the amendment could never be held: the survey
+    marks a run as holding the amendment only where the cycle's route reads
+    ``standard`` (:func:`surveys.feature._mark_amendment`), so every later
+    run of a fast-route amend was refused at the route gate, a dead end a
+    person met after the settle."""
+    from .cycles import feature_cycle_on_a_fast_route
+
+    if str(record.get("kind", "")) != "spec-gap" or choice != "amend":
+        return
+    if str(record.get("id", "")).split("@", 1)[0] != "spec-gap.feature":
+        return
+    if feature_cycle_on_a_fast_route(project, cycle) is None:
+        return
+    raise StoreRefused(
+        "fast_route_amend",
+        "1.0 keeps amendments out of a fast-route cycle: descope this "
+        "change, then file it again with the request corrected",
+    )
+
+
 def settlement_sync(project, cycle: str, record: dict) -> dict | None:
     """The one settlement interface's second half: make this settled
     decision's request exist, active, keyed on ``(cycle, decision,

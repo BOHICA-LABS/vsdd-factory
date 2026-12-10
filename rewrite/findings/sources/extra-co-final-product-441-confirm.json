@@ -1,0 +1,42 @@
+[
+  {
+    "id": "co-final-product-441-C1-1",
+    "origin": "co-final-product-441, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/packets.py",
+    "problem": "The new amend line of _SPEC_GAP_LINES, 'a story waits for the amendment run; refused on a fast route: descope, then file the change again', no longer says what amend does on the standard route and in a plan run. The base line said 'writes an amendment request (requests/CR-<n>.md); a story waits for the amendment run, a frame runs on'. The rider's part (3) asks for that answer 'as today' beside the fast route's refusal. Measured with the kept play of co-final-product-75 on the base and on the mark: in the worlds plan amend, plan descope and plan not-a-gap the packet of spec-gap.plan changes only in this line and the descope line, and nothing a person in a plan run reads under amend now says that it writes an amendment request or that the frame runs on with it. The line is not false; it says less than is built. The round's own test asserts 'runs on' not in SPEC_GAP_LINES['amend'], which is stricter than the rider ('no line says runs on of a fast-route frame').",
+    "proposed_resolution": "In state/packets.py::_SPEC_GAP_LINES['amend'], put back the base's answer for the standard route and the plan run beside the refusal, within the 110 characters of the landed pin, for example 'writes an amendment request; a story waits for its run; refused on a fast route: descope, file again'. Bring level the copy in tests/unit/test_fix_persons_word.py::SPEC_GAP_LINES, the old texts of FPW-AMEND-LINE-OUT, FPW-AMEND-LINE-STALE and cfp441-amend-line-put-back, and the assertions of test_co_final_product_441_round.py::test_the_packet_lines_say_both_routes_and_never_runs_on (assert 'writes an amendment request' and 'refused on a fast route' in the line). The break: the line back to the 97-character one, and the packet case fails.",
+    "packages": ["S3", "W6"],
+    "on_slice_path": true
+  },
+  {
+    "id": "co-final-product-441-C1-2",
+    "origin": "co-final-product-441, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/requests.py",
+    "problem": "fast_route_amend_check's cycle-kind guard (`if str(opened.get(\"kind\", \"\")) not in (\"feature\", \"hotfix\"): return`) is a branch no test reaches. Measured in a scratch export of refs/widen/co-final-product-441/last with the guard replaced by `if False:`: tests/unit/test_co_final_product_441_round.py, test_fix_frame_descope_pr.py, test_fix_feature_dead_end.py, test_state_decisions.py, test_team_records_decisions.py and test_fix_persons_word.py: 139 passed. The guard is a second spelling of the kind and route conditions that state/cycles.py::frame_rejected_decision also holds. The reader's kind condition is witnessed by orch-619-kind-condition-dropped; the check's is not.",
+    "proposed_resolution": "Either fold the check's kind and route conditions into one predicate in state/cycles.py that frame_rejected_decision and fast_route_amend_check both ask, so that the landed rows on the reader's conditions witness both; or add a case to tests/unit/test_co_final_product_441_round.py: a cycle of another kind (product, built as test_fix_frame_descope_pr's wider cell builds one) holding an open spec-gap.feature whose amend settles approved with its amendment request written, plus a row in next/tests/unit/co_final_product_441_breaks.json that drops the kind condition, measured red.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-441-C1-3",
+    "origin": "co-final-product-441, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_441_round.py",
+    "problem": "test_the_packet_lines_say_both_routes_and_never_runs_on asserts 'runs on' against the test's own copy of the lines (test_fix_persons_word.SPEC_GAP_LINES), not against the product's lines. Its needle `vsdd decide spec-gap.S-9.01 <command>\\n  - <line>` is not anchored at the line's end. Measured in a scratch export of the last mark: the product's amend line with '; a frame runs on' appended passes the whole round file (11 passed). So a product line that says 'runs on' again goes unseen as long as it keeps the old text as its prefix.",
+    "proposed_resolution": "In that test, read the product's table (vsdd.state.packets._SPEC_GAP_LINES) for the 'runs on' and wording assertions, and end the needle with the line's newline (f\"...\\n  - {line}\\n\"). Add a row to next/tests/unit/co_final_product_441_breaks.json that appends '; a frame runs on' to the amend line, measured red.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-441-C1-4",
+    "origin": "co-final-product-441, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/decision-kinds.toml",
+    "problem": "The note of the spec-gap kind still reads 'amend writes an amendment request for the open cycle ([[artifact:change-request]]); ...' with no exception. Since ORCH-944, amend at the feature frame's own spec-gap.feature on a fast route (trivial, bugfix, hotfix) or in a cycle whose route was never written is refused fast_route_amend and writes nothing (decide.md and human-stops.md now say so). The table is not on co-final-product-441's paths lines; the rider named only human-stops.md and decide.md for the pages.",
+    "proposed_resolution": "One clause in the spec-gap kind's note in rewrite/spec/tables/decision-kinds.toml: 'on the feature frame's own spec-gap of a fast-route cycle, or of one whose route was never written, amend is refused (1.0 keeps amendments out of a fast-route cycle): descope, then file the change again'. Check it with the spec lint, and with any test that reads the table's notes.",
+    "packages": ["S4"],
+    "on_slice_path": false
+  }
+]

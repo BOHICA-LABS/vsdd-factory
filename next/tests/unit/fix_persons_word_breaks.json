@@ -58,7 +58,7 @@
   {
     "id": "FPW-AMEND-LINE-OUT",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/packets.py",
-    "old": "    \"amend\": (\"writes an amendment request (requests/CR-<n>.md); a story \"\n              \"waits for the amendment run, a frame runs on\"),",
+    "old": "    \"amend\": (\"writes an amendment request; a story waits for the \"\n              \"amendment run; refused on a fast route: descope, file again\"),\n",
     "new": "    \"amend\": \"\",",
     "tests": ["tests/unit/test_fix_persons_word.py::test_packet_lines_under_each_spec_gap_choice"],
     "why": "The amend choice's line dropped: the packet holds a choice command without its line, and the packet case fails."
@@ -66,7 +66,7 @@
   {
     "id": "FPW-AMEND-LINE-STALE",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/packets.py",
-    "old": "    \"amend\": (\"writes an amendment request (requests/CR-<n>.md); a story \"\n              \"waits for the amendment run, a frame runs on\"),",
+    "old": "    \"amend\": (\"writes an amendment request; a story waits for the \"\n              \"amendment run; refused on a fast route: descope, file again\"),",
     "new": "    \"amend\": (\"writes an amendment request for the open cycle \"\n              \"(requests/CR-<n>.md); the next survey runs the frame again\"),",
     "tests": ["tests/unit/test_fix_persons_word.py::test_packet_lines_under_each_spec_gap_choice"],
     "why": "The story-false line back (ORCH-634 part 1): the packet tells a story the next survey runs the frame again, when it refuses and waits on the amendment — the packet case fails on the needle."
@@ -82,7 +82,7 @@
   {
     "id": "FPW-DESCOPE-LINE-OUT",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/packets.py",
-    "old": "    \"descope\": (\"takes the unit out of the cycle; a frame with no story of \"\n                \"its own loses nothing and runs on\"),",
+    "old": "    \"descope\": (\"takes the unit out; \"\n                \"on a fast route the cycle closes with no release and a \"\n                \"request filed again starts at once\"),",
     "new": "    \"descope\": \"\",",
     "tests": ["tests/unit/test_fix_persons_word.py::test_packet_lines_under_each_spec_gap_choice"],
     "why": "The descope choice's line dropped: the packet case fails on the missing line under the command."
