@@ -10296,3 +10296,26 @@ co-final-product-432  own  next/tests/unit/test_co_final_product_432_round.py
 co-final-product-432  own  next/tests/unit/co_final_product_432_breaks.json
 co-final-product-432  hunk next/plugins/vsdd-factory/workflows/ingest.js
 co-final-product-432  hunk next/plugins/vsdd-factory/py/vsdd/hooks/workflow-scripts.toml
+
+# The round co-final-product-355 (2026-12-09; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-355  own  rewrite/findings/outcomes/co-final-product-355*.json
+co-final-product-355  own  next/tests/unit/test_co_final_product_355_round.py
+co-final-product-355  own  next/tests/unit/co_final_product_355_breaks.json
+co-final-product-355  own  rewrite/spec/topics/bash-git-limit.md
+co-final-product-355  hunk next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py
+co-final-product-355  hunk next/tests/hooks/test_commit_rule_unread_spellings.py
+co-final-product-355  hunk next/tests/hooks/commit_rule_unread_spellings_breaks.json
+co-final-product-355  hunk rewrite/spec/rules/bash-git.md
+co-final-product-355  hunk next/tests/hooks/test_fix_commit_trailer_spellings.py
+co-final-product-355  hunk next/tests/hooks/fix_commit_trailer_spellings_breaks.json
+co-final-product-355  hunk rewrite/spec/registry.toml
+
+# The round co-final-spec-34 (2026-12-09; a last round of the close-out, cut from the stack's top): sentences of rewrite/spec that say what 1.0 is: the read walls' named limits, the latency bound said once, and what the riders of this hour give; no product line and no test.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-spec-34  own  rewrite/findings/outcomes/co-final-spec-34*.json
+co-final-spec-34  hunk rewrite/spec/commands/story-deliver.md
+co-final-spec-34  hunk rewrite/spec/commands/checkpoint.md
+co-final-spec-34  hunk rewrite/spec/topics/human-stops.md
+co-final-spec-34  hunk rewrite/spec/topics/event-log.md
+co-final-spec-34  hunk rewrite/spec/rules/script-origin.md

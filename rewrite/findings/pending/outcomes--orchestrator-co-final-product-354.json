@@ -1,0 +1,152 @@
+[
+ {
+  "id": "co-final-product-256-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "FIXED, confirmed by both confirmers of the unit's first run and measured again on the unit by the report of its last pass: a value the blind split keys and the call's own separator set leaves keyless is read by its beginning; of the kept grid's cells that the trunk refuses though git writes no attribution or makes no commit, 280 pass again on the unit (git writes none in 196, makes no commit in 84) and 80 answer the advice; no cell the trunk refuses passes while git writes an attribution (0 of 12,450 grid cells). THE WHOLE SUITE OF THE JOINED TREE 7aa4b8b7e8bfaff91db52f54bd2865795c8811b1 (co-final-product-354-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 31767, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py::_trailer_hit (the carried branch); rewrite/spec/rules/bash-git.md"
+ },
+ {
+  "id": "ORCH-1657",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT WHOLLY CLOSED; THE UNIT IS THE FIRST MARK OF ITS LAST PASS, BY THE ORCHESTRATING SESSION'S WORD OF 10:24 ON 2026-12-09. FIXED AND CONFIRMED: forms (1) to (5) (a separator set the command carries that holds a `$` fails closed and the last -c pair decides; ANSI-C escapes are read a second time; a trailer.<token>.cmd or .command pair of the call answers the advice; the beginnings of --trailer and --message are read as the whole word) and form (6) where every substitution of a --trailer value's word is an echo of plain words or a printf of %s alone (judged as the text git writes) or the value cannot be known (the advice). Of 2,746 measured cells in which git 2.43.0 writes an attribution the trunk refuses 761 and the unit 2,494; no cell the trunk refuses passes on the unit. STILL PASSED, AS ON THE TRUNK (the first confirmer's co-final-product-354-r2-C1-1, its own row: round co-final-product-355): an attached --trailer= with the whole word whose whole value is a substitution, and every later --trailer pair of such a command; a --trailer of a whole substitution behind a short bundle whose message word is an option's name. Named in the page's Limit and under H64 until that round lands. THE WHOLE SUITE OF THE JOINED TREE 7aa4b8b7e8bfaff91db52f54bd2865795c8811b1 (co-final-product-354-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 31767, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py::_message_blocks, ::_trailer_words_of, ::_written_text, ::_read_trailer_text; next/tests/hooks/test_commit_rule_unread_spellings.py; rewrite/spec/rules/bash-git.md"
+ },
+ {
+  "id": "co-final-product-354-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "FIXED in the commands it names, confirmed by the first confirmer of the last pass and played again by the report on the unit: the three commands the first run's second pass had stopped refusing are refused again (a --trailer value that is one substitution behind an -m value that is one, its here-document twin, and behind another such --trailer), and the two refusals too many pass again (`\"Co-authored-by: $(echo Jane) and Claude <c@example.com>\"`, `\"Reviewed-by: $(echo the Claude docs team)\"`: git writes no attribution). Its class in the attached spelling is co-final-product-354-r2-C1-1, a row of its own. THE WHOLE SUITE OF THE JOINED TREE 7aa4b8b7e8bfaff91db52f54bd2865795c8811b1 (co-final-product-354-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 31767, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py::_message_blocks, ::_trailer_words_of"
+ },
+ {
+  "id": "co-final-product-354-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "FIXED (tests and words), confirmed by the first confirmer of the last pass: tests through the real hook and break rows for the merge row and the notes row of the beginnings' table, for `unreadable = False` behind `carried = value`, and the finding's three form-2 commands back in a table with their codes; the docstring of ::_trailer_hit says what the code does. The table read whole on the unit: 19 of 19 held. THE WHOLE SUITE OF THE JOINED TREE 7aa4b8b7e8bfaff91db52f54bd2865795c8811b1 (co-final-product-354-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 31767, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "where": "next/tests/hooks/test_commit_rule_unread_spellings.py; next/tests/hooks/commit_rule_unread_spellings_breaks.json; next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py::_trailer_hit (a docstring)"
+ },
+ {
+  "id": "ORCH-1948",
+  "outcome": "fixed",
+  "what_was_done": "FIXED (tests), confirmed by the first confirmer of the last pass: the differential's expected texts are literals written from bash 5.2's rule, the rule's decoder is asked to agree, and /bin/bash is a second witness only where its major version is 4 or more (skipped on the hosted macOS legs' bash 3.2, never the test). The changed test files under Python 3.11 and 3.15 on the unit: 1,123 passed under 3.11.17 and 1,123 under 3.15.0rc3. What its docstring says beyond the code (4.2) is co-final-product-354-r2-C1-5. THE WHOLE SUITE OF THE JOINED TREE 7aa4b8b7e8bfaff91db52f54bd2865795c8811b1 (co-final-product-354-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 31767, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "where": "next/tests/hooks/test_commit_rule_unread_spellings.py::_bash_ansi_c, ::_bash_witness"
+ },
+ {
+  "id": "ORCH-1945",
+  "outcome": "left-for-builder",
+  "what_was_done": "HALF CLOSED BY THIS UNIT, HALF A NAMED LIMIT BY THE RULING (N2): a variable inside a --trailer value now answers the advice message_unread (the value cannot be known: (T1)(iii)); an -m text that holds a variable or a substitution is judged as typed, as on the trunk, and is named in the page's Limit and under H64: no round in 1.0. THE WHOLE SUITE OF THE JOINED TREE 7aa4b8b7e8bfaff91db52f54bd2865795c8811b1 (co-final-product-354-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 31767, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py::_message_blocks; rewrite/spec/rules/bash-git.md (Limit)"
+ },
+ {
+  "id": "ORCH-1946",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT FIXED (tests): the landed row ORCH-540-rest-words-back-to-the-pairs holds nothing on the trunk since the commit 2be296206243; the unit put it back word for word as it landed (the ruling (N3)); read by the breaks tool on the unit: 14 of 15 held, this row not held (every named test passes on the break). A tests rider: after-1-0/. THE WHOLE SUITE OF THE JOINED TREE 7aa4b8b7e8bfaff91db52f54bd2865795c8811b1 (co-final-product-354-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 31767, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "where": "next/tests/hooks/fix_hosted_8_breaks.json::ORCH-540-rest-words-back-to-the-pairs"
+ },
+ {
+  "id": "ORCH-1947",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT FIXED (the trunk's own; seen on the way by the unit's first report): `--trailer \"Generated-with: Claude <c@example.com>\"` passes the rule; it rides round co-final-product-355 by the ruling (N9) (the second form of that round's rider carries it). THE WHOLE SUITE OF THE JOINED TREE 7aa4b8b7e8bfaff91db52f54bd2865795c8811b1 (co-final-product-354-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 31767, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py (the trailer reading of a Generated-with key)"
+ },
+ {
+  "id": "co-final-product-354-r2-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT FIXED ON THE UNIT (the first confirmer of the last pass; the second pass's cure is not joined: it opened 86 cells the trunk refuses). EQUAL ON THE TRUNK AND ON THE UNIT, so nothing is lost: an attached `--trailer=` (the whole word) whose whole value is a substitution is read by no reading and every later --trailer value of that command is judged in the word before its own; a --trailer of a whole substitution behind a short bundle whose message word is an option's name passes too (84 and 24 rows of the report's own, git writing the co-author line). The orchestrating session's word of 10:24 on 2026-12-09 waives the second clause of the pass's bound for the 102 cells that the mark before the pass refused and the unit passes: the trunk passes each. Round co-final-product-355 carries it (its rider: for-leftovers/); named in the page's Limit and under H64 until then. THE WHOLE SUITE OF THE JOINED TREE 7aa4b8b7e8bfaff91db52f54bd2865795c8811b1 (co-final-product-354-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 31767, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py::_trailer_words_of, ::_message_blocks (the binding of a --trailer pair to its word)"
+ },
+ {
+  "id": "co-final-product-354-r2-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT FIXED ON THE UNIT (tests' strength; the product is right): fourteen conditions of the form-(6) reading have no test that fails on their break. After 1.0 (the rider: after-1-0/). THE WHOLE SUITE OF THE JOINED TREE 7aa4b8b7e8bfaff91db52f54bd2865795c8811b1 (co-final-product-354-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 31767, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "where": "next/tests/hooks/test_commit_rule_unread_spellings.py; next/tests/hooks/commit_rule_unread_spellings_breaks.json"
+ },
+ {
+  "id": "co-final-product-354-r2-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT FIXED ON THE UNIT (a sentence a person reads; exit 0): a --trailer value typed as an ANSI-C word that no reading refuses answers the advice message_unread with a reason that names a substitution or a variable (120 cells of the kept grid: no word on the trunk, the advice on the unit). The page's Limit says the advice; round co-final-product-355 carries the reason's cure. THE WHOLE SUITE OF THE JOINED TREE 7aa4b8b7e8bfaff91db52f54bd2865795c8811b1 (co-final-product-354-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 31767, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py::_written_text, ::_UNREAD_SUBSTITUTION; rewrite/spec/rules/bash-git.md"
+ },
+ {
+  "id": "co-final-product-354-r2-C1-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT FIXED ON THE UNIT (the open list of the echo reading; equal on the trunk): an echo's operand that the shell expands by a brace passes while git writes `Co-authored-by: Claude C` (named in the page's Limit and under H64); a single-quoted hex or octal escape in an echo is written as typed under bash (measured) and decoded under zsh's echo (the confirmer's measure). After 1.0 by the report's leaning (the rider: after-1-0/); the orchestrating session's to send with round co-final-product-355. THE WHOLE SUITE OF THE JOINED TREE 7aa4b8b7e8bfaff91db52f54bd2865795c8811b1 (co-final-product-354-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 31767, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py::_plain_words, ::_echo_operand"
+ },
+ {
+  "id": "co-final-product-354-r2-C1-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT FIXED ON THE UNIT (words): the docstring of ::_bash_witness says 4.2 or newer, the code reads the major version alone. After 1.0 (the rider: after-1-0/). THE WHOLE SUITE OF THE JOINED TREE 7aa4b8b7e8bfaff91db52f54bd2865795c8811b1 (co-final-product-354-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 31767, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "where": "next/tests/hooks/test_commit_rule_unread_spellings.py::_bash_witness"
+ },
+ {
+  "id": "co-final-product-354-r2-other-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT THIS UNIT'S: the landed time test tests/hooks/test_fix_session_link_attribution.py::test_the_reading_of_a_long_line_is_linear read red in the pass's loaded lines by its wall-clock ratio bound; read by the report as the load's and not the product's: alone through the queue, three times each on the base, the first mark and the last mark, 8 passed nine times of nine in 6.75 to 7.55 s, the same on the base (the core mask 0-63 stood). The test's own bound is the class of ORCH-2033. THE WHOLE SUITE OF THE JOINED TREE 7aa4b8b7e8bfaff91db52f54bd2865795c8811b1 (co-final-product-354-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 31767, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "where": "next/tests/hooks/test_fix_session_link_attribution.py::test_the_reading_of_a_long_line_is_linear"
+ },
+ {
+  "id": "co-final-product-354-r2-C2-1",
+  "outcome": "rejected",
+  "what_was_done": "NOT TRUE OF THE UNIT: the finding is of the second pass's product (its one walk as the only source of the --trailer values), which is not joined. On the unit every one of its seven commands and of the report's 36 more of the class is refused as on the trunk (86 cells measured; 0 forbidden of 3,422 own cells and 12,450 grid cells). Its lesson stands as a stop in the rider of round co-final-product-355. THE WHOLE SUITE OF THE JOINED TREE 7aa4b8b7e8bfaff91db52f54bd2865795c8811b1 (co-final-product-354-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 31767, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py::_trailer_words_of, ::_message_blocks (the last mark 71f0b4fb, not joined)"
+ },
+ {
+  "id": "co-final-product-354-r2-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "READ AGAINST THE UNIT: of its four conditions two stand in the unit and have no test that fails on their break (`$` and the backtick plain inside single quotes in ::_plain_words; the refusal of every printf directive but %s): tests' strength, with co-final-product-354-r2-C1-2 after 1.0; two are the second pass's code and not in the unit (the leading-tilde check; the `%%` branch). THE WHOLE SUITE OF THE JOINED TREE 7aa4b8b7e8bfaff91db52f54bd2865795c8811b1 (co-final-product-354-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 31767, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py::_plain_words, ::_printf_operand; next/tests/hooks/test_commit_rule_unread_spellings.py"
+ },
+ {
+  "id": "co-final-product-354-r2-C2-3",
+  "outcome": "rejected",
+  "what_was_done": "NOT TRUE OF THE UNIT: the page's fragment that stands twice was made by the second pass's edit; on the unit the sentence of forms 4 and 6 stands once and parses (the page: 15,995 of 16,384 bytes; spec_lint 0 problems). THE WHOLE SUITE OF THE JOINED TREE 7aa4b8b7e8bfaff91db52f54bd2865795c8811b1 (co-final-product-354-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 31767, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "where": "rewrite/spec/rules/bash-git.md (the last mark 71f0b4fb, not joined)"
+ },
+ {
+  "id": "co-final-product-354-r2-C2-4",
+  "outcome": "rejected",
+  "what_was_done": "NOT TRUE OF THE UNIT: the test it names (::test_a_dollar_quote_inside_a_double_quoted_value_is_judged_as_typed) is the second pass's and does not stand in the unit. THE WHOLE SUITE OF THE JOINED TREE 7aa4b8b7e8bfaff91db52f54bd2865795c8811b1 (co-final-product-354-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 31767, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "where": "next/tests/hooks/test_commit_rule_unread_spellings.py (the last mark 71f0b4fb, not joined)"
+ },
+ {
+  "id": "co-final-product-354-r2-C2-5",
+  "outcome": "rejected",
+  "what_was_done": "NOT TRUE OF THE UNIT: (a) the unit's docstring of ::_read_trailer_text does not hold the clause, and on the unit `\"Co-authored-by: $(echo '$\\x43laude')\"` is composed and judged by the second reading (refused; the literal `$` as (Q7) rules it); (b) and (c) name break rows of the second pass that are not in the unit; (d) the four landed rows of fix_session_link_attribution_breaks.json stand on the unit as on the trunk, and both tables end in a newline. THE WHOLE SUITE OF THE JOINED TREE 7aa4b8b7e8bfaff91db52f54bd2865795c8811b1 (co-final-product-354-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 31767, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py; next/tests/hooks/*_breaks.json (the last mark 71f0b4fb, not joined)"
+ },
+ {
+  "id": "co-final-product-354-r2-C2-6",
+  "outcome": "left-for-builder",
+  "what_was_done": "TRUE OF THE UNIT AS OF THE TRUNK (the open list; git writes the co-author line and the call passes with no word on both): (1) a quote before the AI's name (`\"Co-authored-by: 'Claude' <c@example.com>\"`); (2) an abbreviated message option whose value word is `--trailer` (`--mess --trailer --trailer \"Co-authored-by: Claude <c@example.com>\"`, also --messag; the whole word --message and -m are refused): played again by the report on the unit and the base. Proposed for round co-final-product-355 with co-final-product-354-r2-C1-1 (part (2) is the same walk); named under H64 until then; the orchestrating session's to send behind 1.0. THE WHOLE SUITE OF THE JOINED TREE 7aa4b8b7e8bfaff91db52f54bd2865795c8811b1 (co-final-product-354-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 31767, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py (the co-author name reading; ::_trailer_words_of with the abbreviated pairs)"
+ },
+ {
+  "id": "co-final-product-354-r2-X1",
+  "outcome": "fixed",
+  "what_was_done": "WORDS ALONE, by the report's fork on the orchestrating session's word of 10:24 on 2026-12-09, before the seal: the worktree brought to the first mark's blobs; the page's clause on a value bound to its own word levelled and its Limit given the three forms that still pass and the ANSI-C advice (15,276 to 15,995 bytes); two docstrings of rules/bash_git.py that said the same clause; the syntax tree without docstrings equal; the mark co-final-product-354-r2-words; the record: rewrite/findings/outcomes/co-final-product-354-r2-words.json. THE WHOLE SUITE OF THE JOINED TREE 7aa4b8b7e8bfaff91db52f54bd2865795c8811b1 (co-final-product-354-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 31767, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "where": "rewrite/spec/rules/bash-git.md; next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py (two docstrings)"
+ },
+ {
+  "id": "ORCH-2131",
+  "outcome": "fixed",
+  "what_was_done": "The class the independent look of 2026-12-09 found on the unit's mark before its third pass is closed: 218 cells (109 commands, both callers) in which a readable separator set stands first, the command's LAST `-c trailer.separators=<set>` pair holds a dollar sign and the value is a generated-by line typed with the first set's character (`git -c trailer.separators=# -c 'trailer.separators=:$#' commit -m x --trailer 'Generated-by#AI'`): the trunk refuses each, the unit before the pass passed each with no word while git wrote `Generated-by: AI`, the unit refuses each again with bash-git/ai_attribution_generated. THE CURE (the ruling (N1)): ::_carried_separators answers, where the last set holds a dollar sign, the pair of the stand-in and every earlier readable set of the command; the fail-closed branch of ::_trailer_hit refuses a --trailer value where ANY reading refuses it: the whole value; the keyed reading under each earlier readable set; git's default set; and every pattern of the base asked with each character of the value that is no letter and no digit as the separator (::_unreadable_readings_hit). THE BOUND BY THE REPORT'S OWN RUN on exports of the base, of the mark the look judged, of the pass's first mark and of its last (49,946 kept forms, 99,892 cells a tree, each form text handed to the hook; my plays of the base and of the judged mark meet the look's answers cell for cell): 0 cells the base refuses pass or answer the advice on the last mark where git writes an attribution by the base's own reading; 2,292 cells moved against the judged mark, every one on a command whose last set cannot be read, 2,290 from no word to refused and 2 already refused that gained the attribution code; no other cell and no kept row moved; the 12,973 recorded commands answer as on the base. The page says the readings (16,263 of 16,384 bytes). Tests: the unit's file (616 tests; 28 break rows, all held). HELD BY THE ONE INDEPENDENT LOOK ON THE WORDS MARK 571c28346a84d5a4d1a7da29834bc794b980a3b3 (CONFIRMED; its own run of the kept forms: 0 cells in the forbidden direction of 99,892; the class 218 of 218 refused; the pass's first mark against the words mark 0 cells differ; U/.check/co-final-product-354-look-2/). THE WHOLE SUITE OF THE JOINED TREE 7aa4b8b7e8bfaff91db52f54bd2865795c8811b1 (co-final-product-354-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 31767, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py::_carried_separators, ::_trailer_hit (the fail-closed branch), ::_unreadable_readings_hit, ::_scan_trailers (annotation); rewrite/spec/rules/bash-git.md; next/tests/hooks/test_commit_rule_unread_spellings.py; next/tests/hooks/commit_rule_unread_spellings_breaks.json; next/tests/hooks/fix_commit_trailer_spellings_breaks.json (three rows anchored again)"
+ },
+ {
+  "id": "co-final-product-354-r3-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Five conditions of the cure that no test failed on. Parts (1) to (3) by tests: one differential grid of 180 cells for both callers whose expectation the test computes from the ruling's four readings, every refused cell asserting its code and the reason, and five break rows (both ends of the earlier sets, the ANSI-C marker in both new readings, the reason): 28 of 28 rows held. PARTS (4) AND (5) BY A REMOVAL THE ENTRY HAD LEFT TO THE ORCHESTRATING SESSION: the second fixer took the beginning reading under an earlier readable set and the disjunct for the bare stand-in out of the fail-closed branch WITHOUT RETURNING FIRST ((N5) of the ruling); the report measured the pass's first mark and its last mark alike in 99,892 of 99,892 cells and read both constructions as dead by construction; THE ORCHESTRATING SESSION RULED THE REMOVAL IN AFTERWARDS (its word of 17:56 on 2026-12-09: U/.orch/co-final-product-354-join/r3-report/word-given-by-the-orchestrating-session.txt), on the report's measure and on the look's, not on that fixer's word; the look read both as dead by its own reading and by an instrumented copy (the bare stand-in reached in 0 cells; the beginning reading's condition held in 32 cells and refused in 0). (N6) of the ruling is not met: no tree stop of (N5) is found. THE WHOLE SUITE OF THE JOINED TREE 7aa4b8b7e8bfaff91db52f54bd2865795c8811b1 (co-final-product-354-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 31767, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "where": "next/tests/hooks/test_commit_rule_unread_spellings.py::test_the_four_readings_over_the_unreadable_grid; next/tests/hooks/commit_rule_unread_spellings_breaks.json; next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py::_trailer_hit, ::_unreadable_readings_hit, the comment of _UNREADABLE_SET"
+ },
+ {
+  "id": "co-final-product-354-r3-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The class's own shapes stand in the unit's test rows word for word from the look's 109 forms (22 rows: the readable set first and the last set with a dollar sign, the expansion, the seven value spellings, the ten wrappers), each refused with the generated code on the mark and red on the judged mark. The comment and one heading above the rows, which called five rows the fourth reading's own cells that are not, were levelled in words alone by the report's fork under the mark co-final-product-354-r3-words (no row moved; the syntax tree the same before and after). THE WHOLE SUITE OF THE JOINED TREE 7aa4b8b7e8bfaff91db52f54bd2865795c8811b1 (co-final-product-354-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 31767, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "where": "next/tests/hooks/test_commit_rule_unread_spellings.py (::UNDER_EVERY_READING_ROWS and the comments above and inside it)"
+ },
+ {
+  "id": "co-final-product-354-r3-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "What the removal of the two constructions left on the last mark, none of it an answer (the two marks answer alike in every measured cell). Its words (the docstring of ::_trailer_hit on the earlier sets; the comment of _UNREADABLE_SET) were levelled by the report's fork under the mark co-final-product-354-r3-words. TWO LINES OF CODE STAND: a dead arm (`carried[1] if isinstance(carried, tuple) else ()` inside a branch entered only for a tuple) and the annotation of ::_trailer_hit's `carried` (`str | None`, handed a tuple; the pass's ruling pinned that line). They ride round co-final-product-355, which changes the same function (its rider: for-leftovers/rider-co-final-product-354-r3-c2-1-...txt), or stand behind 1.0 if that round is not cut. THE WHOLE SUITE OF THE JOINED TREE 7aa4b8b7e8bfaff91db52f54bd2865795c8811b1 (co-final-product-354-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 31767, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py::_trailer_hit (its def line and the call of ::_unreadable_readings_hit)"
+ }
+]
