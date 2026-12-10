@@ -229,7 +229,7 @@
   {
     "id": "fgpw-replace-ref-limit-off-the-page",
     "file": "rewrite/spec/commands/gate-red.md",
-    "old": "and no story is named. A\n  history a person cut with a replace ref or with a grafts file is read as git shows it: the line\n  may name the commit at the cut as the writer, and its story as the delivery. No step searches the\n  history",
+    "old": "and no story is named. A\n  history a person cut with the repository's grafts file is read as git shows it: the line\n  may name the commit at the cut as the writer, and its story as the delivery. A cut made with a\n  replace ref is not read as git shows it: the tool's git children read history as the objects hold\n  it and follow no replace ref (ORCH-1429), so the true writer is named. No step searches the\n  history",
     "new": "and no story is named. No step searches the\n  history",
     "tests": [
       "tests/unit/test_fix_red_gate_packet_words.py::test_the_page_says_the_reads_rule_and_the_limits"

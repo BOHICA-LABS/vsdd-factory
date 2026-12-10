@@ -63,6 +63,12 @@ was delivered". In a multi-repository project "the gate, its rounds and its inte
 repository" ([[topic:multi-repo]]). "A wave-level demo is no longer part of the gate. It can be switched on
 in project configuration."
 
+A limit of 1.0, not a promise: the wave gate runs the suite on the wave's head and does not ask whether a
+test a story's base held still runs — no gate asks it of the wave's head or of a story's head after its
+tests step (the red gate asks it of the tests step alone, [[command:gate-red]]). What a person does at
+the review is read the diff of the tests files against the story's base and compare the count of tests
+in the two reports.
+
 ## Mutation, clone fidelity and the UI check
 
 Mutation is due when `commands.mutation` is set and the wave's range changed a file of a module of the
@@ -97,7 +103,10 @@ commands fails that check until component commands are built.
 ## Output and failure cases
 
 "Gate result; wave gate data for `wave`" ([[schema:gate-result]]). Measured gates fail only on what the
-baseline does not list ([[record:baseline]]). Under a baseline the suite and lint rows keep the command's own
+baseline does not list ([[record:baseline]]). Under a baseline a failed lint row says the count of the
+findings the baseline does not list and, where the run is not excused, the baseline's own reason or the
+command's exit line (where the lint did not run, `commands.lint did not run`): two sentences, the count
+first. Under a baseline the suite and lint rows keep the command's own
 exit line where nothing in the command's report accounts for a non-zero exit (the suite's report names no
 failed case, the lint part is in mode ids and its report names no finding, or the part's run ended by a
 signal — a negative status, which a runner answers where it exec'd its program, or the shell's own 128 plus

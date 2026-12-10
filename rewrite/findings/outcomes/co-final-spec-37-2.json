@@ -1,0 +1,44 @@
+[
+  {
+    "id": "co-final-spec-37-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Way (a), the test-only repair ruled for this unit, carried with the hunk. (1) The row fgpw-replace-ref-limit-off-the-page of next/tests/unit/fix_red_gate_packet_words_breaks.json is re-anchored: its old is now the page's passage as the fix of co-final-product-277-C2-2 leaves it, running from 'and no story is named. A history a person cut with the repository's grafts file' to 'so the true writer is named. No step searches the history' (416 bytes; verified to stand exactly once in rewrite/spec/commands/gate-red.md), and its new stays the shallow sentence alone ('and no story is named. No step searches the history'). (2) The two assertions of test_the_page_says_the_reads_rule_and_the_limits in next/tests/unit/test_fix_red_gate_packet_words.py are changed to the new words: 'A history a person cut with the repository's grafts file is read as git shows it', 'A cut made with a replace ref is not read as git shows it', 'follow no replace ref'. No page word changed beyond the first round's hunk. Both tests then pass through the queue (the two run by name: 2 passed; the whole six-file line: 120 passed, 1 skipped), and check.py static prints 'check: static passed' (30/30).",
+    "where": "next/tests/unit/fix_red_gate_packet_words_breaks.json (row re-anchored); next/tests/unit/test_fix_red_gate_packet_words.py (test_the_page_says_the_reads_rule_and_the_limits); the page the row guards, rewrite/spec/commands/gate-red.md, stands as round 1 left it (14,273 bytes)"
+  },
+  {
+    "id": "co-final-product-448-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "The room was made by the ruled move: the here-document body passage of rules/merge-guard.md ('A here-document a shell interpreter (`sh`, `bash`, `dash`, `zsh`, `ksh`) reads is the commands themselves and rides the segment's text; the body `cat`, `tee` or `git commit -F -` reads is data and does not. The body is cut after an opener — `<<` or `<<-` followed by a delimiter word: a here-string (`<<<`) and a `<<` inside an arithmetic expansion or an arithmetic command open nothing, and a `#` comments only at the start of a word, so the line an `a#b`, `x#1` or `${#x}` sits on keeps its commands and redirects (ORCH-10, step4-rules-fix-4-C2-1).') moved word for word (verified by whitespace-normalised comparison) to topics/merge-guard-limit.md, into 'The closed grammar of the here-document reader', with one link sentence in its place on the rule's page: 'What a here-document's body is to the rule, and where the reader cuts it, the limit page says ([[topic:merge-guard-limit]]).' Then the refusal sentence written in check's order — rules/merge_guard.py::check on this base answers opaque_heredoc (line 263), opaque_stdin (line 447), opaque_ansi_c (line 486): 'So are a shell fed its commands from stdin (`opaque_stdin`), with its limits, and one handed a command string typed with an unquoted ANSI-C part (`opaque_ansi_c`).' ORCH-2245's limits words ride the same clause, and the heredoc refusal's link to the limit page stands beside it; the ways of the refusal's own remedy sentence (ORCH-2287) are not repeated. The page: 16,377 -> 16,053 of 16,384 bytes; the limit page: 10,968 -> 11,522. Spec lint: 0 problems.",
+    "where": "rewrite/spec/rules/merge-guard.md (the fed-shell sentence and the link sentence); rewrite/spec/topics/merge-guard-limit.md (the moved paragraph); read against next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py"
+  },
+  {
+    "id": "ORCH-1632",
+    "outcome": "fixed",
+    "what_was_done": "', with the rest's remedy' added after 'a summary over its limit its figures' in the stored-and-refused paragraph (+24 bytes), read against rules/step_results.py lines 279-285 (_SUMMARY_OTHER_REMEDY, joined at 359-366): where the store's refusal names a fault beside the summary's, the fix line tells the agent to give what the rest of the sentence names as it says, then return again. The page: 16,358 -> 16,382 of 16,384 bytes. Spec lint: 0 problems.",
+    "where": "rewrite/spec/rules/step-results.md (the paragraph on what is stored and refused, lines 170-173); read against next/plugins/vsdd-factory/py/vsdd/rules/step_results.py"
+  },
+  {
+    "id": "ORCH-2046",
+    "outcome": "fixed",
+    "what_was_done": "Row 31's losing-branch clause rewritten to say both answers the race's loser may get: 'one cycle exists and the second request is queued; the second opening is told so or refused by the opening's claim' (+7 bytes; the page had 27 of room) — the loser's request stays queued in both branches, as tests/unit/test_co_final_product_417_round.py lines 147-176 assert. The page: 16,357 -> 16,364 of 16,384 bytes. tests/lint/test_proof_team_page.py passes in the queue line; spec lint: 0 problems.",
+    "where": "rewrite/spec/packaging/proof-team.md (row 31, lines 149-151)"
+  },
+  {
+    "id": "ORCH-2283",
+    "outcome": "fixed",
+    "what_was_done": "Lines 120-121 brought level with next/.github/workflows/ci.yml (line 47, thirteen parts): 'twelve parts' -> 'thirteen parts' and 'twelve macOS legs' -> 'thirteen macOS legs' (+4 bytes; 718 of room). The rider's 'stand as they are' keeps the limit's value, not the counts. The page: 15,666 -> 15,670 of 16,384 bytes. tests/lint/test_ci_workflow.py passes in the queue line; spec lint: 0 problems.",
+    "where": "rewrite/spec/packaging/ci.md (lines 120-121)"
+  },
+  {
+    "id": "co-final-spec-37-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "The limit sentence's clause is scoped as the ruling words it: 'no gate asks it of the wave's head or of a story's head after its tests step (the red gate asks it of the tests step alone, [[command:gate-red]])'. Read against the base: gate-red.md lines 55-56 ('A base test the head no longer reports fails, red by removal: <identity>') and line 92 (a skipped base test), and gates/gatelib.py lines 1116-1291 (gone and skipped_base), so the red gate asks it of the tests step's head; the story's green gate clause was the left-out unit's alone and is not written (ruling (3)(a)); the base does not hold round co-final-product-456 (its commits are not ancestors of this base, checked with git merge-base --is-ancestor), so no reviewer clause. The page: 11,195 -> 11,325 of 16,384 bytes. Spec lint: 0 problems.",
+    "where": "rewrite/spec/commands/gate-wave.md (the limit paragraph before '## Mutation, clone fidelity and the UI check'); read against next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py and rewrite/spec/commands/gate-red.md"
+  },
+  {
+    "id": "co-final-spec-37-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "'request' restored: the page says 'the marked run opens and clears no amendment request.' again (+8 bytes), as the requests/CR-NNN.md record of topics/amendments.md reads. The bytes were found among words the new sentence makes needless, as the entry proposes: in the story survey's paragraph 'the story's run begins' -> 'its run begins' (-8 bytes, line 68). Every cut is named here. The page stays at 16,377 of 16,384 bytes (7 of room). Spec lint: 0 problems.",
+    "where": "rewrite/spec/commands/survey.md (lines 47 and 68)"
+  }
+]

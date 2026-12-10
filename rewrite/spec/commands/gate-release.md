@@ -21,7 +21,9 @@ baseline`") "runs every round, first, alone". It blocks when: "The suite, lint o
 traceability link is missing; a module's mutation score is under its criticality threshold; a scan reports
 critical or high; documentation links or references are stale. On a project with a baseline record these
 are compared against it: only what is new blocks, and the thresholds apply to modules the cycle touched"
-([[record:baseline]]). The suite and lint rows are judged against the cycle's baseline by the wave gate's own
+([[record:baseline]]). A contract whose only reaching criterion was a descoped story's is named by the check,
+in its row's `descoped` key, and in the release packet under `Contracts no story of the cycle delivered`,
+and fails nothing; [[command:coverage]] lists it under `descoped` (ORCH-726). The suite and lint rows are judged against the cycle's baseline by the wave gate's own
 reader ([[command:gate-wave]]): the reference is the report at the cycle's base, a cycle's own tests are its
 delivered stories' red tests, a part no take has measured is judged without the baseline, a baseline the
 registry serves nothing of leaves the rows judged as before with `metrics.baseline_error`, and a served record

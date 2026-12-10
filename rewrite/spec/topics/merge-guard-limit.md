@@ -33,6 +33,13 @@ of a top-level here-document. The text is read in three forms: as typed; with ev
 joined and every quote character taken away; the same with every backslash taken away. One such
 `<<`, and the command is refused whole.
 
+A here-document a shell interpreter (`sh`, `bash`, `dash`, `zsh`, `ksh`) reads is the commands
+themselves and rides the segment's text; the body `cat`, `tee` or `git commit -F -` reads is data and
+does not. The body is cut after an opener — `<<` or `<<-` followed by a delimiter word: a here-string
+(`<<<`) and a `<<` inside an arithmetic expansion or an arithmetic command open nothing, and a `#`
+comments only at the start of a word, so the line an `a#b`, `x#1` or `${#x}` sits on keeps its commands
+and redirects (ORCH-10, step4-rules-fix-4-C2-1).
+
 A command whose typed text leaves the rule is refused whole with
 `opaque_heredoc`, before any placement question, for every caller and whatever grant, mode, branch
 or key of the rule's own configuration stands. The refusal names the reason and ONE way to type

@@ -1,0 +1,26 @@
+[
+  {
+    "id": "co-final-product-448-C1-2",
+    "outcome": "not-fixed",
+    "what_was_done": "A stop under the round's ruling (2), confirmed and returned to the orchestrating session; no fixer builds over it. The page is unchanged at 16,377 of 16,384 bytes (7 of room, measured). The confirmer's proposed sentence needs 86 more bytes, and 104 with ORCH-2245's limits words for the same clause. No word-for-word move to a page on the round's lines stands: the rule page holds no paragraph on the git wall, and the other pages with room are about other subjects. The product side holds: `bash -c $'git merge feature/x'` through the real launcher (sh py/launch.sh hook gate) exits 2 with merge-guard/opaque_ansi_c for both callers, at the root and in the story worktree. rules/merge_guard.py::check answers opaque_heredoc (line 263), opaque_stdin (447), opaque_ansi_c (486). The room is the orchestrating session's to rule.",
+    "where": "rewrite/spec/rules/merge-guard.md"
+  },
+  {
+    "id": "ORCH-1632",
+    "outcome": "not-fixed",
+    "what_was_done": "The sentence (step-results.md lines 169-172) is right for every cause but one, read against rules/step_results.py lines 254-378. One part of the finding's problem is not said: the compound tail. Where the store's refusal names another fault beside the summary's, the fix line adds _SUMMARY_OTHER_REMEDY (lines 279-285, joined at 359-366) and tells the agent to follow the rest of the sentence too. The fixer named this as a residual but recorded the entry as `fixed`. The page now holds 16,358 bytes (26 of room). `, with the rest's remedy` (24 bytes) after `its figures` would carry it. If it cannot fit, the entry is a stop with the byte count under ruling (2), not `fixed`.",
+    "where": "rewrite/spec/rules/step-results.md"
+  },
+  {
+    "id": "ORCH-2046",
+    "outcome": "not-fixed",
+    "what_was_done": "Row 31 reads `one cycle exists, and the second request is queued, or the second opening is refused by the opening's claim`. The `or` says that the loser's request is not queued where its opening is refused by the claim. On the base the loser's request stays queued in both branches: tests/unit/test_co_final_product_417_round.py lines 147-176 accept either answer (`starts when cycle feature-1 closes` or `is held on another clone`) and then assert, unconditionally, that the loser's request has status `queued`. That test passes in the confirmer's queue line. A wording that says it: `one cycle exists and the second request is queued; the second opening is told so or refused by the opening's claim` (+7 bytes; the page has 27 of room).",
+    "where": "rewrite/spec/packaging/proof-team.md"
+  },
+  {
+    "id": "ORCH-2283",
+    "outcome": "not-fixed",
+    "what_was_done": "Every other sentence the fixer brought level matches next/.github/workflows/ci.yml on the base: matrix line 47 has thirteen parts, the macOS 3.15 leg is excluded, so 39 legs and 13 on macOS; the part words are at lines 150-175; the pytest line at 197 carries --durations=40 --durations-min=5.0; the split paragraph matches the workflow comment at lines 126-148. One instance of the class the finding names is left: ci.md lines 120-121 still say `it returns to what the twelve parts need once a hosted run has measured the twelve macOS legs`. The workflow now has thirteen parts and thirteen macOS legs. The same sentence was brought level by the split of 2026-12-09 (commit 3ade0f3c5). The rider's `the limit of 75 ... stand as they are` keeps the limit's value; the counts in the sentence are the finding's class. Write `thirteen parts` and `thirteen macOS legs` (+4 bytes; 718 of room).",
+    "where": "rewrite/spec/packaging/ci.md"
+  }
+]

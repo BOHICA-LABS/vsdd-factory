@@ -1,0 +1,32 @@
+[
+  {
+    "id": "co-final-spec-37-C1-1",
+    "origin": "co-final-spec-37, confirmation",
+    "severity": "major",
+    "where": "rewrite/spec/commands/gate-red.md",
+    "problem": "CAUSED BY THE FIX OF co-final-product-277-C2-2. The new sentence is right: played on git 2.43.0, a replace ref that orphans the writer's commit lets plain blame name the commit at the cut, while gates/delivered.py::_blame names the true writer; with the repository's own .git/info/grafts the gate names the commit at the cut; an inherited GIT_GRAFT_FILE is dropped. But the hunk removes words that two tests pin, and both turn red. One of them is in check.py static. (1) tests/lint/test_breaks_rows_stand.py::test_every_row_of_every_table_stands_once fails: `fix_red_gate_packet_words_breaks.json::fgpw-replace-ref-limit-off-the-page: its old stands 0 times in rewrite/spec/commands/gate-red.md, the row proves nothing`. `uv run --no-sync python tools/check.py static` then prints `1 failed, 1734 passed, 13 skipped, 1 deselected` and `check: static failed`. (2) tests/unit/test_fix_red_gate_packet_words.py::test_the_page_says_the_reads_rule_and_the_limits fails: lines 1062-1068 assert `A history a person cut with a replace ref or with a grafts file is read as git shows it`. Both pass in a scratch export of the mark with gate-red.md set back to the base 160da15c. The fixer's account named (2) and not the red static check. This round may change no test, so the unit cannot be sealed green with the hunk as it stands.",
+    "proposed_resolution": "Returned to the orchestrating session as a stop under ruling (5). Two ways. (a) A test-only repair ruled for this unit, carried with the hunk. In next/tests/unit/fix_red_gate_packet_words_breaks.json, re-anchor the row fgpw-replace-ref-limit-off-the-page: its `old` takes the new sentences from `and no story is named. A\\n  history a person cut with the repository's grafts file` to `so the true writer is named. No step searches the\\n  history`, and its `new` stays the shallow sentence alone. In tests/unit/test_fix_red_gate_packet_words.py::test_the_page_says_the_reads_rule_and_the_limits, change the two assertions to the new words (`A history a person cut with the repository's grafts file is read as git shows it`, `A cut made with a replace ref is not read as git shows it`, `follow no replace ref`). Then run both tests and check.py static. (b) Without such a ruling, the next fixer withdraws the gate-red.md hunk, so the page is the base's and static is green, and records co-final-product-277-C2-2 as left-for-builder: the sentence above, with the two test sites, for a round that may change tests.",
+    "packages": ["E3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-spec-37-C1-2",
+    "origin": "co-final-spec-37, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/gate-wave.md",
+    "problem": "CAUSED BY THE FIX OF ORCH-2279. The limit sentence (lines 66-68) ends its first clause with `no gate asks it`. On the base the red gate does ask it, of the tests step's head. rewrite/spec/commands/gate-red.md lines 55-56 say `A base test the head no longer reports fails, red by removal: <identity>`, and line 92 says the same of a base test the head holds skipped. gates/gatelib.py lines 1116-1291 build `gone` and `skipped_base` from the base's kept report, and metrics `removed`. So read alone, the clause says more than the base holds and contradicts the red gate's page. Ruling (3)(a) words it `NO GATE ASKS IT`; its sense is after the story's tests step, since the base holds neither co-final-product-302 nor co-final-product-456.",
+    "proposed_resolution": "Scope the clause on rewrite/spec/commands/gate-wave.md, for example: `— no gate asks it of the wave's head or of a story's head after its tests step (the red gate asks it of the tests step alone, [[command:gate-red]])`. The page has 5,189 bytes of room. Spec lint at 0 problems. If the ruling's words are to stand as they are, the orchestrating session says so and this entry closes.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-spec-37-C1-3",
+    "origin": "co-final-spec-37, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/survey.md",
+    "problem": "CAUSED BY THE ROOM-MAKING OF THE FIX OF ORCH-2249. To fit the sentence, the fixer cut words that its account does not name: `request` from `opens and clears no amendment request.` (line 47), `there` (`releases there`), `is` (`nothing is written`), `here too` and `below` (`opened again here too, under D9 below`). Its return names only the toolchain pointer and `with nothing replaced`. One of the unnamed cuts changes what the page says. The base said the marked run clears no amendment request, the requests/CR-NNN.md record of rewrite/spec/topics/amendments.md lines 9 and 14. The page now says it clears no amendment. The launch notes' ruling (5) asks that words cut as made needless be named.",
+    "proposed_resolution": "On rewrite/spec/commands/survey.md, write `amendment request.` again (+8 bytes). The page has 7 bytes of room, so find one more byte among words the new sentence makes needless (for example `the story's run begins under` -> `its run begins under`). Name every cut in the return. Spec lint at 0 problems, page at or under 16,384 bytes.",
+    "packages": ["W5"],
+    "on_slice_path": false
+  }
+]

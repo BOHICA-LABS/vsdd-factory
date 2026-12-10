@@ -146,7 +146,8 @@ Every check of the four tables is run by at least one scenario; its name is in b
     The command run again after the sync that settled the lost answer returns the id minted the first
     time and adds no file. A different change request filed in its place gets a new id and a new file,
     and `vsdd status` still lists the settled entry [T-MINT].
-31. *Two openings.* A and B each open a cycle: one cycle exists, and the second request is queued
+31. *Two openings.* A and B each open a feature cycle with a change request of its own: one cycle
+    exists and the second request is queued; the second opening is told so or refused by the opening's claim
     [T-PUBLISH, T-RELEASE].
 
 **Delivery and commits made by hand**

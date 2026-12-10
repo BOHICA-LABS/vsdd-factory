@@ -167,7 +167,11 @@ record it writes, and the rule surfaces the store's `schema_invalid` refusal whe
 invalid — the hook sees the result before the platform's own schema check. Before it writes, the
 store refuses a `done` result of a review method of the verdict rows' perimeter whose `data` fails
 `review-data`, with the failing key named, so the agent answers again and no `done` review record
-that the tool would judge invalid can stand; a `blocked` result is not held to it (ORCH-256). It reads only the fields
+that the tool would judge invalid can stand; a `blocked` result is not held to it (ORCH-256). A store
+refusal ends with one fix line for its cause, read from the store's own sentence: a summary over its
+limit its figures, with the rest's remedy; another shape fault the sentence's remedy; a record past the cap its bytes and the
+cap; a step another agent stored the standing record; a run not live and an identity not the prompt's
+the answer again; an ended run the ended remedy; the store cuts no summary. It reads only the fields
 it uses, whose names come from `<plugin>/schemas/step-result.schema.json` and
 `finding.schema.json`.
 

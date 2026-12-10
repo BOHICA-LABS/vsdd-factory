@@ -87,7 +87,8 @@ branch from anywhere (`push`, `fetch`, `pull`, `update-ref`, `symbolic-ref`, `br
 `checkout`, `rebase`, `worktree`, `send-pack`, `fast-import`, `filter-branch`). A command whose typed text alone left the closed grammar of the
 here-document reader, or holds a lone `<<` beside the openers it pairs, is refused whole with
 `opaque_heredoc` before any placement question, for every caller ([[topic:merge-guard-limit]]). So
-is a shell fed its commands from stdin (`opaque_stdin`). What a segment runs
+are a shell fed its commands from stdin (`opaque_stdin`), with its limits, and one handed a command
+string typed with an unquoted ANSI-C part (`opaque_ansi_c`). What a segment runs
 inside itself (a subshell, a `$(…)` or backtick span, the command string of `sh -c` and its family)
 is read as commands of its own, three levels deep at most, each judged at its own place. One rule
 holds for every substitution span, whatever word carries it (the finding WR-rules-order-3): a span
@@ -126,13 +127,8 @@ factory project blocks when its text carries a reach into one: a `-C`, a `--git-
 `--work-tree`, a `GIT_DIR`/`GIT_WORK_TREE` spelling, a `cd`, or a far verb. So a builder's
 `timeout 60 git commit -m x` passes in a story worktree and blocks where the integration branch is
 checked out; `timeout 60 git push origin develop` blocks everywhere. `builtin cd` is read as `cd`;
-an arithmetic command is opaque. A here-document a shell
-interpreter (`sh`, `bash`, `dash`, `zsh`, `ksh`) reads is the commands themselves and rides the
-segment's text; the body `cat`, `tee` or `git commit -F -` reads is data and does not. The body is cut
-after an opener — `<<` or `<<-` followed by a delimiter word: a here-string (`<<<`) and a `<<` inside
-an arithmetic expansion or an arithmetic command open nothing, and a `#` comments only at the start of
-a word, so the line an `a#b`, `x#1` or `${#x}` sits on keeps its commands and redirects
-(ORCH-10, step4-rules-fix-4-C2-1). A shell
+an arithmetic command is opaque. What a here-document's body is to the rule, and where the reader
+cuts it, the limit page says ([[topic:merge-guard-limit]]). A shell
 interpreter running a command string — `sh -c` and every spelling of its family (`bash -lc`, `sh -ec`,
 `dash -c`, `zsh -c`), also behind a wrapper — is an opaque segment that carries the command string as
 its text, and a shell that reads a pipe or a here-document, with no `-c` and no script operand, is

@@ -61,17 +61,19 @@ story a settlement holds is refused: when the cycle's requests name an
 the remedy — "story <s> waits on spike <name>: `/vsdd-factory:spike open <name> -- <the mission>`", or
 "story <s> waits on amendment <request id>: `/vsdd-factory:feature --amend`" — and nothing else is
 written. The route's next step and `vsdd status` read the hold with no lock and no write: a request the
-reconcile would mark `done` releases there at the next survey. Then the command checks the story's
+reconcile would mark `done` releases at the next survey. Then the command checks the story's
 decisions: a story
 whose open decision (`spec-gap.<s>`, `blocked.<s>` or `finding.<s>`) waits is refused with the `decide`
-line and the packet path, and a story a decision descoped is refused too; nothing is written, no lock
-taken. The refusal lists the decision that waits in the answer's `decisions`, for the story and
+line and the packet path, and a story a decision descoped is refused too, nothing written, no lock
+taken, on a standard cycle; on a fast route its run begins under the cycle's lock and takes
+the story out by the one rule; the run ends checked, the lock released, answering `story <s> was descoped
+by decision <id>` (exit 1). The refusal lists the decision that waits in the answer's `decisions`, for the story and
 every other frame, and ends with "A person settles this: type `/vsdd-factory:decide <id> <choice>` in the
 session, or run `vsdd decide <id> <choice>` in a terminal." The mission is the request body's first line after the `Decision
 <id>@<cycle>, settled <stamp>` header that carries text — the settlement note, else the packet's first
-line that is not a heading — cut to 120 characters, on one line, never run. A latest `spec` decision stored `approved` that reads stale is opened again
-here too, under D9 below, and the refusal names it; a record not
-committed and unchanged is the refusal ("flush first"), with nothing replaced. After admission, a gate whose evidence no longer covers the head and whose stage the closure
+line that is not a heading — cut to 120 characters, on one line, never run. A latest `spec` decision stored `approved` that reads stale is opened again, under D9, and the refusal
+names it; a record not
+committed and unchanged is the refusal ("flush first"). After admission, a gate whose evidence no longer covers the head and whose stage the closure
 records as done at the head is measured again through the gate registry, with what is left of `--wait`:
 while the gate's job runs the survey answers `{"ok": true, "state": "pending", "retry": <command>}`
 (the pending object, not the survey schema) and keeps the run and the lock, so the clerk re-runs the
@@ -87,10 +89,8 @@ the open pull request"; otherwise the unit is reported blocked with kind `confli
 
 ## Applying the toolchain
 
-When a `spec` decision is approved, the toolchain file it approves
-(`.factory/specs/architecture/toolchain.toml`) fills the `factory.toml` keys that are still unset — the
-facts of the applying: the tables it may carry, what counts as unset, the placement grammar and the
-measurement, are stated in [[artifact:toolchain]], the one home.
+When a `spec` decision is approved, the toolchain file it approves fills the `factory.toml` keys still
+unset; the facts of the applying are [[artifact:toolchain]]'s, the one home.
 
 ## At a hub (built by the widening; plan widen/wave-4/hub-state.md 3.6)
 

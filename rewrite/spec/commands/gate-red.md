@@ -108,8 +108,10 @@ in a file classed as `source` does not count." (Story kinds without a red gate: 
   delivery record could not be read`, never read as a fact of ancestry or of absence. In a clone whose
   history is cut (a shallow clone), a commit at the cut is never named as the writer: its part says
   that this clone's history is cut at it and the writer cannot be read, and no story is named. A
-  history a person cut with a replace ref or with a grafts file is read as git shows it: the line
-  may name the commit at the cut as the writer, and its story as the delivery. No step searches the
+  history a person cut with the repository's grafts file is read as git shows it: the line
+  may name the commit at the cut as the writer, and its story as the delivery. A cut made with a
+  replace ref is not read as git shows it: the tool's git children read history as the objects hold
+  it and follow no replace ref (ORCH-1429), so the true writer is named. No step searches the
   history for the delivering story.
   Neither the re-freeze nor a withdrawal's early answer ([[table:flag-story-checks]]) reads it.
 - **The file of a test.** The `file` attribute of its `<testcase>` when the report has one; otherwise the

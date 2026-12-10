@@ -26,9 +26,12 @@ two contents differ at. A rebase onto a target that changed any byte of the line
 side and its context, whitespace among them), put a line among them or took one away, or changed how many
 earlier places of the file hold lines equal to a hunk's whole old side, moves the id, and at a head rebased
 so the gate and the review are asked again. The pull-request delivery's own rebase is judged commit by
-commit by the delivery's second seat, which reads no such count; a rebase it keeps is merged in the same
-call where the checks answer within it, and is judged by the lookups at the next call where they are still
-pending ([[topic:governed-delivery]]). Git's own `patch-id` is not the hash: `--stable` ignores every change of whitespace
+commit by the delivery's second seat, which reads the home's own id of each commit, place count and all; a
+rebase it keeps is merged in the same call where the checks answer within it, and is judged by the lookups
+at the next call where they are still pending ([[topic:governed-delivery]]). A kept rebase is one whose
+every commit the home's own id reads equal, so the head the checks approve carries the change the stored
+evidence covers, and where a pair cannot be measured the rebase is not kept — a head whose seat-measurement
+failed is never merged apart from the stored one (ORCH-2162). Git's own `patch-id` is not the hash: `--stable` ignores every change of whitespace
 and `--verbatim` is missing at the product's floor of git (2.34), and either let a verdict, the green and
 demo evidence and a merge approval cover a later commit they never saw, or answered nothing at all. The id
 is empty when there is no diff. It also carries a sequence number `seq`, stamped
@@ -50,7 +53,11 @@ against the baseline, bounded to nineteen named entries and one `and <n> more` l
 where the store refuses the whole record, the map gives way within what the record's cap leaves —
 named entries first, then the lists, then the map — so that a failed record is never lost to its
 `checks`; a passing record carries no `checks`, and no verdict moves
-(ORCH-1620, ruling (E2)(b) of 2026-12-08; ORCH-1730, ruling (T1) of 2026-12-08). The report of a base
+(ORCH-1620, ruling (E2)(b) of 2026-12-08; ORCH-1730, ruling (T1) of 2026-12-08). A failed wave record's
+lint row carries `new` the same way; where the store refuses the whole wave record, the named entries give
+way first, then the lists and never the map, and last the lint row's sentences in `failed` take their short
+form, so that a failed wave record is not lost to what its lint row says (co-final-product-314-C1-4,
+ORCH-1918). The report of a base
 commit, `local/evidence/_base/<sha12>.xml`, is kept beside the records and is not a record.
 
 The sweep keeps each command check's output beside its record, and each check's sweep data under

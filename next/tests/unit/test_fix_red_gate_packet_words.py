@@ -1059,13 +1059,17 @@ def test_the_page_says_the_reads_rule_and_the_limits():
             "`the gate could not read which commit wrote them`") in text
     assert ("a fault of a read about one commit as "
             "`its delivery record could not be read`") in text
-    # the named limit H7 (ORCH-922, way (B)): a history cut by a person's
-    # replace ref or grafts file is read as git shows it, so the commit at
-    # the cut may be named
-    assert ("A history a person cut with a replace ref or with a grafts file "
+    # the named limit H7 (ORCH-922, way (B)): a history a person cut with
+    # the repository's grafts file is read as git shows it, so the commit
+    # at the cut may be named; a cut made with a replace ref is not, for
+    # the tool's git children read history as the objects hold it
+    # (ORCH-1429), and the true writer is named
+    assert ("A history a person cut with the repository's grafts file "
             "is read as git shows it") in text
     assert ("the line may name the commit at the cut as the writer, and its "
             "story as the delivery") in text
+    assert ("A cut made with a replace ref is not read as git shows it") in text
+    assert "follow no replace ref" in text
 
 
 # --------------------------------------------------------------------------

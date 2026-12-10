@@ -134,7 +134,8 @@ a nested shell string (the fifth round's (G1)).
   it in your own terminal."
 
 What the git wall cannot see, by name: a program that runs git itself (`python3 -c`, `make`, a test, a
-script: the hook gives no decision; a shell fed its commands on stdin (a here-string among them) is refused whole by the merge guard (`opaque_stdin`, [[topic:merge-guard-limit]])); `xargs git ...` and `eval "git ..."`, which
+script: the hook gives no decision; a shell fed its commands on stdin (a here-string among them) is
+refused whole, with its limits, by the merge guard (`opaque_stdin`, [[topic:merge-guard-limit]])); `xargs git ...` and `eval "git ..."`, which
 the shell reader does not enter; a git call inside a file the caller runs; what another caller made: an
 alias or a configuration in the repository's config, a stash in the state directory (`stash pop`), a
 branch or worktree of an earlier state commit, read at a HEAD form, another repository whose HEAD is an
