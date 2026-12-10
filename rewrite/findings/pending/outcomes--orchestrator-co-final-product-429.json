@@ -1,0 +1,80 @@
+[
+ {
+  "id": "co-final-product-401-r2-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "The tail of the guard `vsdd repos split` asks before it makes a member ends in an unconditional refusal again: an answer of the brief predicate that neither of the two conditions takes refuses the split (exit 1, ok false, nothing made) and no longer falls through to `the decision stands`. Red first by a test that plants the excluded answer; one row takes the line out and is held. No world's answer moves: in 124 kept worlds of co-final-product-401's reports laid with their baseline records, every split answer is equal on the base and on the round's last mark (the report's play). The docstring names where the brief is named as the code has it; the why of one landed row says what its break shows today. THE WHOLE SUITE OF THE JOINED TREE fe66fd2cee4cb593b7a6d7c62379ecbdb16afeee (co-final-product-429-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33315, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py::_decision_stands; next/tests/unit/test_hub_run_repos.py; next/tests/unit/hub_run_breaks.json"
+ },
+ {
+  "id": "co-final-product-401-r2-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Tests alone: the route step's skip of a mapping argument has a test that fails without it (the step test gained an answer that carries a mapping) and a row that takes the mapping out of the check; the list half and the False answer were held on the base already. THE WHOLE SUITE OF THE JOINED TREE fe66fd2cee4cb593b7a6d7c62379ecbdb16afeee (co-final-product-429-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33315, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_hub_run_repos.py; next/tests/unit/hub_run_breaks.json"
+ },
+ {
+  "id": "co-final-product-429-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The split's guard asks the one reader of `this member holds its baseline` (state/surveys/feature.py::members_without_baseline) once, and a baseline it cannot read is a typed refusal: `repos split: no approved spec decision chose topology=split: the members' baselines cannot be read: <the fault>`, exit 1, no flow named. Played by the report through the real command on the base and on the last mark: a baseline record that fails its shape answered `run /vsdd-factory:brief` on the base and the typed sentence on the mark; a closure file that does not parse answered exit 2 `internal error: StoreCorrupt` on the base and the typed sentence at exit 1 on the mark. WITH IT THE SPLIT'S REFUSAL NAMES ANOTHER FLOW IN TWO STATES OF A MEMBER'S BASELINE (the two cells of ORCH-2042): an import closed with its record: `run /vsdd-factory:ingest` on the base, `run /vsdd-factory:brief` on the mark; an ingest closure closed with no record: `run /vsdd-factory:brief` on the base, `run /vsdd-factory:ingest` on the mark. No world that the base refuses is passed: the row chooses the sentence of a refusal and never whether the split is made. THE WHOLE SUITE OF THE JOINED TREE fe66fd2cee4cb593b7a6d7c62379ecbdb16afeee (co-final-product-429-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33315, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py::_member_without_baseline; next/tests/unit/test_co_final_product_429_round.py; next/tests/unit/co_final_product_429_breaks.json"
+ },
+ {
+  "id": "ORCH-2042",
+  "outcome": "fixed",
+  "what_was_done": "FIXED WHOLE BY THE UNIT'S TWO ROUNDS AND ITS RULED SECOND PASS: both gates the entry names ask the one reader of `this member holds its baseline` (state/surveys/feature.py::members_without_baseline: the standing ingest or import closure closed WITH its record): the split's guard (gates/repos.py::_member_without_baseline, the first round) and the synthesize row (gates/hubdue.py::synthesize, the pass). state/hub.py::baselined keeps the closure-alone read and its bytes: a proof's judge asks it for an ingest (tests/e2e/proofs/brown_checks.py). MEASURED BY THE PASS'S REPORT on exports of the base, of the round's last mark and of the pass's last mark, through the real launcher: a member brought in by an import closed with its record is held baselined by `vsdd repos split`, `vsdd status` and the route alike (they answer what they answer for a member that ran its own ingest); a member whose closure a hand closed with no record owes its ingest for all three. THE WHOLE SUITE OF THE JOINED TREE fe66fd2cee4cb593b7a6d7c62379ecbdb16afeee (co-final-product-429-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33315, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/hubdue.py::synthesize; next/plugins/vsdd-factory/py/vsdd/gates/repos.py::_member_without_baseline; next/tests/unit/test_co_final_product_429_round.py; next/tests/unit/test_hub_run_repos.py"
+ },
+ {
+  "id": "ORCH-2206",
+  "outcome": "fixed",
+  "what_was_done": "The rest of ORCH-2042, built by the ruled second pass (co-final-product-429-r2): gates/hubdue.py::synthesize asks the one reader for the names it reads, inside the handler it had (a row that cannot measure answers True: unchanged); the du- row of next/tests/unit/hub_run_breaks.json on that line and the planted text of tests/unit/test_hub_run_due.py were anchored again in old and new alone; four landed helper worlds lay the member's baseline record beside its closed closure (tests/unit/test_hub_run_due.py::_baseline, test_hub_run_seam.py::_baseline_all, test_co_final_product_270_round.py, test_co_final_product_266_round.py), every assertion kept (read line by line by the report: what left those files is two docstrings and the planted key). Red first through the real `vsdd status --json` in the round's two cells (tests/unit/test_co_final_product_429_round.py::test_the_synthesize_row_asks_the_one_reader_whether_a_member_holds_its_baseline); the row du-synth-baselines holds it (65 of 65 rows of the table held by the report's own run of the breaks tool). THE REPORT'S BOUND: in 152 cells a tree of its own one-step play only the two cells move against the round's last mark (16 cells: the status, the route, the synthesize row and what the typed surveys name next); `vsdd repos split` answers as before the pass in every world; no gate passes for a member neither reader holds. THE WHOLE SUITE OF THE JOINED TREE fe66fd2cee4cb593b7a6d7c62379ecbdb16afeee (co-final-product-429-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33315, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/hubdue.py::synthesize; next/tests/unit/hub_run_breaks.json; next/tests/unit/test_hub_run_due.py; next/tests/unit/test_hub_run_seam.py; next/tests/unit/test_co_final_product_270_round.py; next/tests/unit/test_co_final_product_266_round.py; next/tests/unit/test_co_final_product_429_round.py"
+ },
+ {
+  "id": "co-final-product-429-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "Tests alone, by the ruled second pass: the store-fault half of the handler in the split's guard has a test that fails without it (tests/unit/test_co_final_product_429_round.py::test_a_corrupt_member_closure_is_a_typed_refusal: a closure file that does not parse answers exit 1 with the typed sentence, no flow named, no internal error) and its row c429-reader-storeerror-out, held (2 of 2 rows of the round's table held by the report's own run). THE WHOLE SUITE OF THE JOINED TREE fe66fd2cee4cb593b7a6d7c62379ecbdb16afeee (co-final-product-429-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33315, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_429_round.py; next/tests/unit/co_final_product_429_breaks.json"
+ },
+ {
+  "id": "co-final-product-429-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "Words, by the ruled second pass: rewrite/spec/commands/repos-split.md (13,166 of the lint's 16,384 bytes) names the answer for a baseline that cannot be read (`the members' baselines cannot be read: <the fault>`, exit 1, no flow named) and the docstring of gates/repos.py::_member_without_baseline says what the gate does; the path line of the page was added by the orchestrating session before the pass; spec lint 0 problems. THE WHOLE SUITE OF THE JOINED TREE fe66fd2cee4cb593b7a6d7c62379ecbdb16afeee (co-final-product-429-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33315, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/commands/repos-split.md; next/plugins/vsdd-factory/py/vsdd/gates/repos.py::_member_without_baseline"
+ },
+ {
+  "id": "co-final-product-429-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Words alone, by the pass's second round (no code line and no assertion moved; confirmed): the comment in gates/hubdue.py::synthesize no longer says that the gates answer one next step at a hub (they read a member's baseline alike; in the control world and in the import world the split names the brief and the status names the synthesize stage); the module docstring of the round's test file no longer says that ORCH-2042's cure waits. THE WHOLE SUITE OF THE JOINED TREE fe66fd2cee4cb593b7a6d7c62379ecbdb16afeee (co-final-product-429-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33315, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/hubdue.py::synthesize; next/tests/unit/test_co_final_product_429_round.py"
+ },
+ {
+  "id": "co-final-product-429-r2-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT THIS UNIT'S: THE TRUNK'S OWN LINE, THE SAME ON THE BASE, ON THE ROUND'S LAST MARK AND ON THE PASS'S LAST MARK, filed by the pass's first confirmer and given to no fixer; numbered ORCH-2240 by the pass's report, where what a person meets and does is said: where a member's standing ingest closure file does not parse, `vsdd status` and the route name multi stage=synthesize and that survey typed exits 1 with the file named. A store damaged by hand: by the orchestrating session's standing rule its cure is after 1.0; the rider stands in the join folder's after-1-0 folder. THE WHOLE SUITE OF THE JOINED TREE fe66fd2cee4cb593b7a6d7c62379ecbdb16afeee (co-final-product-429-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33315, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/hubdue.py::synthesize (its handler); the route"
+ },
+ {
+  "id": "ORCH-2207",
+  "outcome": "left-for-builder",
+  "what_was_done": "The run's process finding (no product line): 332 commands by four agents; a cure first laid in a function a proof's judge also asks; an entry left half built with no ruling; the round's kept bound played by no seat; one signal by a typed process number, 13 detached starts, 2 bare sleeps, a temp root's name read back from a file; one folder of a stopped breaks run left under /tmp. THE WHOLE SUITE OF THE JOINED TREE fe66fd2cee4cb593b7a6d7c62379ecbdb16afeee (co-final-product-429-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33315, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "the run wf_9273ca99-4fa (task wdeuthi3h)"
+ },
+ {
+  "id": "ORCH-2239",
+  "outcome": "left-for-builder",
+  "what_was_done": "THE TRUNK'S OWN, EQUAL ON THE BASE AND BEHIND THE UNIT, said by the pass's report under the orchestrating session's line on how the measure is read: at a hub whose members hold their baselines and where no specification decision stands, `vsdd repos split` names `run /vsdd-factory:brief` while `vsdd status` and the route name multi stage=synthesize; each step is accepted when typed. Behind the unit a member brought in by the import answers the same pair. A measure first (what the brief flow answers at such a hub through its checkpoint), then one condition of the split's refusal or a sentence of the page: a small round, the rider in for-leftovers. THE WHOLE SUITE OF THE JOINED TREE fe66fd2cee4cb593b7a6d7c62379ecbdb16afeee (co-final-product-429-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33315, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py::_decision_stands"
+ },
+ {
+  "id": "ORCH-2240",
+  "outcome": "left-for-builder",
+  "what_was_done": "THE TRUNK'S OWN, EQUAL ON THE BASE AND BEHIND THE UNIT (the same finding as co-final-product-429-r2-C1-2): where a member's standing ingest closure file does not parse, `vsdd status` and the route name multi stage=synthesize and `vsdd survey multi --stage synthesize --json` typed exits 1 (`some changed files stay uncommitted; <the file>: corrupt: ... does not parse ...; the files refused: <the file>`); the split refuses with the same file named. A store damaged by hand: after 1.0 by the orchestrating session's standing rule; the rider stands in the join folder's after-1-0 folder. THE WHOLE SUITE OF THE JOINED TREE fe66fd2cee4cb593b7a6d7c62379ecbdb16afeee (co-final-product-429-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33315, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/hubdue.py::synthesize (its handler); the route"
+ },
+ {
+  "id": "ORCH-2241",
+  "outcome": "left-for-builder",
+  "what_was_done": "The process finding of the pass's run (no product line): 305 tool calls and 250 Bash commands by four agents in two rounds; 11 starts detached from a foreground command, each waited for by its own agent; a pid read from a file for a `ps -p` (a read, no signal); the first fixer's account said that `vsdd status` names the member's own ingest where a baseline record cannot be read, which no tree answers (it names multi stage=synthesize), and names a test that does not exist; both confirmers left the hosted-shape legs. No git config, no git write but the marks, no real claude start, no removal by pattern, no worktree copy. THE WHOLE SUITE OF THE JOINED TREE fe66fd2cee4cb593b7a6d7c62379ecbdb16afeee (co-final-product-429-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33315, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "the run wf_83eaddac-09e (task wd0gdbgqh)"
+ }
+]

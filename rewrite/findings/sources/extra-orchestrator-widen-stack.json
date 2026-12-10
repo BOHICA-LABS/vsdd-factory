@@ -27714,5 +27714,31 @@
   "where": "the run wf_83eaddac-09e (task wd0gdbgqh) of the ruled pass co-final-product-429-r2: two fixers and two confirmers (process; no product line)",
   "problem": "THE RUN'S PROCESS, read from its four transcripts by counts and command lines alone: 305 tool calls, 250 of them Bash commands (the agents' own counts: 108, 39, 129 and 62 calls with repeats). ELEVEN STARTS DETACHED FROM A FOREGROUND COMMAND (nohup or a trailing ampersand; each was waited for by its own agent); one read of a process id from a file for `ps -p` (a read; no signal was sent to it); three bare grep or find. THE FIRST FIXER'S ACCOUNT SAYS TWO THINGS NO TREE BEARS OUT: that `vsdd status` names the member's own ingest where a baseline record cannot be read (the report's play: it names multi stage=synthesize there on the base, on the round's last mark and on the pass's last mark), and a test name that does not exist (test_rows_stand; the edited test is test_every_return_branch_of_the_due_rows_is_named_by_a_break). Both confirmers left the hosted-shape legs (the report ran them: 70 passed under 3.11.17 and under 3.15.0rc3). NOT FOUND: a git config call without --file, a git write in the worktree or the main checkout but the marks, a real claude start, a removal by pattern, a copy of a worktree, a signal. No seat built over a stop: the first confirmer returned two things for the orchestrating session and filed its one own entry (a comment and a docstring) as an ordinary entry, which the second round levelled.",
   "proposed_resolution": "Nothing to build. For the standing notes: a confirmer that leaves a leg says so in its first lines (both did); a fixer's sentence for the owner is read against a played answer before it is written (the report's entry words replace it)."
+ },
+ {
+  "id": "ORCH-2242",
+  "origin": "the independent confirmer of the words of co-final-spec-35 (its notes S2 and S5, said again in its second answer on 2026-12-10), written for a number by a fork of the orchestrating session",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "hooks",
+   "rules"
+  ],
+  "where": "rewrite/spec/topics/bash-destructive-limit.md (the clause of the named limit H79: lines 24 to 30 on the last mark of co-final-spec-35); behind the stacking of co-final-spec-35",
+  "problem": "THE LIMIT'S CLAUSE SAYS OF EIGHT PROGRAMS WHAT THE ROUND'S KEPT ROWS HOLD FOR FOUR. The page says that a download a here-string or a here-document reader hands to a shell is not read where the reader stands inside a command string run by a program other than a shell, names `su -c`, `watch`, `flock -c`, `script -c`, `ssh <host> sh -c`, `find -exec sh -c`, `docker exec … sh -c` and `strace sh -c`, and ends: the here-string forms inside another program's string pass every rule. The kept rows of spec call 35's report hold that last sentence for su -c, watch, flock -c and docker exec … sh -c alone (four forms, exit 0 for both callers on the round's base); no kept row of that round holds a here-string reader inside script -c, ssh, find -exec sh -c or strace sh -c. No measured answer speaks against the clause: it says more than the round's rows hold. Found by the independent confirmer of the round's words (its note S2, on both of its readings); the page kept its bytes in that unit by the orchestrating session's word. Not played by the fork that wrote this entry.",
+  "proposed_resolution": "A spec call behind the stacking of co-final-spec-35, words of the one clause: READ FIRST what is already kept: the report of round co-final-product-426 holds 66 kept commands of the named limit H79's kind (a download fed to a shell inside a command string handed to su, watch, flock, script, ssh, find -exec, docker exec or strace, or in a nested substitution) and says each passes on its base and on its mark; where a kept command of that set is a here-string reader inside script -c, ssh, find -exec sh -c or strace sh -c and answers 0 for both callers on the spec call's base, the clause stands as written and the entry is closed with those rows named; where no kept command holds one of the four, the sentence is narrowed to the programs that are measured, the instance named. No new form is made and nobody looks for a way around a rule. The rider stands in U/.orch/co-final-spec-35-join/for-leftovers/ (one rider for the confirmer's two notes)."
+ },
+ {
+  "id": "ORCH-2243",
+  "origin": "the independent confirmer of the words of co-final-spec-35 (its notes S2 and S5, said again in its second answer on 2026-12-10), written for a number by a fork of the orchestrating session",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "hooks",
+   "rules"
+  ],
+  "where": "rewrite/spec/topics/bash-destructive-limit.md (line 159 on the last mark of co-final-spec-35: the removers a find's -exec, -execdir and -ok name); behind the stacking of co-final-spec-35",
+  "problem": "ONE EXAMPLE OF THE LIMIT'S PAGE IS NOT THE KEPT ROW'S SPELLING. Among the removers behind a wrapper or a shell that pass, the page spells `-exec sh -c 'rm \"$1\"' -- {} \\;`; the kept row of spec call 35's report (group z6, the removers of a find; `find src -exec sh -c 'rm \"$1\"' _ {} \\;`, which passes for both callers) spells an underscore where the page spells two hyphens. The page's own spelling is held by no kept row. Found by the independent confirmer of the round's words (its note S5); the page kept its bytes in that unit by the orchestrating session's word. Not played by the fork that wrote this entry.",
+  "proposed_resolution": "A spec call behind the stacking of co-final-spec-35: the example takes the kept row's spelling (an underscore in the place of the two hyphens; one byte fewer), read against that row's answer on the spec call's base; no new form is made. The rider stands in U/.orch/co-final-spec-35-join/for-leftovers/ (one rider for the confirmer's two notes)."
  }
 ]
