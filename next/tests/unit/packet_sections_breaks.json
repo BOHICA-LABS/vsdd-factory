@@ -413,7 +413,7 @@
   {
     "id": "ps-stuck-lines-dropped",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
-    "old": "    if reason_kind == \"stuck\" and run:\n        lines += _stuck_lines(root, run)",
+    "old": "    if reason_kind == \"stuck\" and run:\n        # ORCH-660 part (4): the verify unit's own stuck packet carries the\n        # reader's lines — never a story's decision and never a child's —\n        # and (ORCH-2004, ORCH-2005) its left-open keys are the verdict's\n        # blocking keys alone. The same predicate (T1) gates the cut and\n        # the reader; every other packet is the base's, byte for byte.\n        own_unit = _own_verify_unit(root, run, cycle, detail) is not None\n        lines += _stuck_lines(root, run, cycle, own_unit=own_unit)",
     "new": "    if False:\n        lines += _stuck_lines(root, run)",
     "tests": [
       "tests/unit/test_packet_sections_units.py::test_the_stuck_packet_names_the_loop_and_the_findings"

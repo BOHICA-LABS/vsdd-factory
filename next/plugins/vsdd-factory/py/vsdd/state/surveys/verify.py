@@ -316,7 +316,16 @@ def close_rule(ctx) -> bool:
     ``out_of_date`` empty. On the other routes the standing's faults are
     the packet's review lines, never the close's (WR-survey-build-11:
     holding on standing on every route closed nothing while the gate
-    stayed away). Failing facts are lines in ``ctx.hold`` (RS P15)."""
+    stayed away). Failing facts are lines in ``ctx.hold`` (RS P15).
+
+    The rule is also the packet's one home for the hold lines
+    (co-final-product-250-C1-1): :func:`hold_lines` asks it, on a context
+    of its own, for the cycle and subject the stuck packet names. The
+    asking meets the stories' opener below under a condition it does not
+    meet (``opens_decisions``), so no decision stands after the ask that
+    did not stand before it — held by the round's equality test
+    (test_co_final_product_250_round.py, every branch) and by its breaks
+    row."""
     from .. import verdicts
     from ..gitrun import GitError
     from ..worktrees import WorktreeError
@@ -410,14 +419,52 @@ def close_rule(ctx) -> bool:
     for story in open_units:
         lines.append(
             f"story {story} is admitted to the cycle and neither delivered"
-            f" nor descoped: {_story_way_out(ctx.root, ctx.cycle, story, opens=True)}"
+            f" nor descoped: {_story_way_out(ctx.root, ctx.cycle, story, opens=getattr(ctx, 'opens_decisions', True))}"
             " before the release is decided"
         )
-    if open_units:
+    if open_units and getattr(ctx, "opens_decisions", True):
         _open_stuck_decisions(ctx, open_units)
     ctx.hold.extend(lines)
     ctx.errors.extend(line for line in lines if line not in ctx.errors)
     return not lines
+
+
+class _AskContext:
+    """The packet's asking context (:func:`hold_lines`): the close's own
+    rule runs on it and the caller never sees it. ``opens_decisions`` is
+    ``False`` — the close's one store-writing statement, the stories' stuck
+    decisions, is put aside — so the asking opens no decision, writes
+    nothing to the store and changes nothing of a close that is running
+    (co-final-product-250-C1-1)."""
+
+    def __init__(self, root, cycle: str, subject: str) -> None:
+        self.root = root
+        self.cycle = cycle
+        self.subject = subject
+        self.hold: list = []
+        self.errors: list = []
+        self.texts: dict = {}
+        self.measured: dict = {}
+        self.opened: list = []
+        self.opens_decisions = False
+
+
+def hold_lines(root, cycle: str, subject: str) -> list[str]:
+    """The hold lines the close would give ``cycle`` and ``subject`` on the
+    store's state of this minute, the close's own words: :func:`close_rule`
+    run once, from the target's read to the story lines, on a context of
+    its own that the caller never sees (co-final-product-250-C1-1) — the
+    one home of the hold lines, asked by the verify unit's stuck packet
+    while the unit is not closed. It opens no decision, writes nothing to
+    the store and changes nothing of a close that is running. Because the
+    asking opens nothing, its story line names only what answers as the
+    packet prints it: the story's own descope command where its decision
+    stands open, and otherwise the step that works there, no command. A
+    fault of the close's own reads rises to the caller; the packet takes
+    the hold lines out and nothing rises there."""
+    ctx = _AskContext(root, cycle, subject)
+    close_rule(ctx)
+    return ctx.hold
 
 
 #: The step that works where a refusal opens no decision (ORCH-1694): the

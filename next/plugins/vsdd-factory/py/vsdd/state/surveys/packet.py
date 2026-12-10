@@ -80,7 +80,7 @@ def open_unit_decision(root, *, cycle: str, kind: str, unit: str = "", detail: d
         # none of the frame's sections — whose rows are still asked, each
         # one, after the step's lines (ORCH-284: the adoption line of a
         # blocked story is another unit's wiring and comes back).
-        lines = _blocked_lines(root, run, detail)
+        lines = _blocked_lines(root, run, detail, cycle)
         # fix-packet-sections-r2-C1-1: the rows see the detail without its
         # "detail" key — _blocked_lines prints that text once, and a row
         # that reads it again (the waiting merge's "the delivery said")
@@ -203,7 +203,7 @@ def _holds(field) -> bool:
     return field is not None
 
 
-def _blocked_lines(root, run: str, detail: dict) -> list[str]:
+def _blocked_lines(root, run: str, detail: dict, cycle: str = "") -> list[str]:
     """The body of a ``blocked`` decision's packet (ORCH-166): the blocked
     step's name and method, the kind, and the whole reason the step gave,
     cut at a word — from the run's blocked step record where the run is
@@ -214,7 +214,11 @@ def _blocked_lines(root, run: str, detail: dict) -> list[str]:
     A detail that names a child's stop (the ``child`` mark of
     ``surveys/outcome.py``, ORCH-1017) prints no line of
     :func:`_stuck_lines` — the frame's own loop lines print for the frame's
-    own stops alone."""
+    own stops alone. ``cycle``, the cycle the decision stands in, reaches
+    :func:`open_unit_decision` here by a keyword with a default (every
+    caller that passes none answers as today): the verify unit's own stuck
+    packet carries the reader's lines behind the frame's loop lines
+    (ORCH-660 part (4))."""
     from ..packets import _cut_word
 
     lines: list[str] = []
@@ -240,14 +244,64 @@ def _blocked_lines(root, run: str, detail: dict) -> list[str]:
     if detail.get("child"):
         reason_kind = ""
     if reason_kind == "stuck" and run:
-        lines += _stuck_lines(root, run)
+        # ORCH-660 part (4): the verify unit's own stuck packet carries the
+        # reader's lines — never a story's decision and never a child's —
+        # and (ORCH-2004, ORCH-2005) its left-open keys are the verdict's
+        # blocking keys alone. The same predicate (T1) gates the cut and
+        # the reader; every other packet is the base's, byte for byte.
+        own_unit = _own_verify_unit(root, run, cycle, detail) is not None
+        lines += _stuck_lines(root, run, cycle, own_unit=own_unit)
+        lines += _verify_unit_lines(root, run, cycle, detail)
     review = detail.get("review")
     if isinstance(review, list):
         lines += [f"- {item}" for item in review]
     return lines
 
 
-def _stuck_lines(root, run: str) -> list[str]:
+def _own_verify_unit(root, run: str, cycle: str, detail: dict) -> dict | None:
+    """The packet ORCH-660's part (4) names, one predicate for the
+    blocking-only cut (ORCH-2004, ORCH-2005) and for the reader's lines:
+    the cycle in hand, no child mark, the run's workflow verify, the
+    detail's unit empty or the workflow's own. Answers the run's record
+    when this is the verify unit's own stuck packet, and ``None`` for
+    every other packet; a fault of the run's read is no packet."""
+    if not cycle or str(detail.get("child", "") or ""):
+        return None
+    from ..store import StoreError, root_of
+
+    try:
+        from ..runs import run_read
+
+        record = run_read(root_of(root), run) or {}
+    except (StoreError, OSError, ValueError):
+        return None
+    workflow = str(record.get("workflow", "") or "")
+    if workflow != "verify":
+        return None
+    unit = str(detail.get("_unit", "") or "")
+    if unit and unit != workflow:
+        return None
+    return record
+
+
+def _verify_unit_lines(root, run: str, cycle: str, detail: dict) -> list[str]:
+    """ORCH-660 part (4), the wiring: the verify unit's own stuck packet
+    (the predicate :func:`_own_verify_unit` answers) carries the reader's
+    lines behind the frame's loop lines, each as a line of the body's list
+    (``- ``), in no other packet. A story's decision (its unit the story's
+    id) and a detail with the ``child`` mark carry none of these lines —
+    those packets stay byte for byte."""
+    record = _own_verify_unit(root, run, cycle, detail)
+    if record is None:
+        return []
+    from ..packets import verify_stuck_lines
+
+    return ["- " + line for line in verify_stuck_lines(
+        root, cycle, str(record.get("subject", "") or ""))]
+
+
+def _stuck_lines(root, run: str, cycle: str = "", *,
+                 own_unit: bool = False) -> list[str]:
     """ORCH-390: what a stuck unit's packet names beside the reason — the
     loop that is at its cap with its counts as the store holds them, and
     the open findings of the last review pass, the first eight ids and the
@@ -267,7 +321,12 @@ def _stuck_lines(root, run: str) -> list[str]:
     left-open lines out of the packet — the own loop's and the scenario
     review's — because both walks read the workflow's whole list (the walk
     raises for the whole list); before this unit's third round a record
-    took out only the line of the loop whose subject holds it.
+    took out only the line of the loop whose subject holds it. In the
+    verify unit's own stuck packet (``own_unit``; ORCH-2004, ORCH-2005)
+    the keys of the frame's own last pass are cut, before the wall's
+    mapping, to the keys the counted verdict holds as blocking — an
+    advisory finding is not "left open"; every other packet keeps every
+    key of the pass.
     Read from the run's own record, the verdict store and the step
     records; what the store does not hold prints no line."""
     from ..store import StoreError, root_of
@@ -303,6 +362,40 @@ def _stuck_lines(root, run: str) -> list[str]:
     except (StoreError, OSError, ValueError):
         found, walked = None, set()
     if found is not None:
+        # ORCH-2004, ORCH-2005 (co-final-product-250-r2): an advisory finding
+        # is not "left open" — in the verify unit's own stuck packet alone
+        # (``own_unit``, the packet ORCH-660's part (4) names), where the
+        # verdict reads with a result (never ``failed``/``no_result``; by
+        # the verdict's own contract no counted pass reads so), the keys
+        # the function has found for the frame's own last pass are cut to
+        # the keys the verdict holds as blocking, before the wall's mapping
+        # below. Where the verdict has no result or cannot be read, the
+        # line stands as it stands here, with every key of the pass. The
+        # mapping, its fail-closed arm, the cut at eight and the count of
+        # the rest keep their text; the four counter calls above and below
+        # are not changed.
+        if own_unit:
+            try:
+                from .. import verdicts as _verdicts
+
+                verdict_now = _verdicts.verdict(project, subject,
+                                                workflow=workflow,
+                                                cycle=cycle)
+                counted = (
+                    str(verdict_now.get("reason", "") or "") != "no_result"
+                    and str(verdict_now.get("outcome", "") or "") != "failed"
+                )
+            except (StoreError, OSError, ValueError):
+                counted = False
+            else:
+                if counted:
+                    blocking = {
+                        str(f.get("key", ""))
+                        for f in verdict_now.get("blocking") or []
+                        if isinstance(f, dict)
+                    }
+                    found = [(key, places) for key, places in found
+                             if key in blocking]
         # ORCH-810: the keys of the frame's own last pass, a walled finding
         # by its walled key alone — the verdict's walled set, or the record's
         # own agent type and location where the verdict does not count the

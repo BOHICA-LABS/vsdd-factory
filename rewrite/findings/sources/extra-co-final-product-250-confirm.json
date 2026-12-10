@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-250-C1-1",
+    "origin": "co-final-product-250, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/packets.py::_verify_hold_lines",
+    "problem": "Caused by this round's fix. The reader's 'last close's hold lines' are not the lines the close held. _verify_hold_lines works close_rule's reasoning out a second time (a second home; it imports verify.py's underscore names _target, _bound_ref and _binding_slip) and departs from it in three places. (1) After a binding slip it goes on and adds the verdict line, but state/surveys/verify.py::close_rule returns at the slip. Measured in the round's held-close world: the checkpoint's error was the slip line alone, and verify_stuck_lines answered [..., 'the release decision is not opened: refs/heads/develop names d54b93d12b1b, the cycle was verified at 404bfb0bbf7b', 'the review verdict is failed (no_result): the cycle is not verified', ...]. (2) On a route with no required verify steps (trivial), close_rule holds on the release gate's standing ('the release gate does not stand: ...', 'the <check> check is <state>'), but the reader says the verdict line in its place. (3) On a target or ref fault, close_rule holds 'the target commit cannot be read: <fault>', but the reader's bare 'except Exception' says nothing. Not on the path while the reader is unwired (ORCH-660); it is on the path once the wiring lands.",
+    "proposed_resolution": "Give the hold lines one home. Either close_rule stores ctx.hold (for example in the verify closure, or as the run's held lines) and packets.py reads the stored lines, or close_rule's hold reasoning moves into one function of state/surveys/verify.py that close_rule and the packet both call. At least, in packets.py::_verify_hold_lines: return right after the slip line, read the standing lines on a route whose VERIFY_REQUIRED steps are empty, say the 'target commit cannot be read' line on a fault, and narrow the handler to the faults close_rule names. Test: in the held-close world, the reader's hold lines equal the checkpoint's error lines exactly. Break: drop the return after the slip.",
+    "packages": ["S3", "W7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-250-C1-2",
+    "origin": "co-final-product-250, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_250_round.py::test_the_verify_packets_choices_are_the_bases",
+    "problem": "Caused by this round's fix. The test pins the defect as if it were right, which the round's notes forbid ('keep no test that pins a defect as if it were right'). Its three assertions 'The verify unit is closed' not in text, 'The cycle's release decision' not in text and 'The last review pass left open (blocking only)' not in text hold the blocked.verify packet WITHOUT the facts ORCH-660 part (4) asks for. Measured: with the one wiring line in state/surveys/packet.py::_blocked_lines (the confirmer's scratch break OB7), the packet carries the facts and this test goes red, so the round that wires the packet must delete assertions of a landed test.",
+    "proposed_resolution": "Remove the three 'not in' assertions, keeping the choice-line assertions of ruling R2. Or, with the wiring of ORCH-660, turn them into 'in' assertions on the packet's text. No break row is needed for a removal.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

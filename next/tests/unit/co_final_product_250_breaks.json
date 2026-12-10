@@ -1,0 +1,227 @@
+[
+  {
+  "id": "ORCH-660-4-B1",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/packets.py",
+  "old": "    closed = (closure is not None\n              and str(closure.get(\"state\", \"\") or \"\") == \"closed\")",
+  "new": "    closed = False",
+  "tests": ["tests/unit/test_co_final_product_250_round.py::test_the_closed_verify_units_facts_are_readable_for_the_packet"],
+  "why": "the packet's closed fact is dropped: the closed unit reads as not closed, and the played closed world's line is missing from the reader and from the packet"
+  },
+  {
+  "id": "ORCH-660-4-B2",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/packets.py",
+  "old": "    lines.extend(_release_decision_lines(root, cycle))",
+  "new": "    lines.extend([])",
+  "tests": ["tests/unit/test_co_final_product_250_round.py::test_the_closed_verify_units_facts_are_readable_for_the_packet"],
+  "why": "the release-decision line is never said: the played stale world finds no decision line and its assertion on the decision line fails"
+  },
+  {
+  "id": "ORCH-660-4-B3",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/packets.py",
+  "old": "            line = f\"{line[:-1]} ({detail}).\"",
+  "new": "            pass",
+  "tests": ["tests/unit/test_co_final_product_250_round.py::test_the_closed_verify_units_facts_are_readable_for_the_packet"],
+  "why": "the stale decision's detail (the ref, the commit it names now, the digest the decision is for) is dropped: the played stale world's decision line loses its parenthetical"
+  },
+  {
+  "id": "ORCH-660-4-B5",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/packets.py",
+  "old": "    if not closed and not unread:\n        lines.extend(_hold_lines(root, cycle, subject))",
+  "new": "    if False:\n        lines.extend(_hold_lines(root, cycle, subject))",
+  "tests": ["tests/unit/test_co_final_product_250_round.py::test_the_played_held_close_carries_its_lines_in_the_reader"],
+  "why": "the last close's hold lines are not carried: the played held close's binding line is missing from the reader's answer and from the packet"
+  },
+  {
+  "id": "ORCH-660-4-W1",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+  "old": "        lines += _verify_unit_lines(root, run, cycle, detail)",
+  "new": "        lines += []",
+  "tests": ["tests/unit/test_co_final_product_250_round.py::test_the_closed_verify_units_facts_are_readable_for_the_packet"],
+  "why": "the wiring is dropped: the reader's lines never reach the packet a person reads, and the played stale world's packet assertions fail (ORCH-660 part (4))"
+  },
+  {
+  "id": "co-final-product-250-C1-1-B6",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "        ctx.hold.append(slip)\n        if slip not in ctx.errors:\n            ctx.errors.append(slip)\n        return False",
+  "new": "        ctx.hold.append(slip)\n        if slip not in ctx.errors:\n            ctx.errors.append(slip)",
+  "tests": ["tests/unit/test_co_final_product_250_round.py::test_the_played_held_close_carries_its_lines_in_the_reader"],
+  "why": "the close's return at the slip is dropped, so the verdict line rides behind the binding line: the held world's hold lines are no longer the slip alone, and the reader's answer (the close's own rule asked) carries it too (the one home)"
+  },
+  {
+  "id": "co-final-product-250-C1-1-B7",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "    if not steps:",
+  "new": "    if False:",
+  "tests": ["tests/unit/test_co_final_product_250_round.py::test_the_trivial_routes_hold_names_the_gate_standing"],
+  "why": "the standing branch is forced off, so the close reads a verdict on a route whose required steps are empty: the close's standing words are never said"
+  },
+  {
+  "id": "co-final-product-250-C1-1-B8",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "    except (HubError, GitError, OSError) as exc:\n        # an unreadable hub head is never an empty commit: two empty strings\n        # must not close — the hold names the member and the close stands down\n        line = f\"the target commit cannot be read: {exc}\"\n        ctx.hold.append(line)",
+  "new": "    except (HubError, GitError, OSError) as exc:\n        # an unreadable hub head is never an empty commit: two empty strings\n        # must not close — the hold names the member and the close stands down\n        line = f\"the target commit cannot be read: {exc}\"",
+  "tests": ["tests/unit/test_co_final_product_250_round.py::test_a_target_fault_names_the_close_words"],
+  "why": "the target fault is swallowed without its line: the close's 'the target commit cannot be read' words are missing from the reader's answer"
+  },
+  {
+  "id": "co-final-product-250-C1-1-O1",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "            for check, state in sorted((standing.get(\"checks\") or {}).items()):\n                if state != \"passed\":\n                    lines.append(f\"the {check} check is {state}\")",
+  "new": "            for check, state in sorted((standing.get(\"checks\") or {}).items()):\n                if False:\n                    lines.append(f\"the {check} check is {state}\")",
+  "tests": ["tests/unit/test_co_final_product_250_round.py::test_the_hold_lines_equal_the_closes_on_every_branch[failed-and-missing-with-two-out-of-date]"],
+  "why": "the '<check> check is <state>' lines are off in the close's own rule: the equality test's standing branch answers without them (the first confirmer's OB2, turned onto the one home)"
+  },
+  {
+  "id": "co-final-product-250-C1-1-O2",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "            for stale in standing.get(\"out_of_date\") or []:\n                lines.append(f\"{stale} is out of date\")",
+  "new": "            for stale in standing.get(\"out_of_date\") or []:\n                pass",
+  "tests": ["tests/unit/test_co_final_product_250_round.py::test_the_hold_lines_equal_the_closes_on_every_branch[out-of-date-alone]"],
+  "why": "the '<x> is out of date' lines are off in the close's own rule: the equality test's out-of-date branch answers empty (the first confirmer's OB2b, turned onto the one home)"
+  },
+  {
+  "id": "co-final-product-250-C1-1-O3",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "        ctx.hold.append(line)\n        if line not in ctx.errors:\n            ctx.errors.append(line)\n        return False\n    ctx.texts[\"ref\"] = ref",
+  "new": "        if line not in ctx.errors:\n            ctx.errors.append(line)\n        return False\n    ctx.texts[\"ref\"] = ref",
+  "tests": ["tests/unit/test_co_final_product_250_round.py::test_the_hold_lines_equal_the_closes_on_every_branch[ref-fault-raised]"],
+  "why": "the ref fault's line is swallowed in the close's own rule: the equality test's ref-fault branch answers empty where the close holds its line (the first confirmer's OB3, turned onto the one home)"
+  },
+  {
+  "id": "co-final-product-250-C1-1-O4",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "        except (StoreError, ValueError) as exc:  # 5.1: named, never silent\n            lines.append(f\"the verdict cannot be read: {exc}\")",
+  "new": "        except (StoreError, ValueError) as exc:  # 5.1: named, never silent\n            pass",
+  "tests": ["tests/unit/test_co_final_product_250_round.py::test_the_hold_lines_equal_the_closes_on_every_branch[verdict-fault]"],
+  "why": "the 'the verdict cannot be read' line is off in the close's own rule: the equality test's verdict-fault branch answers empty (the first confirmer's OB4, turned onto the one home)"
+  },
+  {
+  "id": "co-final-product-250-C1-1-O5",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "            elif str(verdict.get(\"head\", \"\") or \"\") != commit:\n                lines.append(\n                    f\"the verdict is at {str(verdict.get('head', ''))[:12]}, \"",
+  "new": "            elif False:\n                lines.append(\n                    f\"the verdict is at {str(verdict.get('head', ''))[:12]}, \"",
+  "tests": ["tests/unit/test_co_final_product_250_round.py::test_the_hold_lines_equal_the_closes_on_every_branch[verdict-at-another-head]"],
+  "why": "the verdict-at-another-head branch is off in the close's own rule: the equality test's other-head branch answers without it (the first confirmer's OB5, turned onto the one home)"
+  },
+  {
+  "id": "co-final-product-250-C1-1-O6",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "    if open_units and getattr(ctx, \"opens_decisions\", True):\n        _open_stuck_decisions(ctx, open_units)",
+  "new": "    if open_units:\n        _open_stuck_decisions(ctx, open_units)",
+  "tests": ["tests/unit/test_co_final_product_250_round.py::test_the_hold_lines_equal_the_closes_on_every_branch[story-admitted-and-open]"],
+  "why": "the asking opens a decision: the store walk around the ask differs, and the equality test's no-new-decisions assertion fails (the condition on the opening)"
+  },
+  {
+  "id": "ORCH-2006-B1",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/packets.py",
+  "old": "    unread = closure is None and faulted",
+  "new": "    unread = False",
+  "tests": ["tests/unit/test_co_final_product_250_round.py::test_a_closure_that_cannot_be_read_is_not_not_closed"],
+  "why": "a closure record that cannot be read is told as 'not closed' again: the played spoiled world's closed-line absence fails"
+  },
+  {
+  "id": "ORCH-2004-B1",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+  "old": "        own_unit = _own_verify_unit(root, run, cycle, detail) is not None\n        lines += _stuck_lines(root, run, cycle, own_unit=own_unit)",
+  "new": "        own_unit = True\n        lines += _stuck_lines(root, run, cycle, own_unit=own_unit)",
+  "tests": ["tests/unit/test_co_final_product_250_round.py::test_the_storys_packet_keeps_its_pass_lines"],
+  "why": "the cut is applied to every packet of a verify run, the story's among them: the story's stuck packet loses the advisory key the pass stored (ORCH-2004, the cut is the verify unit's own packet's)"
+  },
+  {
+  "id": "ORCH-2004-B2",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+  "old": "        own_unit = _own_verify_unit(root, run, cycle, detail) is not None\n        lines += _stuck_lines(root, run, cycle, own_unit=own_unit)",
+  "new": "        own_unit = False\n        lines += _stuck_lines(root, run, cycle, own_unit=own_unit)",
+  "tests": ["tests/unit/test_co_final_product_250_round.py::test_an_advisory_finding_is_not_left_open_in_the_packets_line"],
+  "why": "the cut never applies: the verify unit's own stuck packet names an advisory finding as left open again (ORCH-2004)"
+  },
+  {
+  "id": "ORCH-2004-B3",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+  "old": "            except (StoreError, OSError, ValueError):\n                counted = False",
+  "new": "            except (KeyError,):\n                counted = False",
+  "tests": ["tests/unit/test_co_final_product_250_round.py::test_a_verdict_that_cannot_be_read_keeps_every_key"],
+  "why": "the cut's fault arm is narrowed: a verdict that cannot be read rises out of the packet builder instead of keeping every key of the pass (ORCH-2004, fail-soft)"
+  },
+  {
+  "id": "ORCH-660-4-B6",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+  "old": "    return [\"- \" + line for line in verify_stuck_lines(",
+  "new": "    return [line for line in verify_stuck_lines(",
+  "tests": ["tests/unit/test_co_final_product_250_round.py::test_the_closed_verify_units_facts_are_readable_for_the_packet"],
+  "why": "the reader's lines are not lines of the body's list: the packet carries them bare, a lazy continuation of the bullet beside them (ORCH-660 part (4) (a))"
+  },
+  {
+  "id": "ORCH-660-4-B7",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+  "old": "    unit = str(detail.get(\"_unit\", \"\") or \"\")\n    if unit and unit != workflow:\n        return None",
+  "new": "    unit = str(detail.get(\"_unit\", \"\") or \"\")\n    if False:\n        return None",
+  "tests": ["tests/unit/test_co_final_product_250_round.py::test_the_storys_packet_keeps_its_pass_lines"],
+  "why": "the story's own guard is off: the story's stuck packet carries the reader's lines and is cut, where it stays byte for byte as on since (ORCH-660 part (4), never a story's)"
+  },
+  {
+  "id": "ORCH-660-4-B8",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+  "old": "    if workflow != \"verify\":\n        return None",
+  "new": "    if False:\n        return None",
+  "tests": ["tests/unit/test_co_final_product_250_round.py::test_another_workflows_stuck_packet_carries_no_reader_line"],
+  "why": "the run's workflow guard is off: a stuck packet of another workflow, the cycle in hand, carries the reader's lines (ORCH-660 part (4), in no other packet)"
+  },
+  {
+  "id": "ORCH-660-4-B9",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/packets.py",
+  "old": "    if not closed and not unread:\n        lines.extend(_hold_lines(root, cycle, subject))",
+  "new": "    if not unread:\n        lines.extend(_hold_lines(root, cycle, subject))",
+  "tests": ["tests/unit/test_co_final_product_250_round.py::test_a_closed_unit_whose_close_would_hold_now_holds_no_line"],
+  "why": "the closed unit is asked for hold lines: the closed unit whose close would hold now carries the verdict-at-another-head line (ORCH-660 part (4) (c), while the unit is not closed)"
+  },
+  {
+  "id": "ORCH-2006-B2",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/packets.py",
+  "old": "    if not closed and not unread:\n        lines.extend(_hold_lines(root, cycle, subject))",
+  "new": "    if not closed:\n        lines.extend(_hold_lines(root, cycle, subject))",
+  "tests": ["tests/unit/test_co_final_product_250_round.py::test_the_hold_lines_leave_with_an_unread_closure"],
+  "why": "the hold lines are asked on an unread closure: the spoiled record's packet carries the close's hold line with the closed line out (ORCH-2006, and the hold lines with it)"
+  },
+  {
+  "id": "co-final-product-250-C1-1-B9",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/packets.py",
+  "old": "    except (Stop, StoreError, OSError, ValueError, GitError, HubError,\n            WorktreeError):\n        return []",
+  "new": "    except (KeyError,):\n        return []",
+  "tests": ["tests/unit/test_co_final_product_250_round.py::test_the_closes_own_faults_take_the_hold_lines_out"],
+  "why": "the fault arm of the packet's asking is narrowed: a fault of the close's own reads, the judged baseline's Stop and a route of no built name among them, rises out of the packet builder (co-final-product-250-C1-1)"
+  },
+  {
+    "id": "ORCH-2173-B1",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+    "old": "            f\"story {story} is admitted to the cycle and neither delivered\"\n            f\" nor descoped: {_story_way_out(ctx.root, ctx.cycle, story, opens=getattr(ctx, 'opens_decisions', True))}\"\n            \" before the release is decided\"",
+    "new": "            f\"story {story} is admitted to the cycle and neither delivered\"\n            f\" nor descoped: {_story_way_out(ctx.root, ctx.cycle, story, opens=True)}\"\n            \" before the release is decided\"",
+    "tests": ["tests/unit/test_co_final_product_250_round.py::test_the_hold_lines_equal_the_closes_on_every_branch",
+              "tests/unit/test_co_final_product_250_round.py::test_the_stuck_packets_story_line_answers_where_no_close_ran"],
+    "why": "the packet's asking (::hold_lines, which opens no decision) words the story line like the real close, whose own opener entitles the command: where no close ran first the named descope command answers unknown, typed as printed (ORCH-2173; the asking reads the context's opens_decisions)"
+  },
+  {
+    "id": "co-final-product-250-r3-C2-1",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "    if not cycle or str(detail.get(\"child\", \"\") or \"\"):\n        return None",
+    "new": "    if str(detail.get(\"child\", \"\") or \"\"):\n        return None",
+    "tests": ["tests/unit/test_co_final_product_250_round.py::test_blocked_lines_without_a_cycle_answers_as_today"],
+    "why": "the predicate's not-cycle guard has no failing test (co-final-product-250-r2-C2-1 (1)): without it, _blocked_lines called with no cycle for the verify run's own stuck detail cuts the pass's keys and adds the reader's lines, read with cycle ''"
+  },
+  {
+    "id": "co-final-product-250-r3-C2-2",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "    if not cycle or str(detail.get(\"child\", \"\") or \"\"):\n        return None",
+    "new": "    if not cycle:\n        return None",
+    "tests": ["tests/unit/test_co_final_product_250_round.py::test_the_predicate_answers_none_for_a_childs_detail"],
+    "why": "the predicate's child-mark condition has no failing test (co-final-product-250-r2-C2-1 (2)): no caller reaches it from _blocked_lines (a child's detail sets reason_kind to '' first, ORCH-1017), so the predicate itself is asked with a detail that carries the mark (r3 (H5): the condition stays)"
+  },
+  {
+    "id": "ORCH-2173-B2",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+    "old": "            f\" nor descoped: {_story_way_out(ctx.root, ctx.cycle, story, opens=getattr(ctx, 'opens_decisions', True))}\"",
+    "new": "            f\" nor descoped: {_story_way_out(ctx.root, ctx.cycle, story, opens=True) if getattr(ctx, 'opens_decisions', True) else _WAY_OUT_VERIFY}\"",
+    "tests": ["tests/unit/test_co_final_product_250_round.py::test_the_hold_lines_equal_the_closes_on_every_branch"],
+    "why": "on the state the close leaves, the asking's story line is held against the real close's own hold line, the checkpoint's answer, and typed as printed: with the branch back the asking names the verify step where the story's decision stands open, and the equality test is red on the close's line (ORCH-2173; the helper's own equality asks the rule on like contexts, opens_decisions False on both sides, and cannot fail on the story line)"
+  }
+]

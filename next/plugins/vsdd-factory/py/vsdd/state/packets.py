@@ -536,6 +536,121 @@ def _stuck_extra(root, story: str) -> list[str]:
     return lines
 
 
+def verify_stuck_lines(root, cycle: str, subject: str, *,
+                       closure_subject: str = "") -> list[str]:
+    """ORCH-660 part (4): the facts a verify unit's stuck packet names
+    beside the cap's own words, in the packet's own words — whether the
+    unit is closed, the cycle's release decision and how it reads (a stale
+    one with the ref, the commit the ref names now and the digest the
+    decision is for), and, while the unit is not closed, the last close's
+    hold lines, the close's own rule asked (:func:`surveys.verify.hold_lines`,
+    the one home). The last review pass's left-open line is the packet's own
+    (``state/surveys/packet.py`` :func:`_stuck_lines`, under that packet's
+    own wall) and is not answered here. Read through the store's own
+    readers here, as :func:`_stuck_extra` reads the closure; a store fault
+    takes the fact's line out, the packet's walkers failing soft. A closure
+    record that cannot be read is not "not closed": the closed line and the
+    hold lines leave, the release decision's lines stand (ORCH-2006).
+    ``subject`` is the run subject the close's verdicts are keyed on,
+    ``closure_subject`` the verify closure's subject (``""`` for the built
+    frame, which locks)."""
+    from .cycles import closure_read
+    from .store import StoreError
+
+    closure = None
+    faulted = False
+    for candidate in (closure_subject, subject, ""):
+        try:
+            found = closure_read(root, cycle, "verify", candidate)
+        except (StoreError, OSError, ValueError):
+            found = None
+            faulted = True
+        if found is not None:
+            closure = found
+            break
+    closed = (closure is not None
+              and str(closure.get("state", "") or "") == "closed")
+    unread = closure is None and faulted
+    lines: list[str] = []
+    if closed:
+        lines.append(f"The verify unit is closed ({closure.get('closed', '')}).")
+    elif not unread:
+        lines.append("The verify unit is not closed.")
+    lines.extend(_release_decision_lines(root, cycle))
+    if not closed and not unread:
+        lines.extend(_hold_lines(root, cycle, subject))
+    return lines
+
+
+def _hold_lines(root, cycle: str, subject: str) -> list[str]:
+    """The last close's hold lines, asked of the close's own rule
+    (``surveys/verify.py`` :func:`hold_lines`) — one home, the close's own
+    reasoning (co-final-product-250-C1-1). A fault of the close's own reads
+    (the store's, git's, the hub's, a worktree's, or the frame's judged
+    baseline ``Stop``) takes the hold lines out of the packet and nothing
+    rises; a broken import rises, as everywhere in the packet's builders."""
+    from ..hub import HubError
+    from .gitrun import GitError
+    from .store import StoreError
+    from .surveys import Stop
+    from .surveys.verify import hold_lines
+    from .worktrees import WorktreeError
+
+    try:
+        return hold_lines(root, cycle, subject)
+    except (Stop, StoreError, OSError, ValueError, GitError, HubError,
+            WorktreeError):
+        return []
+
+
+def _release_decision_lines(root, cycle: str) -> list[str]:
+    """The cycle's ``release`` decision and its stored reading; a stale one
+    names the ref, the commit the ref names now and the digest the decision
+    is for (ORCH-660 (b), read where the packet can carry it)."""
+    from .decisions import decision_status, decisions_list
+    from .store import StoreError
+
+    try:
+        rows = decisions_list(root, cycle=cycle, kind="release")
+    except (StoreError, OSError, ValueError):
+        return []
+    lines: list[str] = []
+    for qualified, record in rows:
+        if str(record.get("subject", "") or ""):
+            continue  # the frame's own decision is subjectless (D7)
+        try:
+            status = decision_status(root, qualified)
+        except (StoreError, OSError, ValueError):
+            continue
+        line = f"The cycle's release decision {record.get('id', '')} reads {status}."
+        if status == "stale":
+            detail = _stale_facts(root, record)
+            if detail:
+                line = f"{line[:-1]} ({detail})."
+        lines.append(line)
+    if not lines:
+        lines.append("The cycle opens no release decision.")
+    return lines
+
+
+def _stale_facts(root, record: dict) -> str:
+    """The ref, the commit it names now and the digest the decision is for;
+    empty when git cannot say (the sentence stands without them)."""
+    from .digests import release_digest
+    from .store import StoreRefused
+
+    ref = str(record.get("ref", "") or "")
+    digest = str(record.get("digest", "") or "")
+    if not ref or not digest:
+        return ""
+    try:
+        named = release_digest(root, ref)
+    except StoreRefused:
+        return ""
+    return (f"{ref} names {named[:12]}, the decision is for "
+            f"{digest[:12]}")
+
+
 def _failing_gate_lines(root, story: str) -> list[str]:
     """The newest failing gate entries of the story's step records, newest
     first, at most five; a re-freeze is named ``red``. Each line is

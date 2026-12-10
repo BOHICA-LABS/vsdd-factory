@@ -213,7 +213,7 @@
  {
   "id": "close-names-decide-command-while-merge-open",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
-  "old": "            f\"story {story} is admitted to the cycle and neither delivered\"\n            f\" nor descoped: {_story_way_out(ctx.root, ctx.cycle, story, opens=True)}\"\n            \" before the release is decided\"",
+  "old": "            f\"story {story} is admitted to the cycle and neither delivered\"\n            f\" nor descoped: {_story_way_out(ctx.root, ctx.cycle, story, opens=getattr(ctx, 'opens_decisions', True))}\"\n            \" before the release is decided\"",
   "new": "            f\"story {story} is admitted to the cycle and neither delivered\"\n            f\" nor descoped: descope it (vsdd decide blocked.{story} descope)\"\n            \" or deliver it before the release is decided\"",
   "tests": [
    "tests/unit/test_co_final_product_299_round.py::test_the_waiting_merges_own_way_out_is_named"
@@ -327,7 +327,7 @@
  {
   "id": "close-names-a-command-it-opens-nothing-for",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
-  "old": "    if open_units:\n        _open_stuck_decisions(ctx, open_units)",
+  "old": "    if open_units and getattr(ctx, \"opens_decisions\", True):\n        _open_stuck_decisions(ctx, open_units)",
   "new": "    if False:  # the close opens no decision, yet its line still names the command\n        _open_stuck_decisions(ctx, open_units)",
   "tests": [
    "tests/unit/test_co_final_product_299_round.py::test_the_verify_close_refuses_while_a_story_is_open",
