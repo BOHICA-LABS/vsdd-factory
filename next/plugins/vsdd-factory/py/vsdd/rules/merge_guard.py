@@ -446,6 +446,46 @@ def _stdin_shell_block(ctx):
     return None
 
 
+#: The remedy of the ANSI-C refusal (the answer's term (2) on USER row
+#: 167): each way the sentence names is typed as printed in the round's
+#: tests, and judged as today.
+_ANSI_C_FIX = (
+    "Type the command string in plain single or double quotes, its lines "
+    "typed as lines or joined by semicolons; or put the lines in a script "
+    "file the shell is given by name; for a commit message that needs such "
+    "characters, hand the message to the command from a file by the "
+    "command's own file option."
+)
+
+
+def _ansi_c_block(ctx):
+    """The command's own refusal when a shell in it is handed a COMMAND
+    STRING typed as, or holding, an unquoted ANSI-C part (``$'...``),
+    asked beside the grammar's refusal of a here-document and beside the
+    fed-shell arm, never in their place: for every caller, whatever grant,
+    mode, branch or key of this rule's own configuration stands. The mark
+    is the reader's own (the branch that reads such a word never as plain
+    text); nothing is decoded, and no reading of a word moves. The mark is
+    asked of the reader's parse of the typed text: the threaded parse the
+    rules read rebuilds every segment and carries no field of the word's
+    own, so the arm walks the reader's segments, where ::_build_segment
+    set the mark. One block answers for the command, whatever segment
+    carries the mark."""
+    for seg in shell.walk(shell.parse(ctx.command.text, "").segments):
+        if seg.ansi_c:
+            from ..hooks.model import Block
+
+            return Block(
+                "opaque_ansi_c",
+                "A shell in the command is handed a command string typed "
+                "as, or holding, an unquoted ANSI-C part, which the reader "
+                "does not decode: the command is refused whole before its "
+                "parts are judged.",
+                _ANSI_C_FIX,
+            )
+    return None
+
+
 def check(ctx, cfg):
     """Every shell segment held to the guarded branches of its project. The
     branch each segment acts on is threaded through the command per place
@@ -463,6 +503,11 @@ def check(ctx, cfg):
     outside = _heredoc_grammar_block(ctx)
     blocks = []
     fed = _stdin_shell_block(ctx)
+    ansi_c = _ansi_c_block(ctx)
+    if ansi_c is not None:
+        # The ANSI-C arm's whole-command refusal rides the rule's own
+        # blocks: beside the per-segment answers, never in their place.
+        blocks.append(ansi_c)
     poisoned = False
     heads: dict[str, tuple] = {}
     for segment in command.segments:

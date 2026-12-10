@@ -251,6 +251,11 @@ class Segment:
     opaque: bool
     inner: tuple["Segment", ...] | None = None
     compound: bool = False  # opaque only as a brace group's first command (ORCH-946)
+    #: the word of the shell's command string is typed as, or holds, an
+    #: unquoted ANSI-C part: the word's own mark (:func:`_read_word`),
+    #: carried here where ::_build_segment knows the operand of a
+    #: c-carrying option. The rule's whole-command refusal reads it.
+    ansi_c: bool = False
 
 
 @dataclass(frozen=True)
@@ -278,12 +283,14 @@ class _Word:
     evaluates, it runs nothing, while ``$((cmd) )`` is a command
     substitution and a span that nests one runs code."""
 
-    __slots__ = ("text", "expanded", "subst")
+    __slots__ = ("text", "expanded", "subst", "ansi_c")
 
-    def __init__(self, text: str, expanded: bool = False, subst: bool = False):
+    def __init__(self, text: str, expanded: bool = False, subst: bool = False,
+                 ansi_c: bool = False):
         self.text = text
         self.expanded = expanded
         self.subst = subst
+        self.ansi_c = ansi_c
 
 
 # --- lexer -------------------------------------------------------------------
@@ -435,6 +442,7 @@ def _read_word(text: str, index: int,
     parts: list[str] = []
     expanded = False
     subst = False
+    ansi_c = False
     while index < size:
         char = text[index]
         if char in _WORD_END:
@@ -578,8 +586,12 @@ def _read_word(text: str, index: int,
                 # bash and zsh read $'...' as ANSI-C quoting, where \' does
                 # not end the string; dash reads the POSIX way. The shells
                 # disagree on where it ends, so it is never read as plain
-                # text (step3-hook-runner-fix-3-C2-1).
+                # text (step3-hook-runner-fix-3-C2-1). The word's own mark
+                # rides beside ``subst``: the word is typed as, or holds, an
+                # unquoted ANSI-C part, and the rule refuses whole rather
+                # than decode it.
                 subst = True
+                ansi_c = True
             parts.append(char)
             index += 1
             continue
@@ -613,7 +625,7 @@ def _read_word(text: str, index: int,
             continue
         parts.append(char)
         index += 1
-    return _Word("".join(parts), expanded, subst), index
+    return _Word("".join(parts), expanded, subst, ansi_c), index
 
 
 def _opens_arithmetic(text: str, index: int) -> bool:
@@ -2102,6 +2114,14 @@ def _build_segment(joiner: str, tokens: list[object], where: str,
     unquoted = " ".join(body for _name, body, quoted in bodies
                         if body and not quoted)
     reader = os.path.basename(program) in HEREDOC_SHELL_READERS
+    # The command string's own mark, where the operand of a c-carrying
+    # option of a shell is known: the mark travels to the segment for the
+    # rule's arm, and no reading of a word moves.
+    marked_string = False
+    if reader and args:
+        string = shell_command_string(args)
+        if string is not None:
+            marked_string = arg_words[args.index(string)].ansi_c
     if not opaque and joiner == "|" and reader and _reads_stdin(args):
         # A shell that reads the pipe before it, with no -c and no script
         # operand, runs the text fed to it: opaque, its text carrying that
@@ -2153,6 +2173,7 @@ def _build_segment(joiner: str, tokens: list[object], where: str,
             compound=bool(body_group and not function_body
                           and not group_after_move and not header
                           and not plain_opaque and not (held and reader)),
+            ansi_c=marked_string,
         ),
         move,
         held,

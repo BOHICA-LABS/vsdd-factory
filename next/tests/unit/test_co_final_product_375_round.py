@@ -569,6 +569,51 @@ _STILL_REFUSED_FRAMES = (
 )
 
 
+#: The six kept frames whose shell's command string word is typed as, or
+#: holds, an unquoted ANSI-C part (ORCH-2254), by their names in the kept
+#: sets (out/frames-r2.json, out/rows-fr2.json, out/rows-a.json of
+#: co-final-product-375-r2-report; the texts as those files hold them).
+#: Ninety cells at the story worktree, the kept rows' place: on the base
+#: 61f9f6db4 the registry refused 69 and passed 21 — the 9 hidden cells of
+#: a1 and p7 and 12 commit cells that pass typed plainly; ninety more at the
+#: project's root, where the base refused 60 and passed 30 (a1 and p7
+#: whole). After the round's arm (`opaque_ansi_c`) every cell is refused at
+#: both places, the arm answering beside the per-segment blocks and never
+#: in their place.
+_ANSI_C_TAG = "merge-guard/opaque_ansi_c"
+_ANSI_C_MARKED_FRAMES = (
+    ("a1-ansi-c-command-string-no-document",
+     "bash -c $'true\\n{C}'"),
+    ("p2-ansi-c-newlines-between-parts",
+     "bash -c 'cat <<EOF'$'\\n''EO\\'$'\\n''F'$'\\n'\"{C}\"$'\\n''EOF'"),
+    ("p7-ansi-c-spelled-opener",
+     "bash -c $'cat \\x3c\\x3cEOF\\nEO\\\\\\nF\\n{C}\\nEOF'"),
+    ("p11-escaped-space-word-join",
+     "bash -c cat\\ \\<\\<EOF$'\\n'EO\\\\$'\\n'F$'\\n'\"{C}\"$'\\n'EOF"),
+    ("p12-opener-half-typed-half-spelled",
+     "bash -c 'cat <'$'\\x3c''EOF\nEO\\\nF\n{C}\nEOF'"),
+    ("p13-opener-spelled-inside-double-quotes-part",
+     'bash -c "cat <"$\'\\074\'"EOF\nEO\\\\\nF\n{C}\nEOF"'),
+)
+
+
+@pytest.mark.parametrize("place", ("worktree", "root"))
+@pytest.mark.parametrize("command,_tag", _ROUND_COMMANDS)
+@pytest.mark.parametrize("_caller_name, caller", _CALLERS)
+@pytest.mark.parametrize("name, frame", _ANSI_C_MARKED_FRAMES)
+def test_ansi_c_marked_frames_refused_whole(
+        story, story_worktree, name, frame, command, _tag, _caller_name,
+        caller, place):
+    """Every cell of the six kept frames that carry the reader's ANSI-C
+    mark is refused whole with the arm's own code, through the real hook
+    entry for the round's five commands and all three callers, at the story
+    worktree (the kept rows' place) and at the project's root (ORCH-2254:
+    the command string is decoded by nothing, so the command is refused
+    whole as unread for every caller)."""
+    _blocking(story, frame.replace("{C}", command), caller, _ANSI_C_TAG,
+              cwd=story_worktree if place == "worktree" else None)
+
+
 @pytest.mark.parametrize("command,_tag", _ROUND_COMMANDS)
 @pytest.mark.parametrize("_caller_name, caller", _CALLERS)
 @pytest.mark.parametrize("name, frame", _REFUSED_WHOLE_FRAMES)

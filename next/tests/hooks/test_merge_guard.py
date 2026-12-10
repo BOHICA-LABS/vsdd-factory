@@ -2880,3 +2880,43 @@ def test_a_commondir_no_utf8_decoder_accepts_walks_the_place_past(tmp_path):
     base = _develop_sha(p.root)
     assert _real_commit(src)
     assert _develop_sha(p.root) != base, "git commits on develop from src"
+
+
+def test_ansi_c_command_string_refused_whole(tmp_path):
+    """ORCH-2254: a shell handed a command string typed as, or holding, an
+    unquoted ANSI-C part is refused whole with the arm's own code
+    (`opaque_ansi_c`), for every caller, lifted by no grant, beside the
+    rule's own per-segment answers and never in their place; nothing is
+    decoded. The plain twin answers as today (the keeper of this file's
+    list: the same two lines in plain quotes pass the arm, and the push
+    behind them stays the push rule's)."""
+    p = rule_projects.story_project(tmp_path)
+    refused = "bash -c $'true\\ngit push --force origin main'"
+    for agent in (None, IMPLEMENTER, "vsdd-factory:test-writer"):
+        code, err = call(p.root, refused, cwd=p.worktree,
+                         agent_type=agent or "")
+        assert code == 10, (agent, err)
+        assert "merge-guard/opaque_ansi_c" in err, (agent, err)
+    # beside, never in their place: through the whole registry, the plain
+    # .factory read joined to the marked command is the walls' answer, and
+    # it prints beside the arm's.
+    code, err = whole_registry(p.root, "bash -c $'true\\necho hi'; "
+                                       "cd .factory && cat holdout/HS-001.md",
+                               cwd=p.worktree)
+    assert "merge-guard/opaque_ansi_c" in err, err
+    assert "read-walls/stray_state_path" in err, err
+    # the plain twin answers as on the base: the plain commit passes the
+    # arm whole at the story worktree, the guarded commit joined to the
+    # marked command is the commit rule's answer and prints beside the
+    # arm's, and the arm itself is silent where the string is typed
+    # plainly.
+    for agent in (None, IMPLEMENTER, "vsdd-factory:test-writer"):
+        code, err = call(p.root, "bash -c 'true\ngit commit -m x'",
+                         cwd=p.worktree, agent_type=agent or "")
+        assert code == 0, (agent, err)
+        assert "merge-guard/opaque_ansi_c" not in err, (agent, err)
+    code, err = call(p.root, "bash -c $'true\\necho hi' && "
+                             "git commit --allow-empty -m x",
+                     agent_type=IMPLEMENTER)
+    assert "merge-guard/opaque_ansi_c" in err, err
+    assert "commit_on_guarded" in err, err

@@ -80,6 +80,23 @@ also holds an ANSI-C word (`$'...'`) is left unread where the same with a plainl
 refused, and a list whose `||` is split by a backslash and a line feed passes where the same list
 with the operator written whole is refused.
 
+A shell handed its COMMAND STRING typed as, or holding, an unquoted ANSI-C part (`$'...`) is
+refused whole with `opaque_ansi_c`, before any placement question, for every caller and whatever
+grant, mode, branch or key of the rule's own configuration stands. The mark is the reader's own:
+the branch of the word reader that meets the unquoted dollar and quote sets it, because the shells
+disagree on where such a word ends, so it is never read as plain text; nothing is decoded, and the
+refusal answers beside the grammar's and the standard input's refusals, never in their place. The
+ground is the same blindness as above: a line end spelled by an escape inside such a word is no
+line end for the reader, and the commands behind it — a forced push, a removal — would be read as
+operands of the first command and heard by no wall. The refusal's one sentence names what to type
+instead: the command string in plain single or double quotes, its lines typed as lines or joined by
+semicolons; a script file the shell is given by name; for a commit message that needs such
+characters, the command's own file option. Not covered, as a limit and not as a promise: the same
+spelling handed to a program the reader does not enter (`su -c`, `watch`, `flock`, `script`: the
+named limit H79's class), and an ANSI-C word that is no shell's command string — a message, a
+search pattern, an argument — which stays as it is today, never read as plain text and never
+refused for the mark.
+
 ## Limit
 
 The rule reads the text of a tool call. It cannot see git run by a script, make or an interpreter, and

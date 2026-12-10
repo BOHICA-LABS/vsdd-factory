@@ -229,6 +229,33 @@ def test_dollar_quote_counts_a_substitution():
         assert command.segments[0].opaque, text
 
 
+def test_ansi_c_part_marks_a_shells_command_string_word():
+    """ORCH-2254: the word's own mark. A word typed as, or holding, an
+    unquoted $' part marks the segment whose shell takes that word for its
+    command string (the branch whose comment says such a word is never read
+    as plain text), and nowhere inside double quotes; the mark moves no
+    reading: the word's text, its expanded and subst, and where it ends are
+    the base's own."""
+    def marked(text):
+        command = parse(text, "/base")
+        return [segment.program for segment in command.segments
+                if segment.ansi_c]
+
+    assert marked("bash -c $'a\\nb'") == ["bash"]
+    assert marked("sh -ec $'a\\nb'") == ["sh"]
+    assert marked("bash -lc $'a\\nb'") == ["bash"]
+    assert marked("env bash -c 'p'$'q'") == ["bash"]
+    assert marked("bash -c x $'a'") == []  # the operand word alone
+    # nowhere inside double quotes: a pair of the two characters there is
+    # no ANSI-C part, and an end anchor beside the closing quote is none
+    assert marked("bash -c \"echo '$' x\"") == []
+    assert marked("bash -c \"grep -n 'x$' f && echo second\"") == []
+    # a marked word that is no shell's command string marks no segment
+    assert marked("echo $'a\\nb'") == []
+    assert marked("grep $'a' file") == []
+    assert marked("bash script.sh $'a'") == []
+
+
 def test_prompt_and_indirect_parameter_operators_count_substitutions():
     """step3-hook-runner-fix-3-C2-2: '@' and '!' are no plain parameter
     characters. bash 4.4+'s ${name@P} expands the value as a prompt string,

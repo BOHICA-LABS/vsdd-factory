@@ -1,0 +1,36 @@
+[
+  {
+    "id": "cfp448-ansi-c-mark-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+    "old": "                # disagree on where it ends, so it is never read as plain\n                # text (step3-hook-runner-fix-3-C2-1). The word's own mark\n                # rides beside ``subst``: the word is typed as, or holds, an\n                # unquoted ANSI-C part, and the rule refuses whole rather\n                # than decode it.\n                subst = True\n                ansi_c = True",
+    "new": "                # disagree on where it ends, so it is never read as plain\n                # text (step3-hook-runner-fix-3-C2-1). The word's own mark\n                # rides beside ``subst``: the word is typed as, or holds, an\n                # unquoted ANSI-C part, and the rule refuses whole rather\n                # than decode it.\n                subst = True",
+    "tests": [
+      "tests/hooks/test_shell.py::test_ansi_c_part_marks_a_shells_command_string_word",
+      "tests/unit/test_co_final_product_448_round.py::test_the_entry_frames_refused_whole"
+    ],
+    "why": "ORCH-2254, the mark: without the word's own ansi_c mark no segment tells a shell's command string word apart, and the entry's frames pass whole again."
+  },
+  {
+    "id": "cfp448-ansi-c-arm-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+    "old": "    ansi_c = _ansi_c_block(ctx)\n    if ansi_c is not None:\n        # The ANSI-C arm's whole-command refusal rides the rule's own\n        # blocks: beside the per-segment answers, never in their place.\n        blocks.append(ansi_c)",
+    "new": "    ansi_c = _ansi_c_block(ctx)\n    if ansi_c is not None:\n        pass  # the arm's answer dropped: the marked frames pass whole again",
+    "tests": [
+      "tests/hooks/test_merge_guard.py::test_ansi_c_command_string_refused_whole",
+      "tests/unit/test_co_final_product_448_round.py::test_the_entry_frames_refused_whole"
+    ],
+    "why": "ORCH-2254, the arm: with the whole-command block out of the check's answer the marked command string is judged by its unread parts and the entry's frames pass whole again."
+  },
+  {
+    "id": "cfp448-plain-line-end-taken-for-the-mark",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+    "old": "            marked_string = arg_words[args.index(string)].ansi_c",
+    "new": "            marked_string = arg_words[args.index(string)].ansi_c or \"\\n\" in string",
+    "tests": [
+      "tests/unit/test_co_final_product_448_round.py::test_the_plain_twin_answers_as_on_the_base",
+      "tests/unit/test_co_final_product_448_round.py::test_each_way_the_sentence_names_passes",
+      "tests/hooks/test_merge_guard.py::test_ansi_c_command_string_refused_whole"
+    ],
+    "why": "co-final-product-448-C1-1: a mark that also takes a plain command string holding a line end refuses the kept plain twin (a2 of rows-a.json) and the sentence's first way: all fifteen cases of the plain twin's test turn red (the commit cells by their exit, the others by the arm's code beside their own), the ways test turns red at its first text, the two lines in single quotes, and the merge guard's test at its plain twin; the same two lines in double quotes are refused under the break too, which a play of that cell alone shows: the ways test stops before it."
+  }
+]
