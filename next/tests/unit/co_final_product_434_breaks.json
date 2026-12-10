@@ -1,0 +1,129 @@
+[
+ {
+  "id": "release-stale-line-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "    \"toolchain\",\n    \"release\",\n)",
+  "new": "    \"toolchain\",\n)",
+  "tests": [
+   "tests/unit/test_co_final_product_434_round.py::test_a_played_stale_decision_in_pr_delivery_is_a_problem_line",
+   "tests/unit/test_co_final_product_434_round.py::test_a_played_stale_decision_in_local_delivery_is_a_problem_line"
+  ],
+  "why": "The release check is out of the checks' table again, so the status runs it never: the played stale decision in pr delivery and in local delivery prints no problem line at all and the round's tests fail on the empty listing (ORCH-1362)."
+ },
+ {
+  "id": "release-stale-remedy-wording",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "                \"run /vsdd-factory:verify: it verifies the cycle again and \"\n                \"opens the release decision anew at what the ref names\",\n",
+  "new": "                \"run vsdd status --fix\",\n",
+  "tests": [
+   "tests/unit/test_co_final_product_434_round.py::test_a_played_stale_decision_in_pr_delivery_is_a_problem_line"
+  ],
+  "why": "The problem's remedy names a step the product does not take the verification by (--fix repairs nothing about a stale release, while the route names verify): the played pr test pins the fix field word for word and fails on the foreign remedy (ORCH-1362)."
+ },
+ {
+  "id": "release-check-kind-door-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "        judged.extend(decisions_list(root, cycle=name, kind=\"release\"))",
+  "new": "        judged.extend(decisions_list(root, cycle=name))",
+  "tests": [
+   "tests/unit/test_co_final_product_434_round.py::test_the_release_check_reads_release_records_only",
+   "tests/unit/test_co_final_product_434_round.py::test_a_corrupt_record_of_another_kind_beside_the_release_is_not_parsed"
+  ],
+  "why": "The candidate cycle's listing is taken over every record of its decisions folder again, the kind door read from the listing call no longer: a record of another kind that does not parse, laid beside the open cycle's release record, takes the check down — the corrupt spec.json beside the release decision answers check_failed naming the release check, and the test that holds the door's word fails (co-final-product-434-C1-1; re-anchored to the narrow form by the round's r2)."
+ },
+ {
+  "id": "release-check-candidate-filter-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "        if not wanted:\n            continue\n        own = cycle_read(root, name)",
+  "new": "        own = cycle_read(root, name)",
+  "tests": [
+   "tests/unit/test_co_final_product_434_round.py::test_a_cycle_without_a_release_record_is_never_tried"
+  ],
+  "why": "The candidate filter is out and a cycle whose decisions hold no release record is tried again: its own cycle record is read though the check judges the cycle never, the corrupt c-9 cycle.json beside a valid record of another kind answers check_failed naming the release check, and the test's silence assertion fails (co-final-product-434-r2-C1-1)."
+ },
+ {
+  "id": "release-check-standing-skip-inverted",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "        own = cycle_read(root, name)\n        if own is None or own.get(\"closed\"):\n            continue",
+  "new": "        own = cycle_read(root, name)\n        if own is not None and own.get(\"closed\"):\n            continue",
+  "tests": [
+   "tests/unit/test_co_final_product_434_round.py::test_a_standing_release_decision_is_named_never"
+  ],
+  "why": "The skip of a cycle the store holds no cycle record of is inverted and its release records are judged again: the stale release decision of _standing, laid under no cycle record, is named beside the open cycle's, and the test's silence assertion fails (co-final-product-434-r2-C1-1)."
+ },
+ {
+  "id": "release-check-kind-guard-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "        if record.get(\"kind\") != \"release\":\n            continue\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_co_final_product_434_round.py::test_only_a_release_record_is_named"
+  ],
+  "why": "The check names a record whose body says another kind: the stubbed spec-kind record reaches the line and the test's silence assertion fails — the check trusts only records of kind release (co-final-product-434-C1-1)."
+ },
+ {
+  "id": "release-check-open-cycle-scope-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "    step = obj.get(\"next\") if isinstance(obj, dict) else None\n    if not (isinstance(step, dict) and step.get(\"kind\") == \"workflow\"\n            and step.get(\"command\") == \"verify\"):\n        return found\n    # The check reads only what it judges (T3): the candidates come from\n    # the release records' file names — the kind door's naming rule — and\n    # each candidate's own cycle record is read; no record of another\n    # cycle is parsed, and cycles_open is never taken over every cycle.\n    judged: list[tuple[str, dict]] = []\n    for name in _cycle_names(root):\n        directory = _decisions_dir(root, name)\n        if not directory.is_dir():\n            continue\n        wanted = any(\n            (stem := path.name[: -len(\".json\")]) == \"release\"\n            or stem.startswith(\"release.\")\n            for path in sorted(directory.glob(\"*.json\")))\n        if not wanted:\n            continue\n        own = cycle_read(root, name)\n        if own is None or own.get(\"closed\"):\n            continue\n",
+  "new": "    judged: list[tuple[str, dict]] = []\n    for name in _cycle_names(root):\n        directory = _decisions_dir(root, name)\n        if not directory.is_dir():\n            continue\n        wanted = any(\n            (stem := path.name[: -len(\".json\")]) == \"release\"\n            or stem.startswith(\"release.\")\n            for path in sorted(directory.glob(\"*.json\")))\n        if not wanted:\n            continue\n        own = cycle_read(root, name)\n",
+  "tests": [
+   "tests/unit/test_co_final_product_434_round.py::test_a_closed_cycles_release_decision_prints_no_stale_line"
+  ],
+  "why": "The narrowing to open cycles is gone and the check answers beside the route's own step no longer: the played released-and-closed world prints the line beside No cycle is open, whose remedy verify refuses with picked_cycle_open, and the test fails on the returned line (the confirmer's stop on ORCH-1362)."
+ },
+ {
+  "id": "release-stale-hub-head-flipped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "        head = _hub_release_head(root)\n        if head is not None and not head:\n            # a hub whose head cannot be measured: the member's own line\n            # names the step that works, and this check prints nothing\n            continue\n        if head is not None:",
+  "new": "        head = _hub_release_head(root)\n        if head is not None and not head:\n            # a hub whose head cannot be measured: the member's own line\n            # names the step that works, and this check prints nothing\n            continue\n        if head is None:",
+  "tests": [
+   "tests/unit/test_co_final_product_434_round.py::test_a_hub_names_the_hub_head",
+   "tests/unit/test_co_final_product_434_round.py::test_the_checks_helper_words_the_line",
+   "tests/unit/test_co_final_product_434_round.py::test_a_ref_git_cannot_resolve_reads_the_degraded_line"
+  ],
+  "why": "The hub's branch of the wording is taken for the single project and the reverse: the hub test gets the ref's sentence that names what the ref names instead of the hub head, and the single-project tests get the hub's sentence — every wording assertion fails (co-final-product-434-C1-2)."
+ },
+ {
+  "id": "release-stale-verify-gate-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "    step = obj.get(\"next\") if isinstance(obj, dict) else None\n    if not (isinstance(step, dict) and step.get(\"kind\") == \"workflow\"\n            and step.get(\"command\") == \"verify\"):\n        return found",
+  "new": "    step = obj.get(\"next\") if isinstance(obj, dict) else None\n    if isinstance(step, dict) and step.get(\"kind\") == \"human\":\n        return found",
+  "tests": [
+   "tests/unit/test_co_final_product_434_round.py::test_the_check_answers_only_where_verify_is_the_next_step",
+   "tests/unit/test_co_final_product_434_round.py::test_the_plan_workflow_is_the_next_step_prints_no_release_line"
+  ],
+  "why": "The check answers where the step it names is not the status's own next step: the plan-workflow world prints the line although the route names plan, so the survey typed as printed is refused with verify_ready, and both silence assertions fail (the round's r2 ruling (N2))."
+ },
+ {
+  "id": "release-stale-unmeasured-hub-line-restored",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "        if head is not None and not head:\n            # a hub whose head cannot be measured: the member's own line\n            # names the step that works, and this check prints nothing\n            continue",
+  "new": "        if head is not None and not head:\n            head = \"no commit\"",
+  "tests": [
+   "tests/unit/test_co_final_product_434_round.py::test_a_hub_whose_head_cannot_be_measured_prints_no_release_line",
+   "tests/unit/test_co_final_product_434_round.py::test_the_unmeasured_hub_is_silent_where_verify_is_the_next_step"
+  ],
+  "why": "At a hub whose head cannot be measured the check prints the line again, reading the unmeasurable head as no commit: the unit-weight test's silence assertion fails, and the played hub tests stand by the (N2) gate, whose object they hand the checks (the round's r2 ruling (N3))."
+ },
+ {
+  "id": "release-check-hub-mirror-except-narrowed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "    except (HubError, ConfigError, GitError):  # RH P2.1, P1: exactly these\n        return \"\"",
+  "new": "    except (ConfigError,):  # the break: a member that cannot be measured raises\n        return \"\"",
+  "tests": [
+   "tests/unit/test_co_final_product_434_round.py::test_the_hub_release_head_mirrors_the_decisions_reading",
+   "tests/unit/test_co_final_product_434_round.py::test_the_unmeasured_hub_is_silent_where_verify_is_the_next_step"
+  ],
+  "why": "The private mirror's catch is narrowed and a member whose head cannot be measured raises out of the check: the mirror test's equality with the decisions reader fails at the empty head, the release check answers check_failed where it prints nothing, and both named tests fail (the round's r2 ruling (T1), the mirror's part)."
+ },
+ {
+  "id": "release-check-cycles-open-before-the-listing",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "    for name in _cycle_names(root):\n        directory = _decisions_dir(root, name)\n        if not directory.is_dir():\n            continue",
+  "new": "    from .cycles import cycles_open\n    open_cycles = {str(one.get(\"id\", \"\")) for one in cycles_open(root)}\n    for name in _cycle_names(root):\n        if name not in open_cycles:\n            continue\n        directory = _decisions_dir(root, name)\n        if not directory.is_dir():\n            continue",
+  "tests": [
+   "tests/unit/test_co_final_product_434_round.py::test_the_release_check_skips_records_of_other_cycles"
+  ],
+  "why": "cycles_open is taken over every cycle again before the listing, so a cycle record of another cycle that does not parse is parsed though the check judges it never: the corrupt c-9 cycle.json beside an open cycle with no release decision answers check_failed naming the release check, and the test's silence assertion fails (the round's r2 ruling (T3))."
+ }
+]

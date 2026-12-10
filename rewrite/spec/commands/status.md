@@ -58,7 +58,12 @@ exits 2 only outside any project (`none`), on `--fix` with `--wave`, or on a bad
 and mounts nothing in an `unmounted` clone (`init` does); a mount on another branch is a `failed` repair,
 with the terminal remedy (D11). The checks are the section table's core rows, 10 s each: `mount`, `records`,
 `validate`, `uncommitted`, `unpushed`, `lock`, `jobs`, `spikes`, `caps` (a record file past the byte limit its
-`[caps]` row sets), `unclassed`, `counts` (the deferred register, warned past the deferred-item row's `max_files` (40)), `commands`, `toolchain` and `hub`
+`[caps]` row sets), `unclassed`, `counts` (the deferred register, warned past the deferred-item row's `max_files` (40)), `commands`, `toolchain`, `release` (a `release` decision of an open cycle that reads stale, named only
+where the status's own next step is the verify workflow: the problem
+names the commit the cycle was verified at and, at a hub, the hub head the decision is measured by
+(RESOLUTIONS-hub.md P2), or, single project, the record's `ref` and the commit the ref names now; its
+remedy is `run /vsdd-factory:verify`, which takes an open cycle, so a closed cycle's decision is named
+never, and at a hub whose head cannot be measured the check is silent, ORCH-1362) and `hub`
 (member repositories are not checked yet); each is silent when clean, and one that cannot measure answers
 `check_failed` naming itself — where the error's text names a place at or under the holdout, a caller the
 wall does not admit reads `check_failed` with the gate's refusal line, the error's class and the folder

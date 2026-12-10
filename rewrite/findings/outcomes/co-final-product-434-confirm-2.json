@@ -1,0 +1,8 @@
+[
+ {
+  "id": "co-final-product-434-C1-1",
+  "outcome": "not-fixed",
+  "what_was_done": "The class is not closed. Parts (1) as worded, (2) and (3) hold on the last mark 6efe6076. (1) _check_release reads decisions_list(root, kind=\"release\"), and the corrupt _standing spec.json world prints no release check_failed line (test_the_release_check_reads_release_records_only; the row release-check-kind-door-dropped holds, and so does the confirmer's own break that reads every kind of the open cycles and _standing). (2) The kind guard has a test: its row holds, and so does the confirmer's break that lets spec through. (3) The except Exception swallow is gone. Two more cases of the class (a record the release check does not need takes it down) were measured. (a) Caused by this pass's open-cycle scope: _check_release calls cycles_open(root) before it lists any release decision, and cycles_open parses every cycle.json. A project with an open cycle c-1, no release decision at all, and .factory/cycles/c-9/cycle.json = '{not json' gains 'check_failed: the release check could not run: <path>/c-9/cycle.json: does not parse ...' in vsdd status --json. Neither 7c0ad4de nor ee39fea8 prints that line, all three exit 0, and the records check already names the record. (b) Present since the first pass: a corrupt release.json in a closed cycle, a decision the check never names now, gives 'the release check could not run' beside records_corrupt. The docstring's 'Silent unless a decision of an open cycle reads stale' is refuted by (a).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py::_check_release"
+ }
+]

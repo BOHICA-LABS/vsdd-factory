@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-434-C1-1",
+  "origin": "co-final-product-434, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py::_check_release",
+  "problem": "Caused by the fix. The release check reads the decision records of every kind and guards that reading with no test. (1) It lists decisions_list(root) with no kind, so every record of every kind is parsed before the check filters on record['kind']. A record of another kind that does not parse therefore takes the release check down. In an initialised project that holds no release decision and only '.factory/cycles/_standing/decisions/spec.json' = '{not json', `vsdd status --json` gains 'check_failed: the release check could not run: <path>: does not parse ...' beside the base's section_failed lines. This was played on the mark 7c0ad4de and on the base ee39fea8: the base holds no such line, and both exit 0. That world refutes the docstring's 'no world without one gains a line' and the outcome's 'emits nothing in any world without a stale release decision'. The landed door for exactly this case is decisions_list(..., kind=...), which is decided on the file name before the record is read (WR-team-records-1). (2) The kind guard `if record.get(\"kind\") != \"release\": continue` has no test: the confirmer's break that deletes it leaves all 4 tests of test_co_final_product_434_round.py green. (3) `except Exception: continue` around decision_status is a branch no test reaches. It makes a decision that cannot be judged silent, against the module's own rule and rewrite/spec/commands/status.md (a check that cannot measure answers check_failed naming itself, never silence). No test holds its comment 'a record that cannot be judged is the records' check'.",
+  "proposed_resolution": "In status_checks.py::_check_release: (a) read decisions_list(root, kind=\"release\"), the door that decides on the file name; (b) drop the try/except around decision_status, so that the runner's check_failed speaks for a decision that cannot be judged (or catch only StoreRefused code 'unknown', for a record removed between the listing and the read, with a test that makes that case). Add tests to next/tests/unit/test_co_final_product_434_round.py: a corrupt spec.json and no release decision give no check_failed line for the release check; a stale spec decision (its covered file changed) gives no release_decision_stale line. Add break rows to next/tests/unit/co_final_product_434_breaks.json: one that drops the kind argument and one that drops the guard.",
+  "packages": ["S2c"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-434-C1-2",
+  "origin": "co-final-product-434, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py::_check_release",
+  "problem": "Caused by the fix. At a hub the line misleads, although its remedy works. decision_status measures a hub's release decision by the hub head (the SHA-1 of the members' heads, RESOLUTIONS-hub.md P2). The line, however, prints release_digest of the record's ref refs/heads/<hub branch> as the commit the ref 'names', and prints the hub head as the commit 'the cycle was verified at'. Played on the mark 7c0ad4de with tests.unit.hub_project.make_hub: a release decision was opened at the hub head b7b3f9492b4f with ref refs/heads/develop, as the verify close binds at a hub. One member's main moved; develop did not move (145b86ff7460 before and after). The line read 'the release decision is stale: refs/heads/develop names 145b86ff7460, the cycle was verified at b7b3f9492b4f: run /vsdd-factory:verify'. It says that the ref moved away from a value that is no commit, to the commit it always named. The fix field's 'opens the release decision anew at what the ref names' is untrue at a hub too, because the close opens it at the hub head.",
+  "proposed_resolution": "In _check_release, at a hub, word the line by the hub head read as decision_status reads it (state.hub.head_of(hub_heads(root, config)), through a public reader rather than decisions._release_hub_head), for example: 'the release decision is stale: the hub head is <head[:12]>, the cycle was verified at <digest[:12]>: run /vsdd-factory:verify'. The fix field at a hub must not say 'what the ref names'. Add a test to next/tests/unit/test_co_final_product_434_round.py that uses make_hub and moves one member, and a break row in co_final_product_434_breaks.json.",
+  "packages": ["S2c"],
+  "on_slice_path": false
+ }
+]

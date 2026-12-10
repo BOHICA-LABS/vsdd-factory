@@ -36,6 +36,7 @@ _CHECK_IDS = (
     "counts",
     "commands",
     "toolchain",
+    "release",
 )
 
 
@@ -699,6 +700,156 @@ def _check_toolchain(root, obj, inv) -> list[dict]:  # noqa: ARG001
             "glob — or set the keys in .factory/factory.toml by hand",
         ))
     return problems
+
+
+def _hub_release_head(root) -> str | None:
+    """The hub head, read exactly as ``decisions.decision_status`` reads it
+    (RESOLUTIONS-hub.md P2: ``head_of(hub_heads(...))``, through the public
+    readers): ``None`` when the project is no hub or its configuration does
+    not load — the caller takes the ref's statements then. A member whose
+    head cannot be measured answers the empty head, and the release check
+    prints nothing there: the member's own line names the step that works.
+    :func:`decisions._release_hub_head` answers the empty head as every
+    digest's other, so the decision reads stale, never approved."""
+    from ..config import ConfigError, load
+    from ..hub import HubError, is_hub
+    from .gitrun import GitError
+
+    try:
+        config = load(Path(root) / ".factory" / "factory.toml")
+    except (ConfigError, OSError):
+        return None
+    if not is_hub(config):
+        return None
+    try:
+        from .hub import head_of, hub_heads
+
+        return head_of(hub_heads(root, config))
+    except (HubError, ConfigError, GitError):  # RH P2.1, P1: exactly these
+        return ""
+
+
+def _check_release(root, obj, inv) -> list[dict]:  # noqa: ARG001
+    """ORCH-1362: a ``release`` decision that reads stale is a problem line
+    with its remedy — the commit the cycle was verified at (the record's
+    ``digest``) and, at a hub, the hub head the decision is measured by
+    (RESOLUTIONS-hub.md P2, read as :func:`decisions.decision_status` reads
+    it) or, single project, the record's ``ref`` with the commit it names
+    now (:func:`digests.release_digest` of it) — then the step the route
+    names: ``run /vsdd-factory:verify``, which verifies the cycle again and
+    opens the decision anew.
+
+    The check answers only where the step it names is the status's own next
+    step: the object the report hands it holds a ``next`` whose kind is
+    ``workflow`` and whose command is ``verify``. In every other world —
+    another step, or none — it answers nothing for the decision, for the
+    route's line and the other problems name what comes first
+    (test_the_check_answers_only_where_verify_is_the_next_step; the played
+    worlds pin the route beside the line:
+    test_a_played_stale_decision_in_local_delivery_is_a_problem_line). At a
+    hub whose head cannot be measured it prints nothing: the member's own
+    line names the step that works
+    (test_the_unmeasured_hub_is_silent_where_verify_is_the_next_step — the
+    played hub tests hold the world's silence by the (N2) gate, the object
+    they hand the checks, and this unit-weight test reaches the branch
+    itself).
+
+    The line names a decision of an open cycle only: the remedy is verify
+    and verify takes an open cycle (the precondition ``picked_cycle_open``),
+    while a released and closed cycle's decision reads stale for ever after
+    the next commit on the branch — its line named a step the product
+    refuses (measured through the real dispatcher on this round's base;
+    test_a_closed_cycles_release_decision_prints_no_stale_line). The check
+    reads only what it judges: the candidate cycles are taken from the
+    release records' file names (the landed kind door's naming rule,
+    WR-team-records-1), each candidate's own cycle record is read, and no
+    record of another cycle is parsed, so a record of another kind that
+    does not parse cannot take this check down
+    (test_the_release_check_reads_release_records_only), and neither can a
+    cycle record nor a release record of a cycle the check names never
+    (test_the_release_check_skips_records_of_other_cycles). The body's kind
+    is the check's own to trust (test_only_a_release_record_is_named).
+    Which decision reads stale is the one read every reader shares,
+    :func:`decisions.decision_status`; a ref git cannot resolve reads
+    ``names no commit`` with the reader's code, the close's hold line's
+    form (surveys.verify._binding_slip)
+    (test_a_ref_git_cannot_resolve_reads_the_degraded_line), and at a hub
+    whose head is measured the line names the hub head
+    (test_a_hub_names_the_hub_head)."""
+    from .cycles import cycle_read
+    from .decisions import (_cycle_names, _decisions_dir, decision_status,
+                            decisions_list)
+    from .digests import release_digest
+    from .store import StoreRefused
+
+    found: list[dict] = []
+    # (N2): the line is printed only where the step it names is the
+    # status's own next step; in every other world the route's line and the
+    # other problems name what comes first, and the check answers nothing
+    # for the decision.
+    step = obj.get("next") if isinstance(obj, dict) else None
+    if not (isinstance(step, dict) and step.get("kind") == "workflow"
+            and step.get("command") == "verify"):
+        return found
+    # The check reads only what it judges (T3): the candidates come from
+    # the release records' file names — the kind door's naming rule — and
+    # each candidate's own cycle record is read; no record of another
+    # cycle is parsed, and cycles_open is never taken over every cycle.
+    judged: list[tuple[str, dict]] = []
+    for name in _cycle_names(root):
+        directory = _decisions_dir(root, name)
+        if not directory.is_dir():
+            continue
+        wanted = any(
+            (stem := path.name[: -len(".json")]) == "release"
+            or stem.startswith("release.")
+            for path in sorted(directory.glob("*.json")))
+        if not wanted:
+            continue
+        own = cycle_read(root, name)
+        if own is None or own.get("closed"):
+            continue
+        judged.extend(decisions_list(root, cycle=name, kind="release"))
+    for qualified, record in judged:
+        if record.get("kind") != "release":
+            continue
+        if decision_status(root, qualified) != "stale":
+            continue
+        verified = str(record.get("digest", "") or "")
+        head = _hub_release_head(root)
+        if head is not None and not head:
+            # a hub whose head cannot be measured: the member's own line
+            # names the step that works, and this check prints nothing
+            continue
+        if head is not None:
+            found.append(
+                _problem(
+                    "release_decision_stale",
+                    f"the release decision is stale: the hub head is "
+                    f"{head[:12]}, the cycle was verified "
+                    f"at {verified[:12]}: run /vsdd-factory:verify",
+                    "run /vsdd-factory:verify: it verifies the cycle again "
+                    "and opens the release decision anew at the hub head",
+                )
+            )
+            continue
+        ref = str(record.get("ref", "") or "")
+        try:
+            named = release_digest(root, ref)
+            why = ""
+        except StoreRefused as exc:
+            named, why = "", f" ({exc.code})"
+        found.append(
+            _problem(
+                "release_decision_stale",
+                f"the release decision is stale: {ref} names "
+                f"{named[:12] or 'no commit'}{why}, the cycle was verified "
+                f"at {verified[:12]}: run /vsdd-factory:verify",
+                "run /vsdd-factory:verify: it verifies the cycle again and "
+                "opens the release decision anew at what the ref names",
+            )
+        )
+    return found
 
 
 # ------------------------------------------------------------- the briefing ---
