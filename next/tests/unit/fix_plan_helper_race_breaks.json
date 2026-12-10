@@ -1,0 +1,12 @@
+[
+  {
+    "id": "orch-2238-the-helper-goes-on-without-waiting-for-its-job",
+    "file": "next/tests/unit/test_wf_plan_seam.py",
+    "old": "    while job.get(\"state\") == \"pending\":\n",
+    "new": "    while False and job.get(\"state\") == \"pending\":\n",
+    "tests": [
+      "tests/unit/test_fix_plan_helper_race.py::test_the_helper_types_the_checkpoint_only_behind_the_job_it_started"
+    ],
+    "why": "The repair of ORCH-2238 taken out of the plan seam's helper: the wait for the schedule job it started never runs, so the helper types the checkpoint while the detached worker is still at work on the same project's store, as before the repair. The test stalls that worker's closure write for three seconds and reads the job store at the moment the checkpoint is typed: it turns red by its assertion that every job the helper started is done, naming the job's record and its state."
+  }
+]

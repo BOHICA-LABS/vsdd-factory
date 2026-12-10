@@ -241,9 +241,12 @@ def dumped_plan_run(tmp_path, name: str = "clean") -> dict:
     Runs on every tree, with or without ``survey-build``: which word the
     checkpoint answers, and what the next survey counts as done, is promise
     RS P9, and is asserted only in the cross test. Returns a dict with
-    ``root``, ``run_id``, ``cycle``, ``schedule`` (the job's passing answer)
-    and ``checkpoint`` (the close's typed answer)."""
+    ``root``, ``run_id``, ``cycle``, ``schedule`` (the passing answer of the
+    schedule's work done in process; the real job's own answer is collected
+    by the helper's wait and not kept) and ``checkpoint`` (the close's typed
+    answer)."""
     import io
+    import time
 
     from tests.unit._repo import set_keys
     from tests.unit.test_gate_plan_schedule import _covering_scenario, _work
@@ -289,6 +292,34 @@ def dumped_plan_run(tmp_path, name: str = "clean") -> dict:
         environ={"HOME": str(tmp_path), "VSDD_CALLER": spp.caller_key(root)},
     )
     assert scheduled == 0, (out_io.getvalue(), err_io.getvalue())
+    # The call above started the real detached schedule worker, which writes
+    # this project's store under the store's lock. The helper waits for the
+    # job it started before it goes on: the same command typed again
+    # re-attaches, with a bounded wait, until its answer is no longer
+    # pending, so that no second process writes the store while the
+    # checkpoint measures (ORCH-2238: the plan gate's evidence write waits
+    # two seconds for that lock; a worker that held it longer left the clean
+    # run open on a hosted leg of check/21). The bound as it is: the deadline
+    # of 120 seconds is read before each call and a call waits at most 20, so
+    # the helper gives up after 120 seconds and at most one call of 20 more.
+    # The job's own answer is collected by these calls and not kept.
+    job = json.loads(out_io.getvalue())
+    job_deadline = time.monotonic() + 120
+    while job.get("state") == "pending":
+        assert time.monotonic() < job_deadline, (
+            "the schedule job the helper started is still pending after "
+            f"120 s; its last answer: {job}")
+        again_out, again_err = io.StringIO(), io.StringIO()
+        dispatch.main(
+            ["-C", str(root), "plan", "schedule", "--run", run_id, "--wait",
+             "20", "--json"],
+            stdout=again_out, stderr=again_err, stdin_tty=True,
+            # Each call of a run command carries a marker of its own.
+            environ={"HOME": str(tmp_path), "VSDD_CALLER": spp.caller_key(root)},
+        )
+        assert again_out.getvalue().lstrip().startswith("{"), (
+            again_out.getvalue(), again_err.getvalue())
+        job = json.loads(again_out.getvalue())
     schedule = _work(root, run_id)
 
     # The stored review pass covered the dumped run's items; the readiness
@@ -319,6 +350,16 @@ def dumped_plan_run(tmp_path, name: str = "clean") -> dict:
     # widen-survey-build-r3-C1-6).
     assert closed in (0, 1), (out_io.getvalue(), err_io.getvalue())
     checkpoint = json.loads(out_io.getvalue())
+    # A busy store is the store's own refusal and no answer about the plan.
+    # This guard reads ONE word, ``StoreBusy``: the busy answer of the plan
+    # gate's evidence write, which then reads as itself here with the
+    # checkpoint's error (ORCH-2238). Three other busy-store answers of a
+    # checkpoint carry no such word and are NOT read by it; each ends
+    # ``: flush.lock is held by another process``: the review verdict not
+    # stored in the closure, the push answer not stored in the run record,
+    # the standing cycle not pruned. Behind the wait above none of them
+    # arises from the helper's own job (the guard's widening: ORCH-2244).
+    assert "StoreBusy" not in str(checkpoint.get("error") or ""), checkpoint
     return {"root": root, "run_id": run_id, "cycle": cycle,
             "schedule": schedule, "checkpoint": checkpoint}
 
