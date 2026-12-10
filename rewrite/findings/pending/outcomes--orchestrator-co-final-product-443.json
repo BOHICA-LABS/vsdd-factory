@@ -1,0 +1,62 @@
+[
+ {
+  "id": "ORCH-2247",
+  "outcome": "fixed",
+  "what_was_done": "`vsdd validate` folds the problems of a file whose class the caller's row denies to one `class_walled` error per denied class: the count and the walls' word (`N file(s) or folder(s) of the <class> class fail their checks; a caller whose row admits the class runs: vsdd validate`), no name, no word of a problem's text, no value, no absolute place; the judgment is the walls' own (hooks.reads.denied over the file's classes as hooks.paths.classes_of gives them, the caller's row from the shipped table, for the spike row the read wall's own joining of the asker's read_deny), no list of classes or callers typed in the tool; the holdout's fold answers first, by its own judgment and word; a caller whose row denies none of the failing files' classes and a call with no caller key read every problem as on the base. Measured by the report through the real bin/vsdd in two kept worlds, 22 caller rows: the kept grid's leak cells of validate 44 on the base, 0 on the last mark; no gate answer and no tool exit moved (3,850 gate cells). THE WHOLE SUITE OF THE JOINED TREE 160da15cd34e7fc440f7539640ec7c8f1071bf0f (co-final-product-443-join-and-suite.txt): counts (the suite's bins with the test(s) counted as read alone: 1 moved from failed to passed; written by flaky_unexplained_note.py for the orchestrating session): {'passed': 33786, 'skipped': 59, 'xfailed': 16} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py::fold_denied, ::class_wall_word, ::_walled_row, ::_joined_deny, ::_fold_project, the class _FoldCaller; next/plugins/vsdd-factory/py/vsdd/state/cmd_validate.py::_run; next/tests/unit/test_co_final_product_443_round.py (seven tests); next/tests/unit/co_final_product_443_breaks.json rows B1, B3, B5, B7; rewrite/spec/commands/validate.md; rewrite/spec/topics/walled-findings.md"
+ },
+ {
+  "id": "ORCH-2236",
+  "outcome": "fixed",
+  "what_was_done": "The `validate_failed` line of `vsdd status` folds the same files by the same judgment: the shown files keep the base's body, the holdout's own word stands behind it as it landed and the class words behind that; its fix names the reader the walls admit where the base's fix stood; an admitted caller's line is the base's byte for byte. The kept grid's leak cells of status: 6 on the base, 2 on the last mark; the two that stay are lines of other checks (`unreadable`, `check_failed`), equal on the base and the mark, named on the page as a limit of 1.0 and carried by ORCH-2288 with the `uncommitted_state` line. THE WHOLE SUITE OF THE JOINED TREE 160da15cd34e7fc440f7539640ec7c8f1071bf0f (co-final-product-443-join-and-suite.txt): counts (the suite's bins with the test(s) counted as read alone: 1 moved from failed to passed; written by flaky_unexplained_note.py for the orchestrating session): {'passed': 33786, 'skipped': 59, 'xfailed': 16} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py::_check_validate; next/tests/unit/test_co_final_product_443_round.py::test_status_folds_a_denied_class_and_names_its_reader, ::test_status_keeps_the_holdouts_word_beside_the_class_word, ::test_the_spike_runner_folds_its_askers_classes; rows B2, B4, B6"
+ },
+ {
+  "id": "co-final-product-443-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's stop (in the status line the widened word took the place of the holdout's own word where no file was left shown) is cured on the last mark by the second fixer, against the round's notes: the class word is added behind the holdout's word and never in its place. Measured by the report on the three trees: on the first mark the holdout's word is gone from the code-reviewer's line in the first confirmer's world (2 cells); on the last mark the holdout's word and count stand in every cell that holds them on the base (144 cells), and in the 8 status cells where a class is folded the class words stand behind it. THE WHOLE SUITE OF THE JOINED TREE 160da15cd34e7fc440f7539640ec7c8f1071bf0f (co-final-product-443-join-and-suite.txt): counts (the suite's bins with the test(s) counted as read alone: 1 moved from failed to passed; written by flaky_unexplained_note.py for the orchestrating session): {'passed': 33786, 'skipped': 59, 'xfailed': 16} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py::_check_validate; next/tests/unit/test_co_final_product_443_round.py::test_status_keeps_the_holdouts_word_beside_the_class_word; row B6"
+ },
+ {
+  "id": "co-final-product-443-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The two pages say what the fold covers and no more: the walls' page names the two places the fold answers in (validate's problems, the status's validate_failed line), the spike row's joining, and, as a limit of 1.0, the status lines outside the fold that still name a file of a class the caller's row denies; the validate page says that the holdout class answers its own holdout_walled. Read by the report against its plays: true of the last mark where the runner's ledger can be read (what the fold answers where it cannot is ORCH-2289). THE WHOLE SUITE OF THE JOINED TREE 160da15cd34e7fc440f7539640ec7c8f1071bf0f (co-final-product-443-join-and-suite.txt): counts (the suite's bins with the test(s) counted as read alone: 1 moved from failed to passed; written by flaky_unexplained_note.py for the orchestrating session): {'passed': 33786, 'skipped': 59, 'xfailed': 16} failed 0.",
+  "where": "rewrite/spec/topics/walled-findings.md (8,531 bytes); rewrite/spec/commands/validate.md (6,549 bytes)"
+ },
+ {
+  "id": "co-final-product-443-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The two branches no test reached (a holdout bucket of the widened fold) are gone from both answerers; the reason stands in a comment at each place and is held by the tests that the holdout's word answers once. THE WHOLE SUITE OF THE JOINED TREE 160da15cd34e7fc440f7539640ec7c8f1071bf0f (co-final-product-443-join-and-suite.txt): counts (the suite's bins with the test(s) counted as read alone: 1 moved from failed to passed; written by flaky_unexplained_note.py for the orchestrating session): {'passed': 33786, 'skipped': 59, 'xfailed': 16} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_validate.py::_run; next/plugins/vsdd-factory/py/vsdd/state/status_checks.py::_check_validate; next/tests/unit/test_co_final_product_443_round.py::test_the_holdout_and_a_denied_class_keep_each_their_own_word"
+ },
+ {
+  "id": "co-final-product-443-C1-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not built: the trunk's own and off the round's lines (the status's uncommitted_state line names a changed tracked file of a class the caller's row denies); it reached no fixer; carried by ORCH-2288 with the two other status lines outside the fold; its rider is placed at the stacking. THE WHOLE SUITE OF THE JOINED TREE 160da15cd34e7fc440f7539640ec7c8f1071bf0f (co-final-product-443-join-and-suite.txt): counts (the suite's bins with the test(s) counted as read alone: 1 moved from failed to passed; written by flaky_unexplained_note.py for the orchestrating session): {'passed': 33786, 'skipped': 59, 'xfailed': 16} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py::_check_uncommitted"
+ },
+ {
+  "id": "co-final-product-443-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not built: the round ended with it (the second confirmer's entry): for a spike row whose runner's ledger cannot be read the widened fold answers the row's own list. Held by one neutral call of the function; carried by ORCH-2289 with the other places where the fold cannot judge; its rider is placed at the stacking, for the close-out or after 1.0 by the orchestrating session's word. THE WHOLE SUITE OF THE JOINED TREE 160da15cd34e7fc440f7539640ec7c8f1071bf0f (co-final-product-443-join-and-suite.txt): counts (the suite's bins with the test(s) counted as read alone: 1 moved from failed to passed; written by flaky_unexplained_note.py for the orchestrating session): {'passed': 33786, 'skipped': 59, 'xfailed': 16} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py::_joined_deny"
+ },
+ {
+  "id": "ORCH-2288",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not built: three lines of `vsdd status` outside the fold (uncommitted_state, unreadable, check_failed) still name a file of a class the caller's row denies; equal on the unit's base and marks; the page names them as a limit of 1.0; one round behind this unit's stacking or a named limit by the orchestrating session's word. THE WHOLE SUITE OF THE JOINED TREE 160da15cd34e7fc440f7539640ec7c8f1071bf0f (co-final-product-443-join-and-suite.txt): counts (the suite's bins with the test(s) counted as read alone: 1 moved from failed to passed; written by flaky_unexplained_note.py for the orchestrating session): {'passed': 33786, 'skipped': 59, 'xfailed': 16} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py::_check_uncommitted and the printers of the status codes unreadable and check_failed"
+ },
+ {
+  "id": "ORCH-2289",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not built: where the widened fold holds a caller's key and cannot judge (an unreadable marker, an unreadable ledger of a spike row, a policy that does not parse, a file whose classes cannot be read) it answers as the base answered; off the path of ordinary use; nothing of it is weaker than the base. THE WHOLE SUITE OF THE JOINED TREE 160da15cd34e7fc440f7539640ec7c8f1071bf0f (co-final-product-443-join-and-suite.txt): counts (the suite's bins with the test(s) counted as read alone: 1 moved from failed to passed; written by flaky_unexplained_note.py for the orchestrating session): {'passed': 33786, 'skipped': 59, 'xfailed': 16} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py::_joined_deny, ::_walled_row, ::fold_denied"
+ },
+ {
+  "id": "ORCH-2290",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not built: the run's process (the second fixer built over the first confirmer's stop; eleven detached starts; two writes under the orchestrating session's scratchpad). THE WHOLE SUITE OF THE JOINED TREE 160da15cd34e7fc440f7539640ec7c8f1071bf0f (co-final-product-443-join-and-suite.txt): counts (the suite's bins with the test(s) counted as read alone: 1 moved from failed to passed; written by flaky_unexplained_note.py for the orchestrating session): {'passed': 33786, 'skipped': 59, 'xfailed': 16} failed 0.",
+  "where": "the run wf_21165479-494 of round co-final-product-443"
+ }
+]

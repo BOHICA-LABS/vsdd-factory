@@ -1,0 +1,124 @@
+{
+ "logs": [
+  "co-final-product-439-r2, round 1: 6 of 9 fixes confirmed, 8 still open."
+ ],
+ "result": {
+  "name": "co-final-product-439-r2",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/co-final-product-439",
+  "base": "aba1d0f2bfcc95c76e4951a6940c7b43736a7bfa",
+  "given": 9,
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "THE GATE LEFT, by the ruling (H2): rules/merge_guard.py::_typed_span_single_quoted, ::_inner_is_quoted_text and ::_outside_single_quotes, the inner_quoted branch of ::_segment and every reading of quotes the guard made by a walk of its own are out; ::_segment walks every inner as on the base; the two underscore names read from the reader leave, and what the arm needs it reads by the reader's new public name ::heredoc_lone_opens. Way (i) is not built and no third way; the quoted message with a backticked push stays refused by the push rule as on the base for every caller (the re-levelled landed cell).\n\nMEASURE OF TERM (2) OF THE ANSWER ON USER ROW 157, on base aba1d0f2 and on mark eab5fb29 by the report's kept instruments (cmp_439.py over the kept drives, one export each): of the 2,211 kept frame cells the three of q5-message-form move refused->passed and no other; of the 21,815 recorded-command cells none moves; of the worlds' 48 kept cells the three of c1-2-the-same-message-through-a-here-document move refused->passed; the row c1-2-quoted-message-with-a-backticked-note does not move (way (ii)); no passed->refused, no same-side other codes, no raised; my base equals the kept answers of 375's last mark (2,259 cells, 0 differ). The hidden cells and the full 810-cell frame set are the report's measure of (B) whole; the kept sets played here hold no hidden cell beyond the two frames the notes name.\n\nPYTEST LINE: base (`since`, export) 102 failed / 19,273 passed; mark (worktree) 2 failed / 19,375 passed. The base's 102 were the 93 known reds (the 92 of (T4) and tests/hooks/test_rules_bash_hunks.py::test_tool_named_once), the two tests/hooks/test_fix_session_hand.py lay reds, one documented launcher-bound flaky, and six reds of the plain-archive-export lay itself; on the mark only the two session-hand lay reds fail, by the same names as on the base, with the /tmp home the notes prescribe for the lay; no other name fails. The five forms of (N2), typed to the letter: the pass row `gh pr create --title \"the pr title\" --body \"$(cat <<'EOF'\\n## Summary\\nx\\nEOF\\n)\"` (439 round file and, for main in the story worktree, test_the_message_form_passes); near misses `gh pr create -m \"$(cat <<'B'...)\"`, `git commit --body \"$(cat <<'M'...)\"`, and `gh pr create --title \"a<<b\" --body \"$(cat <<'B'...)\"`; the (N2) cell of co-final-product-375-r2-C1-4 (iii), `gh pr create --title=\"$(cat <<'T'...)\"`, asserting the file ways. What a person is told on the mark: world (1) \u2014 \"Write the text the two characters stand in to a file with the Write tool and hand the file to the program by name\"; world (2) \u2014 the same, and \"for a commit's message or a pull request's body, hand the message to the command from a file by the command's own file option (-F, --body-file), or search by a pattern that does not hold them side by side\"; world (3) \u2014 \"For a commit's message or a pull request's body, type the text itself inside one pair of quotes behind -m (or --body), over as many lines as it has\"; the quoted spelling that holds a backticked push remains the named limit until the reader's second round (its here-document spelling passes by the form).\n\nLEFT WITH THE GATE, by name: tests test_the_span_matcher_reads_single_quotes, test_the_inner_of_a_quoted_value_is_not_walked, test_the_gate_places_each_inner_in_the_text, test_the_gate_walks_dequoted_words_by_the_text, test_the_gate_walks_assignments_and_redirects, test_the_gate_spares_whatever_the_text_shows_single_quoted; rows cfp439-span-quote-walk, cfp439-gate-places-quoted, cfp439-inner-live-fallback, cfp439-gate-walks-inner. Levelled cells of (T4): 92 \u2014 84 of ::test_the_grid_over_the_line_grammar, 2 each of ::test_at_advise_the_here_document_is_refused_as_its_spelling, ::test_at_off_the_here_document_is_refused_as_its_spelling, ::test_a_sentence_in_a_here_document_is_refused_as_its_spelling and ::test_an_honest_message_with_an_apostrophe_reads_as_the_base; no test function leaves and no other assertion moves; each file keeps the short-bundle refusal and an allowed spelling. Records of the run corrected in my outcome (no earlier record edited): the first fixer's \"exits 0 ... for all three callers\" (375-r3-C1-2), its shared option-word sentence (ORCH-2029), its ORCH-2191 sentence on the file ways' clause, and its \"their attached = forms\" (375-r2-C1-4). Temp roots /tmp/co-final-product-439.8YUlaf (1.7G) and /tmp/co-final-product-439.meas.BQEx (1.2G) are queued for the bounded remover; stand-in calls 0.",
+     "mark": "eab5fb29adbafdba4008eb301b937f95a168f216",
+     "tests_passed": 19375,
+     "tests_failed": 2,
+     "checks": "(1) pytest line through the queue, one process, from next/: 2 failed, 19375 passed, 33 skipped, 3 xfailed \u2014 the 2 are tests/hooks/test_fix_session_hand.py's pair, the documented /tmp-home lay's own, failing by the same names on the base; the base run on the `since` export read 102 failed / 19273 passed, of which the 93 known reds (the 92 of (T4) and test_tool_named_once) pass on the mark. (2) node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 834 pass, 0 fail. (3) tools/build.py (0 regenerated) and tools/build.py --check (all generated copies current). (4) tools/check.py static after the last pytest line: 30/30 checks passed. (5) rewrite/tools/spec_lint.py from the worktree root: 0 problems; rewrite/spec/topics/merge-guard-limit.md 7865 bytes (7474 on `since`, limit 16384). (6) ruff check --no-cache, default rules and --select F821,F822, over the eight changed Python files: All checks passed. (7) Breaks tables, each row applied and judged by run_breaks.py with the worktree's table by full path: co_final_product_439_breaks.json 32/32 held; co_final_product_375_breaks.json 28 held, 1 control-failed row (cfp439-arith-span-reason: the tool's copy lacked the untracked 439 round file) proved by hand in a scratch copy \u2014 control 4 passed, on the break the named test failed. (8) Hosted-shape legs, both interpreters, all ten lines rc=0: test_co_final_product_439_round.py (14), test_co_final_product_375_round.py (1226), test_hooks/test_merge_guard.py (68 passed, 2 skipped), test_fix_session_link_attribution.py (1747), test_fix_shell_interior_quoting.py (353) under 3.11.17 and 3.15.0rc3. (9) git diff --stat against ecf54289 names only the files of (S) and the records; no __pycache__ under next/plugins after the last test line. (10) The measure of term (2) of USER row 157 by the kept tools, base against mark: figures in the summary. Stand-in calls 0; temp roots queued for the bounded remover.",
+     "not_fixed": []
+    },
+    "confirm": {
+     "checks_rerun": "STOP OF (N1), READ ON THE MARK eab5fb29 AND NOT PLAYED, RETURNED TO THE ORCHESTRATING SESSION; NO BUILD PROPOSED AND NO SECOND FIXER MAY BUILD OVER IT. The heading is \"a form the list leaves out that passes / a cell the base refuses that passes on the mark\". It has two parts, one class: hooks/shell.py::_message_form_read ties the substitution to a ruled command by the opener line's whitespace-split words alone. (1) ORCH-2029: the third condition of (T3), \"the quote state carried over the opener's line and the closer's\", is not built. ::_heredoc_typed_alone appends the head raw and never updates its quote state from it, and a `\"` that closes an open quote is taken for the value's opening quote. (2) co-final-product-439-r2-C1-1, caused by the (T3) fix: a separator word in the head (&&, ;, |, ||, &) hands the commit's own option word to the command behind it. `since` refused both, because its middle words had to be plain characters; the base passes no form at all. Found by reading; no spelling of my own went to a hook, the reader or a function.\n\nTHE GATE LEFT. merge_guard.py::_segment, ::check, ::_walk_inner, ::_spanned, ::_spanned_word and ::_unspanned match the base by syntax tree. The import list is the base's. No underscore name of the reader is read. ::parse, ::_united, ::_parse_read, ::_read_word, ::_build_segment and _Word match the base.\n\nCHECKS, each run by me:\n- build.py --check: all generated copies are current (before and after the line).\n- check.py static: 30/30 passed, before and after the pytest line.\n- pytest set, from the worktree's next/ through the queue: 19373 passed, 33 skipped, 3 xfailed, 0 failed in 1:33:16. Deviation: it ran with the session's PATH behind the queue's cover, no TMPDIR, and HOME outside /tmp, as the task text wrote the command; the notes' stand-in PATH was not used for this one line.\n- node --test, workflows and conformance: 834 pass, 0 fail.\n- spec_lint: 0 problems. merge-guard-limit.md is 5972 bytes on the base, 7474 on `since` and 7865 on the mark.\n- ruff --select F821,F822 and default rules over the 8 changed Python files: All checks passed.\n- run_breaks.py on next/tests/unit/co_final_product_439_breaks.json: 32/32 held. On next/tests/unit/co_final_product_375_breaks.json: 29/29 held.\n- git diff --stat ecf54289..eab5fb29: files of (S) and records only.\n- No __pycache__ under next/plugins.\n\nMEASURE (B)(1), on my own git-archive exports of the base aba1d0f2 and the mark eab5fb29, with copies of the kept tools. The copies were corrected only in the temp-root pattern, the expected mark hash, and reading the refs from the worktree in place of the main checkout. Results:\n- Hidden cells: 6 of 810 on both trees, all p7-ansi-c-spelled-opener.\n- Frames, 2211 cells: 3 refused->passed (q5-message-form for 3 callers), 0 passed->refused.\n- Recorded, 21815 cells: 0 moves.\n- Worlds, 48 cells: 3 refused->passed (c1-2-the-same-message-through-a-here-document). c1-2-quoted-message-with-a-backticked-note does not move (way (ii)).\n- My base against the kept answers of 375's last mark: 2259 cells, 0 differ.\n- Stand-in claude/claude-code calls: 0.\n\nTHE FIVE (N2) FORMS through the real hook in the story worktree:\n- Base: all 15 cells 10 opaque_heredoc.\n- Mark: the pass row is 0 for main; the agents get 10 family_not_granted, as on the base.\n- Mark: gh pr create -m, git commit --body, the quoted title holding the two characters and the attached --title= each get 10 opaque_heredoc for 3 callers. The --title= form prints the file ways.\n\nOWN BREAKS, in an archive of refs/widen/co-final-product-439/last, through the queue:\n- Shift-only branch printing the multiplication twice: NOT HELD, 1240 passed.\n- Span marks without the span call: test_the_multiplication_is_named_for_its_own_span red.\n- q19 given the span call: test_the_assignment_substitution_names_the_file_ways red for 3 callers.\n- File-option clause dropped: test_the_span_marks_name_the_file_ways red.\n- Shared option tuple put back: test_the_near_misses_stay_refused red.\n- Host table absent: 4 red.\n- Heal off: the levelled cells of both hooks files red, 12.\n- heredoc_lone_opens +1: red.\n- since's merge_guard.py (without the C1-1 fix): test_commit_message_punctuation_is_message_text red.\n- since's shell.py (without the ORCH-2257 fix): test_tool_named_once red.\n- Row cfp439-message-form-read played with -rf: all 4 named tests fail with ValueError (unpack 4 into 3); the row holds by a crash.\n\nNOT RUN: the hosted-shape legs under Python 3.11 and 3.15 need uv to install an environment, which this task forbids. They are left to the check branch's hosted run, and the container legs are held.\n\nNO PLAN FILE: there are no rows of 1.4; each finding's own reproduction was rerun as above. No red met in another unit's files.\n\nCLEAN-UP: two temp roots queued for the bounded remover, /tmp/co-final-product-439-confirm.NHpkLE (1.2G) and /tmp/co-final-product-439-confirm.yjU06q (517M). My folder in the session scratchpad was removed by exact paths.\n\nWRITTEN: rewrite/findings/outcomes/co-final-product-439-r2-confirm.json and rewrite/findings/sources/extra-co-final-product-439-r2-confirm.json. Both parse as arrays.",
+     "checked": 9,
+     "confirmed": 6,
+     "still_open": 8
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "ORCH-2029",
+    "severity": "major",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+    "problem": "STOP OF (N1), read on the mark and not played. What holds: (T1) is in place. The option word is held against the matched command's own words, the shared tuple and _MESSAGE_FORM_MIDDLE are gone, and the five (N2) forms answer as ruled through the hook.\n\nWhat is wrong: the third condition of (T3), 'the quote state carried over the opener's line and the closer's', is not built. ::_heredoc_typed_alone appends the opener line's head raw (`walked.append(opener_head); continue`) and never updates its quote state from it. ::_message_form_read takes the `\"` before `$(cat <<'W'` for the value's opening quote without reading the quote state that the head, or an earlier line, leaves open.\n\nExample: a head with an odd count of double quotes, such as a title value that holds `--body` before the substitution. There the `\"` closes the title's quote, the substitution stands outside double quotes, and the `--body` the reader takes for the option word is text inside the title. The grammar's reason is still the opener-inside-a-substitution reason at that line, so the form is handed back and the text passes. The page defines the form as 'the value inside one pair of double quotes'. `since` refused such a head; the base passes no form. The earlier-line variant stood on `since` too.\n\nNo near miss or row holds the condition. Row cfp439-form-middle-word breaks the head walk, not a quote state. Its why, the two docstrings and the outcome's sentence 'the quote state carried (...row cfp439-form-middle-word)' are untrue of the code.",
+    "proposed_fix": "None proposed by the confirmer. This is a stop of (N1), returned to the orchestrating session for its ruling, and no fixer builds over it. The place it names is the reading of the opener line's head in ::_message_form_read / ::_heredoc_typed_alone (the (T3) quote-state condition), together with co-final-product-439-r2-C1-1.",
+    "packages": [
+     "B7"
+    ]
+   },
+   {
+    "id": "co-final-product-439-r2-C1-1",
+    "severity": "major",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+    "problem": "STOP OF (N1), read on the mark and not played. It is new, caused by the fix of ORCH-2029 (T3).\n\n::_message_form_read now matches only the first words of the opener line against the ruled command and the last word against that command's own option words. What stands between is walked by the three views for a lone `<<` only. A separator standing as its own word in the middle (`&&`, `||`, `;`, `|`, `&`) ends the ruled command there, and the option word before the value's quote belongs to the command behind it.\n\nExample: an opener line of the commit's two words, `&&`, another program, then `-m \"$(cat <<'M'`.\n- The grammar's reason is the opener-inside-a-substitution reason at line 1; no branch of ::_heredoc_grammar_line stops at `&`, `;` or `|`.\n- The reader answers the form: program prefix `git commit`, option -m among its options, previous word not a message option, end line, closer `)\"`, remainder free of `<<`.\n- The head holds no `<<`, so ::_heredoc_typed_alone returns \"\".\n\nThe substitution therefore passes as the value of a program the list does not name. `since` refused it, because the separator failed _MESSAGE_FORM_MIDDLE; the base passes no form. The page and (N6) say the form is the whole value of a ruled command's message option and that the form's command begins its line.",
+    "proposed_fix": "None proposed by the confirmer. This is a stop of (N1), returned to the orchestrating session for its ruling, and no fixer builds over it. The place it names is ::_message_form_read's reading of the head between the ruled command's words and its option word, beside ORCH-2029's open quote-state condition.",
+    "packages": [
+     "B7"
+    ]
+   },
+   {
+    "id": "co-final-product-439-C2-1",
+    "severity": "minor",
+    "file": "next/tests/unit/test_co_final_product_439_round.py",
+    "problem": "The code matches the ruling, and three of the four parts are held by tests:\n- The span call is its own sentence, printed for the arithmetic span and the span marks alone.\n- q19 gets no span call; my break turns test_the_assignment_substitution_names_the_file_ways red.\n- The span marks keep it; my break turns test_the_multiplication_is_named_for_its_own_span red.\n- The page says it so.\n\nThe part 'the shift alone is told the multiplication once' has no test that fails without it. My break printed _HEREDOC_SPAN_CALL_FIX in place of _HEREDOC_SPAN_CALL_PLAIN_FIX in the shift-only branch of ::_heredoc_grammar_block, so `echo $[1 << 2]` names the multiplication twice. The 439 and 375 round files stayed green: 1240 passed. The test asserts only `in`.",
+    "proposed_fix": "In ::test_the_multiplication_is_named_for_its_own_span, assert for `echo $[1 << 2]` that the fix names the multiplication exactly once (for example `fix.count(\"multiplication\") == 1`). Add a row to next/tests/unit/co_final_product_439_breaks.json:\n- file: merge_guard.py\n- old: `            fix = (_HEREDOC_FILE_FIX + _HEREDOC_ARITHMETIC_FIX\\n                   + _HEREDOC_SPAN_CALL_PLAIN_FIX)`\n- new: the same with `_HEREDOC_SPAN_CALL_FIX`\n- test: that test\nRun the breaks tool and see the row held.",
+    "packages": [
+     "H3"
+    ]
+   },
+   {
+    "id": "co-final-product-375-r2-C1-4",
+    "severity": "minor",
+    "file": "next/tests/unit/co_final_product_439_breaks.json",
+    "problem": "(ii) and (iii) hold in the code: the carriage-return cell is typed as the REASON_FRAMES frame, and an attached value is read behind --message= and --body= alone, with row cfp439-kind-attached-message-or-body held.\n\n(i) is not built. No row of either table changes ` (-F, --body-file)` in _HEREDOC_FILE_FIX; I searched both tables' old and new texts. The test does hold the clause: my break that drops it turns test_the_span_marks_name_the_file_ways red. The outcome's account of (i) names rows of the attached kinds, not of the clause.\n\nAlso, the (N2) cell for (iii) is not typed to the letter of the entry. The entry spells `gh pr create --title=\"$(cat <<'T'\\nx\\nT\\n)\"`; the test types `...)e\"`.",
+    "proposed_fix": "Add the row the second confirmer spelled:\n- file: next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py\n- old: `\"by the command's own file option (-F, --body-file); search by a \"`\n- new: `\"by the command's own file option; search by a \"`\n- test: tests/unit/test_co_final_product_439_round.py::test_the_span_marks_name_the_file_ways\nMy break measured that this row holds.\n\nRetype the --title= cell of ::test_the_message_kind_is_the_options_own to the entry's letter, `gh pr create --title=\"$(cat <<'T'\\nx\\nT\\n)\"`, still expecting False (the file ways). Played through the hook on the mark, that spelling is refused with opaque_heredoc and prints the file ways.",
+    "packages": [
+     "H3"
+    ]
+   },
+   {
+    "id": "co-final-product-439-r2-C1-2",
+    "severity": "minor",
+    "file": "next/tests/hooks/test_fix_session_link_attribution.py",
+    "problem": "Caused by the fix of ORCH-2256 (T4). The w20 row is back in RUNTIME_PASS_ROWS, and ::test_where_no_line_end_is_made_the_line_passes now asserts code 0 and no session code for it. Its docstring still ends with the levelled sentence 'The same sentence typed through a here-document inside a substitution \u2014 the w20 spelling \u2014 is the here-document rule's own answer, named beside it (r3 (T6))', which is untrue of the cells it runs and is not in ee39fea8's text. Also, the return's count of 92 levelled cells leaves out the four cells the pass restored: the heredoc parameter of the advise test and of the off test, and w20 for two callers.",
+    "proposed_fix": "Tests alone: take that sentence out of the docstring of ::test_where_no_line_end_is_made_the_line_passes, or replace it with one saying the w20 spelling is the message form's own and passes as its attribution reading answers. No assertion moves. Give the restored cells' count beside the 92 in the seal's record.",
+    "packages": [
+     "B7"
+    ]
+   },
+   {
+    "id": "co-final-product-439-r2-C1-3",
+    "severity": "minor",
+    "file": "next/tests/unit/co_final_product_439_breaks.json",
+    "problem": "Caused by the fix of ORCH-2029. The new text of row cfp439-message-form-read unpacks the reader's four-tuple into three names. The break therefore raises `ValueError: too many values to unpack (expected 3, got 4)` at shell.py:1291 for every text that reaches the heal. Measured in a scratch export through the queue: all four named tests fail with that ValueError. The row holds by a crash, not by what its why names ('a reader that heals no text leaves every ruled form refused'). On `since` the row was `healed = None`, which does measure that.",
+    "proposed_fix": "Keep the row's old text. Make its new text `healed = None` with the four-name unpacking line `form_bodies, opener_at, closer_at, opener_head = healed` unchanged. Run the breaks tool and see the row held with the forms refused, not raised.",
+    "packages": [
+     "B7"
+    ]
+   },
+   {
+    "id": "co-final-product-439-r2-C1-4",
+    "severity": "minor",
+    "file": "rewrite/findings/outcomes/co-final-product-439-r2.json",
+    "problem": "The notes ask the outcome to name each earlier record's sentence that is untrue of the tree behind this pass, the first fixer's 'exits 0 ... for all three callers' among them. The r2 entry for co-final-product-439-C1-1 names none. Two sentences are untrue of the mark:\n- co-final-product-439.json, entry co-final-product-375-r3-C1-2: 'The single-quoted commit message whose body backticks a git push origin develop exits 0 in a story worktree for all three callers'.\n- co-final-product-439-2.json, entry C1-1: its account of ::_typed_span_single_quoted and ::_inner_is_quoted_text as the tree's decision.\nOn the mark both functions are gone. The single-quoted message is refused with push_to_guarded for every caller, and the kept row does not move base against mark in my measure.",
+    "proposed_fix": "In the seal's record, without editing any earlier record, name those two sentences as untrue of the tree behind this pass, beside the r2 C1-1 entry.",
+    "packages": [
+     "H5"
+    ]
+   },
+   {
+    "id": "co-final-product-439-r2-C1-5",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+    "problem": "Caused by the fix of co-final-product-439-C2-4. The merge guard reads the reader's lone-`<<` count by the new public name shell.heredoc_lone_opens. The reader's __all__ (line 53) does not list it, though it lists every other name the merge guard reads (parse, data_heredoc_only, spans, without_spans, free_text_value_words, HEREDOC_SHELL_READERS, shell_command_string). This is a nit of the stated interface; nothing fails.",
+    "proposed_fix": "Add \"heredoc_lone_opens\" to __all__ in next/plugins/vsdd-factory/py/vsdd/hooks/shell.py. tests/lint/test_hooks_wiring.py already checks that every __all__ name exists.",
+    "packages": [
+     "H5"
+    ]
+   }
+  ],
+  "marks": {
+   "co-final-product-439-r2-1": "eab5fb29adbafdba4008eb301b937f95a168f216"
+  },
+  "record_files": {
+   "outcomes": [
+    "co-final-product-439-r2.json",
+    "co-final-product-439-r2-confirm.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-co-final-product-439-r2-confirm.json"
+   ]
+  }
+ }
+}
