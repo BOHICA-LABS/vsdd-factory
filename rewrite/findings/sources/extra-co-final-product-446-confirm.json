@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-446-C1-1",
+    "origin": "co-final-product-446, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py::_stuck_lines (via _last_pass_findings and _last_pass_ids)",
+    "problem": "The class is not closed, and this round's fix did not cause it. The stuck packet's 'left open' lines read another open cycle's last pass. _stuck_lines takes the own loop's line from _last_pass_findings(project, workflow, subject) and the scenario review's line from _last_pass_ids(project, workflow, loop_at). Both pick the highest pass, and the latest attempt of each name, over every run of the workflow and subject, with no cycle scope. Only the counters were scoped, by co-final-product-412-C1-5. Measured in a scratch export of the unit's mark f36db482 with the fix in place. The world: a judged feature cycle whose own pass 1 leaves code:specs:f1 open, beside an open hotfix cycle whose run (built by test_co_final_product_412_round._hotfix_with_pass_copies) holds pass 2 at feature/'' re-stored with the finding code:specs:hotfix-only. _blocked_lines(root, run, {reason: stuck}, cycle) prints '- the feature loop: rounds used 1 of 3, passes counted 1' followed by '- the last review pass left open: code:specs:hotfix-only'. So the person who settles the stuck feature unit is told that another cycle's finding is the one its last pass left open. This round's ruling held it out: 'ONE CALLER OF TWO COUNTERS NAMES THE JUDGED CYCLE; NO OTHER ANSWER MOVES'.",
+    "proposed_resolution": "Do not give this to a patch pass of co-final-product-446. Under the checklist's 'same class twice' rule and this round's ruling, the orchestrating session assigns it. The approach is one cycle scope for every pass read in _stuck_lines. Hand the judged cycle (the same 'judged' local) to _last_pass_findings and _last_pass_ids. Pass the records each one gathers for the highest pass and the latest attempt through verdicts._cycle_scope, and keep only the kept records. Leave the walled-key walk ('walked' and verdicts.rebuilt(...)['walled']) unscoped, because the wall fails closed: a key walled anywhere still hides. With no cycle named every line stays as it is today. Test: the world above, where the line must read 'code:specs:f1'. Break row: the scope dropped.",
+    "packages": ["W5"],
+    "on_slice_path": false
+  }
+]

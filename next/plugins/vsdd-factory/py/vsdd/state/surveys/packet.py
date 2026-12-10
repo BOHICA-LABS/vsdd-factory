@@ -303,9 +303,14 @@ def _verify_unit_lines(root, run: str, cycle: str, detail: dict) -> list[str]:
 def _stuck_lines(root, run: str, cycle: str = "", *,
                  own_unit: bool = False) -> list[str]:
     """ORCH-390: what a stuck unit's packet names beside the reason — the
-    loop that is at its cap with its counts as the store holds them, and
-    the open findings of the last review pass, the first eight ids and the
-    count of the rest. A walled finding of that pass prints its walled key
+    loop that is at its cap with its counts as the store holds them, the
+    judged cycle's own counts (co-final-product-412-C1-5: the cycle the
+    call names, else the run record's own cycle, so a cycle open beside the
+    unit's does not pool into them), and
+    the open findings of the last review pass — the judged cycle's own last
+    pass, where a cycle is named (co-final-product-446-C1-1), the first
+    eight ids and the count of the rest. A walled finding of that pass
+    prints its walled key
     and nothing of its own (ORCH-810, topics/walled-findings.md): walled
     where the verdict's walled set of the run's workflow and subject holds
     the key (:func:`verdicts.rebuilt`), where :func:`verdicts.is_walled`
@@ -343,11 +348,19 @@ def _stuck_lines(root, run: str, cycle: str = "", *,
     lines: list[str] = []
     if not workflow:
         return lines
+    # co-final-product-412-C1-5: the judged cycle — the cycle the call
+    # names, else the run record's own — scopes the loop counters and the
+    # two left-open readers (co-final-product-446-C1-1), as
+    # :func:`row_stages._cycle_kw` hands the judged cycle to the counter
+    # rows; with neither named every count is the pooled one.
+    judged = cycle or str(record.get("cycle", "") or "")
     try:
         from .. import verdicts
 
-        used = int(verdicts.rounds_used(project, subject, workflow=workflow) or 0)
-        passes = int(verdicts.passes_used(project, subject, workflow=workflow) or 0)
+        used = int(verdicts.rounds_used(project, subject, workflow=workflow,
+                                        cycle=judged) or 0)
+        passes = int(verdicts.passes_used(project, subject, workflow=workflow,
+                                          cycle=judged) or 0)
         cap = int(verdicts.cap_of(project, workflow) or 0)
     except (StoreError, OSError, ValueError):
         used, passes, cap = 0, 0, 0
@@ -358,7 +371,8 @@ def _stuck_lines(root, run: str, cycle: str = "", *,
             f"passes counted {passes}"
         )
     try:
-        found, walked = _last_pass_findings(project, workflow, subject)
+        found, walked = _last_pass_findings(project, workflow, subject,
+                                            judged)
     except (StoreError, OSError, ValueError):
         found, walked = None, set()
     if found is not None:
@@ -373,7 +387,8 @@ def _stuck_lines(root, run: str, cycle: str = "", *,
         # line stands as it stands here, with every key of the pass. The
         # mapping, its fail-closed arm, the cut at eight and the count of
         # the rest keep their text; the four counter calls above and below
-        # are not changed.
+        # were not changed there (co-final-product-412-C1-5 has since
+        # handed them the judged cycle).
         if own_unit:
             try:
                 from .. import verdicts as _verdicts
@@ -431,8 +446,10 @@ def _stuck_lines(root, run: str, cycle: str = "", *,
     try:
         from .. import verdicts
 
-        loop_used = int(verdicts.rounds_used(project, loop_at, workflow=workflow) or 0)
-        loop_passes = int(verdicts.passes_used(project, loop_at, workflow=workflow) or 0)
+        loop_used = int(verdicts.rounds_used(project, loop_at, workflow=workflow,
+                                             cycle=judged) or 0)
+        loop_passes = int(verdicts.passes_used(project, loop_at, workflow=workflow,
+                                               cycle=judged) or 0)
         loop_cap = int(verdicts.cap_of(project, workflow) or 0)
     except (StoreError, OSError, ValueError):
         return lines
@@ -443,7 +460,8 @@ def _stuck_lines(root, run: str, cycle: str = "", *,
                  f"{loop_used} of {loop_cap}, passes counted {loop_passes}")
     try:
         loop_ids = [verdicts.walled_key(key)
-                    for key in _last_pass_ids(project, workflow, loop_at)]
+                    for key in _last_pass_ids(project, workflow, loop_at,
+                                              judged)]
         shown = loop_ids[:8]
         more = (f" ({len(loop_ids) - len(shown)} more)"
                 if len(loop_ids) > len(shown) else "")
@@ -454,7 +472,7 @@ def _stuck_lines(root, run: str, cycle: str = "", *,
     return lines
 
 
-def _last_pass_findings(project, workflow: str, subject: str
+def _last_pass_findings(project, workflow: str, subject: str, cycle: str = ""
                         ) -> tuple[list[tuple[str, list[tuple[dict, str]]]],
                                    set[str]]:
     """The findings of the highest pass's reviewer steps, by key, and the
@@ -473,7 +491,15 @@ def _last_pass_findings(project, workflow: str, subject: str
     the step records of the workflow, of every subject: a review record of
     another subject feeds the walled keys alone, never gathered into the
     line and never counted for the highest pass; the highest pass, and of
-    each name the latest attempt, are the run's own subject's. A step
+    each name the latest attempt, are the run's own subject's. Where
+    ``cycle`` names the judged cycle (co-final-product-446-C1-1), only the
+    records of that cycle's runs are gathered for the line, through
+    :func:`verdicts._cycle_scope` — the scope the counters read at
+    (ORCH-2018) — so a second open cycle's later pass neither replaces the
+    judged cycle's own last pass nor its keys; a record of another cycle's
+    run feeds the walled keys alone. The walled-key walk keeps visiting
+    every record of the workflow whatever the scope: the wall fails
+    closed. A step
     record of the workflow, of any subject, that does not parse or fails
     its schema raises for the whole list, and the caller takes both
     left-open lines — the own loop's and the scenario review's — out of
@@ -486,7 +512,14 @@ def _last_pass_findings(project, workflow: str, subject: str
     best_pass: int = -1
     gathered: dict[str, tuple[list, str]] = {}
     walked: set[str] = set()
-    for record in steps_list(project, workflow=workflow):
+    records = steps_list(project, workflow=workflow)
+    # co-final-product-446-C1-1: the judged cycle's records alone are
+    # gathered for the line (the kept places of :func:`verdicts._cycle_scope`);
+    # the walled-key walk below visits every record whatever the scope.
+    kept_at: set[int] | None = None
+    if cycle:
+        kept_at = set(verdicts._cycle_scope(project, records, cycle)[1])
+    for index, record in enumerate(records):
         step = record.get("step") or {}
         name = str(step.get("name", "") or "")
         pass_no = step.get("pass")
@@ -504,6 +537,10 @@ def _last_pass_findings(project, workflow: str, subject: str
             # ORCH-992: a review record of another subject of the workflow
             # (the frame's other review loop, another story of it) feeds
             # the set of walled keys alone.
+            continue
+        if kept_at is not None and index not in kept_at:
+            # co-final-product-446-C1-1: a record of another cycle's run
+            # feeds the set of walled keys alone.
             continue
         if pass_no < best_pass:
             continue
@@ -529,12 +566,14 @@ def _last_pass_findings(project, workflow: str, subject: str
     return found, walked
 
 
-def _last_pass_ids(project, workflow: str, subject: str) -> list[str]:
+def _last_pass_ids(project, workflow: str, subject: str, cycle: str = ""
+                   ) -> list[str]:
     """The keys of the highest pass's reviewer findings, by step name — the
     spec and feature loops run one desk reviewer a part per pass, so a pass
     is more than one record, and the latest attempt of a name wins
-    (ORCH-390)."""
-    found, _walked = _last_pass_findings(project, workflow, subject)
+    (ORCH-390). Where ``cycle`` names the judged cycle, the records of that
+    cycle's runs alone are gathered (co-final-product-446-C1-1)."""
+    found, _walked = _last_pass_findings(project, workflow, subject, cycle)
     return [key for key, _places in found]
 
 

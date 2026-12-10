@@ -52,8 +52,8 @@
  {
   "id": "ORCH-754-stuck-packets-scenario-lines-in-clear",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
-  "old": "        loop_ids = [verdicts.walled_key(key)\n                    for key in _last_pass_ids(project, workflow, loop_at)]",
-  "new": "        loop_ids = _last_pass_ids(project, workflow, loop_at)",
+  "old": "        loop_ids = [verdicts.walled_key(key)\n                    for key in _last_pass_ids(project, workflow, loop_at,\n                                              judged)]",
+  "new": "        loop_ids = _last_pass_ids(project, workflow, loop_at, judged)",
   "tests": [
    "tests/unit/test_fix_spec_closes_on_failed_scenarios.py::test_the_stuck_limit_opens_blocked_and_the_packet_names_the_scenario_loop"
   ],

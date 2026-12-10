@@ -39,7 +39,6 @@
   "tests": [
    "tests/unit/test_fix_stuck_packet_wall.py::test_a_scenario_reviewers_finding_is_walled_by_its_agent"
   ],
-
   "why": "The agent's half of the test dropped: a scenario reviewer's finding whose record the verdict does not count (status blocked) leaks its key in clear, and the agent-rule test fails (ORCH-810)."
  },
  {
@@ -65,8 +64,8 @@
  {
   "id": "orch906-any-occurrence-back-to-first",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
-  "old": "    walked: set[str] = set()\n    for record in steps_list(project, workflow=workflow):\n        step = record.get(\"step\") or {}\n        name = str(step.get(\"name\", \"\") or \"\")\n        pass_no = step.get(\"pass\")\n        if not name.startswith(\"review-\") or not isinstance(pass_no, int):\n            continue\n        data = record.get(\"data\") or {}\n        findings = data.get(\"findings\")\n        if not isinstance(findings, list):\n            continue\n        agent = str(record.get(\"agent_type\", \"\") or \"\")\n        for one in findings:\n            if isinstance(one, dict) and verdicts.is_walled(agent, one):\n                walked.add(str(one.get(\"key\", \"\")))",
-  "new": "    walked: set[str] = set()\n    seen: set[str] = set()\n    for record in steps_list(project, workflow=workflow):\n        step = record.get(\"step\") or {}\n        name = str(step.get(\"name\", \"\") or \"\")\n        pass_no = step.get(\"pass\")\n        if not name.startswith(\"review-\") or not isinstance(pass_no, int):\n            continue\n        data = record.get(\"data\") or {}\n        findings = data.get(\"findings\")\n        if not isinstance(findings, list):\n            continue\n        agent = str(record.get(\"agent_type\", \"\") or \"\")\n        for one in findings:\n            if not isinstance(one, dict):\n                continue\n            first_key = str(one.get(\"key\", \"\"))\n            if first_key in seen:\n                continue\n            seen.add(first_key)\n            if verdicts.is_walled(agent, one):\n                walked.add(first_key)",
+  "old": "    walked: set[str] = set()\n    records = steps_list(project, workflow=workflow)\n    # co-final-product-446-C1-1: the judged cycle's records alone are\n    # gathered for the line (the kept places of :func:`verdicts._cycle_scope`);\n    # the walled-key walk below visits every record whatever the scope.\n    kept_at: set[int] | None = None\n    if cycle:\n        kept_at = set(verdicts._cycle_scope(project, records, cycle)[1])\n    for index, record in enumerate(records):\n        step = record.get(\"step\") or {}\n        name = str(step.get(\"name\", \"\") or \"\")\n        pass_no = step.get(\"pass\")\n        if not name.startswith(\"review-\") or not isinstance(pass_no, int):\n            continue\n        data = record.get(\"data\") or {}\n        findings = data.get(\"findings\")\n        if not isinstance(findings, list):\n            continue\n        agent = str(record.get(\"agent_type\", \"\") or \"\")\n        for one in findings:\n            if isinstance(one, dict) and verdicts.is_walled(agent, one):\n                walked.add(str(one.get(\"key\", \"\")))\n",
+  "new": "    walked: set[str] = set()\n    seen: set[str] = set()\n    records = steps_list(project, workflow=workflow)\n    # co-final-product-446-C1-1: the judged cycle's records alone are\n    # gathered for the line (the kept places of :func:`verdicts._cycle_scope`);\n    # the walled-key walk below visits every record whatever the scope.\n    kept_at: set[int] | None = None\n    if cycle:\n        kept_at = set(verdicts._cycle_scope(project, records, cycle)[1])\n    for index, record in enumerate(records):\n        step = record.get(\"step\") or {}\n        name = str(step.get(\"name\", \"\") or \"\")\n        pass_no = step.get(\"pass\")\n        if not name.startswith(\"review-\") or not isinstance(pass_no, int):\n            continue\n        data = record.get(\"data\") or {}\n        findings = data.get(\"findings\")\n        if not isinstance(findings, list):\n            continue\n        agent = str(record.get(\"agent_type\", \"\") or \"\")\n        for one in findings:\n            if not isinstance(one, dict):\n                continue\n            first_key = str(one.get(\"key\", \"\"))\n            if first_key in seen:\n                continue\n            seen.add(first_key)\n            if verdicts.is_walled(agent, one):\n                walked.add(first_key)\n",
   "tests": [
    "tests/unit/test_fix_stuck_packet_wall.py::test_two_records_the_plain_place_first_read_walled",
    "tests/unit/test_fix_stuck_packet_wall.py::test_one_record_the_key_twice_the_plain_place_first"
@@ -108,8 +107,8 @@
  {
   "id": "orch992-subject-back-in-the-walk",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
-  "old": "    for record in steps_list(project, workflow=workflow):",
-  "new": "    for record in steps_list(project, workflow=workflow,\n                             subject=subject):",
+  "old": "    for index, record in enumerate(records):\n",
+  "new": "    for index, record in enumerate(steps_list(\n            project, workflow=workflow, subject=subject)):\n",
   "tests": [
    "tests/unit/test_fix_stuck_packet_wall.py::test_a_key_walled_only_in_the_other_loops_record_prints_walled",
    "tests/unit/test_fix_stuck_packet_wall.py::test_a_key_walled_only_in_the_other_loops_done_record_prints_walled"
@@ -119,8 +118,8 @@
  {
   "id": "orch992-other-subject-counted-for-the-pass",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
-  "old": "        if str(step.get(\"subject\", \"\") or \"\") != subject:\n            # ORCH-992: a review record of another subject of the workflow\n            # (the frame's other review loop, another story of it) feeds\n            # the set of walled keys alone.\n            continue\n        if pass_no < best_pass:\n            continue\n        if pass_no > best_pass:\n            best_pass = pass_no\n            gathered = {}\n        gathered[name] = (findings, agent)",
-  "new": "        if pass_no < best_pass:\n            continue\n        if pass_no > best_pass:\n            best_pass = pass_no\n            gathered = {}\n        if str(step.get(\"subject\", \"\") or \"\") != subject:\n            # ORCH-992: a review record of another subject of the workflow\n            # (the frame's other review loop, another story of it) feeds\n            # the set of walled keys alone.\n            continue\n        gathered[name] = (findings, agent)",
+  "old": "        if str(step.get(\"subject\", \"\") or \"\") != subject:\n            # ORCH-992: a review record of another subject of the workflow\n            # (the frame's other review loop, another story of it) feeds\n            # the set of walled keys alone.\n            continue\n        if kept_at is not None and index not in kept_at:\n            # co-final-product-446-C1-1: a record of another cycle's run\n            # feeds the set of walled keys alone.\n            continue\n        if pass_no < best_pass:\n            continue\n        if pass_no > best_pass:\n            best_pass = pass_no\n            gathered = {}\n        gathered[name] = (findings, agent)\n",
+  "new": "        if kept_at is not None and index not in kept_at:\n            # co-final-product-446-C1-1: a record of another cycle's run\n            # feeds the set of walled keys alone.\n            continue\n        if pass_no < best_pass:\n            continue\n        if pass_no > best_pass:\n            best_pass = pass_no\n            gathered = {}\n        if str(step.get(\"subject\", \"\") or \"\") != subject:\n            # ORCH-992: a review record of another subject of the workflow\n            # (the frame's other review loop, another story of it) feeds\n            # the set of walled keys alone.\n            continue\n        gathered[name] = (findings, agent)\n",
   "tests": [
    "tests/unit/test_fix_stuck_packet_wall.py::test_another_subjects_higher_pass_does_not_count_for_the_own_line"
   ],
@@ -149,8 +148,8 @@
  {
   "id": "r3-c1-2-corrupt-record-catch-dropped",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
-  "old": "    try:\n        found, walked = _last_pass_findings(project, workflow, subject)\n    except (StoreError, OSError, ValueError):\n        found, walked = None, set()\n    if found is not None:",
-  "new": "    found, walked = _last_pass_findings(project, workflow, subject)\n    if found is not None:",
+  "old": "    try:\n        found, walked = _last_pass_findings(project, workflow, subject,\n                                            judged)\n    except (StoreError, OSError, ValueError):\n        found, walked = None, set()\n    if found is not None:",
+  "new": "    found, walked = _last_pass_findings(project, workflow, subject,\n                                            judged)\n    if found is not None:",
   "tests": [
    "tests/unit/test_fix_stuck_packet_wall.py::test_a_corrupt_record_of_any_subject_takes_the_left_open_lines_out"
   ],

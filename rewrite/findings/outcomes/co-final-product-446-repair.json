@@ -1,0 +1,14 @@
+[
+ {
+  "id": "co-final-product-446-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Tests alone, by the report's fork (a small test-only repair on the round's last mark 9d1b147b; no product file moved). What the second confirmer left open of this entry: the cure keeps the walled-key walk unscoped (the wall fails closed) and no test failed with the scope's check moved above the walk. Added test_a_key_walled_only_in_another_cycle_s_record_stays_walled_on_the_own_line to next/tests/unit/test_co_final_product_446_round.py: the round's _judged_world, and one copy of the judged cycle's scenario-review pass-1 record stored into the open hotfix cycle's run at pass 2 through the real store, carrying the judged cycle's own open key code:specs:f1. The own line must read the key's walled key (walled:5d519b334f6b), with the cycle named and with none named, and the key must stand in clear on no line of the packet. Measured on a git archive export of the mark: 1 passed; with the scope's check moved above the walk (the plugin folder copied under the fork's temp root, the move applied there) the line reads '- the last review pass left open: code:specs:f1' and the test fails. Added the row cfp446-walled-walk-scoped-to-the-judged-cycle to next/tests/unit/co_final_product_446_breaks.json (old: the walk, the subject's check and the scope's check as they stand; new: the scope's check first); the breaks tool over the table whole: 5 held, 0 not held.",
+  "where": "next/tests/unit/test_co_final_product_446_round.py::test_a_key_walled_only_in_another_cycle_s_record_stays_walled_on_the_own_line; next/tests/unit/co_final_product_446_breaks.json row cfp446-walled-walk-scoped-to-the-judged-cycle"
+ },
+ {
+  "id": "co-final-product-446-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "In next/tests/unit/fix_stuck_packet_wall_breaks.json, row orch992-other-subject-counted-for-the-pass, the new alone: the first of its two lines 'gathered[name] = (findings, agent)' is taken out, so the row applies the break its why names (the pass bookkeeping before the subject's continue; nothing of the other subject's record gathered into the own line). The id, the why, the tests and the old stand as they stood. Measured on a git archive export of the mark with the row applied to a copy of the plugin folder under the fork's temp root: tests/unit/test_fix_stuck_packet_wall.py::test_another_subjects_higher_pass_does_not_count_for_the_own_line fails and the own line reads '- the last review pass left open: none', as the why says (the row as the second fixer left it read 'walled:3dbb51338a3a', by the second confirmer's measure). The breaks tool over the table whole in the worktree: 20 held, 0 not held. The table is a landed one outside the round's lines: its path line is owed and is the orchestrating session's to add before the seal.",
+  "where": "next/tests/unit/fix_stuck_packet_wall_breaks.json row orch992-other-subject-counted-for-the-pass"
+ }
+]

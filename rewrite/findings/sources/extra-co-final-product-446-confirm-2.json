@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-446-C2-1",
+    "origin": "co-final-product-446, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/fix_stuck_packet_wall_breaks.json, row orch992-other-subject-counted-for-the-pass",
+    "problem": "This round's fix caused it, in a file that is not on the round's lines (it is also named as a stop in this confirmation's return). The fixer re-anchored the row, and the row's new now applies a different break from the one its id and why name. The new text holds 'gathered[name] = (findings, agent)' twice, once before the ORCH-992 subject check. So when the break is applied, the scenario loop's higher pass is counted for the pass and its records are also gathered into the own loop's line. Measured in a scratch export of refs/widen/co-final-product-446/last (9d1b147b), on tests/unit/test_fix_stuck_packet_wall.py::test_another_subjects_higher_pass_does_not_count_for_the_own_line. The row as written makes the own line read '- the last review pass left open: walled:3dbb51338a3a'. The why says the line reads 'none'. The faithful break reads 'none', as the why says, and the test is red under both. The row still holds, but it no longer shows that the test catches the break it describes (a counted pass without the gather).",
+    "proposed_resolution": "In next/tests/unit/fix_stuck_packet_wall_breaks.json, row orch992-other-subject-counted-for-the-pass, change the new alone; the id, why, tests and old stand. The new keeps these lines, in this order: the kept_at block (if kept_at is not None and index not in kept_at:, its two comment lines and continue); then the pass bookkeeping (if pass_no < best_pass: continue; if pass_no > best_pass: best_pass = pass_no, gathered = {}); then the ORCH-992 subject check with its three comment lines and continue; then one 'gathered[name] = (findings, agent)'. In other words, delete the first of the two gathered lines. Then run the breaks tool over the table whole. The row must be red on test_another_subjects_higher_pass_does_not_count_for_the_own_line with the own line reading 'none'.",
+    "packages": ["W5"],
+    "on_slice_path": false
+  }
+]

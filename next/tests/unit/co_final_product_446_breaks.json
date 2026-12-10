@@ -1,0 +1,57 @@
+[
+  {
+    "id": "cfp446-stuck-packet-judged-cycle-keyword",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "        used = int(verdicts.rounds_used(project, subject, workflow=workflow,\n                                        cycle=judged) or 0)\n        passes = int(verdicts.passes_used(project, subject, workflow=workflow,\n                                          cycle=judged) or 0)",
+    "new": "        used = int(verdicts.rounds_used(project, subject, workflow=workflow) or 0)\n        passes = int(verdicts.passes_used(project, subject, workflow=workflow) or 0)",
+    "tests": [
+      "tests/unit/test_co_final_product_446_round.py::test_the_stuck_packet_states_the_judged_cycle_s_counts"
+    ],
+    "runner": "pytest",
+    "why": "co-final-product-412-C1-5: with the judged-cycle keyword dropped the stuck packet's loop line pools an open hotfix cycle's copied pass and states rounds 2, passes 2; the test holds the judged cycle's own 1, 1, beside an open hotfix built by the landed helper _hotfix_with_pass_copies."
+  },
+  {
+    "id": "cfp446-scenario-counter-judged-cycle-keyword",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "        loop_used = int(verdicts.rounds_used(project, loop_at, workflow=workflow,\n                                             cycle=judged) or 0)\n        loop_passes = int(verdicts.passes_used(project, loop_at, workflow=workflow,\n                                               cycle=judged) or 0)",
+    "new": "        loop_used = int(verdicts.rounds_used(project, loop_at, workflow=workflow) or 0)\n        loop_passes = int(verdicts.passes_used(project, loop_at, workflow=workflow) or 0)",
+    "tests": [
+      "tests/unit/test_co_final_product_446_round.py::test_the_scenario_loop_s_counts_name_the_judged_cycle"
+    ],
+    "runner": "pytest",
+    "why": "co-final-product-412-C1-5, the scenario loop's two calls: with the keyword dropped the line pools the hotfix run's copied scenario pass and states rounds 2 of 3, passes 2; the test holds the judged cycle's own 1 of 3, 1."
+  },
+  {
+    "id": "cfp446-left-open-reader-judged-cycle",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "        found, walked = _last_pass_findings(project, workflow, subject,\n                                            judged)",
+    "new": "        found, walked = _last_pass_findings(project, workflow, subject)",
+    "tests": [
+      "tests/unit/test_co_final_product_446_round.py::test_the_left_open_lines_read_the_judged_cycle_s_last_pass"
+    ],
+    "runner": "pytest",
+    "why": "co-final-product-446-C1-1: with the judged cycle dropped from the own left-open read the reader takes the highest pass over every run of the workflow and subject and the line reads the hotfix's code:specs:hotfix-only; the test holds the judged cycle's own code:specs:f1."
+  },
+  {
+    "id": "cfp446-scenario-left-open-reader-judged-cycle",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "        loop_ids = [verdicts.walled_key(key)\n                    for key in _last_pass_ids(project, workflow, loop_at,\n                                              judged)]",
+    "new": "        loop_ids = [verdicts.walled_key(key)\n                    for key in _last_pass_ids(project, workflow, loop_at)]",
+    "tests": [
+      "tests/unit/test_co_final_product_446_round.py::test_the_left_open_lines_read_the_judged_cycle_s_last_pass"
+    ],
+    "runner": "pytest",
+    "why": "co-final-product-446-C1-1, the scenario review's left-open read: with the judged cycle dropped the line reads the hotfix scenario finding's walled key; the test holds the judged cycle's own last pass, which left none open."
+  },
+  {
+    "id": "cfp446-walled-walk-scoped-to-the-judged-cycle",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "        agent = str(record.get(\"agent_type\", \"\") or \"\")\n        for one in findings:\n            if isinstance(one, dict) and verdicts.is_walled(agent, one):\n                walked.add(str(one.get(\"key\", \"\")))\n        if str(step.get(\"subject\", \"\") or \"\") != subject:\n            # ORCH-992: a review record of another subject of the workflow\n            # (the frame's other review loop, another story of it) feeds\n            # the set of walled keys alone.\n            continue\n        if kept_at is not None and index not in kept_at:\n            # co-final-product-446-C1-1: a record of another cycle's run\n            # feeds the set of walled keys alone.\n            continue\n",
+    "new": "        if kept_at is not None and index not in kept_at:\n            # co-final-product-446-C1-1: a record of another cycle's run\n            # feeds the set of walled keys alone.\n            continue\n        agent = str(record.get(\"agent_type\", \"\") or \"\")\n        for one in findings:\n            if isinstance(one, dict) and verdicts.is_walled(agent, one):\n                walked.add(str(one.get(\"key\", \"\")))\n        if str(step.get(\"subject\", \"\") or \"\") != subject:\n            # ORCH-992: a review record of another subject of the workflow\n            # (the frame's other review loop, another story of it) feeds\n            # the set of walled keys alone.\n            continue\n",
+    "tests": [
+      "tests/unit/test_co_final_product_446_round.py::test_a_key_walled_only_in_another_cycle_s_record_stays_walled_on_the_own_line"
+    ],
+    "runner": "pytest",
+    "why": "co-final-product-446-C1-1, the walled-key walk: with the scope's check moved above the walk a record of another cycle's run feeds no walled key, and the own line prints code:specs:f1 in clear where only the open hotfix cycle's scenario review walls that key; the test holds the key's walled key alone on the line and the key in clear on no line of the packet."
+  }
+]
