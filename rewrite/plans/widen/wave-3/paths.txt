@@ -10771,3 +10771,18 @@ co-final-product-453  hunk next/tests/unit/fix_spec_close_packet_breaks.json
 co-final-spec-37  hunk next/tests/unit/test_fix_red_gate_packet_words.py
 co-final-spec-37  hunk next/tests/unit/fix_red_gate_packet_words_breaks.json
 co-final-spec-37  hunk rewrite/spec/topics/merge-guard-limit.md
+
+# co-final-product-445, ONE PATH LINE, OWED BY THE ORCHESTRATING SESSION'S RULING (R2) OF 2026-12-10 ON THE STOP co-final-product-445-C1-1 (written by the
+# agent that took the round's report): the round's first fixer anchored the row orch-954-overlay-unnormalised of next/tests/unit/co_final_product_303_breaks.json
+# again (its `old` and `new` alone; id, why and tests stand; 84 rows on the base and on the mark, 84 of 84 held by the breaks tool); no line of the unit named
+# the file and `unit.sh scope` names it OUTSIDE (the one outside file). The table is co-final-product-303's own; co-final-product-424 and co-final-product-425
+# (both landed, their worktrees not yet dropped) hold it by a hunk line each. ONE CALL, ONCE: python3 -B U/.orch/add_paths.py 3 <this file>.
+co-final-product-445  hunk next/tests/unit/co_final_product_303_breaks.json
+
+# co-final-product-451, THREE PATH LINES, OWED ONLY UNDER THE RULED PASS co-final-product-451-r2 AS THE REPORT PROPOSES IT (the report's taker, 2026-12-10;
+# U/.orch/co-final-product-451-join/r2/README-r2-report.txt): (P1) gives the round the flush's selection and the lost list's writer; (P3) leaves one
+# sentence on the page. Holders at 08:16 by U/.orch/sweeps/holders_of.py: commits.py co-final-product-276 (landed; other lines); claims_sync.py nobody;
+# team-claims.md nobody. Where (W3) rules the page back to the base's bytes, the third line is not owed: strike it here and in the generator's WANTED_PATHS.
+co-final-product-451  hunk next/plugins/vsdd-factory/py/vsdd/state/commits.py
+co-final-product-451  hunk next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py
+co-final-product-451  hunk rewrite/spec/topics/team-claims.md
