@@ -10462,3 +10462,7 @@ fix-rlimit-as-macos  own  rewrite/findings/sources/extra-fix-rlimit-as-macos*.js
 # after; four lines of the file differ: that row's `old` and `new`). The table's unit, co-final-product-85, is landed; nobody at work holds the file
 # (U/.orch/sweeps/holders_of.py at the report's minute: changed in the worktree of co-final-product-433 alone; no path line of a unit that stands or is to be cut).
 co-final-product-433  hunk next/tests/unit/co_final_product_85_breaks.json
+
+# co-final-spec-35, TWO PATH LINES OWED ONLY IF THE ORCHESTRATING SESSION RULES WAY (i) OF report/word-asked-after-the-report.txt (the words levelled by the report's fork, with the paragraph on fed shells moved word for word to a page of its own for the room): the new page and its registration. Nothing of either name stands on the stack's top (looked at 22:54 on 2026-12-09); the lint takes a page registered in registry.d as it takes one of registry.toml.
+co-final-spec-35  own  rewrite/spec/topics/bash-destructive-fed-shells.md
+co-final-spec-35  own  rewrite/spec/registry.d/co-final-spec-35.toml

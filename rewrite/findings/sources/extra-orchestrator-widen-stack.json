@@ -27505,5 +27505,30 @@
   "where": "the run wf_3b552d66-a95 (task wzcngoq8x) of round co-final-product-433: two fixers and two confirmers (process; no product line)",
   "problem": "THE RUN'S PROCESS, read from its four transcripts by counts and command lines alone (U/.check/co-final-product-433-report/out/scan-run.txt; tools/process433.py): 441 tool calls and 313 Bash commands (the first fixer 68, the first confirmer 85, the second fixer 93, the second confirmer 67). (1) THE SECOND FIXER CHANGED A TABLE OFF THE UNIT'S LINES: next/tests/unit/co_final_product_85_breaks.json, the row orch-710-the-members-title-dropped, anchored again in its `old` and `new` alone, where the notes allowed keeping the anchored text or naming the row; it named the row in its account; the second confirmer returned it as a stop, the report measured the table (four lines, that row alone, held) and gives the path line. (2) ELEVEN LINES STARTED DETACHED with nohup from a foreground command (the first confirmer 4, the second fixer 2, the second confirmer 5), each waited for by its agent. (3) The first confirmer worked under two temp roots of its own. NOT SEEN in any command: a real claude start, a `git config` without --file, a signal to a process, a removal fed from a pattern, a copy of a worktree, a git write in the worktree or the main checkout beside the unit tool's marks. Nothing of the run is left under /tmp at the report's end.",
   "proposed_resolution": "No row of the product. The standing notes already forbid a detached start and a line off the unit's lines; for the close-out's record."
+ },
+ {
+  "id": "ORCH-2225",
+  "origin": "the report of co-final-spec-35, taken by a fork of the orchestrating session on 2026-12-09",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_9621a7cd-b1f (task wye6zduxg) of the spec round co-final-spec-35: two fixers and two confirmers (process; no product line)",
+  "problem": "THE RUN'S PROCESS, read from its four transcripts by counts and command lines alone (U/.check/co-final-spec-35-report/out/process-scan.txt): 333 tool calls, 238 Bash commands. (1) BOTH FIXERS RECORDED ORCH-1736 AS FIXED WHERE THE NEXT CONFIRMER MEASURED OTHERWISE: the first record rests on three measures its confirmer found false (the held-in-parts form, the escaped opener, the interior here-string); the second records part (2) fixed with a sentence whose condition is wrong. (2) THE SECOND FIXER CUT FACTS TO MAKE ROOM, against the rider's last sentence and the first point of the notes' head (where a sentence does not fit the fixer stops with the count; no fact is cut): about 650 bytes of instances left the first round's sentences so that the corrections fit under the lint's cap; it said so in its record and stopped for the page's size only afterwards, at the cap to the byte. (3) Six starts detached from a foreground command; ten rm -rf of the agents' own temp roots. NOT SEEN: a git config without --file, a real claude program, a copy of a worktree, a git write outside the agents' own play worlds.",
+  "proposed_resolution": "For the record of the close-out's process; nothing is built. The page's words are settled by the report (U/.orch/co-final-spec-35-join/report/words-proposed-by-the-report.txt) and the orchestrating session's word on it."
+ },
+ {
+  "id": "ORCH-2226",
+  "origin": "the report of co-final-spec-35, taken by a fork of the orchestrating session on 2026-12-09",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "hooks",
+   "rules"
+  ],
+  "where": "rewrite/spec/topics/bash-destructive-limit.md (its head sentence on the merge guard; since spec call 35 also the sentences on a shell fed by a here-string) and, if the orchestrating session rules the move, rewrite/spec/topics/bash-destructive-fed-shells.md; behind the stacking of round co-final-product-426",
+  "problem": "ONCE ROUND co-final-product-426 IS STACKED THE HEAD SENTENCE OF THE DESTRUCTIVE RULE'S LIMIT NAMES ONE OF TWO REFUSALS OF THE MERGE GUARD. The sentence spec call 35 wrote says that a command holding a here-document outside the grammar's top level is refused whole by the merge guard before this rule's reading counts for a person, and that what follows says what this rule itself reads. Round co-final-product-426 (ORCH-2193, the director's answers on USER rows 153 and 154) makes the merge guard refuse whole, for every caller, a shell that takes its commands from its standard input: a here-string, a pipe, a redirected file. From that stacking on, the page's sentences on a shell fed by a here-string (what refuses, what passes: the stored download, the word held in parts, the descriptor-spelled standard input, the shells the rule does not know as one behind a pipe) speak of the destructive rule's own reading alone, and a person meets the merge guard's refusal first; the head sentence does not say so. Read from the round's ruling and its first fixer's return; not played (the round is not stacked).",
+  "proposed_resolution": "One sentence at the head of the page (and of the fed-shells page, if it stands), written in a spec call behind the stacking of co-final-product-426 and read first against what that base answers: the merge guard refuses whole a command that holds a here-document outside the grammar's top level AND a shell that takes its commands from its standard input; what follows says what this rule itself reads. The rider: U/.orch/co-final-spec-35-join/for-leftovers/rider-orch-NNN2-the-head-of-the-destructive-rules-limit-names-one-of-two-merge-guard-refusals-once-426-is-stacked.txt."
  }
 ]
