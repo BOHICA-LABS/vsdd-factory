@@ -1,0 +1,80 @@
+[
+ {
+  "id": "ORCH-2057",
+  "outcome": "fixed",
+  "what_was_done": "The checkpoint page says that in the one healing case a hub-level ingest checkpoint answers `notes` beside `ok` true, naming the members baselined by the records the run took, that the key stands outside the checkpoint-result schema and that a hub's first close holds none (read by the report against state/surveys/ingest.py::checkpoint_closure on a lay over the stack's top; the landed tests of the healing checkpoint green there). TO MAKE ITS ROOM, by the orchestrating session's ruling: the section Shipped scripts only (decision D36) moved word for word to rewrite/spec/rules/script-origin.md under the heading At the checkpoint (decision D36): equal under white space by the report's check; one link sentence stands in its place. THE WHOLE SUITE OF THE JOINED TREE be6c4afcc7b475050ca5e2a1396fd529e65fa956 (co-final-spec-34-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33167, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "where": "rewrite/spec/commands/checkpoint.md (15,977 bytes); rewrite/spec/rules/script-origin.md (11,927 bytes); spec round, no test; spec_lint 0 problems"
+ },
+ {
+  "id": "ORCH-1618",
+  "outcome": "fixed",
+  "what_was_done": "Decision D7's bullet on the checkpoint page says what the `next` names beside `blocked`: the route answers an open blocked.<frame> of the open cycle with the person's line `the decisions: <ids>` and the ids in args.decisions (the rule is ORCH-1516's), for a frame whose unit is the frame's own name (not wave, story or spike): read by the report against state/route.py::_held_by_decision and ::_open_blocked_frames; the landed tests of that route green on the lay. THE WHOLE SUITE OF THE JOINED TREE be6c4afcc7b475050ca5e2a1396fd529e65fa956 (co-final-spec-34-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33167, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "where": "rewrite/spec/commands/checkpoint.md (decision D7's bullet); spec round, no test"
+ },
+ {
+  "id": "ORCH-2039",
+  "outcome": "fixed",
+  "what_was_done": "THE SENTENCE OF WHAT THE REDACTOR MASKS, as the product behaves since co-final-product-419, stands in the paragraph Hygiene of the event log's page: a secret-bearing header's value is masked from behind its colon to the quote that closes its argument, else to its line's end; the token formats are read over the text as it came, so that the scheme word `Bearer` (so capitalised), white space and sixteen or more token characters are masked together. The second pass narrowed the first's wording to the code (co-final-spec-34-C1-2). Played by the report on the lay through vsdd.events.redact with made-up values that are never printed: nine cells as the sentence says. NOT THIS ROW'S AND NOT WRITTEN: the sentence of the named limit H76 (what the redactor does not reach), which a second rider of the same id carries: it is ORCH-2222. THE WHOLE SUITE OF THE JOINED TREE be6c4afcc7b475050ca5e2a1396fd529e65fa956 (co-final-spec-34-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33167, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "where": "rewrite/spec/topics/event-log.md (Hygiene; 5,018 bytes); spec round, no test"
+ },
+ {
+  "id": "ORCH-2009",
+  "outcome": "fixed",
+  "what_was_done": "The two cuts of the checkpoint page went back as the base 63febf416afdc3ec055844708d8d2f6350a0ce08 said them: the source [[record:decision]] of the quoted digest sentence, and the sentence of decision D7's bullet that states the one-reading rule's effect (read by the report against state/surveys/steps.py::_answer_one_reading). The three cuts of the story-deliver page stood on the round's base already. THE WHOLE SUITE OF THE JOINED TREE be6c4afcc7b475050ca5e2a1396fd529e65fa956 (co-final-spec-34-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33167, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "where": "rewrite/spec/commands/checkpoint.md; spec round, no test"
+ },
+ {
+  "id": "co-final-product-332-C2-4",
+  "outcome": "fixed",
+  "what_was_done": "The stops page names the delivery's refusal with no commit above its base: the third case in the definition of `stuck`, and beside `One such stop is not retried` the sentence that a retry does not cure it while the branch holds no commit above its base, that the checkpoint opens blocked.<story> at once in the local and in the pull-request mode, and that a branch whose commits merge to nothing opens it at once under the local squash delivery alone (the rider's words; the landed tests of co-final-product-332 green on the lay). The second pass placed the third case at the head of the definition's parenthesis so that the landed row B9-gloss-sentence-dropped stands once again (co-final-spec-34-C1-1). THE WHOLE SUITE OF THE JOINED TREE be6c4afcc7b475050ca5e2a1396fd529e65fa956 (co-final-spec-34-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33167, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "where": "rewrite/spec/topics/human-stops.md (16,375 bytes: nine bytes of room, see ORCH-2221); spec round, no test"
+ },
+ {
+  "id": "co-final-spec-34-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The first pass wrote the third `stuck` case inside the anchor of the landed row next/tests/unit/fix_blocked_step_opens_breaks.json::B9-gloss-sentence-dropped, whose `old` then stood 0 times (the rows lint read red on the first mark). The second pass moved the clause to the head of the same parenthesis: the row's `old` stands once, no test file and no table was changed; the rows lint is green on the last mark and on the lay, and the report played the eight landed rows anchored on the round's pages on the lay: 8 of 8 red under their break and green put back. THE WHOLE SUITE OF THE JOINED TREE be6c4afcc7b475050ca5e2a1396fd529e65fa956 (co-final-spec-34-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33167, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "where": "rewrite/spec/topics/human-stops.md; no file off the round's lines"
+ },
+ {
+  "id": "co-final-spec-34-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The rider's sentence said `a scheme word` where the only token format with a scheme word is the capitalised `Bearer`: the second pass wrote `the scheme word `Bearer` (so capitalised)`; the report's play holds the lower-case word and fifteen characters as not masked by that format. THE WHOLE SUITE OF THE JOINED TREE be6c4afcc7b475050ca5e2a1396fd529e65fa956 (co-final-spec-34-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33167, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "where": "rewrite/spec/topics/event-log.md (Hygiene)"
+ },
+ {
+  "id": "co-final-product-332-r3-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "PARTLY: `trailer, nothing else` (decision D6's exclusivity, 14 bytes) is back on the story-deliver page, which then stands at 16,383 of the lint's 16,384 bytes. STILL OWED of this entry: `and refuses, changing nothing, when it would overwrite one` in step 2 of the local mode (19 bytes) and the seven words alone of the rider's list (W). The round stopped with the count, as its notes order: no sentence was shortened and no fact cut. The room and the rest ride ORCH-2219. THE WHOLE SUITE OF THE JOINED TREE be6c4afcc7b475050ca5e2a1396fd529e65fa956 (co-final-spec-34-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33167, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "where": "rewrite/spec/commands/story-deliver.md (16,383 bytes); U/.orch/co-final-spec-34-join/for-leftovers/ (the rider of ORCH-2219)"
+ },
+ {
+  "id": "ORCH-2141",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT FIXED (the second fixer's record calls it fixed: that word is false; the last confirmer returned it and the report read the page): the push table still says `a plain push (`-u`)` where delivery/remote.py::_push_argv adds `-u` only while the branch has no upstream (33 bytes), and the three pointers `(see \"What it refuses\")`, `for the link` and `of every project` are absent (54 bytes); its fourth part (`vsdd init` sets it where a remote stands) stood before the round. The page has one byte of room. The room and the rest ride ORCH-2219. THE WHOLE SUITE OF THE JOINED TREE be6c4afcc7b475050ca5e2a1396fd529e65fa956 (co-final-spec-34-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33167, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "where": "rewrite/spec/commands/story-deliver.md (16,383 bytes); U/.orch/co-final-spec-34-join/for-leftovers/ (the rider of ORCH-2219)"
+ },
+ {
+  "id": "ORCH-2219",
+  "outcome": "left-for-builder",
+  "what_was_done": "The rest of co-final-product-332-r3-C2-1 and of ORCH-2141 under a number of its own (an id a round has taken is not taken again): 106 bytes of restorations and the words of (W), behind a move word for word that makes the room (the paragraph `With team use on or off:` to rewrite/spec/topics/team-delivery.md, about 590 bytes freed; the orchestrating session's to rule). Its rider stands in for-leftovers/ and is placed by the stacking. THE WHOLE SUITE OF THE JOINED TREE be6c4afcc7b475050ca5e2a1396fd529e65fa956 (co-final-spec-34-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33167, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "where": "rewrite/spec/commands/story-deliver.md; rewrite/spec/topics/team-delivery.md"
+ },
+ {
+  "id": "ORCH-2220",
+  "outcome": "left-for-builder",
+  "what_was_done": "The run's process, no row of the product: 297 tool calls, 235 Bash commands; seven lines started detached; each agent removed its own temp root by rm -rf where the rule queues it; the second fixer's record calls ORCH-2141 fixed. Not seen: a real claude program, a worktree copy, a removal by pattern, a git config, a git write beside the two marks, a signal. THE WHOLE SUITE OF THE JOINED TREE be6c4afcc7b475050ca5e2a1396fd529e65fa956 (co-final-spec-34-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33167, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "where": "the run wf_fcb2b07f-fbf (task wiei1rzng); U/.check/co-final-spec-34-report/out/transcripts-scan.txt"
+ },
+ {
+  "id": "ORCH-2221",
+  "outcome": "left-for-builder",
+  "what_was_done": "The stops page stands nine bytes under the lint's limit while round co-final-product-441 (ORCH-944) and the rider of ORCH-2203 each owe it a sentence: a move word for word makes the room (the body of its section Feature flags, 404 bytes, to rewrite/spec/topics/feature-flags.md, about 310 bytes freed; the orchestrating session's to rule). Its rider stands in for-leftovers/ and is placed by the stacking. THE WHOLE SUITE OF THE JOINED TREE be6c4afcc7b475050ca5e2a1396fd529e65fa956 (co-final-spec-34-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33167, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "where": "rewrite/spec/topics/human-stops.md (16,375 bytes); rewrite/spec/topics/feature-flags.md"
+ },
+ {
+  "id": "ORCH-2222",
+  "outcome": "left-for-builder",
+  "what_was_done": "The sentence of the named limit H76 (what the redactor does not reach) stands on no page: the older rider of ORCH-2039 was passed over at the cuts of spec calls 34 and 35 and its id reads fixed by the other rider. It gets a number of its own; its rider (the older one word for word below the head lines) stands in for-leftovers/ and is placed by the stacking; the older file is moved out of U/.orch/leftovers by the orchestrating session's hand. THE WHOLE SUITE OF THE JOINED TREE be6c4afcc7b475050ca5e2a1396fd529e65fa956 (co-final-spec-34-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33167, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "where": "rewrite/spec/topics/event-log.md; rewrite/spec/commands/hooks-selftest.md; U/.orch/leftovers/named-limits-of-1-0/LIST.txt (H76)"
+ }
+]

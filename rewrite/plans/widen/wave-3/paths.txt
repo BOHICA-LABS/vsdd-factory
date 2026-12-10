@@ -10455,3 +10455,10 @@ fix-rlimit-as-macos  own  next/tests/unit/test_fix_rlimit_as_macos.py
 fix-rlimit-as-macos  own  next/tests/unit/fix_rlimit_as_macos_breaks.json
 fix-rlimit-as-macos  own  rewrite/findings/outcomes/fix-rlimit-as-macos*.json
 fix-rlimit-as-macos  own  rewrite/findings/sources/extra-fix-rlimit-as-macos*.json
+
+# co-final-product-433, ONE PATH LINE OWED (the report of round co-final-product-433, 2026-12-09): the round's second fixer anchored again, in its `old` and `new`
+# alone, the landed row orch-710-the-members-title-dropped of a table off the unit's lines; the row's anchor is the member loop's title line of gates/gate_spec.py,
+# which the cure of co-final-product-433-C1-1 rewrote (the title goes through plan_checks.member_titled). Nothing else of that table moved (41 rows before and
+# after; four lines of the file differ: that row's `old` and `new`). The table's unit, co-final-product-85, is landed; nobody at work holds the file
+# (U/.orch/sweeps/holders_of.py at the report's minute: changed in the worktree of co-final-product-433 alone; no path line of a unit that stands or is to be cut).
+co-final-product-433  hunk next/tests/unit/co_final_product_85_breaks.json

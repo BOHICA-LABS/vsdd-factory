@@ -1,0 +1,26 @@
+[
+ {
+  "id": "ORCH-1865",
+  "outcome": "fixed",
+  "what_was_done": "THE INGEST CHAIN'S EXTRACTION REVIEW IS HANDED NO PATH BEHIND THE HOLDOUT WALL. In next/plugins/vsdd-factory/workflows/ingest.js::chain the analyze step's artifacts reach the chain's review (the adversary, whom the wall denies) only as the review loop's own mask shows them (shownPath, ORCH-1776's reading); every shown artifact is named as before. Measured by the report through the landed ingest harness on exports of the base and of the last mark, 177 worlds a tree (36 kept walled spellings each beside the analysis file and alone, the fixer's five together, six kept ordinary paths, the harness's 46 kept scenarios with and without the four spellings on every analysis step they run, gap chunks' chains among them): a walled spelling in any call's task text: 368 on the base, all in the adversary's review tasks, 0 on the mark; a shown item lost: 0; call names, agent types, end status, result and contract problems equal in 177 of 177 worlds; the 46 kept scenarios equal in every task text. The generated manifest row of ingest (hooks/workflow-scripts.toml) is the build's own. Tests: tests/workflows/co_final_product_432_chain_review_items.test.mjs (red on the base: 2 of 3), tests/unit/test_co_final_product_432_round.py; rows chain-review-items-unmasked and chain-review-items-empty-mask-fallback of tests/unit/co_final_product_432_breaks.json (2 of 2 held). THE WHOLE SUITE OF THE JOINED TREE bce1e98570fb419cf8d6028bc3d97b6049bb791d (co-final-product-432-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33167, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "where": "next/plugins/vsdd-factory/workflows/ingest.js; next/plugins/vsdd-factory/py/vsdd/hooks/workflow-scripts.toml; next/tests/workflows/co_final_product_432_chain_review_items.test.mjs; next/tests/unit/test_co_final_product_432_round.py; next/tests/unit/co_final_product_432_breaks.json"
+ },
+ {
+  "id": "co-final-product-432-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "WHERE THE MASK SHOWS NONE OF THE ARTIFACTS, THE CHAIN'S OWN ITEMS STAND. The first pass's cure left the review an empty list when every artifact of the analysis step was walled (`The items to review: []`), so that an extraction could converge with nothing examined; the second pass keeps the chain's own items there (the module's analysis file, or the gap chunk's files), the same rule as for a step that returns no artifact. Played by the report on three trees with the four spellings alone: the base names the four walled paths, the first mark names nothing, the last mark names the chain's analysis file; in 38 review tasks whose base items were all walled the mark names exactly what its world without artifacts names. The page's part of the entry: the sentence the fixers wrote on rewrite/spec/workflows/ingest.md, a page on no line of the unit, left the unit by the orchestrating session's word of 21:47 on 2026-12-09 (the page stands at the base's bytes; the record: rewrite/findings/outcomes/co-final-product-432-words.json in the sealed commit) and rides ORCH-2214. THE WHOLE SUITE OF THE JOINED TREE bce1e98570fb419cf8d6028bc3d97b6049bb791d (co-final-product-432-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33167, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "where": "next/plugins/vsdd-factory/workflows/ingest.js; next/tests/workflows/co_final_product_432_chain_review_items.test.mjs; next/tests/unit/co_final_product_432_breaks.json"
+ },
+ {
+  "id": "ORCH-2214",
+  "outcome": "left-for-builder",
+  "what_was_done": "THE PAGE'S SENTENCE ON THE CHAIN REVIEW'S ITEMS IS NOT IN THE UNIT: laid over the stack's top the page rewrite/spec/workflows/ingest.md would hold 16,677 of the lint's 16,384 bytes (co-final-spec-33 added 308 bytes one level above the unit's base); the sentence stands word for word in the rider and waits for a spec call that carries a move for the room (113 bytes free, 406 needed; the rider proposes the paragraph of the section `What the baseline is for` that begins `Every later cycle` to rewrite/spec/records/baseline.md). THE WHOLE SUITE OF THE JOINED TREE bce1e98570fb419cf8d6028bc3d97b6049bb791d (co-final-product-432-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33167, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "where": "rewrite/spec/workflows/ingest.md"
+ },
+ {
+  "id": "ORCH-2215",
+  "outcome": "left-for-builder",
+  "what_was_done": "THE RUN'S PROCESS (no row of the product): 202 Bash commands by four agents; the first fixer changed a page on no line of the unit and no seat read the page's room against the stack; four lines started detached, each waited for; nothing else of the named kinds was found and the run left nothing under /tmp. THE WHOLE SUITE OF THE JOINED TREE bce1e98570fb419cf8d6028bc3d97b6049bb791d (co-final-product-432-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33167, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "where": "the run wf_39ab24aa-6f5 of round co-final-product-432 (process)"
+ }
+]
