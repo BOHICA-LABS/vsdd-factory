@@ -1,0 +1,133 @@
+[
+ {
+  "id": "c412-scenario-owed-grant",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "old": "    if _person_pass_stands(ctx) \\\n            or (bool(stamp) and not _scenario_record_stands(ctx, stamp)):",
+  "new": "    if _person_pass_stands(ctx):",
+  "tests": [
+   "tests/unit/test_co_final_product_412_round.py::test_the_owed_scenario_loop_keeps_its_pass_after_the_grant_is_spent",
+   "tests/unit/test_co_final_product_412_round.py::test_the_owed_loop_on_the_failed_road_keeps_its_pass"
+  ],
+  "why": "While a settlement owes the scenario loop its end and no run has replayed it, the count is the granted one whether or not the person's grant still stands: the owed loop keeps one pass until a run has played it (co-final-product-374-r3-C1-1)."
+ },
+ {
+  "id": "c412-feature-stage-twin",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "old": "    return FEATURE_SCENARIOS_REDO \\\n        if ctx.frame.workflow == \"feature\" else SCENARIOS_REDO",
+  "new": "    return SCENARIOS_REDO",
+  "tests": [
+   "tests/unit/test_co_final_product_412_round.py::test_feature_revise_of_the_scenarios_owes_the_scenario_review"
+  ],
+  "why": "The feature frame's stage set is read by the frame: a settled revise that names the scenarios or a stage the feature workflow lists before them owes the scenario loop its end as the spec frame's does (ORCH-2177)."
+ },
+ {
+  "id": "c412-passes-used-cycle",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py",
+  "old": "    records = steps.steps_list(project, workflow=workflow, subject=subject)\n    if cycle:\n        records, _kept_at, _skipped, _holds = _cycle_scope(project, records, cycle)",
+  "new": "    records = steps.steps_list(project, workflow=workflow, subject=subject)",
+  "tests": [
+   "tests/unit/test_co_final_product_412_round.py::test_the_counter_reads_the_judged_cycle_alone"
+  ],
+  "why": "The passes counter counts the judged cycle's own (run, pass) pairs, scoped as _compute scopes its records; another cycle's passes stay unread (ORCH-2018)."
+ },
+ {
+  "id": "c412-rounds-used-assembly-cycle",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py",
+  "old": "        passes_used(project, subject, workflow=workflow, cycle=cycle),\n        _closure_rounds_used(project, subject, workflow, cycle),\n        _given_plus_own(project, subject, workflow, cycle),\n    )",
+  "new": "        passes_used(project, subject, workflow=workflow),\n        _closure_rounds_used(project, subject, workflow),\n        _given_plus_own(project, subject, workflow),\n    )",
+  "tests": [
+   "tests/unit/test_co_final_product_412_round.py::test_the_counter_reads_the_judged_cycle_alone"
+  ],
+  "why": "Every term of the largest — the pass pairs, the stored closure's figure, the recorded figure plus its own passes, and the loop-1 verdicts of _compute — reads the judged cycle's own records where the read names it (ORCH-2018)."
+ },
+ {
+  "id": "c412-closure-form-cycle",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py",
+  "old": "        \"rounds_used\": rounds_used(project, subject, workflow=workflow, cycle=cycle),\n        \"outcome\": computed[\"outcome\"],\n        \"advisory\": len(computed[\"advisory\"]),\n        \"dismissed\": len(computed[\"dismissed\"]),\n        \"waived\": len(waivers_in_cycle(project, subject, cycle, key=subject))\n        if cycle else len(waivers(project, subject)),",
+  "new": "        \"rounds_used\": rounds_used(project, subject, workflow=workflow),\n        \"outcome\": computed[\"outcome\"],\n        \"advisory\": len(computed[\"advisory\"]),\n        \"dismissed\": len(computed[\"dismissed\"]),\n        \"waived\": len(waivers(project, subject)),",
+  "tests": [
+   "tests/unit/test_co_final_product_412_round.py::test_the_counter_reads_the_judged_cycle_alone"
+  ],
+  "why": "The closure a judged cycle stores carries the judged cycle's own count of rounds and its own waivers, not every cycle's (ORCH-2018)."
+ },
+ {
+  "id": "c412-counters-row-cycle",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "old": "            rounds = verdicts.rounds_used(\n                ctx.root, read_at,\n                workflow=ctx.frame.workflow,\n                **(_cycle_kw(ctx) if ctx.frame.workflow in JUDGED else {}))",
+  "new": "            rounds = verdicts.rounds_used(\n                ctx.root, read_at,\n                workflow=ctx.frame.workflow)",
+  "tests": [
+   "tests/unit/test_co_final_product_412_round.py::test_the_counter_reads_the_judged_cycle_alone"
+  ],
+  "why": "The survey hands the review loop's script the judged cycle's own count as rounds_used (ORCH-2018)."
+ },
+ {
+  "id": "c412-scenario-rounds-cycle-hand",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "old": "    rounds = verdicts.rounds_used(ctx.root, \"scenarios\", workflow=workflow,\n                                  **_cycle_kw(ctx))",
+  "new": "    rounds = verdicts.rounds_used(ctx.root, \"scenarios\", workflow=workflow)",
+  "tests": [
+   "tests/unit/test_co_final_product_412_round.py::test_the_scenario_counter_reads_the_judged_cycle_alone"
+  ],
+  "why": "The scenarios counter is the judged cycle's own count; a hotfix cycle's scenario pass at the same workflow and subject stays out of it (ORCH-2018)."
+ },
+ {
+  "id": "c412-own-loop-at-cap-cycle",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "old": "        rounds = verdicts.rounds_used(ctx.root, read_at,\n                                      workflow=ctx.frame.workflow,\n                                      **_cycle_kw(ctx))",
+  "new": "        rounds = verdicts.rounds_used(ctx.root, read_at,\n                                      workflow=ctx.frame.workflow)",
+  "tests": [
+   "tests/unit/test_co_final_product_412_round.py::test_the_own_loop_at_cap_reads_the_judged_cycle"
+  ],
+  "why": "The cap road of the frame's own review loop is read at the judged cycle's own count; another cycle's passes at the same workflow and subject do not put a loop under its cap at its cap (ORCH-2018)."
+ },
+ {
+  "id": "c412-scenario-stamp-ended",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "old": "            or (bool(stamp) and not _scenario_record_stands(ctx, stamp)):",
+  "new": "            or bool(stamp):",
+  "tests": [
+   "tests/unit/test_co_final_product_412_round.py::test_the_owed_scenario_loop_keeps_its_pass_after_the_grant_is_spent"
+  ],
+  "why": "The owed half ends when a run of the cycle has replayed the loop: the granted count stands only until the played pass, and the raw count is read again at or past the cap (co-final-product-412-C1-2)."
+ },
+ {
+  "id": "c412-waived-cycle",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py",
+  "old": "        \"waived\": len(waivers_in_cycle(project, subject, cycle, key=subject))\n        if cycle else len(waivers(project, subject)),",
+  "new": "        \"waived\": len(waivers(project, subject)),",
+  "tests": [
+   "tests/unit/test_co_final_product_412_round.py::test_the_closure_counts_the_judged_cycle_s_waivers"
+  ],
+  "why": "The closure a judged cycle stores counts its own and the closed cycles' waivers; a waiver settled in an open cycle beside it stays out of the form (ORCH-2018)."
+ },
+ {
+  "id": "c412-closure-rounds-cycle",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py",
+  "old": "    closure = (closure_read(project, cycle, workflow, subject) if cycle\n               else closure_find(project, workflow, subject))\n    if closure is None:",
+  "new": "    closure = closure_find(project, workflow, subject)\n    if closure is None:",
+  "tests": [
+   "tests/unit/test_co_final_product_412_round.py::test_the_stored_closure_figure_is_the_judged_cycle_s"
+  ],
+  "why": "The stored figure the counter reads is the judged cycle's own closure's; with a cycle named the read does not walk every open cycle's records (ORCH-2018)."
+ },
+ {
+  "id": "c412-given-plus-own-cycle",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py",
+  "old": "        if cycle and str(record.get(\"cycle\", \"\")) != cycle:\n            continue  # this unit's records, not another cycle's (ORCH-2018)\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_co_final_product_412_round.py::test_the_given_figure_is_the_judged_cycle_s"
+  ],
+  "why": "The figure a survey recorded on a run record plus that run's own passes is read over the judged cycle's runs alone; another cycle's recorded figure stays out of it (ORCH-2018)."
+ },
+ {
+  "id": "c412-closure-form-base-read",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py",
+  "old": "    closure = (closure_read(project, cycle, workflow, subject) if cycle\n               else closure_find(project, workflow, subject)) or {}",
+  "new": "    closure = closure_find(project, workflow, subject) or {}",
+  "tests": [
+   "tests/unit/test_co_final_product_412_round.py::test_the_closing_cycle_s_verdict_stores_beside_an_open_hotfix"
+  ],
+  "why": "The form's base is read from the judged cycle's own closure record; the read over every open cycle finds the records of several cycles beside an open hotfix and refuses the store the checkpoint asks for (co-final-product-412-C1-1)."
+ }
+]

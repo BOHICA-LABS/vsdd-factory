@@ -1,0 +1,62 @@
+[
+ {
+  "id": "co-final-product-412-C1-1",
+  "origin": "co-final-product-412, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py::_closure_form",
+  "problem": "The judged cycle's closure form still reads every open cycle's closure. _closure_form calls closure_find(project, workflow, subject) for `base` on every workflow, even when summary hands it the judged cycle. `base` is used only by the story workflow. closure_find raises DecisionRefused ambiguous_unit when two open cycles hold a closure for the unit. Measured through the real commands in a scratch export of the mark. Start from landed world (8) of tests/unit/test_fix_feature_close_packet.py::test_a_hotfix_beside_an_open_standard_cycle_closes_clean: the hotfix closes with status done, and cycles_open is still ['feature-1', 'hotfix-1'], the hotfix holding its own feature closure. Then the person settles `spec revise` on feature-1, the next survey's run plays the review pass again, and its checkpoint answers exit 1 with `the review verdict could not be stored in the closure: feature. has closure records in feature-1, hotfix-1` (status needs_human, decisions ['spec']). The closure keeps its stale verdict. The base 59f1523c answers exactly the same, so this is not caused by the fix: the fix removed the second raise of the same read (::_closure_rounds_used) and left this one. The case is on the path of ordinary use: a hotfix beside an open standard feature cycle, then a revise of the standard cycle.",
+  "proposed_resolution": "In verdicts.py::_closure_form, read the closure only where `base` is used, or read the judged cycle's own closure where a cycle is named: closure = (closure_read(project, cycle, workflow, subject) if cycle else closure_find(project, workflow, subject)) or {}, or skip the read when workflow != 'story'. With no cycle named every answer stays as today. Test, in next/tests/unit/test_co_final_product_412_round.py: world (8), then the standard cycle's revise and a pass; the checkpoint exits 0 and the stored closure verdict is the judged cycle's own. Break row: the closure_find read restored. Before building, the orchestrating session rules whether this round carries it, because co-final-product-302 shares verdicts.py and the entries' texts do not name this line.",
+  "packages": ["G3"],
+  "on_slice_path": true
+ },
+ {
+  "id": "co-final-product-412-C1-2",
+  "origin": "co-final-product-412, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py::_scenario_rounds",
+  "problem": "The half of the owed-grant condition that ends the owing has no test that fails on its break. That half is `not _scenario_record_stands(ctx, stamp)`: the played pass ends the owing, the bound 'the owed loop gains one pass and no second'. The break `or bool(stamp):`, in place of `or (bool(stamp) and not _scenario_record_stands(ctx, stamp)):`, passed all 71 tests of test_co_final_product_412_round.py, test_fix_review_data.py, test_fix_spec_closes_on_failed_scenarios.py and test_co_final_product_374_round.py. The behaviour itself is right. In the worlds the confirmer played (road 1; road 1 with the played pass's run ending failed; the feature frame's capped loop), the count after the played pass reads 4, the raw count, and the checkpoint opens `spec`, which lifts the settlement. So no test separates the guard.",
+  "proposed_resolution": "In next/tests/unit/test_co_final_product_412_round.py, road 1: after run c stores the owed scenario pass and before its checkpoint, read the count the next survey would hand, row_stages._scenario_rounds for the judged cycle. Assert the raw count (4), at or past the cap. Break row in co_final_product_412_breaks.json: `or bool(stamp):`.",
+  "packages": ["W5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-412-C1-3",
+  "origin": "co-final-product-412, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_412_round.py",
+  "problem": "The round's tests do not follow the round's ruling for later stamps and real commands. The ORCH-2018 rider says the hotfix's run begins in a later second 'by a stamp given to run_open, never a sleep'. _hotfix_with_pass_copies and test_the_scenario_counter_reads_the_judged_cycle_alone instead call time.sleep(1.2) before run_open, although run_open takes `now=`. test_the_own_loop_at_cap_reads_the_judged_cycle asks row_stages._own_loop_at_cap through a SimpleNamespace ctx, not through the real survey or checkpoint.",
+  "proposed_resolution": "Pass run_open a `now=` stamp one second after the judged run's start and drop those two sleeps. Reach the cap road through the real checkpoint or survey where a world allows it; where none does, say so in the test's docstring.",
+  "packages": ["W5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-412-C1-4",
+  "origin": "co-final-product-412, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py::_scenarios_redo",
+  "problem": "The new docstring makes a 'never' claim that no test holds: 'the stage names of its set never match a feature/story settlement's stage, so the reader's answer is the base's'. The workflows it covers are plan and ingest, which get SCENARIOS_REDO, and the claim speaks of feature and story settlements, which is not what it covers. The ruling of 00:24 on 2026-12-09 (ORCH-1955) says such a comment is held by a test named beside it, or is not written.",
+  "proposed_resolution": "Reword the docstring to state only what holds: every workflow but feature reads SCENARIOS_REDO, the base's set, so their answers are the base's. Or name a test that holds the claim.",
+  "packages": ["W5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-412-C1-5",
+  "origin": "co-final-product-412, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py::_stuck_lines; next/plugins/vsdd-factory/py/vsdd/state/story_unit.py (verdicts.rounds_used(root, story))",
+  "problem": "Two callers of the rounds counter outside this round's lines still name no cycle. packet.py::_stuck_lines (verdicts.rounds_used and verdicts.passes_used at lines 290, 291, 341 and 342) and story_unit.py line 407 call them without a cycle, so beside an open hotfix cycle whose run holds passes at the same workflow and subject, a stuck unit's packet states the pooled counts. These files are not this round's, and the rider names them for the orchestrating session. The fixer reports the same.",
+  "proposed_resolution": "packet.py::_stuck_lines hands the judged cycle (row_stages._cycle_kw(ctx), or the run record's own cycle) to verdicts.rounds_used and verdicts.passes_used. Test: a stuck feature unit beside an open hotfix cycle whose run holds one copied pass; the packet's line states the judged cycle's own counts. Break row: the keyword dropped. Settled by the round that holds packet.py.",
+  "packages": ["W5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-412-C1-6",
+  "origin": "co-final-product-412, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/commands/checkpoint.md",
+  "problem": "The page now says less than the code does. Its sentence is 'In `spec` and `feature` the row's `review` stands past a settled `revise`, `hold` or `direct` ... `scenarios` too, past one naming it.' It names only the spec frame's stage. Since ORCH-2177, a feature-frame settlement naming `evolve-scenarios`, or a stage the feature workflow lists before it, also holds the close until a scenario review of a later run stands. The page is not on this round's lines, and the rider leaves it to a spec round.",
+  "proposed_resolution": "A spec round adds the feature frame's half to the page, for example: 'In `feature`, the scenario review is owed the same way past a settlement naming `evolve-scenarios` or a stage the feature workflow lists before it (delta, story-draft, evolve, evolve-architecture, evolve-properties, evolve-clones, evolve-port).'",
+  "packages": ["W5"],
+  "on_slice_path": false
+ }
+]

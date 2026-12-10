@@ -280,8 +280,8 @@
  {
   "id": "wf-c2-3-counters-subject",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
-  "old": "    if perimeter:\n        try:\n            rounds = verdicts.rounds_used(\n                ctx.root, read_at,\n                workflow=ctx.frame.workflow)",
-  "new": "    if perimeter:\n        try:\n            rounds = verdicts.rounds_used(\n                ctx.root, ctx.subject or ctx.frame.workflow,\n                workflow=ctx.frame.workflow)",
+  "old": "    if perimeter:\n        try:\n            rounds = verdicts.rounds_used(\n                ctx.root, read_at,\n                workflow=ctx.frame.workflow,\n                **(_cycle_kw(ctx) if ctx.frame.workflow in JUDGED else {}))",
+  "new": "    if perimeter:\n        try:\n            rounds = verdicts.rounds_used(\n                ctx.root, ctx.subject or ctx.frame.workflow,\n                workflow=ctx.frame.workflow,\n                **(_cycle_kw(ctx) if ctx.frame.workflow in JUDGED else {}))",
   "tests": [
    "tests/unit/test_survey_build_frames.py::test_the_survey_counts_the_stored_passes"
   ],

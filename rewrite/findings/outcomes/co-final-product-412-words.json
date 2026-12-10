@@ -1,0 +1,14 @@
+[
+ {
+  "id": "co-final-product-412-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "WORDS ALONE, by the fork of the orchestrating session that took the round's report (levelled at 23:20 on 2026-12-09; the syntax tree without docstrings of next/plugins/vsdd-factory/py/vsdd/state/verdicts.py is the same before and after): the docstring of ::rebuilt no longer says what cannot be (the ORCH-1955 rule: a comment that says what cannot be is held by a test named beside it, or is not written); it says what the code does: the fallback reads the unscoped records, and ::_compute returns a rebuild whenever the cycle's scope skipped or held a record, so the fallback runs only over the records the scope kept.",
+  "test": "ruff clean; build --check current; the round's file and the rows lint on the words mark"
+ },
+ {
+  "id": "co-final-product-412-C2-2",
+  "outcome": "not-fixed",
+  "what_was_done": "PART (1) LEVELLED IN WORDS ALONE by the same fork (the syntax tree without docstrings of next/tests/unit/test_co_final_product_412_round.py is the same before and after): the docstring of test_the_closing_cycle_s_verdict_stores_beside_an_open_hotfix now describes the world the test builds (an open hotfix cycle that holds a feature closure of its own beside the standard cycle, built without playing the hotfix's checkpoint) and no longer says that it starts from the landed world (8) with the hotfix closed. PART (2) IS A STATEMENT OF A TEST AND NOT WORDS (in test_the_own_loop_at_cap_reads_the_judged_cycle the message of one assertion parses the survey's output where the checkpoint's was meant): it rides the unit's rider for the close-out's last tests pass.",
+  "test": "the round's file green on the words mark"
+ }
+]

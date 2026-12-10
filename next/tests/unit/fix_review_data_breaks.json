@@ -218,7 +218,7 @@
   {
     "id": "rider-clamp",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
-    "old": "    if _person_pass_stands(ctx):",
+    "old": "    if _person_pass_stands(ctx) \\\n            or (bool(stamp) and not _scenario_record_stands(ctx, stamp)):",
     "new": "    if False and _person_pass_stands(ctx):",
     "tests": [
       "tests/unit/test_fix_review_data.py::test_clamp_revise_on_spec_grants_one_pass_then_none"

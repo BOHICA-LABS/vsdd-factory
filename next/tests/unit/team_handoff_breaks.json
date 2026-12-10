@@ -292,7 +292,7 @@
   {
     "id": "wr10-given-plus-own-term",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py",
-    "old": "        _given_plus_own(project, subject, workflow),\n",
+    "old": "        _given_plus_own(project, subject, workflow, cycle),\n",
     "new": "",
     "tests": [
       "tests/unit/test_team_handoff_counts.py::test_c_rounds_given_plus_own_is_counted"

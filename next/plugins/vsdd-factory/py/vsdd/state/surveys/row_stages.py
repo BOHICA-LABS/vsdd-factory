@@ -351,7 +351,8 @@ def _own_loop_at_cap(ctx) -> bool:
     read_at, _waivers_at = _judge_subject(ctx)
     try:
         rounds = verdicts.rounds_used(ctx.root, read_at,
-                                      workflow=ctx.frame.workflow)
+                                      workflow=ctx.frame.workflow,
+                                      **_cycle_kw(ctx))
     except (StoreRefused, ValueError):
         return False
     if rounds < verdicts.cap_of(ctx.root, ctx.frame.workflow):
@@ -373,6 +374,28 @@ SCENARIOS_REDO = frozenset({
     "assessments", "scenarios",
 })
 
+#: The ``feature`` frame's twin of ``SCENARIOS_REDO`` (ORCH-2177): the
+#: stages the written feature workflow lists at or before
+#: ``evolve-scenarios`` (workflows/feature.js's ``todo`` walk, tied to this
+#: table by test_feature_scenarios_redo_ties_the_workflow_stages in
+#: tests/unit/test_co_final_product_412_round.py): a settlement naming one
+#: of them owes the feature frame's scenario loop its end the same way a
+#: ``spec`` frame's does.
+FEATURE_SCENARIOS_REDO = frozenset({
+    "delta", "story-draft", "evolve", "evolve-architecture",
+    "evolve-properties", "evolve-clones", "evolve-port", "evolve-scenarios",
+})
+
+
+def _scenarios_redo(ctx) -> frozenset:
+    """The stage set the frame's workflow owes: the ``spec`` workflow's
+    ``SCENARIOS_REDO`` or, in the ``feature`` frame, its twin
+    ``FEATURE_SCENARIOS_REDO`` (ORCH-2177). Every workflow but
+    ``feature`` reads ``SCENARIOS_REDO``, the base's set, so their
+    answers are the base's."""
+    return FEATURE_SCENARIOS_REDO \
+        if ctx.frame.workflow == "feature" else SCENARIOS_REDO
+
 
 def _scenarios_stands(ctx) -> bool:
     """Whether the scenario verdict's ``scenarios`` may stand in the done
@@ -393,8 +416,10 @@ def _scenarios_stands(ctx) -> bool:
 
 def _scenario_stamp(ctx) -> str:
     """The newest settled ``revise``, ``hold`` or ``direct`` that owes the
-    scenario loop its end — one naming ``scenarios`` or a stage the written
-    workflow lists before it (``SCENARIOS_REDO``) — or ``''`` where no
+    scenario loop its end — one naming ``scenarios`` or a stage the frame's
+    workflow lists before it (:func:`._scenarios_redo`: the ``spec``
+    workflow's ``SCENARIOS_REDO`` or the feature frame's
+    ``FEATURE_SCENARIOS_REDO``, ORCH-2177) — or ``''`` where no
     settlement stands or none names the loop (ORCH-1967;
     co-final-product-374-r2-C1-2). The newest settlement NAMING the loop:
     a later settlement that names another stage or none — a ``direct``
@@ -417,7 +442,7 @@ def _scenario_stamp(ctx) -> str:
     newest = ""
     for _qualified, record in records:
         stage = str((record.get("values") or {}).get("stage", "") or "review")
-        if stage not in SCENARIOS_REDO:
+        if stage not in _scenarios_redo(ctx):
             continue  # a settlement naming another stage or none is not owed
         settled = str(record.get("settled", "") or "")
         if settled > newest:
@@ -821,7 +846,8 @@ def _counters_row(ctx) -> None:
         try:
             rounds = verdicts.rounds_used(
                 ctx.root, read_at,
-                workflow=ctx.frame.workflow)
+                workflow=ctx.frame.workflow,
+                **(_cycle_kw(ctx) if ctx.frame.workflow in JUDGED else {}))
             if ctx.frame.workflow in ("wave", "verify") and _direct_stands(ctx):
                 # ORCH-40: while a person's direct stands, the counter is
                 # capped at the cap less one, so the granted pass fits
@@ -986,11 +1012,21 @@ def _person_pass_stands(ctx) -> bool:
 
 def _scenario_rounds(ctx, workflow: str) -> int:
     """The scenarios loop's count across runs (ORCH-258), the person's
-    granted pass applied to it as to ``rounds_used`` (ORCH-256 c)."""
+    granted pass applied to it as to ``rounds_used`` (ORCH-256 c). While a
+    settlement owes the loop its end and no run of the cycle has replayed
+    it since (:func:`._scenario_stamp`, :func:`._scenario_record_stands`),
+    the count is the granted one whether or not the person's grant still
+    stands: the owed loop keeps one pass until a run has played it, so the
+    written workflow's scenario loop plays the pass the hold line names
+    (co-final-product-374-r3-C1-1). The count is the judged cycle's own
+    (ORCH-2018)."""
     from .. import verdicts
 
-    rounds = verdicts.rounds_used(ctx.root, "scenarios", workflow=workflow)
-    if _person_pass_stands(ctx):
+    rounds = verdicts.rounds_used(ctx.root, "scenarios", workflow=workflow,
+                                  **_cycle_kw(ctx))
+    stamp = _scenario_stamp(ctx)
+    if _person_pass_stands(ctx) \
+            or (bool(stamp) and not _scenario_record_stands(ctx, stamp)):
         return verdicts.granted_rounds(rounds, verdicts.cap_of(ctx.root, workflow))
     return rounds
 

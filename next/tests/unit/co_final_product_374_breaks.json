@@ -87,7 +87,7 @@
  {
   "id": "r2-scenario-stamp-guard",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
-  "old": "        if stage not in SCENARIOS_REDO:\n            continue  # a settlement naming another stage or none is not owed",
+  "old": "        if stage not in _scenarios_redo(ctx):\n            continue  # a settlement naming another stage or none is not owed",
   "new": "        if False:\n            continue  # a settlement naming another stage or none is not owed",
   "tests": [
    "tests/unit/test_co_final_product_374_round.py::test_the_bound_hands_scenarios_past_settlements_that_do_not_name_them"
@@ -208,7 +208,7 @@
  {
   "id": "r2-scenario-stamp-newest-naming",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
-  "old": "    for _qualified, record in records:\n        stage = str((record.get(\"values\") or {}).get(\"stage\", \"\") or \"review\")\n        if stage not in SCENARIOS_REDO:\n            continue  # a settlement naming another stage or none is not owed\n        settled = str(record.get(\"settled\", \"\") or \"\")\n        if settled > newest:\n            newest = settled\n    return newest",
+  "old": "    for _qualified, record in records:\n        stage = str((record.get(\"values\") or {}).get(\"stage\", \"\") or \"review\")\n        if stage not in _scenarios_redo(ctx):\n            continue  # a settlement naming another stage or none is not owed\n        settled = str(record.get(\"settled\", \"\") or \"\")\n        if settled > newest:\n            newest = settled\n    return newest",
   "new": "    for _qualified, record in records:\n        settled = str(record.get(\"settled\", \"\") or \"\")\n        if settled > newest:\n            newest = settled\n    return newest if any(\n        str((record.get(\"values\") or {}).get(\"stage\", \"\") or \"review\")\n        in SCENARIOS_REDO\n        for _qualified, record in records\n        if str(record.get(\"settled\", \"\") or \"\") == newest) else \"\"",
   "tests": [
    "tests/unit/test_co_final_product_374_round.py::test_a_direct_behind_the_hold_keeps_the_scenario_loop_owed"

@@ -1374,13 +1374,19 @@ def _holdout_thresholds(root) -> dict:
     return out
 
 
-def passes_used(project, subject: str, *, workflow: str = "story") -> int:
+def passes_used(project, subject: str, *, workflow: str = "story",
+                cycle: str = "") -> int:
     """The number of distinct ``(run, pass)`` pairs of loop 1 that hold a
-    reviewer record, over every run."""
+    reviewer record, over every run. Where ``cycle`` names the cycle the
+    verdict judges, the records of that cycle's runs alone are counted, as
+    :func:`_compute` scopes them (the run record's own ``cycle`` is the one
+    definition, ORCH-2018); with no cycle named every count is today's."""
     from . import steps
 
     row = _row_of(workflow)
     records = steps.steps_list(project, workflow=workflow, subject=subject)
+    if cycle:
+        records, _kept_at, _skipped, _holds = _cycle_scope(project, records, cycle)
     classified = _classify(
         records,
         subject,
@@ -1398,11 +1404,14 @@ def passes_used(project, subject: str, *, workflow: str = "story") -> int:
     )
 
 
-def _closure_rounds_used(project, subject: str, workflow: str = "story") -> int:
-    """The stored closure verdict's ``rounds_used`` (0 without one)."""
-    from .cycles import closure_find
+def _closure_rounds_used(project, subject: str, workflow: str = "story",
+                         cycle: str = "") -> int:
+    """The stored closure verdict's ``rounds_used`` (0 without one). With a
+    cycle named, that cycle's stored closure alone (ORCH-2018)."""
+    from .cycles import closure_find, closure_read
 
-    closure = closure_find(project, workflow, subject)
+    closure = (closure_read(project, cycle, workflow, subject) if cycle
+               else closure_find(project, workflow, subject))
     if closure is None:
         return 0
     value = (closure.get("verdict") or {}).get("rounds_used")
@@ -1411,23 +1420,26 @@ def _closure_rounds_used(project, subject: str, workflow: str = "story") -> int:
     return 0
 
 
-def rounds_used(project, subject: str, *, workflow: str = "story") -> int:
+def rounds_used(project, subject: str, *, workflow: str = "story",
+                cycle: str = "") -> int:
     """The largest of :func:`passes_used` (a round counts as a pass), the
     stored closure verdict's ``rounds_used``, each loop-1 verdict's
     ``rounds_used``, and a figure a survey recorded on a run record plus
     that run's own passes (S4R-verdicts-15: the count travels over a
     hand-off), so a clone with no run records never lowers it and a capped
     arbitration tells its extra pass. The figure the script is handed as
-    ``used`` (decision D13, D4)."""
+    ``used`` (decision D13, D4). Where ``cycle`` names the cycle the
+    verdict judges, every term reads that cycle's own records and stored
+    figures (ORCH-2018); with no cycle named every count is today's."""
     largest = max(
-        passes_used(project, subject, workflow=workflow),
-        _closure_rounds_used(project, subject, workflow),
-        _given_plus_own(project, subject, workflow),
+        passes_used(project, subject, workflow=workflow, cycle=cycle),
+        _closure_rounds_used(project, subject, workflow, cycle),
+        _given_plus_own(project, subject, workflow, cycle),
     )
     from .artifacts import ArtifactError
 
     try:
-        _computed, rebuilt_ = _compute(project, subject, workflow)
+        _computed, rebuilt_ = _compute(project, subject, workflow, cycle=cycle)
     except ArtifactError:
         return largest
     if rebuilt_ is None:
@@ -1456,12 +1468,12 @@ def _rounds_given(project, subject: str) -> dict:
     return out
 
 
-def _given_plus_own(project, subject: str, workflow: str) -> int:
+def _given_plus_own(project, subject: str, workflow: str, cycle: str = "") -> int:
     """The largest recorded figure plus that run's own loop-1 passes
     (S4R-verdicts-15's ``rounds_used`` half): a run whose survey recorded
     ``used`` replayed with it, its passes counted after, so the figure
     never drops when the records of the run before the hand-off are
-    missing."""
+    missing. With a cycle named, that cycle's runs alone (ORCH-2018)."""
     from .runs import runs_list
     from .steps import steps_list
     from .store import root_of
@@ -1479,6 +1491,8 @@ def _given_plus_own(project, subject: str, workflow: str) -> int:
             per_run.setdefault(str(key[0]), set()).add(key[2])
     largest = 0
     for record in runs_list(root):
+        if cycle and str(record.get("cycle", "")) != cycle:
+            continue  # this unit's records, not another cycle's (ORCH-2018)
         given_map = record.get("rounds_given") or {}
         given = given_map.get(subject) if isinstance(given_map, dict) else None
         if not isinstance(given, int) or isinstance(given, bool) or given <= 0:
@@ -1714,7 +1728,10 @@ def rebuilt(project, subject: str, *, workflow: str = "story",
     whys of sources that could not be read — on the empty path a round
     source that failed or is missing is named here too (5.1). ``cycle``
     names the cycle the verdict judges: its items and its reviewer records
-    read that cycle's (fix-feature-close-packet-C2-1; ORCH-1906)."""
+    read that cycle's (fix-feature-close-packet-C2-1; ORCH-1906). The
+    fallback reads the unscoped records: :func:`_compute` returns a rebuild
+    whenever the cycle's scope skipped or held a record, so the fallback
+    runs only over the records the scope kept (ORCH-2018)."""
     computed, rebuilt_ = _compute(project, subject, workflow, cycle=cycle)
     if rebuilt_ is not None:
         return rebuilt_
@@ -1808,19 +1825,27 @@ def summary(project, subject: str, *, workflow: str = "story",
     computed, rebuilt_ = _compute(project, subject, workflow, cycle=cycle)
     if rebuilt_ is None:
         return None
-    return _closure_form(project, subject, computed, workflow)
+    return _closure_form(project, subject, computed, workflow, cycle=cycle)
 
 
-def _closure_form(project, subject: str, computed: dict, workflow: str = "story") -> dict:
+def _closure_form(project, subject: str, computed: dict, workflow: str = "story",
+                  cycle: str = "") -> dict:
     """The story tree is asked for only when the workflow is ``story`` — the
     patch id is the one thing it serves, and the form already writes ``''``
-    for every other workflow's."""
-    from .cycles import closure_find
+    for every other workflow's. With a cycle named, ``rounds_used`` and
+    ``waived`` read the judged cycle's own counts (ORCH-2018) and the form
+    reads the judged cycle's own closure record — the ``base`` of the
+    ``patch_id`` — where a read over every open cycle would find the
+    records of several cycles and refuse the form the judged cycle asks
+    for (co-final-product-412-C1-1); with no cycle named the read is
+    today's."""
+    from .cycles import closure_find, closure_read
     from .store import root_of
 
     root = root_of(project)
     tree = _story_tree(root, subject) if workflow == "story" else None
-    closure = closure_find(project, workflow, subject) or {}
+    closure = (closure_read(project, cycle, workflow, subject) if cycle
+               else closure_find(project, workflow, subject)) or {}
     base = (closure.get("delivery") or {}).get("base", "")
     return {
         "perimeter": computed["perimeter"],
@@ -1829,11 +1854,12 @@ def _closure_form(project, subject: str, computed: dict, workflow: str = "story"
         if workflow == "story"
         else "",
         "passes": computed["passes"],
-        "rounds_used": rounds_used(project, subject, workflow=workflow),
+        "rounds_used": rounds_used(project, subject, workflow=workflow, cycle=cycle),
         "outcome": computed["outcome"],
         "advisory": len(computed["advisory"]),
         "dismissed": len(computed["dismissed"]),
-        "waived": len(waivers(project, subject)),
+        "waived": len(waivers_in_cycle(project, subject, cycle, key=subject))
+        if cycle else len(waivers(project, subject)),
     }
 
 
