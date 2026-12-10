@@ -10472,3 +10472,11 @@ co-final-spec-35  own  rewrite/spec/registry.d/co-final-spec-35.toml
 # OUTSIDE rewrite/spec/commands/status.md and exits 1. Nobody holds the page (U/.orch/sweeps/holders_of.py at 22:14 on 2026-12-09); it holds 9,110 bytes on
 # the last mark and 8,708 on the base and on the stack's top, of the lint's 16,384. Owed under every way that keeps the page's hunk in the unit.
 co-final-product-434  hunk rewrite/spec/commands/status.md
+
+# co-final-product-426, THREE PATH LINES OWED IF THE ORCHESTRATING SESSION RULES THE SECOND FIXER'S TWO CHANGES OFF THE UNIT'S LINES IN (the report of round co-final-product-426, 23:03 on 2026-12-09; unit.sh scope prints OUTSIDE for both; unit.sh slip is silent).
+# The first: a landed test of co-final-product-108 whose assertion the second fixer amended (the exit and the destructive rule's tag are still asserted; that the tag is the FIRST printed is not): nobody holds the file (co-final-product-108 is landed).
+# The second: one sentence of the git wall's page (the cure of co-final-product-426-C1-4); holders: co-final-spec-33, stacked; co-final-product-350, left out (USER row 152).
+co-final-product-426  hunk next/tests/unit/test_co_final_product_108_round.py
+co-final-product-426  hunk rewrite/spec/topics/git-wall.md
+# The third (added at 23:43): the landed case table of fix-wave-read-permits, four of whose cells the unit turns red: owed for the tests-only repair that brings the four cases level (nobody holds the file).
+co-final-product-426  hunk next/tests/hooks/fix_wave_read_permits_cases.json

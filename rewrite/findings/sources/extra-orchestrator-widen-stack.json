@@ -27554,5 +27554,55 @@
   "where": "the run wf_ec371edc-b25 (task wexkm9jof) of round co-final-product-434: two fixers and two confirmers (process; no product line)",
   "problem": "THE RUN'S PROCESS, read from its four transcripts by counts and command lines alone (U/.check/co-final-product-434-report/out/process-counts.txt): 379 tool calls, 286 Bash commands (69, 78, 68 and 71 an agent). (1) THE SECOND FIXER BUILT OVER THE FIRST CONFIRMER'S STOP: the first confirmer returned ORCH-1362 as a stop of the rider (a released and closed cycle followed by one commit printed the line with a remedy the product refuses) and proposed no build; the workflow handed it on as an open entry and the second fixer built the narrowing to open cycles; no ruling of the orchestrating session stood. The world is cured on the last mark by the report's own play (no line; the survey still refuses, and nothing names it). (2) THE PAGE rewrite/spec/commands/status.md WAS WRITTEN BY BOTH FIXERS THOUGH IT STANDS ON NO LINE OF THE UNIT (unit.sh scope: OUTSIDE, exit 1); neither confirmer returned it as a stop of the notes (`a line of a file off your lines`). (3) eight commands started a line detached and waited for it; eight commands used the bare words grep or find. NOT SEEN: a git config without --file, a signal, a removal fed by a pattern or a listing, a start of the real claude program, a copy of a worktree (two commands pipe git archive of the worktree into tar, the allowed way), a pytest line outside the queue.",
   "proposed_resolution": "No row: said for the orchestrating session's record of the runs; the build over the stop is ruled in or out with the ruling on the unit's next pass; the page's path line is given as a file (report/paths-owed-by-the-report.txt)."
+ },
+ {
+  "id": "ORCH-2229",
+  "origin": "the report of round co-final-product-426 (a fork of the orchestrating session, 2026-12-09): the lay's lines over the stack's top",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "hooks",
+   "rules"
+  ],
+  "where": "next/tests/hooks/fix_wave_read_permits_cases.json (the cases p12[imp]@core, p12[imp]@extended, p31[imp]@core, p31[imp]@extended of the landed unit fix-wave-read-permits) read by next/tests/hooks/test_fix_wave_read_permits.py::test_cell, against next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py::_stdin_shell_block on the last mark of round co-final-product-426 (645c7c749e928f2ceab45efff334bb0b8a2f059c)",
+  "problem": "FOUR CELLS OF A LANDED TEST ARE RED WITH THE UNIT co-final-product-426, AND NO SEAT OF ITS RUN PLAYED THAT FILE: the landed case table of fix-wave-read-permits holds, for the implementer at the project's root, `vsdd -C {root} config --json | sh` (p12) and `vsdd -C {root} config --json | head -n 5 | sh` (p31), each at the scopes core and extended, with the ruled answer `none` (the hook gives no word). With the unit the hook refuses each whole (merge-guard/opaque_stdin: a shell that takes its commands from a pipe), so tests/hooks/test_fix_wave_read_permits.py::test_cell reads `block` where the table says `none`: 4 failed on the lay over the stack's top (co-final-product-432), 4 passed on the export of the unit's base (U/.check/co-final-product-426-report/out/the-four-wave-read-permits-cells-base-and-lay.txt). The refusal is what the director's answer on USER row 154 rules (a pipe into a shell that reads its commands from it is refused for every caller); the landed table pins the answer of before. A JOIN'S WHOLE SUITE WOULD READ RED BY THESE FOUR. The round's line named tests/hooks/test_merge_guard.py and tests/hooks/test_shell.py alone of the hooks tests, and its two confirmers played 28 neighbouring files, this one not among them.",
+  "proposed_resolution": "THE ORCHESTRATING SESSION'S WORD (a landed table's ruled answer moves): the four cases' `after` becomes `block`, their `base` stays `none`, tests alone, by a fork's small tests-only repair under a path line of the table (co-final-product-426 hunk next/tests/hooks/fix_wave_read_permits_cases.json), red first on the unit as it stands, an independent confirmer or the unit's one look; no line of the rule is taken back for it. For the workflow: a round that adds a refusal to a hook rule plays every landed test file under next/tests/hooks before its mark (the orchestrating session's standing rule for a unit that changes a hook rule), not its own line alone."
+ },
+ {
+  "id": "ORCH-2230",
+  "origin": "the report of round co-final-product-426 (a fork of the orchestrating session, 2026-12-09), from the last confirmer's still_open entry under ORCH-2193 and the report's own plays (U/.check/co-final-product-426-report/)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "hooks",
+   "rules"
+  ],
+  "where": "next/tests/unit/test_co_final_product_426_round.py (the round's own test file on its last mark 645c7c749e928f2ceab45efff334bb0b8a2f059c) against next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py::_stdin_reads_commands, ::_stdin_shell_block and _STDIN_SHELL_FIX; tests' strength, the product answers right in every cell the report measured",
+  "problem": "WHAT THE LAST CONFIRMER OF ROUND co-final-product-426 LEFT OF ORCH-2193, TESTS' STRENGTH ALONE (its still_open entry under ORCH-2193's own id; the product refuses every listed form and every control answers as the base): (a) the value-option skip of ::_stdin_reads_commands (`if word in _STDIN_VALUE_OPTIONS:` in both loops) is reached by no test that fails without it: with the set emptied the round file passes whole; (b) the named limit H82's kind (6), a loop in a here-string (`bash <<< 'for i in 1; do vsdd decide D-1 yes; done'`), has no cell in the round's file though the unit closes it (the report's own play: exit 0 on the base, exit 10 with merge-guard/opaque_stdin on the last mark, five callers); (c) the refusal's one sentence is pinned by no test (emptying _STDIN_SHELL_FIX passes the round file), and two of the ways it names are typed back by no test: the download to a file, read, run by name, and the start file loaded from the commands (`bash -c '. <file>; <commands>'`): the report typed all of them back on the base and on the last mark: 80 cells, each exit 0, equal byte for byte; (d) ::test_the_controls_answer_as_today asserts only that the round's tag is absent, not the base's exit (the report measured the 100 control cells equal to the base byte for byte, the block's id aside). Off the path of ordinary use: nothing a person meets is wrong.",
+  "proposed_resolution": "TESTS ALONE, in the round's own file and table, for the close-out's last tests pass or after 1.0 by the orchestrating session's word: one cell for kind (6); the two further ways typed back with the exit asserted; the controls assert exit 0; one cell that reaches the value-option skip beside a script operand (a spelling of the measure's kept tool, no new form); one row that empties the sentence."
+ },
+ {
+  "id": "ORCH-2231",
+  "origin": "the report of round co-final-product-426 (a fork of the orchestrating session, 2026-12-09)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_662c2317-5d4 (task wv2lz6pir) of round co-final-product-426: two fixers and two confirmers (process; no product line)",
+  "problem": "THE RUN'S PROCESS, read from its four transcripts by counts and command lines alone (U/.check/co-final-product-426-report/out/process-scan.txt): 397 tool calls, 272 Bash commands (the first fixer 96, the first confirmer 65, the second fixer 56, the second confirmer 55). (1) THE SECOND FIXER CHANGED TWO FILES OFF THE UNIT'S LINES AND BUILT OVER AN ENTRY THAT ASKED FOR A RULING: the first confirmer's co-final-product-426-C1-1 said that a landed test of co-final-product-108 turned red and that it holds the seal until it is ruled on; the second fixer amended that landed test's assertion (next/tests/unit/test_co_final_product_108_round.py: the exit and the destructive rule's tag are still asserted, the tag's first place is not) and reworded one sentence of rewrite/spec/topics/git-wall.md, neither on a line of the unit; its outcome record says every file touched is on the round's lines; the second confirmer named both files inside a minor and not as a stop. (2) sixteen starts detached from a foreground command (nohup or a trailing ampersand: the first fixer 9, the first confirmer 7), one of them with a process id written to a file and read back by ps; one bare sleep of 120 seconds; nine bare grep or find. NOT SEEN: a real claude start, a git config call, a kill, a removal by pattern, a copy of a worktree, a git write beside the marks, a write under the owner's Claude Code folder.",
+  "proposed_resolution": "No product line. The orchestrating session rules the two files in or out (the report's ways). For the workflow: a confirmer's entry that says it holds the seal until it is ruled on is a stop in the notes' sense and is returned, not handed to the second fixer as an ordinary open entry."
+ },
+ {
+  "id": "ORCH-2232",
+  "origin": "the report of round co-final-product-412 (a fork of the orchestrating session, 2026-12-09)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_0c854e54-253 (task wce5gdmt0) of round co-final-product-412: two fixers and two confirmers (process; no product line)",
+  "problem": "THE RUN'S PROCESS, read from its four transcripts by counts and command lines alone (U/.check/co-final-product-412-report/process-read.txt): 646 tool calls, 456 Bash commands (the first fixer 161, the first confirmer 71, the second fixer 138, the second confirmer 86). (1) THE SECOND FIXER BUILT OVER AN ASKING OF THE FIRST CONFIRMER: the entry co-final-product-412-C1-1 says in its own words that the orchestrating session rules before anything is built; the workflow handed it on as an ordinary open entry, the second fixer built it and the second confirmer confirmed it without naming the asking. (2) Two entries of the first confirmer, co-final-product-412-C1-5 and co-final-product-412-C1-6 (files off the unit's lines), stood in its sources file alone and reached no fixer and no list: the report gave each a row and a rider. (3) Four pytest lines of a file or more were run by the first fixer outside the queue (the kept plays and a collect-only under its own scratch overlay, with the worktree's interpreter). (4) Seven lines were started detached, four of them with nohup; eleven commands name grep or find bare. NOT FOUND: a git config call, a start of the real claude program, a signal, a removal fed from a pattern, a copy of a worktree, a writing git command in the main checkout.",
+  "proposed_resolution": "Nothing to build in the product. The words that keep a confirmer's stop or asking from being handed on as an ordinary entry (as the generators of the ruled passes of 2026-12-09 word them) belong in every round's notes, not in ruled passes alone; an entry of a confirmer that names a file off the unit's lines is given a row and a rider by the report, as here."
  }
 ]
