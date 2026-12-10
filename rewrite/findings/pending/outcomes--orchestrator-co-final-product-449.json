@@ -1,0 +1,50 @@
+[
+ {
+  "id": "ORCH-2255",
+  "outcome": "fixed",
+  "what_was_done": "The read walls take for a walled worktree's name what a disk that folds case takes (the cure of ORCH-2182, the named limit H91): ::_walled_pairings gives each kept worktree's path by its lower, as the base did, and beside it the walls' own fold of it (hooks/paths.py::_folded, NFC then casefold) where the fold spells it otherwise; ::_mention_hit keeps the base scan and, where it decides nothing and the text holds a character outside ASCII, hands the text to the new ::_mention_hit_by_fold, which folds it one character at a time; ::_walled_spike reads both sides by the fold for the refusal's sentence. The two measured spellings (a sharp s typed as SS, a ligature typed as its plain letters, in upper case) are refused read-walls/class_denied with the kept worktree's own sentence through every carrier. By the kept kit of co-final-product-334, base against mark: 15,448 kept and recorded cells, the forbidden direction 0, no exit and no block tag moved. The page says the comparison as the code makes it. THE REAL MEASURE IS A HOSTED macOS LEG: H91 leaves only on its green. THE WHOLE SUITE OF THE JOINED TREE d870d5424a6bc8205ab6b846c9590322d5233c45 (co-final-product-449-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33823, 'xfailed': 16, 'skipped': 59} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py; rewrite/spec/rules/read-walls.md; next/tests/unit/test_co_final_product_449_round.py and its table; next/tests/unit/test_co_final_product_431_round.py"
+ },
+ {
+  "id": "ORCH-2274",
+  "outcome": "fixed",
+  "what_was_done": "The dotted case of tests/unit/test_fix_orch_2182_measure_mark.py read red on the hosted macOS leg unit-6 because that disk serves the two shown spellings itself, so the two cells read as expected failures inside the dotted play where the test expected them passed. With the cure the two cells are refused by the walls before the disk is asked and pass on every disk; the strict expected failures left with the cure and the measure file's five stand-in plays are brought level (disk and disk+walls 5 passed; disk+control and disk+other 2 failed by their own assertions; dotted 3 failed, 2 passed). The report's fork played the dotted case with the stand-in disk serving the two shown spellings too: on the base 3 failed and 2 expected failures (the hosted leg's red), on the unit 3 failed and 2 passed (the case's own assertion holds). The next check branch that holds this level reads the truth on macOS. THE WHOLE SUITE OF THE JOINED TREE d870d5424a6bc8205ab6b846c9590322d5233c45 (co-final-product-449-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33823, 'xfailed': 16, 'skipped': 59} failed 0.",
+  "where": "next/tests/unit/test_fix_orch_2182_measure_mark.py and its table; next/tests/unit/test_co_final_product_431_round.py"
+ },
+ {
+  "id": "co-final-product-449-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Two landed rows of other units' tables no longer held on the first mark. The 431 row holds again since the second pass (the ASCII skip). The 416 row cfp416-r2-the-whole-lowering-turned-per-character could not hold beside the cure (the pairings' fold member answers its break) and was RETIRED FROM ITS TABLE BY THE ORCHESTRATING SESSION'S RULING; its subject, the whole-string lowering of the text, is held by the round's new function-level test and the row orch-2255-the-text-lowered-one-character-at-a-time of the round's table, which carries the retired row's own old and new texts. Both tables whole by the breaks tool: seven of seven and three of three held. THE WHOLE SUITE OF THE JOINED TREE d870d5424a6bc8205ab6b846c9590322d5233c45 (co-final-product-449-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33823, 'xfailed': 16, 'skipped': 59} failed 0.",
+  "where": "next/tests/unit/co_final_product_416_breaks.json; next/tests/unit/co_final_product_449_breaks.json; next/tests/unit/test_co_final_product_449_round.py"
+ },
+ {
+  "id": "co-final-product-449-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "By reading, the first mark lost what the base refused for a walled name stored decomposed and typed as stored and for a Cherokee letter typed in capitals: the second pass put the pairing by the path's lower back beside the fold (two tests through the real hook, each red without it). The page and three docstrings said the text is folded 'the same way'; they now say what the code does: one character at a time, a sequence typed decomposed compared as typed. What follows for a name stored composed and typed decomposed is ORCH-2300. THE WHOLE SUITE OF THE JOINED TREE d870d5424a6bc8205ab6b846c9590322d5233c45 (co-final-product-449-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33823, 'xfailed': 16, 'skipped': 59} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py::_walled_pairings; rewrite/spec/rules/read-walls.md"
+ },
+ {
+  "id": "co-final-product-449-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The refusal of the two measured spellings names the kept worktree (::_walled_spike reads both sides by the fold) where the first mark gave the generic holdout sentence; the sentence alone moved, every arm is a refusal. THE WHOLE SUITE OF THE JOINED TREE d870d5424a6bc8205ab6b846c9590322d5233c45 (co-final-product-449-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33823, 'xfailed': 16, 'skipped': 59} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py::_walled_spike"
+ },
+ {
+  "id": "co-final-product-449-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "A text of ASCII characters alone is not folded again (text.isascii() before the fold pass): no call of the fold for it, the base's time (0.9 ms for 500,000 characters on both trees). What a text with a character outside ASCII costs is ORCH-2301. THE WHOLE SUITE OF THE JOINED TREE d870d5424a6bc8205ab6b846c9590322d5233c45 (co-final-product-449-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33823, 'xfailed': 16, 'skipped': 59} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py::_mention_hit"
+ },
+ {
+  "id": "co-final-product-449-C1-5",
+  "outcome": "fixed",
+  "what_was_done": "The round's test file says the measured fact about its witness (the walled name typed whole is refused under every row of the table and is no row's red), and the table gained the row that takes the fold pass's text side back to a lower, held by the ligature line of the function-level test. THE WHOLE SUITE OF THE JOINED TREE d870d5424a6bc8205ab6b846c9590322d5233c45 (co-final-product-449-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33823, 'xfailed': 16, 'skipped': 59} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_449_round.py; next/tests/unit/co_final_product_449_breaks.json"
+ },
+ {
+  "id": "co-final-product-449-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "The first pass's outcome record describes the first mark's tree; no earlier record was edited: rewrite/findings/outcomes/co-final-product-449-repair.json holds an entry for ORCH-2255 that describes the tree as it stands and names the six statements of the first record that are untrue of it. THE WHOLE SUITE OF THE JOINED TREE d870d5424a6bc8205ab6b846c9590322d5233c45 (co-final-product-449-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33823, 'xfailed': 16, 'skipped': 59} failed 0.",
+  "where": "rewrite/findings/outcomes/co-final-product-449-repair.json"
+ }
+]
