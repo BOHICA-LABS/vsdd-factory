@@ -10663,3 +10663,30 @@ co-final-product-435  hunk rewrite/spec/topics/bash-read-grammar.md
 
 # fix-ci-unit-8-split, ONE PATH LINE MORE (04:56 on 2026-12-10): the landed row ci-legs-b04 is anchored on the exclude row's comment, which says the count of the parts: its old text is brought level, as the split of 2026-12-09 did.
 fix-ci-unit-8-split  hunk next/tests/unit/ci_legs_breaks.json
+
+# The round co-final-product-445 (2026-12-10; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+# BUT, RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-440: this round changes next/plugins/vsdd-factory/py/vsdd/hooks/writes.py in the lines its notes name and no other; whichever is joined second is replayed over the other.
+co-final-product-445  own  rewrite/findings/outcomes/co-final-product-445*.json
+co-final-product-445  own  next/tests/unit/test_co_final_product_445_round.py
+co-final-product-445  own  next/tests/unit/co_final_product_445_breaks.json
+co-final-product-445  hunk next/plugins/vsdd-factory/py/vsdd/hooks/writes.py
+co-final-product-445  hunk next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py
+co-final-product-445  hunk next/tests/hooks/test_writes.py
+co-final-product-445  hunk next/tests/unit/test_co_final_product_425_round.py
+co-final-product-445  hunk next/tests/unit/co_final_product_425_breaks.json
+co-final-product-445  hunk rewrite/spec/topics/information-walls.md
+
+# The round co-final-product-453 (2026-12-10; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-453  own  rewrite/findings/outcomes/co-final-product-453*.json
+co-final-product-453  own  next/tests/unit/test_co_final_product_453_round.py
+co-final-product-453  own  next/tests/unit/co_final_product_453_breaks.json
+co-final-product-453  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py
+co-final-product-453  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/spec.py
+co-final-product-453  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/plan.py
+co-final-product-453  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py
+co-final-product-453  hunk rewrite/spec/workflows/spec.md
+co-final-product-453  hunk rewrite/spec/workflows/plan.md
+co-final-product-453  hunk next/plugins/vsdd-factory/py/vsdd/delivery/newfix.py
+co-final-product-453  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py

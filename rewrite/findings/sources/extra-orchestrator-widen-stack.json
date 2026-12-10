@@ -28212,5 +28212,29 @@
   "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py::_scan_readings (its last line)",
   "problem": "FOUND BY THE SAME LOOK BY READING (its point 4), SHOWN BY A NEUTRAL CALL: ::_scan_readings drops every reading longer than _PATH_MAX (4,096), the whole spelling's among them; ::_scan then answers nothing for a word of 5,003 characters whose one name is known, where the base's ::_scan answered the resolved text (5,011 characters) and the base judged it; ::_expand leaves the word as typed on the mark. On the read side hooks/reads.py::_variants loses the same reading through ::_each_reading. The base's own rule holds that no write reaches such a path; the reading is still one the base judged.",
   "proposed_resolution": "In the same pass: the reading the base's ::_scan answers is never dropped by the length filter (::_scan itself is the base's bytes again; in ::_scan_readings the whole spelling's reading stands first whatever its length, and the filter drops only a reading a shorter spelling made)."
+ },
+ {
+  "id": "ORCH-2283",
+  "origin": "the fork of the orchestrating session that made the unit fix-ci-unit-8-split (05:10 on 2026-12-10), reading the page against its own change",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "spec"
+  ],
+  "where": "rewrite/spec/packaging/ci.md: the table's row of the job unit (line 18 on the stack's top e2816229e9af68f4a5e03b14b8ad5d0347f11beb), the paragraph under the table (lines 23 to 26), the paragraph of the split of 2026-12-09 and the sentence of the legs' count (lines 86 to 96, 104 and 105)",
+  "problem": "THE CI PAGE SAYS TWELVE PARTS, THIRTY-SIX LEGS, THE ONE WORD LIST OF THE 3* TO 9* PRODUCTS AND THE LEG'S COMMAND WITHOUT ITS REPORT OPTIONS, ONCE THE UNIT fix-ci-unit-8-split IS STACKED (words; the unit wrote nothing on a page, by its task). The workflow next/.github/workflows/ci.yml then holds thirteen parts (unit-8 keeps tests/unit/test_co_final_product_3*.py; the new part unit-9 takes tests/unit/test_co_final_product_[4-9r]*.py and tests/unit/test_d*.py), thirty-nine legs (thirteen on macOS), and the unit legs' pytest line carries --durations=40 --durations-min=5.0 behind -q (ORCH-2269). The page's row of the job, its sentence of the leg's command, its list of the parts' words and its count of the legs say the shape before that unit; it has no paragraph for the split of 2026-12-10.",
+  "proposed_resolution": "A spec entry behind the stacking of fix-ci-unit-8-split, one page: the row, the command, the list of words and the legs' count brought level, and one paragraph for the split of 2026-12-10 in the manner of the page's paragraphs for the earlier splits, each sentence read against the workflow on the call's base; where check/23 has measured the two parts by then, its figures in the place of the estimate. The page holds 14,394 of 16,384 bytes on the unit's base. The rider: U/.orch/fix-ci-unit-8-split-join/for-leftovers/. No product line."
+ },
+ {
+  "id": "ORCH-2284",
+  "origin": "the report of round co-final-product-448 (a fork of the orchestrating session, 05:26 on 2026-12-10): the run's two transcripts read by a script that prints counts and command lines only",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_e55488ca-0ad (task wfr5hn88a) of round co-final-product-448: one fixer and one confirmer (process; no product line)",
+  "problem": "THE RUN'S PROCESS, COUNTED FROM ITS TWO TRANSCRIPTS BY COMMAND LINES ALONE (U/.check/co-final-product-448-report/out/the-runs-transcripts-counts.txt; no agent's own text read): 311 tool calls, 233 Bash commands (the fixer 208 and 158, the confirmer 103 and 75). THE FIXER STARTED ITS QUEUE LINE DETACHED WITH nohup IN TWO COMMANDS (08:42 and 09:10 UTC), against the rule that nothing is started detached from a foreground command. No `git config`, no start of the real claude program, no git command that writes in the worktree or the main checkout (the two commands the search names are rows' texts inside a play tool), no copy of a worktree, no removal by a pattern, no signal, no interpreter installed. THE ROUND WAS ONE PASS, SO THE CONFIRMER'S TWO OPEN ENTRIES REACHED NO FIXER: co-final-product-448-C1-1 (major, tests: the plain twin and the sentence's first way typed as printed nowhere) is repaired by the report's fork, tests alone, under a mark of its own for the one independent look; co-final-product-448-C1-2 (minor, words, a page off the round's lines) has its rider. The confirmer measured the kept a2 cells by its own play and found the tests' twin to be another text: the fixer's summary had said the plain twins were typed as printed.",
+  "proposed_resolution": "Nothing to build. For the notes of a round that types kept frames into tests: a sentence that the texts are compared with the kept rows by a script before the mark (the report's check: 30 of 30 and 5 of 5 equal after the repair), and that a queue line is waited for inside the command that starts it."
  }
 ]

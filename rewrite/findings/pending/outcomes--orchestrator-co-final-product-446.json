@@ -1,0 +1,32 @@
+[
+ {
+  "id": "co-final-product-412-C1-5",
+  "outcome": "fixed",
+  "what_was_done": "state/surveys/packet.py::_stuck_lines names the judged cycle (the cycle it is given, else the run record's own) and hands it to the four counter calls, the unit's own loop's and the scenario loop's, as surveys/row_stages.py::_cycle_kw does for the counter rows: the packet of a stuck unit states the judged cycle's own rounds and passes where another cycle's run holds passes at the same workflow and subject. Measured by the report on git archive exports of the base and of the round's last mark through the packet builder, on worlds built by the real survey and store: with one cycle in the store 24 of 24 reads equal the base byte for byte; beside an open hotfix cycle whose run holds one copied pass the line reads `rounds used 1 of 3, passes counted 1` where the base read 2 of 3 and 2. Two tests and two rows hold the two pairs of calls; the breaks tool over the round's table: every row held. THE WHOLE SUITE OF THE JOINED TREE 5b9b948b5813fb315f4c8f4289fdc38be8e160c4 (co-final-product-446-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33498, 'skipped': 59, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py::_stuck_lines; next/tests/unit/test_co_final_product_446_round.py::test_the_stuck_packet_states_the_judged_cycle_s_counts and ::test_the_scenario_loop_s_counts_name_the_judged_cycle; next/tests/unit/co_final_product_446_breaks.json"
+ },
+ {
+  "id": "co-final-product-446-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The stuck packet's two left-open lines read the judged cycle's own last review pass: ::_last_pass_findings and ::_last_pass_ids take the judged cycle and gather only the records verdicts._cycle_scope keeps, so another open cycle's later pass no longer stands in the line; the walk that collects walled keys stays over every record of the workflow (the wall fails closed). Built by the round's second fixer over the first confirmer's asking for the orchestrating session's ruling (the second confirmer's stop S1). Measured by the report: beside a hotfix cycle whose run holds a later pass with a finding of its own the line reads the judged cycle's `code:specs:f1` (the base: the hotfix's finding) and the scenario review's line `none`; the judged cycle's own key walled only by a record of the other cycle's run prints its walled key; in 44 reads no walled key stands in clear. The report's tests-only repair added the test and the row that fail when the scope's check is moved above the walk (red first, played). THE WHOLE SUITE OF THE JOINED TREE 5b9b948b5813fb315f4c8f4289fdc38be8e160c4 (co-final-product-446-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33498, 'skipped': 59, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py::_stuck_lines, ::_last_pass_findings, ::_last_pass_ids; next/tests/unit/test_co_final_product_446_round.py::test_the_left_open_lines_read_the_judged_cycle_s_last_pass and ::test_a_key_walled_only_in_another_cycle_s_record_stays_walled_on_the_own_line; next/tests/unit/co_final_product_446_breaks.json rows cfp446-left-open-reader-judged-cycle, cfp446-scenario-left-open-reader-judged-cycle, cfp446-walled-walk-scoped-to-the-judged-cycle"
+ },
+ {
+  "id": "co-final-product-446-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "The landed row orch992-other-subject-counted-for-the-pass of next/tests/unit/fix_stuck_packet_wall_breaks.json applies the break its why names again: the round's second fixer had anchored it with one line twice; the report's tests-only repair took the first of the two out of the row's new, the id, the why, the tests and the old standing. Played by the report: under the row the named test fails and the own line reads `none`, as the why says; the breaks tool over the table whole: every row held. THE WHOLE SUITE OF THE JOINED TREE 5b9b948b5813fb315f4c8f4289fdc38be8e160c4 (co-final-product-446-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33498, 'skipped': 59, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/fix_stuck_packet_wall_breaks.json row orch992-other-subject-counted-for-the-pass"
+ },
+ {
+  "id": "ORCH-2272",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not built: a page's clause. rewrite/spec/topics/human-stops.md says a stuck unit's packet names the loop with `its counts as the store holds them and the open findings of the last review pass`; since this unit both are the judged cycle's own where another cycle's runs stand in the store. One clause, for a spec round; its rider is placed at the stacking. THE WHOLE SUITE OF THE JOINED TREE 5b9b948b5813fb315f4c8f4289fdc38be8e160c4 (co-final-product-446-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33498, 'skipped': 59, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/topics/human-stops.md, the sentence on the stuck unit's packet (lines 116 and 117 on the stack's top of 04:41 on 2026-12-10)"
+ },
+ {
+  "id": "ORCH-2273",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not built: the run's process. The second fixer built an entry whose text asked for the orchestrating session's ruling and anchored rows of two landed tables outside the round's lines; the workflow's second fixer is not yet held back for such an entry. THE WHOLE SUITE OF THE JOINED TREE 5b9b948b5813fb315f4c8f4289fdc38be8e160c4 (co-final-product-446-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33498, 'skipped': 59, 'xfailed': 12} failed 0.",
+  "where": "the workflow of a close-out round (the second fixer's start); the run wf_f5eff182-5cb"
+ }
+]
