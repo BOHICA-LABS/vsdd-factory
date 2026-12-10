@@ -260,9 +260,12 @@ def patch_id(tree, base: str, head: str) -> str:
 
 
 def patch_id_of(patch: bytes) -> str:
-    """The id of one diff's bytes — the home's own primitive, the second
-    seat :func:`delivery.pr.subprocess_patch_id` asks it of the bytes it is
-    handed (ORCH-1868). The product's own hash
+    """The id of one diff's bytes — the home's own primitive. The rebase
+    check's second seat is :func:`delivery.pr._home_id_of`, which reads
+    :func:`patch_id` of each commit against its parent (ORCH-2162);
+    :func:`delivery.pr.subprocess_patch_id` asks this function of the
+    bytes it is handed (ORCH-1868) and stands for its landed tests, with
+    no product caller. The product's own hash
     (co-final-product-369-C1-1): a SHA-256 of the bytes after a cut of what
     a clean rebase alone moves — the preamble before the first ``diff
     --git `` line (``git show``'s one-line report among it), the hunk
@@ -319,17 +322,31 @@ def _place_counts(patch: bytes, tree) -> dict[int, int]:
     child, one per call, asked only where a hunk of the section needs the
     file; an all-zero id (a section whose old side is empty, a new file)
     and a section with no hunk and no text — a submodule's, a binary
-    one — read nothing. A blob git answers missing, and a section whose
-    ``index`` line is no full pair, leave their hunks uncounted. A count
-    of nought is kept in the answer: the caller hashes such a header as
-    :func:`patch_id_of` does. Git trouble rises as
-    :class:`~.gitrun.GitError`; the home wraps it in its one refusal."""
+    one — read nothing. The count answers only where it has measured
+    (co-final-product-369-r2-C1-1): a blob no gitlink's section names and
+    git answers ``missing`` for, a header of no ``<oid> <type> <size>``
+    or ``<oid> missing`` shape, a body shorter than its header's size
+    and a child that exits non-zero each refuse — the count is read from
+    a gitlink's absent commit alone, which the section's own lines name
+    (an ``index`` line with the 160000 mode, ``new file mode``,
+    ``deleted file mode``, ``old mode`` or ``new mode`` naming it), never
+    a substring. A section whose ``index`` line is no full pair leaves
+    its hunks uncounted. A count of nought is kept in the answer: the
+    caller hashes such a header as :func:`patch_id_of` does. Git trouble
+    rises as :class:`~.gitrun.GitError`; the home wraps it in its one
+    refusal. The base file's lines are indexed once a blob (a line's
+    bytes to its sorted places, co-final-product-369-r2-C1-2) and a
+    hunk's block compared only at the places of its first line."""
+    from bisect import bisect_left
+
     from .gitrun import GitError, cat_file_batch
 
     counts: dict[int, int] = {}
     oid: bytes | None = None
+    gitlink = False  # the section's own lines name the 160000 mode
     lines_of: list[bytes] | None = None  # the section's base file, on the ask
     answered: dict[bytes, list[bytes] | None] = {}
+    places_of: dict[bytes, dict[bytes, list[int]]] = {}
     batch = None
     try:
         batch = cat_file_batch(tree)
@@ -337,31 +354,45 @@ def _place_counts(patch: bytes, tree) -> dict[int, int]:
 
         def blob_lines(of: bytes) -> list[bytes] | None:
             """The base file's lines by its blob id, ``None`` where git
-            answers missing."""
+            answers ``missing`` — the one answer a gitlink's absent commit
+            may have. A header of no known form, a short body and a
+            missing answer elsewhere are git trouble."""
             if of not in answered:
                 stdin.write(of + b"\n")
                 stdin.flush()
                 header = stdout.readline()
                 fields = header.strip().split() if header else []
-                if not fields or fields[-1] == b"missing":
+                if len(fields) == 2 and fields[1] == b"missing":
                     answered[of] = None
-                else:
-                    size = int(fields[-1])
+                elif len(fields) == 3 and fields[2].isdigit():
+                    size = int(fields[2])
                     data = stdout.read(size)
                     tail = stdout.read(1)  # the LF that ends the blob
                     if len(data) != size or tail != b"\n":
                         raise GitError(
                             "git cat-file --batch answered short", 128, "")
                     answered[of] = data.split(b"\n")
+                else:
+                    raise GitError(
+                        "git cat-file --batch answered a header of no "
+                        f"known form: {header!r}", 128, "")
             return answered[of]
 
         raw = patch.split(b"\n")
         for position, line in enumerate(raw):
-            if line.startswith(b"index "):
+            if line.startswith(b"diff --git "):
+                oid = lines_of = None
+                gitlink = False
+            elif line.startswith(b"index "):
                 oid = lines_of = None
                 stamped = re.match(rb"index ([0-9a-f]{40}|[0-9a-f]{64})\.\.", line)
                 if stamped is not None and set(stamped.group(1)) != {ord("0")}:
                     oid = stamped.group(1)
+                if re.match(rb"index [0-9a-f]{40,64}\.\.[0-9a-f]{40,64} 160000", line):
+                    gitlink = True
+            elif line in (b"deleted file mode 160000", b"new file mode 160000",
+                          b"old mode 160000", b"new mode 160000"):
+                gitlink = True
             elif line.startswith(b"@@"):
                 opened = re.match(rb"@@ -(\d+)", line)
                 if opened is None:
@@ -371,7 +402,11 @@ def _place_counts(patch: bytes, tree) -> dict[int, int]:
                         continue  # no base blob id stands: the header stays bare
                     lines_of = blob_lines(oid)
                     if lines_of is None:
-                        continue  # git lacks the blob: the header stays bare
+                        if gitlink:
+                            continue  # a gitlink's commit may be absent
+                        raise GitError(
+                            "git cat-file --batch answered "
+                            f"{oid.decode('ascii', 'replace')} missing", 128, "")
                 block: list[bytes] = []
                 walk = position + 1
                 while walk < len(raw) and not raw[walk].startswith(
@@ -384,9 +419,22 @@ def _place_counts(patch: bytes, tree) -> dict[int, int]:
                     # the header's line number is 1-based; earlier places
                     # only, the hunk's own place stands out of the count
                     own = max(int(opened.group(1)) - 1, 0)
-                    count = sum(1 for p in range(own)
+                    places = places_of.get(oid)
+                    if places is None:
+                        places = {}
+                        for spot, text in enumerate(lines_of):
+                            places.setdefault(text, []).append(spot)
+                        places_of[oid] = places
+                    starts = places.get(block[0], ())
+                    below = starts[:bisect_left(starts, own)]
+                    count = sum(1 for p in below
                                 if lines_of[p:p + len(block)] == block)
                 counts[position] = count
+        stdin.close()
+        if batch.wait() != 0:
+            raise GitError(
+                f"git cat-file --batch exited {batch.returncode}",
+                batch.returncode, "")
     except (OSError, ValueError) as exc:
         raise GitError(f"git cat-file --batch failed: {exc}", 128, str(exc)) from exc
     finally:
@@ -416,15 +464,15 @@ def _tree_patch_id(patch: bytes, tree) -> str:
     moves the id, and at a head judged by this id the gate and the review
     are asked again; lines added above that make no such place and touch
     no such line keep the id. The pull-request delivery's own rebase is
-    judged first by its second seat, which compares commit by commit and
-    reads no count (delivery/pr.py::_rebase_kept); a later call judges
-    the rebased head by this id.
+    judged first by its second seat, which compares commit by commit in
+    these very words, place count and all (delivery/pr.py::_rebase_kept,
+    ORCH-2162); a later call judges the rebased head by this id.
     ONE RULE IN ONE HOME: the cut here is :func:`patch_id_of`'s own, and
     the two answers are of one shape wherever no old side repeats above
-    the hunk — the second seat's pair check compares two answers read
-    without a tree and every lookup two answers read from one, so no seat
-    compares one kind with the other. A hunk counted nought keeps the
-    header exactly as :func:`patch_id_of` hashes it."""
+    the hunk — the second seat's pair check and every lookup read answers
+    of this one home, so no seat compares one kind with the other. A hunk
+    counted nought keeps the header exactly as :func:`patch_id_of` hashes
+    it."""
     from .gitrun import GitError
 
     if not patch.strip():

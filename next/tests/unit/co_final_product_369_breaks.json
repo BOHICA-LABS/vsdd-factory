@@ -188,5 +188,96 @@
    "tests/unit/test_team_delivery_deliver.py::test_outside_gone_worktree"
   ],
   "why": "where the store cannot measure the patch the adoption answers `unreviewed` and lets no refusal escape: the landed test's stand-in is laid at the runner's byte reader as well, where the id's home reads its diff since ORCH-1868, so the refusal reaches the delivery's catch again; with the catch taken out the refusal escapes and the test fails (ORCH-2145)"
+ },
+ {
+  "id": "co-final-product-369-r2-C1-1-no-known-form",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py",
+  "old": "                else:\n                    raise GitError(\n                        \"git cat-file --batch answered a header of no \"\n                        f\"known form: {header!r}\", 128, \"\")",
+  "new": "                else:\n                    answered[of] = None",
+  "tests": [
+   "tests/unit/test_co_final_product_369_round.py::test_a_garbled_batch_header_refuses"
+  ],
+  "why": "a header of no <oid> <type> <size> or <oid> shape is read as a missing blob, and the gitlink section's absence pardons it: the home answers the place-less id it never counted - co-final-product-369-r2-C1-1"
+ },
+ {
+  "id": "co-final-product-369-r2-C1-1-no-short-check",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py",
+  "old": "                    if len(data) != size or tail != b\"\\n\":",
+  "new": "                    if False:  # the short body is hashed as it stands",
+  "tests": [
+   "tests/unit/test_co_final_product_369_round.py::test_a_short_batch_body_refuses"
+  ],
+  "why": "a body shorter than its header's size is hashed as if whole: the count is read off a truncated file - co-final-product-369-r2-C1-1"
+ },
+ {
+  "id": "co-final-product-369-r2-C1-1-no-exit-check",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py",
+  "old": "        stdin.close()\n        if batch.wait() != 0:\n            raise GitError(\n                f\"git cat-file --batch exited {batch.returncode}\",\n                batch.returncode, \"\")",
+  "new": "        stdin.close()",
+  "tests": [
+   "tests/unit/test_co_final_product_369_round.py::test_a_batch_that_exits_badly_refuses"
+  ],
+  "why": "the child's exit is not read: an id is answered off a count whose cat-file child died at its work - co-final-product-369-r2-C1-1"
+ },
+ {
+  "id": "co-final-product-369-r2-C1-1-missing-outside-a-gitlink-uncounted",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py",
+  "old": "                        if gitlink:\n                            continue  # a gitlink's commit may be absent\n                        raise GitError(\n                            \"git cat-file --batch answered \"\n                            f\"{oid.decode('ascii', 'replace')} missing\", 128, \"\")",
+  "new": "                        continue  # every missing answer is uncounted",
+  "tests": [
+   "tests/unit/test_co_final_product_369_round.py::test_a_missing_base_blob_outside_a_gitlink_refuses",
+   "tests/unit/test_co_final_product_369_round.py::test_a_batch_that_answers_nothing_refuses"
+  ],
+  "why": "a missing answer outside a gitlink's section leaves its hunks uncounted, and the home answers the place-less id: the base blob of a text section is one the diff just read, so only a gitlink's commit may be absent - co-final-product-369-r2-C1-1"
+ },
+ {
+  "id": "co-final-product-369-r2-C1-2-compares-at-every-earlier-line",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py",
+  "old": "                    places = places_of.get(oid)\n                    if places is None:\n                        places = {}\n                        for spot, text in enumerate(lines_of):\n                            places.setdefault(text, []).append(spot)\n                        places_of[oid] = places\n                    starts = places.get(block[0], ())\n                    below = starts[:bisect_left(starts, own)]\n                    count = sum(1 for p in below\n                                if lines_of[p:p + len(block)] == block)",
+  "new": "                    count = sum(1 for p in range(own)\n                                if lines_of[p:p + len(block)] == block)",
+  "tests": [
+   "tests/unit/test_co_final_product_369_round.py::test_the_place_count_of_a_thousand_hunks_costs_one_index"
+  ],
+  "why": "the base file's lines are compared at every earlier line for every hunk, O(hunks x lines) a file: 6.851 s an id at 100,000 lines and 1,000 hunks against 0.123 s for the hasher - the lines are indexed once a blob and the block compared only at its first line's places - co-final-product-369-r2-C1-2"
+ },
+ {
+  "id": "orch-2122-no-text-word-in-the-second-reading",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py",
+  "old": "_PATCH_ID_TEXT_ARGV = _PATCH_ID_BASE_ARGV + (\"--text\",)",
+  "new": "_PATCH_ID_TEXT_ARGV = _PATCH_ID_BASE_ARGV + ()",
+  "tests": [
+   "tests/unit/test_co_final_product_369_round.py::test_a_nul_line_replayed_onto_a_far_target_keeps_its_id"
+  ],
+  "why": "without the word the id's second reading answers git's one Binary files line for the text file whose binary attribute and past-the-window NUL leave the store's own probe silent, and the section's whole index line enters the hash: a clean replay onto a target that changed another part of that file moves the id and the gate and the review are asked again - ORCH-2122"
+ },
+ {
+  "id": "orch-2162-the-second-seat-reads-the-byte-hash",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py",
+  "old": "            try:\n                moved = _home_id_of(tmp, old) != _home_id_of(tmp, new)\n            except (gitrun.GitError, StoreRefused):\n                return None  # unmeasurable pairs are not kept\n            if moved:\n                return None",
+  "new": "            if subprocess_patch_id(gitrun.git(\n                    tmp, \"show\", old)) != subprocess_patch_id(gitrun.git(\n                        tmp, \"show\", new)):\n                return None",
+  "tests": [
+   "tests/unit/test_delivery_pr_update.py::test_the_kept_rebase_reads_the_homes_own_words"
+  ],
+  "why": "the second seat reads the byte hash git show feeds, no place count: a replay the target's equal block above the change moves is kept, and the delivery merges a head whose home id is not the stored one - ORCH-2162"
+ },
+ {
+  "id": "co-final-product-427-C1-2-gitlink-flag-pardons-every-later-section",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py",
+  "old": "            if line.startswith(b\"diff --git \"):\n                oid = lines_of = None\n                gitlink = False",
+  "new": "            if line.startswith(b\"diff --git \"):\n                oid = lines_of = None",
+  "tests": [
+   "tests/unit/test_co_final_product_369_round.py::test_a_gitlink_section_exempts_only_itself"
+  ],
+  "why": "a gitlink section's flag is no longer taken back at the next section: a gitlink's missing commit pardons a later text section's missing base blob too, and the home answers the place-less id where it refuses - co-final-product-427-C1-2"
+ },
+ {
+  "id": "co-final-product-427-C1-2-index-mode-read-by-substring",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py",
+  "old": "                if re.match(rb\"index [0-9a-f]{40,64}\\.\\.[0-9a-f]{40,64} 160000\", line):",
+  "new": "                if b\"160000\" in line:",
+  "tests": [
+   "tests/unit/test_co_final_product_369_round.py::test_an_index_line_of_mode_100644_is_no_gitlink"
+  ],
+  "why": "the section is named a gitlink by a substring of its index line: a text section whose old blob id begins with 160000 but whose mode is 100644 reads exempt, and its missing base blob is pardoned where it refuses - co-final-product-427-C1-2"
  }
 ]

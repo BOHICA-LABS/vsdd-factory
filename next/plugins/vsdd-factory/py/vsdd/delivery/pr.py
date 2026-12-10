@@ -965,8 +965,12 @@ def _rebase_kept(ctx, root, story, spec, config, tree, base: str, head: str, fet
                  pushed: str, *, home=None, repo: str = ""):
     """The rebase form of D8, tried when the closure holds no ``hand_commits``,
     ``B..P`` no merge commit and ``L == P``. Answers ``(rebased, H')`` when
-    kept, else ``None``. Nothing is written here."""
+    kept, else ``None``. Nothing is written here. The pairs are read in the
+    home's own words, place count and all (ORCH-2162): a replay whose commit
+    moves a count, or whose bytes the second seat cannot measure, is not
+    kept — the merge form takes the story, and the lookups judge it."""
     from ..state import gitrun, worktrees
+    from ..state.store import StoreRefused
 
     closure = _closure_delivery(root, story)
     if closure.get("hand_commits"):
@@ -993,7 +997,11 @@ def _rebase_kept(ctx, root, story, spec, config, tree, base: str, head: str, fet
         if len(before) != len(after):
             return None
         for old, new in zip(before, after):
-            if _patch_id_of(tmp, old) != _patch_id_of(tmp, new):
+            try:
+                moved = _home_id_of(tmp, old) != _home_id_of(tmp, new)
+            except (gitrun.GitError, StoreRefused):
+                return None  # unmeasurable pairs are not kept
+            if moved:
                 return None
         for rel in frozen:
             if gitrun.git(git_at, "rev-parse", "-q", "--verify", f"{head}:{rel}",
@@ -1013,26 +1021,38 @@ def _frozen_files(root, story: str) -> list:
             if isinstance(one, dict) and one.get("file")]
 
 
-def _patch_id_of(tree, commit: str) -> str:
-    from ..state import gitrun
+#: The empty tree's id, the parent a root commit's diff is read against.
+_EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
 
-    try:
-        raw = gitrun.git(tree, "show", commit)
-    except gitrun.GitError:
-        return ""
-    return subprocess_patch_id(raw)
+
+def _home_id_of(tree, commit: str) -> str:
+    """The home's own id of one commit (ORCH-2162): the fixed words' diff
+    of the commit against its parent, place count and all — the answer the
+    gates' lookups judge, not the byte hash ``git show`` feeds. A root
+    commit diffs against the empty tree. Git trouble and the home's one
+    refusal rise to the caller: where the seat cannot measure, the rebase
+    is not kept."""
+    from ..state import gitrun
+    from ..state.gate_evidence import patch_id
+
+    listed = gitrun.git(tree, "rev-list", "--parents", "-n", "1", commit).split()
+    parent = listed[1] if len(listed) > 1 else _EMPTY_TREE
+    return patch_id(tree, parent, commit)
 
 
 def subprocess_patch_id(diff: str) -> str:
-    """The id of one diff text, asked of the one home,
-    :func:`state.gate_evidence.patch_id_of` — the second seat keeps no rule
-    of its own (ORCH-1868). The text is the runner's:
+    """The home's bytes hash of one diff text: the answer
+    :func:`state.gate_evidence.patch_id_of` gives for the bytes, with no
+    rule of its own (ORCH-1868). The text is the runner's:
     :func:`state.gitrun.git` folded every ``\\r\\n`` and lone ``\\r`` to a
-    ``\\n`` and cut one final newline before the seat saw it, so the id is
+    ``\\n`` and cut one final newline before the hash saw it, so the id is
     of the runner's folded text re-encoded, not of the bytes git wrote —
-    a carriage return is the only byte the fold moves, and both sides of
-    the rebase check are read through the same fold. The seat makes no
-    child of its own (co-final-product-369-C1-1)."""
+    a carriage return is the only byte the fold moves. The function makes
+    no child of its own (co-final-product-369-C1-1). Kept for its landed
+    tests, with no product caller: the rebase check's second seat is
+    :func:`_home_id_of`, which reads
+    :func:`state.gate_evidence.patch_id` of each commit against its
+    parent (ORCH-2162)."""
     from ..state.gate_evidence import patch_id_of
 
     if not diff:

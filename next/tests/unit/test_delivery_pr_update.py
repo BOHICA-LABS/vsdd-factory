@@ -530,6 +530,126 @@ def test_kept_pair_and_frozen(tmp_path, monkeypatch):
     assert kept_frozen is None, "a frozen file moved by the target is not kept"
 
 
+_BIG = "".join(f"line {i:02d}\n" for i in range(40))
+_REPEATED = "x\n" * 12 + _BIG + "x\n" * 12
+
+
+def _among_repeated(s: str) -> str:
+    """The change among repeated lines: six x's, a y, six x's where the
+    last twelve x's stood."""
+    return s[:-24] + "x\n" * 6 + "y\n" + "x\n" * 6
+
+
+def test_the_kept_rebase_reads_the_homes_own_words(tmp_path, monkeypatch):
+    """The second seat reads the home's fixed words, place count and all
+    (ORCH-2162): a replay the target's equal block above the change moves
+    — the count's own world, where the byte hash ``git show`` fed saw the
+    same text twice and kept — is not kept; the merge form takes the story
+    and the lookups judge it. A replay that moves no count is kept as
+    before (the rule is one, whichever way the checks answer: within the
+    call that rebased the head is merged with no lookup, ``pr.py::
+    _waited_and_merged``; when they still run, the next call's lookups
+    judge the rebased head)."""
+    world = fp.deliverable_pr(tmp_path, monkeypatch)
+    base_f = fx.base_of(world.root, world.story)
+    story_tree = world.tree
+    spec = {"worktree": str(story_tree)}
+
+    def commit(message: str) -> str:
+        _git(world, "-C", str(story_tree), "add", "-A")
+        subprocess.run(["git", "-C", str(story_tree), "-c", "user.name=t",
+                        "-c", "user.email=t@t", "commit", "-qm", message],
+                       check=True, capture_output=True, text=True)
+        return _git(world, "-C", str(story_tree), "rev-parse", "HEAD").strip()
+
+    # the story: the repeated file, then the change among its equal lines
+    subprocess.run(["git", "checkout", "-q", "--detach", base_f], cwd=story_tree,
+                   check=True)
+    (story_tree / "src" / "module.py").write_text(_REPEATED, encoding="utf-8")
+    story_base = commit("the repeated file")
+    (story_tree / "src" / "module.py").write_text(_among_repeated(_REPEATED),
+                                                  encoding="utf-8")
+    story_head = commit("the story's change")
+
+    # the target adds an equal block above the change, a distinct line
+    # between: the count moves, the byte hash does not
+    subprocess.run(["git", "checkout", "-q", "--detach", base_f], cwd=story_tree,
+                   check=True)
+    (story_tree / "src" / "module.py").write_text(
+        "x\n" * 9 + "top\n" + _REPEATED, encoding="utf-8")
+    moved_target = commit("the target adds an equal block above")
+    kept = pr._rebase_kept(_ctx(world), world.root, world.story, spec,
+                           _config(world), story_tree, story_base, story_head,
+                           moved_target, story_head)
+    assert kept is None, \
+        "a replay the count moves is refused by the home's own words"
+
+    # the control: a distinct line above alone makes no place and is kept
+    subprocess.run(["git", "checkout", "-q", "--detach", base_f], cwd=story_tree,
+                   check=True)
+    (story_tree / "src" / "module.py").write_text("top\n" + _REPEATED,
+                                                  encoding="utf-8")
+    same_target = commit("the target adds a distinct line above")
+    kept_control = pr._rebase_kept(_ctx(world), world.root, world.story, spec,
+                                   _config(world), story_tree, story_base,
+                                   story_head, same_target, story_head)
+    assert kept_control is not None, \
+        "a replay the home reads equal is kept, the one rule unchanged"
+
+
+def test_an_unmeasurable_pair_is_not_kept(tmp_path, monkeypatch):
+    """The second seat's fail-closed branch (co-final-product-427-C1-1):
+    a pair the home cannot measure is not kept. A kept rebase is merged in
+    the same call with no lookup, so the branch around
+    :func:`vsdd.delivery.pr._home_id_of` is the guard against keeping a
+    pair the seat cannot measure — where the home's one refusal rises, or
+    where git trouble does. The world is the control of
+    ``test_the_kept_rebase_reads_the_homes_own_words`` above, whose seat
+    answers and whose rebase is kept."""
+    from vsdd.state.store import StoreRefused
+
+    world = fp.deliverable_pr(tmp_path, monkeypatch)
+    base_f = fx.base_of(world.root, world.story)
+    story_tree = world.tree
+    spec = {"worktree": str(story_tree)}
+
+    def commit(message: str) -> str:
+        _git(world, "-C", str(story_tree), "add", "-A")
+        subprocess.run(["git", "-C", str(story_tree), "-c", "user.name=t",
+                        "-c", "user.email=t@t", "commit", "-qm", message],
+                       check=True, capture_output=True, text=True)
+        return _git(world, "-C", str(story_tree), "rev-parse", "HEAD").strip()
+
+    # the control world: the story's change among repeated lines, the
+    # target a distinct line above — a rebase the seat's answer keeps
+    subprocess.run(["git", "checkout", "-q", "--detach", base_f], cwd=story_tree,
+                   check=True)
+    (story_tree / "src" / "module.py").write_text(_REPEATED, encoding="utf-8")
+    story_base = commit("the repeated file")
+    (story_tree / "src" / "module.py").write_text(_among_repeated(_REPEATED),
+                                                  encoding="utf-8")
+    story_head = commit("the story's change")
+    subprocess.run(["git", "checkout", "-q", "--detach", base_f], cwd=story_tree,
+                   check=True)
+    (story_tree / "src" / "module.py").write_text("top\n" + _REPEATED,
+                                                  encoding="utf-8")
+    same_target = commit("the target adds a distinct line above")
+
+    def refusal(tree, base, head):
+        raise StoreRefused("git_failed", "the stand-in cannot measure")
+
+    def trouble(tree, base, head):
+        raise gitrun.GitError("git diff failed at the seat", 128, "")
+
+    for what, raiser in (("the home's refusal", refusal),
+                         ("git trouble", trouble)):
+        monkeypatch.setattr("vsdd.state.gate_evidence.patch_id", raiser)
+        kept = pr._rebase_kept(_ctx(world), world.root, world.story, spec,
+                               _config(world), story_tree, story_base,
+                               story_head, same_target, story_head)
+        assert kept is None, f"{what} at the seat: the unmeasurable pair is not kept"
+
+
 def test_conflict(tmp_path, monkeypatch):
     """1.4 row 5: a conflicting pull request the rebase cannot keep answers
     ``conflict`` — with the verdict's head and the link (S4 3.2, with pr),

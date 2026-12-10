@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-427-C2-1",
+  "origin": "co-final-product-427, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_369_round.py",
+  "problem": "C1-3's class stands in the unit's own test texts. It was caused by the fix of ORCH-2162 in pass 1, not by this pass. The two product docstrings are now right. But two texts of tests/unit/test_co_final_product_369_round.py still call delivery/pr.py::subprocess_patch_id the rebase check's second seat, and since ORCH-2162 nothing in the product calls it. (1) The module docstring, lines 7-9: 'the second seat ``delivery/pr.py::subprocess_patch_id`` asks the home and keeps no rule of its own.' (2) The docstring of test_the_second_seat_asks_the_home, lines 435-438: 'the ``git show`` texts of the tool's own rebase check are hashed the way the gates hash their diffs.' The rebase check no longer hashes git show texts: pr.py::_rebase_kept compares pr.py::_home_id_of, which is state.gate_evidence.patch_id of each commit against its parent. Measured by reading the mark b3682f2c; `/usr/bin/grep -rn subprocess_patch_id next/plugins` finds only its definition and the docstring of gate_evidence.py::patch_id_of. Not on the path of ordinary use: these are test texts only.",
+  "proposed_resolution": "In next/tests/unit/test_co_final_product_369_round.py, reword the module docstring (lines 7-9) and the docstring of test_the_second_seat_asks_the_home (lines 435-438) to match the code. subprocess_patch_id is the home's bytes hash of one diff text, kept for its landed tests, with no product caller. The rebase check's second seat is delivery/pr.py::_home_id_of, which is state.gate_evidence.patch_id of each commit against its parent (ORCH-2162). That seat is held by tests/unit/test_delivery_pr_update.py::test_the_kept_rebase_reads_the_homes_own_words and ::test_an_unmeasurable_pair_is_not_kept. Keep the test's name and its assertions. Keep the row orch-1868-pr-subprocess-patch-id-asks-the-home of next/tests/unit/co_final_product_369_breaks.json as it stands (its id, why and tests). Texts only: no assertion moves, and no break row is needed.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]

@@ -5,8 +5,11 @@ The home ``state/gate_evidence.py::patch_id`` reads the diff in fixed words
 (:func:`gates.diffpatch.read_patch` — no configuration and no attribute
 moves it) and hashes it with its whitespace kept by the product's own hash
 (:func:`state.gate_evidence.patch_id_of`, a SHA-256 of the bytes a clean
-rebase keeps); the second seat ``delivery/pr.py::subprocess_patch_id`` asks
-the home and keeps no rule of its own. Measured on the base 5e7c3563,
+rebase keeps); ``delivery/pr.py::subprocess_patch_id`` asks the home for the
+hash of one diff text and keeps no rule of its own (it stands for its landed
+tests, with no product caller since ORCH-2162: the rebase check's second
+seat is ``delivery/pr.py::_home_id_of``, the home's ``patch_id`` of each
+commit against its parent). Measured on the base 5e7c3563,
 2026-12-08, git 2.43.0: under the old rule (``git diff | git patch-id
 --stable``) a second commit that moves one line's indentation, or changes
 only a file a textconv view hides, kept the id and ``vsdd story deliver``
@@ -25,6 +28,7 @@ import os
 import shlex
 import shutil
 import subprocess
+import time
 from pathlib import Path
 
 import pytest
@@ -432,9 +436,11 @@ def test_the_id_is_the_same_from_inside_and_outside_the_tree(tmp_path, monkeypat
 
 def test_the_second_seat_asks_the_home(tmp_path):
     """``delivery/pr.py::subprocess_patch_id`` keeps no rule of its own: the
-    id of the bytes it is handed is the home's, whitespace kept — the
-    ``git show`` texts of the tool's own rebase check are hashed the way the
-    gates hash their diffs."""
+    id of the bytes it is handed is the home's, whitespace kept — one diff
+    text is hashed the way the gates hash their diffs. It has no product
+    caller since ORCH-2162: the rebase check's second seat is
+    ``delivery/pr.py::_home_id_of`` (the home's ``patch_id`` of each commit
+    against its parent), held by tests/unit/test_delivery_pr_update.py."""
     tree, base, head = _story_world(tmp_path)
     shown = _git(tree, "diff", base, head)
     assert subprocess_patch_id(shown) == patch_id_of(shown.encode("utf-8", "surrogateescape"))
@@ -844,3 +850,334 @@ def test_a_replayed_branches_old_rule_records_stop_the_lookups(
         "put back on the recorded commit the lookups answer again"
     assert evidence_module.evidence(tree, "red", "s") is not None, \
         "put back on the recorded commit the red lookup answers again"
+
+
+def _git_whose_batch(tmp_path, monkeypatch, batch_script):
+    """A ``git`` first on the PATH whose ``cat-file --batch`` branch runs
+    ``batch_script`` (the real git's path baked in as ``{real}``); every
+    other subcommand — the diff read among them — is the real git. No tool
+    path is named but the real git's own, read off this machine."""
+    real = shutil.which("git")
+    assert real, "the worker's git is reachable"
+    live = tmp_path / "git-live"
+    live.mkdir()
+    standin = live / "git"
+    standin.write_text(
+        "#!/bin/sh\n"
+        'if [ "$1" = "cat-file" ] && [ "$2" = "--batch" ]; then\n'
+        + batch_script.format(real=shlex.quote(real))
+        + "fi\n"
+        'exec %s "$@"\n' % shlex.quote(real))
+    standin.chmod(0o755)
+    monkeypatch.setenv("PATH", "%s%s%s" % (live, os.pathsep, os.environ.get("PATH", "")))
+
+
+def test_a_batch_that_answers_nothing_refuses(tmp_path, monkeypatch):
+    """A ``git cat-file --batch`` child that answers nothing — a ``git``
+    first on the PATH that exits 128 for ``cat-file`` and execs the real
+    git for everything else — leaves the place count nothing to measure,
+    and the home refuses instead of answering the place-less id
+    (co-final-product-369-r2-C1-1): the moved insertion among equal lines
+    is a refusal under such a child, never one id for two places."""
+    tree, base, head = _story_world(tmp_path)
+    _git_whose_batch(tmp_path, monkeypatch,
+                     "  echo 'stand-in: no batch here' >&2\n  exit 128\n")
+    with pytest.raises(StoreRefused) as box:
+        patch_id(tree, base, head)
+    assert box.value.code == "git_failed"
+    # the moved world the finding measured: the two seats of one insertion
+    # into a file of equal lines are a refusal, not one id twice
+    moved = tmp_path / "moved"
+    tree_m = _repo(moved, {"e.txt": _EQUAL_LINES})
+    base_m = _git(tree_m, "rev-parse", "HEAD")
+    (tree_m / "e.txt").write_text(_inserted(_EQUAL_LINES, 5), encoding="utf-8")
+    head_a = _commit(tree_m, "the insertion after line 5")
+    (tree_m / "e.txt").write_text(_inserted(_EQUAL_LINES, 20), encoding="utf-8")
+    head_b = _commit(tree_m, "the insertion after line 20")
+    assert _git(tree_m, "rev-parse", "HEAD") == head_b
+    for other in (head_a, head_b):
+        with pytest.raises(StoreRefused) as box_m:
+            patch_id(tree_m, base_m, other)
+        assert box_m.value.code == "git_failed"
+
+
+def test_a_garbled_batch_header_refuses(tmp_path, monkeypatch):
+    """A header of no ``<oid> <type> <size>`` shape — ``garbage nothing``
+    here — is git trouble at the count's own door: the home refuses, it
+    does not hash hunks whose base file it never read
+    (co-final-product-369-r2-C1-1). The stand-in reads its request before
+    it answers; the world's section is a gitlink's, whose missing answer
+    the home would pardon, so the refusal is the form check's own."""
+    link_a = "0a2e4725454b8a9e34f1c44e15ba2b8cb4d7dd01"
+    link_b = "cc9050ee7374aa9e34f1c44e15ba2b8cb4d7dd02"
+    tree = _repo(tmp_path / "garbled", {"f.py": _PAY})
+    _git(tree, "config", "user.name", "t")
+    _git(tree, "config", "user.email", "t@t")
+    _git(tree, "update-index", "--add", "--cacheinfo", f"160000,{link_a},sub")
+    _git(tree, "commit", "-qm", "the submodule at one commit")
+    base = _git(tree, "rev-parse", "HEAD")
+    _git(tree, "update-index", "--add", "--cacheinfo", f"160000,{link_b},sub")
+    _git(tree, "commit", "-qm", "the submodule at another commit")
+    head = _git(tree, "rev-parse", "HEAD")
+    _git_whose_batch(
+        tmp_path, monkeypatch,
+        '  IFS= read -r oid\n  echo "garbage nothing"\n  exit 0\n')
+    with pytest.raises(StoreRefused) as box:
+        patch_id(tree, base, head)
+    assert box.value.code == "git_failed"
+
+
+def test_a_short_batch_body_refuses(tmp_path, monkeypatch):
+    """A body shorter than its header's size refuses: a count read off a
+    truncated file is not the base's lines (co-final-product-369-r2-C1-1).
+    The stand-in reads its request, answers ``<oid> blob 20`` and 3 bytes."""
+    tree, base, head = _story_world(tmp_path)
+    _git_whose_batch(
+        tmp_path, monkeypatch,
+        '  IFS= read -r oid\n  echo "$oid blob 20"\n  printf %s abc\n  exit 0\n')
+    with pytest.raises(StoreRefused) as box:
+        patch_id(tree, base, head)
+    assert box.value.code == "git_failed"
+
+
+def test_a_batch_that_exits_badly_refuses(tmp_path, monkeypatch):
+    """A child that answers every ask and then exits non-zero refuses: its
+    answers are spent, and the exit is part of the measure
+    (co-final-product-369-r2-C1-1) — an id is not read off a child that
+    died at its work."""
+    tree, base, head = _story_world(tmp_path)
+    _git_whose_batch(
+        tmp_path, monkeypatch,
+        "  {real} cat-file --batch\n  exit 7\n")
+    with pytest.raises(StoreRefused) as box:
+        patch_id(tree, base, head)
+    assert box.value.code == "git_failed"
+
+
+def test_a_missing_base_blob_outside_a_gitlink_refuses(tmp_path):
+    """A ``missing`` answer for a section whose own lines name no 160000
+    mode refuses: the base blob of a text section is one the diff just
+    read, and only a gitlink's commit may be absent
+    (co-final-product-369-r2-C1-1). The twin section, whose ``index`` line
+    carries the 160000 mode, answers, its header bare. The patch is read
+    through the real child of a real repository; the base blob the story's
+    diff names is one no repository holds."""
+    from vsdd.state.gate_evidence import _tree_patch_id
+
+    tree, base, head = _story_world(tmp_path)
+    gone = (
+        b"diff --git a/f.txt b/f.txt\n"
+        b"index " + b"1" * 40 + b".." + b"2" * 40 + b" 100644\n"
+        b"--- a/f.txt\n"
+        b"+++ b/f.txt\n"
+        b"@@ -1,2 +1,2 @@\n"
+        b" hello\n"
+        b"-world\n"
+        b"+monde\n")
+    with pytest.raises(StoreRefused) as box:
+        _tree_patch_id(gone, tree)
+    assert box.value.code == "git_failed"
+    link = (
+        b"diff --git a/sub b/sub\n"
+        b"index " + b"3" * 40 + b".." + b"4" * 40 + b" 160000\n"
+        b"--- a/sub\n"
+        b"+++ b/sub\n"
+        b"@@ -1 +1 @@\n"
+        b"-Subproject commit " + b"3" * 40 + b"\n"
+        b"+Subproject commit " + b"4" * 40 + b"\n")
+    mark = _tree_patch_id(link, tree)
+    assert mark, "a gitlink's missing commit is uncounted, and an id stands"
+
+
+def test_a_gitlink_section_exempts_only_itself(tmp_path):
+    """A gitlink section's exemption stops at its own section: the flag the
+    section's own lines lay on is taken back at the next ``diff --git ``
+    line, and a text section that follows it in the same patch — its base
+    blob one no repository holds — refuses, however near the gitlink stood
+    (co-final-product-427-C1-2's scope part). One hand-read patch of a
+    gitlink section and a text section, read through the real child of a
+    real repository."""
+    from vsdd.state.gate_evidence import _tree_patch_id
+
+    tree, base, head = _story_world(tmp_path)
+    link_then_text = (
+        b"diff --git a/sub b/sub\n"
+        b"index " + b"3" * 40 + b".." + b"4" * 40 + b" 160000\n"
+        b"--- a/sub\n"
+        b"+++ b/sub\n"
+        b"@@ -1 +1 @@\n"
+        b"-Subproject commit " + b"3" * 40 + b"\n"
+        b"+Subproject commit " + b"4" * 40 + b"\n"
+        b"diff --git a/f.txt b/f.txt\n"
+        b"index " + b"1" * 40 + b".." + b"2" * 40 + b" 100644\n"
+        b"--- a/f.txt\n"
+        b"+++ b/f.txt\n"
+        b"@@ -1,2 +1,2 @@\n"
+        b" hello\n"
+        b"-world\n"
+        b"+monde\n")
+    with pytest.raises(StoreRefused) as box:
+        _tree_patch_id(link_then_text, tree)
+    assert box.value.code == "git_failed"
+
+
+def test_an_index_line_of_mode_100644_is_no_gitlink(tmp_path):
+    """The index line's mode is read, never the substring: a text section
+    whose old blob id happens to begin with ``160000`` and whose mode is
+    ``100644`` is no gitlink, and its missing base blob refuses
+    (co-final-product-427-C1-2's substring part). One hand-read patch,
+    read through the real child of a real repository."""
+    from vsdd.state.gate_evidence import _tree_patch_id
+
+    tree, base, head = _story_world(tmp_path)
+    disguised = (
+        b"diff --git a/f.txt b/f.txt\n"
+        b"index " + b"160000" + b"7" * 34 + b".." + b"8" * 40 + b" 100644\n"
+        b"--- a/f.txt\n"
+        b"+++ b/f.txt\n"
+        b"@@ -1,2 +1,2 @@\n"
+        b" hello\n"
+        b"-world\n"
+        b"+monde\n")
+    with pytest.raises(StoreRefused) as box:
+        _tree_patch_id(disguised, tree)
+    assert box.value.code == "git_failed"
+
+
+def test_the_five_gitlink_stories_answer_an_id(tmp_path):
+    """Added, moved to another commit, turned into a file, a file turned
+    into one and removed: every gitlink story answers an id, no story
+    refused (co-final-product-369-r2-C1-1's missing rule). The section's
+    own lines name the 160000 mode — the mode of a removed gitlink stands
+    on ``deleted file mode 160000``, and its ``index`` line carries no mode
+    at all (co-final-product-369-r2-C2-1) — so the exemption is read from
+    the section, never a substring."""
+    link_a = "0a2e4725454b8a9e34f1c44e15ba2b8cb4d7dd01"
+    link_b = "cc9050ee7374aa9e34f1c44e15ba2b8cb4d7dd02"
+    tree = _repo(tmp_path / "gitlinks", {"f.py": _PAY})
+    _git(tree, "config", "user.name", "t")
+    _git(tree, "config", "user.email", "t@t")
+
+    def stage_commit(message: str) -> str:
+        # no `add -A` here: it would drop a staged gitlink whose path the
+        # worktree never holds
+        _git(tree, "commit", "-qm", message)
+        return _git(tree, "rev-parse", "HEAD")
+
+    root = _git(tree, "rev-parse", "HEAD")
+    # added: the index line's old side is all zeroes, nothing is read
+    _git(tree, "update-index", "--add", "--cacheinfo", f"160000,{link_a},sub")
+    added = stage_commit("the submodule added")
+    id_added = _with_an_id(tree, root, added)
+    # moved to another commit: the index line carries `160000`
+    _git(tree, "update-index", "--add", "--cacheinfo", f"160000,{link_b},sub")
+    moved = stage_commit("the submodule at another commit")
+    id_moved = _with_an_id(tree, added, moved)
+    assert id_moved != id_added, "two gitlink commits take two ids"
+    # turned into a file: a `deleted file mode 160000` section and a
+    # `new file mode 100644` one (git 2.43's answer, measured) — the flip
+    # is staged in the index alone, a blob the worktree's sub/ need not hold
+    (tree / "sub").mkdir()
+    (tree / "sub" / "note.txt").write_text("a file now\n", encoding="utf-8")
+    blob = _git(tree, "hash-object", "-w", "sub/note.txt")
+    _git(tree, "update-index", "--force-remove", "sub")
+    _git(tree, "update-index", "--add", "--cacheinfo", f"100644,{blob},sub")
+    turned = stage_commit("the submodule turned into a file")
+    id_turned = _with_an_id(tree, moved, turned)
+    # a file turned into one: a `deleted file mode 100644` section and a
+    # `new file mode 160000` one (git 2.43's answer, measured)
+    _git(tree, "update-index", "--force-remove", "sub")
+    _git(tree, "update-index", "--add", "--cacheinfo", f"160000,{link_a},sub")
+    back = stage_commit("the file turned into a submodule")
+    id_back = _with_an_id(tree, turned, back)
+    assert id_back != id_turned, "the two directions take two ids"
+    # removed: `deleted file mode 160000`, the index line modeless
+    _git(tree, "update-index", "--force-remove", "sub")
+    removed = stage_commit("the submodule removed")
+    assert _with_an_id(tree, back, removed), "the removed gitlink answers an id"
+
+
+def test_the_place_count_of_a_thousand_hunks_costs_one_index(tmp_path):
+    """The cost of the count (co-final-product-369-r2-C1-2): the base
+    file's lines are indexed once and a hunk's block compared only at the
+    places of its first line — one call on 100,000 lines and 1,000 hunks
+    beside the bytes hasher on the same diff, bounded at a small multiple.
+    Measured 2026-12-09, best of two, git 2.43.0, the tree of the mark
+    8d9dfb05: the count 0.28 s against the hasher's 0.032 s; the unindexed
+    form the fix replaces measured 6.851 s on this shape (the finding's
+    own measure)."""
+    lines = [f"line {i:05d} of the great file\n".encode() for i in range(100_000)]
+    tree = _repo(tmp_path / "wide", {"big.txt": b"".join(lines).decode()})
+    _git(tree, "config", "user.name", "t")
+    _git(tree, "config", "user.email", "t@t")
+    base = _git(tree, "rev-parse", "HEAD")
+    edited = b"".join(
+        line if i % 100 else f"line {i:05d} of the great file EDITED\n".encode()
+        for i, line in enumerate(lines))
+    (tree / "big.txt").write_bytes(edited)
+    head = _commit(tree, "a change of every hundredth line")
+    from vsdd.gates.diffpatch import read_patch
+    from vsdd.state.gate_evidence import (
+        _PATCH_ID_BASE_ARGV,
+        _PATCH_ID_TEXT_ARGV,
+        _place_counts,
+    )
+
+    diff = read_patch(tree, _PATCH_ID_BASE_ARGV + (base, head),
+                      _PATCH_ID_TEXT_ARGV + (base, head))
+
+    def timed(call):
+        best = None
+        for _ in range(2):
+            start = time.perf_counter()
+            call()
+            took = time.perf_counter() - start
+            best = took if best is None else min(best, took)
+        return best
+
+    counts = _place_counts(diff, tree)
+    assert len(counts) > 990, "the diff really carries the thousand hunks"
+    best_place = timed(lambda: _place_counts(diff, tree))
+    best_bytes = timed(lambda: patch_id_of(diff))
+    assert best_place <= 30 * best_bytes + 0.5, (
+        f"the count cost {best_place:.3f}s against the hasher's "
+        f"{best_bytes:.4f}s")
+
+
+def test_a_nul_line_replayed_onto_a_far_target_keeps_its_id(tmp_path):
+    """The id's second reading carries ``--text`` (ORCH-2122): a text file
+    whose ``binary`` attribute hides it behind git's one ``Binary files``
+    line, and whose NUL byte sits past the reader's 8,000-byte window, so
+    the store's own probe reads neither blob as binary and the ``--text``
+    reading is what stands in the patch. The story changes one line of it,
+    the target a line far away, and the replayed tree — the target's file
+    with the story's line applied, the state a clean replay ends at —
+    keeps the id; without the word the section is the one-line answer,
+    whose blob ids a changed target moves, and the gate and the review are
+    asked again."""
+    lines = [f"pad line {i:04d}\n".encode() for i in range(2000)]
+    lines[600] = b"deep\x00line in the pads\n"
+    original = b"first line\nsecond line\nthird line\n" + b"".join(lines)
+    tree = _repo(tmp_path / "nul", {"f.py": _PAY})
+    _git(tree, "config", "user.name", "t")
+    _git(tree, "config", "user.email", "t@t")
+    (tree / "a.dat").write_bytes(original)
+    (tree / ".gitattributes").write_bytes(b"*.dat binary\n")
+    base = _commit(tree, "the NUL file at the base")
+    (tree / "a.dat").write_bytes(original.replace(b"third line", b"THIRD line"))
+    head = _commit(tree, "the story's line")
+    id_before = patch_id(tree, base, head)
+    # the target's far line, on its own branch
+    _git(tree, "checkout", "-q", "-b", "tgt", base)
+    (tree / "a.dat").write_bytes(original.replace(b"pad line 1000",
+                                                  b"pad line 1000 EDIT"))
+    target = _commit(tree, "the target's far line")
+    _git(tree, "checkout", "-q", "master")
+    # the replayed state: the story's line applied over the target's
+    (tree / "a.dat").write_bytes(
+        original.replace(b"pad line 1000", b"pad line 1000 EDIT")
+        .replace(b"third line", b"THIRD line"))
+    replayed = _commit(tree, "the story's line, replayed")
+    id_after = patch_id(tree, target, replayed)
+    assert id_after == id_before, \
+        "the replay of a NUL line's file onto a far target keeps its id"

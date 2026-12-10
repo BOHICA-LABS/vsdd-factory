@@ -1,0 +1,32 @@
+[
+ {
+  "id": "co-final-product-427-C1-1",
+  "origin": "co-final-product-427, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py (::_rebase_kept, the except around ::_home_id_of)",
+  "problem": "Caused by the fix of ORCH-2162: the second seat's fail-closed branch has no test. `except (gitrun.GitError, StoreRefused): return None  # unmeasurable pairs are not kept` is the guard that keeps a pair the seat cannot measure from being kept, and a kept rebase is merged in the same call with no lookup where the checks answer within it. Measured in a scratch export of refs/widen/co-final-product-427/last, through the queue: with that return replaced by `moved = False  # unmeasurable pairs kept`, tests/unit/test_delivery_pr_update.py, tests/unit/test_co_final_product_427_round.py, tests/unit/test_co_final_product_369_round.py and tests/unit/test_delivery_pr_flow.py pass whole (70 passed). No row of either table breaks that line. The code is right; nothing holds it.",
+  "proposed_resolution": "In tests/unit/test_delivery_pr_update.py (or the round's own tests/unit/test_co_final_product_427_round.py): the clean-rebase world of test_the_kept_rebase_reads_the_homes_own_words's control (a distinct line above, kept today), with the seat made unable to measure — monkeypatch vsdd.state.gate_evidence.patch_id (as pr.py::_home_id_of imports it at call time) to raise StoreRefused('git_failed', ...), and a second case raising gitrun.GitError — asserting pr._rebase_kept(...) is None. A row in next/tests/unit/co_final_product_427_breaks.json: old `                return None  # unmeasurable pairs are not kept`, new `                moved = False  # unmeasurable pairs kept`, red by that test.",
+  "packages": ["delivery"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-427-C1-2",
+  "origin": "co-final-product-427, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py (::_place_counts, the gitlink flag); next/tests/unit/test_co_final_product_369_round.py::test_the_five_gitlink_stories_answer_an_id",
+  "problem": "Caused by the fix of co-final-product-369-r2-C1-1: two parts of `the gitlink exemption reads the section, never a substring` are held by no test. Measured in a scratch export of the mark, through the queue: (1) the section's scope — with `gitlink = False` taken out of the `diff --git ` branch (the flag of a gitlink section then pardons a missing base blob of every later text section of the patch), tests/unit/test_co_final_product_369_round.py and tests/unit/test_co_final_product_307_round.py pass (68 passed); (2) never a substring — with the index-line test `if re.match(rb\"index [0-9a-f]{40,64}\\.\\.[0-9a-f]{40,64} 160000\", line):` replaced by `if b\"160000\" in line:` (a text section whose blob id holds those bytes is then pardoned), the 369, 307 and 277 round files pass (173 passed). The parts that are held: the removed gitlink's `deleted file mode 160000` (taken out: the five-stories test red) and the index line's mode (made `if False:`: two tests red). Beside them: the five-stories test's comment says a gitlink turned into a file reads `old mode 160000`, `new mode 100644`; git 2.43 writes a `deleted file mode 160000` section and a `new file mode 100644` section (measured), and with `old mode 160000` taken out of the tuple the test still passes: the `old mode`/`new mode` alternatives are reached by no git diff of a type change.",
+  "proposed_resolution": "In tests/unit/test_co_final_product_369_round.py, beside test_a_missing_base_blob_outside_a_gitlink_refuses, two hand-read patches through _tree_patch_id on the story world's repository: (a) a gitlink section (`index <40 hex>..<40 hex> 160000`, its commit absent) followed by a text section whose base blob no repository holds: StoreRefused git_failed; (b) a text section whose index line is `index 160000` + 34 hex `..` 40 hex ` 100644` with its base blob absent: StoreRefused git_failed. Rows in next/tests/unit/co_final_product_369_breaks.json for each (the `gitlink = False` line of the `diff --git ` branch taken out; the index-line regex made a substring test), each red by its own test. Correct the comment of test_the_five_gitlink_stories_answer_an_id to the two sections git writes; the `old mode`/`new mode` alternatives may stay, as the rider lists them.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-427-C1-3",
+  "origin": "co-final-product-427, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py (::subprocess_patch_id's docstring); next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py (::patch_id_of's docstring)",
+  "problem": "Caused by the fix of ORCH-2162: two docstrings still name delivery/pr.py::subprocess_patch_id as the second seat of the rebase check. gate_evidence.py::patch_id_of: `the home's own primitive, the second seat :func:`delivery.pr.subprocess_patch_id` asks it of the bytes it is handed`; pr.py::subprocess_patch_id: `both sides of the rebase check are read through the same fold`. Since the fix the seat is pr.py::_home_id_of (state.gate_evidence.patch_id of each commit against its parent), and subprocess_patch_id has no caller in the product (grep over next/plugins: its definition alone; only tests/unit/test_co_final_product_277_round.py and test_co_final_product_369_round.py call it).",
+  "proposed_resolution": "Word both docstrings as the code stands: subprocess_patch_id is the home's bytes hash of one diff text, kept for its landed tests, no product caller; the second seat of the rebase check is pr.py::_home_id_of. No assertion of the 277 and 369 round files moves.",
+  "packages": ["delivery", "S3"],
+  "on_slice_path": false
+ }
+]

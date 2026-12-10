@@ -1,0 +1,22 @@
+[
+ {
+  "id": "orch-2162-root-commit-diffs-against-a-lost-tree",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py",
+  "old": "    listed = gitrun.git(tree, \"rev-list\", \"--parents\", \"-n\", \"1\", commit).split()\n    parent = listed[1] if len(listed) > 1 else _EMPTY_TREE",
+  "new": "    listed = gitrun.git(tree, \"rev-list\", \"--parents\", \"-n\", \"1\", commit).split()\n    parent = listed[1] if len(listed) > 1 else \"0\" * 40",
+  "tests": [
+   "tests/unit/test_co_final_product_427_round.py::test_the_second_seats_primitive_is_the_homes_tree_form"
+  ],
+  "why": "the seat's parent of a root commit is an id no repository holds: the home refuses the read and a rebase walk that reaches a root commit is not kept where the empty tree would have kept it - ORCH-2162"
+ },
+ {
+  "id": "co-final-product-427-C1-1-unmeasurable-pair-kept",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py",
+  "old": "                return None  # unmeasurable pairs are not kept",
+  "new": "                moved = False  # unmeasurable pairs kept",
+  "tests": [
+   "tests/unit/test_delivery_pr_update.py::test_an_unmeasurable_pair_is_not_kept"
+  ],
+  "why": "the seat's fail-closed branch opens: a pair the home cannot measure - the home's one refusal or git trouble at _home_id_of - keeps the rebase, and the delivery merges in the same call with no lookup a head whose id it never measured - co-final-product-427-C1-1"
+ }
+]

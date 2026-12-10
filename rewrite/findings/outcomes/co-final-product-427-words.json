@@ -1,0 +1,8 @@
+[
+ {
+  "id": "co-final-product-427-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "WORDS ALONE, by the fork of the orchestrating session that took the round's report (19:30 on 2026-12-09), under the orchestrating session's standing rule for a words-only minor a last confirmer leaves open: two docstrings of the unit's test file said that delivery/pr.py::subprocess_patch_id is the rebase check's second seat and that the tool's own rebase check hashes `git show` texts. Since ORCH-2162 the seat is delivery/pr.py::_home_id_of (the home's patch_id of each commit against its parent) and subprocess_patch_id has no product caller. Both docstrings now say so: the module docstring (the sentence on the second seat) and the docstring of test_the_second_seat_asks_the_home. THE SYNTAX TREE OF THE FILE WITHOUT DOCSTRINGS IS EQUAL BEFORE AND AFTER (compared by ast); no assertion, no test and no line of code moved; no row of any breaks table is anchored on either old text. The mark: co-final-product-427-words.",
+  "where": "next/tests/unit/test_co_final_product_369_round.py (the module docstring; ::test_the_second_seat_asks_the_home)"
+ }
+]
