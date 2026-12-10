@@ -53,6 +53,22 @@ SPENT_BUDGET_REMEDY = (
     "run the command again: it syncs first, and any claim the spent take "
     "pushed arrives whole with that sync")
 
+#: The words a lost claim-take race carries (ORCH-2044): the push of the
+#: claim commit met a race another clone won and answered no words of its
+#: own — the push's verdict ``lost_race``, the state branch on the remote
+#: moved while the claim was pushed. Raised for that verdict alone; the
+#: verdict ``missing`` (the state branch gone from the remote) has a
+#: sentence of its own. The refusal never falls back to the bare code:
+#: the sentence names the lost race and a way on, and
+#: :mod:`...surveys.feature`'s begin step reads the mark to answer the
+#: queuing stop of the race it is (T-PUBLISH's "a lost race: the caller
+#: syncs again and reads the claims that arrived" is the claim store's
+#: own way on — the marking takes no second sync). Held by
+#: tests/unit/test_co_final_product_417_round.py::
+#: test_a_lost_claim_take_names_the_race_and_a_way_on and
+#: test_a_lost_race_names_what_the_push_met.
+TAKE_LOST = "the claim take lost its race"
+
 #: The commit message of the one commit a claim changes (T-PUBLISH).
 COMMIT_TITLE = "factory: work claims"
 
@@ -553,6 +569,41 @@ def bound_run(root) -> dict:
         return dict(_BOUND.get(str(root_of(root)), {}))
 
 
+#: The opening's own mark (ORCH-2160): the resolved roots for which this
+#: process holds an opening's call of :func:`_opening`, kept as
+#: :data:`_BOUND` is — a module-level set under a lock, never a file,
+#: never a field of a record, never the environment. The guard's sparing
+#: of a cycle record's creation asks this mark AND the standing opening
+#: claim (:func:`_opening_claim_held`), so no state between two commands,
+#: no second process and no claim that a killed opening left reads as a
+#: pass. Held by tests/unit/test_co_final_product_417_round.py:
+#: ::test_an_owned_opening_claim_without_an_opening_creates_nothing (no
+#: state between two commands; a claim a killed opening left),
+#: ::test_a_second_process_does_not_pass_while_an_opening_runs (a second
+#: process), ::test_the_mark_is_taken_back_when_the_opening_raises (a
+#: raised opening).
+_OPENINGS: set[str] = set()
+_OPENINGS_LOCK = threading.Lock()
+
+
+def _opening_marked(root) -> bool:
+    """Whether this process holds the opening's mark for ``root``."""
+    with _OPENINGS_LOCK:
+        return str(root_of(root)) in _OPENINGS
+
+
+def _opening_mark(root, held: bool) -> None:
+    """Set (``held`` true) or take back the opening's mark for ``root``
+    in this process (ORCH-2160): one mark around the opening's one call
+    of the opening function, and nothing a second process can read."""
+    key = str(root_of(root))
+    with _OPENINGS_LOCK:
+        if held:
+            _OPENINGS.add(key)
+        else:
+            _OPENINGS.discard(key)
+
+
 def guard(path) -> None:
     """The store's write-path half of T-CLAIM (plan 3.1, D4): a refusal
     when the path lies under a claim's covers and this clone may not
@@ -563,9 +614,28 @@ def guard(path) -> None:
     by any person, and the record's packet is judged as on the base
     (ORCH-924, the story scope's own narrowing). The act-held open
     scopes' matches judge every write,
-    under a claim that cannot be read among it. Raises
-    ``StoreRefused("claim_not_held", ...)``; returns
-    quietly everywhere else."""
+    under a claim that cannot be read among it. One reading stands beside
+    case 2 (ORCH-2044): the creation of a cycle record —
+    ``cycles/<id>/cycle.json``, the file not yet standing — passes while
+    the standing ``open`` or ``open.hotfix`` claim on the mount names this
+    clone as its holder AND the opening's own mark of this process stands
+    (:func:`_opening_claim_held`, :func:`_opening_marked`; in product
+    only the opening itself is running then, under ``sync.lock``). No
+    state between two commands reads as a pass, a second process of this
+    clone does not pass, and a claim that a killed opening left passes
+    nothing (ORCH-2160) — held, beside each claim, by
+    ``tests/unit/test_co_final_product_417_round.py``:
+    ``test_an_owned_opening_claim_without_an_opening_creates_nothing``
+    (no state between two commands; a claim a killed opening left),
+    ``test_a_second_process_does_not_pass_while_an_opening_runs`` (a
+    second process), ``test_the_mark_is_taken_back_when_the_opening_raises``
+    (a raised opening) and, beside the killed opening's sentence, the two
+    tests of an opening whose call ends by an interrupt or an exit
+    (ORCH-2211):
+    ``test_the_mark_is_taken_back_when_the_opening_is_interrupted`` and
+    ``test_the_mark_is_taken_back_when_the_opening_exits``. Raises
+    ``StoreRefused("claim_not_held", ...)``;
+    returns quietly everywhere else."""
     path = Path(path)
     root = _root_of_path(path)
     if root is None:
@@ -609,6 +679,11 @@ def guard(path) -> None:
             continue
         claim = read(root, cycle, scope_id)
         if claim is None:
+            if (template.id == "cycle" and not stands
+                    and relative == f"cycles/{cycle}/cycle.json"
+                    and _opening_marked(root)
+                    and _opening_claim_held(root)):
+                continue
             _guard_free(root, template, relative, bound, scope_id)
             continue
         if claim.get("unreadable"):
@@ -696,6 +771,46 @@ def _guard_free(root, template: Scope, relative: str, bound: dict,
         "claim_not_held",
         not_held_message(relative, template.id, "no clone"),
     )
+
+
+def _opening_claim_held(root) -> bool:
+    """Whether the creation of a cycle record passes case 2 of D4 here
+    (ORCH-2044): the standing ``open`` or ``open.hotfix`` claim on the
+    mount names this clone as its holder, and the opening's own mark of
+    this process stands — the guard asks both (ORCH-2160,
+    :func:`_opening_marked`). The claim is read from the mount, where it
+    stands from the take-in sync until the opening's unlink — and after
+    an opening killed before its record, until the next full sync removes
+    it (``claims_sync._open_unwritten``). The claim alone reads as a pass
+    nowhere: no state between two commands reads as a pass, a second
+    process of this clone does not pass (the mark is the opening's own
+    process's), and a claim that a killed opening left passes nothing —
+    held by ``tests/unit/test_co_final_product_417_round.py``:
+    ``test_an_owned_opening_claim_without_an_opening_creates_nothing``
+    (no state between two commands; a claim a killed opening left),
+    ``test_a_second_process_does_not_pass_while_an_opening_runs`` (a
+    second process), ``test_the_mark_is_taken_back_when_the_opening_raises``
+    (a raised opening) and, beside the killed opening's sentence, the two
+    tests of an opening whose call ends by an interrupt or an exit
+    (ORCH-2211):
+    ``test_the_mark_is_taken_back_when_the_opening_is_interrupted`` and
+    ``test_the_mark_is_taken_back_when_the_opening_exits``. In
+    product only ``cycles.cycle_open`` creates a cycle record, under
+    ``sync.lock`` inside :func:`_opening`, so the pass reaches the
+    opening's own write alone — the narrowing the two cells
+    ``417-clause-own-clone-gone`` and ``417-clause-cycle-record-gone`` of
+    ``co_final_product_417_breaks.json`` hold."""
+    mine = clone_id(root)
+    if not mine:
+        return False
+    for scope in ("open", "open.hotfix"):
+        claim = read(root, STANDING, scope)
+        if claim is None or claim.get("unreadable"):
+            continue
+        holder = claim.get("holder") or {}
+        if holder.get("clone", "") == mine:
+            return True
+    return False
 
 
 def _clone_created(root) -> str:
@@ -1328,6 +1443,7 @@ def _opening(root, function, *, scope: str, kind: str, title: str, request: str,
     from .sync import DEFAULT_BUDGET, hold, sync as run_sync
     from .sync_push import push_commit
     from .commits import state_message
+    from .mount import STATE_BRANCH
 
     if not _remote_of(root):
         # no remote carries the state branch: nothing to claim against
@@ -1363,10 +1479,23 @@ def _opening(root, function, *, scope: str, kind: str, title: str, request: str,
                 raise StoreRefused("claim_held", "the claim commit was not built")
             pushed = push_commit(root, commit, built_on=head, remote=remote,
                                  timeout=30)
-            if str(pushed.get("verdict", "")) != "accepted":
+            verdict = str(pushed.get("verdict", ""))
+            if verdict == "missing":
                 raise StoreRefused(
                     "claim_held",
-                    str(pushed.get("error", "the push lost its race")))
+                    f"the state branch {STATE_BRANCH} is gone from the "
+                    f"remote {remote}: the claim cannot be taken; "
+                    "vsdd status")
+            if verdict == "lost_race":
+                raise StoreRefused(
+                    "claim_held",
+                    f"{TAKE_LOST}: the state branch on the remote moved "
+                    "while the claim was pushed; run the command again: "
+                    "it syncs first and reads any claim that arrived; "
+                    "vsdd status")
+            if verdict != "accepted":
+                raise StoreRefused("claim_held",
+                                   str(pushed.get("error", "")))
             # The claim is taken in before the opening runs, so the
             # unlink below is a tracked deletion the closing sync
             # commits — the claim's removal really reaches the remote
@@ -1381,9 +1510,14 @@ def _opening(root, function, *, scope: str, kind: str, title: str, request: str,
                                 budget=min(remaining, DEFAULT_BUDGET))
             if not taken_in.get("ok"):
                 raise StoreRefused("claim_held", str(taken_in.get("error", "")))
+        _opening_mark(root, True)
         try:
-            record = function(root, kind=kind, title=title, request=request,
-                              id=id, baseline=baseline, now=now, **rest)
+            try:
+                record = function(root, kind=kind, title=title,
+                                  request=request, id=id, baseline=baseline,
+                                  now=now, **rest)
+            finally:
+                _opening_mark(root, False)
         except Exception:
             _unlink_claim(root, scope, STANDING)
             run_sync(root, "open", run="",

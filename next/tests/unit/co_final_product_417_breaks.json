@@ -1,0 +1,175 @@
+[
+ {
+  "id": "417-opening-pass-gone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+  "old": "        claim = read(root, cycle, scope_id)\n        if claim is None:\n            if (template.id == \"cycle\" and not stands\n                    and relative == f\"cycles/{cycle}/cycle.json\"\n                    and _opening_marked(root)\n                    and _opening_claim_held(root)):\n                continue\n            _guard_free(root, template, relative, bound, scope_id)\n            continue\n",
+  "new": "        claim = read(root, cycle, scope_id)\n        if claim is None:\n            _guard_free(root, template, relative, bound, scope_id)\n            continue\n",
+  "tests": [
+   "tests/unit/test_co_final_product_417_round.py::test_a_solo_feature_survey_opens_its_own_cycle"
+  ],
+  "why": "ORCH-2044: without the pass the opening's own creation of its cycle record meets case 2 of D4 — no claim of the cycle scope stands for a cycle that is being born — and the feature survey answers the guard's sentence instead of opening."
+ },
+ {
+  "id": "417-hotfix-arm-gone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+  "old": "    for scope in (\"open\", \"open.hotfix\"):",
+  "new": "    for scope in (\"open\",):",
+  "tests": [
+   "tests/unit/test_co_final_product_417_round.py::test_a_critical_request_beside_an_open_cycle_opens_the_hotfix"
+  ],
+  "why": "ORCH-2044: the hotfix opening takes ``open.hotfix``, not ``open``; a reader of the one scope refuses the hotfix's own creation of its cycle record while its act claim stands."
+ },
+ {
+  "id": "417-standing-write-passed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+  "old": "            if (template.id == \"cycle\" and not stands\n                    and relative == f\"cycles/{cycle}/cycle.json\"",
+  "new": "            if (template.id == \"cycle\"\n                    and relative == f\"cycles/{cycle}/cycle.json\"",
+  "tests": [
+   "tests/unit/test_co_final_product_417_round.py::test_a_claimless_bound_run_may_not_write_a_standing_cycle_record"
+  ],
+  "why": "ORCH-2044's bound: the pass is for the opening's own creation alone — without the creation gate a clone whose act holds the opening claim may change a standing cycle record of a cycle that stands, the cell the guard's earlier rounds kept refused."
+ },
+ {
+  "id": "417-lost-take-words-gone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+  "old": "            if verdict == \"lost_race\":\n                raise StoreRefused(\n                    \"claim_held\",\n                    f\"{TAKE_LOST}: the state branch on the remote moved \"\n                    \"while the claim was pushed; run the command again: \"\n                    \"it syncs first and reads any claim that arrived; \"\n                    \"vsdd status\")",
+  "new": "            if verdict == \"lost_race\":\n                raise StoreRefused(\n                    \"claim_held\",\n                    str(pushed.get(\"error\", \"\")))",
+  "tests": [
+   "tests/unit/test_co_final_product_417_round.py::test_a_lost_claim_take_names_the_race_and_a_way_on"
+  ],
+  "why": "ORCH-2044: without the words the take's lost push race answers `error: \"\"` and the refusal falls back to the bare code — the loser of the race reads no holder and no way on."
+ },
+ {
+  "id": "417-race-queuing-gone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+  "old": "        lost_take = exc.code == \"claim_held\" and TAKE_LOST in str(exc)\n        if not lost_take and exc.code not in (\"cycle_already_open\",\n                                              \"cycle_exists\"):\n            raise",
+  "new": "        if exc.code not in (\"cycle_already_open\", \"cycle_exists\"):\n            raise",
+  "tests": [
+   "tests/unit/test_co_final_product_417_round.py::test_the_lost_take_races_answer_is_the_queued_stop"
+  ],
+  "why": "ORCH-2044: without the mapping the opening's lost claim-take race escapes the begin step as a bare `claim_held` fault, and the race's loser never reads the queued answer the DONE WHEN words."
+ },
+ {
+  "id": "417-clause-own-clone-gone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+  "old": "        if holder.get(\"clone\", \"\") == mine:\n            return True",
+  "new": "        if True:\n            return True",
+  "tests": [
+   "tests/unit/test_co_final_product_417_round.py::test_a_foreign_open_claim_does_not_pass_a_creation"
+  ],
+  "why": "C1-1 (a): the pass reads the holder — with the check out, a standing claim ANOTHER clone holds lets this clone's bound run create a cycle record."
+ },
+ {
+  "id": "417-clause-cycle-record-gone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+  "old": "                    and relative == f\"cycles/{cycle}/cycle.json\"\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_co_final_product_417_round.py::test_an_owned_open_claim_passes_only_the_cycle_records_creation"
+  ],
+  "why": "C1-1 (b): the pass is for the cycle record's creation alone — with the relative check out, the opening claim passes a covered path of the cycle scope that is no cycle record."
+ },
+ {
+  "id": "417-mark-guard-never-asks",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+  "old": "                    and _opening_marked(root)\n                    and _opening_claim_held(root)):",
+  "new": "                    and _opening_claim_held(root)):",
+  "tests": [
+   "tests/unit/test_co_final_product_417_round.py::test_an_owned_opening_claim_without_an_opening_creates_nothing",
+   "tests/unit/test_co_final_product_417_round.py::test_a_second_process_does_not_pass_while_an_opening_runs"
+  ],
+  "why": "ORCH-2160: with the mark ask out of the guard's clause the standing claim alone passes a creation of a cycle record that no opening asked for — a state between two commands reads as a pass, and a second process passes with the first's opening."
+ },
+ {
+  "id": "417-mark-not-taken-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+  "old": "            finally:\n                _opening_mark(root, False)\n        except Exception:",
+  "new": "            finally:\n                pass\n        except Exception:",
+  "tests": [
+   "tests/unit/test_co_final_product_417_round.py::test_the_mark_is_taken_back_when_the_opening_raises"
+  ],
+  "why": "ORCH-2160: an opening whose call raises must take its mark back before the claim is unlinked — with the take-back gone, a killed opening leaves the mark standing and the claim it left passes a creation no opening asked for."
+ },
+ {
+  "id": "417-missing-branch-sentence-gone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+  "old": "            if verdict == \"missing\":\n                raise StoreRefused(\n                    \"claim_held\",\n                    f\"the state branch {STATE_BRANCH} is gone from the \"\n                    f\"remote {remote}: the claim cannot be taken; \"\n                    \"vsdd status\")\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_co_final_product_417_round.py::test_a_vanished_state_branch_has_its_own_sentence"
+  ],
+  "why": "C2-2: with the sentence out, a push judged `missing` — the state branch gone from the remote — falls to the catch-all and answers the bare code instead of a sentence naming the branch that is gone."
+ },
+ {
+  "id": "417-narrowing-unguarded",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+  "old": "        lost_take = exc.code == \"claim_held\" and TAKE_LOST in str(exc)",
+  "new": "        lost_take = exc.code == \"claim_held\"",
+  "tests": [
+   "tests/unit/test_co_final_product_417_round.py::test_a_spent_take_budget_is_not_the_queued_stop",
+   "tests/unit/test_co_final_product_417_round.py::test_the_holders_sentence_is_not_the_queued_stop"
+  ],
+  "why": "C2-1: the narrowing keeps the opening's own `claim_held` refusals that are no lost take from the queued answer — with it out, a spent take budget and the holder's M-HELD sentence are answered as `queued: ... starts when cycle ... closes`, though no cycle opens."
+ },
+ {
+  "id": "417-mark-asked-only-under-open",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+  "old": "                    and _opening_marked(root)\n                    and _opening_claim_held(root)):",
+  "new": "                    and (_opening_marked(root) or read(root, STANDING, \"open\") is None)\n                    and _opening_claim_held(root)):",
+  "tests": [
+   "tests/unit/test_co_final_product_417_round.py::test_an_owned_opening_claim_without_an_opening_creates_nothing"
+  ],
+  "why": "ORCH-2160: the guard's clause asks the mark AND nothing else of the claim — with the own open claim's absence read as a pass, a leftover own open.hotfix claim with no opening running (the report's cell c08) passes a creation of a cycle record that no opening asked for; the mark alone must be asked beside the held claim."
+ },
+ {
+  "id": "417-mark-not-taken-back-on-return",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+  "old": "            finally:\n                _opening_mark(root, False)",
+  "new": "            finally:\n                pass",
+  "tests": [
+   "tests/unit/test_co_final_product_417_round.py::test_the_mark_is_taken_back_when_the_opening_returns"
+  ],
+  "why": "ORCH-2160: the opening that returns must take its mark back before the claim is unlinked — with the take-back gone, a returned opening leaves the mark standing and the state between two commands (the claim planted again, no opening running) passes a creation no opening asked for."
+ },
+ {
+  "id": "417-opening-finally-gone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+  "old": "        try:\n            try:\n                record = function(root, kind=kind, title=title,\n                                  request=request, id=id, baseline=baseline,\n                                  now=now, **rest)\n            finally:\n                _opening_mark(root, False)",
+  "new": "        try:\n            record = function(root, kind=kind, title=title,\n                              request=request, id=id, baseline=baseline,\n                              now=now, **rest)",
+  "tests": [
+   "tests/unit/test_co_final_product_417_round.py::test_the_mark_is_taken_back_when_the_opening_is_interrupted"
+  ],
+  "why": "ORCH-2211: without the `finally` around the opening's one call, an opening whose call ends by an interrupt or an exit — a BaseException the `except Exception:` branch never sees — leaves its mark standing in the process that goes on, and a bound run's creation of a cycle record that no opening asked for passes the guard; the level refuses it."
+ },
+ {
+  "id": "417-push-refusal-unguarded",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+  "old": "            if verdict != \"accepted\":\n                raise StoreRefused(\"claim_held\",\n                                   str(pushed.get(\"error\", \"\")))",
+  "new": "",
+  "tests": [
+   "tests/unit/test_co_final_product_417_round.py::test_a_refused_push_is_not_read_as_taken",
+   "tests/unit/test_co_final_product_417_round.py::test_an_unjudged_push_is_not_read_as_taken"
+  ],
+  "why": "r2-C1-1: with the push's catch-all out, a claim push the remote refused (`verdict` refused) or whose verdict could not be measured (`verdict` unknown) is read as taken — the opening goes on to its take-in sync and opens the cycle with no claim on the remote, so two clones can open the same cycle."
+ },
+ {
+  "id": "417-push-rewritten-read-as-taken",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+  "old": "            if verdict != \"accepted\":\n                raise StoreRefused(\"claim_held\",",
+  "new": "            if verdict not in (\"accepted\", \"rewritten\"):\n                raise StoreRefused(\"claim_held\",",
+  "tests": [
+   "tests/unit/test_co_final_product_417_round.py::test_a_rewritten_push_is_not_read_as_taken"
+  ],
+  "why": "r2-C2-1: with the rewritten verdict read as accepted, a claim push onto a rewritten state branch — the remote no longer contains the commit the claim was built on — is read as taken and the opening goes on with no claim pushed; the catch-all's third verdict is measured."
+ },
+ {
+  "id": "417-take-back-after-the-unlink",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+  "old": "        _opening_mark(root, True)\n        try:\n            try:\n                record = function(root, kind=kind, title=title,\n                                  request=request, id=id, baseline=baseline,\n                                  now=now, **rest)\n            finally:\n                _opening_mark(root, False)\n        except Exception:\n            _unlink_claim(root, scope, STANDING)\n            run_sync(root, \"open\", run=\"\",\n                     budget=min(max(_budget(), 1.0), DEFAULT_BUDGET))\n            raise\n        _unlink_claim(root, scope, STANDING)",
+  "new": "        _opening_mark(root, True)\n        try:\n            try:\n                record = function(root, kind=kind, title=title,\n                                  request=request, id=id, baseline=baseline,\n                                  now=now, **rest)\n            except Exception:\n                _unlink_claim(root, scope, STANDING)\n                run_sync(root, \"open\", run=\"\",\n                         budget=min(max(_budget(), 1.0), DEFAULT_BUDGET))\n                raise\n            _unlink_claim(root, scope, STANDING)\n        finally:\n            _opening_mark(root, False)",
+  "tests": [
+   "tests/unit/test_co_final_product_417_round.py::test_the_mark_is_taken_back_before_the_claim_is_unlinked"
+  ],
+  "why": "r3-C1-1: with the `finally` around the whole try/except the mark is taken back only AFTER the claim is unlinked — on the raise path after the handler's unlink and closing sync, on the return path after the trailing unlink — while the ruling words order the take-back before the claim is unlinked; the order the round's landed cells read only after the raise had returned, when both orders look alike."
+ }
+]

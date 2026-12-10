@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-417-r2-C1-1",
+  "origin": "co-final-product-417-r2, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py::_opening (the catch-all after the push: `if verdict != \"accepted\": raise StoreRefused(\"claim_held\", str(pushed.get(\"error\", \"\")))`); next/tests/unit/test_co_final_product_417_round.py; next/tests/unit/co_final_product_417_breaks.json",
+  "problem": "Caused by the fix (C2-2's split of the push's refusal): a refusal of the opening that no test reaches. Rule broken: a guard, a refusal or a path has a test that fails on its break. On since the one `!= \"accepted\"` branch was held by test_a_lost_claim_take_names_the_race_and_a_way_on (a lost race reaches it). Now lost_race and missing have branches of their own, and the verdicts refused, unknown and rewritten of sync_push.push_commit reach the catch-all alone. Break in a scratch export of refs/widen/co-final-product-417/last, the three catch-all lines taken out: the round's file, test_cycles_open.py, test_team_claims_publish.py and test_co_final_product_125_round.py read 46 passed, 1 skipped; every behaviour target of the round's line (its ten unit files and tests/team) reads 335 passed, 1 skipped. With it gone, a claim push the remote refused, or whose verdict could not be measured, is read as taken: the opening goes on to its take-in sync and opens the cycle with no claim on the remote, so two clones can open the same cycle. Not on the path of ordinary use (it needs a push the remote refuses or that cannot be judged); the product answers correctly today.",
+  "proposed_resolution": "In next/tests/unit/test_co_final_product_417_round.py a cell built like test_a_lost_race_names_what_the_push_met: sync_push.push_commit stubbed to {\"verdict\": \"refused\", \"remote_head\": \"\", \"error\": \"the push was not taken\"} (and a second with verdict unknown and an error text) at cycle_open on clone B with team use on: StoreRefused claim_held whose text is the push's error, and no cycles/feature-1/cycle.json on B's mount. Row 417-push-refusal-unguarded in next/tests/unit/co_final_product_417_breaks.json taking out the three catch-all lines, red by that cell. No product line moves.",
+  "packages": ["M2", "S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-417-r2-C1-2",
+  "origin": "co-final-product-417-r2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py (the comment above _OPENINGS; the docstrings of ::guard and ::_opening_claim_held)",
+  "problem": "Caused by the fix. The new words say what never happens without naming the test that holds it (the notes' rule of 00:24 on 2026-12-09, ORCH-1955, the class of C2-2 part (4)): ::guard's docstring says 'No state between two commands reads as a pass, a second process of this clone does not pass, and a claim that a killed opening left passes nothing (ORCH-2160)' and names no test; ::_opening_claim_held's docstring says the same and names only the older rows 417-clause-own-clone-gone and 417-clause-cycle-record-gone; the comment above _OPENINGS says the same and names a test file, not a test. The claims are true and held (the tests below pass, and their rows are red on break); only the naming is missing.",
+  "proposed_resolution": "Name beside each claim, in the comment above _OPENINGS and the two docstrings, the tests that hold it: tests/unit/test_co_final_product_417_round.py::test_an_owned_opening_claim_without_an_opening_creates_nothing (no state between two commands; a claim a killed opening left), ::test_a_second_process_does_not_pass_while_an_opening_runs (a second process), ::test_the_mark_is_taken_back_when_the_opening_raises (a raised opening). Words of comments only; no code line moves and no row's anchor moves (rows 417-opening-pass-gone, 417-mark-guard-never-asks and the 13 landed rows inside ::guard and ::_opening anchor on code, not on these docstrings: read them once after the edit with tests/lint/test_breaks_rows_stand.py).",
+  "packages": ["M2"],
+  "on_slice_path": false
+ }
+]

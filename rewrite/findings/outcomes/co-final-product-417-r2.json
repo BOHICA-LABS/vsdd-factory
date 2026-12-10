@@ -1,0 +1,26 @@
+[
+ {
+  "id": "ORCH-2160",
+  "outcome": "fixed",
+  "what_was_done": "In claims.py, ::_opening now sets a mark for this root, in this process, directly around its one call of the opening function (the try at record = function(...)) and takes it back before the claim is unlinked, on the function's return and on its raise alike; the mark is a module-level set of resolved roots under a lock (_OPENINGS beside _BOUND), never a file, field or environment variable. ::guard's claim-less clause now asks BOTH: the mark stands for this root in this process AND ::_opening_claim_held(root); no other line of ::guard, ::_guard_free or ::_opening_claim_held's code moved, and the line that builds the claim's record (wr8-opening-bare-title's anchor) moved no byte. The docstrings of ::guard and ::_opening_claim_held say what then holds: no state between two commands reads as a pass, a second process of this clone does not pass, a claim that a killed opening left passes nothing. Red-first cells in the round's file (c07 own open claim, c08 own open.hotfix, c13 bound maintain run, each refused claim_not_held with no opening running; and a second-process cell whose fresh-interpreter guard is refused while this process's mark stands). New rows 417-mark-guard-never-asks and 417-mark-not-taken-back; the table is 11 of 11 held. The one world of (T1) was played first and nothing built for it: with team use on and the remote taken away the survey's opening sync refuses before ::_opening is entered, identically on the base and on since (no run starts: the opening sync ended refused: branch factory-artifacts has no upstream ...). Bound (T6) played on git-archive exports of the level, of since and of the mark.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py; next/tests/unit/test_co_final_product_417_round.py::test_an_owned_opening_claim_without_an_opening_creates_nothing, ::test_a_second_process_does_not_pass_while_an_opening_runs, ::test_the_mark_is_taken_back_when_the_opening_raises; next/tests/unit/co_final_product_417_breaks.json rows 417-mark-guard-never-asks, 417-mark-not-taken-back"
+ },
+ {
+  "id": "co-final-product-417-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "The narrowing `and TAKE_LOST in str(exc)` of ::survey_begin has its tests, built like ::test_the_lost_take_races_answer_is_the_queued_stop, green on since and red with the narrowing out: (a) the take budget spent (claims._budget stubbed to 0) raises the opening's own refusal that names the budget, and no queued Stop answers; (b) another clone's standing open claim on the mount with the sync stubbed raises the holder's M-HELD sentence (Q3's way (i)), and no queued Stop answers. One new row 417-narrowing-unguarded takes the narrowing out and is red by cell (a). No line of next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py moved.",
+  "where": "next/tests/unit/test_co_final_product_417_round.py::test_a_spent_take_budget_is_not_the_queued_stop, ::test_the_holders_sentence_is_not_the_queued_stop; next/tests/unit/co_final_product_417_breaks.json row 417-narrowing-unguarded"
+ },
+ {
+  "id": "co-final-product-417-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "In ::_opening the TAKE_LOST sentence is raised for the push's verdict lost_race alone and says what the push met — the state branch on the remote moved while the claim was pushed — and the way on, run the command again: it syncs first and reads any claim that arrived; vsdd status, with no word of a request or of a survey; the verdict missing gets a sentence of its own that names the branch that is gone (the state branch factory-artifacts is gone from the remote ...); every other non-accepted verdict keeps its error text. The comment beside TAKE_LOST now names the tests that hold the words. ::survey_begin still reads the mark TAKE_LOST and answers as on since; no line of feature.py moved. Two cells red first on since (the lost-race words cell and the vanished-branch sentence cell), and the row 417-lost-take-words-gone re-anchored on the new raise; new row 417-missing-branch-sentence-gone. Part (2) stays (Q2)'s: nothing built, the row goes behind 1.0. The two landed rows of co_final_product_125_breaks.json stand and stay held.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py; next/tests/unit/test_co_final_product_417_round.py::test_a_lost_race_names_what_the_push_met, ::test_a_vanished_state_branch_has_its_own_sentence; next/tests/unit/co_final_product_417_breaks.json rows 417-lost-take-words-gone, 417-missing-branch-sentence-gone"
+ },
+ {
+  "id": "co-final-product-417-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "rewrite/spec/tables/work-claim-checks.toml went back to the bytes of the level the unit stands on (8d9dfb05a6dd20834a3c2c08d75786c9d2503989), written from git show and verified with cmp: 16,339 bytes, the head the round's second fixer cut stands again word for word (Not read by anything on the slice path. and the widened-build sentence restored). The fixer wrote no line of the table; the sentence on the guard's sparing stays a spec entry of the orchestrating session (the report's rider in the join folder).",
+  "where": "rewrite/spec/tables/work-claim-checks.toml"
+ }
+]

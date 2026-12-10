@@ -1,0 +1,32 @@
+[
+ {
+  "id": "co-final-product-417-C1-1",
+  "origin": "co-final-product-417, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py (::_opening_claim_held, the holder condition; ::guard, the claim-less branch's path condition); next/tests/unit/test_co_final_product_417_round.py; next/tests/unit/co_final_product_417_breaks.json",
+  "problem": "Caused by the fix. Two conditions of the new pass have no test that fails without them, against the round's rule 5 (a product line you change has a test that fails without it and a row of breaks). Measured in a scratch export of the mark b3be732d through the queue. B4: in ::_opening_claim_held, `if holder.get(\"clone\", \"\") == mine:` replaced by `if True:` leaves the round's file at 7 passed. B5: the line `and relative == f\"cycles/{cycle}/cycle.json\"` removed from ::guard's claim-less branch also leaves the round's file at 7 passed. A probe of my own shows what each one lets through. It binds a team-era `feature` run on clone B (claims.bind) and writes new records with write_record. With A's open claim planted in B's mount, B's creation of cycles/feature-8/cycle.json is refused claim_not_held on the mark and PASSES under B4. With B's own open claim planted, B's creation of cycles/feature-7/units/S-1.json (in the cycle scope's covers_paths) is refused on the mark and PASSES under B5. No product path reaches either cell today: only cycles.cycle_open creates a cycle record, and _opening refuses claim_held before it runs when another clone's claim stands. So it is not on the path of ordinary use.",
+  "proposed_resolution": "Add two cells to next/tests/unit/test_co_final_product_417_round.py, written like the kept cell: a run bound with claims.bind on clone B with workflow `feature`, then write_record of a new record. (a) Write another clone's open claim, claims.build_record(team.a.root, scope='open', cycle=claims.STANDING, run='', workflow='', subject=''), into B's mount: B's creation of cycles/feature-8/cycle.json is refused claim_not_held. (b) Plant B's own open claim: B's creation of cycles/feature-7/units/S-1.json is refused claim_not_held. Add two rows to next/tests/unit/co_final_product_417_breaks.json: `if holder.get(\"clone\", \"\") == mine:` -> `if True:` (test (a)), and the path line taken out (test (b)). Measure each row red with run_breaks.py.",
+  "packages": ["M2"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-417-C1-2",
+  "origin": "co-final-product-417, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py (::_opening_claim_held's docstring; ::guard's docstring, 'and nothing else does')",
+  "problem": "Caused by the fix. The new docstring says the claim stands on the mount 'exactly while an opening of this clone runs', and 'No state between commands: nothing a second process, here or on another clone, can read as a pass'. No test is named beside it (the notes' rule of 00:24 on 2026-12-09), and it is untrue for a second process of this clone. Measured on the mark with a probe: with B's own open claim on B's mount and no opening running, a bound team-era `feature` run's creation of cycles/feature-7/cycle.json PASSES. Without the planted claim the same creation is refused `... held by no clone: this run may not write it. vsdd status`. A claim that a killed opening leaves after its take-in stays on the mount until a full sync removes it (claims_sync.releasable / _open_unwritten), so it is state between commands. No product path creates a cycle record outside cycles.cycle_open, which runs under sync.lock inside _opening. The sentence misleads a reader; it opens nothing on a product path.",
+  "proposed_resolution": "Reword the docstring of state/claims.py::_opening_claim_held, and the guard's 'and nothing else does', to what holds. The pass reads the standing claim on the mount. That claim stands from the take-in sync until the unlink, and after a killed opening until the next full sync removes it. While it stands, any creation of a cycle record by a bound run of this clone passes case 2; only cycles.cycle_open creates one, under sync.lock in _opening. Name the test that holds the narrowing (C1-1's cells). The other way is the rider's second option: a process-local mark that _opening sets and takes back around its call of the function, with a test that a planted own claim with no opening in the process does not pass.",
+  "packages": ["M2"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-417-C1-3",
+  "origin": "co-final-product-417, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/tables/work-claim-checks.toml ([T-CLAIM] refuses, lines 21 to 29)",
+  "problem": "Made stale by the fix. T-CLAIM refuses 'a tracked write by a run to a covered path, in two cases: a claim on that scope names another clone; or the run's workflow takes that scope and this clone does not hold it'. Its limits (D4) name `spec` paths, the `open` scopes and team use off, and nothing else. After the cure, the second case of the `cycle` scope lets the creation of cycles/<cycle>/cycle.json pass while this clone holds the standing `open` or `open.hotfix` claim, and this clone does not hold the `cycle` scope. No sentence of the table or of topics/team-claims.md says so. The fixer's account says that no sentence becomes untrue.",
+  "proposed_resolution": "A spec rider of the orchestrating session; the round's rulings give the fixer no page of rewrite/spec. Add to T-CLAIM's limits in work-claim-checks.toml, lines 26 to 29: 'the second does not judge a cycle record's creation, `cycles/<cycle>/cycle.json` not yet standing, while this clone holds the standing `open` or `open.hotfix` claim: the opening's own write (ORCH-2044)'. The next fixer names the sentence FIRST in its return, with its line.",
+  "packages": ["M2"],
+  "on_slice_path": false
+ }
+]

@@ -469,6 +469,7 @@ def survey_begin(ctx) -> None:
     reserved id answers M2 naming the cycle that won (WR-survey-plan-8)."""
     from ..surveys import Stop
     from ..store import StoreRefused
+    from ..claims import TAKE_LOST
     from ..cycles import cycle_open
 
     if ctx.frame.workflow != "feature" or getattr(ctx, "feature_title", "") == "":
@@ -489,7 +490,16 @@ def survey_begin(ctx) -> None:
             else baseline_of(ctx.root),
         )
     except StoreRefused as exc:
-        if exc.code not in ("cycle_already_open", "cycle_exists"):
+        # ORCH-2044: the opening's lost claim-take race is this survey's
+        # own queueing race (T-PUBLISH's lost take): the take collided
+        # with the winner's in flight, so the same queued Stop answers —
+        # the reserve is cleared and the winner is named by the reserved
+        # id. A take the mount's claim answers held reads M-HELD as on
+        # the base, and stops here only when the mark of the lost race
+        # is on it.
+        lost_take = exc.code == "claim_held" and TAKE_LOST in str(exc)
+        if not lost_take and exc.code not in ("cycle_already_open",
+                                              "cycle_exists"):
             raise
         ident = str(getattr(ctx, "request_id", "") or "")
         # The race is lost and the reserved cycle never opened for this
