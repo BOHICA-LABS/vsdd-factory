@@ -1,0 +1,68 @@
+[
+ {
+  "id": "co-final-product-120-r2-C1-5",
+  "outcome": "fixed",
+  "what_was_done": "FIXED: the token formats are read over the text as it came (::_token_spans, joined to the mask in ::_redact_spans), so a credential of sixteen or more token characters on the line behind its scheme word is masked with it, also where a header's, a flag's, an assignment's or a basic-auth pair's rule took the scheme word first, and two tokens that touch are one mark. Measured again by the report of the ruled last pass on exports of the base 95cb8756, of the round's last mark a5799973 and of the pass's last mark 7f2d43e8 (U/.check/co-final-product-419-r2-report/): 0 weaker characters and no text the base leaves unchanged changed on 1,105,246 lines of five sets (the report's own 31,866 worlds, the 7,985 recorded commands, the kept corpora of 76,071 and 41,600 lines, the 947,724 lines of the tree); what masks more: 67, 0, 424, 292 and 0 lines; the 83 cost cells within 0.66 s. Held by the round's 42 tests and three rows (3 of 3 held by the breaks tool), by the landed differential's kept branch and by the landed row r2-token-spans-dropped. THE WHOLE SUITE OF THE JOINED TREE 790db2d706f06e37bb93e0c80abf39262e5cc7e8 (co-final-product-419-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 31151, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/events.py; next/tests/unit/test_co_final_product_419_round.py; next/tests/unit/co_final_product_419_breaks.json; next/tests/unit/test_events.py; next/tests/unit/co_final_product_120_breaks.json"
+ },
+ {
+  "id": "ORCH-1077",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT BUILT IN 1.0, by the orchestrating session's ruling of 11:48 on 2026-12-09 (way (c)): the build of this entry, which broke the cost bound and masked ordinary text on both marks of the unit's round, left the unit again in its ruled last pass; the header pass is byte for byte the base's (read by syntax tree, docstrings counted). Its two shapes (a header's name between quotes as a key; a header's value carried onto the next line by a backslash) answer on the unit as on the base and are named in the limit H76; the rider for a builder after 1.0 stands in the join folder's after-1-0/. THE WHOLE SUITE OF THE JOINED TREE 790db2d706f06e37bb93e0c80abf39262e5cc7e8 (co-final-product-419-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 31151, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/events.py"
+ },
+ {
+  "id": "co-final-product-419-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "FIXED by the ruled last pass and confirmed: ORCH-1077's build left the unit; events.py is byte for byte the first report's measured stand-in (sha256 fe357e05df81392159ead056964d92377927666803a63b8878218e4587d817c0; compared by the report with cmp), and every answer equals the stand-in's digest for digest on the five sets. The cost bound holds: 83 cells, the worst 0.66 s on the mark and 0.66 s on the base, none over a size the base answers; the round's three run shapes at 1,000,000 characters are held under 5 s by ::test_the_report_s_three_run_shapes_answer_promptly. THE WHOLE SUITE OF THE JOINED TREE 790db2d706f06e37bb93e0c80abf39262e5cc7e8 (co-final-product-419-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 31151, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/events.py; next/tests/unit/test_co_final_product_419_round.py"
+ },
+ {
+  "id": "co-final-product-419-C1-5",
+  "outcome": "fixed",
+  "what_was_done": "FIXED by the ruled last pass in its two passes and confirmed: the token pass's reach over the text as it came is the rule (the orchestrating session's ruling (N2)); the round's file pins it for every header name with a line feed and with a carriage return and line feed, at the boundary of fifteen characters, behind a flag, an equal flag, an assignment and a basic-auth pair, and holds a floor of its own that binds the answer to the claimed spans against the frozen copy of the base's pipeline (the second pass: the first pass's floor could not fail); the test that pinned a limit's defect as right left; the two tests whose inputs answered alike on the base have inputs the base answers otherwise (played by the report). The landed differential of tests/unit/test_events.py keeps the one changed branch under its path line. THE WHOLE SUITE OF THE JOINED TREE 790db2d706f06e37bb93e0c80abf39262e5cc7e8 (co-final-product-419-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 31151, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_419_round.py; next/tests/unit/test_events.py; next/tests/unit/co_final_product_419_breaks.json"
+ },
+ {
+  "id": "co-final-product-419-C1-6",
+  "outcome": "fixed",
+  "what_was_done": "FIXED by the ruled last pass in its two passes and confirmed: the landed table holds its 29 landed rows and no other, 28 at their landed bytes and r2-token-spans-dropped anchored on the new return line with a break that its why names (29 of 29 held by the breaks tool, run by the report); the round's table holds three rows aimed at ::_token_spans and ::_redact_spans (3 of 3 held); the records of (P8) are written (the second pass); the sentence for ORCH-2039 is the first report's point 9, played by the report and handed to spec call 33 as a rider. THE WHOLE SUITE OF THE JOINED TREE 790db2d706f06e37bb93e0c80abf39262e5cc7e8 (co-final-product-419-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 31151, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/co_final_product_120_breaks.json; next/tests/unit/co_final_product_419_breaks.json; rewrite/findings/outcomes/co-final-product-419-r2.json"
+ },
+ {
+  "id": "co-final-product-419-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "CLOSES WITH THE BUILD IT STOOD ON: the walk of ORCH-1077's build that this finding measured as breaking the cost bound left the unit; no cure of it stands in the product and none is needed: the cell it measured answers on the mark as on the base (0.14 s for both). THE WHOLE SUITE OF THE JOINED TREE 790db2d706f06e37bb93e0c80abf39262e5cc7e8 (co-final-product-419-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 31151, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/events.py"
+ },
+ {
+  "id": "co-final-product-419-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "CLOSES WITH THE BUILD IT STOOD ON: the carried-line pass of ORCH-1077's build left the unit; the value carried onto the next line shows as on the base and is named in the limit H76 (ORCH-1077, after 1.0). THE WHOLE SUITE OF THE JOINED TREE 790db2d706f06e37bb93e0c80abf39262e5cc7e8 (co-final-product-419-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 31151, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/events.py"
+ },
+ {
+  "id": "co-final-product-419-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "CLOSES WITH THE BUILD IT STOOD ON: the quoted-name reading of ORCH-1077's build, which masked ordinary text, left the unit: no text the base leaves unchanged is changed on the mark (0 of 1,105,246 lines; the round's last mark changed 13,320 of the report's 31,866 worlds, 136 lines of a kept corpus and 2 lines of the tree). THE WHOLE SUITE OF THE JOINED TREE 790db2d706f06e37bb93e0c80abf39262e5cc7e8 (co-final-product-419-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 31151, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/events.py"
+ },
+ {
+  "id": "co-final-product-419-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "CLOSES WITH THE BUILD IT STOOD ON: the four lines of ORCH-1077's build that no failing test guarded left the unit with the build. THE WHOLE SUITE OF THE JOINED TREE 790db2d706f06e37bb93e0c80abf39262e5cc7e8 (co-final-product-419-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 31151, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/events.py"
+ },
+ {
+  "id": "co-final-product-419-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "CLOSES WITH THE BUILD IT STOOD ON: the eight branches of ORCH-1077's build that no failing test guarded left the unit with the build. THE WHOLE SUITE OF THE JOINED TREE 790db2d706f06e37bb93e0c80abf39262e5cc7e8 (co-final-product-419-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 31151, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/events.py"
+ },
+ {
+  "id": "co-final-product-419-r2-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "FIXED IN WORDS ALONE by the fork that took the pass's report (a record's words; no code, test or table row moved): in rewrite/findings/outcomes/co-final-product-419-r2.json the rows co-final-product-419-C1-1, -C1-4 and -C2-2 now say what each finding measured (the cost of the build's walk; four lines no failing test guarded; eight branches no failing test guarded) and the row co-final-product-419-C2-1 says `each row of this record`; every id and outcome as before; the bytes before the change are kept in U/.check/co-final-product-419-r2-report/. THE WHOLE SUITE OF THE JOINED TREE 790db2d706f06e37bb93e0c80abf39262e5cc7e8 (co-final-product-419-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 31151, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "rewrite/findings/outcomes/co-final-product-419-r2.json"
+ }
+]

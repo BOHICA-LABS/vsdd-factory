@@ -1,0 +1,68 @@
+[
+ {
+  "id": "ORCH-1406",
+  "outcome": "fixed",
+  "what_was_done": "The delivery's trailer reader no longer takes any line of a commit message that reads `Factory-Story: <id>`: it asks git for the message's trailers (git show -s with the format %(trailers:key=Factory-Story,valueonly,separator=%x00)%x00, read as bytes) and answers True only where one value git prints is the story's id whole, byte for byte; an empty id names no story. Built by round co-final-product-422 (two passes) and its ruled second pass co-final-product-422-r2 (two passes); the words mark 05709524d8c475d2df554b37cc52531a7d7124c7. MEASURED BY THE PASS'S REPORT on exports of the base 64fc3564, of the mark before the pass 43faa683 and of the pass's last mark 02fce5a4 (the product file is byte for byte the same on the words mark), over 1,132 commits of a scratch repository (566 messages, each under git's default cleanup and verbatim), each tree's reader in a child of its own: NO cell in which the base refuses and the mark takes while no value git prints is the id whole (0 of 1,132); the mark answers True exactly where git prints the id whole (0 differ; 48 cells); against the mark before the pass 608 cells move from taken to refused and none the other way; against the base 52 cells are newly refused (14 lines that are no trailer, 38 values that hold the id and more, the 20 cells ruled in by the second pass's (N2) among them) and 28 newly taken, each git's own reading with the id whole. Through the real launcher, seven deliveries on the last mark: body_line refused, proper merged with the person's commit, lower_key merged, trail_nbsp refused, junk_ff_id refused, lower_fold_junk refused, cut_ff_junk refused; in every play the target stands where the person's commit left it (the launcher's interpreter 3.12.3 by its pyvenv.cfg; the refusing stand-ins called 0 times). THE WHOLE SUITE OF THE JOINED TREE c91e8379d1e21b4760a208db8669546cf2322c49 (co-final-product-422-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 31151, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/local.py::carries_trailer; next/tests/unit/test_co_final_product_422_round.py (three tests); next/tests/unit/co_final_product_422_breaks.json (three rows); next/tests/gitfloor/test_co_final_product_422_trailers_fact.py"
+ },
+ {
+  "id": "co-final-product-422-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The words of the round's records and of the test file's module docstring: the second pass's own outcome record states the reader whole and true (the comparison, the reader's lines and the caller's line as they stood at its mark, the table's rows by count, git's release notes placing the format's pick by key and its values alone in 2.22.0 and `unfold` and `only` in 2.15.0, both under the floor 2.34.1, and the two lists of what moved against the base); the module docstring carries the same two lists. Read by the report against its own measure: every kind either list names is a measured cell. THE WHOLE SUITE OF THE JOINED TREE c91e8379d1e21b4760a208db8669546cf2322c49 (co-final-product-422-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 31151, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "rewrite/findings/outcomes/co-final-product-422-r2.json; next/tests/unit/test_co_final_product_422_round.py (module docstring)"
+ },
+ {
+  "id": "co-final-product-422-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "A value that holds the id with a separator of str.splitlines and words behind it (a vertical tab, a form feed, the file, group and record separators, a NEL, a line or paragraph separator, a lone carriage return) is not the id: cured in the round's second pass and held whole since the ruled pass's byte comparison; the nine value_* rows of the reader test, and row B3 of the table, whose break puts the cut at every such separator back. THE WHOLE SUITE OF THE JOINED TREE c91e8379d1e21b4760a208db8669546cf2322c49 (co-final-product-422-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 31151, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/local.py::carries_trailer; next/tests/unit/test_co_final_product_422_round.py::test_reader_takes_a_trailer_not_any_line_of_the_message"
+ },
+ {
+  "id": "co-final-product-422-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "The reader no longer strips a value: a character behind or before the id that Python's str.strip takes for a blank and git does not trim (a no-break space, U+3000, the unit separator, a vertical tab, a form feed) or a folded continuation behind it leaves a value that is not the id whole, and the commit is not taken. Nine rows of the reader test, red first on the mark before the pass, and a third world of the delivery's second route (a person's commit whose trailer is the id and a no-break space: refused with `<id> has no changes against develop`, nothing adopted, the target standing). THE WHOLE SUITE OF THE JOINED TREE c91e8379d1e21b4760a208db8669546cf2322c49 (co-final-product-422-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 31151, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/local.py::carries_trailer; next/tests/unit/test_co_final_product_422_round.py"
+ },
+ {
+  "id": "ORCH-2134",
+  "outcome": "fixed",
+  "what_was_done": "The class of co-final-product-422-C2-1 on both marks of the round (538 and 588 of 1,132 measured cells in which the base refused and the mark took while no value git prints was the id whole): closed by the comparison of the value whole, the ruled pass's (N1) way (a). The report's measure on the pass's last mark: 0 of 1,132. THE WHOLE SUITE OF THE JOINED TREE c91e8379d1e21b4760a208db8669546cf2322c49 (co-final-product-422-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 31151, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/local.py::carries_trailer"
+ },
+ {
+  "id": "co-final-product-422-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "The table's row B2 is a faithful reversal (its break puts the comparison of the mark before the pass back and turns the rows of the reader test red, each by its own assertion, with the trailer proper still adopted); a third row B3 puts the cut at every str.splitlines separator back. The breaks tool on the worktree's table by the report's own run: 3 breaks, 3 held, 0 not held. THE WHOLE SUITE OF THE JOINED TREE c91e8379d1e21b4760a208db8669546cf2322c49 (co-final-product-422-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 31151, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/co_final_product_422_breaks.json"
+ },
+ {
+  "id": "ORCH-2136",
+  "outcome": "fixed",
+  "what_was_done": "One fact for the hosted job git-floor, a file of the round's own: on the git at hand the reader's format prints each value of the key whole with NUL between the values, trimmed of blanks, tabs and line ends alone (a no-break space and a form feed behind the id stay in the value), prints the two lines of a folded value, and prints no value where the message holds no trailer of the key. It runs in the CI job git-floor and wherever tests/gitfloor is named; no unit leg plays it (a workflow line, not the unit's). Played by the report on the lay (git 2.43.0) and in the hosted shape under Python 3.11 and 3.15; THE FLOOR'S OWN git 2.34.1 READS IT FOR THE FIRST TIME IN THE JOB git-floor OF THE NEXT CHECK BRANCH. THE WHOLE SUITE OF THE JOINED TREE c91e8379d1e21b4760a208db8669546cf2322c49 (co-final-product-422-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 31151, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/gitfloor/test_co_final_product_422_trailers_fact.py"
+ },
+ {
+  "id": "co-final-product-422-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Words alone: the comment above the nine refused rows says that the mark before the pass took all nine by its strip and names what the base took and refused; the reader test's docstring and the pass's record give every figure over the 1,132 measured cells (608 taken to refused; base 72, the mark before the pass 656, the mark 48 True). The report's own measure gives the same four figures. The docstring's last untrue word was levelled under co-final-product-422-r2-C2-1. THE WHOLE SUITE OF THE JOINED TREE c91e8379d1e21b4760a208db8669546cf2322c49 (co-final-product-422-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 31151, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_422_round.py (a comment and a docstring); rewrite/findings/outcomes/co-final-product-422-r2.json"
+ },
+ {
+  "id": "co-final-product-422-r2-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "RULED IN AS BUILT by the orchestrating session's word of 16:18 on 2026-12-09 (way (a); the owner's to overturn; U/.orch/co-final-product-422-join/r2-report/word-given-by-the-orchestrating-session.txt). The second fixer built this line over an asking of the first confirmer that the ruling's (N4) reserved for the orchestrating session; it was not returned first; the orchestrating session ruled it in afterwards on the report's own measure, and the look that holds it is the report's, not that fixer's word. WHAT STANDS: the reader's last line is `return bool(story) and any(v == story.encode(\"utf-8\") for v in values)`; one assertion `carries_trailer(repo, sha, \"\") is False` stands in the reader test; the three rows of the table are anchored again on the new line with their ids, breaks, whys and tests standing. THE MEASURE: for an empty id, on a commit with the trailer proper and on one with no trailer, the base answers False and False, the mark before the pass and the pass's first mark True and True, the last mark False and False: the guard puts the one cell it moves level with the base, inside the two lines (T1) itself opened; the report's own break (the guard dropped in a scratch export) turns the round's file red by that assertion alone. No caller hands an empty id (the delivery's id is that of an admitted story). The record: rewrite/findings/outcomes/co-final-product-422-r2-words.json (its second entry). THE WHOLE SUITE OF THE JOINED TREE c91e8379d1e21b4760a208db8669546cf2322c49 (co-final-product-422-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 31151, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/local.py::carries_trailer (its last line); next/tests/unit/test_co_final_product_422_round.py::test_reader_takes_a_trailer_not_any_line_of_the_message (its last assertion); next/tests/unit/co_final_product_422_breaks.json (three rows anchored again)"
+ },
+ {
+  "id": "co-final-product-422-r2-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The fact's docstring and the record no longer say that the fact runs on every leg: it runs in the CI job git-floor and wherever tests/gitfloor is named. Three verbatim cases were added (a blank and a tab behind the id, a tab before the value, a lone carriage return behind the id), each asserting that git prints the id whole: the reader trims nothing itself and leans on git's trim there. THE WHOLE SUITE OF THE JOINED TREE c91e8379d1e21b4760a208db8669546cf2322c49 (co-final-product-422-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 31151, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/gitfloor/test_co_final_product_422_trailers_fact.py; rewrite/findings/outcomes/co-final-product-422-r2.json"
+ },
+ {
+  "id": "co-final-product-422-r2-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "Words alone, by the fork that took the pass's report, under the orchestrating session's standing rule for a words-only minor left open by a last confirmer: the reader test's docstring now says that of its refused rows the base took the body line, the subject's line alone, the line glued under prose, the value_* rows and a vertical tab, a form feed or a folded continuation behind the id, and refused every other. Checked against a per-row play of the base's reader over the test's own 33 rows (15 of the 27 refused rows taken by the base, 12 refused; the last mark refuses all 27 and takes the 6 adopted rows); the file's syntax tree without docstrings is the same before and after; the words mark 05709524d8c475d2df554b37cc52531a7d7124c7; the record: rewrite/findings/outcomes/co-final-product-422-r2-words.json. THE WHOLE SUITE OF THE JOINED TREE c91e8379d1e21b4760a208db8669546cf2322c49 (co-final-product-422-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 31151, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_422_round.py::test_reader_takes_a_trailer_not_any_line_of_the_message (docstring)"
+ }
+]
