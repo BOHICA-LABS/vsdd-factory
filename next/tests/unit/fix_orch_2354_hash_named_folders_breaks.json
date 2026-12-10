@@ -1,0 +1,22 @@
+[
+ {
+  "id": "orch-2354-the-raises-loops-project-named-by-the-hash-again",
+  "file": "next/tests/unit/test_proof_brown_checks.py",
+  "old": "        root = _effects_project(tmp_path, f\"raises-{index}\", {})\n",
+  "new": "        root = _effects_project(tmp_path, f\"raises-{abs(hash(body)) % 10000}\", {})\n",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_no_project_folder_is_named_by_a_per_process_hash"
+  ],
+  "why": "The repair taken out in the `raises` loop of test_request_effects_calls: each case's project is named again by the string hash of its body modulo 10,000, which Python draws anew for every process, so that two bodies can give one residue and the second project's folder stands already (ORCH-2354: FileExistsError by chance; shown without chance under PYTHONHASHSEED=35). The test reads the file's own source and names the line of every hash reduced by a modulus: it fails in every run, not by chance."
+ },
+ {
+  "id": "orch-2354-the-defines-loops-project-named-by-the-hash-again",
+  "file": "next/tests/unit/test_proof_brown_checks.py",
+  "old": "            tmp_path, monkeypatch, f\"defines-{index}\",\n",
+  "new": "            tmp_path, monkeypatch, f\"defines-{abs(hash(shape)) % 10000}\",\n",
+  "tests": [
+   "tests/unit/test_proof_brown_checks.py::test_no_project_folder_is_named_by_a_per_process_hash"
+  ],
+  "why": "The repair taken out in the file form's `defines` loop of test_request_effects_finder: the two cases' projects are named again by the string hash of the shape modulo 10,000 (ORCH-2354: shown without chance under PYTHONHASHSEED=301, both shapes give 9282). The test reads the file's own source and names the line: it fails in every run."
+ }
+]

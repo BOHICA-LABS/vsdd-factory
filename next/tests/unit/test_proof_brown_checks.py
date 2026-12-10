@@ -3303,7 +3303,9 @@ def test_request_effects_calls(tmp_path, monkeypatch):
     # `raises`: another class, a subclass of the named one -- whose bases the
     # failing line names, and which is not met: the class name exactly --
     # and the second class the call raises
-    for body, wanted, words in (
+    # each case's project is named by the loop's own index, never by a hash of
+    # the body: the string hash is drawn anew for every process (ORCH-2354)
+    for index, (body, wanted, words) in enumerate((
             ("class TheFault(RuntimeError):\n    pass\n\n\ndef spread(values):\n"
              "    raise TheFault(\"no\")\n", "ValueError",
              ("RuntimeError", "bases", "Exception")),
@@ -3311,8 +3313,8 @@ def test_request_effects_calls(tmp_path, monkeypatch):
              "    raise Empty(\"no\")\n", "ValueError",
              ("Empty", "bases", "ValueError")),
             ("def spread(values):\n    raise KeyError(\"no\")\n", "ValueError",
-             ("KeyError",))):
-        root = _effects_project(tmp_path, f"raises-{abs(hash(body)) % 10000}", {})
+             ("KeyError",)))):
+        root = _effects_project(tmp_path, f"raises-{index}", {})
         _tagged(root, "v0.4.0", {"tally/__init__.py": "", "tally/spread.py": body})
         row = ("bugfix", "bugfix", "session", "/vsdd-factory:feature spread([]) "
                "raises the message of max()",
@@ -4850,10 +4852,12 @@ def test_request_effects_finder(tmp_path, monkeypatch):
          late_tag=True, words=("no file under tally/", "median"))
     # the file form's `defines` on a file that holds the name as an `async
     # def` alone, or bound by assignment: not met
-    for shape, words in (("async def median(values):\n    return 2\n", ("async",)),
-                         ("median = 2\n", ())):
+    # (each case's project named by the loop's own index: ORCH-2354)
+    for index, (shape, words) in enumerate(
+            (("async def median(values):\n    return 2\n", ("async",)),
+             ("median = 2\n", ()))):
         answer = _single_effect_case(
-            tmp_path, monkeypatch, f"defines-{abs(hash(shape)) % 10000}",
+            tmp_path, monkeypatch, f"defines-{index}",
             "brown-ingest", {"file": "tally/stats.py", "defines": "median"},
             {"tally/__init__.py": "", "tally/stats.py": shape})
         assert answer["ok"] is False, answer["text"]
@@ -5173,3 +5177,22 @@ def test_the_page_holds_the_limits_of_an_effect():
     assert ("a tree whose code writes the answer itself, in the child or from "
             "a process it starts, is read as it writes") in " ".join(text.split()), \
         text
+
+
+def test_no_project_folder_is_named_by_a_per_process_hash():
+    """ORCH-2354: no name in this file is built from a hash reduced by a
+    modulus. Python draws the string hash anew for every process, so two
+    texts can give one residue, and the second project's folder then stands
+    already: the `raises` loop of test_request_effects_calls and the file
+    form's `defines` loop of test_request_effects_finder failed so by chance
+    (FileExistsError in the project's maker), about three runs and one run
+    in ten thousand. Read from the file's own source, so that such a name
+    turns this test red in every run and not by chance."""
+    tree = ast.parse(Path(__file__).read_text(encoding="utf-8"))
+    reduced = [node.lineno for node in ast.walk(tree)
+               if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Mod)
+               and any(isinstance(inner, ast.Call)
+                       and isinstance(inner.func, ast.Name)
+                       and inner.func.id == "hash"
+                       for inner in ast.walk(node.left))]
+    assert reduced == [], reduced
