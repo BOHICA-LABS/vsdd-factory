@@ -10657,3 +10657,9 @@ co-final-product-441  hunk next/tests/unit/fix_persons_word_breaks.json
 co-final-product-441  hunk next/tests/unit/fix_feature_dead_end_breaks.json
 co-final-product-441  hunk next/tests/unit/fix_frame_descope_pr_breaks.json
 co-final-product-441  hunk next/tests/unit/flags_approve_breaks.json
+
+# co-final-product-435, ONE PATH LINE OWED IF THE PAGE'S SENTENCE STAYS (the fork that took the round's report, 04:53 on 2026-12-10): line 26 of the grammar page, changed by the round's second fixer; the page is co-final-spec-33's own (stacked) and co-final-product-440 holds a hunk line on it, ruled beside this unit in its pass's (T6); the two changes merge clean (git merge-file on exported files).
+co-final-product-435  hunk rewrite/spec/topics/bash-read-grammar.md
+
+# fix-ci-unit-8-split, ONE PATH LINE MORE (04:56 on 2026-12-10): the landed row ci-legs-b04 is anchored on the exclude row's comment, which says the count of the parts: its old text is brought level, as the split of 2026-12-09 did.
+fix-ci-unit-8-split  hunk next/tests/unit/ci_legs_breaks.json

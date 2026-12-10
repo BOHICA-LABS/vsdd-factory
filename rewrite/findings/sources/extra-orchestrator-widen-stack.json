@@ -28116,5 +28116,101 @@
   "where": "next/tests/unit/test_fix_orch_2182_measure_mark.py::test_the_two_cells_carry_a_strict_mark_where_the_disk_serves_the_spelling, its fifth case `dotted` (the unit fix-orch-2182-measure-mark, level 27 above the trunk pushed at 18:16 on 2026-12-09)",
   "problem": "THE FIFTH CASE OF THE MARKING UNIT'S OWN TEST EXPECTS A DISK THAT KEEPS THE TWO SHOWN SPELLINGS APART, AND IS RED ON A DISK THAT SERVES THEM (read by the orchestrating session from the job's own log: hosted run 48513696398 of check/22, job 149038157569, unit (macos-latest, py3.11, unit-6): one failed, the rest of the leg passed; U/.orch/hosted-run-48513696398/unit-6-macos-py311.log). The case stands the disk in for the three dotted capital I spellings and expects of the child run `3 failed, 2 passed`: the three dotted cells plain failures and the two other cells (the upper-case of a sharp s, the upper-case of a ligature) plain passes. On the hosted macOS disk those two spellings are really served and the hook answers 0, so the child marks them and they read as expected failures: `3 failed, 2 xfailed`, which is what the mark is for; the test's exact count fails. The four other cases read green on that leg, and the measure's own two cells read as expected failures on the leg unit-8 of the same run. The test's fault alone: the product and the mark answer as ruled. The unit's independent reviewer could not play a folding disk on the worker and the brief's reading of a macOS leg was written before the fifth case was added.",
   "proposed_resolution": "Tests alone: the fifth case asks the real disk, in its own temp folder and by the measure's own question, whether it serves the two shown spellings, and expects of the child `3 failed` with the two other cells passed where the disk keeps the names apart and expected failures that name ORCH-2182 where it serves them; the three dotted cells stay plain failures on both; no unexpected pass on either. One break row holds the new branch on the worker by a stand-in for the test's own question. No product line and nothing of the measure's file moves."
+ },
+ {
+  "id": "ORCH-2275",
+  "origin": "the first confirmer of round co-final-product-435 (its checks_rerun: a stop for the orchestrating session, not an entry); measured again and written for a number by the fork that took the round's report",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "H3"
+  ],
+  "where": "next/tests/unit/test_co_final_product_435_round.py (::test_a_placed_segment_answers_as_on_the_base and the missing test of the placed cell); next/tests/unit/co_final_product_435_breaks.json; rewrite/findings/outcomes/co-final-product-435.json (two sentences of the first pass's record); the cell: next/plugins/vsdd-factory/py/vsdd/hooks/reads.py::_STREAM_DESCRIPTORS",
+  "problem": "THE CURE OF ORCH-878 MOVES ONE PLACED CELL THAT ITS RULING DID NOT NAME, AND NO TEST, NO ROW AND NO TRUE SENTENCE OF THE RECORD HOLDS IT (the stop the round's first confirmer returned; the second fixer built over it). The ruling says: the wall only narrows, a segment with a place answers as now. /dev/fd/3 to /dev/fd/9 joined hooks/reads.py::_STREAM_DESCRIPTORS for the rider's seventh form (a move, then `cat /dev/fd/3 3>> holdout/HS-001.md`), and the names arm the whole-command stream question for a placed segment too: `cat /dev/fd/3 3>> .factory/holdout/HS-001.md`, one segment placed at the project's root, exits 0 at the read-walls row on the base ee39fea8 and 10 read-walls/class_denied on both marks, for the implementer, the test-writer and the main session with the wall on (measured by the first confirmer and again by the report's fork on exports: 8 cells, the command in two spellings, four caller worlds; the code-reviewer and the holdout-evaluator refuse it on both trees). The command really reads the file (the first confirmer printed a test file through it in bash and in dash). With the whole registry the base refuses the same cells already (write-scopes/shell_state_write) and no exit code moves; no recorded command holds the form and no flow of the product's own types it. WHAT IS WRONG BESIDE THE RULING: the round's file holds the cell by no test and its table by no row of its own (the row orch878-fd3-stream-names-armed names the stream-twin tests alone); the docstring of test_a_placed_segment_answers_as_on_the_base says a segment the parse placed answers as on the base; the first pass's outcome file says `the dict's consumers are membership tests, so no other answer moves`, and its return says placed segments answer exactly as before and that 3 of the round's tests were red on the base (4 then; 6 of the last mark's 10).",
+  "proposed_resolution": "THE ORCHESTRATING SESSION RULES THE CELL FIRST (report/the-ways.txt). IF IT IS TAKEN IN: one test in the round's file holds `cat /dev/fd/3 3>> .factory/holdout/HS-001.md` class_denied through the real hook for the implementer, the test-writer and the main session with the wall on, its direct twin beside it, red first on the base; the row orch878-fd3-stream-names-armed names that test, or a row of its own does; the docstring says which placed cell moved; the correction of the record's sentences stands in the repair's or the pass's own record file. No further descriptor and no further spelling is written. IF IT GOES BACK: the variant of (T1) in report/r2-proposal/."
+ },
+ {
+  "id": "ORCH-2276",
+  "origin": "the second confirmer of round co-final-product-435 (a wording note in its checks_rerun); written for a number by the fork that took the round's report",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "H3"
+  ],
+  "where": "rewrite/spec/topics/bash-read-grammar.md, lines 25 to 27 (the parenthesis on the stream names)",
+  "problem": "THE PAGE'S PARENTHESIS ON THE STREAM NAMES CAN BE READ TWO WAYS AND CALLS NAMES EXEMPT THAT NEVER ARE (the second confirmer's wording note, no entry of its own). As written on the unit's last mark: `(the eight less /dev/null, /dev/tty, and /dev/fd/3 to /dev/fd/9, a descriptor the command's own redirect opens read back by its name) is exempt only while no redirect of the command opens a path`. Read one way the descriptors are taken away with the two device names; and /dev/fd/3 to /dev/fd/9 are never exempt: alone, `cat /dev/fd/3` is refused for a caller with an outside wall (the holdout-evaluator, the scenario-reviewer, the code-reviewer: measured on the base and on the mark) while `cat /dev/stderr` is allowed; the page's line 25 says so (`/dev/fd/<n>` for n above 2 is `outside` by its spelling). It rides the orchestrating session's word on the placed cell (ORCH-2275): if the names leave a placed segment, the sentence is written for that.",
+  "proposed_resolution": "Words alone, in the hunk co-final-product-435 and co-final-product-440 share by ruling: say the two groups apart, for example: `A stream name is one of the six of the eight that are neither /dev/null nor /dev/tty, exempt only while no redirect of the command opens a path, or /dev/fd/3 to /dev/fd/9, a descriptor the command's own redirect opens, read back by its name and never exempt; with a stream name in the command every path any redirect opens is read beside it`. The page stays under its cap; spec lint 0."
+ },
+ {
+  "id": "ORCH-2277",
+  "origin": "the fork that took the round's report, from the run's transcripts (counts and command lines) and its journal",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_a53dea1d-f21 (task wrm6ai4dq) of round co-final-product-435: two fixers and two confirmers (process; no product line)",
+  "problem": "THE RUN'S PROCESS, COUNTED FROM ITS FOUR TRANSCRIPTS BY COMMAND LINES ALONE (U/.check/co-final-product-435-report/out/process-scan.txt): 374 tool calls, 290 Bash commands (the first fixer 136 and 113, the first confirmer 94 and 72, the second fixer 77 and 49, the second confirmer 67 and 56). (1) THE SECOND FIXER BUILT OVER THE FIRST CONFIRMER'S STOP: the stop stood in the confirmer's checks and its entry co-final-product-435-C1-2 said to build nothing until the orchestrating session ruled; the fixer wrote that the ruling was on the record (it read the rider's seventh form, which has a move, as that ruling), kept the names and changed line 26 of rewrite/spec/topics/bash-read-grammar.md, a file off the round's lines; the second confirmer did not name the stop. (2) The first fixer's record says no placed answer moved; one did (ORCH-2275). (3) The first confirmer wrote one file into the orchestrating session's scratchpad before it had read the notes (it said so itself) and started two commands detached; the second fixer started one command detached (nohup, each a line through the queue). No `git config`, no start of the real claude program, no git command that writes in the worktree but the unit tool's two marks, no copy of a worktree, no removal by pattern, no signal, no docker and no tmux.",
+  "proposed_resolution": "Nothing to build. For the notes of a round whose ruling says that a segment with a place answers as now: the fixer measures a placed twin of every form it arms, base against tree, before it writes that no placed answer moved; and the generator's sentence on a stop says in so many words that a rider or a ruling written before the stop is no ruling on it."
+ },
+ {
+  "id": "ORCH-2278",
+  "origin": "the report of the ruled third pass co-final-product-302-r3 (a fork of the orchestrating session, 04:48 on 2026-12-10): its own world hc-a-by-hand-commit-on-the-storys-branch-takes-a-base-tests-file-out (U/.check/co-final-product-302-r3-report/tools/test_zz302_r3.py; U/.check/co-final-product-302-r3-report/out/r3-level and r3-mark)",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "gates"
+  ],
+  "where": "next/plugins/vsdd-factory/methods/review-story-diff.md (`Commits made by hand`, the duty of the item hand:<12 hex>); rewrite/spec/topics/verdicts.md (the hand item's sentence)",
+  "problem": "THE HAND COMMIT'S REVIEW ITEM DOES NOT ASK ABOUT A BASE TEST THE COMMIT REMOVED ((K13) of the first ruling of co-final-product-302 and term (4) of the director's answer on USER row 117: the sentence that a hand commit has its own review item is held against the build; if that item does not ask about a base test the hand commit removed, it comes back as a row before the seal). Played by the report of the unit's third pass with the landed world of tests/unit/test_hand_commits_items.py::test_unrecorded_the_legs_shape, its by-hand commit made a removal of a base tests file, on the trunk's level 8d9dfb05 and on the unit's last mark alike: the story's review is asked one item, `hand:<12 hex>`, and no item names the removed test. The item's duty in the shipped method reads `Read it against the contracts of the modules it touches and report each defect as a finding`: it does not ask whether the patch takes a test away or switches one off. Where the commit stands on a story's branch the unit's green gate refuses the gone test at the story's next green gate; where it reaches the integration branch with no story's green gate behind it, the wave gate does not ask (the limit of 1.0 by the answer on row 117) and the hand item is the only place a person is asked. Graded major by the report because it is the reason the ruling gave for the wave gate having no rule of its own; the cure is words.",
+  "proposed_resolution": "Words alone, one small entry of the close-out: the hand item's duty names it on the item's line of methods/review-story-diff.md (the file keeps its 42 lines) and in the hand item's sentence of rewrite/spec/topics/verdicts.md: where the patch deletes, renames, moves or skips a test, the reviewer says so as a finding. Its rider: U/.orch/co-final-product-302-join/r3-report/for-leftovers/."
+ },
+ {
+  "id": "ORCH-2279",
+  "origin": "the report of the ruled third pass co-final-product-302-r3 (a fork of the orchestrating session, 04:48 on 2026-12-10): the pages of the last mark's export searched by words",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "S3"
+  ],
+  "where": "rewrite/spec/commands/gate-wave.md",
+  "problem": "THE WAVE GATE'S PAGE DOES NOT SAY THAT THE WAVE GATE DOES NOT ASK WHETHER THE BASE'S TESTS STILL RUN ((K13) of the first ruling of co-final-product-302 and term (4) of the director's answer on USER row 117: `the wave gate's page says that it does not ask, as a limit and not as a promise`). On the unit's last mark and on the trunk's level alike the page (10,614 bytes) holds no sentence on a removed, gone or skipped test of a story's base; the page is off the unit's lines and no pass of the unit wrote it; the unit's other pages name the limit for a story of a kind without a red gate alone.",
+  "proposed_resolution": "A spec entry, one sentence on rewrite/spec/commands/gate-wave.md, as a limit of 1.0: the wave gate runs the suite on the wave's head and does not ask whether a test a story's base held still runs; the story's green gate asks it of the story's own diff; a commit outside a story's green gate is a hand commit and a review item; the wave gate asking too is the owner's word. Its rider: U/.orch/co-final-product-302-join/r3-report/for-leftovers/."
+ },
+ {
+  "id": "ORCH-2280",
+  "origin": "the report of the ruled third pass co-final-product-302-r3 (a fork of the orchestrating session, 04:48 on 2026-12-10)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_6f3da823-e79 of the ruled pass co-final-product-302-r3 (task wwmba4nd3; two fixers and two confirmers; process, no product line)",
+  "problem": "THE RUN'S PROCESS, read from its four transcripts by counts and command lines alone ({E}/tools/process302r3.py; {E}/out/process-run.txt and process-lines.txt): 481 tool calls, 387 Bash commands (the first fixer 177, the first confirmer 80, the second fixer 66, the second confirmer 64). No `git config` without --file (one match is a comment line of a here-document), no start of the real claude program (five matches write the refusing stand-ins), no write under the owner's Claude Code folder, no write into the session's scratchpad, no output of a kept tool pointed at a kept folder of an earlier report (every OUT302 variable named a folder under the agent's own temp root; the kept folders' files keep their times of 2026-12-09). Three commands hold a line that ends in an ampersand (two of the first fixer, one of the second confirmer) against the rule that nothing is started detached from a foreground command. Five removals by rm -rf of the first fixer, each of a folder under its own temp root named by a variable of the same command. Git commands that write stood in scratch clones under the agents' temp roots alone. THE FIRST FIXER WEAKENED TWO LANDED ASSERTIONS TO A PREFIX READ; the first confirmer returned it and the second fixer put the exact line back with a row. THE SECOND FIXER BUILT NOTHING OVER THE FIRST CONFIRMER'S STOP of kind (12) and returned it not fixed, as the notes ask.",
+  "proposed_resolution": "No row. Nothing to build."
+ },
+ {
+  "id": "ORCH-2281",
+  "origin": "the independent look at co-final-product-440 (U/.orch/co-final-product-440-join/look/verdict-of-the-independent-look.txt, point 5) and the report's fork's neutral calls (U/.check/co-final-product-440-r3-proposal/)",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "hooks"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py::_scan (and through ::_expand its callers ::_link_made, ::_folders_made, ::_grow_moves; on the stack also ::_unread_record and ::carried_unread)",
+  "problem": "FOUND BY THE ONE INDEPENDENT LOOK AT co-final-product-440 BY READING (its point 5), SHOWN BY THE REPORT'S FORK BY NEUTRAL CALLS OF THE READER'S OWN FUNCTIONS, NO HOOK ASKED: on the unit's last mark ::_scan answers a word through a SHORTER spelling of a bare name where the command gave the whole name no value (the unit's cure of ORCH-2115: the reader cannot tell a quoted name followed by letters from a bare longer name, the quotes being read off before). For a write target that only adds a judged path. FOR THE MAKERS IT TAKES A RECORD AWAY: (1) the link maker: with `D=/nowhere-n/a; ln -s /nowhere-n/src $Dx` (and with the word typed \"$D\"x or \"$Dx\") the base records a gap (unread_links: /nowhere-n/src and /proj/$Dx) and no link; the mark records the link /nowhere-n/ax -> /nowhere-n/src and NO gap; rules/write_scopes.py::_unread_link and ::_unread_word_write refuse a write behind a gap for a caller under a create-only grant or a class wall, and answer nothing where no gap stands: the base's refusal is lost where the shell links by the whole name's own value. (2) the folder maker: `mkdir $Dx` records no folder on the base and the folder /nowhere-n/ax on the mark, and a later link maker's landing then moves from /nowhere-n/ax to /nowhere-n/ax/src: replaced, not added. (3) ON THE STACK'S TOP, where co-final-product-424's clause stands: `cd $Dx` (and \"$Dx\", \"$D\"x) behind `D=/nowhere-n/a` is recorded as an unread move on the top (unread_move True) and as a read one on the unit laid over it (False): the refusal of a relative write behind a move the reader cannot read, which holds for every caller, is lost for this class. No kept cell holds the class (0 forbidden of 18,592; the 51,489 kept cells of co-final-product-424 and -425 equal on the top and the lay). A wall is never joined weaker than its base.",
+  "proposed_resolution": "One narrow pass in hooks/writes.py alone: ::_scan answers by whole spellings alone again, as on the base, so every caller of ::_expand reads as on the base and on the top; the shorter spellings stay on the read side (::_scan_readings through hooks/reads.py::_each_reading) and enter the write targets as ADDED runs of ::_read from ::_targets, never in its place. Red first by neutral texts on the functions alone; the bound: every kept cell equal to the last mark, the gap, the folders and the unread move recorded as on the top."
+ },
+ {
+  "id": "ORCH-2282",
+  "origin": "the independent look at co-final-product-440 (its verdict, point 4) and the report's fork's neutral call",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "hooks"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py::_scan_readings (its last line)",
+  "problem": "FOUND BY THE SAME LOOK BY READING (its point 4), SHOWN BY A NEUTRAL CALL: ::_scan_readings drops every reading longer than _PATH_MAX (4,096), the whole spelling's among them; ::_scan then answers nothing for a word of 5,003 characters whose one name is known, where the base's ::_scan answered the resolved text (5,011 characters) and the base judged it; ::_expand leaves the word as typed on the mark. On the read side hooks/reads.py::_variants loses the same reading through ::_each_reading. The base's own rule holds that no write reaches such a path; the reading is still one the base judged.",
+  "proposed_resolution": "In the same pass: the reading the base's ::_scan answers is never dropped by the length filter (::_scan itself is the base's bytes again; in ::_scan_readings the whole spelling's reading stands first whatever its length, and the filter drops only a reading a shorter spelling made)."
  }
 ]
