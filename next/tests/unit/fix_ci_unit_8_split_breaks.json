@@ -1,0 +1,54 @@
+[
+  {
+    "id": "fix-ci-unit-8-split-b01",
+    "file": "next/.github/workflows/ci.yml",
+    "old": "            tests: \"tests/unit/test_co_final_product_[4-9r]*.py tests/unit/test_d*.py\"",
+    "new": "            tests: \"tests/unit/test_co_final_product_[3-9r]*.py tests/unit/test_d*.py\"",
+    "tests": [
+      "tests/unit/test_fix_hosted_17.py::test_every_test_file_is_in_exactly_one_part",
+      "tests/lint/test_ci_legs_split.py::test_L1_every_collected_file_in_exactly_one_part"
+    ],
+    "why": "the word of the cut of 2026-12-09 put back into the new part: unit-8 and unit-9 both take the 3* products, two parts for one file, and the coverage of the parts names the first of them"
+  },
+  {
+    "id": "fix-ci-unit-8-split-b02",
+    "file": "next/.github/workflows/ci.yml",
+    "old": "            tests: \"tests/unit/test_co_final_product_3*.py\"",
+    "new": "            tests: \"tests/unit/test_co_final_product_3[1-9]*.py\"",
+    "tests": [
+      "tests/unit/test_fix_hosted_17.py::test_every_test_file_is_in_exactly_one_part",
+      "tests/lint/test_ci_legs_split.py::test_L1_every_collected_file_in_exactly_one_part"
+    ],
+    "why": "a character narrowed out of the word unit-8 keeps: the 30* products fall in no part, and the coverage of the parts names the first of them"
+  },
+  {
+    "id": "fix-ci-unit-8-split-b03",
+    "file": "next/.github/workflows/ci.yml",
+    "old": "          - part: unit-8\n            tests: \"tests/unit/test_co_final_product_3*.py\"\n          - part: unit-9\n            tests: \"tests/unit/test_co_final_product_[4-9r]*.py tests/unit/test_d*.py\"",
+    "new": "          - part: unit-8\n            tests: \"tests/unit/test_co_final_product_[3-4]*.py\"\n          - part: unit-9\n            tests: \"tests/unit/test_co_final_product_[5-9r]*.py tests/unit/test_d*.py\"",
+    "tests": [
+      "tests/unit/test_fix_hosted_17.py::test_unit_8_is_split_at_the_third_product_digit"
+    ],
+    "why": "the cut moved one digit up: every file still falls in exactly one part, so the coverage stays green, and the test of the cut of 2026-12-10 turns red at its pin of the words (`exactly one part holds the words`): the cut stands where the two hosted runs measured it"
+  },
+  {
+    "id": "fix-ci-unit-8-split-b04",
+    "file": "next/.github/workflows/ci.yml",
+    "old": "pytest -q --durations=40 --durations-min=5.0 ${{ matrix.tests }}",
+    "new": "pytest -q ${{ matrix.tests }}",
+    "tests": [
+      "tests/lint/test_ci_workflow.py::test_the_unit_legs_print_their_slowest_cases"
+    ],
+    "why": "the report options taken off the unit legs' pytest line: a hosted log names no slow case again, and the test turns red at its read of every leg's line"
+  },
+  {
+    "id": "fix-ci-unit-8-split-b05",
+    "file": "next/tests/lint/test_ci_workflow.py",
+    "old": "_DURATIONS_OPTION = re.compile(r\"--durations=[0-9]+|--durations-min=[0-9]+(?:\\.[0-9]+)?\")",
+    "new": "_DURATIONS_OPTION = re.compile(r\"--durations(?:-min)?(?:=.*)?\")",
+    "tests": [
+      "tests/lint/test_ci_workflow.py::test_the_unit_legs_print_their_slowest_cases"
+    ],
+    "why": "the grammar reads every spelling of the two options, the bare one that takes the next word for its value among them: the test turns red at the first spelling that is to stay unreadable"
+  }
+]

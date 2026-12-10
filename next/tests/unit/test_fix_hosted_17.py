@@ -35,6 +35,21 @@ files): unit-1 about 24.2 minutes of that leg, unit-7 about 22.5, unit-8 about
 asserted: no count of the collected files or of the parts is pinned in this
 file, only the shape of the cuts.
 
+The split of 2026-12-10 (ORCH-2269): the hosted macOS leg of ``unit-8`` of run
+48513696398 (check/22) was cancelled at the bound of 75 minutes with its pytest
+line at 97 per cent and no failure; the same leg of run 48478930774 (check/21)
+had ended at 73.1 minutes of test time. The cut stands at the first digit
+behind ``test_co_final_product_``: ``unit-8`` keeps the ``3*`` products; the
+new part ``unit-9`` takes the ``4*`` to ``9*`` products and the seed ``r`` with
+the ``test_d`` names. The two words take together exactly the names the one
+word ``[3-9r]*`` took, each name once, so the names the cut of 2026-12-09
+leaves in no part stay in no part. Measured on the two runs' progress lines
+against the order collected on the check/22 commit: the ``3*`` products about
+41 minutes of the leg (one stretch of 1,214 seconds among them in both runs: a
+case that waits about twenty minutes on macOS and passes), the ``4*`` to ``9*``
+products about 16, the ``test_d`` names 17 or more. Recorded as measured, not
+asserted.
+
 This file is read alone in a fresh process, as a hosted leg runs it by its own
 name's part: it imports no module of ``tests/lint`` and reads ``ci.yml``
 through ``tests.tree`` and ``yaml`` itself. The landed rules of the split live
@@ -95,8 +110,11 @@ EDGE_OF_TEST_FI = (
 #: behind ``test_c``, the ``test_co`` names with a character other than ``_``
 #: behind ``test_co``, the ``test_co_`` names with a character other than
 #: ``f`` behind the underscore, and the product's ``1*`` files; ``unit-7``
-#: takes the ``2*`` products; ``unit-8`` the ``3*`` to ``9*`` products and the
-#: seed ``r`` with the ``test_d`` names.
+#: takes the ``2*`` products; the ``3*`` to ``9*`` products and the seed ``r``
+#: with the ``test_d`` names, one part by that cut, are two since the cut of
+#: 2026-12-10 (ORCH-2269): ``unit-8`` keeps the ``3*`` products, ``unit-9``
+#: takes the ``4*`` to ``9*`` products and the seed ``r`` with the ``test_d``
+#: names.
 WORDS_OF_TEST_C_AND_THE_FIRST_PRODUCT_DIGIT = [
     "tests/unit/test_[!c-z]*.py",
     "tests/unit/test_c[!o]*.py",
@@ -105,10 +123,34 @@ WORDS_OF_TEST_C_AND_THE_FIRST_PRODUCT_DIGIT = [
     "tests/unit/test_co_final_product_1*.py",
 ]
 WORDS_OF_THE_SECOND_PRODUCT_DIGIT = ["tests/unit/test_co_final_product_2*.py"]
+WORDS_OF_THE_THIRD_PRODUCT_DIGIT = ["tests/unit/test_co_final_product_3*.py"]
 WORDS_OF_THE_LAST_PRODUCT_DIGITS_AND_TEST_D = [
-    "tests/unit/test_co_final_product_[3-9r]*.py",
+    "tests/unit/test_co_final_product_[4-9r]*.py",
     "tests/unit/test_d*.py",
 ]
+
+#: The one word the cut of 2026-12-10 divides: what it took, the two words
+#: take together, each name once.
+WORD_OF_THE_2026_12_09_LAST_PART = "tests/unit/test_co_final_product_[3-9r]*.py"
+
+#: The families at the edge of the cut of 2026-12-10: the first character
+#: behind ``test_co_final_product_`` decides the part, ``3`` or one of ``4`` to
+#: ``9`` and ``r``.
+EDGE_OF_THE_THIRD_PRODUCT_DIGIT = (
+    "tests/unit/test_co_final_product_3.py",
+    "tests/unit/test_co_final_product_30_round.py",
+    "tests/unit/test_co_final_product_399_round.py",
+    "tests/unit/test_co_final_product_3r.py",
+)
+EDGE_OF_THE_LAST_PRODUCT_DIGITS_AND_TEST_D = (
+    "tests/unit/test_co_final_product_4.py",
+    "tests/unit/test_co_final_product_40_round.py",
+    "tests/unit/test_co_final_product_93_round.py",
+    "tests/unit/test_co_final_product_r.py",
+    "tests/unit/test_co_final_product_round.py",
+    "tests/unit/test_d.py",
+    "tests/unit/test_deltas.py",
+)
 
 #: The names the cut of 2026-12-09 leaves in no part, said by name with its
 #: reason, as the ruling of the split asks: a character behind ``test_c`` or
@@ -263,11 +305,13 @@ def test_the_edge_family_of_the_cut_falls_in_one_part_each() -> None:
 def test_unit_1_is_split_inside_the_test_c_names() -> None:
     """The words of the split of 2026-12-09 stand in the table of parts: one
     part keeps the names before ``test_c`` beside the product's ``1*`` files,
-    one takes the ``2*`` products, one the ``3*`` to ``9*`` products and the
-    ``test_d`` names."""
+    one takes the ``2*`` products; the ``3*`` to ``9*`` products and the
+    ``test_d`` names, the cut's third part, stand as the two parts of the cut
+    of 2026-12-10."""
     parts = _parts()
     _part_with_words(parts, WORDS_OF_TEST_C_AND_THE_FIRST_PRODUCT_DIGIT)
     _part_with_words(parts, WORDS_OF_THE_SECOND_PRODUCT_DIGIT)
+    _part_with_words(parts, WORDS_OF_THE_THIRD_PRODUCT_DIGIT)
     _part_with_words(parts, WORDS_OF_THE_LAST_PRODUCT_DIGITS_AND_TEST_D)
 
 
@@ -275,8 +319,9 @@ def test_the_edge_families_of_the_2026_12_09_cut_fall_in_one_part_each() -> None
     """The families at the edges of the cut of 2026-12-09, named name by name:
     every one falls in exactly one part, the ``test_co_final_product_1*`` names
     and every ``test_c`` name the cut keeps with unit-1, the ``2*`` products in
-    the part of the second digit, the ``3*`` to ``9*`` and ``r`` products and
-    the ``test_d`` names in the last part; no name of a family is left in no
+    the part of the second digit, the ``3*`` products in the part of the third
+    digit and the ``4*`` to ``9*`` and ``r`` products and the ``test_d`` names
+    in the last part (the cut of 2026-12-10); no name of a family is left in no
     part. The names the cut leaves in no part stand in
     LEFT_IN_NO_PART_BY_THE_2026_12_09_CUT, said by name with their reason, and
     stay in no part; that loop heads the test, so a break that gives a name to
@@ -291,6 +336,7 @@ def test_the_edge_families_of_the_2026_12_09_cut_fall_in_one_part_each() -> None
              "comment of the matrix says")
     keep = _part_with_words(parts, WORDS_OF_TEST_C_AND_THE_FIRST_PRODUCT_DIGIT)
     second = _part_with_words(parts, WORDS_OF_THE_SECOND_PRODUCT_DIGIT)
+    third = _part_with_words(parts, WORDS_OF_THE_THIRD_PRODUCT_DIGIT)
     last = _part_with_words(parts, WORDS_OF_THE_LAST_PRODUCT_DIGITS_AND_TEST_D)
     for relpath in (EDGE_OF_TEST_C_NOT_O + EDGE_OF_TEST_CO_WITHOUT_UNDERSCORE
                     + EDGE_OF_TEST_CO_UNDERSCORE_NOT_F + EDGE_OF_THE_PRODUCT_DIGITS):
@@ -303,9 +349,41 @@ def test_the_edge_families_of_the_2026_12_09_cut_fall_in_one_part_each() -> None
             f"{relpath} belongs with the names unit-1 keeps"
     for relpath in ("tests/unit/test_co_final_product_2.py",):
         assert _hits(relpath, parts) == [second], f"{relpath} belongs with the 2* products"
-    for relpath in ("tests/unit/test_co_final_product_31.py",
-                    "tests/unit/test_co_final_product_round.py",
+    for relpath in ("tests/unit/test_co_final_product_31.py",):
+        assert _hits(relpath, parts) == [third], f"{relpath} belongs with the 3* products"
+    for relpath in ("tests/unit/test_co_final_product_round.py",
                     "tests/unit/test_deltas.py"):
+        assert _hits(relpath, parts) == [last], \
+            f"{relpath} belongs with the last digits and the test_d names"
+
+
+def test_unit_8_is_split_at_the_third_product_digit() -> None:
+    """The words of the split of 2026-12-10 (ORCH-2269) stand in the table of
+    parts: one part keeps the ``3*`` products, one takes the ``4*`` to ``9*``
+    products and the seed ``r`` with the ``test_d`` names, and the two stand as
+    two parts. The two words take together exactly what the one word of the
+    cut of 2026-12-09 took, each name once: every collected file that word
+    took falls in exactly one of the two parts, no file it did not take falls
+    in the part of the ``3*`` products, and the families at the edge of the
+    cut fall in the part their first character names."""
+    parts = _parts()
+    third = _part_with_words(parts, WORDS_OF_THE_THIRD_PRODUCT_DIGIT)
+    last = _part_with_words(parts, WORDS_OF_THE_LAST_PRODUCT_DIGITS_AND_TEST_D)
+    assert third != last, "the cut of 2026-12-10 makes two parts of the one"
+    files = _collected()
+    took = [relpath for relpath in files
+            if fnmatch.fnmatch(relpath, WORD_OF_THE_2026_12_09_LAST_PART)]
+    assert took, "the word of the cut of 2026-12-09 took files of the tree"
+    for relpath in took:
+        hit = _hits(relpath, parts)
+        assert hit in ([third], [last]), \
+            f"{relpath}, a name the word [3-9r]* took, falls in {hit or 'no'} part"
+    for relpath in files:
+        if _hits(relpath, parts) == [third]:
+            assert relpath in took, f"{relpath} is no name the word [3-9r]* took"
+    for relpath in EDGE_OF_THE_THIRD_PRODUCT_DIGIT:
+        assert _hits(relpath, parts) == [third], f"{relpath} belongs with the 3* products"
+    for relpath in EDGE_OF_THE_LAST_PRODUCT_DIGITS_AND_TEST_D:
         assert _hits(relpath, parts) == [last], \
             f"{relpath} belongs with the last digits and the test_d names"
 

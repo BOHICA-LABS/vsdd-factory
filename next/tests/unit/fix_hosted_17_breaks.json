@@ -56,8 +56,8 @@
   {
     "id": "fix-hosted-17-b06",
     "file": "next/.github/workflows/ci.yml",
-    "old": "            tests: \"tests/unit/test_co_final_product_[3-9r]*.py tests/unit/test_d*.py\"",
-    "new": "            tests: \"tests/unit/test_co_final_product_[03-9r]*.py tests/unit/test_d*.py\"",
+    "old": "            tests: \"tests/unit/test_co_final_product_[4-9r]*.py tests/unit/test_d*.py\"",
+    "new": "            tests: \"tests/unit/test_co_final_product_[04-9r]*.py tests/unit/test_d*.py\"",
     "tests": [
       "tests/unit/test_fix_hosted_17.py::test_the_edge_families_of_the_2026_12_09_cut_fall_in_one_part_each"
     ],

@@ -335,6 +335,13 @@ def general_problems(doc: dict) -> list[str]:
 # second -c ...) changes what uv, and so pytest, sees behind the line's back.
 _UV_FLAGS = ("--frozen", "--no-sync", "--quiet")
 
+# ORCH-2269: the two report options a pytest line may carry, in their `=`
+# spelling alone: how many of the slowest cases the leg's log names, and the
+# floor of seconds under which a case is not named. They name no test and
+# select none; the bare spelling, which takes the next word for its value, is
+# not read, nor is any other option.
+_DURATIONS_OPTION = re.compile(r"--durations=[0-9]+|--durations-min=[0-9]+(?:\.[0-9]+)?")
+
 # A directory word: tests/ followed by segments of [A-Za-z0-9_-], no `.`, no
 # `..`, no empty segment, so no spelling of a directory slips past the count of
 # the jobs that run it (tests/./unit, tests//unit, tests/).
@@ -403,6 +410,8 @@ def _parse_pytest_line(job_id: str, line: str, testpaths: "list[str]") -> dict:
     for token in after:
         if token == "-q":
             continue
+        if _DURATIONS_OPTION.fullmatch(token):
+            continue  # ORCH-2269: a report option, no directory and no ignore
         hit = re.fullmatch(r"--ignore-glob=(.+?)/\*", token)
         if hit:
             if not _DIR_WORD.fullmatch(hit.group(1)):
@@ -1455,6 +1464,66 @@ def test_unit_options(tmp_path: Path) -> None:
     bad = _run_pytest(scratch, ["--ignore=tests/lint"])
     assert bad.returncode == 0, bad.stdout + bad.stderr
     assert "2 passed" in bad.stdout, "the record shows --ignore= does NOT exclude a testpaths directory"
+
+
+#: ORCH-2269: the report options of the unit legs, as the workflow writes them.
+UNIT_DURATIONS_OPTIONS = ["--durations=40", "--durations-min=5.0"]
+
+
+def test_the_unit_legs_print_their_slowest_cases(tmp_path: Path) -> None:
+    """ORCH-2269: every leg of the ``unit`` job prints its slowest cases --
+    ``--durations=40 --durations-min=5.0`` behind ``-q``, before the part's
+    words -- so a hosted log names the case that waits (the macOS leg unit-8
+    of check/22 was cancelled at its bound of 75 minutes with one stretch of
+    1,214 seconds its log could not name). The grammar reads the two options
+    in their ``=`` spelling alone, as options that name no test: the same
+    directories and ignores as the line without them; every other spelling
+    stays unreadable. Played on a scratch project, a line with the options
+    collects the same cases and ends with the same exit status as the line
+    without them, green and red."""
+    doc = load_ci()
+    testpaths = pyproject_testpaths()
+    unit_job = doc["jobs"]["unit"]
+    unit_calls = [call for call in pytest_calls(doc, testpaths) if call["job"] == "unit"]
+    assert len(unit_calls) == len(leg_matrices(unit_job)) > 0, "one pytest call a unit leg"
+    for call in unit_calls:
+        tokens = shlex.split(call["line"])
+        at = tokens.index("pytest")
+        assert tokens[at + 1:at + 4] == ["-q", *UNIT_DURATIONS_OPTIONS], \
+            f"the unit leg prints its slowest cases, the options behind -q: {call['line']}"
+        assert all(tokens.count(option) == 1 for option in UNIT_DURATIONS_OPTIONS), call["line"]
+        assert call["dirs"] and not call["ignores"], call
+
+    plain = _parse_pytest_line("unit", "uv run --frozen --python 3.11 pytest -q tests/unit", testpaths)
+    timed = _parse_pytest_line(
+        "unit", "uv run --frozen --python 3.11 pytest -q --durations=40 --durations-min=5.0 tests/unit",
+        testpaths)
+    assert (timed["dirs"], timed["ignores"]) == (plain["dirs"], plain["ignores"]) == (["tests/unit"], []), \
+        "the report options name no directory and no ignore"
+    for unread in ("--durations", "--durations=", "--durations=all", "--durations=4x", "--durations=40=5",
+                   "--durations 40", "--durations-min", "--durations-min=", "--durations-min=fast",
+                   "--durations-min=5.", "--durations-min 5.0", "--durations-max=5", "-rA", "--co"):
+        with pytest.raises(AssertionError, match="unreadable pytest line"):
+            _parse_pytest_line("unit", f"uv run --frozen pytest -q {unread} tests/unit", testpaths)
+
+    # The options change neither what is collected nor how the line ends.
+    scratch = _scratch_pytest_project(tmp_path)
+    ignore = ["--ignore-glob=tests/lint/*"]
+    for world in ("green", "red"):
+        if world == "red":
+            (scratch / "tests" / "core" / "test_two.py").write_text(
+                "def test_two():\n    assert False\n", encoding="utf-8")
+        without = _run_pytest(scratch, ignore)
+        with_them = _run_pytest(scratch, ignore + UNIT_DURATIONS_OPTIONS)
+        assert with_them.returncode == without.returncode == (0 if world == "green" else 1), \
+            (world, without.returncode, with_them.returncode, with_them.stdout + with_them.stderr)
+        listed = [_run_pytest(scratch, ignore + extra + ["--collect-only"]).stdout
+                  for extra in ([], UNIT_DURATIONS_OPTIONS)]
+        cases = [sorted(line for line in text.splitlines() if "::" in line) for text in listed]
+        assert cases[0] == cases[1] and len(cases[0]) == (1 if world == "green" else 2), (world, cases)
+        summary = "1 passed" if world == "green" else "1 failed, 1 passed"
+        assert summary in without.stdout and summary in with_them.stdout, \
+            (world, without.stdout, with_them.stdout)
 
 
 def core_workflows_step(doc: dict, tmp_path: Path) -> None:
