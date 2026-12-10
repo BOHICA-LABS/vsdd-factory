@@ -1,0 +1,42 @@
+[
+ {
+  "id": "orch-2333-the-strict-mark-of-the-other-normal-form-taken-out",
+  "file": "next/tests/unit/test_co_final_product_449_round.py",
+  "old": "    if not as_handed:\n        request.applymarker(pytest.mark.xfail(\n            strict=True, raises=Orch2333Shown, reason=H94_REASON + \". \" + said))\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_co_final_product_449_round.py::test_the_stored_spelling_typed_back_where_the_walls_learn_the_name_composed"
+  ],
+  "why": "The repair taken out: the branch that lays the strict expected failure where the walls are handed the kept worktree's name in another form than it was stored in is gone, so the stored spelling typed back that passes the read walls is no expected failure anywhere. Under the stand-in that hands the walls the kept worktree's path composed (the twin cell, the reading of the hosted macOS leg of check/24: ORCH-2333) the open carrier answers code 0 and the cell reads a plain failure by the finding's own error, as the round's own test read red on that leg; with the mark it reads an expected failure that names the limit H94."
+ },
+ {
+  "id": "orch-2333-the-strict-mark-laid-on-every-branch",
+  "file": "next/tests/unit/test_co_final_product_449_round.py",
+  "old": "    if not as_handed:\n        request.applymarker(pytest.mark.xfail(\n",
+  "new": "    if True:\n        request.applymarker(pytest.mark.xfail(\n",
+  "tests": [
+   "tests/unit/test_co_final_product_449_round.py::test_a_walled_name_stored_decomposed_is_refused_when_typed_as_stored"
+  ],
+  "why": "The mark laid where the walls are handed the name as stored too: on this worker the walls refuse the stored spelling typed back, so a strict expected failure there is an unexpected pass and the case reads red. The mark stands on the one branch (the handed path does not spell the name as stored) and nowhere else: where it does, the refusal is asserted plainly, so a read that passed there would be a plain failure and not an expected one (the director's term 8 on USER row 181)."
+ },
+ {
+  "id": "orch-2333-the-product-spells-the-pairing-composed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+  "old": "            return walled_root.relative_to(root).as_posix().lower()\n",
+  "new": "            return unicodedata.normalize(\"NFC\", walled_root.relative_to(root).as_posix()).lower()\n",
+  "tests": [
+   "tests/unit/test_co_final_product_449_round.py::test_a_walled_name_stored_decomposed_is_refused_when_typed_as_stored"
+  ],
+  "why": "The product's own spelling of a kept worktree's path made to compose the name (the independent reviewer's break of the first mark): the walls are handed the name as stored and the pairing no longer spells it so, which is the class of H94 reaching every machine by the walls' own code. The case must read a PLAIN failure there and no expected failure: the mark is keyed on the path the walls are handed, and the pairing is asserted to spell the handed name on every branch; on the first mark, keyed on the pairing's own spelling, the landed test read an expected failure under this break and nothing turned red."
+ },
+ {
+  "id": "orch-2333-the-mark-takes-any-answer-but-the-refusal",
+  "file": "next/tests/unit/test_co_final_product_449_round.py",
+  "old": "    return code == 0 and not as_handed\n",
+  "new": "    return code != 10 and not as_handed\n",
+  "tests": [
+   "tests/unit/test_co_final_product_449_round.py::test_the_strict_mark_takes_the_pass_alone"
+  ],
+  "why": "The mark's one condition widened from the pass (the hook answers 0) to any answer but the refusal: a rule's crash or a deadline on the marked branch (code 2) would be taken for the limit's own answer and read as an expected failure. The condition's own cell asks every answer on both branches and reads red."
+ }
+]

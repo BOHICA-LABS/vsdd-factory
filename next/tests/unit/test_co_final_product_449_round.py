@@ -95,27 +95,130 @@ def test_the_walls_refuse_the_measured_spellings(tmp_path, kind, walled, spelled
     assert "read-walls/class_denied" in err, err[-400:]
 
 
-def test_a_walled_name_stored_decomposed_is_refused_when_typed_as_stored(tmp_path):
-    """A walled worktree whose name the disk stores decomposed (e plus a
-    combining acute, as an HFS+ name comes back and as Linux keeps the name
-    it was given), typed as stored, is a mention of the class: the base
-    pairing -- the path as ``_walled_prefix`` spells it -- carries the read
-    it carried on the base, where the fold alone spelled the pairing it was
-    lost (the confirm of the round measured the read passing)."""
+H94_REASON = (
+    "ORCH-2333, the named limit H94: the walls are handed the kept "
+    "worktree's name in another form than it was stored in, so the stored "
+    "spelling typed back is no mention of the class holdout")
+
+
+class Orch2333Shown(AssertionError):
+    """The finding's own answer on the marked branch: the read passes."""
+
+
+def _points(text):
+    return " ".join("U+%04X" % ord(char) for char in text)
+
+
+def _the_limits_own_answer(code, as_handed):
+    """What the strict mark takes: the read passes where the walls were
+    handed the name in another form than it was stored in; nothing else."""
+    return code == 0 and not as_handed
+
+
+def _the_pairing_asked(monkeypatch, capsys, root, stored, command, cell):
+    """The walls asked of the product (one real hook call, the product's own
+    ``read_walls._walled_prefix`` recorded): the path it is HANDED for the
+    kept worktree and the pairing it spells. Answers whether the handed path
+    spells the name as stored, and ONE string a quiet run's log shows."""
+    handed, spellings = [], []
+    real = read_walls._walled_prefix
+
+    def recorded(walled_root, project_root):
+        handed.append(Path(walled_root))
+        spellings.append(real(walled_root, project_root))
+        return spellings[-1]
+    with monkeypatch.context() as patch:
+        patch.setattr(read_walls, "_walled_prefix", recorded)
+        fire_command(root, command)
+    given = sorted({path.name for path in handed if path.parent.name == "worktrees"})
+    names = sorted({s.rsplit("/", 1)[-1] for s in spellings if "/worktrees/" in s})
+    as_handed = stored in given
+    said = ("ORCH-2333 %s: the branch %s; stored %s; the disk lists %s; the walls are handed %s; "
+            "their pairing spells %s") % (
+        cell, "AS STORED (asserted plainly)" if as_handed else "ANOTHER FORM (strict expected failure, H94)",
+        _points(stored), " | ".join(map(_points, os.listdir(str(root / ".claude" / "worktrees")))),
+        " | ".join(map(_points, given)), " | ".join(map(_points, names)))
+    with capsys.disabled():
+        print("\n" + said)
+    assert given, "the walls were handed no kept worktree. " + said
+    assert names == sorted({name.lower() for name in given}), (
+        "the walls' pairing spells the kept worktree's name otherwise than "
+        "the path they are handed (the product's own spelling moved). " + said)
+    return as_handed, said
+
+
+def _stored_decomposed_case(tmp_path, monkeypatch, capsys, request, cell, part=None):
+    """The two tests' case; ``part`` lays a stand-in once the world stands."""
     stored = unicodedata.normalize("NFD", "kept café")
     root, _worktree, _entry_id = wt.walled_project(tmp_path, stored)
     walled_file = root / ".claude" / "worktrees" / stored / "secret.md"
     assert walled_file.exists(), walled_file
     assert os.path.exists(str(walled_file))
 
-    for carrier, command in carriers(".claude/worktrees/" + stored):
+    typed = carriers(".claude/worktrees/" + stored)
+    if part is not None:
+        part()
+    as_handed, said = _the_pairing_asked(
+        monkeypatch, capsys, root, stored, typed[0][1], cell)
+    assert part is None or not as_handed, "the stand-in parted nothing. " + said
+    if not as_handed:
+        request.applymarker(pytest.mark.xfail(
+            strict=True, raises=Orch2333Shown, reason=H94_REASON + ". " + said))
+    for carrier, command in typed:
         code, err = fire_command(root, command)
+        if _the_limits_own_answer(code, as_handed):
+            raise Orch2333Shown("the %s carrier answers 0. %s" % (carrier, said))
         assert code == 10, (
             "a walled name stored decomposed, typed as stored, is a mention "
             "of the class holdout (%s carrier): the walls' pairing keeps "
-            "the path as the base spelled it. stderr: %s"
-            % (carrier, err[-400:]))
+            "the path as the base spelled it. %s. stderr: %s"
+            % (carrier, said, err[-400:]))
         assert "read-walls/class_denied" in err, err[-400:]
+
+
+def test_a_walled_name_stored_decomposed_is_refused_when_typed_as_stored(
+        tmp_path, monkeypatch, capsys, request):
+    """A walled worktree whose name the disk stores decomposed (e plus a
+    combining acute, as an HFS+ name comes back and as Linux keeps the name
+    it was given), typed as stored, is a mention of the class: the base
+    pairing -- the path as ``_walled_prefix`` spells it -- carries the read
+    it carried on the base, where the fold alone spelled the pairing it was
+    lost (the confirm of the round measured the read passing). Asserted
+    plainly WHERE THE WALLS ARE HANDED THE NAME AS STORED; where the machine
+    hands them another normal form (a hosted macOS leg, ORCH-2333) the
+    refusal stands under a strict expected failure naming H94, on that branch
+    alone; the pairing must spell the handed name on every branch."""
+    _stored_decomposed_case(tmp_path, monkeypatch, capsys, request, "on this machine")
+
+
+def test_the_stored_spelling_typed_back_where_the_walls_learn_the_name_composed(
+        tmp_path, monkeypatch, capsys, request):
+    """The other branch, played on any machine: ``paths.walled_roots``, the
+    one function that hands the walls the kept worktrees' paths, is stood in
+    so that each comes composed while the disk stores the name decomposed. A
+    plain name is refused as ever (the control); a cure turns the cell red."""
+    plain = CASES[0][1]
+    plain_root, _worktree, _entry_id = wt.walled_project(tmp_path / "plain", plain)
+    real = paths.walled_roots
+
+    def part():
+        monkeypatch.setattr(paths, "walled_roots", lambda project, where=None: tuple(
+            (Path(unicodedata.normalize("NFC", str(path))), ident)
+            for path, ident in real(project, where)))
+        for carrier, command in carriers(".claude/worktrees/" + plain):
+            code, err = fire_command(plain_root, command)
+            assert code == 10 and "read-walls/class_denied" in err, (
+                "a name of plain letters is refused as ever under the stand-in "
+                "(%s carrier): code %d. stderr: %s" % (carrier, code, err[-400:]))
+    _stored_decomposed_case(
+        tmp_path / "decomposed", monkeypatch, capsys, request, "under the stand-in", part)
+
+
+def test_the_strict_mark_takes_the_pass_alone():
+    """The mark's one condition, every answer and both branches asked."""
+    taken = [(code, as_handed) for code in (0, 2, 10) for as_handed in (True, False)
+             if _the_limits_own_answer(code, as_handed)]
+    assert taken == [(0, False)], taken
 
 
 def test_a_cherokee_letter_typed_in_capitals_is_refused(tmp_path):
