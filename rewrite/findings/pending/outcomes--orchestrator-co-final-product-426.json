@@ -1,0 +1,74 @@
+[
+ {
+  "id": "ORCH-2193",
+  "outcome": "fixed",
+  "what_was_done": "A shell that takes its commands from its standard input is refused whole by the merge guard (merge-guard/opaque_stdin), beside the grammar's refusal of a here-document, for every caller, lifted by no grant: rules/merge_guard.py gains ::_stdin_shell_block and its readers (the reader's own redirects, joiner and option words; never the raw text) and three lines of ::check. BY THE REPORT'S OWN RUN on exports of the base aba1d0f2bfcc95c76e4951a6940c7b43736a7bfa and of the last mark 645c7c749e928f2ceab45efff334bb0b8a2f059c: no cell the base refuses passes (0 of 3,318 kept form cells, whole registry and merge guard alone; 0 of 23,955 recorded cells); the named limit H82's kinds (1) to (6) are refused for five callers at two places (125 cells); the controls of term (1) of the director's answer on USER row 154 answer as the base byte for byte (210 cells); of the 7,985 recorded commands none shows a form and none is newly refused; each way the refusal's sentence names passes when typed (80 cells). NOT CLOSED BY IT, each named: H82's kinds (7) and (8); the named limit H79 (66 kept commands pass on both trees); a pipe written |& into a shell (ORCH-716). The tests' residue the last confirmer left under this id is ORCH-2230. THE WHOLE SUITE OF THE JOINED TREE 0a0e01a3a1eb09ca0b34ff81ef2d0b010d986c6f (co-final-product-426-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33379, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py; next/tests/unit/test_co_final_product_426_round.py; next/tests/unit/co_final_product_426_breaks.json; rewrite/spec/rules/merge-guard.md; rewrite/spec/topics/merge-guard-limit.md"
+ },
+ {
+  "id": "ORCH-2229",
+  "outcome": "fixed",
+  "what_was_done": "A TESTS-ONLY REPAIR (the small-repair procedure; the orchestrating session's word of 23:50 on 2026-12-09, point (1)): four cells of the landed case table next/tests/hooks/fix_wave_read_permits_cases.json (`vsdd -C {root} config --json | sh` and its twin behind `head`, the implementer, the scopes core and extended) read `none` and the unit refuses them whole (merge-guard/opaque_stdin), as the director's answer on USER row 154 rules for any shell that takes its commands from a pipe: the four cells' `after` is now `block`, their `base` stays `none`; no other cell of the table's 1,088 moved. RED FIRST on the unit as it stood: 4 failed (`assert 'block' == 'none'`), 34 passed, 6 xfailed with the 108 round's file; behind the levelling 38 passed, 6 xfailed. One row in the round's own table (cfp426-wave-read-permits-cells-levelled: the answer of before put back in the table turns the cell red). The path line of the table was added by the orchestrating session at 23:47 on 2026-12-09. THE WHOLE SUITE OF THE JOINED TREE 0a0e01a3a1eb09ca0b34ff81ef2d0b010d986c6f (co-final-product-426-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33379, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/hooks/fix_wave_read_permits_cases.json (four cells); next/tests/unit/co_final_product_426_breaks.json (one row)"
+ },
+ {
+  "id": "co-final-product-426-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The landed test next/tests/unit/test_co_final_product_108_round.py::test_a_download_piped_across_a_line_feed_is_refused read the first tag printed and turned red, because the round's refusal prints before the destructive rule's where both fire. The second fixer amended the test, off the unit's lines and over an entry that asked for a ruling: it asserts exit 10 and the destructive rule's tag among the printed tags for the four commands and five callers; that this tag prints first is no longer asserted. RULED IN BY THE ORCHESTRATING SESSION (its word in the join folder; the path line added). By the report's run the landed row cfp108-h-pending-operator still fails that test under its break and the landed table holds 26 of 26. THE WHOLE SUITE OF THE JOINED TREE 0a0e01a3a1eb09ca0b34ff81ef2d0b010d986c6f (co-final-product-426-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33379, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_108_round.py"
+ },
+ {
+  "id": "co-final-product-426-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The two-inputs arm of ::_stdin_shell_kinds asks whether the shell reads its commands from its standard input: a shell whose commands stand behind -c or in a script file is no longer refused for two inputs of data. By the report's run the three data controls the first mark refused (30 cells) answer as the base on the last mark, byte for byte. THE WHOLE SUITE OF THE JOINED TREE 0a0e01a3a1eb09ca0b34ff81ef2d0b010d986c6f (co-final-product-426-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33379, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py::_stdin_shell_kinds"
+ },
+ {
+  "id": "co-final-product-426-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "The tables have one home each (the reader's wrapper words, the gate guard's value options, the destructive rule's device names) and the condition is one; LEFT: the one home is reached through three underscore names of other modules (rules/bash_destructive.py::_STDIN_DEVICES, rules/gate_guard.py::_SHELL_VALUE_OPTIONS, hooks/shell.py::_WRAPPER_PROGRAMS): public names in hooks/shell.py are the reader's round's (rounds 439 and 440 hold that file). Nothing a person meets. THE WHOLE SUITE OF THE JOINED TREE 0a0e01a3a1eb09ca0b34ff81ef2d0b010d986c6f (co-final-product-426-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33379, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (its three imports)"
+ },
+ {
+  "id": "co-final-product-426-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "The sentence of rewrite/spec/topics/git-wall.md that said a script fed on stdin by a here-string gets no decision says that a shell fed its commands on stdin is refused whole by the merge guard. Off the unit's lines; ruled in by the orchestrating session with the path line. The clause the reword dropped is co-final-product-426-C2-1's first part. THE FACT THAT REWORD CUT IS BACK (words alone, the mark co-final-product-426-words): the page says again that for a program that runs git itself the hook gives no decision. THE WHOLE SUITE OF THE JOINED TREE 0a0e01a3a1eb09ca0b34ff81ef2d0b010d986c6f (co-final-product-426-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33379, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/topics/git-wall.md"
+ },
+ {
+  "id": "co-final-product-426-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "WORDS ALONE, levelled on the orchestrating session's word of 23:50 on 2026-12-09 (the mark co-final-product-426-words): (1) rewrite/spec/topics/git-wall.md says again that for a program that runs git itself (python3 -c, make, a test, a script) the hook gives no decision, and beside it that a shell fed its commands on stdin is refused whole by the merge guard; (2) rewrite/spec/topics/merge-guard-limit.md lists the start-file way among the sentence's ways and says what the rule does not read, as a limit and not as a promise: a pipe written |& (ORCH-716), a shell fed inside a command string handed to a program the reader does not enter (the named limit H79, closed in no part), and the kinds (7) and (8) of the named limit H82; (3) the round file's docstring says that five refusal cells hold the readings of the measure's kept tool and are spellings of neither list (whether they stand under term (8) of the answer on USER row 153 stays the orchestrating session's ruling); (4) the words record names the two files the round's first record wrongly called on its lines. The syntax tree without docstrings of the round's test file is the same before and after; no statement of a Python file changed. AFTER THE ONE INDEPENDENT LOOK (CONFIRMED on the repair mark 8d174dd102708e46ed68433f5e8b7aab87a9dfbb; it left words alone open), A SECOND LEVELLING, WORDS ALONE (the mark co-final-product-426-words-2, 4226b6b805da7cb7639525b3d8045a7747f73f9f): the limit page's clause of the named limit H79 is narrowed to what the kept cells show (the shape where a here-string feeds cat and cat is piped into the shell passes behind each of the eight programs named; the string with the here-string feeding the shell itself is refused by the destructive rule, but for a string handed to ssh with no shell word before it); the words `or a process substitution` leave the sentence of H82's kinds (no kept cell holds one with an ANSI-C word); the round file's docstring says which of its forms the base refuses too. By the orchestrating session's rule for a words-only minor left open by a look there is no second look: it reads the diff of the two marks and seals. THE WHOLE SUITE OF THE JOINED TREE 0a0e01a3a1eb09ca0b34ff81ef2d0b010d986c6f (co-final-product-426-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33379, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/topics/git-wall.md; rewrite/spec/topics/merge-guard-limit.md; next/tests/unit/test_co_final_product_426_round.py (docstring); rewrite/findings/outcomes/co-final-product-426.json"
+ },
+ {
+  "id": "ORCH-2230",
+  "outcome": "left-for-builder",
+  "what_was_done": "Tests' strength alone, the product right: the residue the last confirmer left under ORCH-2193 (the value-option skip unreached; no cell for H82's kind (6); the refusal's sentence unpinned and two of its ways typed back by no test; the controls assert the tag's absence and not the base's exit). The report played each: equal to the base. THE WHOLE SUITE OF THE JOINED TREE 0a0e01a3a1eb09ca0b34ff81ef2d0b010d986c6f (co-final-product-426-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33379, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_426_round.py"
+ },
+ {
+  "id": "ORCH-2231",
+  "outcome": "left-for-builder",
+  "what_was_done": "The run's process (no row of the product): 397 tool calls, 272 Bash commands; the second fixer changed two files off the unit's lines over an entry that asked for a ruling; sixteen detached starts; one bare sleep; nine bare grep or find. THE WHOLE SUITE OF THE JOINED TREE 0a0e01a3a1eb09ca0b34ff81ef2d0b010d986c6f (co-final-product-426-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33379, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "the run wf_662c2317-5d4"
+ },
+ {
+  "id": "ORCH-1737",
+  "outcome": "fixed",
+  "what_was_done": "PROPOSED BY THE REPORT, THE ORCHESTRATING SESSION'S WORD (the id is no entry of the round; its rider stands in the leftovers): CLOSED BY THIS UNIT, MEASURED: `sh <<< 'rm -rf src'` answers exit 0 on the base and exit 10 with merge-guard/opaque_stdin on the last mark for the main session and the implementer; its three twins are refused by the destructive rule on both trees. A here-string fed to a shell is refused whole whatever its text. THE WHOLE SUITE OF THE JOINED TREE 0a0e01a3a1eb09ca0b34ff81ef2d0b010d986c6f (co-final-product-426-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33379, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py::_stdin_shell_block"
+ },
+ {
+  "id": "ORCH-1701",
+  "outcome": "fixed",
+  "what_was_done": "PROPOSED BY THE REPORT, THE ORCHESTRATING SESSION'S WORD (the id is no entry of the round; its rider stands in the leftovers): BOTH LEDGER FORMS ARE REFUSED ON THE LAST MARK for the main session and the implementer at the project's root: the here-string fed to a shell is refused whole by this unit (merge-guard/opaque_stdin, beside read-walls/class_denied, which refuses that holdout path on the base already); the function-keyword body is refused write-scopes/shell_state_write on the base and on the mark alike (cured before this unit). THE WHOLE SUITE OF THE JOINED TREE 0a0e01a3a1eb09ca0b34ff81ef2d0b010d986c6f (co-final-product-426-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33379, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py::_stdin_shell_block"
+ },
+ {
+  "id": "ORCH-2245",
+  "outcome": "left-for-builder",
+  "what_was_done": "Words alone, left for a spec round behind this unit's stacking: the one independent look found two clauses that say the fed-shell refusal without its limits (the new clause of rewrite/spec/topics/git-wall.md and `So is a shell fed its commands from stdin` on rewrite/spec/rules/merge-guard.md, which has 7 bytes of room); the limit page names the limits and both pages link it. Its rider stands in this folder's for-leftovers. THE WHOLE SUITE OF THE JOINED TREE 0a0e01a3a1eb09ca0b34ff81ef2d0b010d986c6f (co-final-product-426-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33379, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/topics/git-wall.md; rewrite/spec/rules/merge-guard.md"
+ }
+]

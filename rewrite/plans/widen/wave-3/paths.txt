@@ -10542,3 +10542,44 @@ fix-orch-2182-measure-mark  own  rewrite/findings/sources/extra-fix-orch-2182-me
 
 # co-final-product-440, ONE PATH LINE OWED BEFORE ITS RULED PASS (the fork that took the round's report, 01:22 on 2026-12-10): the grammar page that spec call 33 moved ORCH-2115's clause to; the page is co-final-spec-33's own (stacked) and co-final-product-435's worktree changes its line 26: ruled beside in the pass's (T6).
 co-final-product-440  hunk rewrite/spec/topics/bash-read-grammar.md
+
+# The round co-final-product-443 (2026-12-10; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+# BUT, RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-434: this round changes next/plugins/vsdd-factory/py/vsdd/state/status_checks.py in the lines its notes name and no other; whichever is joined second is replayed over the other. RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-436: this round changes rewrite/spec/commands/validate.md in the lines its notes name and no other; whichever is joined second is replayed over the other.
+co-final-product-443  own  rewrite/findings/outcomes/co-final-product-443*.json
+co-final-product-443  own  next/tests/unit/test_co_final_product_443_round.py
+co-final-product-443  own  next/tests/unit/co_final_product_443_breaks.json
+co-final-product-443  hunk next/plugins/vsdd-factory/py/vsdd/state/artifacts.py
+co-final-product-443  hunk next/plugins/vsdd-factory/py/vsdd/state/cmd_validate.py
+co-final-product-443  hunk next/plugins/vsdd-factory/py/vsdd/state/status_checks.py
+co-final-product-443  hunk rewrite/spec/topics/walled-findings.md
+co-final-product-443  hunk rewrite/spec/commands/validate.md
+
+# The round co-final-product-444 (2026-12-10; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+# BUT, RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-439: this round changes next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py, rewrite/spec/topics/merge-guard-limit.md in the lines its notes name and no other; whichever is joined second is replayed over the other.
+co-final-product-444  own  rewrite/findings/outcomes/co-final-product-444*.json
+co-final-product-444  own  next/tests/unit/test_co_final_product_444_round.py
+co-final-product-444  own  next/tests/unit/co_final_product_444_breaks.json
+co-final-product-444  hunk next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py
+co-final-product-444  hunk next/tests/unit/test_co_final_product_426_round.py
+co-final-product-444  hunk next/tests/unit/co_final_product_426_breaks.json
+co-final-product-444  hunk rewrite/spec/topics/merge-guard-limit.md
+
+# The round co-final-product-448 (2026-12-10; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+# BUT, RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-439: this round changes next/plugins/vsdd-factory/py/vsdd/hooks/shell.py, next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py, next/tests/hooks/test_merge_guard.py, next/tests/unit/test_co_final_product_375_round.py, rewrite/spec/topics/merge-guard-limit.md in the lines its notes name and no other; whichever is joined second is replayed over the other. RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-440: this round changes next/plugins/vsdd-factory/py/vsdd/hooks/shell.py, next/tests/hooks/test_shell.py, next/tests/hooks/test_merge_guard.py in the lines its notes name and no other; whichever is joined second is replayed over the other. RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-444: this round changes next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py, rewrite/spec/topics/merge-guard-limit.md in the lines its notes name and no other; whichever is joined second is replayed over the other.
+co-final-product-448  own  rewrite/findings/outcomes/co-final-product-448*.json
+co-final-product-448  own  next/tests/unit/test_co_final_product_448_round.py
+co-final-product-448  own  next/tests/unit/co_final_product_448_breaks.json
+co-final-product-448  hunk next/plugins/vsdd-factory/py/vsdd/hooks/shell.py
+co-final-product-448  hunk next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py
+co-final-product-448  hunk next/tests/hooks/test_shell.py
+co-final-product-448  hunk next/tests/hooks/test_merge_guard.py
+co-final-product-448  hunk next/tests/unit/test_co_final_product_375_round.py
+co-final-product-448  hunk rewrite/spec/topics/merge-guard-limit.md
+
+# co-final-product-439, PATH LINES OWED FOR ITS SECOND AND LAST PASS (proposed at 01:42 on 2026-12-10 by the fork that took the round's report; the orchestrating session adds them before the pass: python3 -B U/.orch/add_paths.py 3 <this file>): the two landed test files whose 92 cells pin the refusal the round lifts (held by landed and stacked units alone: co-final-product-338, co-final-product-375; co-final-product-324 is left out of 1.0), and the host module, which takes the list's five host commands (held by nobody).
+co-final-product-439  hunk next/tests/hooks/test_fix_session_link_attribution.py
+co-final-product-439  hunk next/tests/hooks/test_fix_shell_interior_quoting.py
+co-final-product-439  hunk next/plugins/vsdd-factory/py/vsdd/delivery/host.py
