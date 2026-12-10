@@ -1,0 +1,26 @@
+[
+ {
+  "id": "co-final-product-424-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "WORDS ALONE, by the report's fork on the orchestrating session's word of 21:11 on 2026-12-09 (way (i): the pass's last mark is the unit, the second fixer's build over the first confirmer's three askings ruled in as it stands). Part (2) of the entry, the promise: rewrite/spec/topics/information-walls.md no longer says that every value the body assigns that the reader cannot read raises the record; its sentence on a `for` header's words now says when the record is raised (one reading unread: a glob, a substitution, a header without its `in` list; or the body assigns the name and no literal of that assignment reaches the move), and the sentence of what the clause does not read names, as a limit and not a promise and as resting on a reading of the code and not on a play, a value a loop's body gives the loop's name by read, printf -v, mapfile, getopts, a default expansion or arithmetic. The docstrings of hooks/writes.py::_unread_record and ::_loop_body_assigned say the same, and the docstring of test_a_threadings_reading_stands_beside_a_headers_words says that its answer does not turn on the beside rule alone and names the two tests that hold it. No statement of a Python file changed: the syntax tree without docstrings of hooks/writes.py and of the round's test file is the same before and after. Part (1) of the entry, the row that measures a crash, is the tests-only repair's (the mark co-final-product-424-repair).",
+  "where": "rewrite/spec/topics/information-walls.md; next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (docstrings of ::_unread_record, ::_loop_body_assigned); next/tests/unit/test_co_final_product_424_round.py (one docstring)"
+ },
+ {
+  "id": "co-final-product-424-r2-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "WORDS ALONE. Part (1): the two forms the entry names (a prefix assignment on a command, or an assignment inside a subshell, in the body of a loop whose header gives the name a literal) were played by the report word for word: [0] on the base and on the pass's first mark, [10, write-scopes/unread_move] in all 24 cells and both ways of asking on the last mark. By the orchestrating session's word they stay refused and are said on the limits page: the sentence now reads that the record is raised where the body assigns the name and no literal of that assignment reaches the move, `and also a prefix assignment on a command or an assignment inside a subshell, which the clause refuses though the shell's name keeps the header's word there`; the docstrings of ::_unread_record and ::_loop_body_assigned say what counts as assigned. The product is unchanged. Part (2), the line that updates every enclosing loop's set and that no test holds, is not built: tests' strength where the product is right, after 1.0 or with forms granted later (point (6) of the word).",
+  "where": "rewrite/spec/topics/information-walls.md; next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (docstrings)"
+ },
+ {
+  "id": "co-final-product-424-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "WORDS ALONE. Part (2): the docstring of hooks/writes.py::_opened_loops no longer says it mirrors the count of ::_Level.__init__; it says where the two counts differ: the level counts every `while` and `until` head word of a segment and a header beside them, the walk pushes one entry for a segment's `while` and `until` head words however many it holds, and none for them beside a `for` or `select` header. Part (1), the missing row for the function-header branch, is the tests-only repair's.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (docstring of ::_opened_loops)"
+ },
+ {
+  "id": "co-final-product-424-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "WORDS ALONE. The docstring of hooks/writes.py::_unread_record words the CDPATH kind as the page does: a prefix on the move itself, a plain assignment of an earlier segment, a prefix assignment on an earlier command, or a word of export, declare, typeset, readonly or local that holds `=`; printf -v, read and a ${CDPATH:=...} default are not read.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (docstring of ::_unread_record)"
+ }
+]

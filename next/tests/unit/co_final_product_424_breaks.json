@@ -1,0 +1,181 @@
+[
+ {
+  "id": "orch-2030-the-clause-never-asks",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+  "old": "    if getattr(segment, \"unread_move\", False):",
+  "new": "    if False and getattr(segment, \"unread_move\", False):",
+  "tests": [
+   "tests/hooks/test_walls_write_shell.py::test_a_relative_write_behind_an_unread_move_is_refused",
+   "tests/unit/test_co_final_product_424_round.py::test_a_relative_write_behind_an_unread_move_is_refused"
+  ],
+  "why": "the clause of user row 126 is not consulted: a relative write behind a move the reader cannot read passes, where the cure refuses it for every caller (ORCH-2030)"
+ },
+ {
+  "id": "orch-2030-the-sentinel-read-not-taken",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        relocated = replace(seg, where=_RELATIVE_SENTINEL)",
+  "new": "        relocated = seg  # the marking read is the ordinary one (ORCH-2030 broken)",
+  "tests": [
+   "tests/hooks/test_walls_write_shell.py::test_a_relative_write_behind_an_unread_move_is_refused",
+   "tests/hooks/test_writes.py::test_relative_write_targets_mark_the_relative_ones"
+  ],
+  "why": "the reader's own reading is not asked at the place that cannot exist, so no target is marked relative and the clause judges nothing (ORCH-2030 broken)"
+ },
+ {
+  "id": "orch-2030-the-record-leaks-out-of-its-subshell",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "            walk.record = _record_outside\n            walk.record_ever = _record_ever_outside",
+  "new": "            walk.record = False\n            walk.record_ever = False",
+  "tests": [
+   "tests/hooks/test_walls_write_shell.py::test_a_relative_write_behind_an_unread_move_is_refused",
+   "tests/hooks/test_writes.py::test_the_record_ends_with_its_subshell"
+  ],
+  "why": "the record the interior raised is dropped wholesale at the subshell's end, and the record the enclosing level held does not stand behind what follows it (ORCH-2030 broken)"
+ },
+ {
+  "id": "orch-2030-the-joiner-restores-nothing",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        if segment.joiner and segment.joiner != \"&&\":\n            self.record = self.record_ever",
+  "new": "        if False:  # the joiner restores nothing (ORCH-2030 broken)\n            self.record = self.record_ever",
+  "tests": [
+   "tests/unit/test_co_final_product_424_round.py::test_the_record_stands_behind_a_move_that_may_not_have_run",
+   "tests/unit/test_co_final_product_424_round.py::test_the_record_stands_at_a_joiner_that_may_not_run"
+  ],
+  "why": "a later literal absolute move ends the record whatever joins it, so a write behind a move that may not have run passes where the && rule refuses it (ORCH-2030 broken)"
+ },
+ {
+  "id": "orch-2030-a-cdpath-earlier-in-the-command-is-unread",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        cdpath = \"CDPATH\" in self.assigned",
+  "new": "        cdpath = False  # the command's own CDPATH is unread (ORCH-2030 broken)",
+  "tests": [
+   "tests/unit/test_co_final_product_424_round.py::test_the_record_stands_behind_a_move_that_may_not_have_run",
+   "tests/unit/test_co_final_product_424_round.py::test_a_cdpath_the_command_sets_anywhere_raises_the_record"
+  ],
+  "why": "a CDPATH an earlier segment assigns raises no record, and cd holdout beside it passes where the cure refuses it (ORCH-2030 broken)"
+ },
+ {
+  "id": "cfp424-c1-1-a-for-headers-words-are-no-readings",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    if loops:\n        given = _loop_move_values(word, loops)\n        if given is not None:\n            loop_name, words = given",
+  "new": "    if False:  # the loop's words are not read (co-final-product-424-C1-1 broken)\n        given = _loop_move_values(word, loops)\n        if given is not None:\n            loop_name, words = given",
+  "tests": [
+   "tests/unit/test_co_final_product_424_round.py::test_a_for_loops_literal_words_are_readings_of_the_move",
+   "tests/unit/test_co_final_product_424_round.py::test_a_for_loops_words_are_readings_of_the_move"
+  ],
+  "why": "a for-loop variable reads no word of its header: a relative write in the body is refused for every caller where the base and the literal twin answer as one (co-final-product-424-C1-1 broken)"
+ },
+ {
+  "id": "cfp424-c2-1-the-headers-words-replace-what-the-walk-read",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        if segment.program in _MOVE_BUILTINS:\n            _grow_moves(segment, held, self.placed, self.moves,\n                        self.links, self.folders)",
+  "new": "        if segment.program in _MOVE_BUILTINS:\n            _given = _loop_move_values(_move_word(segment) or \"\", self.loops)\n            if _given is not None and _given[1]:\n                held = {**held, _given[0]: list(_given[1])}\n            _grow_moves(segment, held, self.placed, self.moves,\n                        self.links, self.folders)",
+  "tests": [
+   "tests/unit/test_co_final_product_424_round.py::test_a_literal_the_loop_body_assigns_keeps_the_base_answer"
+  ],
+  "why": "the words of a for header replace the readings the threading gives the loop's name in the candidate placements, so a literal the body assigns is dropped and the write is judged where it does not land, a cell the base refuses allowed (co-final-product-424-C2-1 broken)"
+ },
+ {
+  "id": "orch-2030-r2-the-end-needs-no-joiner-of-its-own",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    if absolute and not kept and segment.joiner in _RECORD_ENDERS:\n        return False, ever",
+  "new": "    if absolute and not kept:\n        return False, ever",
+  "tests": [
+   "tests/unit/test_co_final_product_424_round.py::test_a_move_one_reading_does_not_settle_ends_no_record"
+  ],
+  "why": "a later literal move ends the record whatever joins it, so the write behind a move joined by || or & passes where the ruled clause refuses it (ORCH-2030 broken)"
+ },
+ {
+  "id": "orch-2030-r2-the-restore-at-semicolon-alone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        if segment.joiner and segment.joiner != \"&&\":\n            self.record = self.record_ever",
+  "new": "        if segment.joiner in (\";\", \"\\n\"):\n            self.record = self.record_ever",
+  "tests": [
+   "tests/unit/test_co_final_product_424_round.py::test_the_record_returns_behind_any_other_joiner"
+  ],
+  "why": "the record the unread move left comes back behind `;` alone, and a write joined to the literal move by ||, | or & passes where the ruled clause refuses it (ORCH-2030 broken)"
+ },
+ {
+  "id": "orch-2030-r2-any-one-absolute-reading-ends",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    if absolute and not kept and segment.joiner in _RECORD_ENDERS:\n        return False, ever",
+  "new": "    if absolute and segment.joiner in _RECORD_ENDERS:\n        return False, ever",
+  "tests": [
+   "tests/unit/test_co_final_product_424_round.py::test_a_move_one_reading_does_not_settle_ends_no_record"
+  ],
+  "why": "one absolute reading of the move's word ends the record though another reading is relative, so a write behind a move of two readings passes where the ruled clause refuses it (ORCH-2030 broken)"
+ },
+ {
+  "id": "cfp424-c1-1-the-done-closes-any-loop",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        for name, listed in _opened_loops(segment, words, rest):\n            self.loops.append((name, listed, set()))",
+  "new": "        for name, listed in _opened_loops(segment, words, rest):\n            if name:  # each done closes its own loop (C1-1 broken)\n                self.loops.append((name, listed, set()))",
+  "tests": [
+   "tests/unit/test_co_final_product_424_round.py::test_each_done_closes_its_own_loop",
+   "tests/unit/test_co_final_product_424_round.py::test_each_done_pops_its_own_loop"
+  ],
+  "why": "the walk pushes an entry for a for header alone, so the done of a nested while, until or arithmetic for closes the outer loop and its name reads no word (co-final-product-424-C1-1 broken)"
+ },
+ {
+  "id": "cfp424-c2-1-the-headers-words-replace-the-threadings-readings",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "                mine = [one for one in readings if loop_name in one]\n                readings = [*mine, *({loop_name: one} for one in words)]",
+  "new": "                mine = []  # the threading's readings are not taken (C2-1 broken)\n                readings = [{loop_name: one} for one in words]",
+  "tests": [
+   "tests/unit/test_co_final_product_424_round.py::test_a_loop_body_assignment_reads_beside_the_headers_words",
+   "tests/unit/test_co_final_product_424_round.py::test_a_literal_the_loop_body_assigns_keeps_the_base_answer"
+  ],
+  "why": "the header's words replace the readings the threading gives the name, in a form that still runs (mine stays defined and empty), so a literal the loop's body assigns is no reading of the move: the names the threading holds are not beside the header's words and the forbidden cell's two forms lose the base's answer (co-final-product-424-C2-1 broken; the row as first written dropped the line that defines mine and measured a crash of the threading)"
+ },
+ {
+  "id": "cfp424-c2-1-the-body-given-value-is-read-as-none",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "                if not mine and _loop_body_assigned(word, loops):\n                    unread = True  # the body gave the name a value none reads",
+  "new": "                if False:  # the body's value is read as none (C2-1 broken)\n                    unread = True  # the body gave the name a value none reads",
+  "tests": [
+   "tests/unit/test_co_final_product_424_round.py::test_a_value_the_body_gives_that_the_reader_cannot_read_raises",
+   "tests/unit/test_co_final_product_424_round.py::test_a_body_given_value_the_reader_cannot_read_is_refused"
+  ],
+  "why": "a value the body gives the loop's name that the reader cannot read is no unread reading, so the record is not raised and the write passes where the ruled clause refuses it (co-final-product-424-C2-1 broken)"
+ },
+ {
+  "id": "cfp424-c1-1-the-done-ends-no-entry",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        if _closer(segment, rest) == \"done\" and self.loops:\n            self.loops.pop()",
+  "new": "        if False:  # the stack is never popped (co-final-product-424-C1-1 broken)\n            self.loops.pop()",
+  "tests": [
+   "tests/unit/test_co_final_product_424_round.py::test_the_pop_ends_the_loops_own_record"
+  ],
+  "why": "the loop stack is never popped at done, so a for header's words stand for the name past the loop and a move by the bare name behind it reads no record where the ruled clause raises one (co-final-product-424-C1-1 broken)"
+ },
+ {
+  "id": "orch-2030-r2-a-pipe-or-background-move-ends-too",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    if absolute and not kept and segment.joiner in _RECORD_ENDERS:\n        return False, ever",
+  "new": "    if absolute and not kept and segment.joiner != \"||\":\n        return False, ever",
+  "tests": [
+   "tests/unit/test_co_final_product_424_round.py::test_a_move_joined_by_a_pipe_or_the_background_ends_no_record"
+  ],
+  "why": "a later literal move joined by | or & ends the record, where the ruled clause keeps it for every joiner but none, ;, a newline and && (ORCH-2030 broken)"
+ },
+ {
+  "id": "orch-2030-r2-a-reading-that-names-no-place-settles",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "            else:\n                kept = True  # not every reading names an existing place",
+  "new": "            else:\n                pass  # the nonexistent reading settles (ORCH-2030 broken)",
+  "tests": [
+   "tests/unit/test_co_final_product_424_round.py::test_a_reading_that_names_no_existing_place_ends_no_record"
+  ],
+  "why": "a reading that names no existing place is taken as settled, so one existing absolute reading ends the record though another names no place (ORCH-2030 broken)"
+ },
+ {
+  "id": "cfp424-c1-1-the-function-headers-loops-are-not-pushed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    if segment.program == \"function\" and \"{\" in segment.args[1:2]:\n        opens.extend((\"\", ()) for kind in _header_opens(segment.args)",
+  "new": "    if False:  # the function header's loops are not pushed (C1-1 broken)\n        opens.extend((\"\", ()) for kind in _header_opens(segment.args)",
+  "tests": [
+   "tests/unit/test_co_final_product_424_round.py::test_a_function_headers_folded_loop_answers_as_the_base"
+  ],
+  "why": "the walk pushes no entry for a loop that a function header folds, so that loop's done closes the enclosing for loop's entry and a move by its name behind it raises the record: a loop over a literal directory is refused where the base gives no word (co-final-product-424-C1-1 broken)"
+ }
+]

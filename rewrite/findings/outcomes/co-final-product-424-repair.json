@@ -1,0 +1,14 @@
+[
+ {
+  "id": "co-final-product-424-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "A TESTS-ONLY REPAIR OF ONE ROW OF THE UNIT'S TABLE, by the report's fork (the small-repair procedure; the orchestrating session's word of 21:11 on 2026-12-09). Part (1) of the entry: the row cfp424-c2-1-the-headers-words-replace-the-threadings-readings dropped the line that defines `mine`, so its break crashed the threading and measured the crash: RED FIRST, on an export of the words mark, five named tests played directly: with no break 8 passed; with the row as the pass left it 5 failed: three threading-level tests by AttributeError ('Segment' object has no attribute 'unread_move' or 'names': the threading crashed and fell back to the bare command), a test of the function-header form among them, and the two hook cells of test_a_literal_the_loop_body_assigns_keeps_the_base_answer by their assertions behind the same crash (so worded after the independent look's note); with the same rule broken in a form that runs (`mine = []` and the header's words alone) the test the row named, test_a_threadings_reading_stands_beside_a_headers_words, PASSES, and test_a_loop_body_assignment_reads_beside_the_headers_words and both cells of test_a_literal_the_loop_body_assigns_keeps_the_base_answer fail by their assertions. THE ROW NOW carries that form as its `new`, names those two tests and says in its `why` what it measures; its id and its `old` stand. No test, no assertion and no product line changed. The breaks tool over the table whole: 17 of 17 held.",
+  "where": "next/tests/unit/co_final_product_424_breaks.json (row cfp424-c2-1-the-headers-words-replace-the-threadings-readings)"
+ },
+ {
+  "id": "co-final-product-424-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "A TESTS-ONLY REPAIR, ONE ROW ADDED TO THE UNIT'S TABLE. Part (1) of the entry: no row broke the function-header branch of hooks/writes.py::_opened_loops. RED FIRST, on an export of the words mark: with that branch taken out (`if False:`) test_a_function_headers_folded_loop_answers_as_the_base fails by its assertion (the loop over a literal directory is refused by the clause where the base gives no word) and test_a_function_headers_folded_loop_closes_itself passes. THE ROW cfp424-c1-1-the-function-headers-loops-are-not-pushed, appended behind the table's last row, carries that break (its `old` holds the branch's line and the line behind it, so that it stands once in the file: the same condition stands in ::_Level.__init__) and names the first test. NOT BUILT (point (6) of the word): the interior assertion of test_a_function_headers_folded_loop_closes_itself: tests' strength where the product is right, after 1.0 or with forms granted later.",
+  "where": "next/tests/unit/co_final_product_424_breaks.json (row cfp424-c1-1-the-function-headers-loops-are-not-pushed)"
+ }
+]

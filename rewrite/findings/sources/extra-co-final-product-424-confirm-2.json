@@ -1,0 +1,26 @@
+[
+ {
+  "id": "co-final-product-424-C2-1",
+  "origin": "co-final-product-424, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "problem": "Caused by the fix of co-final-product-424-C1-1. A cell the base refuses is now allowed, which makes the wall weaker than its base: the rider's stop, term (4). In ::_grow_moves and ::_unread_record, the for header's words REPLACE the readings the threading gives the loop's name at the move ('readings = [{given[0]: one} for one in given[1]]'), so a literal the loop body assigns to that name is dropped. The threaded cd segment carries names (('d', '.factory'),), yet the move is read as 'src'. Measured through the hook's own entry: 'for d in src; do d=.factory; cd \"$d\" && echo x >> holdout/HS-001.md; done' and 'for d in src; do d=.factory; (cd \"$d\" && echo x >> holdout/HS-001.md); done' answer [10, write-scopes/shell_state_write] on the base 1dbff9ff for the main session at the root, both through the rule alone and the whole registry. On the last mark ba6fe022 they answer [0, '']. For the typed callers the answer moves from shell_state_write to story_only or class_not_granted: the write is judged at src/holdout/HS-001.md, not at .factory/holdout/HS-001.md, where it lands. Not on the path of ordinary use: it needs a loop variable that the body reassigns to a literal.",
+  "proposed_resolution": "In hooks/writes.py (::_grow_moves and ::_unread_record), take the header's words as readings BESIDE the threading's own readings of the name: a union, never a replacement. Only where the threading holds no literal for the name (the reference stays unexpanded in every reading) do the header's words stand alone. Tests, red first, in next/tests/unit/test_co_final_product_424_round.py: the two forms above answer as the base, [10, write-scopes/shell_state_write] for the main session at the root and the base's answer for each typed caller, both ways of asking, at both places. Add a row of breaks in next/tests/unit/co_final_product_424_breaks.json that puts the replacement back.",
+  "packages": [
+   "B7"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-424-C2-2",
+  "origin": "co-final-product-424, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "problem": "Caused by the fix of ORCH-2030 part (2). (1) ::_assigned_names counts every plain word of export, declare, typeset, readonly and local as an assignment, so 'export CDPATH' with no value counts as a CDPATH the command sets. The shell's own cd does not change when CDPATH is exported. 'export CDPATH; cd src && make > build.log' answers [10, write-scopes/unread_move] for the main session at the root and in the worktree, and for the implementer and the test-writer in the worktree; the base answers [0, '']. (2) The 'declare -p' exemption in ::_assigned_names has no test: the confirmer's break 'if \"p\" not in minus:' -> 'if True:' was NOT HELD over test_co_final_product_424_round.py, test_walls_write_shell.py and test_writes.py.",
+  "proposed_resolution": "In hooks/writes.py::_assigned_names, count a maker's word only when it holds '=' (an assignment), beside the prefix assignments, and drop the '-p' branch, which the rule then makes redundant. Alternatively keep the branch and give it a test. Tests in next/tests/unit/test_co_final_product_424_round.py: 'export CDPATH; cd src && make > build.log' answers as the base for the main session at both places; 'export CDPATH=.factory; cd holdout && echo x >> HS-001.md' stays refused.",
+  "packages": [
+   "B7"
+  ],
+  "on_slice_path": false
+ }
+]

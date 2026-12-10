@@ -33,7 +33,7 @@ from .shell import (
 )
 
 __all__ = ["write_targets", "shell_command_targets", "inner_targets",
-           "thread_names", "ThreadedSegment"]
+           "thread_names", "ThreadedSegment", "relative_write_targets"]
 
 _GLOB_MARKS = ("*", "?", "[")
 _MAX_EXPANDED = 200
@@ -91,6 +91,29 @@ def inner_targets(seg: Segment) -> tuple[str, ...]:
     try:
         return tuple(_inner_targets(seg))
     except Exception:
+        return ()
+
+
+#: The place that cannot exist, at which a segment is read once more to
+#: mark the targets it writes by a relative path (the clause of user row
+#: 126, ORCH-2030): the reader resolves a relative word against the place
+#: it is handed, so every target the reading returns beneath the sentinel
+#: is one the reader took for a relative word.
+_RELATIVE_SENTINEL = "/.vsdd-unread-move-sentinel"
+
+
+def relative_write_targets(seg: Segment) -> tuple[str, ...]:
+    """The segment's write targets that name a relative path, the write
+    reader's own reading asked once more at a place that cannot exist — the
+    targets beneath the sentinel there are the relative ones, so the clause
+    of user row 126 judges exactly what the walls judge (ORCH-2030). Never
+    raises."""
+    try:
+        relocated = replace(seg, where=_RELATIVE_SENTINEL)
+        mark = _RELATIVE_SENTINEL + os.sep
+        return tuple(path[len(mark):] for path in write_targets(relocated)
+                     if path.startswith(mark))
+    except Exception:  # a marking fault keeps the clause silent
         return ()
 
 
@@ -180,7 +203,9 @@ class ThreadedSegment(Segment):
     earlier segment of the same command makes by ``mkdir`` (ORCH-1697); in
     ``unread_links``, the readable landings of the link makers an earlier
     segment leaves unread — the one word of whose words stayed unexpanded
-    (ORCH-1792). Every rule that walks
+    (ORCH-1792); in ``unread_move``, whether a move to a directory the
+    command's own text does not name stands over the segment (the clause of
+    user row 126, ORCH-2030). Every rule that walks
     ``ctx.command`` reads the same objects as today with the fields more."""
 
     names: tuple[tuple[str, str], ...] = ()
@@ -188,6 +213,7 @@ class ThreadedSegment(Segment):
     links: tuple[tuple[str, str], ...] = ()
     folders: tuple[str, ...] = ()
     unread_links: tuple[str, ...] = ()
+    unread_move: bool = False
 
 
 def thread_names(command):
@@ -312,11 +338,19 @@ def _built(level, walk):
     built = []
     for index, segment in enumerate(level.segments):
         held = level.seen[index] or {}
-        (placements, links, folders, unread) = walk.annotate(
+        (placements, links, folders, unread, move_record) = walk.annotate(
             segment, _literals(held))
         inner = segment.inner
         if index in level.inner:
+            # the record the segment leaves is what its interior opens with,
+            # and the record is the enclosing level's own again once the
+            # interior closed: the record ends with its subshell (the clause
+            # of user row 126, ORCH-2030)
+            _record_outside = walk.record
+            _record_ever_outside = walk.record_ever
             inner = _built(level.inner[index], walk)
+            walk.record = _record_outside
+            walk.record_ever = _record_ever_outside
         built.append(ThreadedSegment(
             text=segment.text,
             joiner=segment.joiner,
@@ -334,6 +368,7 @@ def _built(level, walk):
             links=links,
             folders=folders,
             unread_links=unread,
+            unread_move=move_record,
         ))
     return tuple(built)
 
@@ -358,9 +393,23 @@ class _Walk:
     segments make. The walk mirrors the read wall's
     (rules/read_walls.py::_walked, the one rule of fix-walls-rule-C2-1, R1):
     the candidates are every directory the command has been placed in or
-    moved to; ``popd`` and ``cd -`` add nothing and take nothing away."""
+    moved to; ``popd`` and ``cd -`` add nothing and take nothing away.
+    ``record`` is the record of an unread move the clause of user row 126
+    asks beside the placements (ORCH-2030): it ends at a later move by a
+    literal absolute directory only where the move's own joiner is none,
+    ``;``, a newline or ``&&``, every segment between that move and the
+    judged one is joined by ``&&``, and every reading of the move's word is
+    an absolute directory that exists — a segment joined by anything
+    else may run wherever the chain before it stopped, and the record the
+    move ended stands again. ``assigned`` holds the names the command sets
+    as it goes, the CDPATH of them the clause reads (ORCH-2030); ``loops``
+    is the stack of the loop headers it walks under, every opener the level
+    counts as a loop, the name it binds, the words its ``in`` list names
+    and the names its body assigns (co-final-product-424-C1-1,
+    co-final-product-424-C2-1)."""
 
-    __slots__ = ("placed", "moves", "links", "folders", "unread")
+    __slots__ = ("placed", "moves", "links", "folders", "unread", "record",
+                 "record_ever", "assigned", "loops")
 
     def __init__(self):
         self.placed = []
@@ -368,14 +417,18 @@ class _Walk:
         self.links = ()
         self.folders = ()
         self.unread = ()
+        self.record = False
+        self.record_ever = False
+        self.assigned = set()
+        self.loops: list[tuple[str, tuple[str, ...], set]] = []
 
     def annotate(self, segment, held):
-        """The ``(placements, links, folders, unread_links)`` one segment's
-        targets are read against, the state advanced past it: its own place
-        joins the placed directories, its move the candidates, its link the
-        overlay, its ``mkdir`` the made folders, its unread link maker the
-        gaps — each behind the answer, so a segment sees only what stands
-        before it."""
+        """The ``(placements, links, folders, unread_links, unread_move)``
+        one segment's targets are read against, the state advanced past it:
+        its own place joins the placed directories, its move the candidates,
+        its link the overlay, its ``mkdir`` the made folders, its unread
+        link maker the gaps, its unread move the record — each behind the
+        answer, so a segment sees only what stands before it."""
         candidates: tuple = ()
         if not segment.where:
             seen: dict = {}
@@ -386,18 +439,44 @@ class _Walk:
         annotated = self.links
         folders = self.folders
         unread = self.unread
+        # the && rule of the clause of user row 126 (ORCH-2030): a literal
+        # absolute move ends the record only for the segments an unbroken
+        # && chain reaches; any other joiner brings what it ended back
+        if segment.joiner and segment.joiner != "&&":
+            self.record = self.record_ever
+        move_record = self.record
         if segment.where and segment.where not in self.placed:
             self.placed.append(segment.where)
+        cdpath = "CDPATH" in self.assigned
+        assigned = _assigned_names(segment)
+        self.assigned.update(assigned)
+        words, rest = _heads(segment)
+        if _closer(segment, rest) == "done" and self.loops:
+            self.loops.pop()
+        # the walk pushes one entry for every loop opener the level counts
+        # as a loop (co-final-product-424-C1-1): a loop that binds no name
+        # carries an empty name, and each `done` closes its own loop
+        for name, listed in _opened_loops(segment, words, rest):
+            self.loops.append((name, listed, set()))
+        if assigned and self.loops:
+            # the names a loop's body assigns stand beside the loop's entry
+            # (co-final-product-424-C2-1): a value the body gives the name
+            # that the reader cannot read is one unread reading of its move
+            for entry in self.loops:
+                entry[2].update(assigned)
         if segment.program in _MOVE_BUILTINS:
             _grow_moves(segment, held, self.placed, self.moves,
                         self.links, self.folders)
+        self.record, self.record_ever = _unread_record(
+            segment, held, self.record, self.record_ever, cdpath,
+            self.loops or None)
         gaps: list[str] = []
         self.links = (*self.links,
                       *_link_made(segment, held, candidates,
                                   self.links, self.folders, gaps))
         self.folders = (*self.folders, *_folders_made(segment, held))
         self.unread = (*self.unread, *gaps)
-        return (candidates, annotated, folders, unread)
+        return (candidates, annotated, folders, unread, move_record)
 
 
 def _grow_moves(segment, held, placed, moves, links=(), folders=()):
@@ -435,6 +514,198 @@ def _keep_move(moves, absolute):
     """One candidate placement joined, the set kept as it grows."""
     if absolute not in moves:
         moves.append(absolute)
+
+
+def _unread_record(segment, held, record, ever, cdpath=False, loops=None):
+    """The record of an unread move carried behind one segment (the clause
+    of user row 126, ORCH-2030): a move to a directory the command's own
+    text does not name — a substitution, a backtick, a name the command gave
+    no literal value, a tilde spelling, a glob, a brace, an arithmetic word,
+    a default expansion, or a CDPATH the command itself sets — raises it; a
+    later move by a literal absolute directory ends it only where its own
+    joiner is none, ``;``, a newline or ``&&`` (never ``||``, ``|`` or
+    ``&``), where every segment between it and the judged one is joined by
+    ``&&`` (the joiner's restore is the walk's own, in ``_Walk.annotate``),
+    and where EVERY reading of its word is an absolute directory that exists
+    — a relative or unread reading keeps the record; and ``cd -``, ``popd``
+    and a bare ``cd`` make it stand again once an unread move stood earlier
+    in the command, for a move of theirs is tied to a place the reader does
+    not hold. ``ever`` is the fact that one does. A relative word beside a
+    CDPATH the command sets — a prefix on the move itself, a plain
+    assignment of an earlier segment, a prefix assignment on an earlier
+    command, or a word of ``export``, ``declare``, ``typeset``, ``readonly``
+    or ``local`` that holds ``=``; ``printf -v``, ``read`` and a
+    ``${CDPATH:=...}`` default are not read — is unread, for where the shell
+    looks the place up is the command's own doing. A ``for`` loop's variable
+    whose header names literal words reads the header's words beside the
+    readings the threading gives the name, never in their place
+    (co-final-product-424-C2-1): where every reading is a literal and the
+    loop's body assigns the name nothing, the record is not raised; it is
+    raised where one reading is unread — a glob, a substitution, a header
+    without its ``in`` list — and where the body assigns the name and no
+    literal of that assignment reaches the move: a value the reader cannot
+    read, and also a prefix assignment on a command or an assignment inside
+    a subshell, which the clause refuses though the shell's name keeps the
+    header's word there (a value the body gives the name by ``read``,
+    ``printf -v``, ``mapfile``, ``getopts``, a default expansion or
+    arithmetic is not read); an existing absolute literal ends the record
+    under the ruled conditions, a relative literal leaves it as it stands."""
+    program = os.path.basename(segment.program) if segment.program else ""
+    if program not in _MOVE_BUILTINS and program != "popd":
+        return record, ever
+    if program == "popd":
+        return ((True, True) if ever else (record, ever))
+    word = _move_word(segment)
+    if not word:
+        return ((True, True) if ever else (record, ever))
+    if any(name == "CDPATH" for name, _value in segment.assignments):
+        cdpath = True
+    readings = _readings(segment, held)
+    unread = False
+    if loops:
+        given = _loop_move_values(word, loops)
+        if given is not None:
+            loop_name, words = given
+            if not words:
+                unread = True  # the loop has no 'in' list: no place is named
+            else:
+                mine = [one for one in readings if loop_name in one]
+                readings = [*mine, *({loop_name: one} for one in words)]
+                if not mine and _loop_body_assigned(word, loops):
+                    unread = True  # the body gave the name a value none reads
+    absolute = False
+    kept = False
+    for reading in readings:
+        name = _expand(word, reading)
+        readable = bool(name) and "$" not in name and "`" not in name \
+            and "{" not in name
+        if readable:
+            readable = not any(mark in name for mark in _GLOB_MARKS)
+        if not readable:
+            unread = True
+            continue
+        if name.startswith(("~", "-", "+")):
+            unread = True
+            continue
+        if os.path.isabs(name):
+            if os.path.isdir(name):
+                absolute = True
+            else:
+                kept = True  # not every reading names an existing place
+            continue
+        kept = True  # a relative literal keeps the record as it stands
+        if cdpath:
+            unread = True
+            continue
+    if unread:
+        return True, True
+    if absolute and not kept and segment.joiner in _RECORD_ENDERS:
+        return False, ever
+    return record, ever
+
+
+#: The builtins whose words that hold ``=`` assign the names they carry
+#: (ORCH-2030, co-final-product-424-C2-2): the CDPATH kind of an unread
+#: move reads a CDPATH any of them set earlier in the command — a word with
+#: no value assigns nothing — beside the move's own prefix assignment.
+_CDPATH_MAKERS = ("export", "declare", "typeset", "readonly", "local")
+
+#: The joiners a later literal move may carry for the record of an unread
+#: move to end (the clause of user row 126, ORCH-2030): a move behind ``||``,
+#: ``|`` or ``&`` may not run where the chain before it stopped, and the
+#: record stands.
+_RECORD_ENDERS = (None, "", ";", "\n", "&&")
+
+
+def _assigned_names(segment):
+    """The names one segment assigns: the prefix assignments it carries and,
+    for a builtin that assigns, the words of its own that hold ``=`` — a
+    word with no value names without assigning, and ``export CDPATH`` thus
+    assigns nothing (ORCH-2030, co-final-product-424-C2-2)."""
+    names = [name for name, _value in segment.assignments]
+    program = os.path.basename(segment.program) if segment.program else ""
+    if program in _CDPATH_MAKERS:
+        names.extend(word.partition("=")[0] for word in segment.args
+                     if word and not word.startswith("-") and "=" in word)
+    return tuple(name for name in names if name)
+
+
+def _loop_list_words(segment):
+    """The words a ``for`` header's ``in`` list names
+    (co-final-product-424-C1-1): the loop's variable takes each in turn, so
+    the reader reads every one. Empty when the header has no ``in`` list."""
+    return tuple(segment.args[1:]) if tuple(segment.args[:1]) == ("in",) else ()
+
+
+def _loop_move_values(word, loops):
+    """The ``(name, words)`` of the ``for`` header the move word reads, the
+    innermost loop of that name winning, or ``None`` when the word is no
+    whole reference to a loop's variable (co-final-product-424-C1-1)."""
+    bare = _loop_reference(word)
+    if bare is None:
+        return None
+    for entry in reversed(loops):
+        if entry[0] == bare:
+            return (entry[0], entry[1])
+    return None
+
+
+def _loop_body_assigned(word, loops):
+    """Whether the body of the loop the move word reads assigned the name
+    while the loop stood open, read off the same entry ``_loop_move_values``
+    returns (co-final-product-424-C2-1). What counts is what
+    ``_assigned_names`` gives a segment walked under the loop: a plain
+    assignment, a prefix assignment on a command, and a word of ``export``,
+    ``declare``, ``typeset``, ``readonly`` or ``local`` that holds ``=`` — a
+    prefix assignment and an assignment inside a subshell among them, though
+    the shell's name keeps the header's word there. A value given by
+    ``read``, ``printf -v``, ``mapfile``, ``getopts``, a default expansion
+    or arithmetic is not counted."""
+    bare = _loop_reference(word)
+    if bare is None:
+        return False
+    for entry in reversed(loops):
+        if entry[0] == bare:
+            return bare in entry[2]
+    return False
+
+
+def _loop_reference(word):
+    """The name a whole reference to a loop's variable names — ``$d``,
+    ``${d}``, quoted or bare — or ``None`` when the word is no such
+    reference."""
+    bare = word[1:-1] if len(word) > 1 and word[0] == '"' and word[-1] == '"' \
+        else word
+    if bare.startswith("${") and bare.endswith("}") and len(bare) > 3:
+        bare = bare[2:-1]
+    elif bare.startswith("$"):
+        bare = bare[1:]
+    else:
+        return None
+    return bare if _IDENTIFIER.fullmatch(bare) else None
+
+
+def _opened_loops(segment, words, rest):
+    """The ``(name, in-list words)`` entries one segment opens for the walk's
+    loop stack, after the count ``_Level.__init__`` keeps for the same
+    segment (co-final-product-424-C1-1): a ``for`` or ``select`` header
+    binds its name and its ``in`` list, a ``while``, an ``until``, an
+    arithmetic ``for`` and every loop a ``function NAME {`` header folds
+    bind nothing. The two counts differ in two places: the level counts
+    every ``while`` and ``until`` head word of a segment and a header
+    beside them, the walk pushes one entry for a segment's ``while`` and
+    ``until`` head words however many it holds, and none for them beside a
+    ``for`` or ``select`` header."""
+    opens = []
+    header = _loop_header(segment, rest)
+    if header is not None:
+        opens.append((header[0], _loop_list_words(segment)))
+    elif any(word in ("while", "until") for word in words):
+        opens.append(("", ()))
+    if segment.program == "function" and "{" in segment.args[1:2]:
+        opens.extend(("", ()) for kind in _header_opens(segment.args)
+                     if kind == "loop")
+    return opens
 
 
 def _made_places(text, base, links, folders):

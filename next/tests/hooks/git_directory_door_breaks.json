@@ -56,7 +56,7 @@
   {
     "id": "GD6",
     "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
-    "old": "            pending = pending or _git_directory(ctx, forms)\n        link_pending = link_pending or _unread_word_write(ctx, segment, grants)\n    return pending or link_pending",
+    "old": "            pending = pending or _git_directory(ctx, forms)\n        link_pending = link_pending or _unread_word_write(ctx, segment, grants)\n        move_pending = move_pending or _unread_move_write(ctx, segment)\n    return pending or link_pending or move_pending",
     "new": "            block = _git_directory(ctx, forms)\n            if block is not None:\n                return block\n    return None",
     "tests": [
       "tests/hooks/test_git_directory_door.py::test_r7_a_call_another_check_refuses_keeps_that_checks_code"

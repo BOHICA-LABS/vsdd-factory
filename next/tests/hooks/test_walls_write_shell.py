@@ -712,3 +712,91 @@ def test_xargs_split_clusters_take_their_value_from_the_next_word(story):
             story.root, f"echo a | xargs {words} rm .factory/factory.toml")
         assert code == 10, (words, err)
         assert "write-scopes/shell_state_write" in err, (words, err)
+
+
+# --- the clause of user row 126 (ORCH-2030): a relative write behind a move
+# --- the reader cannot read from the command's own text, refused for every
+# --- caller -------------------------------------------------------------
+
+UNREAD_MOVE_REFUSALS = (
+    # a substitution, a name the command gave no literal value, a tilde
+    # spelling, a glob, a default expansion
+    'cd "$(printf .factory)" && echo x >> holdout/HS-001.md',
+    'cd "$NOWHERE" && echo x >> holdout/HS-001.md',
+    "cd ~/nowhere-cfp424 && echo x >> holdout/HS-001.md",
+    "cd */ && echo x >> holdout/HS-001.md",
+    'cd "${TMPDIR:-/nowhere-cfp424}" && echo x >> holdout/HS-001.md',
+    # the write shapes the reader takes as targets beside the redirect
+    'cd "$(printf .factory)" && touch holdout/HS-001.md',
+    'cd "$(printf .factory)" && rm holdout/HS-001.md',
+    'cd "$(printf .factory)" && cp /etc/hostname holdout/HS-001.md',
+    'cd "$(printf .factory)" && mv holdout/HS-001.md /tmp/cfp424-moved.md',
+    'cd "$(printf .factory)" && sed -i s/a/b/ holdout/HS-001.md',
+    'cd "$(printf .factory)" && tee holdout/HS-001.md </dev/null',
+    'cd "$(printf .factory)" && dd if=/dev/null of=holdout/HS-001.md',
+    'cd "$(printf .factory)" && tar -cf holdout/cfp424.tar /etc/hostname',
+    'cd "$(printf .factory)" && xargs rm holdout/HS-001.md </dev/null',
+    # the record read on every inner segment the reader walks
+    'cd "$(printf .factory)" && (echo x >> holdout/HS-001.md)',
+    'cd "$(printf .factory)" && (echo done) && echo x >> holdout/HS-001.md',
+    'sh -c \'cd "$(printf .factory)" && echo x >> holdout/HS-001.md\'',
+    # the record stands again behind ``cd -`` and at a move that fails
+    'cd "$(printf .factory)" && cd /tmp && cd - >/dev/null && echo x >> holdout/HS-001.md',
+    'cd "$(printf .factory)"; cd /nonexistent-cfp424; echo x >> holdout/HS-001.md',
+)
+
+UNREAD_MOVE_READS = (
+    'cd "$(git rev-parse --show-toplevel)" && ls 2>&1',
+    'cd "$(git rev-parse --show-toplevel)" && wc -l < README.md',
+    "cd \"$(git rev-parse --show-toplevel)\" && cat <<EOF\nhello\nEOF",
+    'cd "$(git rev-parse --show-toplevel)" && cat <<< hi',
+    'cd "$(git rev-parse --show-toplevel)" && make test 2>&1 | tail -5',
+    'cd "$(git rev-parse --show-toplevel)" && git diff > /tmp/cfp424-d.patch',
+    # the record ends with its subshell
+    '(cd "$NOWHERE" && echo done) && echo x > notes.txt',
+    # the record ends at a later move by a literal absolute directory
+    'cd "$(printf nowhere)"; cd /tmp && echo x > notes.txt',
+    # a move by a literal directory places the write: no record
+    "cd src && echo x > notes.txt",
+)
+
+
+@pytest.mark.parametrize("command", UNREAD_MOVE_REFUSALS)
+def test_a_relative_write_behind_an_unread_move_is_refused(story, command):
+    """The clause of user row 126 (ORCH-2030): refused for every caller, the
+    main session included, the tag the clause's own."""
+    for agent in (None, "vsdd-factory:implementer", "vsdd-factory:test-writer"):
+        code, _out, err = _run(story.root, command, agent_type=agent,
+                               cwd=story.root)
+        assert code == 10, (command, agent, err)
+        assert "write-scopes/unread_move" in err, (command, agent, err)
+
+
+@pytest.mark.parametrize("command", UNREAD_MOVE_READS)
+def test_the_reads_behind_an_unread_move_answer_as_the_base(story, command):
+    """The reads of ordinary use behind an unread move, and the writes behind
+    a move the reader places, answer as they always answered."""
+    code, _out, err = _run(story.root, command, cwd=story.root)
+    assert code == 0, (command, err)
+
+
+def test_the_unread_move_refusal_names_the_two_ways_that_work(story):
+    """The refusal's sentence names the two ways that work — the file's
+    absolute path, and a literal move — and each typed back is judged as the
+    rule always judged it; no line the product prints names a step the
+    product then refuses."""
+    from vsdd.rules.write_scopes import _BLOCK_TEXT
+
+    _reason, fix = _BLOCK_TEXT["unread_move"](p="holdout/HS-001.md")
+    lowered = fix.lower()
+    assert "absolute" in lowered or "path" in lowered, fix
+    assert "literal" in lowered, fix
+    code, _out, err = _run(
+        story.root,
+        f'cd "$(printf .factory)" && echo x >> {story.root}/holdout/HS-001.md',
+        cwd=story.root,
+    )
+    assert code == 0, err
+    code, _out, err = _run(
+        story.root, "cd src && echo x > cfp424-fresh.rs", cwd=story.root)
+    assert code == 0, err

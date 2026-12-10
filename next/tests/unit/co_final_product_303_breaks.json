@@ -44,8 +44,8 @@
  {
   "id": "orch-879-interior-unannotated",
   "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
-  "old": "        if index in level.inner:\n            inner = _built(level.inner[index], walk)",
-  "new": "        if index in level.inner:\n            pass  # the interior is not threaded (ORCH-879 broken)",
+  "old": "            inner = _built(level.inner[index], walk)",
+  "new": "            pass  # the interior is not threaded (ORCH-879 broken)",
   "tests": [
    "tests/hooks/test_walls_write_shell.py::test_the_interior_candidates_are_reached"
   ],
@@ -850,5 +850,16 @@
    "tests/unit/test_co_final_product_357_round.py::test_the_bundled_t_states_and_reader"
   ],
   "why": "the bundled -t readings are the plain ones' alone: a bundle the plain spellings name no value for is left unread"
+ },
+ {
+  "id": "orch-2030-the-unread-kinds-unheard",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        if not readable:\n            unread = True\n            continue",
+  "new": "        if not readable:\n            continue",
+  "tests": [
+   "tests/hooks/test_walls_write_shell.py::test_a_relative_write_behind_an_unread_move_is_refused",
+   "tests/unit/test_co_final_product_424_round.py::test_a_relative_write_behind_an_unread_move_is_refused"
+  ],
+  "why": "a move the reader cannot read whole - a substitution, a backtick, a tilde spelling, a glob - raises no record, and the relative write behind it passes (ORCH-2030 broken)"
  }
 ]

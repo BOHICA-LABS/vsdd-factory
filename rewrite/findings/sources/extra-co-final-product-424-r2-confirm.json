@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-424-r2-C1-1",
+  "origin": "co-final-product-424-r2, confirmation",
+  "severity": "minor",
+  "where": "the bound's play of the recorded commands: /Users/jmagady/dev2/vsdd-factory-units/.check/co-final-product-424-report/out/cells-recorded.json played by the kept tools/probe.py (copied unedited, temp root corrected) through the real hook entry",
+  "problem": "PROCESS. A play of cells-recorded.json writes outside the player's temp root. Many recorded commands are `vsdd -C /Users/jmagady/.cache/vsdd-factory/e2e/<rehearsal>/project ...`. The hook entry writes a caller marker into the project that such a command names, before it judges. The confirmer's play of base, since and mark (17:47 to 18:03 on 2026-12-09) wrote 31,320 files under /Users/jmagady/.cache/vsdd-factory/e2e/<19 projects>/project/.factory/local/hooks/calls/ and touched their hooks/tmp folders. Another 31,320 files there carry mtimes of 15:5x the same day, which matches the report's play. Nothing else under ~/.cache/vsdd-factory changed. Where that folder is not writable, the hook blocks with runner/caller_marker_unwritable, in all three trees alike, and the cell measures nothing: 4,206 of 23,955 rule-alone asks and 1,701 of 23,955 whole-registry asks. Bound (B)(3), 'none moves', is so measured over the other asks only (none moved there once the random b- ids are normalised).",
+  "proposed_resolution": "No round of the unit. For the kept probe and any later play of cells-recorded.json: before a cell is asked, rewrite every `vsdd -C <path>` (and every other project path the recorded command names) to the play world's root, or point the runner's caller-marker folder at the play's temp root. Count and name the asks that answer caller_marker_unwritable apart from the moved ones. The orchestrating session looks at the marker files already written. The confirmer left them standing.",
+  "packages": ["process"],
+  "on_slice_path": false
+ }
+]

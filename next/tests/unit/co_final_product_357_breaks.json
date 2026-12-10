@@ -317,5 +317,16 @@
    "tests/hooks/test_writes.py::test_a_plain_flag_xargs_option_takes_no_separate_word"
   ],
   "why": "the plain-flag table is emptied, so the optional-and-joined value options are read both ways again: the phantom reading where the word after -i or --max-lines is a separate value judges a remover real xargs never runs, and the echo form is refused where the base answers 0"
+ },
+ {
+  "id": "orch-2030-a-literal-move-never-ends-the-record",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "            if os.path.isdir(name):\n                absolute = True",
+  "new": "            if os.path.isdir(name):\n                absolute = False",
+  "tests": [
+   "tests/unit/test_co_final_product_424_round.py::test_the_walk_records_the_unread_move",
+   "tests/hooks/test_walls_write_shell.py::test_the_reads_behind_an_unread_move_answer_as_the_base"
+  ],
+  "why": "the record ends at no later move by a literal absolute directory, and a relative write behind an earlier unread move is refused where the cure answers as the base (ORCH-2030 broken)"
  }
 ]

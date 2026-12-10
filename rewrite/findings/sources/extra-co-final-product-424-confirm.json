@@ -1,0 +1,42 @@
+[
+ {
+  "id": "co-final-product-424-C1-1",
+  "origin": "co-final-product-424, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "problem": "Caused by this round's fix. A move by a for-loop variable whose header names literal directories raises the record of an unread move, so a relative write in the loop body is refused for every caller, the main session included, where the base and both marks of co-final-product-357 answer 0. The threading gives the loop variable no literal (thread_names: the cd segment's names are empty), so ::_unread_record sees '$d' unexpanded and counts it as 'a name the command gave no literal value', though the command's own text names each directory in the loop header. Measured on the mark 28156b71 through the hook's own entry, rule alone and whole registry: 'for d in src tests; do (cd \"$d\" && make > build.log 2>&1); done' (a build per package), 'for d in src; do cd \"$d\" && echo x >> lib.rs; cd ..; done', 'for d in src; do (cd \"$d\" && echo x >> lib.rs); done' and 'for d in src tests; do (cd $d && touch .keep); done' answer [10, write-scopes/unread_move] for main, implementer and devops at the root and in the worktree, base [0, '']. The last two are the kept 303 grid's commands:A-for-subshell-cd and commands:D-for-subshell-touch: 32 cells, 64 answers newly refused, which breaks the rider's 'no other cell moves' and term (4), and contradicts the outcome's claim that the kept 303 grid answers as the kept mark.",
+  "proposed_resolution": "In hooks/writes.py (the walk: ::_unread_record with ::_grow_moves, the round's seam) read a for-loop variable whose header (::_loop_header, the words after 'in') holds only literal words as a name the command gave literals: each header word is a reading of the move (an absolute literal that exists ends the record under the rule of ORCH-2030's part 1, a relative literal leaves it as it stands), and the move's candidates join the walk from those words so that the write is judged at each literal place, as for a name the command assigned a literal (rider rule (4)). The record is raised only when a header word is itself unread (a glob such as '*/', a substitution, \"$@\") or the loop has no 'in' list. Tests, red first in test_co_final_product_424_round.py: the four forms above answer as the base for the five callers in both ways of asking; 'for d in */; do (cd \"$d\" && touch .keep); done', 'for d in $(ls); do (cd \"$d\" && touch .keep); done' and 'while read d; do (cd \"$d\" && touch .keep); done < dirs.txt' stay refused by unread_move; say in the return any cell that moves because the loop's places are now judged (for example 'for d in .factory; do (cd \"$d\" && echo x >> holdout/HS-001.md); done', which the base allows for the main session); a row of breaks in co_final_product_424_breaks.json.",
+  "packages": ["B7"],
+  "on_slice_path": true
+ },
+ {
+  "id": "co-final-product-424-C1-2",
+  "origin": "co-final-product-424, confirmation",
+  "severity": "minor",
+  "where": "next/tests/hooks/git_directory_door_breaks.json",
+  "problem": "A file outside co-final-product-424's lines in rewrite/plans/widen/wave-3/paths.txt was changed: row GD6's 'old' was re-anchored (named in the outcome file, not in the fixer's account) and the whole file was re-serialised from two-space to one-space indentation, 736 changed lines for one field (git diff 1dbff9ff -w shows the one field). The launch notes make such a row a stop for the wording (keep the anchored text standing, or name the row) and allow no edit of a table off the lines. The on-lines tables were also re-written beyond their appended rows: co_final_product_303_breaks.json, co_final_product_357_breaks.json and fix_shell_variable_targets_breaks.json lost their final newline, and the 303 table's rows r7-c2-3-cut-comment-words and r7-c2-4-conjunct-comment had their em dashes re-written as \\u2014 escapes (the same parsed text, other bytes).",
+  "proposed_resolution": "Put next/tests/hooks/git_directory_door_breaks.json back byte for byte as the base holds it. Then either keep GD6's four anchored lines standing (ask the clause in ::check where those lines stay contiguous), or change GD6's 'old' alone in the file's own two-space format, a one-field diff, and name the out-of-lines row and file first in the return for the orchestrating session's ruling. Write the three on-lines tables in their own format: the final newline kept and the literal em dashes of the two 303 rows unchanged, so that the diff of each is the appended or re-anchored rows alone.",
+  "packages": ["B7"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-424-C1-3",
+  "origin": "co-final-product-424, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/co_final_product_303_breaks.json",
+  "problem": "The re-anchored row orch-879-interior-unannotated no longer breaks what its 'why' says. Its 'old' now takes the two lines that save the record ('_record_outside = walk.record', '_record_ever_outside = walk.record_ever') with the _built call, and its 'new' puts back only 'inner = segment.inner', so the two restore lines below ('walk.record = _record_outside', ...) read a name that is no longer assigned. Measured in a scratch export of the mark: with the break, writes._thread_command raises NameError: name '_record_outside' is not defined for every command with an interior, and thread_names falls back to the unthreaded parse (plain Segment objects: no names, no placements, no links, no record). The row still holds, but it measures a crash fallback, not 'the interior is not threaded'. The outcome said that each re-anchor keeps the row's meaning.",
+  "proposed_resolution": "Re-anchor the row's 'old' on the one line '            inner = _built(level.inner[index], walk)' (it stands once in hooks/writes.py), with 'new' '            pass  # the interior is not threaded (ORCH-879 broken)'. 'inner' then keeps segment.inner from the line above, and the record's save and restore stay valid. The id, 'why' and tests stand. Run the row with the breaks tool: tests/hooks/test_walls_write_shell.py::test_the_interior_candidates_are_reached must fail by its assertion, not by the fallback.",
+  "packages": ["B7"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-424-C1-4",
+  "origin": "co-final-product-424, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/rules/write-scopes.md",
+  "problem": "The write rule's page now says less than the code does. Its closed list reads 'Nothing else measures a shell write ... The checks a shell write can still meet are `stray_state_path`, ... `unread_link` (ORCH-1792) and `git_directory`.', and `unread_move` is now a check a shell write meets (write_scopes.py::_unread_move_write, _BLOCK_TEXT['unread_move']). The outcome says the page had no room (16,382 of 16,384 bytes; shortest wording tried was 15 bytes). But a wording of equal length exists that cuts no fact: '`unread_link`, `unread_move`, `git_directory`.' in place of '`unread_link` (ORCH-1792) and `git_directory`.', both 46 bytes (ORCH-1792 stays named in the sentence two lines above). Measured: the page stays at 16,382 bytes.",
+  "proposed_resolution": "In rewrite/spec/rules/write-scopes.md replace '`unread_link` (ORCH-1792) and `git_directory`.' with '`unread_link`, `unread_move`, `git_directory`.' (or another wording that fits in the 2 bytes of room and cuts no fact). Then run python3 -B rewrite/tools/spec_lint.py: 0 problems. Term (2)'s words on the clause's limit still go by the director's one case, as the outcome says.",
+  "packages": ["B7"],
+  "on_slice_path": false
+ }
+]

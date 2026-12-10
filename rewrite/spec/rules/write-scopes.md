@@ -141,7 +141,7 @@ shell write: read a story's diff for files outside `[paths]`. The checks a shell
 meet are `stray_state_path`, `shell_state_write`, `state_unmounted`, `class_read_only`,
 `class_code_only`, `create_only`, `outside_project`, `config_invalid`,
 `story_only`, `class_not_granted` (an `@<method>` grant that does not hold answers it too),
-`unread_link` (ORCH-1792) and `git_directory`.
+`unread_link`, `unread_move`, `git_directory`.
 
 ## Grant suffixes
 

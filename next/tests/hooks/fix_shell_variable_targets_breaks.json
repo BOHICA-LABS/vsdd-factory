@@ -1311,5 +1311,16 @@
    "tests/hooks/test_fix_shell_variable_targets.py::test_the_own_growth_doublings_stay_bounded"
   ],
   "why": "_fit's own-growth bound is off (r6-C2-2): seventeen typed literals followed by a three-reference growth six times, or a doubling twelve times, compound past the second and past a hundred mebibytes where the bound holds them at the value."
+ },
+ {
+  "id": "orch-2030-a-bare-cd-forgets-the-stand-again",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    if not word:\n        return ((True, True) if ever else (record, ever))",
+  "new": "    if not word:\n        return (False, False)",
+  "tests": [
+   "tests/hooks/test_walls_write_shell.py::test_a_relative_write_behind_an_unread_move_is_refused",
+   "tests/hooks/test_writes.py::test_the_walk_records_the_unread_move"
+  ],
+  "why": "cd - and a bare cd end the record outright: the write behind them after an earlier unread move passes where the cure refuses it (ORCH-2030 broken)"
  }
 ]

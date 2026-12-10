@@ -483,3 +483,56 @@ def test_find_s_leading_option_words_follow_and_hold_their_start_points(
                         os.path.join(base, "tally", "units.py")], followed
     assert run(tmp_path, "find . -name '*.pyc' -delete") == run(
         tmp_path, "find -P . -name '*.pyc' -delete")
+
+
+# --- the walk's record of an unread move, and the relative marking the
+# --- clause of user row 126 reads (ORCH-2030) ----------------------------
+
+
+def _threaded(command: str, where: str = "/proj"):
+    from vsdd.hooks.writes import thread_names
+
+    return thread_names(parse(command, where))
+
+
+def test_the_walk_records_the_unread_move():
+    """The record rides the threaded segments: raised behind the unread
+    move, absent before it, ended at a literal absolute move, standing
+    again behind ``cd -``, and left standing at a move that fails."""
+    threaded = _threaded('cd "$(printf .factory)" && echo hi > out.txt')
+    assert [seg.unread_move for seg in threaded.segments] == [False, True]
+
+    threaded = _threaded('cd "$(printf .factory)" && cd /tmp && echo hi > out.txt')
+    assert [seg.unread_move for seg in threaded.segments] == [False, True, False]
+
+    threaded = _threaded('cd "$(printf .factory)" && cd - && echo hi > out.txt')
+    assert [seg.unread_move for seg in threaded.segments] == [False, True, True]
+
+    threaded = _threaded("cd /tmp && echo hi > out.txt")
+    assert [seg.unread_move for seg in threaded.segments] == [False, False]
+
+    threaded = _threaded(
+        'cd "$(printf .factory)"; cd /nonexistent-cfp424; echo hi > out.txt')
+    assert [seg.unread_move for seg in threaded.segments] == [False, True, True]
+
+
+def test_the_record_ends_with_its_subshell():
+    """A record raised inside what a segment runs inside itself does not
+    stand behind the segments that follow it."""
+    threaded = _threaded(
+        '(cd "$NOWHERE" && echo hi > out.txt) && echo hi > other.txt')
+    top, after = threaded.segments
+    assert after.unread_move is False
+    assert top.inner[1].unread_move is True
+
+
+def test_relative_write_targets_mark_the_relative_ones():
+    """The reader's own reading, asked once more at a place that cannot
+    exist: the targets beneath the sentinel are the relative ones."""
+    from vsdd.hooks.writes import relative_write_targets
+
+    threaded = _threaded(
+        'echo hi > out.txt && echo hi > /tmp/x', where="/proj")
+    assert relative_write_targets(threaded.segments[0]) == ("out.txt",)
+    threaded = _threaded("echo hi > /tmp/y", where="/proj")
+    assert relative_write_targets(threaded.segments[0]) == ()

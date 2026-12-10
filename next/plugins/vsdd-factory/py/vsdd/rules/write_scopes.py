@@ -88,6 +88,7 @@ def check(ctx, cfg):
     main = ctx.row.name == "main"
     pending = None
     link_pending = None
+    move_pending = None
     for segment, segment_paths in _segment_targets(ctx):
         for path in segment_paths:
             abspath = os.path.abspath(path)
@@ -129,7 +130,8 @@ def check(ctx, cfg):
                 )
             pending = pending or _git_directory(ctx, forms)
         link_pending = link_pending or _unread_word_write(ctx, segment, grants)
-    return pending or link_pending
+        move_pending = move_pending or _unread_move_write(ctx, segment)
+    return pending or link_pending or move_pending
 
 
 def _raw_file_field(ctx):
@@ -363,6 +365,36 @@ def _unread_word_write(ctx, segment, grants):
         # no class, no covering grant: the walled row is answered
         # unread_link, as (T2)'s otherwise reads (co-final-product-357-C1-4)
         return _block("unread_link", p=norm, row=ctx.row.name)
+    return None
+
+
+def _unread_move_write(ctx, segment):
+    """The clause of user row 126 (ORCH-2030): a Bash segment that stands
+    behind a move to a directory the command's own text does not name — a
+    substitution, a backtick, a name the command gave no literal value, a
+    tilde spelling, a glob, a brace, an arithmetic word, a default
+    expansion, or a CDPATH the command itself sets — and writes by a
+    relative path is refused for every caller, the sentence naming the two
+    ways that work: the file's absolute path, or a literal move. The record
+    of the move is the walk's own (``hooks.writes``, the field
+    ``unread_move``, read on every inner segment the reader walks, ending
+    with its subshell and — while every segment between the move and the
+    judged one is joined by ``&&`` — at a later move by a literal absolute
+    directory, standing again behind ``cd -``, ``popd`` and a bare ``cd``,
+    a ``for`` header's literal words read as the move's readings);
+    the write words are the write reader's own, marked relative by one more
+    reading at a place that cannot exist. Consulted after the ordered checks
+    and the other clauses of the shell branch, so a call another check
+    refuses keeps that check's code and its remedy."""
+    from ..hooks.writes import relative_write_targets
+
+    if getattr(segment, "unread_move", False):
+        for word in relative_write_targets(segment):
+            return _block("unread_move", p=word)
+    for inner in segment.inner or ():
+        block = _unread_move_write(ctx, inner)
+        if block is not None:
+            return block
     return None
 
 
@@ -1577,6 +1609,12 @@ _BLOCK_TEXT = {
         f"the target of the link this command makes cannot be read whole: "
         f"{p} is written behind it, and {row} writes under a wall.",
         "Make the link in a call of its own.",
+    ),
+    "unread_move": lambda p: (
+        f"{p} is written by a relative path behind a move to a directory the "
+        "command's text does not name.",
+        "Write the file's absolute path, or move by a literal directory in "
+        "the same command.",
     ),
     "create_only": lambda p, row, cls, base_held=False, fix=None: (
         (

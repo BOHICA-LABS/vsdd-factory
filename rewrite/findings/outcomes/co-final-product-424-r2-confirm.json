@@ -1,0 +1,26 @@
+[
+ {
+  "id": "co-final-product-424-C2-1",
+  "outcome": "not-fixed",
+  "what_was_done": "The forbidden cell is closed: X1 and X2 answer as the base in all 12 cells, both ways (main at the root [10, write-scopes/shell_state_write]); XT and PL2 as the base; ::_grow_moves and its call equal the base's by an ast cut. Two parts of the ruling (N2) are still open. (1) No test holds the record's 'beside': the confirmer's break of ::_unread_record lines 558-559 back to the first round's replacement (`readings = [{loop_name: one} for one in words]`) is NOT HELD: the round file 81 passed; the line's hook and round files 1494 passed; no cell of the 41 forms, the kept own grid or the kept 303 grid (17,646 cells, both ways) moves under it. test_a_loop_body_assignment_reads_beside_the_headers_words asserts the threading's `names` field and an all-False record, which the replacement gives as well. (2) The parenthetical of (N2), 'a value the body gives the name that the reader cannot read' raises the record, is not built, though the docstring of ::_unread_record and rewrite/spec/topics/information-walls.md say it is: ::_values holds such a value as (), ::_note keeps only a name that holds a literal (`if values:`), so no reading binds the loop's name; `mine` (line 558) keeps only readings that bind it, and the header's words stand alone. Read, not played: (N7) names no form of that kind.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py::_unread_record; next/tests/unit/test_co_final_product_424_round.py; rewrite/spec/topics/information-walls.md"
+ },
+ {
+  "id": "ORCH-2030",
+  "outcome": "not-fixed",
+  "what_was_done": "A1, A2, B1, B2, T1 to T3, P1a to P1e, CDP1, CDP2, ROW0, OUT0 and LU1 are refused by the clause in all 12 cells, both ways; OUT1 to OUT4 and CDP3 to CDP5 answer as the base; all 11 rows of the round's table are held. Two of the ruled conditions of (N3) each have a part that no test holds. (a) The move's own joiner `|` or `&`: the confirmer's break `segment.joiner in _RECORD_ENDERS` -> `segment.joiner != \"||\"` (writes.py:586) is NOT HELD: the round file 81 passed, the hook and round files 1494 passed, and 0 of 17,646 kept cells move. A1 and A2 hold `||` alone. T1 to T3 put the joiner between the move and the write, which the walk's restore (b) holds. (c) An absolute reading that does not exist, beside one that exists: the break that removes `else: kept = True` (writes.py:577-578) is NOT HELD by the same sets. B1 and B2 hold only the relative reading.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py::_unread_record; next/tests/unit/test_co_final_product_424_round.py; next/tests/unit/co_final_product_424_breaks.json"
+ },
+ {
+  "id": "co-final-product-424-C1-1",
+  "outcome": "not-fixed",
+  "what_was_done": "N1 to N4 and L1 to L4 answer as the base in all 12 cells, both ways; LU1 is refused by the clause; the push row is held. Still open: (1) part (2) of the entry, for the pop. The confirmer's break that drops `if _closer(segment, rest) == \"done\" and self.loops: self.loops.pop()` (writes.py:451-452) is NOT HELD: the round file 81 passed, the hook and round files 1494 passed, and 0 of 17,646 kept cells move. Since (N2) took the header's words out of ::_grow_moves, PL2 no longer measures the pop, because its body literal places the write. test_each_done_pops_its_own_loop and the row cfp424-c1-1-the-done-closes-any-loop hold the push, not the pop. (2) The class is not closed (read, not played under (N7)). _Level.__init__ also counts the loops that the folded first statement of a `function NAME {` header opens (writes.py:315-318, ::_header_opens: while, until, for, select). ::_Walk.annotate pushes nothing for them, so their `done` pops the enclosing for loop's entry, and a move by that loop's name behind it raises the record: an over-refusal.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py::_Walk.annotate; next/tests/unit/test_co_final_product_424_round.py; next/tests/unit/co_final_product_424_breaks.json"
+ },
+ {
+  "id": "co-final-product-424-C2-2",
+  "outcome": "not-fixed",
+  "what_was_done": "The code is fixed: EXP1 answers as the base in all 12 cells; CDP1 and CDP2 are refused by the clause; the declare -p branch is gone; the confirmer's break that drops `and \"=\" in word` is held by the round file. The page is not level with it. rewrite/spec/topics/information-walls.md:162-165 says the CDPATH kind 'is read from a prefix assignment on the move itself and from a word of export, declare, typeset, readonly or local that holds `=`'. But ::_assigned_names (writes.py:608) also reads a plain assignment of an earlier segment (CDP1, refused) and a prefix assignment on any earlier command. The first round's 'an earlier segment's assignment among the forms' was dropped. Stale beside it: the comment of _CDPATH_MAKERS ('whose plain words assign the names they carry'), the round test file's module docstring (lines 1-12) and the comment of CDPATH_FORMS ('set anywhere in the command').",
+  "where": "rewrite/spec/topics/information-walls.md; next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (_CDPATH_MAKERS comment); next/tests/unit/test_co_final_product_424_round.py (module docstring, CDPATH_FORMS comment)"
+ }
+]
