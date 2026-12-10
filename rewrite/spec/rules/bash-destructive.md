@@ -53,6 +53,17 @@ Blocked:
   `curl … | (cat >/dev/null; echo hi) | sh` blocks too, because the sink is not read.
 - Recursive `chmod` or `chown` on protected paths.
 
+The recursive forms are read inside the command string a segment hands to a program that runs it on
+this machine — `su -c`, `watch`, `flock -c`, `script -c`, `strace`, `find -exec` — by the reader the
+download's clauses already ask, judged as the segment's own: `su -c 'rm -rf src'` blocks as
+`bash -c 'rm -rf src'` does. Where the delete's target inside a `find -exec` is the placeholder
+`{}`, the paths `find` starts at are judged, a find with no start path starting at the working
+directory. A string handed to `ssh` or to `docker exec` is not read — a path of this project means
+nothing on another machine. The placeholder inside a shell's string that `find -exec` runs is not
+judged by the start paths; a `watch` command typed as several words and a remover that `strace`
+runs directly are not read; a string that one of the six programs hands on to another of the six
+is not read. These limits are the topic page's.
+
 Inside a spike worktree the "discard work" commands (`git reset --hard`, `git clean -f`,
 `git checkout -- .`, `git restore .`, `git stash drop`) are allowed when the command has no `cd`, `-C`,
 `--git-dir` or `--work-tree` that points elsewhere, because a spike worktree is disposable. The

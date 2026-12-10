@@ -228,6 +228,7 @@ def _segment(ctx, cfg, seg, environment_git: bool):
     found.extend(_host_blocks(ctx, seg, cfg))
     found.extend(_state_target_blocks(ctx, seg, call))
     found.extend(_recursive_blocks(ctx, seg, call))
+    found.extend(_command_string_delete_blocks(ctx, seg))
     return found
 
 
@@ -1978,6 +1979,50 @@ def _recursive_blocks(ctx, seg, call):
             return _steps(ctx, seg, "chmod", targets=_raw_operands(seg),
                           pattern=None)
     return []
+
+
+#: The programs that run their command string on this machine whose string
+#: the destructive acts are read in (the director's answer for the owner on
+#: USER row 163, way (b), the finding ORCH-2113): the reader's own strings
+#: for ``su``, ``watch``, ``flock`` and util-linux ``script``, and — through
+#: the shell word the argument list carries — ``strace`` and ``find
+#: -exec``. A string handed to ``ssh`` or ``docker exec`` stays not read: a
+#: path of this project means nothing on another machine, and refusing it
+#: would stop ordinary work (the same answer).
+_STRING_READERS_LOCAL = frozenset({"su", "watch", "flock", "script",
+                                   "strace", "find"})
+
+#: The remote runners whose command string the reader also gives and the
+#: delete rule passes over: the part not read, the limit the rule's page
+#: states and the topic keeps.
+_STRING_READERS_REMOTE = frozenset({"ssh", "docker"})
+
+
+def _command_string_delete_blocks(ctx, seg):
+    """The destructive acts inside a command string handed to a program that
+    runs it on this machine (the finding ORCH-2113): the recursive forms
+    :func:`_recursive_blocks` refuses in a shell's ``-c`` string are refused
+    in the command string the reader
+    :func:`vsdd.hooks.gitcmd.command_strings` already gives — one list, not
+    a second one typed here — parsed at the segment's own place and judged
+    as the segment itself is. A string handed to ``ssh`` or ``docker exec``
+    is passed over (the limit named above). Where the delete's target inside
+    a ``find -exec`` is the placeholder, the form's own reading
+    (:func:`_find_blocks`) judges the paths ``find`` starts at — a ``find``
+    with no start path starts at the working directory — and a start path
+    the rule cannot read off the command passes unread."""
+    program = os.path.basename(seg.program) if seg.program else ""
+    if program in _STRING_READERS_REMOTE:
+        return []  # a string handed to ssh or docker exec stays not read
+    if program not in _STRING_READERS_LOCAL:
+        return []
+    found: list[Block] = []
+    for wrapped_text in gitcmd.command_strings(seg):
+        deeper = shell.parse(wrapped_text, seg.where or "")
+        for wrapped in shell.walk(deeper.segments):
+            call = gitcmd.read(wrapped)
+            found.extend(_recursive_blocks(ctx, wrapped, call))
+    return found
 
 
 def _raw_operands(seg) -> list[str]:

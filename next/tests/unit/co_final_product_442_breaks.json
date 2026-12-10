@@ -1,0 +1,13 @@
+[
+ {
+  "id": "orch-2113-string-reader-loop",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "    for wrapped_text in gitcmd.command_strings(seg):",
+  "new": "    for wrapped_text in ():",
+  "tests": [
+   "tests/hooks/test_rules_bash_destructive.py::test_delete_inside_su_or_watch_command_string_is_refused",
+   "tests/unit/test_co_final_product_442_round.py::test_the_destructive_acts_inside_the_six_wrappers_command_strings"
+  ],
+  "why": "the arm asking the reader for no string leaves the delete inside every wrapper's command string unread, and watch 'rm -rf src' passes where the director's answer on USER row 163 refuses it (ORCH-2113)"
+ }
+]

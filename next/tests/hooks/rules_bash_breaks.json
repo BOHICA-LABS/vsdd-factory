@@ -787,5 +787,27 @@
    "tests/hooks/test_rules_bash_destructive.py::test_a_second_reading_of_find_exec_answers_its_rm_twin"
   ],
   "why": "the second form's find reading reads rm alone: the union's second reading of find \u2026 -exec unlink and -exec shred -u is measured by no pathspec handed to the child and answers unmeasured, where its rm twin answers measured (the finding ORCH-1700, the ruling (Z6) of the pass co-final-product-292-r2)"
+ },
+ {
+  "id": "orch-2113-string-reader-guard",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "    found.extend(_command_string_delete_blocks(ctx, seg))",
+  "new": "    pass  # the arm gone: no command string is judged",
+  "tests": [
+   "tests/hooks/test_rules_bash_destructive.py::test_delete_inside_su_or_watch_command_string_is_refused",
+   "tests/hooks/test_rules_bash_destructive.py::test_delete_inside_local_runner_command_strings_are_refused"
+  ],
+  "why": "the arm that judges a runner's command string gone, the recursive delete of a protected path inside su -c, watch, flock, script, strace or find -exec passes, where bash -c of the same words blocks (ORCH-2113)"
+ },
+ {
+  "id": "orch-2113-wrapped-walk",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "            found.extend(_recursive_blocks(ctx, wrapped, call))",
+  "new": "            continue",
+  "tests": [
+   "tests/hooks/test_rules_bash_destructive.py::test_delete_inside_local_runner_command_strings_are_refused",
+   "tests/unit/test_co_final_product_442_round.py::test_the_destructive_acts_inside_the_six_wrappers_command_strings"
+  ],
+  "why": "a command string the reader gave that is parsed but judged by no recursive form refuses nothing, and strace sh -c 'rm -rf src' passes (ORCH-2113)"
  }
 ]

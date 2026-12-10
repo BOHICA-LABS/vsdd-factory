@@ -27,7 +27,19 @@ inside a command string run by a program other than a shell (`su -c`, `watch`, `
 inside a substitution nested in a here-string's word, and a here-document reader's is not read
 inside a shell's own command string either (`sh -c`, `bash -c`, `eval`); the here-document forms of a
 shell's own string the merge guard refuses whole first, the here-string forms inside another
-program's string pass every rule, and a plain pipe in such a string is read by this rule. An
+program's string pass every rule, and a plain pipe in such a string is read by this rule. A
+recursive delete inside a command string handed to a program that runs it on this machine —
+`su -c`, `watch`, `flock -c`, `script -c`, `strace`, `find -exec` — is read now as the same delete
+in a shell's own string is, so `su -c 'rm -rf src'` blocks where `bash -c 'rm -rf src'` always did,
+the delete's target inside a `find -exec` placeholder judged by the paths find starts at (a start
+path held in a variable is not read, as no such path is); the placeholder inside a shell's string
+that `find -exec` runs is not judged by the start paths, a `watch` command typed as several words
+and a remover that `strace` runs directly are not read, and a string that one of these six
+programs hands on to another of the six is not read; a string handed to `ssh` or to
+`docker exec` stays not read, for a path of this project means nothing on another machine, and the
+here-string reader inside such a string stays unread: `su -c 'cat <<< "rm -rf src" | sh'` passes
+every rule; at the command's own level `sh <<< 'rm -rf src'` is not read by this rule, and the
+merge guard refuses it (`merge-guard/opaque_stdin`). An
 interpreter stage is judged by its grammar, not its name alone: the grammar holds every option
 the reader lets pass, each with its kind of value — `none`, `attached` (the rest of its own
 word, and never the next word), `required` (the rest of its word, or else the next word; a
