@@ -10791,3 +10791,34 @@ co-final-product-451  hunk rewrite/spec/topics/team-claims.md
 # `trailer-a-key-that-only-begins-alike` of this file (the row deleted by the round's second pass stands again, levelled in its expectation alone; two insertions before line 440,
 # no landed line removed or changed). The file is also held by co-final-product-439 (its third pass writes from line 469 on) and by the landed co-final-product-338 and -375.
 co-final-product-355  hunk next/tests/hooks/test_fix_session_link_attribution.py
+
+# fix-orch-2333-stored-form-mark: the path lines of the small tests-only repair of ORCH-2333 (laid by the orchestrating session at the unit's cut; one call, once: python3 -B U/.orch/add_paths.py 3 <this file>).
+fix-orch-2333-stored-form-mark  hunk next/tests/unit/test_co_final_product_449_round.py
+fix-orch-2333-stored-form-mark  own  next/tests/unit/fix_orch_2333_stored_form_mark_breaks.json
+fix-orch-2333-stored-form-mark  own  rewrite/findings/outcomes/fix-orch-2333-stored-form-mark*.json
+fix-orch-2333-stored-form-mark  own  rewrite/findings/sources/extra-fix-orch-2333-stored-form-mark*.json
+
+# The round co-final-spec-38 (2026-12-10; a last round of the close-out, cut from the stack's top): sentences of rewrite/spec that say what 1.0 is: the read walls' named limits, the latency bound said once, and what the riders of this hour give; no product line and no test.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-spec-38  own  rewrite/findings/outcomes/co-final-spec-38*.json
+co-final-spec-38  hunk rewrite/spec/tables/decision-kinds.toml
+co-final-spec-38  hunk rewrite/spec/topics/information-walls.md
+co-final-spec-38  hunk rewrite/spec/workflows/verify.md
+co-final-spec-38  hunk rewrite/spec/commands/gate-release.md
+co-final-spec-38  hunk rewrite/spec/topics/human-stops.md
+co-final-spec-38  hunk rewrite/spec/rules/step-results.md
+co-final-spec-38  hunk rewrite/spec/commands/survey.md
+
+# The round co-final-product-461 (2026-12-10; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+# BUT, RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-439: this round changes next/plugins/vsdd-factory/py/vsdd/hooks/shell.py, next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py, rewrite/spec/topics/merge-guard-limit.md in the lines its notes name and no other; whichever is joined second is replayed over the other.
+co-final-product-461  own  rewrite/findings/outcomes/co-final-product-461*.json
+co-final-product-461  own  next/tests/unit/test_co_final_product_461_round.py
+co-final-product-461  own  next/tests/unit/co_final_product_461_breaks.json
+co-final-product-461  hunk next/plugins/vsdd-factory/py/vsdd/hooks/shell.py
+co-final-product-461  hunk next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py
+co-final-product-461  hunk next/tests/unit/test_co_final_product_444_round.py
+co-final-product-461  hunk next/tests/unit/co_final_product_444_breaks.json
+co-final-product-461  hunk next/tests/unit/test_co_final_product_426_round.py
+co-final-product-461  hunk next/tests/unit/co_final_product_426_breaks.json
+co-final-product-461  hunk rewrite/spec/topics/merge-guard-limit.md
