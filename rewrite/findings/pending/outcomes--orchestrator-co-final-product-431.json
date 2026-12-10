@@ -1,0 +1,20 @@
+[
+ {
+  "id": "ORCH-2182",
+  "outcome": "fixed",
+  "what_was_done": "THE MEASURE IS BUILT, TESTS ALONE: one test, five cases of the rider's three spellings and no other (a dotted capital I for the name's last i, for an i that is not the last, and the upper-case spelling of a name that holds a sharp s or a ligature), the spelling in each case's id. Each case asks the disk itself whether the spelled path opens the walled file (and, where it does, that the file opened so is the walled one), then hands the spelled read as text to the real hook entry with the whole registry for a caller the walls deny, through the open, os.listdir, cat and here-document carriers; nothing of a command is run. Where the disk opens the walled file by the spelling the read walls must refuse it, and a failure says in plain words that on this system the read walls pass a read the disk serves, with the spelling and ORCH-2182 named; where the disk keeps the names apart the cell holds what the base answers today (the read passes); beside them, on every disk, the plain upper-case spelling of each walled name is refused. Green on the worker and the ubuntu legs by construction; no line of the product moved and no landed file changed. THE HOSTED macOS LEGS OF THE NEXT CHECK BRANCH THAT HOLDS THIS UNIT ARE THE MEASURE: a red there is the finding itself (the walls pass a read that a disk which folds case serves); it is read from the job's log and numbered, and the walls' round for a folding disk, or a named limit told in a row, is formed on that measure. One break row, red first and held. THE WHOLE SUITE OF THE JOINED TREE dea8b0f8fa0aab124ac1588ec6747f2b7d306460 (co-final-product-431-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33163, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_431_round.py::test_what_a_case_folding_disk_takes_for_a_walled_name; next/tests/unit/co_final_product_431_breaks.json::orch-2182-mention-comparison-without-case (anchored on next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py::_mention_hit, read and not changed)"
+ },
+ {
+  "id": "co-final-product-431-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The round's own outcome record named one walled name wrongly (a capital I for the leading letter of `ikept z`); the second round put the name as the test's case holds it. Words of a record alone; no test and no product line. THE WHOLE SUITE OF THE JOINED TREE dea8b0f8fa0aab124ac1588ec6747f2b7d306460 (co-final-product-431-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33163, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "where": "rewrite/findings/outcomes/co-final-product-431.json (ORCH-2182, what_was_done)"
+ },
+ {
+  "id": "ORCH-2208",
+  "outcome": "left-for-builder",
+  "what_was_done": "THE RUN'S PROCESS (no row of the product): 182 tool calls and 129 Bash commands by four agents; two detached starts (each confirmer started its pytest line through the queue behind `&` and read its exit from a file); one confirmer removed a scratch root of its own by rm -rf beside the one it queued; no real claude start, no git config, no git write beside the marks, no copy of a worktree, no signal, no removal by pattern; nothing of the run is left under /tmp. THE WHOLE SUITE OF THE JOINED TREE dea8b0f8fa0aab124ac1588ec6747f2b7d306460 (co-final-product-431-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33163, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "where": "the run wf_a9434826-a0a of round co-final-product-431"
+ }
+]

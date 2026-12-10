@@ -1,0 +1,92 @@
+[
+ {
+  "id": "ORCH-2092",
+  "outcome": "fixed",
+  "what_was_done": "THE THREE KINDS OF A WRITE THROUGH A LINK THAT STILL PASSED FOR devops UNDER THE CREATE-ONLY GRANT ARE REFUSED, each measured by the report of the unit's last pass on exports of the base and of the mark with the kept sets (every command handed to the hook as text): (A) a recursive removal through a folder link the same command made, with a trailing slash, with a glob beneath it or by find -delete (five kept spellings newly refused create_only; the removal of the made link itself keeps its answer); (B) a cp that keeps the links it reads: the link setting is read in the order written (-L and --dereference follow; -P, -d, -a, --no-dereference and --archive keep; the last one written wins), a recursion keeps where none is written, and the base's four letters P, a, d, R keep wherever they stand (25 spellings refused, 14 passing as on the base, in the ruled cells); (C) a link whose source the reader cannot read, made outside the folder and moved or copied in (six kept spellings newly refused). The kept sets: 44,409 cells, no answer the base refuses is passed but the ruled xargs lift of co-final-product-357-r2-C1-1; the 7,985 recorded commands move none. WHAT STILL PASSES IN THE KEPT SETS, the trunk's own and not closed here: the one cell of ORCH-2093 (named on the limits page) and a readable link with a relative target that is moved in (ORCH-2204). THE WHOLE SUITE OF THE JOINED TREE cfc2e68f67b25723a3afbd5d59109b2af131a7c0 (co-final-product-425-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33163, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (::_link_made, ::carried_unread, ::_cp_keepers, ::_globbed_through, find's leading words); next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py; next/tests/unit/test_co_final_product_425_round.py; next/tests/unit/co_final_product_425_breaks.json; next/tests/hooks/test_writes.py; next/tests/hooks/test_walls_write_shell.py; rewrite/spec/topics/information-walls.md"
+ },
+ {
+  "id": "co-final-product-357-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "the over-refusal of co-final-product-357 is cured: before a program that removes nothing (`echo rm <file>`) each of the sixteen fused and clustered xargs words answers 0 again (208 answers of the rule alone and 112 of the whole registry in the kept set, the only answers that move from refused to passed against the base, by the first round's ruling), and before the remover itself as the base; a split cluster reads its value from the next word. THE WHOLE SUITE OF THE JOINED TREE cfc2e68f67b25723a3afbd5d59109b2af131a7c0 (co-final-product-425-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33163, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (the xargs readers); next/tests/unit/test_co_final_product_425_round.py; next/tests/unit/co_final_product_425_breaks.json"
+ },
+ {
+  "id": "co-final-product-425-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "the first round's second pass cured it and its second confirmer confirmed it: a cluster of plain xargs flags that ends in a letter with a required value takes the value from the next word (286 answers stood in the forbidden direction on the round's first mark, none on its last). THE WHOLE SUITE OF THE JOINED TREE cfc2e68f67b25723a3afbd5d59109b2af131a7c0 (co-final-product-425-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33163, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py; next/tests/unit/test_co_final_product_425_round.py; next/tests/unit/co_final_product_425_breaks.json"
+ },
+ {
+  "id": "co-final-product-425-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "cured by the first round's second pass and confirmed: a read-only call through a made link by a glob answers as the base, for the main session at a project root too (its test plays it there since the last pass). THE WHOLE SUITE OF THE JOINED TREE cfc2e68f67b25723a3afbd5d59109b2af131a7c0 (co-final-product-425-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33163, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (::_globbed_through); next/tests/unit/test_co_final_product_425_round.py; next/tests/unit/co_final_product_425_breaks.json"
+ },
+ {
+  "id": "co-final-product-425-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "the two guards of ::_cp_keepers that no test failed on are held: their rows were made again on the rewritten function by the last pass (c1-3-preserve-read-with-any-value, c1-3-dereference-keeps-none-unread), each measured red; the table whole: 25 of 25 held. THE WHOLE SUITE OF THE JOINED TREE cfc2e68f67b25723a3afbd5d59109b2af131a7c0 (co-final-product-425-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33163, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_425_round.py; next/tests/unit/co_final_product_425_breaks.json"
+ },
+ {
+  "id": "co-final-product-425-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "cured by the first round's second pass and confirmed (the keeper condition of the carried landing, the keeper table, find's -delete branch and its clause each held by a row). THE WHOLE SUITE OF THE JOINED TREE cfc2e68f67b25723a3afbd5d59109b2af131a7c0 (co-final-product-425-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33163, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py; next/tests/unit/test_co_final_product_425_round.py; next/tests/unit/co_final_product_425_breaks.json"
+ },
+ {
+  "id": "co-final-product-425-C1-5",
+  "outcome": "fixed",
+  "what_was_done": "TESTS ALONE, as ruled: behind a made link `find -H`, `find -O3` and `find -D tree` with -delete are refused by the rule alone and by the whole registry, at reader level -H reads the link's target as -L does, and three rows hold the three guards (measured red). LEFT AS FOUND BY THE RULING: `find -- <a made link>/ -delete` passes the write rule alone on both trees (the whole registry refuses it by the destructive rule): after 1.0. THE WHOLE SUITE OF THE JOINED TREE cfc2e68f67b25723a3afbd5d59109b2af131a7c0 (co-final-product-425-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33163, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_425_round.py; next/tests/hooks/test_writes.py; next/tests/unit/co_final_product_425_breaks.json"
+ },
+ {
+  "id": "co-final-product-425-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "THE ONE INDEPENDENT LOOK CONFIRMED THE TESTS-ONLY REPAIR (the mark co-final-product-425-repair; U/.check/co-final-product-425-look/): the forbidden cells are closed: ::_cp_keepers reads cp's link setting in the order written, with the base's four letters as its floor: the eight spellings in which cp keeps the link and the unit's first round passed the write (-La, -LP, `-L -P`, -Ld, `-L -a`, `-L -d`, `--dereference -P`, the carried `cp -LP`) are refused create_only again, as on the base; the limits page says the rule and names the floor's spellings as refused where cp follows. Part (1)'s guard for the long follow name was missing after the pass (a break of the `--dereference` assignment alone turned no test): the report's tests-only repair adds the confirmer's two spellings and the row c2-1-long-follow-never-overrides-keep, red first. THE WHOLE SUITE OF THE JOINED TREE cfc2e68f67b25723a3afbd5d59109b2af131a7c0 (co-final-product-425-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33163, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py::_cp_keepers; next/tests/unit/test_co_final_product_425_round.py; next/tests/unit/co_final_product_425_breaks.json; rewrite/spec/topics/information-walls.md"
+ },
+ {
+  "id": "co-final-product-425-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "nothing was built, as ruled: the two rows of next/tests/hooks/fix_shell_variable_targets_breaks.json that the unit's first round anchored again (fsvt-typed-reading-dropped, fsvt-r2-mv-sources-dropped) stand on the unit's lines by a path line of the orchestrating session (16:37 on 2026-12-09) and are unchanged by the last pass; both stand once and are held. THE WHOLE SUITE OF THE JOINED TREE cfc2e68f67b25723a3afbd5d59109b2af131a7c0 (co-final-product-425-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33163, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "where": "next/tests/hooks/fix_shell_variable_targets_breaks.json"
+ },
+ {
+  "id": "co-final-product-425-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "TESTS ALONE: the round's helper asks from the place it is given; the main session's read-only calls through a made link (`ln -s .factory fx && cat fx/*`, `ls fx/*`, `wc -l fx/*.toml`) are played at the project's root and pass, and `ln -s .factory fx && rm -rf fx/*` is refused beside them. THE WHOLE SUITE OF THE JOINED TREE cfc2e68f67b25723a3afbd5d59109b2af131a7c0 (co-final-product-425-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33163, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_425_round.py"
+ },
+ {
+  "id": "ORCH-2175",
+  "outcome": "fixed",
+  "what_was_done": "the round's own reading of --preserve is gone: `cp --preserve=links`, `=all`, `=links,all` and `=mode,links` before the write answer 0 as on the base (the 24 cells of the kept set equal the base's); only cp's link setting and a recursion decide. THE WHOLE SUITE OF THE JOINED TREE cfc2e68f67b25723a3afbd5d59109b2af131a7c0 (co-final-product-425-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33163, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py::_cp_keepers; next/tests/unit/test_co_final_product_425_round.py"
+ },
+ {
+  "id": "ORCH-2176",
+  "outcome": "fixed",
+  "what_was_done": "THE ONE INDEPENDENT LOOK CONFIRMED THE TESTS-ONLY REPAIR (the mark co-final-product-425-repair; U/.check/co-final-product-425-look/): THE READING ONLY GROWS: wherever one of the base's four letters stands in a short word the call keeps links, so `cp -aL`, `cp -PL`, `cp -dL` and the carried `cp -PL` are refused as on the base (where cp itself follows: the wall refuses more than cp keeps there and never less); no cell of cp's class moves from refused to passed. R's floor behind a follow setting had no test after the pass: the report's tests-only repair adds `cp -LR`, `cp -L -R` and `cp --dereference -R` (refused on the base and on the mark) and the row c2-1-r-floor-only-ahead-of-a-follow, red first. THE WHOLE SUITE OF THE JOINED TREE cfc2e68f67b25723a3afbd5d59109b2af131a7c0 (co-final-product-425-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33163, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py::_cp_keepers; next/tests/unit/test_co_final_product_425_round.py; next/tests/unit/co_final_product_425_breaks.json"
+ },
+ {
+  "id": "co-final-product-425-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "words of a row and a comment, by the last pass's second fixer and confirmed: the why of the row c1-5-word-behind-d-not-skipped says what its break does; the comment above ::_cp_keepers is a plain comment. THE WHOLE SUITE OF THE JOINED TREE cfc2e68f67b25723a3afbd5d59109b2af131a7c0 (co-final-product-425-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33163, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "where": "next/tests/unit/co_final_product_425_breaks.json; next/plugins/vsdd-factory/py/vsdd/hooks/writes.py"
+ },
+ {
+  "id": "co-final-product-425-r2-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "WORDS ALONE, by the report's fork under the mark co-final-product-425-r2-words: the docstring of ::_cp_keepers no longer says the setting is read as cp reads it and no longer ends in a garbled clause; it names the floor's four spellings as answered keep where cp follows and says the reading never answers follow where the base answered keep. The syntax tree without docstrings is equal before and after. THE WHOLE SUITE OF THE JOINED TREE cfc2e68f67b25723a3afbd5d59109b2af131a7c0 (co-final-product-425-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33163, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py::_cp_keepers (docstring)"
+ },
+ {
+  "id": "ORCH-2204",
+  "outcome": "left-for-builder",
+  "what_was_done": "FOUND BY THE REPORT, THE TRUNK'S OWN, EQUAL ON THE BASE AND ON THE UNIT: a readable link with a relative target, made outside the folder and moved in by the same command, is written through under the create-only grant (the kept cell P6 of co-final-product-357's page set passes for devops on both trees; by the meaning of a relative link the write lands on a file the codebase came with; read, not run). Named for the named limit H70's part (1), which therefore does not leave whole with this unit; its rider is placed at the stacking. ADDED BY THE INDEPENDENT LOOK (U/.check/co-final-product-425-look/): the kept cell passes for the test writer too, on the base and on the unit alike, the rule alone and the whole registry. THE WHOLE SUITE OF THE JOINED TREE cfc2e68f67b25723a3afbd5d59109b2af131a7c0 (co-final-product-425-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33163, 'xfailed': 12, 'skipped': 52} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py; next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py; rewrite/spec/topics/information-walls.md"
+ }
+]
