@@ -29,7 +29,11 @@ own mode, a subject that names no member of a hub; a member's project run has a 
 records carry the member's name, so the row judges it),
 never by a step's name. In `spec` and `feature` the row's `review` stands past a settled
 `revise`, `hold` or `direct` of the unit, whatever stage it names, only where a review-loop
-record of a run begun at or after it stands. `scenarios` too, past one naming it. A reference
+record of a run begun at or after it stands. `scenarios` too, past one naming it or a stage the
+spec workflow lists before it (intake, domain, contracts, architecture, feasibility, assessments).
+In `feature`, the scenario review is owed the same way past a settlement naming `evolve-scenarios`
+or a stage the feature workflow lists before it (delta, story-draft, evolve, evolve-architecture,
+evolve-properties, evolve-clones, evolve-port). A reference
 ingest's
 survey and checkpoint measure no gate — at a hub, a
 reference whose clone stands under the hub's own `.reference/`, or outside the hub and its

@@ -117,3 +117,11 @@ and the session's connected tools can reach).
 | 7. No new workflow | The roster is unchanged, and L-ROSTER fails on a workflow, agent or skill outside it ([[table:lint-checks]]); L-FLAG holds each duty to a section of an existing method file |
 | 8. Operating flags is out of scope | "Who turns a flag on" and the removal rule in [[topic:flag-lifecycle]] |
 | 9. Designed now, built later | Packages F1 to F6, none on the thin slice ([[packaging:build-plan]]) |
+
+## At the human stops
+
+No decision kind is added, and no story stops because of a flag. `spec` carries the choice of the
+product's flag system, and approving a specification that proposes one needs the value `flags`
+([[topic:flag-system-choice]]). Where the project's setting says a person confirms the removal of a
+flag, `merge` carries that question once for each flag, before the removal is built
+([[topic:flag-lifecycle]]).

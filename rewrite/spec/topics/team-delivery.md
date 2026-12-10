@@ -124,3 +124,13 @@ story another clone holds in `pending` with its holder and never moves it with `
 run checkpoints and answers
 `partial` with a person's `next` while only such stories are left. The release the host serves makes
 its page at the tag it pushed, titled and noted from the change log's section ([[command:release]]).
+
+## At the delivery command
+
+With team use on or off: the branch is pushed under its own name to the remote of its target, never
+to an upstream (T-REMOTE); commits that arrived on it are brought in, where T-BRANCH's `runs`
+cell has the remote asked, and a push of it is judged by a fetch, not by its exit status (T-BRANCH); a branch that holds a hand commit is never rebased or forced; and where
+[[command:story-deliver]] says `--force-with-lease`, the lease names the head the tool expects (T-NEVER). The closure gains
+`delivery.pushed`, `delivery.merged_by`, `delivery.landed` and `delivery.hand_commits`, and the result
+gains the state `queued`; on a team it syncs first and refuses a story whose claim this clone does
+not hold (T-DELIVERY).

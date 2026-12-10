@@ -78,7 +78,12 @@ would hold no amendment where one is owed — with the sentence that says which.
   each module; corrections by codebase-analyzer (planner tier, method `ingest-deepen`), at most 2
   rounds.
 - The chain is one converge loop at the `spec` perimeter, cap 3, no arbiter: the analysis step,
-  then at most three passes of the extraction review and two corrections. The loop's steps
+  then at most three passes of the extraction review and two corrections. The items the extraction
+  review is handed are the analysis step's artifacts as the review loop's own mask shows them
+  ([[topic:walled-findings]]): no path inside the holdout wall is named among them, and every shown
+  one is; where the step returned none, none is shown, or the analysis was recorded before a kill,
+  the chain's own items stand (the module's analysis file, or the gap chunk's files).
+  The loop's steps
   carry no pass identity, so the tool's rebuild never joins them to a review's passes; validation
   starts at pass 1 in every run, since a `done` review record does not say it was clean. A module
   whose extraction is still contradicted after the third pass stops the run `blocked`, naming the
@@ -210,17 +215,7 @@ locked specification, so "the specification is approved" has a meaning for every
 applies the toolchain file to any `[commands]` and `[paths]` keys that are still unset
 ([[topic:brownfield]]).
 
-Every later cycle on this project is a delta against the baseline. The measured gates compare against
-the baseline record: the green gate, the wave gate and the release gate fail only on a test failure,
-lint finding, format finding or scanner finding that the baseline does not list, and on a frozen test
-that fails; mutation and coverage thresholds apply to modules the cycle touched. The flaky rule for an
-inherited test is the one [[record:baseline]] states; the gate result lists such a test in `flaky`,
-the evidence carries it to the unit's closure record, and `vsdd report debt` reads it there
-([[command:report-debt]]). A test the cycle added or changed gets no second run. What the project
-inherited is listed by `vsdd report debt` and paid down through `maintain`. Plan coverage and
-traceability apply to the contracts a cycle adds or changes, so approving several hundred recovered
-contracts does not demand a story for each. A project imported from the old plugin has the same kind
-of baseline, written by the importer, with the measurements taken by the first survey that needs them.
+What the measured gates of a later cycle compare against stands on [[record:baseline]].
 
 ## Feature flags (decision D31; built when the build widens)
 

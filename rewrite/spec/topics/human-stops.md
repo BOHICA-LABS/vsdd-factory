@@ -193,11 +193,7 @@ A second cycle beside the main one is [[topic:hotfix-cycle]].
 
 ## Feature flags (decision D31; built when the build widens)
 
-No decision kind is added, and no story stops because of a flag. `spec` carries the choice of the
-product's flag system, and approving a specification that proposes one needs the value `flags`
-([[topic:flag-system-choice]]). Where the project's setting says a person confirms the removal of a
-flag, `merge` carries that question once for each flag, before the removal is built
-([[topic:flag-lifecycle]]).
+The section's words stand on [[topic:feature-flags]], under its heading At the human stops.
 
 ## Team use (decision D33; built when the build widens)
 

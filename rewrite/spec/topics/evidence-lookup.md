@@ -17,8 +17,13 @@ one in the closure record. Not every clean rebase keeps the id ([[record:evidenc
 changed any byte of the lines a hunk stands on, whitespace among them, put a line among them or took one
 away, or changed how many earlier places of the file hold lines equal to a hunk's whole old side, moves it,
 and at a head rebased so the gate is asked again. The pull-request delivery's own rebase is judged first
-commit by commit by the delivery's second seat; these lookups judge the rebased head at a later call, where
-the checks did not answer within the call that rebased ([[topic:governed-delivery]]).
+commit by commit by the delivery's second seat in the home's own words, place count and all
+([[topic:governed-delivery]]); these lookups judge the rebased head at a later call, where the checks
+did not answer within the call that rebased. An id answers only where the place count has measured: a
+header of no known form, a body shorter than its header's size, a child that exits non-zero, and a
+base blob that no gitlink's section names and git answers missing each refuse with the store's one
+`git_failed`; a gitlink's absent commit — the section's own lines naming the 160000 mode — leaves its
+hunks uncounted.
 
 The lookup rests on the facts the evidence record carries: one record per gate and commit, each with the
 patch id of the subject's diff, what [[record:evidence]] says it is of. A review verdict outlives the run that

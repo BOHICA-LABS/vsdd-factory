@@ -35,7 +35,8 @@ Operator tool (Main session); one of the commands that work outside an initialis
 ## Output, exit behaviour and failure cases
 
 One `PASS`, `FAIL (status, detail)` or `NONE` line a gate — the `FAIL` line carrying each case's own
-detail, so the cause (the emergency switch included) is named in the text — then
+detail, so the cause (the emergency switch included) is named in the text. The detail passes through
+the event log's redactor and shares its limit ([[topic:event-log]]). Then
 `selftest: <n> of <m> gates confirmed`; `--json` carries `launcher`, `cases`
 (`{rule, code, status, detail}`) and `uncovered`, beside the two summary keys `confirmed` and
 `gates` (integers: how many gates confirmed, of how many the run covered; `selftest()`'s own dict

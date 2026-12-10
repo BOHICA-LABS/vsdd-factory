@@ -133,12 +133,21 @@ from the line by the hotfix's own changes, and what the hotfix fixed counts as n
 
 ## What it is for
 
-The green, wave and release gates read it and fail only on what it does not list, and they apply mutation
-and coverage thresholds to the modules the cycle touched. The gate result lists the flaky tests of the
-comparison (Judgement, above), and the list is copied from the evidence into the unit's closure record,
-where `vsdd report debt` reads it. A cycle with no release, ingest or import baseline is a first
-release, and `verify` runs it in full scope; every other cycle runs in delta scope.
-`vsdd report debt` lists what the baseline recorded and the flaky tests the closure records hold.
+A cycle with no release, ingest or import baseline is a first release, and `verify` runs it in full
+scope; every other cycle runs in delta scope.
+
+Every later cycle on this project is a delta against the baseline. The measured gates compare against
+the baseline record: the green gate, the wave gate and the release gate fail only on a test failure,
+lint finding, format finding or scanner finding that the baseline does not list, and on a frozen test
+that fails; mutation and coverage thresholds apply to modules the cycle touched. The flaky rule for a
+test the cycle did not add or change is the one Judgement, above, states; the gate result lists a
+test that rule finds flaky in `flaky`, the evidence carries it to the unit's closure record, and
+`vsdd report debt` reads it there
+([[command:report-debt]]). A test the cycle added or changed gets no second run. What the project
+inherited is listed by `vsdd report debt` and paid down through `maintain`. Plan coverage and
+traceability apply to the contracts a cycle adds or changes, so approving several hundred recovered
+contracts does not demand a story for each. A project imported from the old plugin has the same kind
+of baseline, written by the importer, with the measurements taken by the first survey that needs them.
 
 ## Team use (decision D33; built when the build widens)
 

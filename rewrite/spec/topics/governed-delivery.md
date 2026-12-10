@@ -136,13 +136,19 @@ record's id ([[record:evidence]]), and it is narrower than a clean rebase: a tar
 of the lines a hunk stands on, whitespace among them, put a line among them or took one away, or changed
 how many earlier places of the file hold lines equal to a hunk's whole old side, moves the id, and at a
 head rebased so the gate and the review are asked again. The delivery's own rebase in pull-request mode is
-judged commit by commit by its second seat, which reads no such count. Where every commit is kept and the
-checks answer within the same call, the rebased head is merged in that call; where the checks are still
-pending, the next call judges the rebased head by the lookups, and a rebase that moved the id is then asked
-again as any other head is. Where a commit is not kept — a target that changed the whitespace of a context
-line is such a case — the target's head is merged into the story branch and the answer is `conflict`,
-which names the files ([[command:story-deliver]]). A bare `gh pr merge` is blocked in an
-initialised project by the hook rule `merge-guard` ([[rule:merge-guard]]).
+judged by the second seat in the home's own words: `delivery/pr.py::_rebase_kept` reads each replayed
+commit against its parent with `state/gate_evidence.py::patch_id` — the fixed words and the place
+count — and keeps the rebase only where every pair the home reads equal; a pair the seat cannot
+measure, and a replay that moves a count, take the merge form and the lookups judge them. The same
+kept rebase is merged or asked again by whether the checks answer within the call that rebased: where
+they answer within it the rebased head is merged in that call with no lookup; where they are still
+pending (`CI on <the pull request> still runs after <n> minutes: run the story again`) the next call
+judges the rebased head by the lookups, and a replay the lookups accept merges at the second call;
+behind the merge form the refusal a person meets is `green evidence does not cover the head
+<commit>`, for a feature and for a chore alike. Where a commit is not kept — a target that changed
+the whitespace of a context line is such a case — the target's head is merged into the story branch
+and the answer is `conflict`, which names the files ([[command:story-deliver]]). A bare `gh pr merge`
+is blocked in an initialised project by the hook rule `merge-guard` ([[rule:merge-guard]]).
 
 ## The hotfix branch
 

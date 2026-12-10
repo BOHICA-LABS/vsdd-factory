@@ -69,7 +69,7 @@ with a cap of 2 over only the new commits" ([[topic:verdicts]]).
 
 `pr` is the default `delivery.mode`; `vsdd init` sets it where a remote stands. `pr` starts
 after the admission row and runs the built rows — the remote (P4), the host (P5),
-the strategy (P6), the worktree clean, the red and green records, the verdict match, the demo
+the strategy (P6), the worktree clean, the red record, the green record, the verdict match, the demo
 gate, the branch's emptiness (answered before any push), needs-person — then the push, the pull
 request, the two forms, the CI wait and the merge. In
 `pr` mode the local target branch is never moved or read: the fetched head travels by commit id.
@@ -88,7 +88,7 @@ never read as `pass`, `yes` or `merged`. What a rule guards is the module's `MER
 
 The story branch is pushed to the remote of its target, never to an upstream (T-REMOTE), by one
 table: with the remote's head equal to the local one, no push; with the pushed head empty or an
-ancestor, a plain push (`-u`); after the tool's own rebase — the
+ancestor, a plain push (`-u` while the branch has no upstream); after the tool's own rebase — the
 rebased head, or a repair commit descended from it —
 `--force-with-lease=refs/heads/<branch>:<pushed>` (T-NEVER); otherwise the branch was rewritten
 outside the tool and is refused: put the pushed commits back. A push that did not report success is
@@ -103,7 +103,7 @@ Of the pull requests of that head and base: an open one with the trailer line
 at the pushed head is adopted whole; one closed at this head is refused; one merged or closed
 elsewhere is answered in [[topic:team-delivery]]; else one is opened with a body of the story's
 title, criteria and trailer. `pr.created` is written once for the link; a kill after the create is
-repaired by the adoption, which writes the event only when the log holds none.
+repaired by the adoption, which writes the event only when the log holds none for the link.
 
 "Bring the story branch up to date" is one function with two forms, reached only when the pull
 request conflicts. The rebase form is tried when the closure holds no `hand_commits`, the story's
@@ -126,7 +126,7 @@ the merge. One behind, or blocked by a repository rule, is the repository's affa
 `delivery.ci = "required"` waits for the checks, polled every 15 s until `ci_wait_minutes`. A
 `fail` or `cancel` bucket answers `ci_failed` with `<check>: <link>`; the deadline with no check,
 a pending one, or an unknown mergeability is refused ("run the story again"); with `delivery.ci =
-"none"` nothing is asked. The merge holds the delivery lock from the last read of the
+"none"` nothing is asked (see "What it refuses"). The merge holds the delivery lock from the last read of the
 pull request to the merged record, not across the CI wait; it passes `--match-head-commit` with the
 reviewed head and the trailer, then the target is fetched and the merge recorded with
 `delivery.pr`. A delivery writes its events whoever calls it: with no session in the environment, the line carries the fixed name of a terminal call
@@ -146,9 +146,9 @@ merge is made away from every checkout a person works in, then handed to the tar
    When no worktree has the branch checked out it runs `git update-ref refs/heads/<branch> <new> <old>`.
    When a worktree has it checked out — with no remote, normally the person's own checkout — it runs
    `git -C <that worktree> merge --ff-only <new>`: git moves the branch, the index and the files together,
-   keeps uncommitted changes the merge does not touch, and refuses when it would
+   keeps uncommitted changes the merge does not touch, and refuses, changing nothing, when it would
    overwrite one or when another git operation is in progress there.
-3. If the branch moved after step 1 (a person committed to it), the tool restarts at step 1.
+3. If the branch moved after step 1 (a person committed to it), the tool starts again from step 1.
 4. If git refuses the fast-forward, delivery returns `checkout_dirty` with `ok: false`, an `error`
    naming the checkout and the fix: commit or stash the changes there, then run the story again. Nothing has
    moved; the next delivery repeats the merge.
@@ -158,9 +158,9 @@ the release branch the same way in local mode ([[command:release]]).
 
 The mechanics of the built local delivery, stated once: the merge commit's message is `<id>: <title>`, a
 blank line and the `Factory-Story: <id>` trailer, nothing else — no squashed message, no attribution
-carried over, and `pre-merge-commit` never runs. The file lock
-`.factory/local/deliver.lock` is held around the merge, the branch move and the conflict merge-in. From
-the merge commit to the record's event an intent sits at `.factory/local/delivery/<story>.json` (`story`, `run`,
+carried over, and `pre-merge-commit` never runs. The delivery holds the file lock
+`.factory/local/deliver.lock` around the merge, the branch move and the conflict merge-in. From
+the merge commit until the event that follows the record an intent sits at `.factory/local/delivery/<story>.json` (`story`, `run`,
 `branch`, `old`, `new`, `head`, `patch_id`, `at`); a delivery that finds one adopts the commit it names
 when it sits on the target and carries the trailer, else deletes the intent and merges
 again — with the intent lost, a commit in `<base>..<target>` whose trailer names the story is adopted,
@@ -170,10 +170,10 @@ marked `nothing_changed` with the commit; the clean-worktree refusal on such a b
 its row's words, marked the same; a branch whose commits merge to nothing is judged behind the
 squash merge, keeps its words (`<story> has no changes against <target>`),
 marked `nothing_to_merge` with the head. After the record the story worktree is removed and the story
-branch is deleted while it sits at the delivered commit: a squashed branch is unmerged to git:
+branch is deleted while it still sits at the delivered commit: a squashed branch is unmerged to git, so
 the deletion is `git update-ref -d` and asks no merged check; a moved branch is kept. Text that
 reaches a tracked record or a decision packet is project-relative (`.worktrees/<story>`,
-`.worktrees/_integration`, `.factory/local/jobs/<key>.log`), and the person's checkout is "the main
+`.worktrees/_integration`, `.factory/local/jobs/<key>.log`), and the person's checkout is named "the main
 checkout"; only the command's own output may stay absolute. A story worktree with a merge in progress is
 answered `conflict` again before the clean-worktree check: a repair step that died runs again.
 
@@ -220,7 +220,7 @@ loop's next move, [[topic:story-script]]); `refused`, `checkout_dirty` and an em
 ## Feature flags (decision D31; built when the build widens)
 
 Not on the thin slice path. Package F3 adds two sections to the pull request body: "Rollback", in every
-pull request, and "Feature flags", for a story that names a flag
+pull request of every project, and "Feature flags", for a story that names a flag
 ([[topic:flag-lifecycle]]). A flag adds no refusal and no wait here.
 
 ## Team use (decision D33; built when the build widens)
@@ -231,12 +231,5 @@ and, for `vsdd doctor`, whether a branch is protected, a read-only question that
 ([[command:doctor]], "The integration and release branches").
 Nothing else names the host's tool, and no configuration key names the module.
 
-With team use on or off: the branch is pushed under its own name to the remote of its target, never
-to an upstream (T-REMOTE); commits that arrived on it are brought in, where T-BRANCH's `runs`
-cell has the remote asked, and a push of it is judged by a fetch, not by its exit status (T-BRANCH); a branch that holds a hand commit is never rebased or forced; and where this
-file says `--force-with-lease`, the lease names the head the tool expects (T-NEVER). The closure gains
-`delivery.pushed`, `delivery.merged_by`, `delivery.landed` and `delivery.hand_commits`, and the result
-gains the state `queued`; on a team it syncs first and refuses a story whose claim this clone does
-not hold (T-DELIVERY).
-
-The checks are [[table:team-delivery-checks]] and [[table:sync-checks]].
+What holds with team use on or off stands on [[topic:team-delivery]], under its heading At the
+delivery command. The checks are [[table:team-delivery-checks]] and [[table:sync-checks]].
