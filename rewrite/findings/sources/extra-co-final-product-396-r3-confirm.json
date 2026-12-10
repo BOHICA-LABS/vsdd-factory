@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-396-r3-C1-1",
+    "origin": "co-final-product-396-r3, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py::_version_files_by_code (the `return rel` of the new outer broad except, before the call of ::set_version_files); next/tests/unit/test_co_final_product_396_round.py; next/tests/unit/co_final_product_396_breaks.json",
+    "problem": "NEW, caused by the fix of ORCH-2166. The new outer `except Exception as exc: _traceback(rel, exc); return rel` is what keeps the release untouched after a fault of the detection, of the first-release wait or of the (N5) reads: ::set_version_files checks neither the first-release wait nor (N5), so without that `return rel` the fault falls through to the set. No test fails when the `return rel` is dropped. The ruled test ::test_a_detection_fault_is_logged_and_no_gate replaces vsdd.state.detection.version_files for the whole module, so the set (which imports the same name) faults too and the key stays empty whether or not the return stands. Measured in a scratch export of refs/widen/co-final-product-396/last (ea1efcf5): with the return line dropped, tests/unit/test_co_final_product_396_round.py whole answers 34 passed. A probe with vsdd.gates.release.first_release_waits replaced by a stand-in that raises only when its caller is _version_files_by_code (sys._getframe(1).f_code.co_name), in the round's _primordial world (pyproject 2.0.0, no released cycle, key empty): on the mark the release is published and release.version_files stays []; with the return dropped release.version_files becomes [{\"path\": \"pyproject.toml\", \"key\": \"project.version\"}], a key set by code before a first release (the class of stop (7)). The same probe with vsdd.gates.release.released raising from that caller, in the _greenfield_release world, sets the key too. Off the path of ordinary use: only a fault inside the wait or the (N5) reads reaches it, and no input was found that faults there without a stand-in.",
+    "proposed_resolution": "No product line moves. Add one test to next/tests/unit/test_co_final_product_396_round.py, test_a_first_release_wait_fault_sets_nothing: the _primordial world; monkeypatch vsdd.gates.release.first_release_waits with a stand-in that raises RuntimeError('<marker>') only when sys._getframe(1).f_code.co_name == '_version_files_by_code' and otherwise calls the real one; assert ok, state published, version 0.1.0, release.version_files == [], and a job log under .factory/local/jobs/ holding the marker and 'Traceback'. Add one row to next/tests/unit/co_final_product_396_breaks.json, cfp396-step-fault-return-gone: old \"    except Exception as exc:  # noqa: BLE001 - one broad except (5.1): no gate\\n        _traceback(rel, exc)\\n        return rel\\n    try:\\n        answer = _toolchain.set_version_files(\", new the same text without the `        return rel` line, tests [that test]. It is red with the break (the key is set) and green on the mark.",
+    "packages": ["release"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-396-r3-C1-2",
+    "origin": "co-final-product-396-r3, confirmation",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/co-final-product-396-r3.json (entry ORCH-2165, what_was_done)",
+    "problem": "The record says \"The Latin-1 bytes are built at the run (.encode('latin-1') in the test)\". No .encode('latin-1') is in the test. ::test_the_release_takes_no_manifest_that_is_no_utf8_text builds them as ASCII bytes literals with a \\xe9 escape (b'[project]\\nname = \"caf\\xe9\"\\nversion = \"1.2.0\"\\n' and the package.json twin). That satisfies the ruling, since the byte is built at the run and the file holds only text that is valid UTF-8. The record's account of how is false.",
+    "proposed_resolution": "Correct the sentence in the record to say what the test does: the Latin-1 byte is built at the run from a bytes literal with a \\xe9 escape, and no file holds a byte that is not UTF-8. No code or test moves.",
+    "packages": ["release"],
+    "on_slice_path": false
+  }
+]

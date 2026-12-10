@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-396-r2-C2-1",
+    "origin": "co-final-product-396-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/release_breaks.json",
+    "problem": "NEW, caused by this pass's fix of co-final-product-396-r2-C1-4 part (3). The fixer moved version_of's first-release line onto first_release_waits and so re-anchored the row baseline-named-guard-dropped of next/tests/unit/release_breaks.json, another unit's table (old: `    if not closed and not baseline_named and file_version and file_version != \"0.0.0\":`; now the two lines `    if (first_release_waits(root, record, repo=repo) and file_version\\n            and file_version != \"0.0.0\"):`, with a new `new`). That file is not on the unit's lines in rewrite/plans/widen/wave-3/paths.txt, and it is not in the list of files point (d) of the launch notes allows. The notes say: 'A ROW OF ANOTHER UNIT'S TABLE WHOSE ANCHOR YOUR CHANGE WOULD MOVE IS A STOP: you name the row, its table and the path line it needs, and you choose a change that leaves that anchor standing'. The account names the re-anchor but neither calls it a stop nor names the path line it needs. Measured: the re-anchored row holds (by hand in an export of the mark, test_release_work.py::test_version_examples: 1 failed). tests/lint/test_breaks_rows_stand.py passes in the round's line. The stack's top (refs/widen/co-final-product-403/last, bc4a5024c) holds the base's form of that row and of gates/release.py, so the replay is clean. The file is still outside the unit's lines.",
+    "proposed_resolution": "The orchestrating session chooses one of two. (a) Add the path line `co-final-product-396  hunk next/tests/unit/release_breaks.json` to rewrite/plans/widen/wave-3/paths.txt and keep the re-anchor as it stands. (b) Restore next/tests/unit/release_breaks.json to the base byte for byte, and in gates/release.py::version_of keep the anchor line standing while it still reads the shared helper: `closed = released(root, repo=repo)`, then `baseline_named = bool(closed) or not first_release_waits(root, record, repo=repo)` directly above the unchanged line `    if not closed and not baseline_named and file_version and file_version != \"0.0.0\":`. Under (b), the rows cfp396-shared-wait-false and baseline-named-guard-dropped must each be measured red again by their tests, through the breaks tool on both tables.",
+    "packages": ["W7"],
+    "on_slice_path": false
+  }
+]

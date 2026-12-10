@@ -504,8 +504,7 @@ key = "release.version_files"
 type = "array of tables"
 default = "[]"
 owner = "pipeline"
-init = "detected"
-meaning = "Detected by vsdd init; e.g. [{ path = \"Cargo.toml\", key = \"package.version\" }]"
+meaning = "Set by code while empty from a manifest [paths] names; an emptied list reads as unset"
 
 [[config_key]]
 key = "release.changelog"

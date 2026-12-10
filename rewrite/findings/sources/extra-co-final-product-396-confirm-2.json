@@ -1,0 +1,42 @@
+[
+  {
+    "id": "co-final-product-396-C2-1",
+    "origin": "co-final-product-396, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "problem": "Caused by this pass's fix of ORCH-644 part (1). _evaluate (line 695) appends 'release.version_files is not set by code: <why>' to the plan's `waited` list. Until now that list held only the held-back [paths].source sentence. state/status_readiness.py::_waited reads any non-empty `waited` as that hold-back: it emits the problem `readiness_source_waits`, text 'the toolchain file's plan holds a line back: ...', with a fix about the planned source globs. Measured in a scratch tree of the mark (sup.make, toolchain [paths] manifests named, spec approved, toolchain_apply, then status_readiness.checks): a pyproject.toml with dynamic = [\"version\"] gives readiness_source_waits 'the toolchain file's plan holds a line back: release.version_files is not set by code: pyproject.toml declares a dynamic version: the release cannot write it', with the fix 'a regular file the planned globs name that no class above claims ... makes the next survey apply the line ...'. A Cargo workspace root ([workspace.package] version, no [package]) gives the same row with 'Cargo.toml holds no version string at package.version'. A static pyproject gives no row. Nothing is held back: the version line was never planned. No survey and no file a person can add clears the row, so it stands on every `vsdd status` of such a project and points a person or an agent at source globs. rewrite/spec/commands/status.md says this row is the [paths].source line's alone. On the path of ordinary use: an ingested Python project with a dynamic version (hatch-vcs, setuptools-scm), or a Cargo or npm workspace root, then `vsdd status`.",
+    "proposed_resolution": "In state/toolchain.py::_evaluate, carry the why on a key of the plan's answer of its own (for example `unset_why`, list or string), set through _result and carried by toolchain_plan, planned_lines and toolchain_apply ('applied' included). `waited` then holds the [paths].source sentence alone again. Update test_the_plan_says_why_nothing_was_set and test_the_commented_empty_line_applies_the_rest_and_says_why to read the new key. Add a test in tests/unit/test_co_final_product_396_round.py: in the dynamic-version world and the Cargo workspace-root world, status_readiness.checks(root, None, None) holds no readiness_source_waits row while toolchain_plan still answers the why on the new key; in a world whose source line waits, the row stands. Break row: the why appended to `waited` again. If the status should also print the version why, that is a row of its own with a true fix, in state/status_readiness.py and commands/status.md, which are not this unit's files.",
+    "packages": ["S1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "co-final-product-396-C2-2",
+    "origin": "co-final-product-396, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+    "problem": "Caused by this unit's new code. gates/release.py::_version_files_by_code calls _traceback(rel.ctx, exc) at lines 1310 and 1324, but _traceback(rel, exc) expects the Rel and reads rel.ctx.log. The call therefore reads ctx.ctx, the AttributeError is swallowed by _traceback's own `except Exception: pass`, and no traceback of a by-code fault or of a failed note is ever logged. Measured in a scratch tree of the mark: with toolchain.set_version_files monkeypatched to raise RuntimeError('cfm-by-code-fault-marker'), vsdd.gates.release.work(ctx) answers ok/published, ctx.log (643 bytes) does not hold the marker, and no file under the project root holds it. test_a_by_code_fault_leaves_the_release_published says in its docstring that 'the record carries the traceback' and asserts nothing of it. Part (2), found beside it and older than this unit: _work_hub's crash branch (line 990) makes the same call, so a hub member's part crash is not logged either.",
+    "proposed_resolution": "In gates/release.py, write _traceback(rel, exc) at both places in _version_files_by_code, and at line 990 of _work_hub (same rule, same file). In test_a_by_code_fault_leaves_the_release_published, assert that rcp.job_of(...).log (or the job's log) holds 'the by-code fault' after the run. Break row: rel.ctx restored at line 1310.",
+    "packages": ["W7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-396-C2-3",
+    "origin": "co-final-product-396, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+    "problem": "Caused by this pass's fix of C1-1. The approved-commit reader in _version_files_by_code (line 1305) raises OSError(f\"{path}: not readable at the approved commit: {exc}\"). detection.version_files then prefixes the same path again (whys.append(f\"{below}: {exc}\")). The release note names the file twice and carries git's raw text. Measured in a scratch tree (manifest on disk, not at the approved commit): 'no version file is configured: pyproject.toml: pyproject.toml: not readable at the approved commit: git show 97b7082e...:pyproject.toml exited 128: fatal: path 'pyproject.toml' exists on disk, but not in '97b7082e...''. The release itself publishes with the key empty, as it should.",
+    "proposed_resolution": "In gates/release.py::_version_files_by_code's at_approved, raise OSError(\"not readable at the approved commit\") without the path and without git's text; the detection names the path once. Test in the round file: the world above, where the note reads exactly 'no version file is configured: pyproject.toml: not readable at the approved commit'. Break row: the path put back into the message.",
+    "packages": ["W7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-396-C2-4",
+    "origin": "co-final-product-396, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/co_final_product_396_breaks.json",
+    "problem": "Caused by this pass's fix of C1-4. The row cfp396-dedup-dropped replaces seen.setdefault(path, one) with keys '<n>:<path>'. That changes the answer's paths as well, so the row turns test_the_detection_counts_a_file_once_and_stops_at_two_candidates red at its first world: measured, entries [{'key': 'version', 'path': '2:c/package.json'}]. That world's answer does not depend on the de-duplication. The row's red therefore does not show that the de-duplication is held. It is held: my break, which walks the hits without de-duplication but keeps their true paths (old `    for below, one in seen.items():`, new `    for below, one in [(o.relative_to(root).as_posix(), o) for o in hits]:`), turned the test's second world red with 'two manifests hold a version (pyproject.toml, pyproject.toml)'.",
+    "proposed_resolution": "Re-anchor the row cfp396-dedup-dropped (its old and new only; its id, why and tests stay): old `    for below, one in seen.items():` in next/plugins/vsdd-factory/py/vsdd/state/detection.py, new `    for below, one in [(o.relative_to(root).as_posix(), o) for o in hits]:`. Measure it red at the second world before keeping it.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  }
+]

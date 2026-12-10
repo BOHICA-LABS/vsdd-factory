@@ -72,6 +72,50 @@ def release_files(config) -> tuple[str, ...]:
 # ------------------------------------------------------------- the version ---
 
 
+#: The manifests whose version the release's own readers and writers serve
+#: (ORCH-644): the manifest's file name -> the dotted key. The one home of
+#: the three pairs — the detection
+#: (:func:`..state.detection.version_files`) names no manifest this table
+#: does not hold, and this table names no kind :func:`read_version` and
+#: :func:`write_version` refuse. Which of the three holds its version as a
+#: string the write replaces is read per file, by
+#: :func:`version_key_of`: a manifest whose version a build tool computes
+#: (a pyproject ``[project] dynamic`` entry) stands in this table and
+#: yields no answer of its own.
+MANIFEST_VERSION_KEYS = {
+    "pyproject.toml": "project.version",
+    "Cargo.toml": "package.version",
+    "package.json": "version",
+}
+
+
+def version_key_of(text: str, name: str) -> tuple[str | None, str]:
+    """The dotted version key the manifest kind ``name`` serves, read out of
+    the file's ``text``: ``(key, "")`` when the version stands in the file
+    as a string the release's own readers and writers take
+    (:func:`read_version`, :func:`write_version`); ``(None, why)`` when it
+    does not. A version a build tool computes is named as such, never
+    guessed (ORCH-644: a manifest with a dynamic version sets nothing and
+    says why)."""
+    key = MANIFEST_VERSION_KEYS.get(name)
+    if key is None:
+        return None, f"{name} is no manifest the release writes the version of"
+    suffix = "." + name.rsplit(".", 1)[-1] if "." in name else ""
+    try:
+        data = _parse(text, {"path": name, "key": key}, suffix, name)
+    except ReleaseFileError as exc:
+        return None, str(exc)
+    value = _dighed(data, key)
+    if name == "pyproject.toml" and not isinstance(value, str):
+        declared = _dighed(data, "project.dynamic")
+        if isinstance(declared, list) and "version" in declared:
+            return None, (f"{name} declares a dynamic version: the release "
+                          "cannot write it")
+    if not isinstance(value, str):
+        return None, f"{name} holds no version string at {key}"
+    return key, ""
+
+
 def _open(text: str, entry: dict, suffix: str):
     """The parsed document of a version file; a ``None`` document means the
     whole file is the version (no ``key``)."""

@@ -1728,5 +1728,25 @@
    "tests/unit/test_co_final_product_343_round.py::test_green_judge_names_a_collection_fault"
   ],
   "why": "co-final-product-388-C1-2: the in-place branch of ::_attempt_roots is dropped and an attempt whose platform folder stands is answered from the home's session folders -- over an empty home, none -- so the collection's refusal of an entry of mode 000 in attempt 7's platform is named by no entry again and the bare report keeps the repr: the in-place placement test and the 343 round test, both params, must fail."
+ },
+ {
+  "id": "B174",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "        if key == \"release.version_files\":",
+  "new": "        if False:",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_config_by_code_passes_the_key_the_product_sets"
+  ],
+  "why": "co-final-product-396-C1-2 (T3): the judge's branch for the key the product sets by code is dropped -- the world J1's judge refuses a correct run with 'release.version_files is not a key of the four code tables', and the other-value world's own text is lost."
+ },
+ {
+  "id": "B175",
+  "file": "next/tests/e2e/proofs/green_checks.py",
+  "old": "            if not _unset_in_first_commit(key, before.get(key, _MISSING)):\n                return PB.Result(\"config_by_code\", \"low touch\", False,\n                                 f\"{key} was already set in the first commit\")",
+  "new": "            if False:\n                return PB.Result(\"config_by_code\", \"low touch\", False,\n                                 f\"{key} was already set in the first commit\")",
+  "tests": [
+   "tests/unit/test_proof_green_checks.py::test_config_by_code_refuses_a_persons_first_commit_value"
+  ],
+  "why": "co-final-product-396-C1-2 (the ruled condition's other side): the first-commit guard out of the key the product sets by code -- a person's first-commit value replaced by the detection's answer passes, and the run's own text is lost"
  }
 ]

@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-final-product-396-C1-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Unchanged, and rightly not this unit's to change: next/tests/e2e/proofs/green_checks.py is outside co-final-product-396's lines, and git diff ded76e02 shows no change to it. _check_config_by_code (line 858) still reads tables = (\"commands\", \"commands.env\", \"paths\", \"flags.approved\"), so it still fails 'release.version_files is not a key of the four code tables' wherever the toolchain's application now sets the key by code (the proof's own world: [paths] manifests = [\"pyproject.toml\"] and a static scaffold version). This is left for E3 as left-for-builder. Rule to build: in green_checks.py::_check_config_by_code, accept release.version_files as a code key when it was unset in the first commit and now equals vsdd.state.detection.version_files(project, toolchain [paths].manifests)[0], and fail any other value with its own text. Test in tests/unit/test_proof_green_checks.py: the proof's world passes, and a different value fails with that text. Break row: drop the branch.",
+    "where": "next/tests/e2e/proofs/green_checks.py"
+  }
+]

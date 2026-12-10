@@ -333,8 +333,8 @@
  {
   "id": "baseline-named-guard-dropped",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
-  "old": "    if not closed and not baseline_named and file_version and file_version != \"0.0.0\":",
-  "new": "    if not closed and file_version and file_version != \"0.0.0\":",
+  "old": "    if (first_release_waits(root, record, repo=repo) and file_version\n            and file_version != \"0.0.0\"):",
+  "new": "    if not released(root, repo=repo) and file_version \\\n            and file_version != \"0.0.0\":",
   "tests": [
    "tests/unit/test_release_work.py::test_version_examples"
   ],

@@ -30,7 +30,9 @@ when two are open) ([[table:preconditions]]).
   idempotent command that does the next missing part each time it is run. The command is asked once
   a run: one call runs every part to an error, a wait or the end.
 - Does: prepare — the release steps from `[release]` in project configuration, which are the version
-  (computed from the route, by [[command:release]]'s rule) written to `version_files`, the change
+  (computed from the route, by [[command:release]]'s rule) written to `version_files` (while the
+  version files stand empty, one is set by code from the manifest the configuration names, at the
+  release's start — [[command:release]]'s rule), the change
   log (rendered from the delivered stories), and the release branch or pull request; it ends with
   the check that the only changes since the approved commit are release files. Publish: tag, publish,
   and for a critical bug fix the merge of `hotfix/<version>` back into the integration branch, which

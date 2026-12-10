@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import os
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path, PurePosixPath
 
 from ..state import gitrun
@@ -505,8 +505,10 @@ def version_of(root, config, cycle: dict, approved: str, *, repo: str = "",
     released) whose file holds a version above ``0.0.0`` takes it as it
     stands. At a hub the released versions are the member's own
     (``release.repos.<name>.done.version`` of each closed cycle), and the
-    version file is read in the member's repository. A change of this rule
-    changes this function alone."""
+    version file is read in the member's repository. The first-release
+    rule's two conditions — no released cycle, no named baseline — are
+    :func:`first_release_waits`'s, the one helper the plan's seat reads
+    too (ORCH-2063): a change of the rule is made there and holds here."""
     record = cycle or {}
     if str(record.get("kind", "") or "") == "hotfix":
         from ..state import worktrees
@@ -531,8 +533,8 @@ def version_of(root, config, cycle: dict, approved: str, *, repo: str = "",
                                   "own; run /vsdd-factory:verify")
     closed = released(root, repo=repo)
     file_version = _file_version(root, config, approved, home=home)
-    baseline_named = bool(str(record.get("baseline", "") or ""))
-    if not closed and not baseline_named and file_version and file_version != "0.0.0":
+    if (first_release_waits(root, record, repo=repo) and file_version
+            and file_version != "0.0.0"):
         _check_groups(file_version)
         return file_version  # a first release takes the file's version as it stands
     base = closed[0][0] if closed else (file_version or "0.0.0")
@@ -591,6 +593,40 @@ def released(root, *, repo: str = "") -> list[tuple[str, str]]:
         found.append((key, version, entry.name))
     found.sort(key=lambda one: one[0], reverse=True)
     return [(version, cycle_id) for _key, version, cycle_id in found]
+
+
+def first_release_waits(root, record: dict | None = None, *, repo: str = "") -> bool:
+    """(T4, ORCH-2063) the two conditions of :func:`version_of`'s
+    first-release rule — no released cycle stands in the store, and the
+    open cycle names no baseline — read by the one helper both seats of
+    the by-code version-file set call, never spelled twice. ``record`` is
+    the release's own cycle record where a seat holds one; without it the
+    first open cycle of the store is read."""
+    if released(root, repo=repo):
+        return False
+    if record is None:
+        from ..state.cycles import cycles_open
+
+        open_cycles = cycles_open(root)
+        record = open_cycles[0] if open_cycles else {}
+    return not bool(str(record.get("baseline", "") or ""))
+
+
+def newest_released(root, *, repo: str = "") -> str:
+    """The highest version a closed cycle released in this store, or
+    ``""`` (the plan's seat's yardstick of (N5))."""
+    found = released(root, repo=repo)
+    return str(found[0][0]) if found else ""
+
+
+def version_above(value: str, base: str) -> bool:
+    """Whether the version ``value`` sorts above ``base`` (N5): a manifest
+    above the version the release computes is left alone, never written
+    down by a key the person did not set."""
+    try:
+        return _key_of(value) > _key_of(base)
+    except (AttributeError, TypeError, ValueError):
+        return False
 
 
 def _file_version(root, config, approved: str, *, home=None) -> str:
@@ -729,6 +765,11 @@ def _work(rel: Rel) -> dict:
     approved = approval(rel.root, rel.cycle)
     if not approved.ok:
         return result("", ok=False, error=approved.error)
+    # ORCH-644, the release's start (co-final-product-396-C1-1): the by-code
+    # set runs before the version is first read — a part later, the version
+    # and the tag are memos of the configuration the release came in with.
+    # The fresh Rel with its config goes to every part.
+    rel = _version_files_by_code(rel)
     for name, work_str in PARTS:
         fn = _resolve(work_str)
         try:
@@ -982,7 +1023,7 @@ def _work_hub(rel: Rel) -> dict:
                 return _hub_failed(done, state_last,
                                    f"{name}: the store refused ({code}): {exc}")
             except Exception as exc:  # noqa: BLE001 - one broad except (5.1)
-                _traceback(rel.ctx, exc)
+                _traceback(rel, exc)
                 return _hub_failed(done, state_last,
                                    f"{name}: part {part_name} crashed: {exc!r}")
             if step.done:
@@ -1245,7 +1286,9 @@ def _preflight(rel: Rel) -> None:
     commit — the faults of the content are answered here, not inside the
     commit part after ``release.approved`` is written (WR-release-4) — and
     no path may pass through a symbolic link or leave the tree
-    (WR-release-18)."""
+    (WR-release-18). The by-code detection of the version files has run at
+    the work's start (ORCH-644, before the version was first read); the
+    checks read the configured files as they now stand."""
     _check_relative(str(rel.config.get("release", "changelog")
                         or _default("release", "changelog")))
     for raw in list(rel.config.get("release", "version_files") or ()):
@@ -1266,6 +1309,139 @@ def _preflight(rel: Rel) -> None:
     if log_path:
         _check_no_symlink_at(rel.git, rel.A, log_path)
     rel.tag  # the format's own refusal
+
+
+def _version_files_by_code(rel: Rel) -> Rel:
+    """ORCH-644, at the release's start: when no version file is configured,
+    the manifest the configuration's own ``[paths].manifests`` names is
+    offered by code — the key set into ``factory.toml`` by the toolchain's
+    own measured write, and the release reads it from now on. The offer
+    runs before the version is first read (the work's head, not a part's:
+    the version and the tag are memos of the configuration the release came
+    in with), and only while the release is not begun — a recorded version
+    stands, whatever the key reads now. On the set, the Rel is built anew
+    with the fresh configuration and no carried memo. The candidates are
+    read at the approved commit, the ground the release's own checks read.
+    Where the answer is not one (a dynamic version, two candidates),
+    nothing is set and the why is said once, on the release's own record.
+    The set waits before a first release (T4, ORCH-2063): while
+    :func:`first_release_waits` holds — no released cycle, no named
+    baseline — nothing is set and the note says that the first release's
+    version is not taken from a manifest by code. A manifest whose version
+    at the approved commit is above the version the release computes is
+    left alone, the why said once ((N5)): no file of a person's is written
+    down to a lower version by a key they did not set.
+    A manifest whose text at the approved commit is no UTF-8 text sets
+    nothing (ORCH-2165): the reader refuses it, the why names the path and
+    says that alone, and the release publishes as on the base
+    (test_the_release_takes_no_manifest_that_is_no_utf8_text). The
+    detection's call, the first-release wait and the reads of the manifest
+    above stand inside the step's broad except as the set's own work does:
+    a fault lands in the job's log and the release goes on untouched
+    (ORCH-2166, test_a_detection_fault_is_logged_and_no_gate).
+    A member's part keeps the closure and the config it came in with: the
+    member is a repository of its own, whose surveys hold its key. The
+    by-code side is no release's gate: a refusal or a fault of it leaves
+    the release as it stood, the empty key being lawful."""
+    if rel.repo:
+        return rel
+    if str(rel.release.get("version", "") or ""):
+        return rel  # begun: the version stands, the parts read it recorded
+    if list(rel.config.get("release", "version_files") or ()):
+        return rel  # a person's key: the release reads it as it landed
+    from ..state import toolchain as _toolchain
+    from ..state.detection import version_files as _detect
+    from ..state.toolchain import FIRST_RELEASE_WHY
+
+    def at_approved(path: str) -> str:
+        try:
+            text = gitrun.git(rel.git, "show", f"{rel.A}:{path}")
+        except gitrun.GitError as exc:
+            # (T6, co-final-product-396-C2-3): the path and git's own text
+            # are named by this raise's caller — here the unreadability
+            # alone is said, so the note names the path once.
+            del exc
+            raise OSError("not readable at the approved commit") from None
+        try:
+            text.encode("utf-8")
+        except UnicodeEncodeError as enc:
+            # (T1, ORCH-2165): git's answer is decoded leniently and the
+            # release's own writer reads the file strictly, so a manifest
+            # whose text holds lone surrogates sets nothing: the why says
+            # that alone, and the release publishes as on the base
+            # (test_the_release_takes_no_manifest_that_is_no_utf8_text).
+            del enc
+            raise OSError("is no UTF-8 text at the approved commit") from None
+        return text
+
+    try:
+        manifests = list(rel.config.get("paths", "manifests") or ())
+    except (AttributeError, KeyError, TypeError):
+        manifests = []
+    try:
+        candidates, _unused = _detect(rel.root, manifests, reader=at_approved)
+        # (T4, ORCH-2063): the by-code set waits before a first release — the
+        # first release's version is the release's own.
+        if candidates and first_release_waits(rel.root, rel.cycle_record):
+            try:
+                _note(rel, f"no version file is configured: {FIRST_RELEASE_WHY}")
+            except Exception as exc:  # noqa: BLE001 - one broad except (5.1): no gate
+                _traceback(rel, exc)
+            return rel
+        if candidates:
+            # (N5): a manifest above the version the release computes is left
+            # alone, the why said once — no file of a person's is written down
+            # to a lower version by a key they did not set. The yardstick is
+            # the release's own version where the by-code set cannot move it
+            # (a released cycle's raise, a hotfix's id): where a named
+            # baseline alone stands, the set lifts the version the release
+            # computes, and no down-write can follow.
+            record = dict(rel.cycle_record or {})
+            protective = bool(released(rel.root, repo=rel.repo)) or \
+                str(record.get("kind", "") or "") == "hotfix"
+            if protective:
+                try:
+                    computed = version_of(rel.root, rel.config, record,
+                                          rel.A, repo=rel.repo)
+                except _files.ReleaseError:
+                    computed = ""
+                try:
+                    value = _files.read_version(
+                        at_approved(candidates[0]["path"]), candidates[0])
+                except (OSError, UnicodeDecodeError, ValueError,
+                        _files.ReleaseFileError):
+                    value = ""
+                if value and computed and version_above(value, computed):
+                    try:
+                        _note(rel, f"no version file is configured: the "
+                                   f"manifest's version {value} is above the "
+                                   f"version the release computes ({computed}):"
+                                   " the file is left alone")
+                    except Exception as exc:  # noqa: BLE001 - one broad except (5.1): no gate
+                        _traceback(rel, exc)
+                    return rel
+    except Exception as exc:  # noqa: BLE001 - one broad except (5.1): no gate
+        _traceback(rel, exc)
+        return rel
+    try:
+        answer = _toolchain.set_version_files(rel.root, reader=at_approved)
+    except Exception as exc:  # noqa: BLE001 - one broad except (5.1): no gate
+        _traceback(rel, exc)
+        return rel
+    if answer.get("state") == "applied":
+        from ..config import load as _load_config
+
+        fresh = _load_config(Path(rel.root) / ".factory" / "factory.toml")
+        # no carried memo: the version and the tag of the configuration the
+        # release came in with never reach the parts
+        return replace(rel, config=fresh, _cache={})
+    why = str(answer.get("why", "") or "")
+    if why:
+        try:
+            _note(rel, f"no version file is configured: {why}")
+        except Exception as exc:  # noqa: BLE001 - one broad except (5.1): no gate
+            _traceback(rel, exc)
+    return rel
 
 
 def _check_no_symlink_at(root, at: str, path: str) -> None:

@@ -185,7 +185,8 @@ sweeps = []                          # empty means every sweep that applies; or 
 fixes_per_run = 10
 
 [release]                            # detected by vsdd init; run by vsdd release
-version_files = []                   # e.g. [{ path = "Cargo.toml", key = "package.version" }]
+version_files = []                   # while empty, set by code from a manifest at the release's start
+                                     # an emptied list reads as unset; e.g. [{ path = "Cargo.toml", key = "package.version" }]
 changelog = "CHANGELOG.md"
 tag_format = "v{version}"
 publish = []                         # commands, e.g. ["cargo publish"]

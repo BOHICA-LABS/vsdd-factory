@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-final-product-396-C1-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Part (1) is fixed and held: the world version_files_a with ::test_config_by_code_refuses_a_persons_first_commit_value stands directly behind the J1 test, and row B175 is red by it (by hand: 1 failed, 1 passed; the breaks tool on the whole judge table: 168 of 168 held; my own break `_unset_in_first_commit(key, _MISSING)` is red by the same test). Part (2) is half done: the fixture comment in ::_project is corrected, but the docstring of ::test_config_by_code_passes_the_key_the_product_sets (test_proof_green_checks.py lines 2510-2514) still says 'standing before the application, so the application writes `release.version_files`', which is false on this tree (the application waits, (T4)). The fixer's account says the docstring was corrected; the diff c069d465..9f67efc1 changes no line of that docstring.",
+    "where": "next/tests/unit/test_proof_green_checks.py"
+  }
+]

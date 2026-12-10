@@ -1,0 +1,42 @@
+[
+  {
+    "id": "co-final-product-396-r2-C1-1",
+    "origin": "co-final-product-396-r2, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py::_version_files_by_code",
+    "problem": "Caused by this pass's fix of ORCH-2063, and a stop of (N7) (`a release ... whose ... record differs from the base's in a project whose key a person set`). _version_files_by_code now runs the detection at the approved commit, the first-release wait and the (N5) check BEFORE anything asks whether release.version_files already holds a value. The key's own check is the first line of toolchain.set_version_files, which now comes after both early returns. So in a project whose person set the key, the release writes into release.notes a line that neither the base (no by-code set at all) nor `since` 2dc5258c (set_version_files answers current with no why, so no note) ever wrote. The line is false. Measured through rcp.work in a scratch export of the mark, [paths].manifests = [\"pyproject.toml\"] in every world: W1, sb.make (no released cycle, no baseline), the person's key [{path=\"VERSION\"}], pyproject.toml at 2.0.0: published 1.2.0 as on the base, but notes = [\"no version file is configured: the first release's version is not taken from a manifest by code\"]. W2, sup.make (released 1.2.0), the person's key [{path=\"pyproject.toml\", key=\"project.version\"}], pyproject.toml at 5.0.0: published 1.3.0, and the release commit writes pyproject.toml down to 1.3.0 by the person's own key (the release's landed rule, as on the base), while notes = [\"no version file is configured: the manifest's version 5.0.0 is above the version the release computes (1.3.0): the file is left alone\"]. That note is false twice: a version file is configured, and the file is not left alone. W4, as W2 but the person's key names VERSION: the same false `no version file is configured` note. No test catches it: test_the_release_start_replaces_no_persons_value uses a manifest of 1.2.0, under the computed 1.3.0, and asserts no notes. On the path of ordinary use: a person configures release.version_files by hand (the ordinary way), `vsdd init` has written [paths].manifests for the tree's manifest, and the person runs /vsdd-factory:release.",
+    "proposed_resolution": "In gates/release.py::_version_files_by_code, return rel before the detection, the wait and the (N5) check whenever release.version_files holds a value: `if list(rel.config.get(\"release\", \"version_files\") or ()): return rel`, the same reading set_version_files makes. Better, move the wait and the (N5) decision into toolchain.set_version_files after its key and hub checks, under the same lock, passed in as a callable, so that one reading of old_data decides. Tests in test_co_final_product_396_round.py: W1 and W2 above through rcp.work, each asserting that release.notes hold no line beginning `no version file is configured` and that the version, the tag, the release commit's changed files and the person's key equal the base's (W1: 1.2.0, CHANGELOG.md alone; W2: 1.3.0, pyproject.toml at 1.3.0). Add one break row that takes the new key check out, red by those tests.",
+    "packages": ["W7"],
+    "on_slice_path": true
+  },
+  {
+    "id": "co-final-product-396-r2-C1-2",
+    "origin": "co-final-product-396-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py::set_version_files; next/tests/unit/test_co_final_product_396_round.py::test_the_hub_sets_nothing_by_code",
+    "problem": "(1) The hub guard (T1) added to set_version_files is reached by no test. With `            if _is_hub(old_data):` -> `            if False:`, test_co_final_product_396_round.py, test_hub_deliver_release.py and test_hub_state_misc.py answer 60 passed. The product never calls set_version_files at a hub: gates/release.py::_work returns _work_hub before _version_files_by_code, and a member's Rel returns at `if rel.repo`. So only a direct call reaches the branch. (2) test_the_hub_sets_nothing_by_code asserts only `\"api-\" in answer[\"version\"] and \"web-\" in answer[\"version\"]`, where the ruling's DONE WHEN asks for the base's versions.",
+    "proposed_resolution": "Add a direct test in test_co_final_product_396_round.py: on the hub world of test_the_hub_sets_nothing_by_code (pyproject.toml at the hub's root, [paths].manifests naming it), toolchain.set_version_files(hub) answers {\"state\": \"current\", \"entry\": None, \"why\": \"\"} and factory.toml stays byte for byte the same. Add a break row (`if _is_hub(old_data):` -> `if False:`), red by that test. In test_the_hub_sets_nothing_by_code, pin the version words the base answers in that world, measured on an export of the base.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-396-r2-C1-3",
+    "origin": "co-final-product-396-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py::_work_hub (the crash branch)",
+    "problem": "Part (2) of co-final-product-396-C2-2: _work_hub's crash branch now hands _traceback the release, but no test reads the job's log for a member part's crash. Reverting it by hand to `_traceback(rel.ctx, exc)` turns nothing red: test_co_final_product_396_round.py and test_hub_deliver_release.py answer 54 passed. The ruling asked for one break row, the by-code one, and that row (cfp396-traceback-rel-ctx) is held. The hub's part of the same fix has no guard.",
+    "proposed_resolution": "Add a test in test_hub_deliver_release.py or in the round file: monkeypatch one part's work so that a member's part raises RuntimeError('<marker>'). The hub release then answers ok false with `<member>: part <part> crashed: ...`, and the job's log (.factory/local/jobs/<key>.log) holds the marker and `Traceback`. Add a break row `_traceback(rel, exc)` -> `_traceback(rel.ctx, exc)` at the crash branch, red by that test.",
+    "packages": ["W7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-396-r2-C1-4",
+    "origin": "co-final-product-396-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_396_round.py; next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+    "problem": "Three small things in this pass's lines. (1) `uv run --no-sync ruff check --no-cache` (default rules) reports F841 at test_co_final_product_396_round.py:457:5: `head` is assigned and never used in ::test_the_version_memo_does_not_cross_the_by_code_set, a line new in this pass. The file is new against the base, and the unit is wave 3. (2) gates/release.py::_version_files_by_code imports the underscore name `_FIRST_RELEASE_WHY` from state/toolchain.py, another module's private name ([K8], one home). (3) version_of still spells the two first-release conditions itself (`closed = released(...)`, `baseline_named = ...`), beside first_release_waits, which the ruling says reads them `never spelled twice`. This is a second definition that agrees today, and version_of's docstring still says `A change of this rule changes this function alone`.",
+    "proposed_resolution": "(1) Drop the unused assignment: call rcp._deliver_story(root) without a name. (2) Make the sentence a public name (FIRST_RELEASE_WHY in state/toolchain.py, or held in gates/release.py beside first_release_waits) and import that. (3) Have version_of read the two conditions through first_release_waits(root, record, repo=repo), keeping its file_version test, and update its docstring. Hold that with the existing cfp396-* rows and test_the_primordial_* tests, plus one break row on the shared condition.",
+    "packages": ["W7", "S1"],
+    "on_slice_path": false
+  }
+]

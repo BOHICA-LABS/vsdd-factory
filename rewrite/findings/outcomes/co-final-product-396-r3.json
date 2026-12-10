@@ -1,0 +1,26 @@
+[
+  {
+    "id": "ORCH-2165",
+    "outcome": "fixed",
+    "what_was_done": "In next/plugins/vsdd-factory/py/vsdd/gates/release.py::_version_files_by_code the reader ::at_approved now answers a manifest's text only where it is UTF-8 text at the approved commit: git's leniently (surrogateescape) decoded answer is encoded back strictly, and a UnicodeEncodeError is refused as OSError('is no UTF-8 text at the approved commit'); the detection takes a reader's refusal for one miss and says the why with the path, so nothing is set, the note 'no version file is configured: <path>: is no UTF-8 text at the approved commit' is said once, release.version_files stands empty, and the release publishes as on the base. The Latin-1 byte is built at the run, from a bytes literal with a \\xe9 escape in the test (the test file itself holds no byte that is not UTF-8 text); nothing is typed into a file as text. Red first on `since`: the new test failed at ok false with 'part commit crashed'; behind the cure the answer, the version (1.3.0), the tag (v1.3.0) and the release commit's changed files are the base's, the key stands empty and the note is said, for a package.json and a pyproject.toml world. New test test_the_release_takes_no_manifest_that_is_no_utf8_text and one new break row cfp396-utf8-refusal-gone (the refusal out of ::at_approved), red by its own test.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py::_version_files_by_code (::at_approved); test next/tests/unit/test_co_final_product_396_round.py::test_the_release_takes_no_manifest_that_is_no_utf8_text; row next/tests/unit/co_final_product_396_breaks.json cfp396-utf8-refusal-gone"
+  },
+  {
+    "id": "ORCH-2166",
+    "outcome": "fixed",
+    "what_was_done": "In the same function the detection's call, the first-release wait and the reads of (N5) now stand inside the step's broad except: the span from the detection's call to the (N5) reads is wrapped in one try whose except writes the fault to the job's log by ::_traceback(rel, exc) and returns the release untouched; the set's own try, the order of the checks, the two notes and every answer stay as on `since`. Red first on `since`: the new test failed with 'the release crashed: RuntimeError(\"the detection's fault\")'; behind the cure the release is published with the base's version (1.3.0) and tag (v1.3.0), the key empty, and the job's log holds the marker and 'Traceback' (monkeypatch on vsdd.state.detection.version_files, through the real release work). New test test_a_detection_fault_is_logged_and_no_gate and one new break row cfp396-detection-call-outside-except (the detection's call back outside the except), red by its own test. Rows whose anchor the change moved, anchored again by their old and new alone (id, why and tests as they stand): cfp396-release-first-release-wait-gone, cfp396-n5-protective-check-gone.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py::_version_files_by_code; test next/tests/unit/test_co_final_product_396_round.py::test_a_detection_fault_is_logged_and_no_gate; row next/tests/unit/co_final_product_396_breaks.json cfp396-detection-call-outside-except"
+  },
+  {
+    "id": "co-final-product-396-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "Its open part alone: the docstring of next/tests/unit/test_proof_green_checks.py::test_config_by_code_passes_the_key_the_product_sets now says what the fixture does. Before: 'a manifest named by the toolchain and standing before the application, so the application writes `release.version_files`'. After: 'a manifest named by the toolchain and standing before the application, while the application itself waits before a first release: the key is placed as the release's start places it once a released cycle stands'. Words alone; the test's body does not move. The seal's record, in one sentence: the early return for a person's key stands as built because the second fixer of the last run built it over the first confirmer's stop co-final-product-396-r2-C1-1 -- a stop is returned to the orchestrating session and is never an ordinary open entry -- and (N3) rules it in as built; this pass did not touch it.",
+    "where": "next/tests/unit/test_proof_green_checks.py::test_config_by_code_passes_the_key_the_product_sets (the docstring alone)"
+  },
+  {
+    "id": "co-final-product-396-r2-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "Nothing moved, as the ruling (T4) holds: the row baseline-named-guard-dropped of next/tests/unit/release_breaks.json stays exactly as the second fixer anchored it (its `old` on the two-line first_release_waits guard in ::version_of, its `new` the released-root form), the path line the orchestrating session added before the cut (hunk next/tests/unit/release_breaks.json, 15:51 on 2026-12-09) now names the file, and no other line of that table changed. Checked: the row's old text stands exactly once in the patched gates/release.py, and test_release_work.py::test_version_examples passes on the round's line.",
+    "where": "next/tests/unit/release_breaks.json row baseline-named-guard-dropped (kept as anchored, under the added path line)"
+  }
+]

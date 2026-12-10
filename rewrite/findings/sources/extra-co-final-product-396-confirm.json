@@ -1,0 +1,52 @@
+[
+  {
+    "id": "co-final-product-396-C1-1",
+    "origin": "co-final-product-396, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+    "problem": "Caused by the fix. At the release's start the key is set after the version has been computed. part_commit reads rel.tag (and so rel.version, memoised in Rel._cache) at its first line, before _preflight runs _version_files_by_code. replace(rel, config=fresh) carries the same _cache, so the version stays the one computed with no version file. For a first release (no baseline, none released), version_of's rule that a file holding a version above 0.0.0 'takes it as it stands' is skipped, and the commit then WRITES the computed version into the manifest the key now names: a downgrade the product never wrote before. Measured in a scratch tree of the mark: sb.make's primordial project, pyproject.toml version 2.0.0 committed, paths.manifests = [\"pyproject.toml\"] and the key empty (the state the real `vsdd init` leaves on any tree holding a pyproject.toml), route standard. The release answers version 0.1.0 and tag v0.1.0, and `git show <release commit>:pyproject.toml` reads version = \"0.1.0\". The same world with the key set beforehand answers 2.0.0 and leaves the manifest at 2.0.0. With the release-start call removed (the base's behaviour) it answers 0.1.0 and leaves the manifest at 2.0.0. Every ingested project with a versioned manifest whose toolchain names no manifest, or that has no toolchain file, meets this at its first release; a trivial or bugfix first route writes 0.0.1. The reload also reaches part_commit alone: _work's later parts keep the old Rel, against the outcome's 'for the rest of the release'. Beside it: the release start's detection reads the main checkout's files, not the approved commit. A manifest that stands on disk but is absent or different at the approved commit sets a key that _preflight then refuses with M-FILE, so the by-code side gates the release its docstring says it never gates.",
+    "proposed_resolution": "In gates/release.py, run the by-code detection before the version is first read, and only while the release is not begun (release.version not recorded): call _version_files_by_code at the head of part_commit before `tag = rel.tag` (or in _work before the parts loop, for a single project). When it answers applied, build the new Rel with a fresh _cache (no carried version or tag memo), and hand the reloaded Rel to the later parts, so that every part reads one configuration. Read the candidate manifests at the approved commit (git show A:<path>) rather than in the working tree, so the key is set only where the release can read it. Test in next/tests/unit/test_co_final_product_396_round.py: the primordial world above answers version 2.0.0, the tag's tree reads 2.0.0, and the release commit leaves pyproject.toml unchanged; a second world with route trivial. Break rows: the call moved back after rel.tag, and the old _cache carried by replace.",
+    "packages": ["W7"],
+    "on_slice_path": true
+  },
+  {
+    "id": "co-final-product-396-C1-2",
+    "origin": "co-final-product-396, confirmation",
+    "severity": "major",
+    "where": "next/tests/e2e/proofs/green_checks.py",
+    "problem": "Caused by the fix, in a file outside the unit's lines. The green proof's judge config_by_code (_check_config_by_code) fails every changed key outside commands, commands.env, paths and flags.approved. The product now writes release.version_files by code, at the toolchain's application and at the release's start. So in the greenfield proof's own world (the toolchain names manifests = [\"pyproject.toml\"] and the scaffold writes a static version: the world ORCH-644 measured), the judge answers 'release.version_files is not a key of the four code tables' on a correct run. Measured in a scratch tree of the mark: tests/unit/test_proof_green_checks.py's judged(tmp_path) world, with [paths] manifests = [\"pyproject.toml\"] added to its TOOLCHAIN and a pyproject.toml of version 0.1.0 written before toolchain_apply, gives config_by_code ok False with that text. With the checkpoint line removed (break cfp396-toolchain-checkpoint-line-gone) the same world passes. The fixer named the file in its outcome and wrote no finding.",
+    "proposed_resolution": "In green_checks.py::_check_config_by_code, read release.version_files as a code key when it was unset in the first commit and now holds exactly the detection's answer (vsdd.state.detection.version_files over the toolchain's [paths].manifests, read in the project), and fail it otherwise. Test in tests/unit/test_proof_green_checks.py: the world above passes, and a version_files value other than the detection's answer fails with its own text. Break: drop the new branch.",
+    "packages": ["E3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-396-C1-3",
+    "origin": "co-final-product-396, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "problem": "Caused by the fix. The by-code line is placed through _place_one's unset-line pattern, which matches `version_files = []` alone. An unset line with a trailing comment (`version_files = []  # none yet`; the topic page's own sample carries one), an inner blank (`[ ]`) or a multi-line empty array is not matched. The key is then inserted a second time, the candidate does not parse, and the WHOLE application is refused, every other planned line with it. Measured in a scratch tree of the mark: toolchain_apply of sup.make's project with that commented line, a static pyproject.toml and a toolchain naming manifests answers refused 'the placed text does not parse: Cannot overwrite a value ...; set them by hand: [paths] manifests, [release] version_files', and paths.manifests stays []. Without the checkpoint line the same world applies. Every survey then notes that the toolchain could not be applied. The toolchain never names this key, yet a person's line of it now blocks the keys the toolchain does name.",
+    "proposed_resolution": "In state/toolchain.py::_evaluate, keep the version line from blocking the plan. Either place and measure the plan's other lines first and add the version line only when the candidate with it still measures (else leave it out and say why: 'release.version_files cannot be placed by code; set it by hand'), or match this key's unset line with a trailing comment and inner blanks in _unset_line_re. Test in the round file: the commented world applies paths.manifests and says why the key is left. Break: the version line placed unconditionally.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-396-C1-4",
+    "origin": "co-final-product-396, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/detection.py",
+    "problem": "Caused by the fix. detection.version_files stops reading at the second non-candidate (`len(whys) > 1: break`, commented 'the answer is already two'). Manifests [\"a/pyproject.toml\", \"b/pyproject.toml\", \"c/package.json\"], two pyprojects with a dynamic version and one static package.json, answer ([], 'pyproject.toml declares a dynamic version: the release cannot write it') although exactly one candidate stands. One file named twice (a name and a glob that covers it) counts as two: [\"pyproject.toml\", \"*.toml\"] answers 'two manifests hold a version (pyproject.toml, pyproject.toml)'. Both measured in a scratch tree of the mark.",
+    "proposed_resolution": "In detection.version_files, de-duplicate the hits by their path below root (keep the first), and stop only when two candidates are found (len(found) > 1). Test in the round file: the two worlds above answer the one entry. Break rows: the `len(whys) > 1` stop restored, and the de-duplication dropped.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-396-C1-5",
+    "origin": "co-final-product-396, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/detection.py",
+    "problem": "Caused by the fix: guards of the new code that no test reaches. In a scratch tree of the mark, each of three breaks left every named test green. (1) gates/release.py::_version_files_by_code's member skip `if rel.repo: return rel` removed: tests/unit/test_co_final_product_396_round.py with tests/unit/test_hub_deliver_release.py, 36 passed. (2) detection.version_files's .git/.factory exclusion removed: the round file, 8 passed. (3) Its absolute or `..` name refusal removed: 8 passed. The refused and exception branches of state/toolchain.py::set_version_files and gates/release.py::_version_files_by_code are reached by no test either.",
+    "proposed_resolution": "Add to next/tests/unit/test_co_final_product_396_round.py one test per guard, each with a break row: a hub member's release leaves the member's key and the hub root's factory.toml untouched; a manifest glob that reaches .factory/ or .git/ (for example \"**/package.json\" with one file under .factory) sets nothing from it; a manifest named '/abs/pyproject.toml' or '../x/pyproject.toml' sets nothing; a busy flush lock at the release's start leaves the release published with the key empty. Or remove a guard that cannot be reached.",
+    "packages": ["W7", "S1"],
+    "on_slice_path": false
+  }
+]

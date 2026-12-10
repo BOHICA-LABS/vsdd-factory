@@ -247,6 +247,16 @@ def _project(run: Path, faults) -> Path:
         _git(root, "add", "-A")
         _git(root, "commit", "-qm", "the source folder")
     set_keys(root, "delivery", mode="local")
+    if faults.get("version_files_a"):
+        # (co-final-product-396-C1-2, the ruled condition's other side): the
+        # state branch's first commit already holds the person's key. The
+        # run later replaces it with the detection's answer, which the
+        # judge's first-commit guard refuses.
+        set_keys(root, "release",
+                 version_files=[{"path": "VERSION", "key": ""}])
+        _git(root / ".factory", "add", "-A")
+        _git(root / ".factory", "commit", "--amend", "-qm",
+             "the first commit, a person's key set")
     state = root / ".factory" / "specs" / "architecture"
     if not faults.get("no_toolchain"):
         state.mkdir(parents=True, exist_ok=True)
@@ -280,6 +290,14 @@ def _project(run: Path, faults) -> Path:
                     base = base + ('enabled = true\ndecision = "ADR-001"\n'
                                    'source = "existing"\n')
             (state / "toolchain.toml").write_text(base)
+        if faults.get("manifests_named") and not faults.get("toolchain_source") \
+                and not faults.get("toolchain_source_catchall"):
+            # (T3, co-final-product-396-C1-2), world J1's toolchain: the
+            # manifests the by-code detection reads are named before the
+            # approval covers the file.
+            (state / "toolchain.toml").write_text(
+                (state / "toolchain.toml").read_text(encoding="utf-8")
+                + '[paths]\nmanifests = ["pyproject.toml"]\n')
     from tests.e2e.fixtures.load import make_ready
 
     waves = {"w1": ["S-9.01", "S-9.02"]} if faults.get("two_stories") else {"w1": ["S-9.01"]}
@@ -302,8 +320,28 @@ def _project(run: Path, faults) -> Path:
     if applied_ok:
         from vsdd.state import toolchain as TC
 
+        if faults.get("manifests_named"):
+            # (T3, co-final-product-396-C1-2), the world J1: a manifest the
+            # toolchain names standing before the application, so the key
+            # is placed as the release's start would place it after a first
+            # release (the application itself waits, (T4)'s wait -- no
+            # released cycle stands here); the judge takes that key the
+            # product set.
+            (root / "pyproject.toml").write_text(
+                '[project]\nname = "t"\nversion = "0.1.0"\n',
+                encoding="utf-8")
+            _git(root, "add", "-A")
+            _git(root, "commit", "-qm", "the manifest")
         applied = TC.toolchain_apply(root)
         assert applied["state"] == "applied", applied
+        if faults.get("manifests_named"):
+            # (T3, co-final-product-396-C1-2): the key the product set by
+            # code stands in the world the run left behind -- the
+            # detection's own answer, as the run's release writes it. With
+            # `version_files_a` this is the run's change against a first
+            # commit that already held the person's key.
+            set_keys(root, "release", version_files=[
+                {"path": "pyproject.toml", "key": "project.version"}])
         if faults.get("plan_refused"):
             # A [bogus] table after the apply: toolchain_plan refuses.
             (state / "toolchain.toml").write_text(TOOLCHAIN + "[bogus]\nx = 1\n")
@@ -321,6 +359,12 @@ def _project(run: Path, faults) -> Path:
             path.write_text("\n".join(
                 line for line in path.read_text(encoding="utf-8").splitlines()
                 if not line.startswith("test =")), encoding="utf-8")
+        if faults.get("version_files_other"):
+            # (T3, co-final-product-396-C1-2): a value of the key the
+            # detection does not answer -- the judge's own text, not the
+            # four tables' sentence.
+            set_keys(root, "release",
+                     version_files=[{"path": "VERSION", "key": ""}])
         if faults.get("nothing_changed"):
             # the first commit's id in a name of its own: a call inside an
             # f-string's formatted value does not parse under Python 3.11,
@@ -2460,6 +2504,39 @@ def test_config_by_code(tmp_path):
     # reads as it always did
     report = ok_report(tmp_path)
     assert by_name(report)["config_by_code"]["ok"]
+
+
+def test_config_by_code_passes_the_key_the_product_sets(tmp_path):
+    """(T3, co-final-product-396-C1-2): the judge takes the key the product
+    sets by code -- the world J1, a manifest named by the toolchain and
+    standing before the application, while the application itself waits
+    before a first release: the key is placed as the release's start places
+    it once a released cycle stands -- and the judge refuses any other value
+    of the key with a text of its own; the plain world passes as today."""
+    report = ok_report(tmp_path, manifests_named=True)
+    assert by_name(report)["config_by_code"]["ok"], \
+        by_name(report)["config_by_code"]["text"]
+    # a value of the key the detection does not answer: another file
+    report = failed(tmp_path, "config_by_code", manifests_named=True,
+                    version_files_other=True)
+    assert "release.version_files does not hold the detection's answer" in \
+        by_name(report)["config_by_code"]["text"]
+    # the plain world, the key never touched: as today
+    report = ok_report(tmp_path)
+    assert by_name(report)["config_by_code"]["ok"]
+
+
+def test_config_by_code_refuses_a_persons_first_commit_value(tmp_path):
+    """(co-final-product-396-C1-2, the ruled condition's other side): the
+    key passes exactly where it was unset in the state branch's first
+    commit. A first commit that already holds a person's
+    `release.version_files`, replaced by the run with the detection's
+    answer, fails with the judge's own text: the forbidden direction of
+    (N4), a person's value overwritten."""
+    report = failed(tmp_path, "config_by_code", manifests_named=True,
+                    version_files_a=True)
+    assert "release.version_files was already set in the first commit" in \
+        by_name(report)["config_by_code"]["text"]
 
 
 def test_catch_all_follows_the_product(tmp_path):

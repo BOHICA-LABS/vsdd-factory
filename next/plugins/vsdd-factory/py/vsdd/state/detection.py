@@ -485,6 +485,85 @@ def candidates(root) -> dict[str, str]:
     return found
 
 
+def version_files(root, manifests, *, reader=None) -> tuple[list[dict], str]:
+    """The ``release.version_files`` value the project's manifests support,
+    and why none when none (ORCH-644, the key's re-detection where the
+    manifest comes to stand).
+
+    Returns ``([entry], "")`` — ``entry`` the ``{"path", "key"}`` table the
+    release's own readers and writers serve — when exactly one versioned
+    manifest stands among ``manifests`` (names or globs, read against
+    ``root``) of a kind the release writes
+    (:data:`..gates.release_files.MANIFEST_VERSION_KEYS`) and holds a
+    version string; ``([], "")`` when no versioned manifest stands; and
+    ``([], why)`` when one stands and no one answer comes from it — a
+    dynamic version, or two candidates, sets nothing and says why.
+
+    A name the manifests hold twice (a bare name beside a glob that
+    reaches it) is one candidate: the hits are de-duplicated by their path
+    below ``root``, and the walk stops only when a second candidate stands
+    — two misses never hide a candidate behind them. ``reader`` is the
+    text of a candidate by its path below ``root``; the default reads the
+    working tree's file. The release's start reads at the approved commit
+    instead (the release's own checks do): a manifest on disk that the
+    approved commit does not hold is no candidate there — the key must
+    name a file the release's own checks can read at ``A``.
+    """
+    from ..gates.release_files import MANIFEST_VERSION_KEYS, version_key_of
+
+    root = Path(root)
+    hits: list[Path] = []
+    for name in manifests:
+        name = str(name)
+        if not name or name.startswith("/") or ".." in Path(name).parts:
+            continue
+        here = root / name
+        try:
+            found = [here] if here.is_file() else [
+                one for one in sorted(root.glob(name)) if one.is_file()
+            ]
+        except (OSError, ValueError):  # an unusable glob is one miss, not a stop
+            found = []
+        hits.extend(one for one in found
+                    if one.name in MANIFEST_VERSION_KEYS
+                    and not _under_one_of(one, root, (".git", ".factory")))
+    seen: dict[str, Path] = {}
+    for one in hits:
+        seen.setdefault(one.relative_to(root).as_posix(), one)
+    found: list[dict] = []
+    whys: list[str] = []
+    for below, one in seen.items():
+        if len(found) > 1:
+            break  # the answer is already "two": their names below need two
+        try:
+            text = one.read_text(encoding="utf-8") if reader is None \
+                else reader(below)
+        except (OSError, UnicodeDecodeError, ValueError) as exc:
+            whys.append(f"{below}: {exc}")
+            continue
+        key, why = version_key_of(text, one.name)
+        if key is None:
+            whys.append(why)
+            continue
+        found.append({"path": below, "key": key})
+    if len(found) == 1:
+        return found, ""
+    if len(found) > 1:
+        names = ", ".join(one["path"] for one in found[:2])
+        return [], (f"two manifests hold a version ({names}): name one under "
+                    "release.version_files")
+    return [], (whys[0] if whys else "")
+
+
+def _under_one_of(path: Path, root: Path, parts) -> bool:
+    """Whether any name on ``path``'s way below ``root`` is one of ``parts``."""
+    try:
+        way = path.relative_to(root).parts
+    except ValueError:
+        return True
+    return any(part in parts for part in way[:-1])
+
+
 def run_port_check(command: str) -> str:
     """``unset``, ``ok`` or ``missing`` for a ``commands.run`` value (5.4 S2)."""
     text = command or ""

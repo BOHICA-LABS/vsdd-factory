@@ -513,7 +513,10 @@ def toolchain_apply(project) -> dict:
             new_text = plan["text"]
             _measure(old_text, old_data, new_text, plan["lines"])
             write_via_tmp(path, new_text.encode("utf-8"))
-            return _result("applied", plan["lines"], new_text, "")
+            return _result("applied", plan["lines"], new_text, "",
+                           waited=plan.get("waited") or (),
+                           version_files_why=str(
+                               plan.get("version_files_why") or ""))
     except StoreBusy:
         return _result("refused", [], "", "the flush lock is busy; try again shortly")
     except _Refused as exc:
@@ -570,7 +573,7 @@ _MEMBER_CLAUSE = ("; a member that is a repository of its own without "
 
 
 def _result(state: str, lines, text: str, error: str, file: str = "",
-            waited=()) -> dict:
+            waited=(), version_files_why: str = "") -> dict:
     answer = {"state": state, "lines": list(lines), "text": text, "error": error}
     if waited:
         # ORCH-915 (iii): the plan's own line a person reads — the
@@ -578,6 +581,12 @@ def _result(state: str, lines, text: str, error: str, file: str = "",
         # until the class classes a file. A plan that only waits reads
         # current, so this rides outside `lines`.
         answer["waited"] = list(waited)
+    if version_files_why:
+        # (T2, co-final-product-396-C2-1): the why of the by-code version
+        # line rides the key of its own — `waited` holds the [paths].source
+        # sentence alone, as on the base — so the status's readiness names
+        # no fix that cannot come about.
+        answer["version_files_why"] = version_files_why
     if file:
         answer["file"] = file
     return answer
@@ -626,6 +635,22 @@ def _evaluate(project, *, skip_approval: bool = False) -> dict:
         raise _Refused(str(exc)) from exc
     data = getattr(config, "data", config)
     pending = _unset_lines(data, given)
+    from .. import hub as vh
+
+    hub = vh.is_hub(config)
+    # ORCH-644, the plan's checkpoint: where the release's version files
+    # stand unconfigured and a manifest the toolchain names holds a version
+    # the release's own readers can write, the key is set by code, and the
+    # plan's line says so. Where the answer is not one, nothing is set.
+    # (T1, ORCH-2062): at a hub nothing is set by code — every member's
+    # view takes the hub's top-level [release] table whole, and a manifest
+    # of the hub's root need not stand in a member's repository; the
+    # version files are a person's to name, per member.
+    if hub:
+        version_line, version_why = None, ""
+    else:
+        version_line, version_why = _version_files_line(
+            root_of(project), data, given)
     # ORCH-915 (iii), at the application: the line that would take the
     # place of init's catch-all is held back while the class it names
     # classes no file of the project — the invariant that the source wall
@@ -642,9 +667,6 @@ def _evaluate(project, *, skip_approval: bool = False) -> dict:
     # alone — the member that is a repository of its own without [paths] of
     # its own reads the hub's table from its own root — where at a single
     # project the sentence carries no word of a member.
-    from .. import hub as vh
-
-    hub = vh.is_hub(config)
     # the planned [paths] as a whole: the loaded table with every planned
     # line's value set — the precedence of [_product] reads this table, so
     # a source glob whose files a class of higher precedence claims classes
@@ -671,6 +693,25 @@ def _evaluate(project, *, skip_approval: bool = False) -> dict:
             continue
         kept.append(item)
     pending = kept
+    # ORCH-644, the version line's placement (co-final-product-396-C1-3):
+    # the line enters the plan only where the candidate with it still
+    # measures — a placement that would double the key (the empty line
+    # carrying a trailing comment, a spaced or a multi-line empty array)
+    # leaves the key out and says why, every other planned line with it
+    # unchanged.
+    if version_line is not None:
+        if _version_places(text, pending, version_line):
+            pending.append(version_line)
+        else:
+            version_line, version_why = None, \
+                "the key cannot be placed by code; set it by hand"
+    version_note = ""
+    if version_line is None and version_why:
+        # ORCH-644, the plan's answer says why no version file was set: the
+        # sentence rides the why's own key (co-final-product-396-C2-1), the
+        # plan's `waited` holding the [paths].source sentence alone, as on
+        # the base.
+        version_note = f"release.version_files is not set by code: {version_why}"
     hub_groups = _entry_groups(data, given)
     if not hub and hub_groups:
         raise _Refused("the toolchain file names [[repo]] entries; this project is not a hub")
@@ -678,11 +719,13 @@ def _evaluate(project, *, skip_approval: bool = False) -> dict:
         for item in group["items"]:
             pending.append(dict(item, repo=group["name"]))
     if not pending:
-        return _result("current", [], "", "", waited=waited)
+        return _result("current", [], "", "", waited=waited,
+                       version_files_why=version_note)
     candidate = _candidate(text, _top_pending(pending))
     if hub_groups:
         candidate = _entry_candidate(candidate, hub_groups)
-    return _result("pending", pending, candidate, "", waited=waited)
+    return _result("pending", pending, candidate, "", waited=waited,
+                   version_files_why=version_note)
 
 
 def _top_pending(pending: list[dict]) -> list[dict]:
@@ -970,6 +1013,136 @@ def _unset_lines(data: dict, given: dict) -> list[dict]:
     return pending
 
 
+#: (T4, ORCH-2063) the wait both seats of the by-code set say before a
+#: first release — the first release's version is the release's own.
+#: Public: the release's start imports it (co-final-product-396-r2-C1-4).
+FIRST_RELEASE_WHY = "the first release's version is not taken from a " \
+                    "manifest by code"
+
+
+def _manifest_value(root, entry: dict) -> str:
+    """The version value one candidate holds in the working tree, read by
+    the release's own reader — ``""`` where nothing can be read or read as
+    a version (the plan's seat compares it against the newest released
+    version, (N5) of the second pass)."""
+    from pathlib import Path
+
+    from ..gates.release_files import ReleaseFileError, read_version
+
+    try:
+        text = (Path(root) / str(entry.get("path", ""))).read_text(
+            encoding="utf-8")
+        return str(read_version(text, entry))
+    except (OSError, UnicodeDecodeError, ValueError, ReleaseFileError):
+        return ""
+
+
+def _version_files_line(root, data: dict, given: dict) -> tuple[dict | None, str]:
+    """ORCH-644's by-code line of the plan's checkpoint, ``(line, why)``: a
+    ``release.version_files`` line when the key stands empty — it holds no
+    value, the empty list being what ``vsdd init`` writes (and what a
+    person's emptied hand leaves: an emptied list reads as unset), and a
+    person's set value is never replaced — and the manifest the toolchain
+    names (its ``[paths].manifests``) holds, alone of its kind, a version
+    the release's own readers can write. A manifest with a dynamic
+    version, or two candidates, sets nothing and says why. The set waits
+    before a first release (T4, ORCH-2063): no released cycle stands and
+    the open cycle names no baseline, the first release's version being
+    the release's own. A manifest whose version stands above the newest
+    released version is left alone with its why said ((N5)): no file of a
+    person's is written down to a lower version by a key they did not
+    set."""
+    from ..gates.release import first_release_waits, newest_released, \
+        version_above
+    from .detection import version_files
+
+    if list((data.get("release") or {}).get("version_files") or ()):
+        return None, ""
+    named = [one for one in (given.get("paths") or {}).get("manifests") or ()
+             if isinstance(one, str) and one]
+    if not named:
+        return None, ""
+    if first_release_waits(root):
+        return None, FIRST_RELEASE_WHY
+    entries, why = version_files(root, named)
+    if not entries:
+        return None, why
+    newest = newest_released(root)
+    if newest:
+        value = _manifest_value(root, entries[0])
+        if value and version_above(value, newest):
+            return None, (f"the manifest's version {value} is above the "
+                          f"newest released version {newest}: the file is "
+                          "left alone")
+    return ({
+        "table": "release", "key": "version_files", "value": entries,
+        "note": "set by code: "
+                + f"{entries[0]['path']} holds the version the release writes",
+    }, "")
+
+
+def _version_places(text: str, pending: list[dict],
+                    version_line: dict) -> bool:
+    """Whether the candidate that carries the by-code version line still
+    measures (co-final-product-396-C1-3): the placed text must parse, equal
+    the old parse with exactly the planned keys set, pass the loader and
+    keep every other old line in order (:func:`_measure`'s guarantee)."""
+    rows = [item for item in pending if not item.get("repo")] + [version_line]
+    try:
+        _measure(text, tomllib.loads(text), _candidate(text, rows), rows)
+    except _Refused:
+        return False
+    return True
+
+
+def set_version_files(project, *, reader=None) -> dict:
+    """ORCH-644, the release's start: the by-code write of
+    ``release.version_files`` when the key stands empty and the manifest the
+    configuration's own ``[paths].manifests`` names holds a version the
+    release's own readers can write. The one measured, locked write the
+    by-code detection has — the new text parses, equals the old parse with
+    the one key set, passes the loader and keeps every other old line in
+    order (:func:`toolchain_apply`'s guarantee). Answers ``applied`` with
+    the entry set, ``current`` with the why when the answer is not one, and
+    ``refused`` with the fault; nothing here gates the release that called
+    it, the key standing empty lawfully. ``reader`` is
+    :func:`..state.detection.version_files`'s own: the release's start reads
+    the candidates at the approved commit, the working tree being the
+    plan's checkpoint's ground alone."""
+    from .detection import version_files
+    from .store import StoreBusy, locked, write_via_tmp
+
+    path = _factory_path(project)
+    try:
+        with locked(project, "flush.lock"):
+            old_text = path.read_text(encoding="utf-8")
+            old_data = tomllib.loads(old_text)
+            if list((old_data.get("release") or {}).get("version_files") or ()):
+                return {"state": "current", "entry": None, "why": ""}
+            from ..hub import is_hub as _is_hub
+
+            if _is_hub(old_data):
+                # (T1, ORCH-2062): at a hub nothing is set by code — the
+                # version files are a person's to name, per member — and
+                # the answer carries no why.
+                return {"state": "current", "entry": None, "why": ""}
+            manifests = list((old_data.get("paths") or {}).get("manifests") or ())
+            entries, why = version_files(root_of(project), manifests, reader=reader)
+            if not entries:
+                return {"state": "current", "entry": None, "why": why}
+            item = {"table": "release", "key": "version_files", "value": entries}
+            new_text = _candidate(old_text, [item])
+            _measure(old_text, old_data, new_text, [item])
+            write_via_tmp(path, new_text.encode("utf-8"))
+            return {"state": "applied", "entry": entries[0], "why": ""}
+    except StoreBusy:
+        return {"state": "refused", "entry": None, "error": "the flush lock is busy"}
+    except _Refused as exc:
+        return {"state": "refused", "entry": None, "error": exc.message}
+    except (tomllib.TOMLDecodeError, OSError, ValueError, StoreError) as exc:
+        return {"state": "refused", "entry": None, "error": str(exc)}
+
+
 def _entry_groups(data: dict, given: dict) -> list[dict]:
     """The hub's planned entries (3.9): each ``[[repo]]`` table of the
     toolchain file against its entry of the configuration, the unset keys
@@ -1017,7 +1190,13 @@ def _entry_groups(data: dict, given: dict) -> list[dict]:
 
 def _render_value(value) -> str:
     if isinstance(value, list):
-        return "[" + ", ".join(json.dumps(item, ensure_ascii=False) for item in value) + "]"
+        return "[" + ", ".join(_render_value(item) for item in value) + "]"
+    if isinstance(value, dict):
+        # an inline table in TOML's own grammar (ORCH-644: the by-code
+        # release.version_files line holds tables of its own): `key = value`
+        # pairs, never the JSON colon
+        return "{ " + ", ".join(
+            f"{key} = {_render_value(one)}" for key, one in value.items()) + " }"
     return json.dumps(value, ensure_ascii=False)
 
 

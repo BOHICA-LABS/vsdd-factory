@@ -861,7 +861,12 @@ def _check_config_by_code(evidence):
     is one the toolchain names, holding its value. Unset
     reads as the blank template's value -- and, for the class `source`
     alone, as the catch-all init wrote (ORCH-440), which the product's own
-    toolchain application replaces by code. The toolchain file exists and
+    toolchain application replaces by code. `release.version_files` is the
+    key the product itself sets by code (ORCH-644, the toolchain's
+    application and the release's start): a changed one passes where it
+    was unset in the first commit and holds the detection's own answer
+    over the project and the toolchain's `[paths].manifests`. The
+    toolchain file exists and
     its plan is applied (5.1: no toolchain, or a plan that is `none`,
     `refused` or `not_approved`, cannot measure)."""
     from vsdd.state import toolchain as TC
@@ -927,6 +932,28 @@ def _check_config_by_code(evidence):
         if before.get(key, _MISSING) == after.get(key, _MISSING):
             continue
         changed.append(key)
+        if key == "release.version_files":
+            # (T3, co-final-product-396-C1-2): the key the product sets by
+            # code, at the toolchain's application and at the release's
+            # start. It passes exactly where it was unset in the state
+            # branch's first commit and now holds the one answer the
+            # product's own detection gives over the project and the
+            # configuration's own [paths].manifests; any other value of it
+            # fails with this text of its own.
+            if not _unset_in_first_commit(key, before.get(key, _MISSING)):
+                return PB.Result("config_by_code", "low touch", False,
+                                 f"{key} was already set in the first commit")
+            named = [one for one in (toolchain.get("paths") or {})
+                     .get("manifests") or () if isinstance(one, str) and one]
+            from vsdd.state.detection import version_files as _vf
+
+            answer, why_no = _vf(project, named)
+            if after.get(key, _MISSING) != answer:
+                spare = why_no or "no manifest holds a version"
+                return PB.Result("config_by_code", "low touch", False,
+                                 f"{key} does not hold the detection's "
+                                 f"answer ({spare})")
+            continue
         if _enclosing_table(key) not in tables:
             return PB.Result("config_by_code", "low touch", False,
                              f"{key} is not a key of the four code tables")

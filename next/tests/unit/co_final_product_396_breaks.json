@@ -1,0 +1,401 @@
+[
+  {
+    "id": "cfp396-toolchain-checkpoint-line-gone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "    else:\n        version_line, version_why = _version_files_line(\n            root_of(project), data, given)",
+    "new": "    else:\n        version_line, version_why = None, \"\"",
+    "tests": [
+      "tests/unit/test_co_final_product_396_round.py::test_the_plan_checkpoint_sets_the_version_files_by_code"
+    ],
+    "why": "the plan's checkpoint sets no version file by code: the key stands empty after the toolchain applies, and the greenfield release ships the manifest's old version (ORCH-644)"
+  },
+  {
+    "id": "cfp396-release-start-write-gone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "            entries, why = version_files(root_of(project), manifests, reader=reader)\n            if not entries:",
+    "new": "            entries, why = [], \"\"\n            if not entries:",
+    "tests": [
+      "tests/unit/test_co_final_product_396_round.py::test_the_release_start_sets_the_version_files_and_the_tag_reads_it"
+    ],
+    "why": "the release's start never sets the key: the release commit changes the change log alone and the tag's tree keeps the manifest's old version (ORCH-644)"
+  },
+  {
+    "id": "cfp396-detection-answers-none",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/detection.py",
+    "old": "    found: list[dict] = []\n    whys: list[str] = []",
+    "new": "    return [], \"\"\n    found: list[dict] = []\n    whys: list[str] = []",
+    "tests": [
+      "tests/unit/test_co_final_product_396_round.py::test_the_plan_checkpoint_sets_the_version_files_by_code",
+      "tests/unit/test_co_final_product_396_round.py::test_the_release_start_sets_the_version_files_and_the_tag_reads_it"
+    ],
+    "why": "the detection names no version file anywhere: neither the plan's checkpoint nor the release's start has an answer, and the key stays the empty list init wrote (ORCH-644)"
+  },
+  {
+    "id": "cfp396-kind-table-empty",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/release_files.py",
+    "old": "MANIFEST_VERSION_KEYS = {\n    \"pyproject.toml\": \"project.version\",\n    \"Cargo.toml\": \"package.version\",\n    \"package.json\": \"version\",\n}",
+    "new": "MANIFEST_VERSION_KEYS = {}",
+    "tests": [
+      "tests/unit/test_co_final_product_396_round.py::test_the_plan_checkpoint_sets_the_version_files_by_code",
+      "tests/unit/test_co_final_product_396_round.py::test_the_release_start_sets_the_version_files_and_the_tag_reads_it"
+    ],
+    "why": "the release's readers know no manifest kind: the detection may name nothing the release can write, and the key stays empty (ORCH-644)"
+  },
+  {
+    "id": "cfp396-release-start-call-gone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+    "old": "    rel = _version_files_by_code(rel)\n    for name, work_str in PARTS:",
+    "new": "    for name, work_str in PARTS:",
+    "tests": [
+      "tests/unit/test_co_final_product_396_round.py::test_the_primordial_first_release_takes_the_manifest_version",
+      "tests/unit/test_co_final_product_396_round.py::test_the_release_start_sets_the_version_files_and_the_tag_reads_it",
+      "tests/unit/test_co_final_product_396_round.py::test_an_emptied_list_reads_as_unset"
+    ],
+    "why": "the release's start skips the by-code detection, the version being read against the empty key: the primordial 2.0.0 world releases 0.1.0, a downgrade (ORCH-644, co-final-product-396-C1-1)"
+  },
+  {
+    "id": "cfp396-release-start-why-unsaid",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+    "old": "    why = str(answer.get(\"why\", \"\") or \"\")",
+    "new": "    why = \"\"",
+    "tests": [
+      "tests/unit/test_co_final_product_396_round.py::test_the_release_notes_the_way_when_no_answer"
+    ],
+    "why": "a manifest whose version is dynamic sets nothing and says nothing: the release's record carries no why (ORCH-644)"
+  },
+  {
+    "id": "cfp396-config-keys-row-terse",
+    "file": "rewrite/spec/tables/config-keys.toml",
+    "old": "meaning = \"Set by code while empty from a manifest [paths] names; an emptied list reads as unset\"",
+    "new": "init = \"detected\"\nmeaning = \"Detected by vsdd init; again by code while empty: a manifest the release writes\"",
+    "tests": [
+      "tests/unit/test_co_final_product_396_round.py::test_the_pages_say_what_is_built"
+    ],
+    "why": "the key's row claims the detection again init's own: the row says init detected what init measures never (ORCH-644, co-final-product-396-C1-1 part 2)"
+  },
+  {
+    "id": "cfp396-topic-sample-silent",
+    "file": "rewrite/spec/topics/project-configuration.md",
+    "old": "version_files = []                   # while empty, set by code from a manifest at the release's start",
+    "new": "version_files = []",
+    "tests": [
+      "tests/unit/test_co_final_product_396_round.py::test_the_pages_say_what_is_built"
+    ],
+    "why": "the configuration topic's sample reads as if the empty list were final: the by-code start is unsaid (ORCH-644)"
+  },
+  {
+    "id": "cfp396-workflow-does-silent",
+    "file": "rewrite/spec/workflows/release.md",
+    "old": "one is set by code from the manifest the configuration names",
+    "new": "the version files stand as the configuration holds them",
+    "tests": [
+      "tests/unit/test_co_final_product_396_round.py::test_the_pages_say_what_is_built"
+    ],
+    "why": "the release workflow's does-line holds no word of the by-code set at the release's start (ORCH-644)"
+  },
+  {
+    "id": "cfp396-command-version-rule-silent",
+    "file": "rewrite/spec/commands/release.md",
+    "old": "the tool sets it by code from the manifest",
+    "new": "the key stands as init wrote it",
+    "tests": [
+      "tests/unit/test_co_final_product_396_round.py::test_the_pages_say_what_is_built"
+    ],
+    "why": "the release command's version rule keeps no sentence of the by-code detection and the person's-value guard (ORCH-644)"
+  },
+  {
+    "id": "cfp396-version-why-unsaid",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "    if version_line is None and version_why:",
+    "new": "    if False:",
+    "tests": [
+      "tests/unit/test_co_final_product_396_round.py::test_the_plan_says_why_nothing_was_set"
+    ],
+    "why": "the plan's answer carries no why where the key is left unset: 'sets nothing and says why' ends at the detection (ORCH-644, the check's part 1)"
+  },
+  {
+    "id": "cfp396-version-line-placed-unconditional",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "        if _version_places(text, pending, version_line):",
+    "new": "        if True:",
+    "tests": [
+      "tests/unit/test_co_final_product_396_round.py::test_the_commented_empty_line_applies_the_rest_and_says_why"
+    ],
+    "why": "the version line is placed whatever the candidate measures: an empty line with a trailing comment doubles the key and the whole application is refused (co-final-product-396-C1-3)"
+  },
+  {
+    "id": "cfp396-apply-why-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "            return _result(\"applied\", plan[\"lines\"], new_text, \"\",\n                           waited=plan.get(\"waited\") or (),\n                           version_files_why=str(\n                               plan.get(\"version_files_why\") or \"\"))",
+    "new": "            return _result(\"applied\", plan[\"lines\"], new_text, \"\",\n                           waited=plan.get(\"waited\") or ())",
+    "tests": [
+      "tests/unit/test_co_final_product_396_round.py::test_the_plan_says_why_nothing_was_set"
+    ],
+    "why": "the application's answer drops the plan's why: the person who runs the toolchain hears nothing of the key left unset (ORCH-644, the check's part 1)"
+  },
+  {
+    "id": "cfp396-busy-refusal-reads-current",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "        return {\"state\": \"refused\", \"entry\": None, \"error\": \"the flush lock is busy\"}",
+    "new": "        return {\"state\": \"current\", \"entry\": None, \"why\": \"the flush lock is busy\"}",
+    "tests": [
+      "tests/unit/test_co_final_product_396_round.py::test_a_busy_flush_lock_leaves_the_release_published"
+    ],
+    "why": "a busy lock answers as if the key stood lawfully unset: the release's record names a fault that is none, on a store that keeps no person's-set record (co-final-product-396-C1-5)"
+  },
+  {
+    "id": "cfp396-reader-ignored",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "            entries, why = version_files(root_of(project), manifests, reader=reader)",
+    "new": "            entries, why = version_files(root_of(project), manifests)",
+    "tests": [
+      "tests/unit/test_co_final_product_396_round.py::test_the_release_reads_the_manifest_at_the_approved_commit"
+    ],
+    "why": "the release's start reads the candidates in the working tree: a manifest on disk that the approved commit does not hold sets a key the preflight refuses with M-FILE (co-final-product-396-C1-1)"
+  },
+  {
+    "id": "cfp396-release-start-cache-carried",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+    "old": "        return replace(rel, config=fresh, _cache={})",
+    "new": "        return replace(rel, config=fresh)",
+    "tests": [
+      "tests/unit/test_co_final_product_396_round.py::test_the_version_memo_does_not_cross_the_by_code_set"
+    ],
+    "why": "the Rel of the by-code set carries the memos of the configuration the release came in with: a version computed against the empty key stands (co-final-product-396-C1-1)"
+  },
+  {
+    "id": "cfp396-not-begun-guard-gone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+    "old": "    if str(rel.release.get(\"version\", \"\") or \"\"):\n        return rel  # begun: the version stands, the parts read it recorded",
+    "new": "    if False:\n        return rel  # begun: the version stands, the parts read it recorded",
+    "tests": [
+      "tests/unit/test_co_final_product_396_round.py::test_a_begun_release_sets_nothing_more"
+    ],
+    "why": "the by-code set runs into a begun release: the key is rewritten while the recorded version stands, the ground the guard refuses (co-final-product-396-C1-1)"
+  },
+  {
+    "id": "cfp396-member-guard-gone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+    "old": "    if rel.repo:\n        return rel",
+    "new": "    if False:\n        return rel",
+    "tests": [
+      "tests/unit/test_co_final_product_396_round.py::test_a_members_part_leaves_the_roots_key_alone"
+    ],
+    "why": "a member's part runs the by-code side against the hub root: the member's own configuration is never read, and the root's key is written (co-final-product-396-C1-5)"
+  },
+  {
+    "id": "cfp396-by-code-fault-gates",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+    "old": "    try:\n        answer = _toolchain.set_version_files(rel.root, reader=at_approved)\n    except Exception as exc:  # noqa: BLE001 - one broad except (5.1): no gate\n        _traceback(rel, exc)\n        return rel",
+    "new": "    answer = _toolchain.set_version_files(rel.root, reader=at_approved)",
+    "tests": [
+      "tests/unit/test_co_final_product_396_round.py::test_a_by_code_fault_leaves_the_release_published"
+    ],
+    "why": "a fault of the by-code side gates the release: the empty key being lawful, no fault of the set may stop one (co-final-product-396-C1-5)"
+  },
+  {
+    "id": "cfp396-command-init-writes-unsaid",
+    "file": "rewrite/spec/commands/release.md",
+    "old": "At the release's start, while `release.version_files` stands empty — the list `vsdd init` writes —",
+    "new": "At the release's start, while `release.version_files` stands empty:",
+    "tests": [
+      "tests/unit/test_co_final_product_396_round.py::test_the_pages_say_what_is_built"
+    ],
+    "why": "the page keeps the false 'wrote before any manifest existed' story of the empty list: what init writes is the empty list, whatever stands (ORCH-644, the check's part 2)"
+  },
+  {
+    "id": "cfp396-hidden-dir-filter-gone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/detection.py",
+    "old": "                    and not _under_one_of(one, root, (\".git\", \".factory\")))",
+    "new": "                    and True)",
+    "tests": [
+      "tests/unit/test_co_final_product_396_round.py::test_the_detection_skips_hidden_and_outside_names"
+    ],
+    "why": "a glob reaching .factory/ or .git/ sets the key from there: the hidden directories are candidates (co-final-product-396-C1-5)"
+  },
+  {
+    "id": "cfp396-name-refusal-gone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/detection.py",
+    "old": "        if not name or name.startswith(\"/\") or \"..\" in Path(name).parts:\n            continue",
+    "new": "        if not name:\n            continue",
+    "tests": [
+      "tests/unit/test_co_final_product_396_round.py::test_the_detection_skips_hidden_and_outside_names"
+    ],
+    "why": "a manifest spelled outside the tree is a candidate: an absolute name reaches past the root (co-final-product-396-C1-5)"
+  },
+  {
+    "id": "cfp396-whys-stop-restored",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/detection.py",
+    "old": "        if len(found) > 1:\n            break  # the answer is already \"two\": their names below need two",
+    "new": "        if len(found) > 1 or len(whys) > 1:\n            break  # the answer is already \"two\": their names below need two",
+    "tests": [
+      "tests/unit/test_co_final_product_396_round.py::test_the_detection_counts_a_file_once_and_stops_at_two_candidates"
+    ],
+    "why": "the walk stops at the second miss: two dynamic manifests hide the static third behind them (co-final-product-396-C1-4)"
+  },
+  {
+    "id": "cfp396-dedup-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/detection.py",
+    "old": "    for below, one in seen.items():",
+    "new": "    for below, one in [(one.relative_to(root).as_posix(), one)\n                       for one in hits]:",
+    "tests": [
+      "tests/unit/test_co_final_product_396_round.py::test_the_detection_counts_a_file_once_and_stops_at_two_candidates"
+    ],
+    "why": "the hits are not de-duplicated by their path: a file the manifests name twice counts as two candidates (co-final-product-396-C1-4)"
+  },
+  {
+    "id": "cfp396-hub-plan-line-gone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "    if hub:\n        version_line, version_why = None, \"\"\n    else:\n        version_line, version_why = _version_files_line(\n            root_of(project), data, given)",
+    "new": "    version_line, version_why = _version_files_line(\n        root_of(project), data, given)",
+    "tests": [
+      "tests/unit/test_co_final_product_396_round.py::test_the_hub_sets_nothing_by_code"
+    ],
+    "why": "the hub's guard out of the plan's checkpoint: the application sets the hub's top-level release.version_files, every member's view takes it, and the hub's release is refused at a file no member holds (ORCH-2062)"
+  },
+  {
+    "id": "cfp396-version-why-rides-waited-again",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "        version_note = f\"release.version_files is not set by code: {version_why}\"",
+    "new": "        version_note = f\"release.version_files is not set by code: {version_why}\"\n        waited.append(version_note)",
+    "tests": [
+      "tests/unit/test_co_final_product_396_round.py::test_the_status_reads_no_row_from_the_version_why",
+      "tests/unit/test_co_final_product_396_round.py::test_the_plan_says_why_nothing_was_set"
+    ],
+    "why": "the why of the by-code version line rides the plan's waited list again: the status's readiness answers its readiness_source_waits row, whose fix can never come about (co-final-product-396-C2-1)"
+  },
+  {
+    "id": "cfp396-plan-first-release-wait-gone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "    if first_release_waits(root):\n        return None, FIRST_RELEASE_WHY",
+    "new": "    if False:\n        return None, FIRST_RELEASE_WHY",
+    "tests": [
+      "tests/unit/test_co_final_product_396_round.py::test_the_plan_waits_for_the_first_release"
+    ],
+    "why": "the plan's seat sets the by-code line before a first release: the first release's version is taken from a manifest by code against the ruled wait (ORCH-2063)"
+  },
+  {
+    "id": "cfp396-release-first-release-wait-gone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+    "old": "        if candidates and first_release_waits(rel.root, rel.cycle_record):\n            try:\n                _note(rel, f\"no version file is configured: {FIRST_RELEASE_WHY}\")\n            except Exception as exc:  # noqa: BLE001 - one broad except (5.1): no gate\n                _traceback(rel, exc)\n            return rel",
+    "new": "        if False and candidates:\n            return rel",
+    "tests": [
+      "tests/unit/test_co_final_product_396_round.py::test_the_primordial_first_release_takes_the_manifest_version",
+      "tests/unit/test_co_final_product_396_round.py::test_the_release_publishes_when_the_manifests_tag_stands"
+    ],
+    "why": "the release's seat sets the by-code key before a first release: the release's version moves against the base and, where the manifest's tag stands, the release is refused (ORCH-2063)"
+  },
+  {
+    "id": "cfp396-traceback-rel-ctx",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+    "old": "    except Exception as exc:  # noqa: BLE001 - one broad except (5.1): no gate\n        _traceback(rel, exc)\n        return rel\n    if answer.get(\"state\") == \"applied\":",
+    "new": "    except Exception as exc:  # noqa: BLE001 - one broad except (5.1): no gate\n        _traceback(rel.ctx, exc)\n        return rel\n    if answer.get(\"state\") == \"applied\":",
+    "tests": [
+      "tests/unit/test_co_final_product_396_round.py::test_a_by_code_fault_leaves_the_release_published"
+    ],
+    "why": "the by-code fault's traceback reads the context's context: the AttributeError is swallowed and no traceback of the fault is ever logged (co-final-product-396-C2-2)"
+  },
+  {
+    "id": "cfp396-approved-reader-names-path-twice",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+    "old": "        except gitrun.GitError as exc:\n            # (T6, co-final-product-396-C2-3): the path and git's own text\n            # are named by this raise's caller — here the unreadability\n            # alone is said, so the note names the path once.\n            del exc\n            raise OSError(\"not readable at the approved commit\") from None",
+    "new": "        except gitrun.GitError as exc:\n            raise OSError(f\"{path}: not readable at the approved \"\n                          f\"commit: {exc}\") from None",
+    "tests": [
+      "tests/unit/test_co_final_product_396_round.py::test_the_note_names_the_path_once"
+    ],
+    "why": "the approved-commit reader's fault carries the path and git's raw text: the note names the file twice and rides git's words (co-final-product-396-C2-3)"
+  },
+  {
+    "id": "cfp396-persons-key-check-gone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+    "old": "    if list(rel.config.get(\"release\", \"version_files\") or ()):\n        return rel  # a person's key: the release reads it as it landed",
+    "new": "    if False:\n        return rel  # a person's key: the release reads it as it landed",
+    "tests": [
+      "tests/unit/test_co_final_product_396_round.py::test_the_release_sets_no_note_over_a_persons_key_before_the_first_release",
+      "tests/unit/test_co_final_product_396_round.py::test_the_release_sets_no_note_over_a_persons_key_after_a_release"
+    ],
+    "why": "co-final-product-396-r2-C1-1: the key check out of the release's start -- the detection, the first-release wait and the (N5) decision run over a key a person set, and the release notes a false 'no version file is configured' line"
+  },
+  {
+    "id": "cfp396-n5-protective-check-gone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+    "old": "            if protective:",
+    "new": "            if False:",
+    "tests": [
+      "tests/unit/test_co_final_product_396_round.py::test_the_release_leaves_a_manifest_above_the_computed_version_alone"
+    ],
+    "why": "ORCH-2063's (N5) guard out of the release's seat: a manifest above the version the release computes is written down by the by-code set and no why is said"
+  },
+  {
+    "id": "cfp396-n5-newest-check-gone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "    if newest:",
+    "new": "    if False:",
+    "tests": [
+      "tests/unit/test_co_final_product_396_round.py::test_the_plan_leaves_a_manifest_above_the_newest_released_alone"
+    ],
+    "why": "ORCH-2063's (N5) guard out of the plan's seat: the plan sets the by-code line although the manifest stands above the newest released version"
+  },
+  {
+    "id": "cfp396-hub-set-guard-gone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+    "old": "            if _is_hub(old_data):",
+    "new": "            if False:",
+    "tests": [
+      "tests/unit/test_co_final_product_396_round.py::test_set_version_files_answers_current_at_a_hub"
+    ],
+    "why": "co-final-product-396-r2-C1-2: the hub guard of the release's start out -- the by-code write runs against the hub's own root and factory.toml moves (ORCH-2062)"
+  },
+  {
+    "id": "cfp396-hub-crash-traceback-ctx",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+    "old": "            except Exception as exc:  # noqa: BLE001 - one broad except (5.1)\n                _traceback(rel, exc)\n                return _hub_failed(done, state_last,\n                                   f\"{name}: part {part_name} crashed: {exc!r}\")",
+    "new": "            except Exception as exc:  # noqa: BLE001 - one broad except (5.1)\n                _traceback(rel.ctx, exc)\n                return _hub_failed(done, state_last,\n                                   f\"{name}: part {part_name} crashed: {exc!r}\")",
+    "tests": [
+      "tests/unit/test_co_final_product_396_round.py::test_a_members_part_crash_is_logged"
+    ],
+    "why": "co-final-product-396-r2-C1-3: the hub crash branch hands ::_traceback the context's context, the AttributeError is swallowed and the member part's crash is logged nowhere"
+  },
+  {
+    "id": "cfp396-shared-wait-false",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+    "old": "    return not bool(str(record.get(\"baseline\", \"\") or \"\"))",
+    "new": "    return False",
+    "tests": [
+      "tests/unit/test_co_final_product_396_round.py::test_the_primordial_first_release_takes_the_manifest_version",
+      "tests/unit/test_co_final_product_396_round.py::test_the_primordial_trivial_route_takes_the_manifest_version",
+      "tests/unit/test_co_final_product_396_round.py::test_the_plan_waits_for_the_first_release"
+    ],
+    "why": "co-final-product-396-r2-C1-4: the first-release rule's shared condition, read by the one helper both seats call, answers no wait ever -- ::version_of and the plan's line lose the rule at once"
+  },
+  {
+    "id": "cfp396-utf8-refusal-gone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+    "old": "        try:\n            text.encode(\"utf-8\")\n        except UnicodeEncodeError as enc:\n            # (T1, ORCH-2165): git's answer is decoded leniently and the\n            # release's own writer reads the file strictly, so a manifest\n            # whose text holds lone surrogates sets nothing: the why says\n            # that alone, and the release publishes as on the base\n            # (test_the_release_takes_no_manifest_that_is_no_utf8_text).\n            del enc\n            raise OSError(\"is no UTF-8 text at the approved commit\") from None\n        return text",
+    "new": "        return text",
+    "tests": [
+      "tests/unit/test_co_final_product_396_round.py::test_the_release_takes_no_manifest_that_is_no_utf8_text"
+    ],
+    "why": "the approved-commit reader takes a text that is no UTF-8: the key is set by the lenient decode and the release's own writer then crashes on the file (ORCH-2165)"
+  },
+  {
+    "id": "cfp396-detection-call-outside-except",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+    "old": "    try:\n        candidates, _unused = _detect(rel.root, manifests, reader=at_approved)",
+    "new": "    candidates, _unused = _detect(rel.root, manifests, reader=at_approved)\n    try:",
+    "tests": [
+      "tests/unit/test_co_final_product_396_round.py::test_a_detection_fault_is_logged_and_no_gate"
+    ],
+    "why": "the detection's call at the release's start stands outside the step's broad except: a fault of the detection ends the release (ORCH-2166)"
+  },
+  {
+    "id": "cfp396-step-fault-return-gone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+    "old": "    except Exception as exc:  # noqa: BLE001 - one broad except (5.1): no gate\n        _traceback(rel, exc)\n        return rel\n    try:\n        answer = _toolchain.set_version_files(",
+    "new": "    except Exception as exc:  # noqa: BLE001 - one broad except (5.1): no gate\n        _traceback(rel, exc)\n    try:\n        answer = _toolchain.set_version_files(",
+    "tests": [
+      "tests/unit/test_co_final_product_396_round.py::test_a_first_release_wait_fault_sets_nothing"
+    ],
+    "why": "the step's broad except no longer returns the release untouched after its fault: the run falls through to ::set_version_files, which checks neither the first-release wait nor the reads above it, so a fault of the by-code step sets the key anyway (co-final-product-396-r3-C1-1)"
+  }
+]

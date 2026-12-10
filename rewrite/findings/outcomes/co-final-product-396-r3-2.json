@@ -1,0 +1,14 @@
+[
+  {
+    "id": "co-final-product-396-r3-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "No product line moved. Added test_a_first_release_wait_fault_sets_nothing to next/tests/unit/test_co_final_product_396_round.py: the _primordial world through the real release work, with vsdd.gates.release.first_release_waits monkeypatched by a stand-in that raises RuntimeError(\"the first release wait's fault\") only when sys._getframe(1).f_code.co_name == '_version_files_by_code' and calls the real function for every other caller. It asserts ok, state published, version 0.1.0, release.version_files == [] and a job log under .factory/local/jobs/ holding the marker and 'Traceback' -- so the outer broad except's `return rel` is held: dropped, the run falls through to ::set_version_files, which checks neither the wait nor (N5), and the key is set before a first release. Green alone on the tree (1 passed); the row proves the red. Added one row, cfp396-step-fault-return-gone, to next/tests/unit/co_final_product_396_breaks.json (39 rows now): its old is the text from the outer except through 'try:\\n        answer = _toolchain.set_version_files(' (stands exactly once in gates/release.py), its new the same text without the `        return rel` line, its test the new one, which fails under the break. The ruled test test_a_detection_fault_is_logged_and_no_gate stands as it is: it faults the whole detection module, so ::set_version_files faults with it and the fall-through cannot show there; the new test isolates the wait's call from the by-code step alone.",
+    "where": "next/tests/unit/test_co_final_product_396_round.py::test_a_first_release_wait_fault_sets_nothing; row next/tests/unit/co_final_product_396_breaks.json cfp396-step-fault-return-gone"
+  },
+  {
+    "id": "co-final-product-396-r3-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "Corrected the false sentence in the ORCH-2165 entry's what_was_done in rewrite/findings/outcomes/co-final-product-396-r3.json: it now says the Latin-1 byte is built at the run, from a bytes literal with a \\xe9 escape in the test (the test file itself holds no byte that is not UTF-8 text), and nothing is typed into a file as text -- where the old sentence claimed the bytes were built with .encode('latin-1') in the test, which the test does not do. No code and no test moved.",
+    "where": "rewrite/findings/outcomes/co-final-product-396-r3.json (ORCH-2165 entry, what_was_done)"
+  }
+]

@@ -43,6 +43,20 @@ baseline, none released) whose file holds a version above `0.0.0` takes it as it
 a major, and no version is named by a person. The tag is `release.tag_format` with `{version}` once,
 valid by `git check-ref-format`.
 
+At the release's start, while `release.version_files` stands empty — the list `vsdd init` writes —
+the tool sets it by code from the manifest the configuration's `paths.manifests` names, of a kind
+the release's own readers can write (`pyproject.toml` `project.version`, `Cargo.toml`
+`package.version`, `package.json` `version`): the commit and every release after it write the
+manifest's version (the same detection runs at the toolchain's application,
+[[table:config-keys]]'s `release.version_files` row). A manifest whose version is dynamic, or two
+candidates, set nothing and say why — the release's `notes` hold the why, and the toolchain's plan
+says it where the answer is not one. A value a person set is never replaced; a list a person
+emptied reads as unset, the by-code set's own ground, until a value of it stands again. At a hub
+nothing is set by code: the version files are a person's to name, per member. Nothing is set by
+code before a first release — the first release's version is not taken from a manifest by code —
+and a manifest whose version stands above the version the release computes is left alone, the why
+said once: no file of a person's is written down by a key they did not set.
+
 Survey precondition: "decision `release` approved for the verified commit (for the cycle named by `cycle`,
 when two are open)". The approval (decision D2): published, the answer at once; begun and started
 (`release.approved` set, and a release commit of its own on disk), the decision's stored `approved` is
