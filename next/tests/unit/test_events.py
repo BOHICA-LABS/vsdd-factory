@@ -298,6 +298,130 @@ class TestRedaction:
         assert event["detail"]["count"] == 2
 
 
+def _auth_rule_sub(text: str) -> str:
+    """The rule's own substitution, kept flag and masked value: the rule has
+    two arms since ORCH-2267 — the short spellings (`-u`, `-U`, groups 1 and
+    2) and the long spellings followed by blanks (`--user`, `--proxy-user`,
+    groups 3 and 4) — so the flag group differs by arm."""
+    return AUTH_USER_RE.sub(
+        lambda m: (m.group(1) if m.group(1) is not None else m.group(3)) + "<redacted>", text
+    )
+
+
+class TestBasicAuthLongSpellingMasked:
+    """ORCH-2267: the value behind the long spelling of the basic-auth flag
+    followed by a blank is masked, with a user name and without one behind
+    the colon's place the base keeps (the named limit: without a user name
+    every spelling but the long one joined by '=' still shows, by kind).
+    Every value is made up here from parts at run time."""
+
+    USER = "al" + "ice"
+    VALUE = "p" + "W8" + "x9" + "qR" + "2"
+
+    FLAGS = (("user", "-u", "--user"), ("proxy-user", "-U", "--proxy-user"))
+
+    def _command(self, flag_short, flag_long, spelling, with_user):
+        pair_user = self.USER + ":" + self.VALUE if with_user else ":" + self.VALUE
+        if spelling == "short-blank":
+            pair = flag_short + " " + pair_user
+        elif spelling == "short-attached":
+            pair = flag_short + pair_user
+        elif spelling == "long-blank":
+            pair = flag_long + " " + pair_user
+        else:
+            pair = flag_long + "=" + pair_user
+        return "curl -sS " + pair + " -d x https://example.com/api"
+
+    @pytest.mark.parametrize("with_user", [True, False], ids=["with-user", "without-user"])
+    @pytest.mark.parametrize("spelling", ["short-blank", "short-attached", "long-blank", "long-equals"])
+    @pytest.mark.parametrize("flag", ["user", "proxy-user"])
+    def test_masked_through_redact(self, flag, spelling, with_user):
+        flag_short, flag_long = dict(user=("-u", "--user"), proxy_user=("-U", "--proxy-user"))[
+            flag.replace("-", "_")
+        ]
+        text = self._command(flag_short, flag_long, spelling, with_user)
+        out = redact(text)
+        if with_user or spelling == "long-equals":
+            assert self.VALUE not in out, (text, out)
+            assert "<redacted>" in out, (text, out)
+        else:
+            # the named limit of 1.0: without a user name the value stands
+            assert self.VALUE in out, (text, out)
+
+    def test_masked_through_the_event_log(self, log):
+        for _flag_name, flag_short, flag_long in self.FLAGS:
+            for spelling in ("short-blank", "short-attached", "long-blank", "long-equals"):
+                text = self._command(flag_short, flag_long, spelling, True)
+                log.log("rule.block", severity="block", command=text)
+                event = log.read()[-1]
+                assert event["command"].startswith("curl "), (spelling, event["command"])
+                assert self.VALUE not in event["command"], (spelling, event["command"])
+                assert "<redacted>" in event["command"], (spelling, event["command"])
+
+    def test_limit_without_a_user_name_holds_in_the_event_log(self, log):
+        for _flag_name, flag_short, flag_long in self.FLAGS:
+            for spelling in ("short-blank", "short-attached", "long-blank"):
+                text = self._command(flag_short, flag_long, spelling, False)
+                log.log("rule.block", severity="block", command=text)
+                event = log.read()[-1]
+                assert self.VALUE in event["command"], (spelling, event["command"])
+
+    def test_scan_equals_the_rule_on_the_long_spelling(self):
+        url = "https://" + "ho" + "st.exam.pl" + "/p?q=1"
+        texts = [
+            "curl --user " + self.USER + ":" + self.VALUE + " " + url,
+            "curl --proxy-user " + self.USER + ":" + self.VALUE + " " + url,
+            "curl -u  --user " + self.USER + ":" + self.VALUE,
+            "--user ser:" + self.VALUE,
+            "curl --proxy-user ser:" + self.VALUE,
+            "curl --user " + self.USER + ":" + self.VALUE + " --proxy-user " + self.USER + ":" + self.VALUE,
+            # a short segment whose end meets a blank: the walk's backup is
+            # clamped and the nested candidate behind it keeps its cut
+            "-u" + "a" + "-u b:" + self.VALUE,
+            # the glued secret-header name: the long arm's value stops
+            # before the name, the walker with it (ORCH-2267's second stop)
+            "--user https://host.example/p/q?x=1Proxy-Authorization: "
+            + chr(10) + self.VALUE + "X-Api-Key:",
+            "curl --user sam:v --USER w:Authorization:x",
+            "x--user y:z --USER w:v",
+        ]
+        # the five gaps between a glued secret-bearing header's name and its
+        # colon: the anchor takes the blank run before the colon, the walker
+        # with it — rule and walk must answer equally on every gap
+        # (co-final-product-452-r2)
+        for gap in (":", ": ", chr(9) + ":", chr(9) + ": ", " :"):
+            texts.append(
+                "curl --user user:" + self.USER + "Proxy-Authorization" + gap + chr(10) + self.VALUE
+            )
+            texts.append(
+                "curl --proxy-user user:" + self.USER + "X-Api-Key" + gap + chr(10) + self.VALUE
+            )
+        for text in texts:
+            assert _auth_user_cuts(text), "the scan must cut where the rule matches"
+            assert TestOnePassScansMatchTheirRules._answer(text, _auth_user_cuts(text)) == (
+                _auth_rule_sub(text)
+            ), text
+
+    def test_glued_header_name_kept_standing_for_the_floor(self):
+        # ORCH-2267's second stop: the long arm's value stops before the
+        # secret-bearing header's name glued to the url's run, so the header
+        # floor the user stage runs before still finds the name and masks
+        # behind it — the mark keeps the base's mask on the line
+        head = "w" * 20  # made up: the corpus shape's first atom
+        val = "m" * 24  # made up: the atom behind the header's colon
+        text = (
+            head
+            + "--user https://host.example/p/q?x=1Proxy-Authorization: "
+            + chr(10)
+            + val
+            + "X-Api-Key:"
+        )
+        out = redact(text)
+        assert val not in out, out
+        assert "Authorization" in out, out
+        assert "X-Api-Key" not in out, out
+
+
 class TestHeaderValuesAreMaskedToTheirEnd:
     """ORCH-985: the value of a secret-bearing header is masked to the
     header's own end — the end of the line, or the quote that closes the
@@ -1351,6 +1475,10 @@ class TestOnePassScansMatchTheirRules:
             "K", "N", "S", "E", "=", ":", "@", "/", " ", "\t", "\n", '"',
             "'", chr(92), "\xa0", ";", "password", "PASSWORD", "Token",
             "SECRET", "API-KEY", "api-key", self.CRED, "word", "\x0b", "\x0c",
+            # the long basic-auth spellings and their tail, for ORCH-2267's
+            # scan: the walker must answer the rule on every mixture of the
+            # flag's own pieces
+            "user", "ser", "proxy-user", "--user", "--proxy-user",
         ]
         rules = (
             (FLAG_SPACE_SECRET_RE, _flag_space_cuts),
@@ -1361,7 +1489,13 @@ class TestOnePassScansMatchTheirRules:
         for _ in range(4000):
             body = "".join(rng.choice(pieces) for _ in range(rng.randint(0, 10)))
             for pattern, scan in rules:
-                rule_answer = pattern.sub(lambda m: m.group(1) + "<redacted>", body)
+                if pattern is AUTH_USER_RE:
+                    # the rule has two arms since ORCH-2267: the flag group
+                    # differs by arm, so the substitution reads the arm's
+                    # own group (the other rules keep their first group)
+                    rule_answer = _auth_rule_sub(body)
+                else:
+                    rule_answer = pattern.sub(lambda m: m.group(1) + "<redacted>", body)
                 scan_answer = self._answer(body, scan(body))
                 assert scan_answer == rule_answer, (body, pattern.pattern)
                 checked += 1

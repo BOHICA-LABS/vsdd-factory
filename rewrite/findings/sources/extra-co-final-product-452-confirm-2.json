@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-452-C2-1",
+    "origin": "co-final-product-452, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/events.py (_AUTH_FLOOR_ANCHOR, the names of the long arm's guard); next/tests/unit/test_co_final_product_452_round.py; next/tests/unit/test_events.py",
+    "problem": "Caused by this pass's fix: half of the long arm's new guard is held by no test. _AUTH_FLOOR_ANCHOR names four header names (api-key, authorization, cookie, auth-token, each with an optional x- prefix). The glued-name tests use only Proxy-Authorization and X-Api-Key. The confirmer's own break dropped 'cookie' and 'auth-token' from _AUTH_FLOOR_ANCHOR in a scratch export of refs/widen/co-final-product-452/last. It was NOT HELD: 213 passed across tests/unit/test_co_final_product_452_round.py, tests/unit/test_events.py, tests/unit/test_co_final_product_419_round.py and tests/unit/test_observe_events_cli.py, run through the queue. Under that break, 'curl --user user:<A12>Cookie:<LF><A24>' and the same with x-auth-token show <A24>, which the base and the mark both mask. The other three breaks the confirmer made beside the fix were held: the rule's tempered value lifted, the walk's anchor made case-sensitive, and the names narrowed to authorization alone.",
+    "proposed_resolution": "In next/tests/unit/test_co_final_product_452_round.py, add one redact case per name of the anchor. The shape is 'curl --user user:' + <made-up atom> + name + ':' + LF + <made-up value>, for api-key, x-api-key, authorization, cookie, auth-token and x-auth-token, and the same for --proxy-user. Values are made up at run time. Each case asserts that the value is masked. Add a row of breaks in next/tests/unit/co_final_product_452_breaks.json that drops 'cookie|auth-token' from _AUTH_FLOOR_ANCHOR. Measure it red with the breaks tool before keeping it. The differential proposed for ORCH-2267 also covers this, provided its pieces hold every name.",
+    "packages": ["B7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-452-C2-2",
+    "origin": "co-final-product-452, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/events.py (AUTH_USER_RE's short arm and the short branch of _auth_user_cuts)",
+    "problem": "Present on the base e2816229 already, not caused by this round: the short spelling has the same gap as the long one. The short arm cuts the whole run behind 'user:' and swallows a secret-bearing header name glued inside it, so the floor can no longer mask the value behind the name. Shape, measured on the base and on the mark alike: 'curl -u user:<A12>Authorization<TAB>:<LF><A24>' answers 'curl -u user:<redacted><TAB>:<LF><A24>'. The confirmer met it while reproducing ORCH-2267's class. It lies outside the round's entry, and the page names no such limit for the short spellings.",
+    "proposed_resolution": "The orchestrating session rules first, since this is the trunk's own and outside the round's entry. Either (i) name it in the limits clause of rewrite/spec/topics/event-log.md for the short spellings, or (ii) close the class for both arms without moving any mask: in _redact_spans, also compute the header floor's spans (_HEADER_FLOOR_RE's value group) on the text as given, and join them into the union that _rebuild masks, as _token_spans already does for the token patterns. Tempering the short arm's value instead would give back characters that the base masks. Test: the differential of ORCH-2267's resolution, with '-u ', '-u', '-U ' and 'user:' added to its pieces.",
+    "packages": ["B7"],
+    "on_slice_path": false
+  }
+]

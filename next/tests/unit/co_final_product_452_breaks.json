@@ -1,0 +1,120 @@
+[
+  {
+    "id": "orch2267-pattern-long-spelling-taken-back",
+    "file": "next/plugins/vsdd-factory/py/vsdd/events.py",
+    "old": "AUTH_USER_RE = re.compile(\n    r\"(?i)(-u\\s*[^\\s:@/]++:)(\\S+)\"\n    r\"|(-user\\s+[^\\s:@/]++:)((?:(?!\" + _AUTH_FLOOR_ANCHOR + r\")\\S)+)\"\n)",
+    "new": "AUTH_USER_RE = re.compile(r\"(?i)(-u\\s*[^\\s:@/]++:)(\\S+)\")  # the base's short spelling alone",
+    "tests": [
+      "tests/unit/test_events.py::TestBasicAuthLongSpellingMasked::test_scan_equals_the_rule_on_the_long_spelling",
+      "tests/unit/test_events.py::TestOnePassScansMatchTheirRules::test_scans_equal_their_rules_over_a_generated_corpus"
+    ],
+    "why": "The rule's long-spelling arm taken back to the base's short spelling alone: the rule then answers weaker than the walk, which keeps its long branch, so the scan-equality tests go red on the long spellings (`--user <name>:<value>`, `--proxy-user <name>:<value>`) the walk still cuts. The product's answer through redact is unchanged by this break alone \u2014 that is the row's point: the rule and its walk must carry the branch together, and the equality tests bind them. co-final-product-452's row for the rule (ORCH-2267)."
+  },
+  {
+    "id": "orch2267-walk-long-branch-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/events.py",
+    "old": "        if long_arm and _LONG_SER_RE.match(text, p + 2) is not None:\n            long_start = _BLANK_RUN_RE.match(text, p + 5).end()\n            if long_start > p + 5:\n                long_end = _SEG_RUN_RE.match(text, long_start).end()\n                if long_end < n and text[long_end] == \":\" and long_end > long_start:\n                    value_start = long_end + 1\n                    run_end = _NON_SPACE_RUN_RE.match(text, value_start).end()\n                    value_end = value_start\n                    while value_end < run_end and _AUTH_USER_ANCHOR_RE.match(text, value_end) is None:\n                        value_end += 1\n                    if value_end > value_start:\n                        cuts.append((value_start, value_end))\n                        pos = value_end\n                        continue",
+    "new": "        # the long spellings' branch out: the walk answers the short way alone",
+    "tests": [
+      "tests/unit/test_events.py::TestBasicAuthLongSpellingMasked::test_scan_equals_the_rule_on_the_long_spelling",
+      "tests/unit/test_events.py::TestOnePassScansMatchTheirRules::test_scans_equal_their_rules_over_a_generated_corpus",
+      "tests/unit/test_events.py::TestBasicAuthLongSpellingMasked::test_masked_through_the_event_log"
+    ],
+    "why": "The walk's long-spelling branch taken out while the rule keeps it: the one-pass scan then masks less than the rule's own sub on every `--user <name>:<value>` line (the generated corpus' user and ser pieces find the difference, and the equality test's own long-spelling texts are red), so the scan-equality tests and the event-log test go red. co-final-product-452's row for the walk (ORCH-2267)."
+  },
+  {
+    "id": "orch2267-walk-backup-clamp-taken-back",
+    "file": "next/plugins/vsdd-factory/py/vsdd/events.py",
+    "old": "        pos = seg_end\n        if seg_end < n and text[seg_end].isspace():\n            # five back: a `-user` ending at the blank; the clamp keeps a\n            # shorter segment's own candidates in sight (a `-u` ending there\n            # among them, the base's two-back case)\n            pos = max(p + 1, seg_end - 5)",
+    "new": "        pos = seg_end\n        if seg_end < n and text[seg_end].isspace() and seg_end - 2 > p + 1:\n            pos = seg_end - 2  # the base's two-back: the `-user` tail lost",
+    "tests": [
+      "tests/unit/test_events.py::TestBasicAuthLongSpellingMasked::test_scan_equals_the_rule_on_the_long_spelling",
+      "tests/unit/test_events.py::TestOnePassScansMatchTheirRules::test_scans_equal_their_rules_over_a_generated_corpus"
+    ],
+    "why": "The failed candidate's backup taken back to the base's two characters: a `-user` of the long spellings that ends where a failed candidate's segment meets a blank \u2014 `curl -u  --user <name>:<value>`, the nested candidate five characters behind the segment's end \u2014 is then skipped, the walk answers weaker than the rule, and the equality test's nested case goes red. co-final-product-452's row for the walk's backup (ORCH-2267)."
+  },
+  {
+    "id": "orch2267-long-arm-value-guard-lifted",
+    "file": "next/plugins/vsdd-factory/py/vsdd/events.py",
+    "old": "                    value_start = long_end + 1\n                    run_end = _NON_SPACE_RUN_RE.match(text, value_start).end()\n                    value_end = value_start\n                    while value_end < run_end and _AUTH_USER_ANCHOR_RE.match(text, value_end) is None:\n                        value_end += 1",
+    "new": "                    value_start = long_end + 1\n                    value_end = _NON_SPACE_RUN_RE.match(text, value_start).end()",
+    "tests": [
+      "tests/unit/test_co_final_product_452_round.py::TestBoundKeptBehindTheGluedHeaderName::test_the_base_mask_survives_behind_a_glued_header_name",
+      "tests/unit/test_events.py::TestBasicAuthLongSpellingMasked::test_glued_header_name_kept_standing_for_the_floor",
+      "tests/unit/test_events.py::TestOnePassScansMatchTheirRules::test_scans_equal_their_rules_over_a_generated_corpus"
+    ],
+    "why": "The long arm's value guard lifted while the rule keeps its tempered value: the walk then takes the whole non-space run behind the long spelling and swallows the secret-bearing header's name glued inside it, the header floor finds no name, and the answer goes weaker than the base's on the kept corpus' weaker line's shape \u2014 the round's own bound test and the glued-name tests go red. co-final-product-452's row for the guard (ORCH-2267's second stop)."
+  },
+  {
+    "id": "orch2267-floor-spans-out-of-the-union",
+    "file": "next/plugins/vsdd-factory/py/vsdd/events.py",
+    "old": "    answer, spans = _base_extra_token_spans(text)\n    floor_spans = _header_floor_spans(text)",
+    "new": "    answer, spans = _base_extra_token_spans(text)\n    floor_spans = []  # the header floor's own read of the text as given is out of the union",
+    "tests": [
+      "tests/unit/test_co_final_product_452_round.py::TestTheHeaderFloorHoldsBehindEveryCut",
+      "tests/unit/test_co_final_product_452_round.py::TestTheHeaderFloorHoldsBehindEveryCut::test_short_spelling_value_masked[u-blank--u -Cookie-tab-colon-\\t:]"
+    ],
+    "why": "The header floor's own value spans taken out of the union _rebuild masks: a stage's cut that hides a secret-bearing header's name \u2014 the user stage's short arm behind `-u user:<value><name>` and the long arm's tempered value among them \u2014 then hides the value behind the name too, and the value on the next line shows on the ninety short-spelling cells, where the base masks it. Red first on the round's base: all ninety short cells and 36 of the sixty long cells. co-final-product-452-r2's row for the bound by construction (ORCH-2267, co-final-product-452-C2-2)."
+  },
+  {
+    "id": "orch2267-anchor-blank-run-taken-back-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/events.py",
+    "old": "_AUTH_FLOOR_ANCHOR = r\"(?:x-)?(?:api-key|authorization|cookie|auth-token)\\s*:\"",
+    "new": "_AUTH_FLOOR_ANCHOR = r\"(?:x-)?(?:api-key|authorization|cookie|auth-token):\"  # the blank run taken back out",
+    "tests": [
+      "tests/unit/test_co_final_product_452_round.py::TestTheHeaderFloorHoldsBehindEveryCut",
+      "tests/unit/test_events.py::TestBasicAuthLongSpellingMasked::test_scan_equals_the_rule_on_the_long_spelling"
+    ],
+    "why": "The blank run before the colon taken back out of the long arm's anchor: a secret-bearing header's name at the end of the long arm's value run, then a tab or a blank and the colon, is swallowed by the cut again \u2014 the name does not stand behind the masked user value on 36 of the sixty cells (the tab-and-colon, tab-colon-and-blank and blank-and-colon gaps), the way it stood on the base. The union still masks the value behind the name (the row above holds it), so the name's own assertion is what goes red. co-final-product-452-r2's row for the anchor (ORCH-2267)."
+  },
+  {
+    "id": "orch2267-cookie-auth-token-dropped-from-anchor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/events.py",
+    "old": "_AUTH_FLOOR_ANCHOR = r\"(?:x-)?(?:api-key|authorization|cookie|auth-token)\\s*:\"",
+    "new": "_AUTH_FLOOR_ANCHOR = r\"(?:x-)?(?:api-key|authorization)\\s*:\"  # cookie and auth-token dropped from the anchor",
+    "tests": [
+      "tests/unit/test_co_final_product_452_round.py::TestTheHeaderFloorHoldsBehindEveryCut::test_anchor_name_value_masked_and_name_standing"
+    ],
+    "why": "Two of the names the anchor reads \u2014 cookie and auth-token, with x-auth-token behind the optional x- \u2014 dropped from it: the long arm's value run then swallows those names glued behind a user value, and the name-standing assertion of the anchor-name cases goes red for cookie, auth-token and x-auth-token on both long spellings, while api-key, x-api-key and authorization stand. Every name the anchor reads is held by a test. co-final-product-452-r2's row for the anchor's names (co-final-product-452-C2-1)."
+  },
+  {
+    "id": "r3-base-run-out-of-the-union",
+    "file": "next/plugins/vsdd-factory/py/vsdd/events.py",
+    "old": "    for floor_start, floor_end in floor_spans + base_spans:",
+    "new": "    for floor_start, floor_end in floor_spans:  # the base's run out of the union",
+    "tests": [
+      "tests/unit/test_co_final_product_452_round.py::TestTheBasePipelineWholeInTheUnion"
+    ],
+    "why": "The base's whole pipeline, read with the base's one-arm user stage on the text as given (::_base_one_arm_spans), taken out of the union :func:`_redact_spans` joins: the masks the cure's long arm costs are then no longer held by construction, and on the four cells of the confirmer's shapes the short flag stands as the long arm's value with the value behind the second spelling shown, on the thirty-two cells of the third shape the value behind the quoted header's close on the next line is shown, and the two differential mixtures read weaker than the base. co-final-product-452-r2-C1-1 and ORCH-2314's row for the bound by construction (the pass's T1)."
+  },
+  {
+    "id": "r3-base-run-long-arm-switched-on",
+    "file": "next/plugins/vsdd-factory/py/vsdd/events.py",
+    "old": "    return _auth_user_cuts(text, False)",
+    "new": "    return _auth_user_cuts(text, True)  # the long arm switched on in the base's run",
+    "tests": [
+      "tests/unit/test_co_final_product_452_round.py::TestTheBasePipelineWholeInTheUnion"
+    ],
+    "why": "The base's run's user stage switched back to the walk with both arms: the run then answers what the cure's own pipeline answers, adds nothing to the union, and the bound by construction is lost while every test of the cured pipeline alone stays green \u2014 the four confirmer cells and the thirty-two third-shape cells show their values again. Co-final-product-452-r2-C1-1's row for the one-arm stage (the pass's T1(a))."
+  },
+  {
+    "id": "r3-base-run-guard-narrowed-to-one-spelling",
+    "file": "next/plugins/vsdd-factory/py/vsdd/events.py",
+    "old": "_LONG_SPELLING_RE = re.compile(r\"-user\\s\", re.IGNORECASE)",
+    "new": "_LONG_SPELLING_RE = re.compile(r\"--user\\s\", re.IGNORECASE)  # the proxy spelling missed",
+    "tests": [
+      "tests/unit/test_co_final_product_452_round.py::TestTheBasePipelineWholeInTheUnion"
+    ],
+    "why": "The cost guard narrowed to the one spelling `--user` followed by white space: `--proxy-user` holds no `--user` run, so behind the proxy long spelling alone the base's run is skipped where the long arm can take a cut, and the proxy twins show their values \u2014 two of the confirmer's cells and sixteen of the third shape's. The pass's T1(f) row for the guard."
+  },
+  {
+    "id": "r3-walk-pos-steps-to-the-spans-own-end",
+    "file": "next/plugins/vsdd-factory/py/vsdd/events.py",
+    "old": "                pos = merged[i][1]",
+    "new": "                pos = floor_end  # the walk stops at the span's own end",
+    "tests": [
+      "tests/unit/test_co_final_product_452_round.py::TestTheHeaderFloorHoldsBehindEveryCut::test_short_spelling_cut_ends_inside_a_quoted_value"
+    ],
+    "why": "The union walk's step where a span's head lies inside the union and its tail does not taken back to the span's own end: the walk then reaches the interval's end and stops, the tail's characters outside the union are never added, and behind the three short spellings of the user flag the value inside the header's quoted value \u2014 whose close stands on the next line \u2014 is shown. On the second pass's mark under this break the round's file and tests/unit/test_events.py read 329 passed; on the pass's tree the same step serves the base's run too. Co-final-product-452-r2-C1-2's row (the pass's T2)."
+  }
+]

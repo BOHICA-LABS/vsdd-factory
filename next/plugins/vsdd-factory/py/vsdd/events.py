@@ -133,7 +133,29 @@ FLAG_SPACE_SECRET_RE = re.compile(
 FLAG_EQ_SECRET_RE = re.compile(
     rf"(?i)(--?(?=[-\w]*+=)[-\w]*(?:password|token|secret)[-\w]*=){_SECRET_VALUE}"
 )
-AUTH_USER_RE = re.compile(r"(?i)(-u\s*[^\s:@/]++:)(\S+)")
+# The basic-auth stage's rule, two arms on one rule: `-u<blanks><segment>:<value>`
+# and `-user<blanks><segment>:<value>`, where the segment is a user name (no
+# blank, colon, at sign or slash inside). The long spellings `--user` and
+# `--proxy-user` (and a single-dash misspelling of them) end in `-u` + `ser`,
+# so the second arm takes them followed by blanks as the flag: the match still
+# starts at the `-u` both spellings hold, and the value behind
+# `--user alice:pw` is masked like the short spelling's (ORCH-2267). The long
+# arm's value stops before a secret-bearing header's name glued inside the run
+# — the names the header floor of the base pipeline reads, which runs after the
+# user stage: a cut over the name hides it from that stage, and the answer goes
+# weaker than the base's own, which cut nothing there (ORCH-2267's second
+# stop, the kept corpus' weaker line). Without a user name the segment is
+# empty and no spelling but the long one joined by '=' is taken (a named limit
+# of 1.0).
+# the blank run the anchor takes before the colon is the header floor's own
+# ('\s*' in _HEADER_FLOOR_RE's group 1): a name at the end of the long arm's
+# value run, then a tab or a blank and the colon, must stop the value as the
+# glued-without-a-blank name does (ORCH-2267's second pass)
+_AUTH_FLOOR_ANCHOR = r"(?:x-)?(?:api-key|authorization|cookie|auth-token)\s*:"
+AUTH_USER_RE = re.compile(
+    r"(?i)(-u\s*[^\s:@/]++:)(\S+)"
+    r"|(-user\s+[^\s:@/]++:)((?:(?!" + _AUTH_FLOOR_ANCHOR + r")\S)+)"
+)
 
 #: The marker every stage writes, and its length (the per-character
 #: projection of :func:`_apply_cuts` is grown by exactly this many entries).
@@ -150,6 +172,14 @@ _FIRST_NON_SPACE_RE = re.compile(r"\S")
 _BLANK_RUN_RE = re.compile(r"\s*")
 _NON_SPACE_RUN_RE = re.compile(r"\S*")
 _SEG_RUN_RE = re.compile(r"[^\s:@/]*")  # AUTH_USER_RE's value class
+_LONG_SER_RE = re.compile(r"ser", re.IGNORECASE)  # the long spellings' tail behind the rule's `-u`
+# the long arm's anchor, compiled for the walk: a secret-bearing header's
+# name and its colon, glued inside the long arm's value
+_AUTH_USER_ANCHOR_RE = re.compile(_AUTH_FLOOR_ANCHOR, re.IGNORECASE)
+# a long spelling of the user flag followed by white space: the only place
+# the walk's two arms can part, so also the one place the base's one-arm
+# run (:func:`_base_one_arm_spans`) can add a span over the cure's
+_LONG_SPELLING_RE = re.compile(r"-user\s", re.IGNORECASE)
 _FLAG_TAIL_RE = re.compile(r"[-\w]*")  # the flag rule's tail run
 _FLAG_WORD_RE = re.compile(r"password|token|secret|api-key", re.IGNORECASE)
 # the assignment rule's own three words -- its :data:`FLAG_SPACE_SECRET_RE`
@@ -244,14 +274,40 @@ def _flag_eq_cuts(text: str) -> list[tuple[int, int]]:
         pos = value_end
 
 
-def _auth_user_cuts(text: str) -> list[tuple[int, int]]:
+def _auth_user_cuts(text: str, long_arm: bool = True) -> list[tuple[int, int]]:
     """The value spans :data:`AUTH_USER_RE` masks, walked once: at each
     ``-u`` candidate the blank run, the segment up to its first terminator
     (a space, ``:``, ``@`` or ``/``) and the value are read with one anchored
     match each, and a failed candidate skips every later start inside the
     segment it already crossed — save a ``-u`` that ends where the segment
-    meets a blank, whose own blank run may still reach a colon. The next
-    ``-u`` and the next ``-U`` are kept from the last search and sought
+    meets a blank, whose own blank run may still reach a colon. The long
+    spellings ``--user`` and ``--proxy-user`` are taken at the same
+    candidate through their tail ``ser`` behind the ``-u`` (ORCH-2267): the
+    blank run behind ``-user`` is read the same way, and a failed candidate
+    backs up to five characters behind the segment's end — clamped to the
+    walk — for a ``-user`` that ends where the segment meets a blank. The
+    long arm's value stops where a secret-bearing header's name is glued
+    inside the run — the rule's own tempered value — so the name stays
+    standing for the header floor the user stage runs before
+    (ORCH-2267's second stop). That tempering alone is not the bound on
+    this stage, and this docstring claims no strength of its own: the bound
+    is the union :func:`_redact_spans` builds, into which the base's whole
+    pipeline — read with the base's one-arm user stage on the text as
+    given, its own value pass and its token spans — and the header floor's
+    own value spans join, so that what the base's redactor masks is masked
+    (co-final-product-452-r2-C1-1). With ``long_arm`` false this walk is
+    the base's one-arm user stage: the long branch is not entered and its
+    cuts are the base rule's own first arm, ``(?i)(-u\\s*[^\\s:@/]++:)(\\S+)``
+    byte for byte — held by the round file's
+    test_one_arm_walk_equals_the_base_rule_cuts over the landed generated
+    corpus and the round's generator. Held by
+    tests/unit/test_co_final_product_452_round.py
+    (TestTheHeaderFloorHoldsBehindEveryCut,
+    TestTheBasePipelineWholeInTheUnion): the table row
+    orch2267-walk-long-branch-dropped goes red when the long branch's
+    answer is lost, and row orch2267-floor-spans-out-of-the-union when the
+    floor's own read is lost. The
+    next ``-u`` and the next ``-U`` are kept from the last search and sought
     again only when they have fallen behind the walk — a search whose
     candidate is absent is never paid for twice
     (co-final-product-120-C1-2). Equal answers to the rule's own
@@ -285,16 +341,56 @@ def _auth_user_cuts(text: str) -> list[tuple[int, int]]:
                 cuts.append((value_start, value_end))
                 pos = value_end
                 continue
+        # the long spellings' way: '-u' + 'ser' + a blank run + the segment
+        # (the rule's ser-with-blanks branch); empty behind the blanks, or
+        # no colon at the segment's end, fails it like the short way. The
+        # value stops where a secret-bearing header's name is glued inside
+        # the run — the rule's long arm's tempered value — so the name stays
+        # standing for the header floor that runs after the user stage
+        # (ORCH-2267: a cut over the name hid it, and the answer went
+        # weaker than the base's on the kept corpus)
+        if long_arm and _LONG_SER_RE.match(text, p + 2) is not None:
+            long_start = _BLANK_RUN_RE.match(text, p + 5).end()
+            if long_start > p + 5:
+                long_end = _SEG_RUN_RE.match(text, long_start).end()
+                if long_end < n and text[long_end] == ":" and long_end > long_start:
+                    value_start = long_end + 1
+                    run_end = _NON_SPACE_RUN_RE.match(text, value_start).end()
+                    value_end = value_start
+                    while value_end < run_end and _AUTH_USER_ANCHOR_RE.match(text, value_end) is None:
+                        value_end += 1
+                    if value_end > value_start:
+                        cuts.append((value_start, value_end))
+                        pos = value_end
+                        continue
         # failed: every later start inside the crossed segment shares its
         # fate - unless the segment ends at a blank, where a `-u` that ends
         # exactly there begins its own blank run and can reach a colon the
         # failed candidate never saw (co-final-product-120-C2-1: '-u -u   '
         # before a url: the base's second candidate matches, the first
-        # failed at its blank). Starts earlier inside the segment keep their
+        # failed at its blank), and where a `-user` of the long spellings
+        # ends exactly there begins its own blank run (ORCH-2267:
+        # '-u  --user x:y': the base's second candidate sits five
+        # characters back). Starts earlier inside the segment keep their
         # segment's end and fail with it.
         pos = seg_end
-        if seg_end < n and text[seg_end].isspace() and seg_end - 2 > p + 1:
-            pos = seg_end - 2
+        if seg_end < n and text[seg_end].isspace():
+            # five back: a `-user` ending at the blank; the clamp keeps a
+            # shorter segment's own candidates in sight (a `-u` ending there
+            # among them, the base's two-back case)
+            pos = max(p + 1, seg_end - 5)
+
+
+def _auth_user_base_cuts(text: str) -> list[tuple[int, int]]:
+    """The base's user stage: the one walk of :func:`_auth_user_cuts` with
+    its long arm off. Its cuts are the base rule's own first arm on the
+    text that stage is handed — no second walk is written, so the landed
+    row r2-user-find-cache-taken-back stands once. Passed to
+    :func:`_base_pipeline` by :func:`_base_one_arm_spans`, whose spans are
+    part of the union bound: what the base's redactor masks is masked."""
+    return _auth_user_cuts(text, False)
+
+
 # ORCH-985: the value of a secret-bearing header is masked to the header's own
 # end — the end of the line, or the quote that closes the argument the header
 # stands in — not one word of it. So "Authorization: Bearer <credential>"
@@ -502,7 +598,7 @@ def _apply_cuts(cur: str, orig: list[int], covered: list[tuple[int, int]], cuts)
     return "".join(out), new_orig
 
 
-def _base_pipeline(text: str):
+def _base_pipeline(text: str, _auth_user_cuts=_auth_user_cuts):
     """The base's pipeline, computed whole and in the base's order: the name
     rule, the two flag rules, the user rule, the base's one-word header rule
     and the token patterns (the tree's possessive forms and one-pass scans,
@@ -511,7 +607,12 @@ def _base_pipeline(text: str):
     (co-final-product-120-C2-1). Every stage runs behind an exact guard —
     the rule's own class, demanded by the rule itself — so a run of a
     pattern's own characters costs one pass and no guard can weaken an
-    answer (co-final-product-99-C2-2, co-final-product-120-C1-2)."""
+    answer (co-final-product-99-C2-2, co-final-product-120-C1-2). The user
+    stage arrives as ``_auth_user_cuts``: the walk with both arms by
+    default, the base's one-arm stage (:func:`_auth_user_base_cuts`) for
+    the run whose erased characters join the union of
+    :func:`_redact_spans` — the base's pipeline read on the text as
+    given (co-final-product-452-r2-C1-1)."""
     cur = text
     orig = list(range(len(text)))
     covered: list[tuple[int, int]] = []
@@ -539,6 +640,25 @@ def _base_pipeline(text: str):
     for token in TOKEN_PATTERNS:
         stage(token, "all")
     return cur, covered
+
+
+def _base_one_arm_spans(text: str) -> list[tuple[int, int]]:
+    """What the base's pipeline erases on the text as given, read with the
+    base's one-arm user stage (:func:`_auth_user_base_cuts`): the
+    pipeline's second answer whole and unfiltered, which
+    :func:`_redact_spans` joins to the union of masks — the bound of
+    co-final-product-452-r2-C1-1, that the cure's cuts can only add a mask
+    and never take one of the base's away. Held by
+    TestTheBasePipelineWholeInTheUnion in
+    tests/unit/test_co_final_product_452_round.py and by its differential
+    (test_differential_the_base_runs_whole_inside_the_union). Spared where
+    it can add nothing: with no long spelling followed by white space in
+    the text the long arm takes a cut nowhere, the two walks give the same
+    cuts and the two runs are equal — held by the differential, which reads
+    the base's run with no guard."""
+    if _LONG_SPELLING_RE.search(text) is None:
+        return []
+    return _base_pipeline(text, _auth_user_base_cuts)[1]
 
 
 def _rebuild(text: str, spans: list[tuple[int, int]]) -> str:
@@ -582,6 +702,46 @@ def _token_spans(text: str) -> list[tuple[int, int]]:
     return spans
 
 
+def _header_floor_spans(text: str) -> list[tuple[int, int]]:
+    """The value spans of the header floor's own pattern
+    (:data:`_HEADER_FLOOR_RE`) over the text as given. The base pipeline
+    runs its floor stage on the answer the earlier stages left — where the
+    user stage's long arm or short arm cut through a secret-bearing
+    header's name glued inside a value, the stage finds no name and the
+    value behind it stands. Here the floor's pattern runs where the text
+    stands, and the spans that add a character join the union
+    :func:`_rebuild` masks, as the token spans do: no cut of an earlier
+    stage can hide a value the header's own rule masks
+    (co-final-product-452-r2). Held by the round's tests
+    (tests/unit/test_co_final_product_452_round.py,
+    TestTheHeaderFloorHoldsBehindEveryCut): the table row
+    orch2267-floor-spans-out-of-the-union goes red when these spans are
+    lost."""
+    spans: list[tuple[int, int]] = []
+    for match in _HEADER_FLOOR_RE.finditer(text):
+        start, end = match.span(2)
+        if end > start:
+            spans.append((start, end))
+    return spans
+
+
+def _base_extra_token_spans(text: str):
+    """The answer and spans of everything but the header floor's own read of
+    the text as given: the base pipeline's answer with the characters each
+    stage erased, the value pass's spans and the token spans. These lines
+    are the anchors of the landed rows r2-value-pass-before-token-patterns
+    and r2-token-spans-dropped (the 120 table) and r419-token-union-taken-
+    out, r419-token-patterns-over-the-answer and r419-rebuild-drops-the-
+    base-spans (the 419 table); the floor's own spans are laid beside them,
+    never into them (co-final-product-452-r2)."""
+    answer, covered = _base_pipeline(text)
+    extra = _header_extra_spans(text)
+    token_spans = _token_spans(text)
+    if not extra and not token_spans:
+        return answer, covered
+    return _rebuild(text, covered + extra + token_spans), covered + extra + token_spans
+
+
 def redact(text: str) -> str:
     """Mask secret-shaped assignments, flags, headers and common token
     formats.
@@ -593,25 +753,65 @@ def redact(text: str) -> str:
     behind its colon to the quote that closes its argument, else to its
     line's end, on top of what the pipeline masked: whatever the base's
     whole pipeline masks is masked, and the header's value is masked on top
-    of it (co-final-product-120-C2-1). A value is matched as a quoted
-    string (whole, spaces included) or one non-space run, so
+    of it (co-final-product-120-C2-1). The union's masks can only add to
+    the base's: the base's own pipeline, read once more with the base's
+    one-arm user stage on the text as it was typed, runs beside the cure's
+    pipeline, and what it erases joins the union (co-final-product-452-r2-
+    C1-1). The header floor's own value spans, read on the text as it was
+    typed, join the union as well: wherever a secret-bearing header's name
+    and its colon stand in the text as given, the value behind them is
+    masked, also where an earlier stage's cut ran through the name
+    (co-final-product-452-r2). A value is matched as a
+    quoted string (whole, spaces included) or one non-space run, so
     ``PASSWORD="correct horse battery staple"`` loses nothing but its name.
+    Held by TestTheBasePipelineWholeInTheUnion and
+    TestTheHeaderFloorHoldsBehindEveryCut in
+    tests/unit/test_co_final_product_452_round.py.
     """
     return _redact_spans(text)[0]
 
 
 def _redact_spans(text: str) -> tuple[str, list[tuple[int, int]]]:
     """The answer :func:`redact` returns, with the spans of the text as given
-    it masks: the base pipeline's own, the value pass's on top of them, and
-    the token patterns' over the text as given
-    (co-final-product-120-r2-C1-5). The differential test in
-    tests/unit/test_events.py reads the second half."""
-    answer, covered = _base_pipeline(text)
-    extra = _header_extra_spans(text)
-    token_spans = _token_spans(text)
-    if not extra and not token_spans:
-        return answer, covered
-    return _rebuild(text, covered + extra + token_spans), covered + extra + token_spans
+    it masks: the cure's pipeline's own, the value pass's on top of them, the
+    token patterns' over the text as given
+    (co-final-product-120-r2-C1-5), the base's whole pipeline read with the
+    base's one-arm user stage on the text as given
+    (:func:`_base_one_arm_spans`, co-final-product-452-r2-C1-1), and the
+    header floor's own value spans, also over the text as given
+    (co-final-product-452-r2): only a span that adds a character joins, so
+    where none does the answer and the spans are byte for byte the staged
+    pipeline's own, and no mask the base or the cure lays is given back.
+    Held by TestTheBasePipelineWholeInTheUnion and
+    TestTheHeaderFloorHoldsBehindEveryCut in
+    tests/unit/test_co_final_product_452_round.py."""
+    answer, spans = _base_extra_token_spans(text)
+    floor_spans = _header_floor_spans(text)
+    base_spans = _base_one_arm_spans(text)
+    if not floor_spans and not base_spans:
+        return answer, spans
+    merged: list[list[int]] = []
+    for start, end in sorted(spans):
+        if merged and start <= merged[-1][1]:
+            if end > merged[-1][1]:
+                merged[-1][1] = end
+        else:
+            merged.append([start, end])
+    ends = [interval[1] for interval in merged]
+    added: list[tuple[int, int]] = []
+    for floor_start, floor_end in floor_spans + base_spans:
+        pos = floor_start
+        i = bisect.bisect_right(ends, pos)
+        while pos < floor_end:
+            if i < len(merged) and merged[i][0] <= pos:
+                pos = merged[i][1]
+                i += 1
+            else:
+                added.append((floor_start, floor_end))
+                break
+    if not added:
+        return answer, spans
+    return _rebuild(text, spans + added), spans + added
 
 
 def redact_values(value: object, secrets) -> object:

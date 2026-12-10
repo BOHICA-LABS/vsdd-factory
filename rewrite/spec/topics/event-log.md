@@ -70,10 +70,20 @@ of the string is logged unmasked (a named limit of 1.0). Nor does it mask a url'
 value of a secret-shaped name that is not one plain run behind an equals sign (a command
 substitution, white space around the sign, a colon in its place, a quoted key of a JSON object, a
 value cut by a line continuation), the value behind a basic-auth flag (`-u`, `--user`, `-U`,
-`--proxy-user`) with no user name before the colon, save the long spelling joined by `=`, and behind
-the long spelling followed by a blank whatever the user name, a token of the forge's short form
-written directly behind another of that form, save a personal-access one behind one of another
-prefix, or a token written in two pieces that a shell joins (named limits of 1.0). Files
+`--proxy-user`) with no user name before the colon, save the long spelling joined by `=`, a token of
+the forge's short form written directly behind another of that form, save a personal-access one
+behind one of another prefix, or a token written in two pieces that a shell joins. Wherever the
+header's own rule reads a secret-bearing header's name and its colon in the text as it was typed,
+the value behind them is masked — also where an earlier rule's cut runs through the name, behind
+the short spellings of the user flags among them, where the event log now masks more than it did;
+behind the long spellings followed by a blank, the value's cut itself stops before a name glued
+inside it, so the name stands for the header's rule. A secret-bearing header's name standing
+inside another header's value is characters of that value: the header's rule reads it there, and
+no value behind a name nested so is promised beyond what that read masks. No mask of the redactor
+is taken away by another of its rules: its pipeline is run once more with the basic-auth rule's
+short arm alone — the long arm cuts where the short arm cut nothing, and a cut can change what
+the later rules find — and what that run masks is joined to the answer, so the cure's rules can
+only add a mask. Nothing further is promised (named limits of 1.0). Files
 older than `log_retention_days` (default 30) are deleted at session end. If a day's file passes
 20 MB, only blocks and errors are written for the rest of the day.
 

@@ -1,0 +1,42 @@
+[
+  {
+    "id": "co-final-product-452-r2-C1-1",
+    "origin": "co-final-product-452-r2, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/events.py (AUTH_USER_RE's long arm and the long branch of ::_auth_user_cuts, read by ::_base_pipeline's user stage); next/tests/unit/test_co_final_product_452_round.py::TestTheHeaderFloorHoldsBehindEveryCut::test_differential_the_base_user_stage_inside_the_product_spans",
+    "problem": "CLASS NOT CLOSED (REVIEW-CHECKLIST, the same class twice), on ORCH-2267's mechanism: the long arm's wider match makes the mark weaker than the base, now against the base's own user stage. It was not caused by this pass's fix. It stands on since 3128a23d and on the mark 666fe715 alike, and the pass's own differential (T1)(f) exposes it. (T1) joins the header floor's spans alone, so the base's one-arm user cuts can still be lost where the long arm's match swallows a later -u or -U candidate, or takes a segment that holds one. (1) A value is shown that the base masks. 'curl --user user:-u user:<A>' gives 'curl --user user:-u user:<redacted>' on the base and 'curl --user user:<redacted> user:<A>' on since and on the mark. 'curl --proxy-user user:-U user:<A>' answers the same way. (2) The differential's own generator (its 19 pieces, seed 4711+trial, its 2 to 12 pieces and its tail) is green on its 400 trials. Copied exactly and run on an export of the mark, it is red on 4 of 4,000 trials and 31 of 40,000, the first at trial 1648. A value tail is shown on trials 3165 ('-u-u --proxy-user user:-u https://<T>': the base masks '//<T>', the mark shows 'https://<T>') and 5641. Header names or flag text that the base masks inside its short-arm value are shown on trials 1648, 2513, 5307 ('Authorization:' or 'X-Api-Key:' between two masks) and 1881 ('--user'). The kept exact floor reads no weaker line (41,600 lines and 26 long lines, WEAKER 0), so this is not a stop by the letter of (N1). The test claims that no mask of the base's user stage is given back, whatever the union's newer members do, and it holds that only by its seeds. Off the path of ordinary use: a password that begins with '-u' or '-U' and then a blank and 'name:value'.",
+    "proposed_resolution": "The orchestrating session rules first: this is a change of approach (a new member of the union), and (T1)(c) froze ::_base_pipeline for this pass. Build it by construction, not by another anchor. Either (a) at the user stage of ::_base_pipeline, take as the cuts on `cur` the union of the two-arm walk's cuts and the base one-arm rule's cuts ((?i)(-u\\s*[^\\s:@/]++:)(\\S+), whose walk is the short branch of ::_auth_user_cuts alone), merged into sorted disjoint spans before ::_apply_cuts. Or (b) leave ::_base_pipeline alone and add one member beside ::_header_floor_spans: the covered spans of the pipeline run with the base's one-arm user stage, joined by ::_redact_spans where they add a character, as the floor spans are now. Tests in next/tests/unit/test_co_final_product_452_round.py: redact cases 'curl --user user:-u user:' + <made-up value> and the same with --proxy-user and -U, each asserting the value is masked; the differential run past its first red (40,000 trials, or trials 1648, 1881, 2513, 3165, 5307 and 5641 as fixed cases built at run time). Add a row to next/tests/unit/co_final_product_452_breaks.json that drops the new member, and measure it red.",
+    "packages": ["B7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-452-r2-C1-2",
+    "origin": "co-final-product-452-r2, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/events.py::_redact_spans (the walk of a floor span against the merged union: 'pos = merged[i][1]' and the loop that goes on behind a covered head)",
+    "problem": "Caused by this pass's fix: one path of the new walk is held by no test. That path is a floor span whose head lies inside the union and whose tail does not. The confirmer's break, in a scratch export of refs/widen/co-final-product-452/last, replaced 'pos = merged[i][1]' with 'pos = floor_end'. That treats a span as covered once its head is covered. The break was not held: tests/unit/test_co_final_product_452_round.py and tests/unit/test_events.py read 329 passed, through the queue. The break is observable. On the kept 41,600 lines it changes the answer on 8 lines, all of kind random-own (5767, 15847, 20082, 23203, 27759, 27835, 31258, 31907), and on a text built from made-up parts. 'curl -u user:<A>Cookie:\"<B><LF><C>\"' answers 'curl -u user:<redacted>' on the mark and 'curl -u user:<redacted><LF><C>\"' under the break. Off the path of ordinary use.",
+    "proposed_resolution": "In next/tests/unit/test_co_final_product_452_round.py::TestTheHeaderFloorHoldsBehindEveryCut, add redact cases with values made up at run time. The shape is 'curl -u user:' + a12 + name + ':\"' + b + LF + c + '\"' for the six names, short flags and long flags. Each case asserts that c is masked, so the quoted floor value crosses the newline that ends the short arm's cut. Add a row to next/tests/unit/co_final_product_452_breaks.json with old 'pos = merged[i][1]' (in ::_redact_spans) and new 'pos = floor_end', and measure it red with the breaks tool.",
+    "packages": ["B7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-452-r2-C1-3",
+    "origin": "co-final-product-452-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/events.py (docstrings of ::_auth_user_cuts and ::_header_floor_spans)",
+    "problem": "Caused by this pass's fix ((T4)): both docstrings say the union bound is 'Held by tests/unit/test_co_final_product_452_round.py (TestTheHeaderFloorHoldsBehindEveryCut) and by the differential in tests/unit/test_events.py'. The second holder holds nothing. With the floor spans taken out of the union (the row orch2267-floor-spans-out-of-the-union, applied by hand in a scratch export of the mark), every test of tests/unit/test_events.py passes. Only the round file's ninety short cells go red (90 failed, 239 passed). The round's own differential (T1)(f) stays green too.",
+    "proposed_resolution": "In next/plugins/vsdd-factory/py/vsdd/events.py, drop the words 'and by the differential in tests/unit/test_events.py' from the docstrings of ::_auth_user_cuts and ::_header_floor_spans. The round's class TestTheHeaderFloorHoldsBehindEveryCut is the holder, and its break row is measured red. No code moves.",
+    "packages": ["B7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-452-r2-C1-4",
+    "origin": "co-final-product-452-r2, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/event-log.md (the redactor's clause: 'Wherever a secret-bearing header's name and its colon stand in the text as it was typed, the value behind them is masked')",
+    "problem": "Open list for B7 (the redactor is an open surface). The clause promises more than the code does where a name and its colon stand inside another header's value. The header floor then reads them as that value, and the value behind them on the next line stands. Two texts show it, measured through redact on the base e2816229, on since 3128a23d and on the mark alike: 'curl -H Cookie:Cookie:<LF><V>' answers 'curl -H Cookie:<redacted><LF><V>', and 'curl -H authorization:x-api-key:<LF><V>' answers 'curl -H authorization:<redacted><LF><V>'. This is not a regression. Changing the approach would close the class: say the clause in the floor's own terms, a name and colon that the header's rule reads as a header.",
+    "proposed_resolution": "In rewrite/spec/topics/event-log.md, word the clause as the code reads it: the value is masked wherever the header's own rule reads a secret-bearing header's name and its colon in the text as typed, and a name inside another header's value is that value. Or name the case among the page's limits of 1.0. The page stays under the lint's 16,384 bytes. No code moves.",
+    "packages": ["B7"],
+    "on_slice_path": false
+  }
+]
