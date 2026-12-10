@@ -10532,3 +10532,13 @@ co-final-spec-36  hunk rewrite/spec/topics/team-delivery.md
 co-final-spec-36  hunk rewrite/spec/topics/feature-flags.md
 co-final-spec-36  hunk rewrite/spec/topics/event-log.md
 co-final-spec-36  hunk rewrite/spec/commands/hooks-selftest.md
+
+# fix-orch-2182-measure-mark, PATH LINES (the orchestrating session, 01:23 on 2026-12-10): a fork's small tests-only unit: the measure of ORCH-2182 read the finding on the hosted macOS leg of check/21 (two cells: the upper-case spelling of a walled name that holds a sharp s or a ligature is served by the disk and passed by the read walls); where a disk serves such a spelling the cell becomes a strict expected failure that names ORCH-2182, until the walls' round for a folding disk lands.
+fix-orch-2182-measure-mark  hunk next/tests/unit/test_co_final_product_431_round.py
+fix-orch-2182-measure-mark  own  next/tests/unit/test_fix_orch_2182_measure_mark.py
+fix-orch-2182-measure-mark  own  next/tests/unit/fix_orch_2182_measure_mark_breaks.json
+fix-orch-2182-measure-mark  own  rewrite/findings/outcomes/fix-orch-2182-measure-mark*.json
+fix-orch-2182-measure-mark  own  rewrite/findings/sources/extra-fix-orch-2182-measure-mark*.json
+
+# co-final-product-440, ONE PATH LINE OWED BEFORE ITS RULED PASS (the fork that took the round's report, 01:22 on 2026-12-10): the grammar page that spec call 33 moved ORCH-2115's clause to; the page is co-final-spec-33's own (stacked) and co-final-product-435's worktree changes its line 26: ruled beside in the pass's (T6).
+co-final-product-440  hunk rewrite/spec/topics/bash-read-grammar.md
