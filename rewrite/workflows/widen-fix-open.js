@@ -267,6 +267,15 @@ List under still_open every finding that is not properly fixed, keeping its id, 
   }
   log(`${NAME}, round ${round}: ${confirm.confirmed} of ${confirm.checked} fixes confirmed, ${confirm.still_open.length} still open.`)
   open = confirm.still_open
+  // A confirmer's stop comes back to the orchestrating session and no further fixer is started over it
+  // (ORCH-2295's class: eight runs of 2026-12-09 and 2026-12-10 saw a second fixer build over a first
+  // confirmer's stop though the notes forbade it). The control flow holds it here, not a sentence of a brief:
+  // a stop is read from the confirmer's own first words (it says STOP in capitals; NO STOP and Not a stop are not one).
+  const saysStop = (s) => /\bSTOPS?\b/.test(String(s || '').slice(0, 600).replace(/\b(no|not a|not)\s+stops?\b/gi, ''))
+  if (saysStop(confirm.checks_rerun) || open.some((f) => saysStop(f.problem))) {
+    log(`${NAME}, round ${round}: the confirmer returned a stop. No further fix round is started; it goes back to the orchestrating session.`)
+    break
+  }
 }
 
 return { name: NAME, worktree: WT, base: BASE, given: A.findings.length, rounds, still_open: open, marks, record_files }

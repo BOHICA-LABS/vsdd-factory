@@ -10702,3 +10702,50 @@ co-final-product-456  hunk next/plugins/vsdd-factory/methods/review-system.md
 co-final-product-456  hunk rewrite/spec/topics/verdicts.md
 co-final-product-456  hunk next/tests/unit/hand_commits_breaks.json
 co-final-product-456  hunk next/tests/lint/fix_finding_outside_scope_breaks.json
+
+# The round co-final-product-454 (2026-12-10; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-454  own  rewrite/findings/outcomes/co-final-product-454*.json
+co-final-product-454  own  next/tests/unit/test_co_final_product_454_round.py
+co-final-product-454  own  next/tests/unit/co_final_product_454_breaks.json
+co-final-product-454  hunk next/plugins/vsdd-factory/py/vsdd/state/status_checks.py
+co-final-product-454  hunk next/tests/unit/test_co_final_product_434_round.py
+co-final-product-454  hunk next/tests/unit/co_final_product_434_breaks.json
+co-final-product-454  hunk rewrite/spec/commands/status.md
+
+# The round co-final-product-459 (2026-12-10; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+# BUT, RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-454: this round changes next/plugins/vsdd-factory/py/vsdd/state/status_checks.py in the lines its notes name and no other; whichever is joined second is replayed over the other.
+co-final-product-459  own  rewrite/findings/outcomes/co-final-product-459*.json
+co-final-product-459  own  next/tests/unit/test_co_final_product_459_round.py
+co-final-product-459  own  next/tests/unit/co_final_product_459_breaks.json
+co-final-product-459  hunk next/plugins/vsdd-factory/py/vsdd/state/status_checks.py
+co-final-product-459  hunk next/tests/unit/test_co_final_product_443_round.py
+co-final-product-459  hunk next/tests/unit/co_final_product_443_breaks.json
+co-final-product-459  hunk rewrite/spec/topics/walled-findings.md
+co-final-product-459  hunk next/plugins/vsdd-factory/py/vsdd/state/artifacts.py
+
+# The round co-final-product-458 (2026-12-10; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+# BUT, RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-439: this round changes next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py, rewrite/spec/topics/merge-guard-limit.md in the lines its notes name and no other; whichever is joined second is replayed over the other.
+co-final-product-458  own  rewrite/findings/outcomes/co-final-product-458*.json
+co-final-product-458  own  next/tests/unit/test_co_final_product_458_round.py
+co-final-product-458  own  next/tests/unit/co_final_product_458_breaks.json
+co-final-product-458  hunk next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py
+co-final-product-458  hunk next/tests/unit/test_co_final_product_448_round.py
+co-final-product-458  hunk next/tests/unit/co_final_product_448_breaks.json
+co-final-product-458  hunk rewrite/spec/topics/merge-guard-limit.md
+
+# The round co-final-spec-37 (2026-12-10; a last round of the close-out, cut from the stack's top): sentences of rewrite/spec that say what 1.0 is: the read walls' named limits, the latency bound said once, and what the riders of this hour give; no product line and no test.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-spec-37  own  rewrite/findings/outcomes/co-final-spec-37*.json
+co-final-spec-37  hunk rewrite/spec/commands/gate-red.md
+co-final-spec-37  hunk rewrite/spec/rules/merge-guard.md
+co-final-spec-37  hunk rewrite/spec/commands/gate-release.md
+co-final-spec-37  hunk rewrite/spec/rules/step-results.md
+co-final-spec-37  hunk rewrite/spec/records/evidence.md
+co-final-spec-37  hunk rewrite/spec/commands/gate-wave.md
+co-final-spec-37  hunk rewrite/spec/packaging/proof-team.md
+co-final-spec-37  hunk rewrite/spec/topics/git-wall.md
+co-final-spec-37  hunk rewrite/spec/commands/survey.md
+co-final-spec-37  hunk rewrite/spec/packaging/ci.md
