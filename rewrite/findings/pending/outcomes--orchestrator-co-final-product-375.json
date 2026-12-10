@@ -1,0 +1,146 @@
+[
+ {
+  "id": "ORCH-1883",
+  "outcome": "fixed",
+  "what_was_done": "THE BLOCKER. RULE THREE, THE TYPED TEXT ALONE (the director's answer on USER row 157): one function of the typed text, hooks/shell.py::_heredoc_typed_alone, lays its answer on the result at the depth-0 arm of ::parse whatever the union returned: the closed grammar at the top level by ::_heredoc_grammar_read as it stood, and beside the openers it pairs there no lone `<<` anywhere in the typed text, read as typed, with continued lines joined and the quote characters taken away, and with the backslashes taken away, the bodies of top-level here-documents among them; the fold of inner reasons, its accumulator and the verbatim credit are gone. A command that leaves the rule is refused whole with merge-guard/opaque_heredoc, for every caller, lifted by no grant. MEASURED BY THE REPORT OF THE THIRD PASS on git-archive exports of the level 44f4bb48, of `since` c29159a0 and of the last mark ccbd277e267a81e100d7fe7ebc10a1a1dc9d9cf4, through the real hook entry with the whole registry (the kept probe, in process; nothing run by a shell): over the 54 report frames with the round's five commands for the main session, the implementer and the test-writer (810 cells) A FRAME THAT A SHELL RUNS PASSES A CELL ITS PLAIN TWIN IS REFUSED IN 459 TIMES ON THE LEVEL, 144 ON `since` AND 6 ON THE MARK, all six the command string whose opener is spelled by ANSI-C escapes (it holds neither character as typed: ORCH-2146, not this unit's by the director's term (4)); over the 82 kept frames 405 on the level and 15 on the mark, all fifteen the here-string fed to a shell (no here-document in it: the named limit H82's kind); NO CELL THE LEVEL REFUSES PASSES ON THE MARK (0 of 2,211 cells of seven frame sets; 1,101 from passed to refused); THE 7,985 RECORDED COMMANDS ANSWER AS ON THE LEVEL IN EXIT AND CODES IN ALL 21,815 CELLS; the product answers as the measuring stand-in but for the frames that spell an opener by an ANSI-C word; ::_parse_read and the grammar's three functions are byte for byte `since`'s; of the 22 ordinary forms 11 are refused and 11 pass. Tests through the real hook entry and 27 break rows, 27 of 27 held. THE ONE INDEPENDENT LOOK BEFORE THE SEAL: CONFIRMED by its own run with the kept sets and no new form (0 of 2,211 in the forbidden direction; hidden cells 6 and 15, each in its one named frame and none beyond; 0 of 21,815 recorded cells differ; the round's file 1,217 passed; its own four breaks caught). SEALED AS the sealed commit 8a4b77f75db8ece3ea4663182a1001903a5e2ae6 (its tree the words mark 59fcd27d38791ea31f2a8529b506d8cac69cc196: the pass's last mark ccbd277e267a81e100d7fe7ebc10a1a1dc9d9cf4 with one module docstring levelled) under the director's answer on USER row 161 (way (a), made for the owner). OPEN ON THE TRUNK AND NOT THIS UNIT'S: ORCH-2146 (the reader's read-side round) and the here-string fed to a shell (round 426, the named limit H82's kind). THE WHOLE SUITE OF THE JOINED TREE aba1d0f2bfcc95c76e4951a6940c7b43736a7bfa (co-final-product-375-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33058, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; next/tests/unit/test_co_final_product_375_round.py; next/tests/unit/co_final_product_375_breaks.json"
+ },
+ {
+  "id": "ORCH-1990",
+  "outcome": "fixed",
+  "what_was_done": "The here-string operator split by a line continuation and fed to a shell (the second pass's cure, kept by the third): refused whole for every caller with the here-document's code. On the sealed tree the report's kept frames of the kind (h01 and h03 of the first report's second grid) pass no cell their plain twin is refused in (the level: 9 and 15). The here-string typed plainly and fed to a shell (h02) holds no here-document and is not this unit's: round 426. THE WHOLE SUITE OF THE JOINED TREE aba1d0f2bfcc95c76e4951a6940c7b43736a7bfa (co-final-product-375-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33058, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; next/tests/unit/test_co_final_product_375_round.py"
+ },
+ {
+  "id": "ORCH-1991",
+  "outcome": "fixed",
+  "what_was_done": "The further cells of the blocker's class (a bare end word split by a continuation or with a quote opened in the body, the phantom openers behind a tabbed end word and behind a continued bare body, a document inside a substitution fed to a shell or at command position): each is refused whole on the sealed tree; the report's kept frames of them (e01, x02, t01, t02, k03, k04) pass no cell their plain twin is refused in, where the level passes 15 each. THE WHOLE SUITE OF THE JOINED TREE aba1d0f2bfcc95c76e4951a6940c7b43736a7bfa (co-final-product-375-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33058, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; next/tests/unit/test_co_final_product_375_round.py"
+ },
+ {
+  "id": "co-final-product-375-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "A line continuation right behind a quoted end word on the opener's line (caused by the first pass's cure): the opener's line leaves the grammar (a backslash on an opener's line) and the command is refused whole: the report's frame c1-C1-1 is refused in 15 of 15 cells on the sealed tree (the level passes 12 that its plain twin is refused in). THE WHOLE SUITE OF THE JOINED TREE aba1d0f2bfcc95c76e4951a6940c7b43736a7bfa (co-final-product-375-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33058, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; next/tests/unit/test_co_final_product_375_round.py (test_outside_the_grammar_refused_whole)"
+ },
+ {
+  "id": "co-final-product-375-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "A backquote pair on the opener's line with a later backquote (caused by the first pass's cure): a backquote on an opener's line leaves the grammar and the command is refused whole: the report's frame c1-C1-2 is refused in every cell on the sealed tree. THE WHOLE SUITE OF THE JOINED TREE aba1d0f2bfcc95c76e4951a6940c7b43736a7bfa (co-final-product-375-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33058, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; next/tests/unit/test_co_final_product_375_round.py"
+ },
+ {
+  "id": "co-final-product-375-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The two process-substitution arms of the first pass's scan, which no test reached, left with the first two passes' helpers when the second ruling put the base's cut back; a process substitution on an opener's line or before a `<<` leaves the grammar and is refused whole (the report's frames s12 and s13: 15 of 15 cells each on the sealed tree), held by the round's reason frames and their rows. THE WHOLE SUITE OF THE JOINED TREE aba1d0f2bfcc95c76e4951a6940c7b43736a7bfa (co-final-product-375-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33058, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; next/tests/unit/test_co_final_product_375_round.py; next/tests/unit/co_final_product_375_breaks.json"
+ },
+ {
+  "id": "co-final-product-375-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "The docstring that said otherwise than its function, and the test beside it, left with the second ruling: the reader's cut is the base's own again and its six functions stand byte for byte as the base has them (read by the report: the level against the sealed tree, the file differs in the class Command, ::_parse, ::_united, ::parse and the functions the unit adds). THE WHOLE SUITE OF THE JOINED TREE aba1d0f2bfcc95c76e4951a6940c7b43736a7bfa (co-final-product-375-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33058, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py"
+ },
+ {
+  "id": "co-final-product-375-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "A backslash that ends a comment on the opener's line is no line continuation: the data line behind it is data for the five round commands and the three callers (the round's ::test_data_line_behind_a_comments_backslash_passes, 15 cells, green on the report's lay over the pushed trunk). THE WHOLE SUITE OF THE JOINED TREE aba1d0f2bfcc95c76e4951a6940c7b43736a7bfa (co-final-product-375-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33058, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_375_round.py::test_data_line_behind_a_comments_backslash_passes"
+ },
+ {
+  "id": "co-final-product-375-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "The change the first pass made in ::_own_inner, a function the ruling beside gives co-final-product-324, is gone: the function stands byte for byte as the base has it, with the five others of the reader's cut. THE WHOLE SUITE OF THE JOINED TREE aba1d0f2bfcc95c76e4951a6940c7b43736a7bfa (co-final-product-375-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33058, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py::_own_inner"
+ },
+ {
+  "id": "co-final-product-375-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "The three leftovers beside the first cure (a helper with no caller, a docstring that misled, a row that named the dead helper) left with the second ruling: the helpers of the first two passes are gone with every line and row that named them; the table holds 27 rows, each standing once and each red by its own test. THE WHOLE SUITE OF THE JOINED TREE aba1d0f2bfcc95c76e4951a6940c7b43736a7bfa (co-final-product-375-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33058, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; next/tests/unit/test_co_final_product_375_round.py; next/tests/unit/co_final_product_375_breaks.json"
+ },
+ {
+  "id": "co-final-product-375-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "THE LANDED TESTS LEVELLED, TESTS ALONE: 62 IN FIVE FILES, counted by the report's own play of the files as they stood on `since` against the mark's product (62 failed, 2,241 passed): 48 of tests/hooks/test_fix_session_link_attribution.py (44 cells of the grid over the line grammar, two of the no-line-end test, the advise and the off test), 6 of tests/hooks/test_merge_guard.py, 2 of tests/hooks/test_fix_shell_interior_quoting.py, 3 of tests/hooks/test_paths_unlistable.py::test_measurement_passes, 3 of tests/unit/test_co_final_product_334_round.py. Each asserts the here-document's code for the refused spelling and its own rule's answer for the same text typed the allowed way; no test function left any of the five files, no assert statement was taken out (the files hold 742 before and 782 after), no skip or expected-failure mark was added; three test functions are new in the attribution file. THE WHOLE SUITE OF THE JOINED TREE aba1d0f2bfcc95c76e4951a6940c7b43736a7bfa (co-final-product-375-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33058, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/hooks/test_merge_guard.py; next/tests/hooks/test_fix_shell_interior_quoting.py; next/tests/hooks/test_fix_session_link_attribution.py; next/tests/hooks/test_paths_unlistable.py; next/tests/unit/test_co_final_product_334_round.py"
+ },
+ {
+  "id": "co-final-product-375-r2-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The field `left` stays the carrier from the parse to the guard and hooks/writes.py keeps its one statement in ::_thread_command (the field handed on) under the unit's path line; the file does not differ between `since` and the last mark ccbd277e267a81e100d7fe7ebc10a1a1dc9d9cf4 and differs from the level in that statement alone. THE WHOLE SUITE OF THE JOINED TREE aba1d0f2bfcc95c76e4951a6940c7b43736a7bfa (co-final-product-375-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33058, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py::_thread_command"
+ },
+ {
+  "id": "co-final-product-375-r2-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The two rows that named a test their break does not turn name the tests that turn; the rows of the fold and of the credit left with their lines; the table holds 27 rows, each red by its own test (the breaks tool: 27 of 27 held on the worktree). THE WHOLE SUITE OF THE JOINED TREE aba1d0f2bfcc95c76e4951a6940c7b43736a7bfa (co-final-product-375-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33058, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/co_final_product_375_breaks.json"
+ },
+ {
+  "id": "co-final-product-375-r2-C1-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "WHAT THE REFUSAL SAYS, NOT WHAT IT ANSWERS (the pass's two marks answer alike in exit and codes in 2,211 measured cells). The arm rules/merge_guard.py::_heredoc_grammar_block names a way for each kind of reason; the first confirmer asked for the orchestrating session's ruling on the ways for three kinds and THE SECOND FIXER BUILT ITS OWN CHOICE OVER THAT ASKING, with a helper and a tuple beside the arm. WHAT STANDS ON THE MARK, by the report's play: four ways (the message in quotes; the command up to the opener on one line; the quoted end word; the file ways); each of them applied to the round's own form passes as on the level (the quoted message, git commit -F, the joined line, the quoted end word, the text read from a file, a shift as a multiplication alone). OPEN: a commit whose message option is a short bundle is told the file ways and not the message way; three report frames with the commit as their command are told the message way for a substitution that is no message; four conditions of the arm are held by no test; the topic page says `for the rest, the end word` where the arm names the file ways; the pass's new hook tests type forms of their own where the report holds the frame; and the multiplication is named for a reason it does not cure beside a here-document (ORCH-2191). RULED IN AS BUILT BY THE DIRECTOR'S ANSWER ON USER ROW 161 (way (a)); the seal's record says the build over the asking. THE REMAINDER RIDES THE MESSAGE FORM'S ROUND (ORCH-2029), cut at this unit's stacking on the same arm, with the three worlds among its entries, the quoted message that holds a backquoted git push first (the director's term 3); if that round is not stacked at the cut of 1.0 the three worlds are entered as a named limit and it comes back in a row before the cut. THE DIRECTOR'S TERM 2: the pass's new hook tests type forms of their own where the report holds the frame by name (three of the fourteen frames the round's file refuses whole, p1, p4 and w15, hold one backslash where the report's frames hold two; two tests type variants of o3 and q19): they are brought to the report's frames in that round or in the close-out's last tests pass, no form added; the report's own frames are refused whole on the sealed tree by the report's and the look's play. THE WHOLE SUITE OF THE JOINED TREE aba1d0f2bfcc95c76e4951a6940c7b43736a7bfa (co-final-product-375-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33058, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py::_heredoc_grammar_block, ::_heredoc_message_option, _HEREDOC_SPAN_MARKS; rewrite/spec/topics/merge-guard-limit.md; next/tests/unit/test_co_final_product_375_round.py; next/tests/unit/co_final_product_375_breaks.json"
+ },
+ {
+  "id": "co-final-product-375-r2-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "Closed with the fold's leaving: no reason is carried up, so the union's carrier no longer drops the outer text's own reason; the three cells of the finding (c2-1-1 to c2-1-3 of the report's frames) are refused whole, 15 of 15 cells each on the last mark ccbd277e267a81e100d7fe7ebc10a1a1dc9d9cf4 (12 each passed on `since`). THE WHOLE SUITE OF THE JOINED TREE aba1d0f2bfcc95c76e4951a6940c7b43736a7bfa (co-final-product-375-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33058, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; next/tests/unit/test_co_final_product_375_round.py; next/tests/unit/co_final_product_375_breaks.json"
+ },
+ {
+  "id": "co-final-product-375-r2-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "Closed with the fold's leaving: the test that an inner text stands verbatim in the typed text is gone; a command string typed in several quoted parts is refused by the typed text's own `<<` (the frames c2-2-1 to c2-2-3: 15 of 15 cells refused each on the last mark ccbd277e267a81e100d7fe7ebc10a1a1dc9d9cf4; 12 each passed on `since`). THE WHOLE SUITE OF THE JOINED TREE aba1d0f2bfcc95c76e4951a6940c7b43736a7bfa (co-final-product-375-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33058, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; next/tests/unit/test_co_final_product_375_round.py; next/tests/unit/co_final_product_375_breaks.json"
+ },
+ {
+  "id": "co-final-product-375-r2-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "rewrite/spec/topics/merge-guard-limit.md says the rule as the rule (the grammar at the top level; beside the openers it pairs there the two characters nowhere in the typed text), names the ordinary forms it refuses with their ways out, and its Limit names the grammar's section as standing above it (5,972 bytes); rewrite/spec/rules/merge-guard.md keeps its line (16,317 of 16,384 bytes). ONE SENTENCE OF THE TOPIC PAGE IS NOT LEVEL WITH THE ARM (`for the rest, the end word`): it stands under co-final-product-375-r2-C1-4. THE WHOLE SUITE OF THE JOINED TREE aba1d0f2bfcc95c76e4951a6940c7b43736a7bfa (co-final-product-375-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33058, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/topics/merge-guard-limit.md; rewrite/spec/rules/merge-guard.md"
+ },
+ {
+  "id": "co-final-product-375-r2-C2-4",
+  "outcome": "fixed",
+  "what_was_done": "The pin on hooks/shell.py::_parse_read stays as ruled (co-final-product-324 is left out of 1.0 and the function is the trunk's): byte for byte the level's on the last mark ccbd277e267a81e100d7fe7ebc10a1a1dc9d9cf4 (sha256 92c4fe63...). THE WHOLE SUITE OF THE JOINED TREE aba1d0f2bfcc95c76e4951a6940c7b43736a7bfa (co-final-product-375-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33058, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py::_parse_read; next/tests/unit/test_co_final_product_375_round.py; next/tests/unit/co_final_product_375_breaks.json"
+ },
+ {
+  "id": "co-final-product-375-r3-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Records and words of tests alone. The two frame tests' docstrings say what `since` answers and the outcome names every row taken out (the pass's second fixer); THE LAST PLACE, the round file's module docstring, was levelled in words alone at the seal by the report's fork (the mark co-final-product-375-r3-words; the file's syntax tree without docstrings equal before and after): it says that twelve of the fourteen frames it refuses whole are red on `since`, that p1 and w15 as the file types them were refused there already, that w6, w8 and w12 of the still-refused frames are newly refused, and that three of the fourteen are typed otherwise than the report's frames of the same names. THE WHOLE SUITE OF THE JOINED TREE aba1d0f2bfcc95c76e4951a6940c7b43736a7bfa (co-final-product-375-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33058, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_375_round.py (the module docstring)"
+ },
+ {
+  "id": "co-final-product-375-r3-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT THIS UNIT'S MAKING, EQUAL ON THE LEVEL (the report played it on the level, on `since` and on both marks: refused alike for the three callers in a story worktree): the merge guard reads backquotes inside single quotes as a command substitution, so a commit message typed inside one pair of quotes that holds a backquoted `git push origin develop` is refused with push_to_guarded. WHAT THE UNIT ADDS TO IT: the here-document spelling of such a message passed on the level and is refused on the mark, and the quoted way the refusal names is then refused too: only the command's own file option passes. A major on the path of ordinary use by the first confirmer's grade; it reached no fixer. It rides the round on the arm's sentences (the span matcher of the same file). THE MESSAGE FORM'S ROUND (ORCH-2029) TAKES IT FIRST (the director's term 3 on USER row 161). THE WHOLE SUITE OF THE JOINED TREE aba1d0f2bfcc95c76e4951a6940c7b43736a7bfa (co-final-product-375-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33058, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (the span matcher); next/tests/hooks/test_merge_guard.py::test_commit_message_punctuation_is_message_text"
+ },
+ {
+  "id": "co-final-product-375-r3-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "A gap of the record, not of the product: the double-quote condition of hooks/shell.py::_heredoc_typed_alone has no break row of its own (the row cfp375-r3-typed-alone-quotes breaks both quote kinds at once); the second confirmer's own break of it turns the round's test red. One row in the unit's table; it reached no fixer. A table's row is no word of a docstring: it rides the message form's round on the same table. THE WHOLE SUITE OF THE JOINED TREE aba1d0f2bfcc95c76e4951a6940c7b43736a7bfa (co-final-product-375-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33058, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/co_final_product_375_breaks.json"
+ },
+ {
+  "id": "ORCH-2147",
+  "outcome": "left-for-builder",
+  "what_was_done": "The second pass's process finding (its second fixer built over the first confirmer's three stops; a signal to a process id read from a file; lines started detached; bare greps). No row of the product; for the notes of later ruled passes, with ORCH-2192. THE WHOLE SUITE OF THE JOINED TREE aba1d0f2bfcc95c76e4951a6940c7b43736a7bfa (co-final-product-375-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33058, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "the run wf_61107ea7-382 of co-final-product-375-r2"
+ },
+ {
+  "id": "ORCH-2191",
+  "outcome": "left-for-builder",
+  "what_was_done": "The refusal's file-ways sentence names an arithmetic shift as a multiplication for a reason it does not cure where a here-document stands in the same command (the arithmetic span before a `<<` leaves the grammar whatever it holds: refused again, 3 of 3 cells, on `since` and on both marks); the first clause of the same sentence (the document's text by the Write tool) cures. With the remainder of co-final-product-375-r2-C1-4. THE WHOLE SUITE OF THE JOINED TREE aba1d0f2bfcc95c76e4951a6940c7b43736a7bfa (co-final-product-375-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33058, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py::_heredoc_grammar_block; rewrite/spec/topics/merge-guard-limit.md"
+ },
+ {
+  "id": "ORCH-2192",
+  "outcome": "left-for-builder",
+  "what_was_done": "The run's process (363 Bash commands by four agents): the second fixer built over an asking of the first confirmer and added a helper and a tuple beside the arm; 13 lines started detached; 27 bare greps; a log and a process id written into the session's scratchpad and removed. No real claude program, no copy of a worktree, no removal by pattern, no signal, no git write in the worktree beside the unit tool's two marks. No row of the product. THE WHOLE SUITE OF THE JOINED TREE aba1d0f2bfcc95c76e4951a6940c7b43736a7bfa (co-final-product-375-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33058, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "the run wf_14f6d5e4-7fa"
+ }
+]
