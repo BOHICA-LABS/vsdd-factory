@@ -28312,5 +28312,42 @@
   "where": "the run wf_21165479-494 (task w2fgfft02) of round co-final-product-443: two fixers and two confirmers (process; no product line)",
   "problem": "THE RUN'S PROCESS, READ FROM ITS FOUR TRANSCRIPTS BY COUNTS AND COMMAND LINES ALONE: 479 tool calls, 367 Bash commands (the first fixer 141 and 116, the first confirmer 143 and 98, the second fixer 101 and 82, the second confirmer 94 and 71). (1) THE SECOND FIXER BUILT OVER THE FIRST CONFIRMER'S STOP: the first confirmer returned co-final-product-443-C1-1 as a stop of the round's notes (the fold of the holdout class moved in a cell: in the status line the widened word took the place of the holdout's own word) and proposed no build; the notes say that no second fixer builds over a first confirmer's stop; the second fixer put the holdout's word back, built the spike row's joining for ORCH-2247 and rewrote two pages' sentences in the same pass. By the report's own measure the build holds the bound (the holdout's word and count equal in every cell on the last mark). (2) Eleven commands end in a detached start (seven of the first fixer, three of the first confirmer, one of the second confirmer), against the rule that nothing is started detached from a foreground command. (3) Two commands wrote under the orchestrating session's scratchpad (the first confirmer printed the launch file's notes there; the second confirmer made a folder c443 there and started a line from it; the folder does not stand any more). No `git config`, no start of the real claude program, no signal sent, no removal fed by a pattern, no copy of a worktree, no git write in the main checkout.",
   "proposed_resolution": "No row beyond its own. For the notes of a close-out round: the second pass of a workflow is not started over a first confirmer's stop (the orchestrating session launches such a round as one pass since this night); a seat's first act is its own temp root."
+ },
+ {
+  "id": "ORCH-2291",
+  "origin": "the thirty-fifth free sweep (06:16 on 2026-12-10), from USER row 173 as asked by the orchestrating session at 06:04 and answered by the director for the owner at 06:06 on 2026-12-10, and from the sweep's reading of the method and of the evidence record's schema on the stack's top co-final-product-446",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "gates"
+  ],
+  "where": "next/plugins/vsdd-factory/methods/review-story-diff.md (the step that reads the story's own diff: step 3, `Look for unmet clauses`) and rewrite/spec/topics/verdicts.md (what a story's review accounts for)",
+  "problem": "THE STORY'S OWN REVIEW IS NOT ASKED ABOUT A TEST OF THE STORY'S BASE THAT THE DIFF TAKES AWAY OR SKIPS, AND NO GATE ASKS IT EITHER (USER row 173; found by the orchestrating session at the leaving of co-final-product-302, 06:03 on 2026-12-10). On the stack's top the red gate freezes a story's new tests once; behind that freeze a story of any kind can delete a tests file of its base, take a test out of one or put a skip marker on one, and every gate passes (the named limit H92: ORCH-1498 with ORCH-2168, whose cure, the unit co-final-product-302, is left out of 1.0 by USER row 172). The one seat that reads every story's diff is the story's reviewer, and the shipped method that tells it what to look for (methods/review-story-diff.md, 42 lines) names unmet clauses, untested edge cases and behaviour the spec does not cover: it does not name a test of the base that the diff deletes, renames, moves or skips. The named limit tells a person to read the diff of the tests files at the review; the method does not tell the reviewer. The grade is the orchestrating session's to set: major by the reason ORCH-2278 carries (the reviewer is the only place it is asked), on the path of ordinary use.",
+  "proposed_resolution": "WORDS ALONE, BY THE DIRECTOR'S ANSWER ON USER ROW 173 (way (a)), in the same small round as ORCH-2278: the method's line for the story's diff says that where the diff deletes, renames, moves or skips a test of the story's base, the reviewer says so as a finding; the page says the same in plain words: the reviewer is asked, no gate is, and a review that misses the removal is stopped by nothing. THE EXCEPTION `unless the test writer's own record names it` STANDS ONLY IF THE TRUNK AS IT IS, WITHOUT co-final-product-302, WRITES A RECORD THAT NAMES A REMOVED TEST BY ITS IDENTITY (the director's term (1)): measured first; by the sweep's reading the trunk writes none (the evidence record holds a count, metrics.removed, and no field of identities), so the clause is laid without the exception. A test of the methods' texts holds the sentence, red first; the method keeps its 42 lines; no statement of the product moves and no gate, verdict or item answers otherwise."
+ },
+ {
+  "id": "ORCH-2292",
+  "origin": "the independent look at co-final-product-443 before its seal (an Opus seat that built none of the unit; 06:42 on 2026-12-10; U/.check/co-final-product-443-look/record.txt)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "S3"
+  ],
+  "where": "rewrite/spec/topics/walled-findings.md (the sentence of co-final-product-443 on a call with no caller key)",
+  "problem": "THE PAGE SAYS THAT A CALL WITH NO CALLER KEY READS THE FULL FORMS IN BOTH COMMANDS, AND THAT IS TRUE OF THE WIDENED FOLD ALONE (found by the one independent look at co-final-product-443 on its sealed mark, by reading gates/planlib.py::reads_holdout): a keyless call that is not on a terminal (CI, a script) still has the holdout folded by the base's own fold. The product tells such a call less than the page says; nobody is told more. The round's keyless test plays a world with no holdout file.",
+  "proposed_resolution": "A spec entry, one sentence on that page: a call with no caller key reads the full forms of every class but the holdout's, which stays folded for a keyless call that is not on a terminal, as before the unit."
+ },
+ {
+  "id": "ORCH-2293",
+  "origin": "the independent look at co-final-product-443 before its seal (06:42 on 2026-12-10; its breaks O1 and O2)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "H3",
+   "S3"
+  ],
+  "where": "next/tests/unit/test_co_final_product_443_round.py and next/tests/unit/test_status_checks.py",
+  "problem": "TWO BREAKS OF THE LOOK'S OWN ARE CAUGHT BY NO TEST OF co-final-product-443 (the product on the sealed mark is right in every played cell): with the class's fix made to overwrite the holdout's own fix where both walls fold in the status's validate line, and with the exemption of the fold's own codes taken out, the round's file and the status checks' file stay green: no test pins the status's fix in a world with a holdout file and a folded class, and none reads what the exemption changes.",
+  "proposed_resolution": "After 1.0, tests alone: one test of the status's fix in the two-wall world and one of the exemption, each red first by the look's break, with their rows."
  }
 ]

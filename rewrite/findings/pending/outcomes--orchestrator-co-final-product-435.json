@@ -1,0 +1,38 @@
+[
+ {
+  "id": "ORCH-878",
+  "outcome": "fixed",
+  "what_was_done": "hooks/reads.py::_whole_call_stream_targets judges a redirect of a segment with no place at every candidate placement, as rules/read_walls.py::_walked judges that segment's own words (two mirrored functions, ::_candidate_placements and ::_move_candidates); /dev/fd/3 to /dev/fd/9 are stream names. Measured by the report on exports of the base and of the run's two marks: no cell the base refuses passes; 94 form cells moved from allowed to refused at the read walls' row alone, each beside a refused direct twin; with the whole registry no exit code moves; none of 23,955 recorded cells moves. THE WHOLE SUITE OF THE JOINED TREE e460a3a4b546b12285ea9523c20a6f5cd9d4f724 (co-final-product-435-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33745, 'skipped': 59, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py; next/tests/unit/test_co_final_product_435_round.py; next/tests/unit/co_final_product_435_breaks.json"
+ },
+ {
+  "id": "co-final-product-435-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The second pass held the move targets that enter a deeper level (a test and the third row); the repair holds the placed directories: test_the_walks_agree_where_the_state_crosses_into_a_deeper_level and the fifth row (`here = list(placed)` read as `here = []`), red under the break, green on the tree. THE WHOLE SUITE OF THE JOINED TREE e460a3a4b546b12285ea9523c20a6f5cd9d4f724 (co-final-product-435-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33745, 'skipped': 59, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_435_round.py; next/tests/unit/co_final_product_435_breaks.json"
+ },
+ {
+  "id": "co-final-product-435-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The grammar page names /dev/fd/3 to /dev/fd/9 among the stream names; the sentence was written by the second fixer over the first confirmer's stop and stands by the orchestrating session's word of 04:55 on 2026-12-10 (the placed cell taken in, the page's line ruled in). THE WHOLE SUITE OF THE JOINED TREE e460a3a4b546b12285ea9523c20a6f5cd9d4f724 (co-final-product-435-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33745, 'skipped': 59, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/topics/bash-read-grammar.md"
+ },
+ {
+  "id": "co-final-product-435-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "test_copy_walk_agrees_with_the_wall_walk holds the reader's mirrored walk to the wall's walk over sixteen commands; the docstring of ::_candidate_placements says the holder's case. THE WHOLE SUITE OF THE JOINED TREE e460a3a4b546b12285ea9523c20a6f5cd9d4f724 (co-final-product-435-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33745, 'skipped': 59, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_435_round.py; next/plugins/vsdd-factory/py/vsdd/hooks/reads.py"
+ },
+ {
+  "id": "ORCH-2275",
+  "outcome": "fixed",
+  "what_was_done": "The one placed cell the cure moved, taken in by the orchestrating session's word, is held: test_the_placed_third_descriptor_cell_is_refused (`cat /dev/fd/3 3>> .factory/holdout/HS-001.md` class_denied for the implementer, the test-writer and the main session with the wall on; red on the base, red under the fourth row); the docstring of test_a_placed_segment_answers_as_on_the_base says which placed form does not answer as on the base; the two sentences of the first pass's record that said no placed answer moved are corrected in the repair's own record, no record edited. THE WHOLE SUITE OF THE JOINED TREE e460a3a4b546b12285ea9523c20a6f5cd9d4f724 (co-final-product-435-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33745, 'skipped': 59, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_435_round.py; next/tests/unit/co_final_product_435_breaks.json; rewrite/findings/outcomes/co-final-product-435-repair.json"
+ },
+ {
+  "id": "ORCH-2276",
+  "outcome": "fixed",
+  "what_was_done": "The page's parenthesis on the stream names is levelled in words inside the lines the unit had already changed: the six of the eight that are neither /dev/null nor /dev/tty; and /dev/fd/3 to /dev/fd/9, itself never exempt. Spec lint 0. THE WHOLE SUITE OF THE JOINED TREE e460a3a4b546b12285ea9523c20a6f5cd9d4f724 (co-final-product-435-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33745, 'skipped': 59, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/topics/bash-read-grammar.md"
+ }
+]
