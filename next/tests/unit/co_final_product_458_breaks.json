@@ -1,0 +1,32 @@
+[
+  {
+    "id": "cfp458-plain-quotes-named-first-again",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+    "old": "_ANSI_C_FIX = (\n    \"Put the lines in a script file the shell is given by name; for a \"\n    \"commit message that needs such characters, hand the message to the \"\n    \"command from a file by the command's own file option; or, when the \"\n    \"command string holds no here-document, type the command string in \"\n    \"plain single or double quotes, its lines typed as lines or joined by \"\n    \"semicolons.\"\n)",
+    "new": "_ANSI_C_FIX = (\n    \"Type the command string in plain single or double quotes, its lines \"\n    \"typed as lines or joined by semicolons; or put the lines in a script \"\n    \"file the shell is given by name; for a commit message that needs such \"\n    \"characters, hand the message to the command from a file by the \"\n    \"command's own file option.\"\n)",
+    "tests": [
+      "tests/unit/test_co_final_product_458_round.py::test_the_sentence_names_the_file_ways_before_the_plain_quotes"
+    ],
+    "why": "ORCH-2287: with the plain quotes named first a session that follows the first way for a string whose lines hold a here-document is refused once more by the here-document rule (the nine kept cells of p7, p12 and p13), and the round's order condition is red."
+  },
+  {
+    "id": "cfp458-no-here-document-condition-taken",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+    "old": "_ANSI_C_FIX = (\n    \"Put the lines in a script file the shell is given by name; for a \"\n    \"commit message that needs such characters, hand the message to the \"\n    \"command from a file by the command's own file option; or, when the \"\n    \"command string holds no here-document, type the command string in \"\n    \"plain single or double quotes, its lines typed as lines or joined by \"\n    \"semicolons.\"\n)",
+    "new": "_ANSI_C_FIX = (\n    \"Put the lines in a script file the shell is given by name; for a \"\n    \"commit message that needs such characters, hand the message to the \"\n    \"command from a file by the command's own file option; or type the \"\n    \"command string in plain single or double quotes, its lines typed as \"\n    \"lines or joined by semicolons.\"\n)",
+    "tests": [
+      "tests/unit/test_co_final_product_458_round.py::test_the_document_twins_answer_as_on_the_base_by_the_heredoc_rule"
+    ],
+    "why": "ORCH-2287: without the condition beside the plain quotes the sentence names a way the here-document rule refuses for a string whose lines hold one, and the round reads as a lift of that rule, which it is not."
+  },
+  {
+    "id": "cfp458-script-file-way-taken-off-the-sentence",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+    "old": "_ANSI_C_FIX = (\n    \"Put the lines in a script file the shell is given by name; for a \"\n    \"commit message that needs such characters, hand the message to the \"\n    \"command from a file by the command's own file option; or, when the \"\n    \"command string holds no here-document, type the command string in \"\n    \"plain single or double quotes, its lines typed as lines or joined by \"\n    \"semicolons.\"\n)",
+    "new": "_ANSI_C_FIX = (\n    \"For a commit message that needs such characters, hand the message to \"\n    \"the command from a file by the command's own file option; or, when \"\n    \"the command string holds no here-document, type the command string \"\n    \"in plain single or double quotes, its lines typed as lines or joined \"\n    \"by semicolons.\"\n)",
+    "tests": [
+      "tests/unit/test_co_final_product_458_round.py::test_each_way_the_sentence_names_passes_for_the_twelve_commit_cells"
+    ],
+    "why": "ORCH-2287: with the script-file way off the sentence, the way the round's test fires for every one of the twelve commit cells is named by no words of the constant, although it is the way that works for every such string."
+  }
+]

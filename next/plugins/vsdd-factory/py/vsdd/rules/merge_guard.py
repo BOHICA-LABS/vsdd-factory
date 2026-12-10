@@ -457,11 +457,12 @@ def _stdin_shell_block(ctx):
 #: 167): each way the sentence names is typed as printed in the round's
 #: tests, and judged as today.
 _ANSI_C_FIX = (
-    "Type the command string in plain single or double quotes, its lines "
-    "typed as lines or joined by semicolons; or put the lines in a script "
-    "file the shell is given by name; for a commit message that needs such "
-    "characters, hand the message to the command from a file by the "
-    "command's own file option."
+    "Put the lines in a script file the shell is given by name; for a "
+    "commit message that needs such characters, hand the message to the "
+    "command from a file by the command's own file option; or, when the "
+    "command string holds no here-document, type the command string in "
+    "plain single or double quotes, its lines typed as lines or joined by "
+    "semicolons."
 )
 
 

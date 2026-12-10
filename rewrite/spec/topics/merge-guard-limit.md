@@ -98,9 +98,10 @@ refusal answers beside the grammar's and the standard input's refusals, never in
 ground is the same blindness as above: a line end spelled by an escape inside such a word is no
 line end for the reader, and the commands behind it — a forced push, a removal — would be read as
 operands of the first command and heard by no wall. The refusal's one sentence names what to type
-instead: the command string in plain single or double quotes, its lines typed as lines or joined by
-semicolons; a script file the shell is given by name; for a commit message that needs such
-characters, the command's own file option. Not covered, as a limit and not as a promise: the same
+instead: a script file the shell is given by name; for a commit message that needs such characters,
+the command's own file option; and, for a command string whose lines hold no here-document, the
+command string in plain single or double quotes, its lines typed as lines or joined by semicolons.
+Not covered, as a limit and not as a promise: the same
 spelling handed to a program the reader does not enter (`su -c`, `watch`, `flock`, `script`: the
 named limit H79's class), and an ANSI-C word that is no shell's command string — a message, a
 search pattern, an argument — which stays as it is today, never read as plain text and never
