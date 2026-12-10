@@ -10480,3 +10480,10 @@ co-final-product-426  hunk next/tests/unit/test_co_final_product_108_round.py
 co-final-product-426  hunk rewrite/spec/topics/git-wall.md
 # The third (added at 23:43): the landed case table of fix-wave-read-permits, four of whose cells the unit turns red: owed for the tests-only repair that brings the four cases level (nobody holds the file).
 co-final-product-426  hunk next/tests/hooks/fix_wave_read_permits_cases.json
+
+# fix-plan-helper-race, PATH LINES (the orchestrating session, 00:24 on 2026-12-10): a fork's small tests-only repair of ORCH-2238 (the hosted Linux leg of check/21 under Python 3.15: the tests' helper dumped_plan_run starts the detached schedule worker and plays the checkpoint without waiting for it).
+fix-plan-helper-race  hunk next/tests/unit/test_wf_plan_seam.py
+fix-plan-helper-race  own  next/tests/unit/test_fix_plan_helper_race.py
+fix-plan-helper-race  own  next/tests/unit/fix_plan_helper_race_breaks.json
+fix-plan-helper-race  own  rewrite/findings/outcomes/fix-plan-helper-race*.json
+fix-plan-helper-race  own  rewrite/findings/sources/extra-fix-plan-helper-race*.json
