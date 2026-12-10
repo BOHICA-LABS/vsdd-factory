@@ -1,0 +1,32 @@
+[
+ {
+  "id": "ORCH-2259",
+  "outcome": "fixed",
+  "what_was_done": "ON A FAST ROUTE THE STORY'S OWN RUN TYPED AGAIN AFTER THE STORY IS OUT NO LONGER RUNS THE TAKING-OUT AGAIN WHERE NOTHING IS LEFT UNDONE (the unit's ruled second pass, one pass, on the report's way A): the head check stands in state/surveys/story.py::_story_waits, the step that already answers a descoped story ahead of the run; it answers only where the closure reads descoped by the blocking decision AND the story's worktree no longer stands: the second typing then answers the first typing's sentence with exit 1, carries the dependents sentence, begins no run, takes no lock, writes nothing and leaves the closure's closed time as it was; WHERE THE FIRST TYPING LEFT THE TAKING-OUT HALF DONE (a worktree the removal could not take) THE TAKING-OUT RUNS AGAIN AS ON THE BASE and finishes it. story.py::survey_begin is the base's byte for byte: the first typing answers as before in every shape; the standard route as before; in pull-request mode a close that failed leaves the closure open, so the second typing asks the host again as on the base. Measured by the pass's fixer and its confirmer through the kept probe (three worlds, typed twice) and the real launcher; the two landed pins of other units that the round's earlier marks turned red are green (tests/unit/test_survey_build_frames.py::test_no_frame_step_carries_a_double_registration, tests/unit/test_fix_frame_descope_pr.py::test_the_callers_of_close_pull_and_descope_are_only_these); the round's table 3 of 3 held, the 428 table 13 of 13; the line 1,886 passed. The page's sentence (rewrite/spec/workflows/verify.md, 15,155 bytes of 16,384) says it. THE WHOLE SUITE OF THE JOINED TREE 7350b6fe5d3798787e3ecd7af5e2299c76d14197 (co-final-product-455-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33829, 'skipped': 59, 'xfailed': 16} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py::_story_waits; next/tests/unit/test_co_final_product_455_round.py; next/tests/unit/co_final_product_455_breaks.json; next/tests/unit/co_final_product_428_breaks.json (one anchor); rewrite/spec/workflows/verify.md"
+ },
+ {
+  "id": "co-final-product-455-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The first mark's shape (the taking-out moved into a new function) turned a landed pin red; the second fixer put story.py::survey_begin back byte for byte and left the head check alone in the frame's own begin step; the pin tests/unit/test_fix_frame_descope_pr.py::test_the_callers_of_close_pull_and_descope_are_only_these is green on the last mark and on the lay (the report's lines). THE SECOND SHAPE TURNS ANOTHER LANDED PIN RED (tests/unit/test_survey_build_frames.py::test_no_frame_step_carries_a_double_registration): part (A) of ORCH-2294; this row reads fixed only behind the pass that holds both pins. SINCE, BY THE RULED SECOND PASS: the frame's own begin step is gone again and the head check stands in ::_story_waits; both landed pins are green on the pass's mark. THE WHOLE SUITE OF THE JOINED TREE 7350b6fe5d3798787e3ecd7af5e2299c76d14197 (co-final-product-455-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33829, 'skipped': 59, 'xfailed': 16} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py::_story_waits; next/tests/unit/test_co_final_product_455_round.py; next/tests/unit/co_final_product_455_breaks.json; next/tests/unit/co_final_product_428_breaks.json (one anchor); rewrite/spec/workflows/verify.md"
+ },
+ {
+  "id": "co-final-product-455-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The row the-second-typing-runs-the-taking-out-again names all three tests it turns red; the table reads 1 of 1 held on the last mark. SINCE, BY THE RULED SECOND PASS: the round's table holds three rows (the re-anchored head-check row, the worktree question taken out of the head check, the dependents sentence taken out of the head answer), 3 of 3 held. THE WHOLE SUITE OF THE JOINED TREE 7350b6fe5d3798787e3ecd7af5e2299c76d14197 (co-final-product-455-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33829, 'skipped': 59, 'xfailed': 16} failed 0.",
+  "where": "next/tests/unit/co_final_product_455_breaks.json"
+ },
+ {
+  "id": "ORCH-2294",
+  "outcome": "fixed",
+  "what_was_done": "FOUND BY THE ROUND'S REPORT ON ITS LAST MARK AND CURED BY THE RULED SECOND PASS (mark 3675cc05c43e0834b5e4d8a4d91ec66428f1cf85; its one confirmer confirmed 1 of 1 and met no stop): (A) the landed pin that forbids a frame step registered beside the module's hook is green again: the frame's own begin step is gone; (B) the run typed again finishes or says again a taking-out the first typing left half done: a worktree the removal could not take is named again and removed once it can be; a dependent story's sentence is carried again; each world played twice through the kept probe, the second typing's answer equal to the base's. THE WHOLE SUITE OF THE JOINED TREE 7350b6fe5d3798787e3ecd7af5e2299c76d14197 (co-final-product-455-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33829, 'skipped': 59, 'xfailed': 16} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py::_story_waits; next/tests/unit/test_co_final_product_455_round.py; next/tests/unit/co_final_product_455_breaks.json; next/tests/unit/co_final_product_428_breaks.json (one anchor); rewrite/spec/workflows/verify.md"
+ },
+ {
+  "id": "co-final-product-455-r2-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "TESTS' STRENGTH ALONE, THE PRODUCT IS RIGHT: the head check builds the closure's qualifier a second time, as surveys/units.py::descope does, and the kind branch of that copy is reached by no test (the second pass's confirmer broke it and no test turned red). After 1.0: one test that holds it, or the qualifier read from one home. No row of the product moves. THE WHOLE SUITE OF THE JOINED TREE 7350b6fe5d3798787e3ecd7af5e2299c76d14197 (co-final-product-455-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33829, 'skipped': 59, 'xfailed': 16} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py::_story_waits; next/tests/unit/test_co_final_product_455_round.py"
+ }
+]

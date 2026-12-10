@@ -10755,3 +10755,19 @@ co-final-product-455  hunk rewrite/spec/workflows/verify.md
 
 # co-final-product-449 (2026-12-10): by the orchestrating session's ruling on the round's report (R1) the round retires ONE row of the landed table of co-final-product-416 (cfp416-r2-the-whole-lowering-turned-per-character: its break is rescued by the round's cure) and its own table takes the row's subject; the round's lines are widened to that table for that one row.
 co-final-product-449  hunk next/tests/unit/co_final_product_416_breaks.json
+
+# co-final-product-441: its lines widened by the orchestrating session's ruling of 2026-12-10 (R1 of the report's task) to the table of co-final-product-273 whose rows anchor on the decision read the round folded into one reader; nobody else holds the file (U/.orch/sweeps/holders_of.py, read at about 08:11 on 2026-12-10).
+co-final-product-441  hunk next/tests/unit/co_final_product_273_breaks.json
+
+# co-final-product-453 (the report-taker, 2026-12-10; the orchestrating session's ruling (R1) at the report): the landed table of
+# fix-spec-close-packet whose row FSCP-10 is anchored on the line of next/plugins/vsdd-factory/py/vsdd/state/surveys/plan.py that the
+# round's cure renamed (`_summary` became `summary`): the round's first fixer anchored the row again, in its old text alone (one line
+# of the file against the base's bytes; id, why, new and tests stand; 27 of 27 rows held by the breaks tool on the last mark).
+# Its holder co-final-product-326 is landed; nobody at work holds the file (U/.orch/sweeps/holders_of.py at 09:09 on 2026-12-10).
+co-final-product-453  hunk next/tests/unit/fix_spec_close_packet_breaks.json
+
+# co-final-spec-37 (2026-12-10): by the orchestrating session's ruling on the round's report (the first confirmer's stop co-final-spec-37-C1-1, way (a); the room on rewrite/spec/rules/merge-guard.md; the second confirmer's entry co-final-spec-37-C2-1) the round's lines are widened to three files, each for exactly what its second pass did: in the page test of fix-red-gate-packet-words the expected words of the assertions on the red gate's sentence of a cut history, in its table the `old` of the one row fgpw-replace-ref-limit-off-the-page, and on the limit page the one paragraph moved word for word from the rule's page.
+# The limit page is also held by co-final-product-458 (stacked as level 6: another paragraph) and by co-final-product-439 (at work: another paragraph); whichever is joined second is replayed over the other.
+co-final-spec-37  hunk next/tests/unit/test_fix_red_gate_packet_words.py
+co-final-spec-37  hunk next/tests/unit/fix_red_gate_packet_words_breaks.json
+co-final-spec-37  hunk rewrite/spec/topics/merge-guard-limit.md
