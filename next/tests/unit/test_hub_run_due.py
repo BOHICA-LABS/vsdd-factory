@@ -159,15 +159,26 @@ def _withdraw_web_repo(hub: Path) -> None:
 
 
 def _baseline(hub: Path, names: set) -> None:
-    """The named members' standing ``ingest`` closures closed — the state
-    ``synthesize``'s row reads (the seam's `_baseline_all`)."""
+    """Every named member's ``ingest`` baseline record, written at the
+    member's head beside its closed standing closure — the state the one
+    reader of a member's baseline reads
+    (:func:`vsdd.state.surveys.feature.members_without_baseline`; the
+    model is ``test_hub_run_repos._baseline_records``)."""
+    from vsdd.gates.baseline import create
     from vsdd.state import cycles
+    from vsdd.state import hub as state_hub
+    from vsdd.state.surveys.feature import members_without_baseline
 
+    heads = state_hub.hub_heads(hub)
     for name in sorted(names):
+        create(hub, "ingest", head=heads[name], repo=name)
+
         def close_it(record: dict) -> None:
             record["state"] = "closed"
 
         cycles.closure_update(hub, cycles.STANDING, "ingest", name, close_it)
+    waiting = members_without_baseline(hub)
+    assert not set(names) & set(waiting), waiting
 
 
 def _third(hub: Path) -> None:
@@ -546,7 +557,7 @@ def test_every_return_branch_of_the_due_rows_is_named_by_a_break():
         },
         "synthesize": {
             "if not names: return False": "du-synth-members-clause",
-            "if not all((SH.baselined(root, name) for name in names)): return False":
+            "if any((name in waiting for name in names)): return False":
                 "du-synth-baselines",
             "if decisions.decision_status(root, latest[0]) in ('revise', 'rejected'): return False":
                 "du-synth-spec-revised",

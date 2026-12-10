@@ -51,8 +51,8 @@ def synthesize(root, config) -> bool:
     subsystem."""
     from .. import hub as vh
     from ..state import decisions
-    from ..state import hub as SH
     from ..state.store import root_of
+    from ..state.surveys.feature import members_without_baseline
     from . import repos
 
     root = root_of(root)
@@ -60,7 +60,12 @@ def synthesize(root, config) -> bool:
         names = [str(name) for name in vh.names(config)]
         if not names:
             return False
-        if not all(SH.baselined(root, name) for name in names):
+        # the one reader of a member's baseline — the standing ingest or
+        # import closure closed WITH its record: the same read the split's
+        # guard makes, so the row and the split's guard read a member's
+        # baseline alike (ORCH-2042, ORCH-2206, co-final-product-429-C1-1)
+        waiting = members_without_baseline(root)
+        if any(name in waiting for name in names):
             return False
         # a revise or a drop of the specification sends the hub back to its
         # ingest: the walk's own answer stands then, as at a single project

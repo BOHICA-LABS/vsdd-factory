@@ -354,10 +354,24 @@ def test_cf270_c2_hub_multi_at_a_stage_is_named_with_its_stage(tmp_path):
     admitted_story(hub, tmp_path, story="S-1.02", repo="web")
     cycle_close(hub, "c-1", version="1")
     lock_release(hub, force=True)
+    # each member's baseline record lands beside its closed standing
+    # closure — the state the one reader of a member's baseline reads
+    # (:func:`vsdd.state.surveys.feature.members_without_baseline`; the
+    # model is ``test_hub_run_repos._baseline_records``): a hand-closed
+    # closure alone is read unbaselined there (co-final-product-429-C2)
+    from vsdd.gates.baseline import create as bl_create
+    from vsdd.state import hub as SH
+    from vsdd.state.surveys.feature import members_without_baseline
+
+    heads = SH.hub_heads(hub)
     closure_update(hub, "_standing", "ingest", "api",
                    lambda record: record.update({"state": "closed"}))
     closure_update(hub, "_standing", "ingest", "web",
                    lambda record: record.update({"state": "closed"}))
+    for name in ("api", "web"):
+        bl_create(hub, "ingest", head=heads[name], repo=name)
+    waiting = members_without_baseline(hub)
+    assert waiting == (), waiting
     answer = _status_next(hub, tmp_path)
     assert answer == {"kind": "workflow", "command": "multi",
                       "args": {"stage": "synthesize"}}, answer

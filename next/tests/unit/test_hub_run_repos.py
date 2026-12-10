@@ -224,12 +224,18 @@ def _baseline_records(hub, names) -> None:
     never the pinned sentence, is what is brought level
     (co-final-product-401-r2, the meeting with co-final-product-298)."""
     from vsdd.gates.baseline import create
+    from vsdd.state import cycles
     from vsdd.state import hub as state_hub
     from vsdd.state.surveys.feature import members_without_baseline
 
     heads = state_hub.hub_heads(hub)
     for name in sorted(names):
         create(hub, "ingest", head=heads[name], repo=name)
+
+        def close_it(record: dict) -> None:
+            record["state"] = "closed"
+
+        cycles.closure_update(hub, cycles.STANDING, "ingest", name, close_it)
     assert members_without_baseline(hub) == (), members_without_baseline(hub)
 
 
@@ -238,7 +244,7 @@ def _open_brief(hub) -> None:
     member baselined (the ingest row holds no more)."""
     from vsdd.state.decisions import decision_open
 
-    _baseline_members(hub, ("api", "web"))
+    _baseline_records(hub, ("api", "web"))
     decision_open(hub, cycle="c-1", kind="brief", packet="brief",
                   reason="brief the cycle")
 
@@ -287,13 +293,22 @@ def test_remedies(tmp_path):
         settle_decision(hub, "brief", "approve", {}, "the brief stands", SESSION)
 
     def baseline(hub, names):
+        """Every named member baselined as the product's own ingest close
+        lays one: the standing closure closed WITH its record (the one
+        reader's definition of the fact, ORCH-2042)."""
+        from vsdd.gates.baseline import create as bl_create
+        from vsdd.state import hub as SH
         from vsdd.state import cycles
 
+        heads = SH.hub_heads(hub)
         for name in sorted(names):
+            bl_create(hub, "ingest", head=heads[name], repo=name)
+
             def close_it(record: dict) -> None:
                 record["state"] = "closed"
 
-            cycles.closure_update(hub, cycles.STANDING, "ingest", name, close_it)
+            cycles.closure_update(hub, cycles.STANDING, "ingest", name,
+                                  close_it)
 
     def stale_the_decision(hub):
         arch = hub / ".factory" / "specs" / "architecture" / "SS-01.md"
@@ -441,7 +456,8 @@ def test_the_route_step_names_every_arg_and_a_done_step(monkeypatch):
     ``done`` answer, the hub owed nothing, names no flow: a fixed line,
     never the empty step. A false argument is spelled as the workflow
     reads it typed, ``false`` (ORCH-2052), and a list argument, the
-    spikes, is not rendered (co-final-product-401-r2-C1-2)."""
+    spikes, and a mapping argument are not rendered
+    (co-final-product-401-r2-C1-2)."""
     from vsdd.gates import repos
     from vsdd.state import route as route_module
 
@@ -483,6 +499,18 @@ def test_the_route_step_names_every_arg_and_a_done_step(monkeypatch):
     assert repos._route_step(Path("/hub")) == (
         "run /vsdd-factory:wave cycle=c-1 repo=api")
 
+    def wave_mapping_answer(root, **kwargs):
+        return {"kind": "workflow", "command": "wave",
+                "args": {"cycle": "c-2", "opts": {"deep": "yes"},
+                         "repo": "web"}}
+
+    monkeypatch.setattr(route_module, "next_step", wave_mapping_answer)
+    # a mapping argument is not rendered either
+    # (co-final-product-401-r2-C1-2): the answer carries a mapping and the
+    # skip takes it out of the check with the list
+    assert repos._route_step(Path("/hub")) == (
+        "run /vsdd-factory:wave cycle=c-2 repo=web")
+
     def done_answer(root, **kwargs):
         return {"kind": "done", "command": "", "args": {}}
 
@@ -516,6 +544,60 @@ def test_a_corrupt_brief_record_is_named_no_flow(tmp_path):
     assert "/vsdd-factory" not in data["error"], data
 
 
+def test_an_answer_outside_the_predicate_refuses_the_split(tmp_path, monkeypatch):
+    """The guard is fail-closed on an answer of the predicate its contract
+    excludes (co-final-product-401-r2-C2-1): in the agreement leg's world
+    with no brief decision, :func:`vsdd.state.surveys.brief.brief_settles`
+    — read by the gate where it stands, at the call — planted with the
+    excluded answer ``(False, '')`` still leaves ``vsdd repos split``
+    refused: exit 1, ``ok`` false, no member made, the exclude file and
+    factory.toml untouched. The tail of ``_decision_stands`` ends on the
+    unconditional refusal; an answer neither condition takes falls into
+    it, never past it."""
+    hub = make(tmp_path)
+    # the members' baselines as the product's own ingest close lays them:
+    # the closure closed WITH its record — the one reader's (and this
+    # guard's, ORCH-2042) definition of the fact — so the split reaches
+    # the tail the plant is answered at
+    from vsdd.gates.baseline import create as bl_create
+    from vsdd.state import hub as SH
+    from vsdd.state import cycles
+
+    heads = SH.hub_heads(hub)
+    for name in ("api", "web"):
+        bl_create(hub, "ingest", head=heads[name], repo=name)
+        cycles.closure_update(hub, cycles.STANDING, "ingest", name,
+                              lambda record: record.update({"state": "closed"}))
+    from vsdd.state.surveys import brief as brief_module
+
+    def excluded(root, cycle_id):
+        return False, ""
+
+    monkeypatch.setattr(brief_module, "brief_settles", excluded)
+    # this world's members stand pre-cloned (make_hub's own cloning, the
+    # entries init --hub wrote), so `no member made` reads here as: no
+    # entry appended, no exclude line, the configuration byte for byte —
+    # the writes a fall-open tail's adoption would make
+    from vsdd.gates.repos import current_entries
+
+    entries_before = current_entries(hub)
+    exclude = hub / ".git" / "info" / "exclude"
+    config = hub / ".factory" / "factory.toml"
+
+    def snap(path: Path):
+        return path.read_bytes() if path.exists() else None
+
+    exclude_before, config_before = snap(exclude), snap(config)
+    code, out, err = vsdd(hub, "repos", "split", "--json", key=SESSION,
+                          tmp=tmp_path)
+    assert code == 1, (out, err)
+    data = json.loads(out)
+    assert data["ok"] is False, data
+    assert data["repos"] == entries_before, data
+    assert snap(exclude) == exclude_before, data
+    assert snap(config) == config_before, data
+
+
 def test_the_brief_answers_agree_with_the_checkpoint(tmp_path):
     """The split's brief answers against the brief flow's own close, state
     for state (co-final-product-401-C1-1): every world built fresh, on a
@@ -544,9 +626,17 @@ def test_the_brief_answers_agree_with_the_checkpoint(tmp_path):
     brief_rel = ".factory/specs/product/brief.md"
 
     def baseline(hub):
+        """Every member baselined as the product's own ingest close lays
+        one: the standing closure closed WITH its record (the one
+        reader's definition of the fact, ORCH-2042)."""
+        from vsdd.gates.baseline import create as bl_create
+        from vsdd.state import hub as SH
         from vsdd.state import cycles
 
+        heads = SH.hub_heads(hub)
         for name in ("api", "web"):
+            bl_create(hub, "ingest", head=heads[name], repo=name)
+
             def close_it(record: dict) -> None:
                 record["state"] = "closed"
 
@@ -1249,7 +1339,7 @@ def test_a_cycle_record_the_store_cannot_read_is_named(tmp_path, monkeypatch):
     from vsdd.state.store import StoreCorrupt
 
     hub = make(tmp_path)
-    _baseline_members(hub, {"api", "web"})
+    _baseline_records(hub, {"api", "web"})
 
     def corrupt(project):
         raise StoreCorrupt("corrupt", "the cycle record does not parse")

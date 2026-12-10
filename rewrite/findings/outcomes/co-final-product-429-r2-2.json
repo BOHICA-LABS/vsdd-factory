@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-final-product-429-r2-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Prose only, both numbered parts, no row or test change. (1) In next/plugins/vsdd-factory/py/vsdd/gates/hubdue.py::synthesize the comment above waiting = members_without_baseline(root) no longer claims the gates answer one next step at a hub (contradicted by the tree: at cell (1), import-with-record, vsdd repos split --json answers the brief flow while vsdd status --json and the route answer multi stage=synthesize); its end now reads 'so the row and the split's guard read a member's baseline alike (ORCH-2042, ORCH-2206, co-final-product-429-C1-1)'. (2) In next/tests/unit/test_co_final_product_429_round.py the module docstring's second paragraph no longer says ORCH-2042's cure is ruled after 1.0, that the tree stands on the base's closure-alone read there, and that the synthesize bindings that pinned the cure are taken back with it; it now says the synthesize row of gates/hubdue.py asks the same one reader since ORCH-2206, held by test_the_synthesize_row_asks_the_one_reader_whether_a_member_holds_its_baseline, and that vsdd.state.hub.baselined stays the closure-alone read the brown proof's judge asks (ruling H4). Checked with tools/build.py --check, tools/check.py static, ruff over the two files, the round file and its set through the queue, the node workflow and conformance tests, and spec_lint.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/hubdue.py (comment of synthesize); next/tests/unit/test_co_final_product_429_round.py (module docstring, second paragraph; prose only, the assertions of the four tests stand untouched)"
+  }
+]

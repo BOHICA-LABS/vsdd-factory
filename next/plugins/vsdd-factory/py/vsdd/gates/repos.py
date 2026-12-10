@@ -292,7 +292,8 @@ def _decision_stands(root: Path) -> None:
     brief_refusal`, read through the ``brief_settles`` predicate —
     ``brief`` where the checkpoint accepts the cycle's brief state (no
     ``brief`` decision open for the cycle, one settled ``revise``, one
-    that reads ``stale``, no cycle open at all), and where it
+    that reads ``stale``, no product cycle open (none at all, or a hotfix
+    cycle alone)), and where it
     refuses, its own sentence and no flow named: one settled ``drop``,
     an ``approved`` decision, a cycle of another kind than product or
     hotfix open, and a record the store cannot read, answered with the
@@ -328,8 +329,7 @@ def _decision_stands(root: Path) -> None:
     settles, brief_refusal = brief_settles(root, cycle_id)
     if settles:
         raise _Refused(_M4 + "run /vsdd-factory:brief")
-    if brief_refusal:
-        raise _Refused(_M4 + brief_refusal)
+    raise _Refused(_M4 + brief_refusal)
 
 
 def _route_step(root: Path) -> str:
@@ -423,11 +423,25 @@ def _member_without_baseline(root: Path) -> bool:
     """Whether a ``[[repo]]`` member lacks its baseline: the state the
     ingest flow's survey accepts (the latest ``spec`` decision is not
     approved here — the approved cases raise before this row) and whose
-    close opens the ``spec`` decision (D8)."""
-    from ..state import hub as SH
+    close opens the ``spec`` decision (D8).
 
-    return any(not SH.baselined(root, row["name"])
-               for row in current_entries(root))
+    The one reader,
+    :func:`vsdd.state.surveys.feature.members_without_baseline`, is asked
+    once, so the gate makes one read per member and answers what the
+    survey's refusal, the route's member clause (K6) and the feature
+    precondition answer (co-final-product-429-C1-1). A baseline record
+    that fails its shape, or a store fault of the reader, is a typed
+    refusal — the same kind of answer the gate's other store faults
+    carry — never an internal error."""
+    from ..state.store import StoreError
+    from ..state.surveys.feature import members_without_baseline
+    from .baseline import BaselineError
+
+    try:
+        waiting = members_without_baseline(root)
+    except (BaselineError, StoreError) as exc:
+        raise _Refused(_M4 + f"the members' baselines cannot be read: {exc}")
+    return bool(waiting)
 
 
 def active_subsystems(root: Path, *, on_problem=None) -> list[dict]:

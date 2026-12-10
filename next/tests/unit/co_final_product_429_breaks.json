@@ -1,0 +1,22 @@
+[
+  {
+    "id": "c429-reader-handler-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "    try:\n        waiting = members_without_baseline(root)\n    except (BaselineError, StoreError) as exc:\n        raise _Refused(_M4 + f\"the members' baselines cannot be read: {exc}\")\n    return bool(waiting)",
+    "new": "    return bool(members_without_baseline(root))  # the break: the reader's typed refusal out",
+    "tests": [
+      "tests/unit/test_co_final_product_429_round.py::test_a_corrupt_baseline_record_is_a_typed_refusal"
+    ],
+    "why": "co-final-product-429-C1-1, the typed refusal of the split's guard out: a member's baseline record that fails its shape (or a store fault of the one reader) leaves the gate as an internal error, exit 2 with 'internal error: BaselineError', instead of the typed refusal — exit 1, ok false, the sentence that names no flow — and the corrupt-record test fails under it"
+  },
+  {
+    "id": "c429-reader-storeerror-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "    except (BaselineError, StoreError) as exc:",
+    "new": "    except BaselineError as exc:  # the break: the store fault out",
+    "tests": [
+      "tests/unit/test_co_final_product_429_round.py::test_a_corrupt_member_closure_is_a_typed_refusal"
+    ],
+    "why": "co-final-product-429-C2-1, the store's error out of the handler's tuple: a member's closure file that does not parse reaches the gate as an internal error, exit 2 'internal error: StoreCorrupt <path>: does not parse', instead of the typed refusal — exit 1, ok false, the sentence 'the members' baselines cannot be read: <fault>' that names the closure's path and no flow — and the corrupt-closure test fails under it"
+  }
+]

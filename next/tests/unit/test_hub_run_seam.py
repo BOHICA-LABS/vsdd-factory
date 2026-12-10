@@ -27,16 +27,27 @@ def _json(out: str) -> dict:
 
 def _baseline_all(hub: Path) -> None:
     """Every member holds its baseline: the standing ``ingest`` closure of
-    the entry's name closed, the state ``synthesize``'s row reads. The
-    entry names are the [[repo]] names (`api`, `web`, `app`); the `é` sits
-    in a path, never in a name."""
+    the entry's name closed WITH its baseline record at the member's head,
+    the state the one reader of a member's baseline reads
+    (:func:`vsdd.state.surveys.feature.members_without_baseline`; the
+    model is ``test_hub_run_repos._baseline_records``). The entry names
+    are the [[repo]] names (`api`, `web`, `app`); the `é` sits in a path,
+    never in a name."""
+    from vsdd.gates.baseline import create
     from vsdd.state import cycles
+    from vsdd.state import hub as state_hub
+    from vsdd.state.surveys.feature import members_without_baseline
+
+    heads = state_hub.hub_heads(hub)
 
     def close_it(record: dict) -> None:
         record["state"] = "closed"
 
     for name in ("api", "web", "app"):
+        create(hub, "ingest", head=heads[name], repo=name)
         cycles.closure_update(hub, cycles.STANDING, "ingest", name, close_it)
+    waiting = members_without_baseline(hub)
+    assert not set(("api", "web", "app")) & set(waiting), waiting
 
 
 # ------------------------------------------------------------ s::commands ---

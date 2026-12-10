@@ -450,6 +450,20 @@ def test_the_multi_amendment_close_answers_the_workflow_when_it_settles(
             hub, STANDING, "ingest", name,
             lambda record: record.update({"state": "closed",
                                           "closed": "2026-12-08T00:00:00Z"}))
+    # each member's baseline record lands beside its closed standing
+    # closure — the state the one reader of a member's baseline reads
+    # (:func:`vsdd.state.surveys.feature.members_without_baseline`; the
+    # model is ``test_hub_run_repos._baseline_records``): a hand-closed
+    # closure alone is read unbaselined there (co-final-product-429-C2)
+    from vsdd.gates.baseline import create as bl_create
+    from vsdd.state import hub as state_hub
+    from vsdd.state.surveys.feature import members_without_baseline
+
+    heads = state_hub.hub_heads(hub)
+    for name in ("api", "web"):
+        bl_create(hub, "ingest", head=heads[name], repo=name)
+    waiting = members_without_baseline(hub)
+    assert waiting == (), waiting
     key = write_caller(hub, session_id=SESSION)
     _code, out, _err = spp.vsdd(hub, "survey", "multi", "--json", key=key,
                                 tmp=tmp_path)

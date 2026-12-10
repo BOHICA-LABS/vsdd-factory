@@ -197,8 +197,8 @@
   {
     "id": "du-synth-baselines",
     "file": "next/plugins/vsdd-factory/py/vsdd/gates/hubdue.py",
-    "old": "        if not all(SH.baselined(root, name) for name in names):\n            return False",
-    "new": "        if False:\n            return False",
+    "old": "        waiting = members_without_baseline(root)\n        if any(name in waiting for name in names):\n            return False",
+    "new": "        waiting = members_without_baseline(root)\n        if False:\n            return False",
     "tests": [
       "tests/unit/test_hub_run_due.py::test_examples"
     ],
@@ -537,8 +537,8 @@
   {
     "id": "c227r2-survey-refuses-default-back",
     "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
-    "old": "    if brief_refusal:\n        raise _Refused(_M4 + brief_refusal)",
-    "new": "    if brief_refusal:\n        raise _Refused(_M4 + \"run /vsdd-factory:brief\")  # the break: the default back",
+    "old": "    raise _Refused(_M4 + brief_refusal)",
+    "new": "    raise _Refused(_M4 + \"run /vsdd-factory:brief\")  # the break: the default back",
     "tests": [
       "tests/unit/test_hub_run_repos.py::test_a_corrupt_brief_record_is_named_no_flow"
     ],
@@ -552,7 +552,7 @@
     "tests": [
       "tests/unit/test_hub_run_repos.py::test_the_brief_answers_agree_with_the_checkpoint"
     ],
-    "why": "co-final-product-401-C1-1, the stale state left out of the accepted set: a brief decision the brief was edited after — left open or approved — reads stale, its checkpoint accepts the state and opens the decision again, while the split answers 'the spec survey refuses: the brief decision is stale' and names no flow — the agreement leg's stale worlds fail under it"
+    "why": "co-final-product-401-C1-1, the stale state left out of the accepted set: a brief decision the brief was edited after — left open or approved — reads stale, its checkpoint accepts the state and opens the decision again, while the split answers the brief decision is stale and names no flow — the agreement leg's stale worlds fail under it"
   },
   {
     "id": "c401-rejected-put-back-into-the-accepted-set",
@@ -633,5 +633,25 @@
       "tests/unit/test_hub_run_repos.py::test_the_brief_answers_agree_with_the_checkpoint"
     ],
     "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/brief.py"
+  },
+  {
+    "id": "c401r2-tail-refusal-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "    raise _Refused(_M4 + brief_refusal)",
+    "new": "    pass  # the break: the tail's refusal line out",
+    "tests": [
+      "tests/unit/test_hub_run_repos.py::test_an_answer_outside_the_predicate_refuses_the_split"
+    ],
+    "why": "co-final-product-401-r2-C2-1, the tail's refusal line out: the guard falls open on an answer of the predicate its contract excludes — the (False, '') plant reaches the fall-through and the split is made with no approved spec decision, ok true, exit 0, where the tail's unconditional refusal holds it at ok false, exit 1"
+  },
+  {
+    "id": "c401r2-route-mapping-skip-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "            if isinstance(value, (list, dict)):\n                continue",
+    "new": "            if isinstance(value, list):\n                continue  # the break: the mapping out of the check",
+    "tests": [
+      "tests/unit/test_hub_run_repos.py::test_the_route_step_names_every_arg_and_a_done_step"
+    ],
+    "why": "co-final-product-401-r2-C1-2, the mapping out of the skip: a mapping argument is rendered into the step, opts={'deep': 'yes'}, where the workflow reads typed values alone — the step test's mapping answer fails under it"
   }
 ]

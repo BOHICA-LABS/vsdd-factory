@@ -43,7 +43,8 @@ its reason (widen-hub-run-r2-C2-1):
 no decision, one stale, revised or rejected — is named a step that opens or re-opens the decision,
 and only where that flow's own survey accepts the state (never a flow whose survey refuses):
 `repos split: no approved spec decision chose topology=split: run /vsdd-factory:ingest` while a
-member lacks its baseline (the latest `spec` decision is not approved there, so the ingest survey
+member lacks its baseline (the one reader: the member's standing ingest or import closure closed
+with its record — the latest `spec` decision is not approved there, so the ingest survey
 accepts the state, and the project ingest's close opens the `spec` decision); `repos split: no
 approved spec decision chose topology=split: run /vsdd-factory:spec` where the `spec` survey's own
 preconditions hold (a cycle open with its brief approved); else the step the `brief_approved`
@@ -75,7 +76,10 @@ store's own words and the record's path — the same sentence the close refuses 
 where the close's old answer was the exit-2 internal error (ORCH-2053), no flow named by either:
 `repos split: no approved spec decision chose topology=split: the decisions cannot be read:
 <fault>`; the open cycles' own fault is answered
-`the open cycles cannot be read: <fault>`, no flow named.
+`the open cycles cannot be read: <fault>`, no flow named; a member's baseline the one reader
+cannot read (`vsdd.state.surveys.feature.members_without_baseline` raises `BaselineError` or
+`StoreError`) is answered `the members' baselines cannot be read: <fault>`, no flow named
+(co-final-product-429-C1-1).
 
 A new member: `git init -b <branches.integration> repos/<name>`, a first empty commit, the member's
 exclude line in the hub's `.git/info/exclude`; then one append of all the new `[[repo]]` entries,
