@@ -10280,3 +10280,19 @@ co-final-product-412  hunk next/plugins/vsdd-factory/py/vsdd/state/verdicts.py
 co-final-product-412  hunk next/tests/unit/survey_build_breaks.json
 co-final-product-412  hunk next/tests/unit/team_handoff_breaks.json
 co-final-product-412  hunk next/tests/unit/co_final_product_374_breaks.json
+
+# The round co-final-product-431 (2026-12-09; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-431  own  rewrite/findings/outcomes/co-final-product-431*.json
+co-final-product-431  own  next/tests/unit/test_co_final_product_431_round.py
+co-final-product-431  own  next/tests/unit/co_final_product_431_breaks.json
+co-final-product-431  hunk next/tests/hooks/test_spike_walled_worktree.py
+
+# The round co-final-product-432 (2026-12-09; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-432  own  rewrite/findings/outcomes/co-final-product-432*.json
+co-final-product-432  own  next/tests/workflows/co_final_product_432_chain_review_items.test.mjs
+co-final-product-432  own  next/tests/unit/test_co_final_product_432_round.py
+co-final-product-432  own  next/tests/unit/co_final_product_432_breaks.json
+co-final-product-432  hunk next/plugins/vsdd-factory/workflows/ingest.js
+co-final-product-432  hunk next/plugins/vsdd-factory/py/vsdd/hooks/workflow-scripts.toml
