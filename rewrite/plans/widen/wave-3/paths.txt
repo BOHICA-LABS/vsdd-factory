@@ -10933,3 +10933,14 @@ co-final-spec-38  hunk rewrite/spec/topics/decisions.md
 # The second and last pass of co-final-product-461 (co-final-product-461-r2; written by the fresh agent that prepared the pass, 14:42 on 2026-12-10): ONE HUNK of the test file of co-final-product-375 comes onto the unit's lines by (P2) of the pass's ruling: the pin of ::_parse_read (the constant _PARSE_READ_SHA, the comment above it, the docstring of ::test_the_read_function_stands_as_the_base_has_it) and no other byte of that file.
 # Held beside at 14:29 on 2026-12-10 (U/.orch/sweeps/holders_of.py): co-final-product-375 (landed; its own file), co-final-product-448 (stacked, level 2: its lines stand in this unit's base), co-final-product-439 (its third pass at its look; a hunk line: its hunks against its base stand in the module docstring and from _LEFT_CASES on, none in the pin's lines).
 co-final-product-461  hunk next/tests/unit/test_co_final_product_375_round.py
+
+# The round co-final-product-467 (2026-12-10; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-467  own  rewrite/findings/outcomes/co-final-product-467*.json
+co-final-product-467  own  next/tests/unit/test_co_final_product_467_round.py
+co-final-product-467  own  next/tests/unit/co_final_product_467_breaks.json
+co-final-product-467  hunk next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py
+co-final-product-467  hunk rewrite/spec/rules/read-walls.md
+co-final-product-467  hunk next/tests/unit/test_co_final_product_449_round.py
+co-final-product-467  hunk next/tests/unit/co_final_product_449_breaks.json
+co-final-product-467  hunk next/tests/unit/fix_orch_2333_stored_form_mark_breaks.json
