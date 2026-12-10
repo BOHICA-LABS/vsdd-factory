@@ -41,7 +41,7 @@ from .shell import (
     parse,
     shell_command_string,
 )
-from .writes import _held, _readings, _scan
+from .writes import _held, _readings, _scan_readings
 
 __all__ = [
     "AddressUnreadable",
@@ -200,13 +200,14 @@ def _variants(text: str, readings: list[dict]) -> list[str]:
     reading resolves a word only where every ``$NAME``/``${NAME}`` in it is
     a name the reading carries (ORCH-625) — a word a reference stays
     unknown in, a substitution, a backtick, resolves to nothing new and is
-    left out as today. The typed text is read first and always, so the
-    reader's paths only grow."""
+    left out as today. A reference's name ends where a shell ends it, so a
+    reading answers for the shorter spellings too, where one resolves
+    (ORCH-2115). The typed text is read first and always, so the reader's
+    paths only grow."""
     if not readings or "$" not in text:
         return [text]
     words = [text]
-    for reading in readings:
-        resolved = _scan(text, reading)
+    for resolved in _each_reading(text, readings):
         if resolved is not None:
             words.append(resolved)
     return words
@@ -279,6 +280,15 @@ def _collect_text(
     found.append(path)
     if origins is not None:
         origins.setdefault(path, typed or ("", ""))
+
+
+def _each_reading(text: str, readings: list[dict]):
+    """Every reading of the text the call's readings hold, each taken once:
+    the readings :func:`writes._scan_readings` gives a reading dict, chained
+    over the call's own (ORCH-2115). A text the threading does not resolve
+    in a reading yields nothing for that reading."""
+    for reading in readings:
+        yield from _scan_readings(text, reading)
 
 
 #: The stream names the command's own redirects decide the reading of,

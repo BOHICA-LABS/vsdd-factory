@@ -13,7 +13,8 @@ the target of an input redirect; a `file:` address in any of them, read beside t
 that holds it, its own path the address replaces not; a shell's command string, one level, its
 own targets are read the same way — not a code interpreter's `-c` string; a word is dropped when
 empty, begins with `-`, or holds a `$` the threading does not resolve or a backtick; a
-`${NAME}`, or a `$NAME` no `[A-Za-z0-9_]` follows (quotes, backslashes aside), that the same
+`$NAME/${NAME}` — a reference's name ending where a shell ends it, at a closing quote or before
+a backslash, so the word's own letters follow the value — that the same
 command gave a non-empty literal earlier at its level is read as that literal; `~` and `~/x`
 take the home, a relative word the segment's `where`, an unplaced segment's at its candidate
 placements, the directories placed in and the literal move targets, the set only growing; a call

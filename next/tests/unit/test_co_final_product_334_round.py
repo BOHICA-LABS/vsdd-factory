@@ -912,3 +912,43 @@ def test_a_path_split_by_a_continuation_in_an_unquoted_body_is_refused(
             tool_payload("Bash", {"command": _heredoc(twin[0], body, twin[1])}),
             entries=None,
         )
+
+
+def test_a_body_cut_under_an_unquoted_delimiter_names_the_class_the_argument_names(
+    tmp_path,
+):
+    """ORCH-2117: where the delimiter is unquoted the joined body is
+    searched first, so a path the backslash-newline cut splits is refused
+    for the class its argument spelling answers for, with that class's own
+    remedy, where the typed body alone named the outer class."""
+    project = make(tmp_path)
+    body = ".factory/local/index.j\\\nson"
+    command = "cat <<EOF\n%s\nEOF" % body
+    code, _out, err = fire(
+        project,
+        tool_payload("Bash", {"command": command}, agent="vsdd-factory:code-reviewer"),
+        entries=None,
+    )
+    assert code != 0, err
+    assert "is in the cache class" in err, err[-400:]
+
+
+def test_a_typed_mention_a_join_hides_is_found_behind_the_joined_search():
+    """co-final-product-440-C1-3: under an unquoted delimiter the joined
+    body is searched first and the body as typed behind it — a mention the
+    join itself unhides (the seam's letters glued together) is found by that
+    second search, with the body's own typed line. The pairings are built
+    from a class table of the test's own, as _mention_pairings builds
+    them."""
+    from vsdd.rules import read_walls
+
+    table = {"store": ("down/file.md",)}
+    pairings = [(name, prefix.lower(), ())
+                for name, prefixes in table.items() for prefix in prefixes]
+    body = ".factory/up\\\ndown/file.md"
+    text = "cat <<EOF\n%s\nEOF" % body
+    hit = read_walls._body_hit(text, pairings)
+    assert hit is not None
+    index, delimiter, name, line = hit
+    assert (index, delimiter, name) == (0, "EOF", "store")
+    assert line == "down/file.md"

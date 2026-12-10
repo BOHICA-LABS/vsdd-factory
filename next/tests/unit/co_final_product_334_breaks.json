@@ -324,8 +324,8 @@
   {
     "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
     "id": "cfp334-the-spelling-quotedness-dropped",
-    "old": "        if quoted or _unquote(delimiter) != delimiter:\n            continue",
-    "new": "        if quoted:\n            continue",
+    "old": "        if quoted or _unquote(delimiter) != delimiter:\n            hit = _mention_hit(body, pairings)\n            if hit is not None:\n                return index, delimiter, hit, _body_hit_line(body, pairings)\n            continue\n",
+    "new": "        hit = _mention_hit(body.replace(\"\\\\\\n\", \"\"), pairings) or \\\n            _mention_hit(body, pairings)\n        if hit is not None:\n            return index, delimiter, hit, _body_hit_line(body, pairings)\n        continue\n",
     "why": "the join skips no body whose delimiter is spelled with a quote or a backslash the cut's flag misses (finding co-final-product-334-r3-C1-2): a body the shell hands on unjoined is joined, and the split path is refused where the shell's own body passes",
     "tests": [
       "tests/unit/test_co_final_product_334_round.py::test_a_path_split_by_a_continuation_in_an_unquoted_body_is_refused"
@@ -339,6 +339,26 @@
     "why": "the tail check of the shown line is dropped (finding co-final-product-334-r3-C1-3): a body whose path stands on the second line shows the body's first line, which does not hold the path, where the Why should show the body's own typed line where the path begins",
     "tests": [
       "tests/unit/test_co_final_product_334_round.py::test_a_path_split_by_a_continuation_in_an_unquoted_body_is_refused"
+    ]
+  },
+  {
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "id": "cfp440-body-hit-typed-before-joined",
+    "old": "        joined = body.replace(\"\\\\\\n\", \"\")\n        hit = _mention_hit(joined, pairings)\n        if hit is not None:\n            return index, delimiter, hit, _split_body_line(body, pairings)\n        hit = _mention_hit(body, pairings)\n        if hit is not None:\n            return index, delimiter, hit, _body_hit_line(body, pairings)\n",
+    "new": "        hit = _mention_hit(body, pairings)\n        if hit is not None:\n            return index, delimiter, hit, _body_hit_line(body, pairings)\n        joined = body.replace(\"\\\\\\n\", \"\")\n        hit = _mention_hit(joined, pairings)\n        if hit is not None:\n            return index, delimiter, hit, _split_body_line(body, pairings)\n",
+    "why": "the body of a here-document is searched as typed before it is searched joined (ORCH-2117): a path the cut splits is refused for the outer class, with that class's remedy, where the argument's spelling answers for the inner one",
+    "tests": [
+      "tests/unit/test_co_final_product_334_round.py::test_a_body_cut_under_an_unquoted_delimiter_names_the_class_the_argument_names"
+    ]
+  },
+  {
+    "id": "cfp440-body-hit-typed-after-joined-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "        hit = _mention_hit(body, pairings)\n        if hit is not None:\n            return index, delimiter, hit, _body_hit_line(body, pairings)\n    return None\n",
+    "new": "    return None\n",
+    "why": "the body as typed is searched no more behind the joined body (co-final-product-440-C1-3): a mention the join itself unhides is read by no wall row, and the typed line goes unnamed",
+    "tests": [
+      "tests/unit/test_co_final_product_334_round.py::test_a_typed_mention_a_join_hides_is_found_behind_the_joined_search"
     ]
   }
 ]

@@ -2332,23 +2332,28 @@ def _body_hit(text: str, pairings):
     ``(index, delimiter, class, line)`` — the body's place among the
     command's bodies, its delimiter, the class of the mention and the body's
     own line where it stands — or ``None``. Where the cut marks the body's
-    delimiter unquoted, the body is also read with every backslash-newline
-    pair removed, as sh hands an unquoted body on; nothing else of an
-    unquoted body is expanded (the ruling (Z5) of the pass
-    co-final-product-334-r3). The join is skipped too where the cut's
-    delimiter is spelled with a quote or a backslash its flag does not count
+    delimiter unquoted, the body is first read with every backslash-newline
+    pair removed, as sh hands an unquoted body on, and the body as typed is
+    read behind it; nothing else of an unquoted body is expanded (the
+    ruling (Z5) of the pass co-final-product-334-r3; the joined body first,
+    so the refusal names the class the argument's spelling answers for
+    ORCH-2117). The join is skipped too where the cut's delimiter is
+    spelled with a quote or a backslash its flag does not count
     (``<<\\EOF``, ``<<E'OF'``): the shell treats both spellings as quoted
     and hands the body on unjoined (finding co-final-product-334-r3-C1-2)."""
     for index, (delimiter, body, quoted) in enumerate(_heredoc_bodies(text)):
-        hit = _mention_hit(body, pairings)
-        if hit is not None:
-            return index, delimiter, hit, _body_hit_line(body, pairings)
         if quoted or _unquote(delimiter) != delimiter:
+            hit = _mention_hit(body, pairings)
+            if hit is not None:
+                return index, delimiter, hit, _body_hit_line(body, pairings)
             continue
         joined = body.replace("\\\n", "")
         hit = _mention_hit(joined, pairings)
         if hit is not None:
             return index, delimiter, hit, _split_body_line(body, pairings)
+        hit = _mention_hit(body, pairings)
+        if hit is not None:
+            return index, delimiter, hit, _body_hit_line(body, pairings)
     return None
 
 

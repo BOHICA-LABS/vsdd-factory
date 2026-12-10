@@ -941,3 +941,13 @@ def test_a_continuation_before_a_command_makes_no_word():
         ("", "true", ()),
         ("&&", "rm", ("-rf", "/")),
     ]
+
+
+def test_a_backslash_and_a_newline_join_inside_double_quotes():
+    """ORCH-2116: a shell joins a backslash and a newline inside double
+    quotes, so the reader's word carries neither character; inside single
+    quotes both characters stay, another name."""
+    segment = parse('cat ".factory/ho\\\nldout/HS-001.md"', "/proj").segments[0]
+    assert segment.args[0] == ".factory/holdout/HS-001.md"
+    quoted = parse("cat '.factory/ho\\\nldout'", "/proj").segments[0]
+    assert quoted.args[0] == ".factory/ho\\\nldout"

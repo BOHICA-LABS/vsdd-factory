@@ -1,0 +1,14 @@
+[
+ {
+  "id": "co-final-product-440-C1-2",
+  "outcome": "not-fixed",
+  "what_was_done": "The tables are as the resolution asks: next/tests/hooks/read_side_names_breaks.json is byte-identical to aba1d0f2 (cmp), every one of its 58 rows' old stands once in its file, and the 11 resolved-word rows hold by their own condition (each broken ::_variants called directly raises nothing; each row's test fails through the queue in a git-archive export of the mark, at test_read_side_names.py:285); co_final_product_334_breaks.json has its indent of 2 and its final newline back (one landed line still differs in bytes, not in value: the why of cfp334-the-carried-shortcut-back has \\u2014 written as the em dash), and fix_shell_variable_targets_breaks.json its final newline. NOT AS THE RESOLUTION AND THE OUTCOME SAY: the round's helper hooks/reads.py::_each_reading stands at lines 305-311, between co-final-product-435's table _STREAM_DESCRIPTORS (its comment from 285, the table 295-302) and its ::_redirect_opens (314), not directly behind ::_collect_text (which ends at 282). That is a line added among co-final-product-435's lines, a stop by the ruling beside co-final-product-435 (U/.orch/co-final-product-440-join/ruling-beside-co-final-product-435.txt, point 2), and the outcome's words 'placed in hooks/reads.py behind ::_collect_text' are untrue.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py"
+ },
+ {
+  "id": "co-final-product-440-C1-4",
+  "outcome": "not-fixed",
+  "what_was_done": "A stop by the notes' list and the rulings beside co-final-product-424 and co-final-product-425 (U/.orch/co-final-product-440-join/ruling-beside-co-final-product-424.txt and -425.txt, point 2: this round holds the names' threading of hooks/writes.py alone, _REFERENCE, ::thread_names, ::_values, ::_scan, ::_expand, and moves no byte of 424's or 425's functions). The fix rewrote ::_grow_moves (424's by its ruling), ::_link_made and ::_read (425's: its sealed commit 769c2d03 on its base 1dbff9ff has hunks inside both) and ::_folders_made, and added _expansions, _every_reading and import itertools. Its premise 'co-final-product-425 is joined at this tree' is untrue: git log aba1d0f2 -- hooks/writes.py holds no commit of 424 or 425, and the finding said to build it after 425 is joined. The behaviour is as the outcome says (test_both_assigned_names_are_read_as_targets passes; the row cfp440-write-side-single-reading and my own break of _expansions to its first reading each turn it red in a scratch export), but the change cannot stand on this round's lines, and it caused co-final-product-440-C2-2 (15 re-anchored rows of two landed tables off the lines, one no longer held).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py"
+ }
+]

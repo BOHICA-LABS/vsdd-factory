@@ -35,8 +35,8 @@
  {
   "id": "fsvt-unknown-empty-text",
   "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
-  "old": "        value = names.get(name)\n        if value is None:\n            return None  # a name the reader cannot know: nothing resolves\n",
-  "new": "        value = \"\" if name not in names else names.get(name)\n        if value is None:\n            return None  # a name the reader cannot know: nothing resolves\n",
+  "old": "        name = match.group(1) or match.group(2)\n        value = names.get(name)\n        if value is None:\n            return None  # a name the reader cannot know: nothing resolves\n",
+  "new": "        name = match.group(1) or match.group(2)\n        value = names.get(name)\n        if value is None:\n            value = \"\"\n",
   "tests": [
    "tests/hooks/test_fix_shell_variable_targets.py::test_row[u-mixed-one-unknown]",
    "tests/hooks/test_fix_shell_variable_targets.py::test_unknown_kinds_resolve_nothing"
@@ -1322,5 +1322,38 @@
    "tests/hooks/test_writes.py::test_the_walk_records_the_unread_move"
   ],
   "why": "cd - and a bare cd end the record outright: the write behind them after an earlier unread move passes where the cure refuses it (ORCH-2030 broken)"
- }
+ },
+{
+ "id": "fsvt-scan-whole-spellings-alone",
+ "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+ "old": "        name = match.group(1) or match.group(2)\n        value = names.get(name)\n        if value is None:\n            return None  # a name the reader cannot know: nothing resolves\n        out.append(value)\n",
+ "new": "        name = match.group(1) or match.group(2)\n        value = names.get(name)\n        if value is None:\n            for end in range(len(name) - 1, 0, -1):\n                if name[:end] in names:\n                    value = names[name[:end]] + name[end:]\n                    break\n            if value is None:\n                return None  # a name the reader cannot know: nothing resolves\n        out.append(value)\n",
+ "tests": [
+  "tests/hooks/test_fix_shell_variable_targets.py::test_a_link_maker_records_the_gap_behind_a_shorter_spelling",
+  "tests/hooks/test_fix_shell_variable_targets.py::test_the_folder_maker_records_no_folder_behind_a_shorter_spelling",
+  "tests/hooks/test_fix_shell_variable_targets.py::test_a_move_behind_a_shorter_spelling_stays_unread"
+ ],
+ "why": "::_scan answers through a shorter spelling again (the mark's reading of ORCH-2115): a word whose whole name the command gave no value resolves, and the link maker's gap, the folder maker's record and the unread move are lost, as ORCH-2281 found."
+},
+{
+ "id": "fsvt-scan-readings-first-reading-kept",
+ "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+ "old": "    # the whole spelling's reading stands first and is never dropped: only a\n    # reading a shorter spelling made is bounded (ORCH-2282)\n    return [outs[0]] + [out for out in outs[1:] if len(out) <= _PATH_MAX]\n",
+ "new": "    return [out for out in outs if len(out) <= _PATH_MAX]\n",
+ "tests": [
+  "tests/hooks/test_fix_shell_variable_targets.py::test_the_whole_spellings_reading_stands_beyond_the_path_bound"
+ ],
+ "why": "The length filter drops every reading longer than _PATH_MAX, the whole spelling's among them: a word the base judged answers nothing and ::_scan_readings returns nothing for it (ORCH-2282)."
+},
+{
+ "id": "fsvt-targets-shorter-spelling-added-run",
+ "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+ "old": "        for reading in readings:\n            found.extend(_read(seg, reading, at, plain, empty))\n        for table in glued:\n            found.extend(_read(seg, table, at, plain, empty))\n",
+ "new": "        for reading in readings:\n            found.extend(_read(seg, reading, at, plain, empty))\n",
+ "tests": [
+  "tests/unit/test_co_final_product_440_round.py::test_a_write_through_a_bare_name_is_refused_like_its_typed_twin",
+  "tests/hooks/test_fix_shell_variable_targets.py::test_a_shorter_spelling_adds_a_judged_target"
+ ],
+ "why": "The added run taken out of ::_targets, a write spelled through a shorter spelling is judged nowhere: the word itself reads as typed and no target is read, so the round's own refusal test turns red (ORCH-2281, the ruling's (T3))."
+}
 ]

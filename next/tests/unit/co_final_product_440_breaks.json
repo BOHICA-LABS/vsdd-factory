@@ -1,0 +1,43 @@
+[
+  {
+    "id": "cfp440-dq-continuation-kept",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+    "old": "                if text[index] == \"\\\\\" and index + 1 < size and text[index + 1] == \"\\n\":\n                    # A shell joins the line inside double quotes: the pair is\n                    # removed before the word is read (ORCH-2116). Inside\n                    # single quotes both characters stay.\n                    index += 2\n                    continue\n",
+    "new": "                if False:\n                    index += 2\n                    continue\n",
+    "why": "the join of a backslash and a newline inside double quotes is left out (ORCH-2116): a walled read whose path is cut under the double quotes passes where the same word typed is refused",
+    "tests": [
+      "tests/hooks/test_shell.py::test_a_backslash_and_a_newline_join_inside_double_quotes"
+    ]
+  },
+  {
+    "id": "cfp440-scan-split-readings-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+    "old": "        if match.group(1):\n            spellings = (spelled,)\n        else:\n            spellings = tuple(\n                spelled[:end] for end in range(len(spelled), 0, -1)\n                if spelled[:end] in names)\n",
+    "new": "        if match.group(1):\n            spellings = (spelled,)\n        else:\n            spellings = (spelled,) if spelled in names else ()\n",
+    "why": "a reference's name is read on through the letters, digits and underscores behind the closing quote (ORCH-2115): the word the quote's end left is dropped, and the walled read, write and delete pass where the typed word is refused",
+    "tests": [
+      "tests/hooks/test_fix_shell_variable_targets.py::test_a_bare_name_before_a_name_character_reads_the_shorter_spelling",
+      "tests/hooks/test_read_side_names.py::test_a_bare_name_before_a_name_character_is_read_as_its_literal"
+    ]
+  },
+  {
+    "id": "cfp440-mentions-short-spellings-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+    "old": "                for end in range(len(name) - 1, 0, -1):\n                    shorter = state.get(name[:end])\n                    if shorter:\n                        mentioned[name[:end]] = shorter\n",
+    "new": "                for end in ():\n                    shorter = state.get(name[:end])\n                    if shorter:\n                        mentioned[name[:end]] = shorter\n",
+    "why": "a bare reference's shorter spellings are no mentions of their own (ORCH-2115): the name the command assigned is not threaded to the segment whose word spells it on, and the resolved write is read by no rule",
+    "tests": [
+      "tests/hooks/test_fix_shell_variable_targets.py::test_a_bare_name_before_a_name_character_reads_the_shorter_spelling"
+    ]
+  },
+  {
+    "id": "cfp440-read-variants-single-reading",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+    "old": "    words = [text]\n    for resolved in _each_reading(text, readings):\n        if resolved is not None:\n            words.append(resolved)\n    return words\n",
+    "new": "    words = [text]\n    for reading in readings:\n        resolved = _scan_readings(text, reading)\n        if resolved:\n            words.append(resolved[0])\n    return words\n",
+    "why": "the read side reads one resolved word a reading (ORCH-2115): the spelling a quote's end left resolves to nothing the reader answers, and the walled read passes",
+    "tests": [
+      "tests/hooks/test_read_side_names.py::test_a_bare_name_before_a_name_character_is_read_as_its_literal"
+    ]
+  }
+]

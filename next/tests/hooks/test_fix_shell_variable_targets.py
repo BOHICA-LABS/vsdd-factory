@@ -40,8 +40,11 @@ from tests.hooks import runner_helpers as helpers
 from tests.hooks.test_runner import base_env
 from vsdd.hooks.shell import parse, walk
 from vsdd.hooks.writes import (
+    _expand,
     _hand_down,
     _held,
+    _scan,
+    _scan_readings,
     _shell_command_targets,
     _values,
     inner_targets,
@@ -2594,3 +2597,111 @@ def test_threaded_tree_shape_matches_the_parse():
         assert done.opaque == plain_seg.opaque
         assert (done.inner is None) == (plain_seg.inner is None)
         assert isinstance(done, type(plain_seg))
+
+
+def test_a_bare_name_before_a_name_character_reads_the_shorter_spelling():
+    """ORCH-2115: a reference's name ends where a shell ends it — at a
+    closing quote or before a backslash. `"$X"out` arrives as `$Xout`, and
+    the write reader resolves the shorter spelling the quote left, where the
+    longest spelling read nothing and the word stood as typed."""
+    command = 'X=.factory/hold; echo x > "$X"out/new.md'
+    threaded = _threaded(command)
+    assert _names_of(command, 1).get("X") == ".factory/hold"
+    found = write_targets(threaded.segments[1])
+    assert "/proj/.factory/holdout/new.md" in found, found
+
+
+def test_the_longest_spelling_is_still_read_first():
+    """ORCH-2115 keeps the reading it always answered: a word whose whole
+    name the command assigned resolves through the whole name."""
+    command = 'XOUT=/w; echo x > "$XOUT"'
+    found = write_targets(_threaded(command).segments[1])
+    assert found == ("/w",), found
+    # a shorter spelling resolves only where the whole one is unknown
+    command = 'X=/v; echo x > "$Xout"'
+    found = write_targets(_threaded(command).segments[1])
+    assert found == ("/vout",), found
+
+
+# --- the write side reads by whole spellings (ORCH-2281, ORCH-2282) ------------
+
+
+def test_a_link_maker_records_the_gap_behind_a_shorter_spelling():
+    """ORCH-2281: where the command gave only a shorter spelling a value, the
+    word reads by its whole spelling and the link maker records no link and
+    the readable landing's gap — the refusal a caller behind the gap is given
+    is not lost to the shorter spelling. The three spellings a word may carry
+    answer alike: the quotes are read off before the reader sees the word."""
+    for command, landing in (
+            ('D=/nowhere-n/a; ln -s /nowhere-n/src $Dx; echo hi', '/nowhere-n/src'),
+            ('D=/nowhere-n/a; ln -s /nowhere-n/src "$D"x; echo hi', '/nowhere-n/src'),
+            ('D=/nowhere-n/a; ln -s /nowhere-n/src "$Dx"; echo hi', '/nowhere-n/src'),
+            ('D=/nowhere-n/a; ln -s $Dx /nowhere-n/lnk; echo hi', '/nowhere-n/lnk')):
+        seg = _threaded(command).segments[-1]
+        assert seg.links == (), (command, seg.links)
+        assert sorted(seg.unread_links) == sorted([landing, '/proj/$Dx']), command
+    # the controls: both names given a value, and neither
+    command = 'D=/nowhere-n/a; Dx=/nowhere-n/b; ln -s /nowhere-n/src $Dx; echo hi'
+    seg = _threaded(command).segments[-1]
+    assert sorted(map(list, seg.links)) == [['/nowhere-n/b', '/nowhere-n/src']], seg.links
+    assert seg.unread_links == (), seg.unread_links
+    command = 'ln -s /nowhere-n/src $Dx; echo hi'
+    seg = _threaded(command).segments[-1]
+    assert seg.links == (), seg.links
+    assert sorted(seg.unread_links) == sorted(['/nowhere-n/src', '/proj/$Dx']), command
+
+
+def test_the_folder_maker_records_no_folder_behind_a_shorter_spelling():
+    """ORCH-2281: a folder made by a word the command never gave the whole
+    name's value records nothing — no folder a shell does not make stands in
+    the record, and a later link maker's landing is not replaced by it."""
+    for command in ('D=/nowhere-n/a; mkdir $Dx; echo hi',
+                    'D=/nowhere-n/a; mkdir "$Dx"; echo hi'):
+        seg = _threaded(command).segments[-1]
+        assert seg.folders == (), (command, seg.folders)
+    command = 'D=/nowhere-n/a; mkdir $Dx; ln -s /nowhere-n/src /nowhere-n/ax; echo hi'
+    seg = _threaded(command).segments[-1]
+    assert sorted(map(list, seg.links)) == [['/nowhere-n/ax', '/nowhere-n/src']], seg.links
+    assert seg.folders == (), seg.folders
+
+
+def test_a_move_behind_a_shorter_spelling_stays_unread():
+    """ORCH-2281 on the stack's record of a move: a move through a word whose
+    whole name the command gave no value stays an unread move, which refuses
+    a relative write behind it for every caller, as the base records it."""
+    for command in ('D=/nowhere-n/a; cd $Dx; echo hi > out.txt',
+                    'D=/nowhere-n/a; cd "$Dx"; echo hi > out.txt',
+                    'D=/nowhere-n/a; cd "$D"x; echo hi > out.txt',
+                    'cd $Dx; echo hi > out.txt'):
+        seg = _threaded(command).segments[-1]
+        assert seg.unread_move is True, (command, seg.unread_move)
+    command = 'Dx=/nowhere-n/b; cd $Dx; echo hi > out.txt'
+    seg = _threaded(command).segments[-1]
+    assert seg.unread_move is False, (command, seg.unread_move)
+
+
+def test_the_whole_spellings_reading_stands_beyond_the_path_bound():
+    """ORCH-2282: the reading ``_scan`` answers stands first among
+    ``_scan_readings``' and is never dropped by the length filter — a word of
+    5,003 characters whose one name is known answers resolved, 5,011
+    characters, as the base judged it; a shorter spelling's own reading stays
+    bounded, and a word whose whole name is unknown still reads as typed."""
+    word = '$D/' + 'a' * 5000
+    resolved = _scan(word, {'D': '/nowhere-n'})
+    assert resolved == '/nowhere-n/' + 'a' * 5000
+    assert len(resolved) == 5011
+    readings = _scan_readings(word, {'D': '/nowhere-n'})
+    assert readings and readings[0] == resolved, readings
+    assert _scan('$Dx', {'D': '/nowhere-n/a'}) is None
+    assert _expand('$Dx', {'D': '/nowhere-n/a'}) == '$Dx'
+
+
+def test_a_shorter_spelling_adds_a_judged_target():
+    """ORCH-2281's hinge: the word itself reads as typed, and a shorter
+    spelling only ever ADDS a judged write target. Take the added run out of
+    ``_targets`` and the round's own refusal test turns red: a write spelled
+    through the shorter spelling is then judged nowhere at all."""
+    command = 'X=/v; echo x > "$Xout"'
+    assert sorted(write_targets(_threaded(command).segments[1])) == ['/vout']
+    command = 'D=/nowhere-n/a; echo hi > $Dx/out.txt'
+    assert sorted(write_targets(_threaded(command).segments[1])) == ['/nowhere-n/ax/out.txt']

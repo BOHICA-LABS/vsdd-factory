@@ -459,6 +459,12 @@ def _read_word(text: str, index: int,
         if char == '"':
             index += 1
             while index < size and text[index] != '"':
+                if text[index] == "\\" and index + 1 < size and text[index + 1] == "\n":
+                    # A shell joins the line inside double quotes: the pair is
+                    # removed before the word is read (ORCH-2116). Inside
+                    # single quotes both characters stay.
+                    index += 2
+                    continue
                 if text[index] == "\\" and index + 1 < size and text[index + 1] in '"\\$`':
                     parts.append(text[index + 1])
                     index += 2

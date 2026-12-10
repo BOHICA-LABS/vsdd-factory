@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-440-r2-C1-1",
+    "origin": "co-final-product-440-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_440_round.py",
+    "problem": "Caused by the take-back. Not on the path of ordinary use. The round's own test file keeps a module docstring that describes tests the pass removed: it names ORCH-2146, says the file holds 'the command string with a spelled line end and the frame with the here-document opener spelled by ANSI-C escapes (the hidden cells that remained on the blocker unit's last mark)', and says 'Every cell asserts a refusal the base answered with a pass'. On the mark the file holds one test, test_a_write_through_a_bare_name_is_refused_like_its_typed_twin (ORCH-2115, the write side of the state directory). Parts: (1) the docstring is untrue of the file; (2) found on the way, there before this pass: the agent branch of the helper _fire is called by no test (all three tests on `since` and the one left call _fire without agent), and the fixture's src/module.py and tool.py are read by no test.",
+    "proposed_resolution": "In next/tests/unit/test_co_final_product_440_round.py rewrite the module docstring to say what the file holds: the ORCH-2115 write-side cell through the real hook entry, beside its typed twin; drop ORCH-2146 and the two frames from it. Drop the unused agent parameter and branch of _fire and the unused src/module.py and tool.py of the fixture, or name the test that uses them. Text only: no break row. Owner: the round of ORCH-2146 that (A1) names, which writes this file's ANSI-C cells again as refusals, or close-out if that round writes elsewhere.",
+    "packages": ["hooks"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-440-r2-C1-2",
+    "origin": "co-final-product-440-r2, confirmation",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/co-final-product-440-r2.json",
+    "problem": "Caused by the pass's record. Not on the path of ordinary use. Two sentences of the record are untrue of the tree. (1) The entry co-final-product-440-C2-1 says 'the pytest line answers 8,251 passed, 15 skipped as the tree's own baseline answered'. The round's line on the mark, run by the confirmer through the queue, answers 8239 passed, 15 skipped in 977.50s. That is the baseline of 8,251 less the twelve tests the pass removed, as the fixer's own account says. (2) The entry ORCH-2146 does (T7)'s naming for the first record with the path rewrite/findings/results/co-final-product-440.json. That file is not in the worktree. (T7) names rewrite/findings/outcomes/co-final-product-440.json, which says ORCH-2146 fixed, and the record never names that file. (The entry co-final-product-440-C1-4's outcome word `fixed` against (T1)(d) is carried under that entry's own id.)",
+    "proposed_resolution": "When the orchestrating session reads rewrite/findings/outcomes/co-final-product-440-r2.json into the ledger, it reads entry co-final-product-440-C2-1's count as 8239 passed, 15 skipped. It reads entry ORCH-2146's (T7) sentence as naming rewrite/findings/outcomes/co-final-product-440.json: ORCH-2146 is said fixed there, and the landed table it anchored again is not mentioned. The correction is written beside the record, for example in the triage file, and no earlier record is edited. No code changes and no test.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

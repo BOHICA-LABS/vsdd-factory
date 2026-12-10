@@ -547,3 +547,12 @@ def test_split_glob_field():
         "",
     )
     assert reads.glob_stem_path("Grep", {"glob": "src , docs"}, "/proj") == ("", "")
+
+
+def test_a_double_quoted_cut_is_read_joined():
+    """ORCH-2116: a path cut by a backslash and a newline inside double
+    quotes is read joined, as a shell reads it, where the cut without the
+    quotes is read joined too and the typed word was always read."""
+    segment = parse('cat ".factory/ho\\\nldout/HS-001.md"', "/proj").segments[0]
+    found = reads.read_targets(segment, "/proj")
+    assert "/proj/.factory/holdout/HS-001.md" in found, found

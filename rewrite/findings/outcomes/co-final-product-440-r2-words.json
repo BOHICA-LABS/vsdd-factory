@@ -1,0 +1,14 @@
+[
+  {
+    "id": "co-final-product-440-r2-C1-1",
+    "outcome": "not-fixed",
+    "what_was_done": "THE WORDS HALF IS LEVELLED, IN WORDS ALONE, by the fork of the orchestrating session that took the pass's report: the module docstring of next/tests/unit/test_co_final_product_440_round.py now says what the file holds behind the take-back: the one cell of ORCH-2115 on the write side of the state directory, with its typed twin; it no longer names the frames of ORCH-2146 nor 'every cell'. The syntax tree of the file without its docstrings is the same before and after; no test, assertion, fixture or helper moved. The sentence 'it asserts a refusal the base answered with a pass' was measured first: with this file laid over a git archive export of the base aba1d0f2bfcc95c76e4951a6940c7b43736a7bfa the test fails, on the pass's mark it passes. THE OTHER HALF IS NOT BUILT AND READS LEFT FOR A BUILDER (the close-out's tests pass): the agent parameter and branch of ::_fire that no test calls, and the fixture's src/module.py and tool.py that no test reads.",
+    "where": "next/tests/unit/test_co_final_product_440_round.py"
+  },
+  {
+    "id": "co-final-product-440-r2-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "No record is edited. The corrections stand here, beside the pass's record rewrite/findings/outcomes/co-final-product-440-r2.json: (1) in its entry co-final-product-440-C2-1 the pytest line's answer is to be read as 8,239 passed, 15 skipped (the figure 8,251 is the tree's line before the twelve tests left), as the fixer's own account and the confirmer's run say; (2) in its entry ORCH-2146 the file meant for (T7) is rewrite/findings/outcomes/co-final-product-440.json (the first round's record, which says ORCH-2146 fixed and does not say that it anchored a landed table again), not a file under rewrite/findings/results/; (3) its entry co-final-product-440-C1-4 says `fixed` for the take-back alone: the entry's own weakness (the write side reads one spelling of a name where a command assigns two) is not built and reads left for a builder, as the ruling's (T1)(d) and the confirmer say.",
+    "where": "rewrite/findings/outcomes/co-final-product-440-r2.json"
+  }
+]

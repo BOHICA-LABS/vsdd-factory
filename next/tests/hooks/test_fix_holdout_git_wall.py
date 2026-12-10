@@ -1619,3 +1619,13 @@ def test_a_spike_row_is_walled_by_its_ledger_entry(world, monkeypatch):
     assert _wall(world, plain, text, ("holdout",), monkeypatch) is None
     walled = PolicyRow("vsdd-factory:implementer", {"read_deny": ["holdout"]}, False)
     assert _wall(world, walled, text, (), monkeypatch) is not None
+
+
+def test_a_double_quoted_operands_cut_is_joined():
+    """ORCH-2116: the git wall's operand arrives through the same parse, so
+    a backslash and a newline inside the double quotes of a `git show`
+    operand are joined before the wall reads it."""
+    from vsdd.hooks.shell import parse
+
+    segment = parse('git show "HEAD:.factory/ho\\\nldout/HS-001.md"', "/proj").segments[0]
+    assert segment.args[1] == "HEAD:.factory/holdout/HS-001.md"

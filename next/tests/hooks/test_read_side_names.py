@@ -929,3 +929,23 @@ def test_one_call_answers_each_directory_and_each_place_by_itself(tmp_path):
     assert "own-worktree" in inside, inside
     assert "own-worktree" not in outside, outside
     assert ctx.classes_of(path, where=str(worktree)) == inside
+
+
+def test_a_bare_name_before_a_name_character_is_read_as_its_literal():
+    """ORCH-2115: a reference's name ends where a shell ends it — at a
+    closing quote or before a backslash — so a word whose quotes the word's
+    own reading took off (`"$X"out`) is read through the name beside the
+    letters that follow it, where the longer spelling read nothing."""
+    threaded = thread_names(parse('X=.factory/hold; cat "$X"out/HS-001.md', '/proj'))
+    found = reads.read_targets(threaded.segments[1], "")
+    assert "/proj/.factory/holdout/HS-001.md" in found, found
+    # the digit and the underscore do the same
+    threaded = thread_names(parse('X=/etc/rc; cat "$X"5.d/README', '/proj'))
+    found = reads.read_targets(threaded.segments[1], "")
+    assert "/etc/rc5.d/README" in found, found
+    # where the whole spelling is assigned too, both readings stand: the
+    # whole name's and the quote-ended one
+    threaded = thread_names(parse('Xout=/w; X=/v; cat "$Xout"', '/proj'))
+    found = reads.read_targets(threaded.segments[2], "")
+    assert "/w" in found, found
+    assert "/vout" in found, found

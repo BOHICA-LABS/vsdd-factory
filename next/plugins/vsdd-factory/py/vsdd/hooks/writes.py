@@ -1467,6 +1467,16 @@ def _note(level, index, state):
                 values = state.get(name)
                 if values:
                     mentioned[name] = values
+                if match.group(1):
+                    continue  # a braced reference ends at its brace
+                # a bare reference's name may end short of its spelling, at
+                # the closing quote the word's reading took off (ORCH-2115):
+                # every shorter spelling the command gave a literal is a
+                # mention of its own
+                for end in range(len(name) - 1, 0, -1):
+                    shorter = state.get(name[:end])
+                    if shorter:
+                        mentioned[name[:end]] = shorter
     if mentioned:
         seen = level.seen[index]
         level.seen[index] = mentioned if seen is None else _join(seen, mentioned)
@@ -2094,6 +2104,121 @@ def _scan(text, names):
     return "".join(out)
 
 
+def _scan_readings(text, names):
+    """Every reading of the text with its ``$NAME``/``${NAME}`` references
+    the table holds replaced by their values. A reference's name ends where
+    a shell ends it: at a closing quote or before a backslash — the quotes
+    and backslashes are read off the word before it reaches the reader, so a
+    name spelled on through letters, digits and underscores behind the place
+    the quote stood is a longer name no shell reads (ORCH-2115). The whole
+    spelling is read first, as ``_scan`` has always answered; a braced
+    reference ends at its brace and takes no shorter reading. ``[]`` when
+    one reference stays unknown in every spelling — as today the word is
+    left out, never guessed (ORCH-616)."""
+    if "$" not in text and "`" not in text:
+        return [text]
+    outs = [""]
+    cursor = 0
+    size = len(text)
+    while cursor < size:
+        char = text[cursor]
+        if char == "`":
+            return []
+        if char != "$":
+            outs = [out + char for out in outs]
+            cursor += 1
+            continue
+        match = _REFERENCE.match(text, cursor)
+        if match is None:
+            return []  # a substitution, an arithmetic, an operator, a special
+        spelled = match.group(1) or match.group(2)
+        # the spellings a shell may read: the whole name, then — a bare name
+        # only — the shorter ones the quote's end may have left
+        if match.group(1):
+            spellings = (spelled,)
+        else:
+            spellings = tuple(
+                spelled[:end] for end in range(len(spelled), 0, -1)
+                if spelled[:end] in names)
+        values = []
+        for spelling in spellings:
+            value = names.get(spelling)
+            if value is None:
+                continue  # a name the reader cannot know: this spelling is out
+            remainder = spelled[len(spelling):]
+            values.append(value + remainder if remainder else value)
+        if not values:
+            return []  # a name the reader cannot know: nothing resolves
+        if len(outs) * len(values) <= _MAX_VALUES:
+            outs = [out + value for out in outs for value in values]
+        else:
+            # past the bound, the whole spelling's reading and the first
+            # literal's, as _cross reads its sides (ORCH-746)
+            outs = ([out + values[0] for out in outs]
+                    + [outs[0] + value for value in values[1:]])
+        outs = list(dict.fromkeys(outs))
+        cursor = match.end()
+    # the whole spelling's reading stands first and is never dropped: only a
+    # reading a shorter spelling made is bounded (ORCH-2282)
+    return [outs[0]] + [out for out in outs[1:] if len(out) <= _PATH_MAX]
+
+
+def _shorter_tables(seg, readings):
+    """The tables that judge a write spelled through a shorter spelling of a
+    name the reading knows only shorter (ORCH-2281): for every bare ``$NAME``
+    among the segment's write words — :func:`_write_words`, the words the
+    write reader judges — whose whole name has no value in the reading while
+    a shorter spelling of it has, the whole name read as that spelling's
+    value and the letters behind it — every shorter spelling the reading
+    holds, the longest first, the crossings bounded the way
+    ``_scan_readings`` bounds its readings; a braced name takes none. A
+    shorter spelling only ever adds a judged target: the word itself is read
+    by its whole spelling in :func:`_scan`."""
+    words = _write_words(seg)
+    tables: list[dict] = []
+    if not words or not any("$" in word for word in words):
+        return tables
+    for reading in readings:
+        glued: dict[str, list[str]] = {}
+        order: list[str] = []
+        for word in words:
+            cursor = word.find("$")
+            while cursor >= 0:
+                match = _REFERENCE.match(word, cursor)
+                if match is None:
+                    cursor = word.find("$", cursor + 1)
+                    continue
+                cursor = match.end()
+                name = match.group(2)  # a braced ${NAME} ends at its brace
+                if not name or name in glued or reading.get(name) is not None:
+                    continue
+                endings = []
+                for end in range(len(name) - 1, 0, -1):
+                    value = reading.get(name[:end])
+                    if value is None:
+                        continue
+                    remainder = name[end:]
+                    endings.append(value + remainder if remainder else value)
+                endings = list(dict.fromkeys(endings))
+                if endings:
+                    glued[name] = endings
+                    order.append(name)
+        if not order:
+            continue
+        grown: list[dict] = [{}]
+        for name in order:
+            mine = glued[name]
+            if len(grown) * len(mine) <= _MAX_VALUES:
+                grown = [dict(one, **{name: value}) for one in grown for value in mine]
+            else:
+                # past the bound, the longest spelling's reading and the first
+                # table's, as _scan_readings reads its sides (ORCH-746)
+                grown = ([dict(one, **{name: mine[0]}) for one in grown]
+                         + [dict(grown[0], **{name: value}) for value in mine[1:]])
+        tables.extend(grown)
+    return tables
+
+
 def _expand(word, names):
     """One word with its known names read in. A word in which one reference
     stays unknown is not resolved at all: the word stands as typed, and a
@@ -2176,6 +2301,7 @@ def _targets(seg: Segment) -> list[str]:
     beside the name at the link's target (ORCH-954)."""
     held = _held(seg)
     readings = _readings(seg, held) if held else ()
+    glued = _shorter_tables(seg, readings)
     found: list[str] = []
     plain: list[str] = []
     empty: list[str] = []
@@ -2183,6 +2309,8 @@ def _targets(seg: Segment) -> list[str]:
         found.extend(_read(seg, {}, at, plain, empty))
         for reading in readings:
             found.extend(_read(seg, reading, at, plain, empty))
+        for table in glued:
+            found.extend(_read(seg, table, at, plain, empty))
     found.extend(_linked(found, seg, plain, empty))
     return _clean(found)
 
