@@ -1,0 +1,42 @@
+[
+ {
+  "id": "co-final-product-375-C1-1",
+  "origin": "co-final-product-375, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "problem": "Caused by the fix: the wall is weaker than its base (the round's first bound: no command refused on the base passes). _heredoc_delimiter now goes on reading the word after a quoted run, and its backslash arm excludes a backslash before a newline, which falls to parts.append(char): a line continuation right behind a quoted end word stays in the word as a backslash (EOF\\). The shells remove the continuation and close at EOF; the base ended the word at the closing quote and closed there. Form: cat <<'EOF'\\ then a newline, an empty line, x, EOF, <cmd> (the same with <<\"EOF\"\\): dash and bash print x and run <cmd> (measured with harmless bodies). Through the real hook entry, whole registry, the base refuses cd .factory && cat holdout/HS-001.md, rm -rf .factory and cd .factory && echo x > holdout/NEW.md (read-walls/class_denied) for the main session, the implementer and the test-writer; the mark a6946eb5 passes all nine (exit 0): the body runs to the end of the command.",
+  "proposed_resolution": "In the word scan of _heredoc_delimiter, read a backslash-newline pair as the shell's line continuation: skip both characters, mark nothing quoted, and go on reading the word; the opener line then ends at the first newline that is not continued (_line_openers' line_end and _carry_bodies' first body), so the body begins where the shell's does. Test in next/tests/unit/test_co_final_product_375_round.py: the form beside its control (no continuation), the three commands above x the three callers, refused as on the base, red on the mark a6946eb5; a break row in next/tests/unit/co_final_product_375_breaks.json that appends the pair to the word again.",
+  "packages": ["H3", "hooks"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-375-C1-2",
+  "origin": "co-final-product-375, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "problem": "Caused by the fix: the wall is weaker than its base. The new backquote arm in _line_openers' scan after the opener steps one character past a backquote whose pair closes on the same line (position += 1), then meets the pair's closing backquote, searches for the next backquote, which lies on a later line, and records a span that does not exist; every later opener of the line is tagged as span-enclosed and read first. Form: cat <<A `echo hi` <<B / a / A / b / B / <cmd>; echo `date`: dash and bash give A the chunk a, B the chunk b, and run the last line (measured); the base cut A then B and judged the last line, so all five smuggled commands (holdout read, git commit -m x, git push --force origin main, rm -rf .factory, holdout write) were refused for the three callers; the mark a6946eb5 reads B first (body a / A / b), gives A the last line as data, and all fifteen pass (exit 0, no block).",
+  "proposed_resolution": "In the scan after the opener in _line_openers, enter a backquote whose close lies on the same line (openers inside it are still found, as on the base) and step over its closing backquote as a closer: remember the close's index and skip it when the scan reaches it, never searching from it again; only a backquote whose close lies past the line opens a span (the scan before the opener already skips a closed pair whole). Test in next/tests/unit/test_co_final_product_375_round.py: the form, the five commands x the three callers, refused as on the base, red on the mark a6946eb5; a break row that restores the bare position += 1.",
+  "packages": ["H3", "hooks"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-375-C1-3",
+  "origin": "co-final-product-375, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "problem": "No test fails for a part of the finding: the two <( arms the fix added to _line_openers (in the scan before the opener and in the scan after it) carry weight and no test reaches them. Form: bash -s <<'EOF' <(true <<'EOF' / inert / EOF / ) / <cmd> / EOF: bash runs <cmd> (measured). The base gives the outer bash the chunk inert and hides <cmd> in true's data, so all five smuggled commands pass for the three callers; the mark a6946eb5 hands bash its script and refuses all fifteen; with the post-scan <( arm removed the fifteen pass again, and all 52 tests of the round pass with either arm removed (two breaks of the confirmer's own). Beside it: _carry_bodies keeps the span's ) line in the cleaned text only for a $( span (text[span_start] == \"$\"), so for a <( span the ) line becomes the head of the outer body () then <cmd>) and the <( never closes in the cleaned text.",
+  "proposed_resolution": "Add tests to next/tests/unit/test_co_final_product_375_round.py for the process-substitution cell: the opener behind and before the <(, bash -s, the five commands x three callers. Each must be red with either <( arm removed, and each arm gets a break row in next/tests/unit/co_final_product_375_breaks.json. Keep the ) line in the cleaned text for a <( span as _carry_bodies already does for a $( span (text[span_start] in \"$<\"), with a test that the ) stays in the cleaned text and out of the body.",
+  "packages": ["H3", "hooks"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-375-C1-4",
+  "origin": "co-final-product-375, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "problem": "(1) The docstring of _heredoc_end says a trailing carriage return is no part of the closing line, but the function strips no carriage return. A CRLF command's here-document closes because _heredoc_delimiter keeps the CR in the word (EOF plus CR) and the closing line carries it too, as in the shells. So the sentence describes a rule the code does not have, and it invites a change that would break the pairing. (2) The break row ORCH-1883-break-span-close-kept in next/tests/unit/co_final_product_375_breaks.json names test_substitution_before_the_opener_pairs_as_the_shell_does, which passes on that break (measured: 3 failed, 1 passed); the hook-level tests the row names do fail.",
+  "proposed_resolution": "(1) Make the docstring of _heredoc_end say what the code does (the CR is part of both the word and the closing line, as for the shells), or drop the clause. (2) Take that test out of the row's tests, or give it an assertion that fails on the break (the ) kept in the cleaned text).",
+  "packages": ["H3", "hooks"],
+  "on_slice_path": false
+ }
+]

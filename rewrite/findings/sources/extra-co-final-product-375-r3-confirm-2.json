@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-375-r3-C2-1",
+    "origin": "co-final-product-375-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/co_final_product_375_breaks.json",
+    "problem": "The double-quote condition of shell.py::_heredoc_typed_alone (`.replace('\"', \"\")` in `bare = ...`) has no break row of its own. The first confirmer's TO DO on ORCH-1883 asked for one row for each new view assertion. The fix added two rows (cfp375-r3-typed-alone-body-walked, cfp375-r3-typed-alone-join) for three assertions. The condition itself is held. My break `bare = joined.replace(\"'\", \"\")`, applied by hand in a scratch clone of the mark, turns ::test_the_typed_text_alone_reads_each_form red (1 failed, 1216 passed). But the table does not hold it: cfp375-r3-typed-alone-quotes breaks both quote kinds at once. This is a gap in the record, not a product defect.",
+    "proposed_resolution": "Add the row cfp375-r3-typed-alone-double-quote to next/tests/unit/co_final_product_375_breaks.json. Its file is next/plugins/vsdd-factory/py/vsdd/hooks/shell.py. Its old text is `    bare = joined.replace(\"'\", \"\").replace('\"', \"\")` and its new text is `    bare = joined.replace(\"'\", \"\")`. Its test is tests/unit/test_co_final_product_375_round.py::test_the_typed_text_alone_reads_each_form, red by the `\"<\"<x` body assertion.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  }
+]

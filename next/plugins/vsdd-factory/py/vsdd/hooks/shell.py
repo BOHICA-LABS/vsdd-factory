@@ -255,11 +255,19 @@ class Segment:
 
 @dataclass(frozen=True)
 class Command:
-    """The whole parse of one command text."""
+    """The whole parse of one command text.
+
+    ``left`` is the reason the command's typed text alone leaves the rule
+    of the here-document reader — the closed grammar at the top level, and
+    the lone `<<` beside the openers it pairs (co-final-product-375-r2;
+    r3 (T1), one function of the typed text); it is empty when nothing
+    left it. The merge guard refuses on this field alone, and no rule
+    reads the text again."""
 
     text: str
     segments: tuple[Segment, ...]
     opaque: bool
+    left: str = ""
 
 
 class _Word:
@@ -906,6 +914,290 @@ def cut_heredocs(text: str) -> str:
     return cleaned
 
 
+# --- the closed grammar of the here-document reader -----------------------------
+
+#: The end word of an opener: a name, bare, or wholly inside one pair of
+#: single or double quotes; behind it a blank, a tab, one of
+#: ``; | & ) < >`` or the line's end (co-final-product-375-r2).
+_HEREDOC_GRAMMAR_OPENER = re.compile(
+    r"<<(-?)[ \t]*(?:([A-Za-z_][A-Za-z0-9_]*)"
+    r"|'([A-Za-z_][A-Za-z0-9_]*)'"
+    r'|"([A-Za-z_][A-Za-z0-9_]*)")'
+    r"(?=[ \t;|&)<>]|$)")
+
+#: A lone ``<<``: two, not three or more — a here-string's arm opens no
+#: here-document (ORCH-10).
+_HEREDOC_GRAMMAR_LONE = re.compile(r"(?<!<)<<(?!<)")
+
+#: A substitution of plain characters only: it runs nothing of its own.
+_HEREDOC_GRAMMAR_PLAIN = re.compile(r"\$\([A-Za-z0-9 _./:=+%@,-]*\)")
+
+#: A brace span of a plain name only: ``${name}``.
+_HEREDOC_GRAMMAR_BRACE = re.compile(r"\$\{[A-Za-z_][A-Za-z0-9_]*\}")
+
+#: What a bare end word's body may not hold: the characters a continuation
+#: or a joiner could hide behind (the rounds' e01, x02, t01, t02 cells).
+_HEREDOC_GRAMMAR_BARE_BODY = re.compile(
+    r"[`\\]|\$\(|\$\[|\$\{(?![A-Za-z_][A-Za-z0-9_]*\})")
+
+#: The spans the closed grammar reads nowhere (r2 (T1)).
+_HEREDOC_GRAMMAR_BANNED = ("$[", "$'", "((", "[[", "<(", ">(")
+
+#: The message form — a here-document inside a substitution that is the
+#: value of a commit's message or of the host tool's body — is outside the
+#: grammar in this pass (r2 (N2); the director's ruling: a round of its own
+#: behind this unit's stacking, each form with its rows in the strict
+#: differential).
+_HEREDOC_GRAMMAR_MESSAGE = re.compile(
+    r"""("?)\$\(cat <<(-?)'([A-Za-z_][A-Za-z0-9_]*)'$""")
+
+
+def _heredoc_grammar_line(line: str, state, start: int = 0):
+    """One line of :func:`_heredoc_grammar_outside`, character by character:
+    the openers the line holds, the place the text leaves the grammar at —
+    ``(index, reason)`` — and the quote that stands open at the line's end.
+    A ``#`` at a line's start or behind a blank or tab comments to the
+    line's end (r2 (T1))."""
+    i, size, ops = start, len(line), []
+    while i < size:
+        ch = line[i]
+        if state == "'":
+            close = line.find("'", i)
+            if close < 0:
+                return ops, None, state
+            i = close + 1
+            state = None
+            continue
+        if ch == "\\":
+            return ops, (i, "a backslash"), state
+        if ch == "`":
+            return ops, (i, "a backquote"), state
+        if ch == "\r":
+            return ops, (i, "a carriage return"), state
+        if ch == "$":
+            message = _HEREDOC_GRAMMAR_MESSAGE.match(line, i) \
+                if state is None else None
+            if message and message.end() == size:
+                return ops, (i, "an opener inside a substitution"), state
+            if line.startswith("$(", i):
+                plain = _HEREDOC_GRAMMAR_PLAIN.match(line, i)
+                if not plain:
+                    return ops, (i, "a substitution that is not of plain "
+                                 "characters"), state
+                i = plain.end()
+                continue
+            if line.startswith("${", i):
+                brace = _HEREDOC_GRAMMAR_BRACE.match(line, i)
+                if not brace:
+                    return ops, (i, "a ${ that is not ${name}"), state
+                i = brace.end()
+                continue
+            if line.startswith("$[", i):
+                return ops, (i, "a $["), state
+            if state is None and line[i + 1:i + 2] in ("'", '"'):
+                return ops, (i, "a $' or a $\""), state
+            i += 1
+            continue
+        if state == '"':
+            if ch == '"':
+                state = None
+            i += 1
+            continue
+        if ch == "'":
+            state = "'"
+            i += 1
+            continue
+        if ch == '"':
+            message = _HEREDOC_GRAMMAR_MESSAGE.match(line, i)
+            if message and message.end() == size:
+                return ops, (i, "an opener inside a substitution"), state
+            state = '"'
+            i += 1
+            continue
+        if ch == "#":
+            if i == 0 or line[i - 1] in " \t":
+                return ops, None, state  # a comment to the line's end
+            return ops, (i, "a # inside a word"), state
+        for banned in _HEREDOC_GRAMMAR_BANNED:
+            if line.startswith(banned, i):
+                return ops, (i, "a " + banned), state
+        if ch == "<" and line.startswith("<<", i):
+            run = i
+            while run < size and line[run] == "<":
+                run += 1
+            if run - i >= 3:
+                i = run  # three or more: no opener of a here-document
+                continue
+            opener = _HEREDOC_GRAMMAR_OPENER.match(line, i)
+            if not opener:
+                return ops, (i, "an opener whose end word is not a bare or "
+                             "wholly quoted name"), state
+            ops.append((opener.group(1) == "-",
+                        opener.group(2) or opener.group(3) or opener.group(4),
+                        opener.group(2) is None))
+            i = opener.end()
+            continue
+        i += 1
+    return ops, None, state
+
+
+def _heredoc_grammar_read(text: str) -> tuple[str, frozenset[int]]:
+    """Why the text leaves the closed grammar of the here-document reader,
+    with the line indexes of the bodies and end lines it pairs, or ``""``
+    over an empty set when it does not leave it (r2 (T1), (T2)). The text
+    is read from its start in one of three places — outside quotes, inside
+    single quotes, inside double quotes. Outside quotes and inside double
+    quotes it holds no backslash, no backquote, no carriage return, none of
+    the spans :data:`_HEREDOC_GRAMMAR_BANNED` lists; a ``$(`` only as a
+    substitution of plain characters, a ``${`` only as ``${name}``; a ``#``
+    only at a line's start or behind a blank or tab. Anything else, and the
+    text has left the grammar — refused when a lone ``<<`` (two, not three
+    or more) stands anywhere behind that point; with none behind it, the
+    text is read as today. AN OPENER is ``<<`` or ``<<-`` outside quotes and
+    comments, then blanks or tabs or none, then the end word: a name, bare
+    or wholly inside one pair of quotes, then a blank, a tab, one of
+    ``; | & ) < >`` or the line's end. One or several openers on a line; no
+    quote stands open at an opener's line's end; the bodies follow in
+    order. A body ends at the first line that is the end word (the dash
+    form: after its leading tabs alone are taken off). For a bare word the
+    body holds no backslash, no backquote, no ``$(``, no ``$[``, and a
+    ``${`` only as ``${name}``; for an opener without the dash the body
+    holds no line that is the end word behind leading tabs. The end line
+    stands in the text."""
+    lines = text.split("\n")
+    index, state = 0, None
+    bodies: set[int] = set()
+
+    def outside(line: int, reason: str) -> str:
+        return f"at line {line + 1}: {reason}"
+
+    while index < len(lines):
+        ops, lost, state = _heredoc_grammar_line(lines[index], state)
+        if lost:
+            if ops:
+                return outside(index, lost[1] + " on an opener's line"), \
+                    frozenset(bodies)
+            if _HEREDOC_GRAMMAR_LONE.search(
+                    lines[index][lost[0]:] + "\n"
+                    + "\n".join(lines[index + 1:])):
+                return outside(index, lost[1] + " before a `<<`"), \
+                    frozenset(bodies)
+            return "", frozenset(bodies)
+        if ops and state is not None:
+            return outside(index, "a quote left open at the end of an "
+                           "opener's line"), frozenset(bodies)
+        opener_line = index
+        index += 1
+        for dash, word, quoted in ops:
+            ended = False
+            while index < len(lines):
+                line = lines[index]
+                if (line.lstrip("\t") if dash else line) == word:
+                    bodies.add(index)
+                    index += 1
+                    ended = True
+                    break
+                if not dash and line.lstrip("\t") == word:
+                    return outside(
+                        opener_line,
+                        "the end word behind leading tabs in the body of an "
+                        "opener without the dash"), frozenset(bodies)
+                if not quoted and _HEREDOC_GRAMMAR_BARE_BODY.search(line):
+                    return outside(
+                        opener_line,
+                        "a bare end word whose body holds a backslash, a "
+                        "backquote or a substitution"), frozenset(bodies)
+                bodies.add(index)
+                index += 1
+            if not ended:
+                return outside(opener_line, "no end line"), \
+                    frozenset(bodies)
+    return "", frozenset(bodies)
+
+
+def _heredoc_grammar_outside(text: str) -> str:
+    """Why the text leaves the closed grammar of the here-document reader,
+    or ``""`` — the reason :data:`Command.left` carries."""
+    return _heredoc_grammar_read(text)[0]
+
+
+#: The head of the rule of the typed text alone's reason (r3 (T1)): the two
+#: characters stand somewhere beside the openers the grammar's reader pairs
+#: at the top level.
+_HEREDOC_ALONE_HEAD = (
+    "a `<<` that is no here-document opener of the command's own top "
+    "level (")
+
+
+def _heredoc_typed_alone(text: str) -> str:
+    """Why the typed text is refused by the rule of the typed text alone
+    (r3 (T1), ORCH-1883), or ``""``. The top level is read by the closed
+    grammar's reader, and a text that leaves it is refused whole. Beside
+    the openers the reader pairs, the typed text holds no lone ``<<`` —
+    two, not three or more — anywhere: not on any line outside quotes, not
+    in a quoted word, not in a comment, not in the body of a top-level
+    here-document. The text is read in three forms: as typed; with every
+    continued line joined and every quote character taken away; the same
+    with every backslash taken away. One such `<<`, and the whole command
+    is refused. One function of the typed text: no parse is asked, and
+    nothing is carried up from an inner text."""
+    reason, bodies = (_heredoc_grammar_read(text)
+                      if "<<" in text else ("", frozenset()))
+    if reason:
+        return reason
+    lines = text.split("\n")
+    state = None
+    walked = []
+    for index, line in enumerate(lines):
+        if index in bodies:
+            if _HEREDOC_GRAMMAR_LONE.search(line):
+                return (f"at line {index + 1}: a `<<` inside a "
+                        "here-document's body")
+            walked.append(line)
+            continue
+        buf = []
+        position = 0
+        while position < len(line):
+            char = line[position]
+            if state is None:
+                if char == "#" and (position == 0
+                                    or line[position - 1] in " \t"):
+                    buf.append(line[position:])
+                    break
+                if char in "'\"":
+                    state = char
+                    buf.append(char)
+                    position += 1
+                    continue
+                if (line.startswith("<<", position)
+                        and not line.startswith("<<<", position)
+                        and (position == 0 or line[position - 1] != "<")):
+                    buf.append("\x00")
+                    position += 2
+                    continue
+                buf.append(char)
+                position += 1
+            else:
+                if char == state:
+                    state = None
+                buf.append(char)
+                position += 1
+        walked.append("".join(buf))
+    rest = "\n".join(walked)
+    if _HEREDOC_GRAMMAR_LONE.search(rest):
+        return _HEREDOC_ALONE_HEAD + "as typed)"
+    joined = rest.replace("\\\n", "")
+    bare = joined.replace("'", "").replace('"', "")
+    if _HEREDOC_GRAMMAR_LONE.search(bare):
+        return (_HEREDOC_ALONE_HEAD
+                + "with the continued lines joined and the quote "
+                "characters taken away)")
+    if _HEREDOC_GRAMMAR_LONE.search(bare.replace("\\", "")):
+        return (_HEREDOC_ALONE_HEAD
+                + "the same with the backslashes taken away)")
+    return ""
+
+
 def _line_openers(text: str, index: int) -> list[tuple[int, str, int, bool]]:
     """The here-document openers of the line the one at ``index`` opens, in
     order: ``(start, delimiter, after, quoted)`` each. Quotes on the line are
@@ -1094,9 +1386,19 @@ def parse(text: str, cwd: str, _depth: int = 0, _base: bool = False,
     reader handed on as rejoined words, the backslash-and-line-feed pairs
     gone from it: there a `&` before a spaced `>`-family redirect cannot be
     told apart from the joined spelling, and the ahead-token reading of the
-    joined `&` counts (co-final-product-108-r4-C2-1)."""
+    joined `&` counts (co-final-product-108-r4-C2-1).
+
+    The rule of the here-document reader is one function of the typed text
+    (r3 (T1), ORCH-1883): :func:`_heredoc_typed_alone` reads the text as
+    typed and nothing else — no inner text is judged as commands for it, no
+    reason is carried up from anywhere — and the depth-0 arm lays its
+    answer on the union's result, whatever :func:`_united` returned."""
     if _depth == 0 and not _base:
-        return _united(text, cwd)
+        command = _united(text, cwd)
+        reason = _heredoc_typed_alone(text)
+        if reason:
+            return replace(command, left=reason)
+        return command
     try:
         if _joined:
             return _parse_read(text, cwd, _depth, _base, True)
@@ -1175,7 +1477,9 @@ def _united(text: str, cwd: str) -> Command:
     ``<today's commands> ; ( <the second reading's commands> )``. The
     carrier's text is empty so no rule reads it again, its joiner ``;`` so
     no rule reads today's last segment as piped into it, and the command's
-    opaque mark is today's, never raised."""
+    opaque mark is today's, never raised. The grammar's field is laid on
+    the result by the depth-0 arm of :func:`parse`, the carrier riding
+    beside it (ORCH-1883)."""
     today = _reading(text, cwd, True)
     carrier_possible = "(" in text
     if not carrier_possible:
@@ -1221,7 +1525,10 @@ def _parse(text: str, cwd: str, _depth: int = 0,
     here is as typed, the backslash-and-line-feed pairs in it, so a `&`
     before a spaced `>`-family redirect is told apart from the joined
     spelling; only an interior handed on as rejoined words reads through
-    :func:`_parse_read` (co-final-product-108-r4-C2-1)."""
+    :func:`_parse_read` (co-final-product-108-r4-C2-1). The read computes
+    no grammar field of its own: the depth-0 arm of :func:`parse` lays the
+    typed text's answer on the union's result, and no inner text's reason
+    is carried anywhere (co-final-product-375-r2-C1-2)."""
     return _parse_read(text, cwd, _depth, _base, False)
 
 

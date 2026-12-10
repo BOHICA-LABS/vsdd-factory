@@ -876,16 +876,26 @@ def test_a_path_split_by_a_continuation_in_an_unquoted_body_is_refused(
     line, the scan reads the body with every backslash-newline pair
     removed, and the Why shows the body's own typed line where the path
     begins. The same split behind a quoted delimiter is the program's own
-    text and answers as today, and so do the ``<<\\EOF`` and ``<<E'OF'``
-    spellings, whose quoting the cut's flag misses and the join now skips
-    (finding co-final-product-334-r3-C1-2)."""
+    text and answers as today; the ``<<\\EOF`` and ``<<E'OF'`` spellings,
+    whose quoting the cut's flag misses and the join now skips (finding
+    co-final-product-334-r3-C1-2), open no opener the rule of the typed
+    text alone pairs and are refused by the here-document's own code
+    (r3 (T6))."""
     project = make(tmp_path)
     if shown is None:
-        allowed(
+        # Levelled, tests alone, by the rule of the typed text alone
+        # (r3 (T6)): the `<<\EOF` and `<<E'OF'` spellings open no opener
+        # the closed grammar pairs, and the rule refuses them by the
+        # here-document's own code — the read walls' own answer never
+        # stands beside it here; the quoted spelling, the allowed one, is
+        # each cell's twin, asserted allowed by the first three cells.
+        code, _out, err = fire(
             project,
             tool_payload("Bash", {"command": _heredoc(opener, body, closer)}),
             entries=None,
         )
+        assert code == 10, err
+        assert "merge-guard/opaque_heredoc" in err, err
         return
     err = blocks(
         project,

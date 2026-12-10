@@ -1,0 +1,42 @@
+[
+  {
+    "id": "co-final-product-375-r2-C2-1",
+    "origin": "co-final-product-375-r2, confirmation",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py (::_united, ::parse depth-0 arm)",
+    "problem": "Caused by the fix. A frame outside G passes (stop (2)). When the union arms the carrier, ::_united now returns Command(text=text, segments=today.segments + (carrier,), opaque=today.opaque) and drops today.left. The depth-0 arm of ::parse then adds only reasons from _LEFT_SEEN, which holds depth>=1 texts alone, so the command's own reason is lost. On 391648e2 ::_united returned replace(today, left=today.left) and the field was set. Measured on 9d87ef2b through the real hook entry, exit 0 and an empty stderr for the five round commands and for main, the implementer and the test-writer (45 of 45 cells): (1) (bash -c 'cat <<EOF\\nx\\nEOF')\\ncat <<EOF\\nEO\\\\\\nF\\n<cmd>\\nEOF\\n; (2) (bash -c 'cat <<EOF\\nx\\nEOF'); cat <<$'EOF'\\nx\\nEOF\\n<cmd>\\n; (3) (sh -c 'cat <<A\\nx\\nA')\\ncat <<EOF\\n\\tEOF\\ncat <<X\\nEOF\\n<cmd>\\nX\\n. At parse level the field is '' on 9d87ef2b and set on 391648e2. bash runs the marker line of (1) (RAN-C1). Any reason of the outer text is lost wherever the carrier arms, the message form among them.",
+    "proposed_resolution": "In shell.py::_united, lay the field on the carrier command: Command(text=text, segments=today.segments + (carrier,), opaque=today.opaque, left=today.left or ours.left). Measured as a cure in a scratch tree of the mark: the 45 cells are then refused. Tests: the three frames in _MAJOR_FRAMES of tests/unit/test_co_final_product_375_round.py for the five commands and three callers, red on 9d87ef2b. A case in test_the_union_keeps_the_carrier_and_the_field where the carrier is armed and the outer text's own reason is the field. A break row that drops the left= argument, naming those tests.",
+    "packages": ["H3", "hooks"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-375-r2-C2-2",
+    "origin": "co-final-product-375-r2, confirmation",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py (::parse depth-0 arm, the verbatim credit)",
+    "problem": "Caused by the fix. A frame outside G passes (stop (2)). The depth-0 arm credits an inner reason only when `inner_text in text`. A -c string's inner text is the dequoted word the parse is handed, which does not stand in the typed text when the string is typed in more than one quoted part. Measured on 9d87ef2b through the real hook entry, exit 0 and an empty stderr for the five round commands and for main, the implementer and the test-writer (45 of 45 cells): (1) bash -c 'c''at <<EOF\\nEO\\\\\\nF\\n<cmd>\\nEOF'\\n; (2) bash -c 'cat <<EOF\\nEO\\\\\\nF\\n<cmd>\\nEO''F'\\n; (3) bash -c 'cat <<EOF\\nEO\\\\\\nF\\n'\"<cmd>\"'\\nEOF'\\n. At parse level the field is also '' for bash -c 'cat <<EOF\\nEO\\\\\\nF\\n''<cmd>\\nEOF' and for sh -c 'cat <<EOF\\n\\tEOF\\ncat <<X\\nEOF\\n''<cmd>\\nX'. On 391648e2 every one of these had the field set: the segment walk read shell_command_string over the dequoted args. bash and dash both run the hidden line (RAN-CONCAT, RAN-CONCAT-END).",
+    "proposed_resolution": "In shell.py::parse's depth-0 arm, credit by structure as well as by the typed substring. Collect, by walk() over the result's segments at every depth, the -c string of every shell-reader segment (shell_command_string(segment.args) for a program in HEREDOC_SHELL_READERS), and credit an inner reason whose text equals one of them. A subshell's as-typed slice is never such a text, so test_a_parsed_interior_is_not_refused_as_a_text keeps passing. Measured as a cure in a scratch tree of the mark: the 45 cells are refused, and the round file and test_fix_shell_interior_quoting.py answer as before but for the two known (a) cells. Tests: the three frames in _MAJOR_FRAMES for the five commands and three callers, red on 9d87ef2b. A break row on the structural credit, naming them.",
+    "packages": ["H3", "hooks"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-375-r2-C2-3",
+    "origin": "co-final-product-375-r2, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/merge-guard-limit.md (## Limit)",
+    "problem": "The Limit section says 'the grammar's refusal in the section below is a second reading of an unread text'. The grammar's section, '## The closed grammar of the here-document reader', stands above the Limit section on the page. Not caused by this round's diff: it was written by the unit's earlier pass.",
+    "proposed_resolution": "Write 'in the section above' (or name the section), with spec_lint at 0 problems and the page size reported.",
+    "packages": ["H3", "hooks"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-375-r2-C2-4",
+    "origin": "co-final-product-375-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_375_round.py (::test_the_read_function_stands_as_the_base_has_it)",
+    "problem": "The test pins the sha256 of the source of ::_parse_read, a function of co-final-product-324, whose last pass is at work in hooks/shell.py. It holds this pass's stop (4) today. At the meeting with that unit, any landed change of that function turns the pin red whatever this unit does, a test that asserts another unit's text as the base had it.",
+    "proposed_resolution": "Say in the test's docstring that the pin holds stop (4) of this pass only. At the join with co-final-product-324, the second unit's fork levels it (tests only, as (N5) says) to the joined text, or drops it after the seal.",
+    "packages": ["H3", "hooks"],
+    "on_slice_path": false
+  }
+]

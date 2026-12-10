@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-375-r3-C1-1",
+    "origin": "co-final-product-375-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_375_round.py; rewrite/findings/outcomes/co-final-product-375-r3.json",
+    "problem": "The unit's own records say more than was measured. (1) ::test_report_frames_refused_whole and the module's docstring say each (T4)(i) frame was red on since, where it passed whole. With the new round file played on an export of since c29159a0, 12 of the 14 frames fail (180 of 210 cells). p1-double-quoted-c-string and w15-nested-c were already refused there. (2) ::test_report_frames_still_refused holds w6-brace-group, w8-function and w12-xargs. All three passed whole on since (45 cells red there), so they are newly refused, not still refused. (3) The outcome's entry for co-final-product-375-r2-C1-3 lists the rows taken out as 'Three rows of the fold' and then gives four names, plus cfp375-r2-field-wired. It leaves out cfp375-r2-arm-shift-way, which also left the table (21 rows on since, 6 out, 4 in, 19 now). The notes ask for every row taken out to be named.",
+    "proposed_resolution": "Correct the two docstrings to what since answers: p1 and w15 refused on since and on the tree; w6, w8 and w12 newly refused. Name cfp375-r2-arm-shift-way among the rows taken out in the outcome. Tests and records alone; no product line moves.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-375-r3-C1-2",
+    "origin": "co-final-product-375-r3, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (the substitution-span reading of a segment: ::_segment and its span matcher, not the opaque_heredoc arm)",
+    "problem": "PRE-EXISTING, NOT CAUSED BY THIS UNIT (measured the same on the level 44f4bb485e). merge-guard reads backquotes inside single quotes as a command substitution. So an ordinary commit in the story worktree, git commit -m 'fix: two things\\n\\n1) the branch\\n2) run `git push origin develop` later', is refused with merge-guard/push_to_guarded ('git push writes develop, a guarded branch'). In single quotes the shell runs nothing of the backquoted text. Since co-final-product-375 refuses the here-document spelling of the same message, the way its refusal names (the text inside one pair of quotes behind -m) is refused for such a message, and only the -F file way passes. The levelled landed test test_merge_guard.py::test_commit_message_punctuation_is_message_text dropped the backticked note from its twin rather than show this.",
+    "proposed_resolution": "In the span matcher of rules/merge_guard.py, match `...` and $( only outside single quotes, the same quote walk as hooks/shell.py's reader. Test: the single-quoted message above exits 0 in the story worktree; the same note typed unquoted, `git push origin develop`, is still refused with push_to_guarded. Break: the quote walk dropped, the first test red.",
+    "packages": ["H5"],
+    "on_slice_path": true
+  }
+]

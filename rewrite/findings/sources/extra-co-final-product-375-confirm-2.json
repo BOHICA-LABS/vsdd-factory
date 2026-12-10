@@ -1,0 +1,32 @@
+[
+  {
+    "id": "co-final-product-375-C2-1",
+    "origin": "co-final-product-375, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+    "problem": "Caused by the fix: _logical_line_end reads a backslash that ends a comment on the opener line as a line continuation. dash and bash end a comment at its newline, so the body begins on the next line. Form: cat <<'EOF' > notes.txt # draft \\ / <cmd> / EOF. The shells write <cmd> into notes.txt as data. The base passes all 15 command-and-caller cases. The mark refuses all 15: the first body line is read as a command of the opener line, and the body loses it (cut: bodies [('EOF', '')], the line in the cleaned text). For bash <<'EOF' # note \\ / <cmd> / EOF the line becomes an outer command and bash's body is empty.",
+    "proposed_resolution": "In _logical_line_end, and wherever the opener line's end is read, stop at a # that _starts_comment accepts outside quotes: the comment runs to its newline, and no backslash in it continues the line. Test in test_co_final_product_375_round.py: the cat form refused for no caller, beside the bash form, whose <cmd> stays bash's judged body (five commands x three callers refused). The test must be red on the mark 1a635393. Add a break row that removes the comment stop.",
+    "packages": ["H3", "hooks"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-375-C2-2",
+    "origin": "co-final-product-375, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+    "problem": "The fix changed _own_inner (the guard `if joiner == \"|\" and reader and _reads_stdin(args) and not held:`). The round's ruling R2 gives this function to co-final-product-324: say so first with the function and the lines, and build nothing there. The account names the change but builds it. The change carries weight: with it reverted, 9 of the round's tests fail (test_smuggled_commands_behind_the_span_close_lines_opener_blocked, bash-git and gate-guard for the three callers). Its reading is right: dash and bash give a shell fed by a here-document its body over the pipe (printf ... | bash <<'X' / echo FOO / X prints FOO). The fd-3 form (bash 3<<'X') is unchanged.",
+    "proposed_resolution": "The orchestrating session rules on it at the join with co-final-product-324. One choice: the one condition moves into 324's pass, and this round's close-line hook tests wait for it there. The other: the hunk stands here and the replay over 324 keeps it, with its break row added to co_final_product_375_breaks.json (old: the guard with `and not held`; new: without it; tests: test_smuggled_commands_behind_the_span_close_lines_opener_blocked).",
+    "packages": ["H3", "hooks"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-375-C2-3",
+    "origin": "co-final-product-375, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+    "problem": "Leftovers beside the fix. (1) _holds_opener is now dead in the product: its one caller in _carry_bodies was replaced. Only the `new` text of break row ORCH-1883-break-close-line-openers-pend still names it. (2) The docstring of test_carriage_return_closer_ends_the_body (next/tests/unit/test_co_final_product_375_round.py) still says 'the trailing carriage return is no part of the closing line'. That is the sentence C1-4 (1) corrected in _heredoc_end. (3) Two rows name a hook-level test that passes on their break: C1-3-break-procsubst-prescan and C1-3-break-procsubst-close-kept each give 1 failed, 15 passed. In each, only test_process_substitution_pairs_as_the_shells_do is red, and test_smuggled_commands_behind_a_process_substitution_blocked stays green.",
+    "proposed_resolution": "(1) Remove _holds_opener and write that row's `new` without it, for example as the base's mid-line start with an inline condition. (2) Make the test's docstring say that the carriage return is part of both the word and the closing line. (3) Drop the hook test from those two rows' tests, or give it a form that is measured red on each break before the row keeps it. This confirmer did not measure a candidate form.",
+    "packages": ["H3", "hooks"],
+    "on_slice_path": false
+  }
+]

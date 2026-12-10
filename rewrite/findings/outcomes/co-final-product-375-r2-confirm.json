@@ -1,0 +1,32 @@
+[
+  {
+    "id": "ORCH-1883",
+    "outcome": "not-fixed",
+    "what_was_done": "The grammar is built and holds the report's rows (bound (b): 250 rows outside G refused by opaque_heredoc for main, implementer and test-writer; 160 rows in G or with no here-document answer as the base; refused on since and passed on the mark exactly c03's 15 cells), the strict differential (3,000 commands on seed 3754, four sets equal on the mark) and the whole parse of the 7,985 recorded commands (0 differ, 0 flagged). But the field does not fold over every inner text the parse reads as commands, as the ruling's sentence requires (at every depth it reads). Measured through the real hook entry on the mark 391648e2 (and passing the same way on cc389b9d), bash running <cmd> in each: (a) a subshell around a -c string: (bash -c 'cat <<EOF\\nEO\\\\\\nF\\n<cmd>\\nEOF'), and true; (...), echo | (...), (cd . && bash -c ...), (sh -c 'cat <<EOF\\n\\tEOF\\ncat <<X\\nEOF\\n<cmd>\\nX'): all five round commands for all three callers pass, the push --force to main and the commit included, no code. _united keeps today.left alone: today's reading takes the -c string for 'cat', the second reading's left ('a bare end word whose body holds a backslash...') is dropped with it. (b) a shell body inside a -c string: bash -c 'bash <<\"A\"\\ncat <<EOF\\nEO\\\\\\nF\\n<cmd>\\nEOF\\nA': the read, the rm and the write pass (commit and push refused only by opaque_git): _outside_heredocs reads only the top-level bodies. (c) three levels: bash <<'A' / bash <<'B' / bash <<'C' / cat <<EOF / EO\\ / F / <cmd> / EOF / C / B / A: the read, the rm and the write pass: the fold stops one level down while the parse reads the third body. The spec's new sentence in rules/merge-guard.md and the topic page's section say the refusal holds for every inner text judged as commands; the topic page's 'one level of the bodies' own here-document bodies' states a depth the ruling does not give.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py (::_united, ::_outside_heredocs); rewrite/spec/rules/merge-guard.md; rewrite/spec/topics/merge-guard-limit.md; next/tests/unit/test_co_final_product_375_round.py"
+  },
+  {
+    "id": "ORCH-1991",
+    "outcome": "not-fixed",
+    "what_was_done": "The cells are refused on the mark (e01, t01, t02, k03, k04: 15 of 15 each, opaque_heredoc). But part (2), t01, has no test that fails without its fix: the frames tabs-nodash and end-word-tabs hold no end line at all and are refused by 'no end line', never by the tabs check. With the check broken in a scratch tree of the mark (`if not dash and line.lstrip(\"\\t\") == word:` -> `if False and ...`) the round file passes 302 of 302 and the six hook files gain no red, and t01 (cat <<EOF / <TAB>EOF / cat <<X / EOF / <cmd> / X) then gets an empty field and falls to the base's cut, which swallows <cmd>.",
+    "where": "next/tests/unit/test_co_final_product_375_round.py; next/tests/unit/co_final_product_375_breaks.json"
+  },
+  {
+    "id": "co-final-product-375-C1-1",
+    "outcome": "not-fixed",
+    "what_was_done": "The product refuses the form (cat <<'EOF' \\ / && <cmd> / x / EOF: 15 of 15 on the mark with opaque_heredoc; 15 passed on cc389b9d). But no test plays it: the account's 'continued-end-word frame group' is ORCH-1991's EO\\ / F body, not this form, and the test file holds no opener line that ends in a backslash. The branch that refuses it ('... on an opener's line' in ::_heredoc_grammar_read) is held by no test: with `if ops:` -> `if False:` the round file passes 302 of 302, the six hook files gain no red, and the form gets an empty field (measured).",
+    "where": "next/tests/unit/test_co_final_product_375_round.py"
+  },
+  {
+    "id": "co-final-product-375-C1-2",
+    "outcome": "not-fixed",
+    "what_was_done": "The product refuses the form (15 of 15 on the mark with opaque_heredoc). But the test the account names, test_outside_the_grammar_refused_whole[inline-cell-B], plays _CELL_B = cat <<A `true <<A` / k1 / A / <cmd> / A, which is cell (B) of ORCH-1883. No test plays C1-2's own form cat <<A `echo hi` <<B / a / A / b / B / <cmd>; echo `date`, which (T5) makes a test of (T4)(i).",
+    "where": "next/tests/unit/test_co_final_product_375_round.py"
+  },
+  {
+    "id": "co-final-product-375-C2-1",
+    "outcome": "not-fixed",
+    "what_was_done": "The product is right again: with each of the five round commands as the data line behind `cat <<'EOF' > notes.txt # draft \\`, since refuses 15 of 15 and the mark passes 15 of 15 (and the base passes). But test_data_line_behind_a_comments_backslash_passes plays the data line `line1`, which since passes too (measured through the hook entry), so the test is not red first and holds no regression of the cut. Only the grammar's comment arm makes it red (row cfp375-r2-grammar-comment-arm).",
+    "where": "next/tests/unit/test_co_final_product_375_round.py"
+  }
+]

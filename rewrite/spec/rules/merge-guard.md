@@ -84,7 +84,9 @@ checked out there is not guarded, and its text names no guarded branch (by lette
 whose file system answers `Main` for `main`), no `-C`, no `--git-dir`, no `--work-tree`, no `GIT_DIR`
 or `GIT_WORK_TREE`, no `cd`, `pushd` or `popd` word, and none of the verbs that can reach another
 branch from anywhere (`push`, `fetch`, `pull`, `update-ref`, `symbolic-ref`, `branch`, `switch`,
-`checkout`, `rebase`, `worktree`, `send-pack`, `fast-import`, `filter-branch`). What a segment runs
+`checkout`, `rebase`, `worktree`, `send-pack`, `fast-import`, `filter-branch`). A command whose typed text alone left the closed grammar of the
+here-document reader, or holds a lone `<<` beside the openers it pairs, is refused whole with
+`opaque_heredoc` before any placement question, for every caller ([[topic:merge-guard-limit]]). What a segment runs
 inside itself (a subshell, a `$(…)` or backtick span, the command string of `sh -c` and its family)
 is read as commands of its own, three levels deep at most, each judged at its own place. One rule
 holds for every substitution span, whatever word carries it (the finding WR-rules-order-3): a span

@@ -604,15 +604,29 @@ def test_refusal_returns_after_a_stray_apostrophe_in_the_span(
 HONEST_IDIOM = 'git commit -m "$(cat <<\'EOF\'\nfix: don\'t drop the trailer\nEOF\n)"'
 
 
+#: The allowed spelling of the same message: the text inside one pair of
+#: quotes behind -m, no substitution, no here-document (r3 (T6)).
+HONEST_IDIOM_QUOTED = "git commit -m \"fix: don't drop the trailer\""
+
+
 @pytest.mark.parametrize("agent,at,code,want",
-                         [("main", "story", 0, set()),
+                         [("main", "story", 10, {"merge-guard/opaque_heredoc"}),
                           ("main", "root", 10, {"merge-guard/commit_on_guarded"}),
-                          ("vsdd-factory:implementer", "story", 0, set())])
+                          ("vsdd-factory:implementer", "story", 10, {"merge-guard/opaque_heredoc"})])
 def test_an_honest_message_with_an_apostrophe_reads_as_the_base(
         story, agent, at, code, want):
+    """The honest idiom — the message typed through a substitution's
+    here-document — is refused by the here-document's own code, the
+    apostrophe's reading riding beside it (levelled, tests alone, by the
+    rule of the typed text alone, r3 (T6)); the same message typed inside
+    one pair of quotes behind -m, the allowed spelling, reads as the base
+    reads a plain commit."""
     got, tags = verdict(story, HONEST_IDIOM, agent, at=at)
     assert got == code
     assert want <= set(tags), tags
+    if at == "story":
+        got, tags = verdict(story, HONEST_IDIOM_QUOTED, agent, at=at)
+        assert got == 0, (got, tags)
 
 
 # --- ANSI-C quoting in the span: the base's reading stands --------------------

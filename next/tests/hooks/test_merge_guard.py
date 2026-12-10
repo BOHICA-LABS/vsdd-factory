@@ -881,12 +881,21 @@ def test_wrappers_do_not_hide_git(tmp_path):
 
 def test_opaque_git_segments(tmp_path):
     """A heredoc or a subshell never turns a plain git segment opaque
-    (S4R-rules-3), and the subshell is read by its own text alone."""
+    (S4R-rules-3), and the subshell is read by its own text alone.
+    Levelled, tests alone, by the rule of the typed text alone (r3 (T6)):
+    the message typed through a substitution's here-document is refused by
+    the here-document's own code, and the same text typed inside one pair
+    of quotes behind -m — the allowed spelling — passes."""
     p = rule_projects.story_project(tmp_path)
+    code, err = call(
+        p.root, 'git commit -m "$(cat <<\'MSG\'\nsubject\nMSG\n)"',
+        cwd=p.worktree)
+    assert code == 10, (err,)
+    assert "merge-guard/opaque_heredoc" in err, err
     for command in (
-        'git commit -m "$(cat <<\'MSG\'\nsubject\nMSG\n)"',
         "git commit -F - <<MSG\nsubject\nMSG",
         "(cd elsewhere && make) && git commit -m x",
+        "git commit -m 'subject'",
     ):
         code, err = call(p.root, command, cwd=p.worktree)
         assert code == 0, (command, err)
@@ -1133,7 +1142,12 @@ def test_colon_less_fetch_and_pull_pass_in_a_story(tmp_path):
 
 def test_builder_forms_pass_in_a_story_worktree(tmp_path):
     """Every plain form a builder uses in a story worktree passes the rule
-    (the merge-guard judgement): the whole of the must-not-block list."""
+    (the merge-guard judgement): the whole of the must-not-block list.
+    Levelled, tests alone, by the rule of the typed text alone (r3 (T6)):
+    the message typed through a substitution's here-document is refused by
+    the here-document's own code beside the list, and the same text typed
+    inside one pair of quotes behind -m — the allowed spelling, kept in
+    the list — passes."""
     p = rule_projects.story_project(tmp_path)
     for command in (
         "git add -A",
@@ -1150,13 +1164,6 @@ def test_builder_forms_pass_in_a_story_worktree(tmp_path):
         'git commit -F - <<MSG\nthe message\nMSG',
         f"cd {p.worktree} && git commit --allow-empty -m x",
         "git commit -m 'costs $5'",
-        # A heredoc message is message text: far verbs and guarded names in
-        # it are words of the message, not of the command
-        # (S4R-rules-C1-1, step4-rules-fix-3-C1-1).
-        'git commit -m "$(cat <<\'MSG\'\nfeat: add the branch selector\nMSG)"',
-        'git commit -m "$(cat <<\'MSG\'\nfix: retry the fetch on timeout\nMSG)"',
-        'git commit -m "$(cat <<\'MSG\'\ndocs: describe the checkout step\nMSG)"',
-        'git commit -m "$(cat <<\'MSG\'\nfix: keep the main loop alive\nMSG)"',
         "git commit -m 'fix: retry the fetch on timeout'",
         # A here-document read by cat marks only its own segment
         # (S4R-rules-C1-1).
@@ -1167,6 +1174,29 @@ def test_builder_forms_pass_in_a_story_worktree(tmp_path):
         "grep -n 'git checkout' README.md",
         "grep -rn 'git branch -f' .",
         "echo 'next: git rebase onto develop'",
+    ):
+        code, err = call(p.root, command, cwd=p.worktree)
+        assert code == 0, (command, err)
+    # A heredoc message is message text: far verbs and guarded names in it
+    # are words of the message, not of the command — and the rule of the
+    # typed text alone refuses the spelling whole (r3 (T6)).
+    for command in (
+        'git commit -m "$(cat <<\'MSG\'\nfeat: add the branch selector\nMSG)"',
+        'git commit -m "$(cat <<\'MSG\'\nfix: retry the fetch on timeout\nMSG)"',
+        'git commit -m "$(cat <<\'MSG\'\ndocs: describe the checkout step\nMSG)"',
+        'git commit -m "$(cat <<\'MSG\'\nfix: keep the main loop alive\nMSG)"',
+    ):
+        code, err = call(p.root, command, cwd=p.worktree)
+        assert code == 10, (command, err)
+        assert "merge-guard/opaque_heredoc" in err, (command, err)
+    # The allowed spelling beside the refused one (r3 (T6);
+    # co-final-product-375-r2-C1-1 (2)): the same texts typed inside one
+    # pair of quotes behind -m pass.
+    for command in (
+        "git commit -m 'feat: add the branch selector'",
+        "git commit -m 'fix: retry the fetch on timeout'",
+        "git commit -m 'docs: describe the checkout step'",
+        "git commit -m 'fix: keep the main loop alive'",
     ):
         code, err = call(p.root, command, cwd=p.worktree)
         assert code == 0, (command, err)
@@ -1722,13 +1752,15 @@ def test_short_bundles_carry_free_text(tmp_path):
     """A short option bundle whose first ``m`` or ``F`` letter takes the
     next word as its value (``-am``, ``-sm``, ``-qam``, ``-vF``) reads as
     the free-text option it is (S4R-rules-C1-1): the message is message
-    text, so a plain commit through one is judged as itself."""
+    text, so a plain commit through one is judged as itself. Levelled,
+    tests alone, by the rule of the typed text alone (r3 (T6)): the
+    message typed through a substitution's here-document is refused by the
+    here-document's own code beside the plain bundles."""
     p = rule_projects.story_project(tmp_path)
     for command in (
         "git commit -am 'fix: retry the fetch on timeout'",
         "git commit -sm 'docs: describe the checkout step'",
         "git commit -qam 'chore: keep main green while the branch settles'",
-        'git commit -am "$(cat <<\'MSG\'\nfix: the branch selector pushes\nMSG)"',
         "git commit -vF notes/msg.txt",
     ):
         code, err = call(p.root, command, cwd=p.worktree)
@@ -1737,6 +1769,17 @@ def test_short_bundles_carry_free_text(tmp_path):
         code, err = call(p.root, command)
         assert code == 10, (command, err)
         assert "commit_on_guarded" in err, (command, err)
+    command = 'git commit -am "$(cat <<\'MSG\'\nfix: the branch selector pushes\nMSG)"'
+    code, err = call(p.root, command, cwd=p.worktree)
+    assert code == 10, (command, err)
+    assert "merge-guard/opaque_heredoc" in err, err
+    # The allowed spelling beside it (r3 (T6);
+    # co-final-product-375-r2-C1-1 (2)): the same message typed inside one
+    # pair of quotes behind -am passes.
+    code, err = call(
+        p.root, "git commit -am 'fix: the branch selector pushes'",
+        cwd=p.worktree)
+    assert code == 0, err
     # The scan's exclusion of message text: a not-plain call whose only far
     # word is in its message passes by position in the story worktree.
     code, err = call(
@@ -1954,13 +1997,42 @@ def test_commit_message_punctuation_is_message_text(tmp_path):
     """A here-document message's own punctuation — an unbalanced ``)`` in a
     numbered list, a backticked note — is message text: the substitution
     spans are matched on the cut text, so the note's backticks run as
-    nothing (step4-rules-fix-4-C1-3)."""
+    nothing (step4-rules-fix-4-C1-3). Levelled, tests alone, by the rule
+    of the typed text alone (r3 (T6)): the here-document spelling is
+    refused by the here-document's own code, and the same message typed
+    inside one pair of quotes behind -m answers as its text stands — with
+    the backticked note it names the push and is refused with the push's
+    own code, without the note it passes, its punctuation still message
+    text."""
     p = rule_projects.story_project(tmp_path)
     command = (
         'git commit -m "$(cat <<\'EOF\'\nfix: two things\n\n'
         "1) the branch\n2) run `git push origin develop` later\nEOF\n)"
     )
     code, err = call(p.root, command, cwd=p.worktree)
+    assert code == 10, (command, err)
+    assert "merge-guard/opaque_heredoc" in err, err
+    # The same message typed the allowed way, its backticked note still in
+    # it, answers the push's own code: the note rides as message text of
+    # the quoted spelling too, and the command is refused with
+    # push_to_guarded — measured on this tree and on the base 44f4bb48
+    # (H5's co-final-product-375-r3-C1-2; co-final-product-375-r2-C1-1
+    # (3)). With the note taken out, the twin passes and the message's
+    # punctuation stays message text.
+    code, err = call(
+        p.root,
+        "git commit -m 'fix: two things\n\n"
+        "1) the branch\n2) run `git push origin develop` later'",
+        cwd=p.worktree,
+    )
+    assert code == 10, err
+    assert "push_to_guarded" in err, err
+    code, err = call(
+        p.root,
+        "git commit -m 'fix: two things\n\n"
+        "1) the branch\n2) run the push later'",
+        cwd=p.worktree,
+    )
     assert code == 0, err
 
 
@@ -2095,11 +2167,22 @@ def test_a_second_line_behind_a_here_string_is_judged(tmp_path):
 def test_a_real_heredoc_after_an_arithmetic_command_passes(tmp_path):
     """ORCH-10: the arithmetic command's ``<<`` takes no body, so the real
     here-document after it is still the data it is — a note naming git passes
-    from the story worktree."""
+    from the story worktree. Levelled, tests alone, by the rule of the
+    typed text alone (r3 (T6)): the spelling with the shift in an
+    arithmetic span is refused by the here-document's own code (the span
+    stands outside the closed grammar before a `<<`), and the same note
+    typed with the shift as a multiplication — the allowed spelling —
+    passes."""
     p = rule_projects.story_project(tmp_path)
     command = ("(( x << 1 ))\n"
                "cat <<EOF > notes.md\nrun git push origin develop later\nEOF")
     code, err = call(p.root, command, cwd=p.worktree)
+    assert code == 10, (command, err)
+    assert "merge-guard/opaque_heredoc" in err, err
+    code, err = call(
+        p.root,
+        "(( x * 2 ))\necho 'run git push origin develop later' > notes.md",
+        cwd=p.worktree)
     assert code == 0, err
 
 
@@ -2107,15 +2190,26 @@ def test_hash_in_message_and_two_openers_pass(tmp_path):
     """step4-rules-fix-4-C2-1: a ``#12`` in a commit message is message text
     beside a here-document, and a second opener behind a mid-word ``#`` on the
     opener's line takes its own body — the push in it is data, and the whole
-    passes from the story worktree."""
+    passes from the story worktree. Levelled, tests alone, by the rule of
+    the typed text alone (r3 (T6)): the mid-word ``#`` spelling is refused
+    by the here-document's own code (a ``#`` inside a word stands outside
+    the closed grammar), and the same two openers typed with no ``#``
+    inside a word — the allowed spelling — pass."""
     p = rule_projects.story_project(tmp_path)
     for command in (
         "git commit -F - <<'EOF'\nfix: closes #12\nEOF",
         "cat <<'EOF' > notes.md\nbody\nEOF\ngit commit -m 'fix #12'",
-        "cat <<A > n.md x#1 <<B\nbody\nA\ngit push origin develop\nB",
     ):
         code, err = call(p.root, command, cwd=p.worktree)
         assert code == 0, (command, err)
+    command = "cat <<A > n.md x#1 <<B\nbody\nA\ngit push origin develop\nB"
+    code, err = call(p.root, command, cwd=p.worktree)
+    assert code == 10, (command, err)
+    assert "merge-guard/opaque_heredoc" in err, err
+    code, err = call(
+        p.root, "cat <<A > n.md x1 <<B\nbody\nA\ngit push origin develop\nB",
+        cwd=p.worktree)
+    assert code == 0, err
 
 
 def test_runners_whose_own_option_takes_a_command_string(tmp_path):

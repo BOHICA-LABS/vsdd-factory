@@ -201,6 +201,26 @@ def _host_call(command: str) -> bool:
     return command.startswith("gh pr create")
 
 
+def _heredoc_message(command: str) -> bool:
+    """Whether the command types its text through a here-document inside a
+    substitution: rows 17 and 18 here. The rule of the typed text alone
+    refuses that spelling whole, whatever caller and configuration stand
+    (levelled, tests alone, r3 (T6)); row 19's here-document, an opener of
+    the command's own inside the grammar, passes and is the allowed
+    spelling beside them."""
+    return "\"$(cat <<'EOF'" in command
+
+
+def _heredoc_message_twin(command: str) -> str:
+    """The allowed spelling beside a here-document substitution row: the
+    same message typed inside one pair of quotes behind the option that
+    carries it (r3 (T6); co-final-product-375-r2-C1-1 (2))."""
+    body = command.split("<<'EOF'\n", 1)[1].rsplit("\nEOF)", 1)[0]
+    if command.startswith("git commit"):
+        return "git commit -m '%s'" % body
+    return "gh pr create --title t --body '%s'" % body
+
+
 @pytest.mark.parametrize("number", sorted(_MEASUREMENTS))
 @pytest.mark.parametrize("agent", ["main", AGENT])
 def test_measurement_passes(project, number, agent):
@@ -208,7 +228,18 @@ def test_measurement_passes(project, number, agent):
     helper — the thirteen that crashed with ``rule_error`` before the fix
     (rows 1 to 13), and the eleven that passed before it and must pass
     after (rows 14 to 24) (finding ORCH-25). The main session's rows answer
-    exit 0. The implementer's upload rows — the six curl uploads to the
+    exit 0. Three cells of the two here-document substitution rows — rows
+    17 and 18 for both callers but the implementer's row 18 — answer
+    the here-document's own refusal, exit 10 with the code
+    ``merge-guard/opaque_heredoc`` (levelled, tests alone, r3 (T6)); the
+    implementer's row 18 keeps its landed answer beside the here-document's
+    own: the host-tool call it is is refused with
+    ``bash-git/family_not_granted`` too, and both codes print. Each
+    here-document cell's allowed twin — the same message typed inside one
+    pair of quotes behind the option that carries it — is asserted beside
+    it, the rule's own answer for the allowed spelling
+    (co-final-product-375-r2-C1-1 (1), (2)). The
+    implementer's upload rows — the six curl uploads to the
     outside host, rows 1, 2, 3, 5, 21 and 22, told apart by
     :func:`_agent_upload` — answer the rule secrets' own refusal, exit 10
     with the code ``secrets/upload_blocked`` and nothing else: the rule's
@@ -223,7 +254,22 @@ def test_measurement_passes(project, number, agent):
     ``rule_error``, a ``runner_timeout`` or a traceback is refused."""
     for command in _MEASUREMENTS[number]:
         code, _out, err = _fire(project, command, agent)
-        if agent == AGENT and _agent_upload(command):
+        if _heredoc_message(command):
+            assert code == 10, "%s\n%s" % (command, err)
+            assert "merge-guard/opaque_heredoc" in err, \
+                "%s\n%s" % (command, err)
+            if agent == AGENT and _host_call(command):
+                assert "bash-git/family_not_granted" in err, \
+                    "%s\n%s" % (command, err)
+            twin = _heredoc_message_twin(command)
+            twin_code, _out, twin_err = _fire(project, twin, agent)
+            if agent == AGENT and _host_call(twin):
+                assert twin_code == 10, "%s\n%s" % (twin, twin_err)
+                assert "bash-git/family_not_granted" in twin_err, \
+                    "%s\n%s" % (twin, twin_err)
+            else:
+                assert twin_code == 0, "%s\n%s" % (twin, twin_err)
+        elif agent == AGENT and _agent_upload(command):
             assert code == 10, "%s\n%s" % (command, err)
             assert "secrets/upload_blocked" in err, "%s\n%s" % (command, err)
         elif agent == AGENT and _host_call(command):

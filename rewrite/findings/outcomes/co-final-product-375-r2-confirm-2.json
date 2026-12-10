@@ -1,0 +1,26 @@
+[
+  {
+    "id": "ORCH-1883",
+    "outcome": "not-fixed",
+    "what_was_done": "Class not closed, second time on the same mechanism. The fold now reads inner texts at every depth, and the frames the fixer added are refused. But the field of the whole command still loses reasons on two paths that this round's fix opened. Both pass whole through the real hook entry on the mark 9d87ef2b: 90 of 90 cells exit 0 with an empty stderr, for the five round commands and for main, the implementer and the test-writer. Both were refused on 391648e2, where the parse sets the field. bash runs the hidden line in each (measured with an echo marker). (A) co-final-product-375-r2-C2-1: when the union arms the carrier, shell.py::_united returns Command(text, today.segments + (carrier,), opaque) without today.left, and parse()'s depth-0 arm adds only the depth>=1 reasons of _LEFT_SEEN. So the command's own reason is lost, e.g. (bash -c 'cat <<EOF\\nx\\nEOF')\\ncat <<EOF\\nEO\\\\\\nF\\n<cmd>\\nEOF. (B) co-final-product-375-r2-C2-2: the verbatim credit `inner_text in text` drops a -c string typed in parts, because the parse is handed the dequoted word, e.g. bash -c 'c''at <<EOF\\nEO\\\\\\nF\\n<cmd>\\nEOF'. The pages rules/merge-guard.md and topics/merge-guard-limit.md claim the refusal for every inner text at every depth. The outcome's '(T4)(i) holds' is not true.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py (::parse depth-0 arm, ::_united)"
+  },
+  {
+    "id": "co-final-product-375-r2-C1-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Part (2) holds. ::_parse_read is byte for byte the base's: an ast cut compared on cc389b9d and 9d87ef2b, sha256 92c4fe63... pinned in the test. The field is laid on by ::_with_left in ::_parse and in parse()'s joined arm, and row cfp375-r2-field-wired is held. Part (1) stays: hooks/writes.py::_thread_command still carries `left=command.left`. writes.py is still on none of the unit's lines. wave-3/paths.txt of the main checkout names co-final-product-375 for its outcomes, the round's test and table, and hunks of shell.py, merge_guard.py and the two pages, but not writes.py. git diff --stat 1a635393 9d87ef2b names writes.py (stop (10), check (d)/(8)). The fixer named the owed line, but no line was added.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (::_thread_command)"
+  },
+  {
+    "id": "co-final-product-375-r2-C1-3",
+    "outcome": "not-fixed",
+    "what_was_done": "Conditions 1 to 9 each have a hook-level frame. run_breaks.py held 21 of 21 rows, and the differential's filter is independent of the product's reader: with the comment-arm break the differential alone fails. One part stays open: break rows that name a test which does not fail on their break. (1) cfp375-r2-grammar-plain-span names test_strict_differential_inside_the_grammar, but with the row's break applied in a scratch tree of the mark the differential alone passes (1 passed). The generator's only substitutions are $(echo a), which the narrowed span still matches. The row is held only by test_the_field_names_why_the_text_left_the_grammar. (2) The new row cfp375-r2-arm-beside names test_the_message_way_is_answered_as_today, which passes on the row's break (`return [outside]`): 3 of 3 cells passed. Its commands hold no here-document, so the arm never answers there.",
+    "where": "next/tests/unit/co_final_product_375_breaks.json"
+  },
+  {
+    "id": "co-final-product-375-r2-C1-4",
+    "outcome": "not-fixed",
+    "what_was_done": "The join way and the three-paragraph message in the story worktree pass for the three callers, and both tests exist. Three things are still wrong. (i) The new branch `if \"before a `<<`\" in left: fix += _HEREDOC_JOIN_FIX` is held by no test: with it set to `if False:` in a scratch tree of the mark, the round file passes 553 of 553. (ii) The message form's reason is 'at line 1: an opener inside a substitution before a `<<`', so its refusal now ends with the join sentence ('...typed up to the opener on one line... join the line the backslash continues, and take a backquote or a # outside quotes away'). That names a way the refused git commit -m \"$(cat <<'MSG' ...)\" already follows, against (N3) and the director's term (7) of one form to type. It is printed in the line's own failures of test_opaque_git_segments, test_builder_forms_pass_in_a_story_worktree and test_short_bundles_carry_free_text. (iii) A reason on an opener's own line ('a backslash on an opener's line', e.g. cat <<'EOF' | tr -d \\\\r; 'a backquote on an opener's line') gets no cure for the reason, only the quoted-end-word way, which it already follows (measured on ::_heredoc_grammar_block).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (::_heredoc_grammar_block)"
+  }
+]

@@ -240,7 +240,8 @@ def _thread_command(command, names=None):
     _run(level, 0, len(command.segments), dict(names or {}), ())
     return Command(text=command.text,
                    segments=_built(level, _Walk()),
-                   opaque=command.opaque)
+                   opaque=command.opaque,
+                   left=command.left)
 
 
 class _Level:

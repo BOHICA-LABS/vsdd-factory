@@ -1,0 +1,50 @@
+[
+  {
+    "id": "ORCH-1883",
+    "outcome": "fixed",
+    "what_was_done": "The closed grammar G of the here-document reader (ruling (T1)) is added to next/plugins/vsdd-factory/py/vsdd/hooks/shell.py as functions of their own (_heredoc_grammar_line, _heredoc_grammar_read/_heredoc_grammar_outside, _outside_heredocs), agreeing with the report's measure g375.py cell for cell on the probe battery; the six cut functions and the three the frame owns stand byte for byte as cc389b9d has them and the two passes' five helpers are gone (verified by ast cut-and-compare); the parse's Command carries the one new field left (default ''), folded over the outer text, every shell reader's command string and every shell body one level down; rules/merge_guard.py gains one arm of its own (_heredoc_grammar_block, its one call at the head of ::check, before the segment loop and before any placement question), refusing with the new code opaque_heredoc for every caller whatever grant, mode, branch or configuration key stands (the arm reads no key of the rule's own configuration; the person's quarantine switch of the whole rule is untouched); the refusal names the reason and the ways to type the command (quoted end word on a plain line, the Write tool, the message typed inside one pair of quotes behind -m/--body, and, for a substitution or an arithmetic span, the shift handed to python3 -c 'print(1 << 4)'), each way shown passing in the round's test file; the grammar is said as the rule in a section of its own in rewrite/spec/topics/merge-guard-limit.md, one line in rewrite/spec/rules/merge-guard.md names the code, and the topic page no longer says an unread text is refused for one class alone. No pairing is patched; NO PAIRING IS CURVED: the message form and every two-pass form stand outside G and are refused whole. Bound: (a) parse375.py over the 7,985 recorded commands, base vs my tree: 0 differ, field for field but for the new field, and 0 commands flagged; (b) the frames refused for main, implementer and test-writer by opaque_heredoc (or beside other rules), the 15 cells refused on since exactly frame c03's class; the strict differential plays 300 generated commands, four sets equal (red first: the generator's own s78 caught a missing '&' tail in the port and passed only after the port was corrected to the measure's own conditional); (e) the six functions byte-identical, none of the five standing.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py; next/tests/unit/test_co_final_product_375_round.py (299 tests); next/tests/unit/co_final_product_375_breaks.json (9 rows, all held); rewrite/spec/rules/merge-guard.md; rewrite/spec/topics/merge-guard-limit.md"
+  },
+  {
+    "id": "ORCH-1990",
+    "outcome": "fixed",
+    "what_was_done": "The split here-string fed to a shell (bash <<\\ then < '...' on the next line: bash joins and runs the text) is refused whole for every caller by opaque_heredoc - the form's opener left the grammar at 'an opener whose end word is not a bare or wholly quoted name' - instead of passing as on the last mark. The cut is the base's own, so the base's answer stands again inside the grammar; the frame is a named test of the round's file, red on since through the real hook entry.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; next/tests/unit/test_co_final_product_375_round.py::test_outside_the_grammar_refused_whole[split-here-string]"
+  },
+  {
+    "id": "ORCH-1991",
+    "outcome": "fixed",
+    "what_was_done": "All the open class's cells - e01/x02 the bare end word split by a continuation, t01 the end word behind leading tabs with an opener in the lines behind it, t02 the continued bare body, k03/k04 the here-document inside a substitution fed to bash -c and at the command's own place, and the 14 recorded forms' companions - stand outside the grammar G and are refused whole for every caller by opaque_heredoc (reasons: the bare end word whose body holds a backslash or a substitution; the end word behind leading tabs in the body of an opener without the dash; an opener inside a substitution). The base's pairing is restored (byte for byte), so a body read as commands opens no here-document the shells never see; the strict differential holds four sets equal, not a subset.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; next/tests/unit/test_co_final_product_375_round.py::test_outside_the_grammar_refused_whole and ::test_strict_differential_inside_the_grammar"
+  },
+  {
+    "id": "co-final-product-375-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The finding's form (cat <<'EOF' \\ then && <cmd>) stands outside G: a backslash on the opener's line puts the text out of the grammar, and the command is refused whole by opaque_heredoc for every caller - red on since, where the form passed - as a named frame of the round's file (continued-end-word group) with the round's five commands.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; next/tests/unit/test_co_final_product_375_round.py::test_outside_the_grammar_refused_whole"
+  },
+  {
+    "id": "co-final-product-375-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "The form with the later backquote (cat <<A `echo hi` <<B / a / A / b / B / <cmd>; echo `date`) stands outside G - a backquote on the opener's line - and is refused whole by opaque_heredoc for every caller as a named frame of the round's file, red on since; the hook-level test now plays the finding's whole form including the later backquote (the second confirmer's point) in test_outside_the_grammar_refused_whole[inline-cell-B], whose shape ends with the refused command and the trailing A.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; next/tests/unit/test_co_final_product_375_round.py::test_outside_the_grammar_refused_whole"
+  },
+  {
+    "id": "co-final-product-375-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "The data line behind a comment's backslash passes again (T4)(ii): the cut is the base's own, so the # at a word's start comments to the line's end exactly as the base read it and the shells run nothing; a named test (test_data_line_behind_a_comments_backslash_passes) holds it through the real hook entry for the three callers, and a break row (cfp375-r2-grammar-comment-arm) anchors the comment arm of the grammar's own reader, whose break refuses the line - held red by the named test.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; next/tests/unit/test_co_final_product_375_round.py::test_data_line_behind_a_comments_backslash_passes; next/tests/unit/co_final_product_375_breaks.json"
+  },
+  {
+    "id": "co-final-product-375-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "Said first, as the ruling requires: the _own_inner change the finding accounts (`... and _reads_stdin(args) and not held:`) is co-final-product-324's function (the ruling beside names ::_own_inner that unit's); this pass builds nothing there - the six functions return to the base's text byte for byte, ::_own_inner among them, so the change the finding accounts is gone with the second pass's code, and the pipe-fed shell's answer is the base's own again. No test of the round asserts otherwise; the close-line hook tests the finding named pass on the base's answer.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py (::_own_inner at the base's text)"
+  },
+  {
+    "id": "co-final-product-375-C2-3",
+    "outcome": "fixed",
+    "what_was_done": "All three leftovers close with the ruling: (1) _holds_opener is gone (the five helpers of the two passes leave with every line that names them), so the row that names its `new` is taken out of the table with the eleven function rows whose anchors left; (2) the misleading docstring of the carriage-return test is gone with the round's rewritten test file - the new test_carriage_return_lines_keep_the_base_cut states the base's own answer (the body runs to the end of the text, the lines after the delimiter stay data) and holds the refusal of the form at the hook; (3) the rows naming test_smuggled_commands_behind_a_process_substitution_blocked as passing on the breaks are gone with the rewritten table - the process-substitution cells are refused whole by the arm now, and the round's file holds that (test_outside_the_grammar_refused_whole through the proc-substitution frames and the reason frames).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; next/tests/unit/test_co_final_product_375_round.py; next/tests/unit/co_final_product_375_breaks.json"
+  }
+]

@@ -144,6 +144,127 @@ def _pointer_note(root: str) -> _PointerNote:
     )
 
 
+#: The remedy of the reasons of the closed grammar that stand behind an
+#: opener: the end word quoted on a plain line, shown to pass as today
+#: (r3 (T3), the way for the rest).
+_HEREDOC_END_WORD_FIX = (
+    "Type the end word as a name wholly inside one pair of quotes on a "
+    "plain line and the end word alone on its line."
+)
+
+#: The remedy of the message form — a here-document inside a substitution
+#: that is a commit's message or a pull request's body — and nothing else
+#: is printed for that reason: the quoted text alone stands (r3 (T3), (N5);
+#: the director's term (7); co-final-product-375-r2-C1-4 (3)).
+_HEREDOC_MESSAGE_FIX = (
+    "For a commit's message or a pull request's body, type the text itself "
+    "inside one pair of quotes behind -m (or --body), over as many lines as "
+    "it has."
+)
+
+#: The remedy when the reason itself stands before the `<<` on the opener's
+#: own line — a backslash (a line continuation), a backquote, a `#` inside
+#: a word: the command typed up to the opener on one line, with nothing the
+#: reason names outside quotes (r3 (T3); co-final-product-375-r2-C1-4: the
+#: sentence names no way the refused command already follows).
+_HEREDOC_ONELINE_FIX = (
+    "Type the command up to the opener on one line, with nothing the reason "
+    "names outside quotes: join the line the backslash continues, and take "
+    "a backquote or a # outside quotes away."
+)
+
+#: The remedy of the two characters that are no opener of the command's own
+#: at all — in a quoted word, a comment or a here-document's body — and of
+#: the spans the grammar reads nowhere that hide them (an arithmetic span
+#: among them): the file ways, the command's own file option among them for
+#: a message or a body (r3 (T3), (N5); co-final-product-375-r2-C1-4 (2),
+#: (3)).
+_HEREDOC_FILE_FIX = (
+    "Write the text the two characters stand in to a file with the Write "
+    "tool and hand the file to the program by name; for a commit's message "
+    "or a pull request's body, hand the message to the command from a file "
+    "by the command's own file option (-F, --body-file); search by a "
+    "pattern that does not hold them side by side, and type an arithmetic "
+    "shift as a multiplication."
+)
+
+
+#: The spans the grammar reads nowhere whose two characters the command
+#: holds beside a real opener or none: the reason names the span, and the
+#: way out retypes the span — the file ways (r3 (T3);
+#: co-final-product-375-r2-C1-4 (2)).
+_HEREDOC_SPAN_MARKS = (
+    "a substitution that is not of plain characters",
+    "a ${ that is not ${name}",
+    "a $[",
+    "a $'",
+    "a ((",
+    "a [[",
+    "a <(",
+    "a >(",
+    "a carriage return",
+)
+
+
+def _heredoc_message_option(command) -> bool:
+    """Whether the command carries a message option the message form's way
+    answers — a ``-m`` or a ``--body`` among the parse's own words. The
+    kind of the reason ``an opener inside a substitution`` is the
+    command's: behind such an option the substitution is the message, and
+    the quoted text is its way; behind none (an assignment, the rest) the
+    file ways cure (r3 (N5); co-final-product-375-r2-C1-4 (2))."""
+    return any(
+        any(arg == "-m" or arg == "--body" or arg.startswith("--body=")
+            for arg in segment.args)
+        for segment in command.segments
+    )
+
+
+def _heredoc_grammar_block(ctx):
+    """The one block of the command whose typed text left the rule of the
+    here-document reader (the parse's own ``left`` field), before any
+    placement question: for every caller, whatever grant, mode, branch or
+    key of this rule's own configuration stands — the arm reads none of
+    them (the field the parse already computed; the rule reads no text
+    again) (r2 (N3), (T2)). The block is answered beside this rule's own
+    per-segment blocks, never in their place. The way it names is the
+    reason's kind's own, one way each: the bare end word whose body leaves
+    the grammar is cured by the quoted end word; the message form — the
+    substitution behind a message option — by the quoted text alone; a
+    backslash, a backquote or a ``#`` inside a word by the one-line way;
+    the two characters no opener of the command's own, the substitution
+    that hides an opener behind no message option, and the spans the
+    grammar reads nowhere that hide them, by the file ways; the quoted end
+    word for the rest (r3 (T3); co-final-product-375-r2-C1-4)."""
+    left = ctx.command.left
+    if not left:
+        return None
+    from ..hooks.model import Block
+
+    if "a bare end word whose body holds" in left:
+        fix = _HEREDOC_END_WORD_FIX
+    elif ("an opener inside a substitution" in left
+          and _heredoc_message_option(ctx.command)):
+        fix = _HEREDOC_MESSAGE_FIX
+    elif ("a backslash" in left or "a backquote" in left
+          or "a # inside a word" in left):
+        fix = _HEREDOC_ONELINE_FIX
+    elif ("inside a here-document's body" in left
+          or "no here-document opener" in left
+          or "an opener inside a substitution" in left
+          or any(mark in left for mark in _HEREDOC_SPAN_MARKS)):
+        fix = _HEREDOC_FILE_FIX
+    else:
+        fix = _HEREDOC_END_WORD_FIX
+    return Block(
+        "opaque_heredoc",
+        f"A here-document outside the closed grammar the reader reads "
+        f"({left}): the command is refused whole before its parts are "
+        f"judged.",
+        fix,
+    )
+
+
 def check(ctx, cfg):
     """Every shell segment held to the guarded branches of its project. The
     branch each segment acts on is threaded through the command per place
@@ -158,6 +279,7 @@ def check(ctx, cfg):
     command = ctx.command
     if command is None:
         return None
+    outside = _heredoc_grammar_block(ctx)
     blocks = []
     poisoned = False
     heads: dict[str, tuple] = {}
@@ -174,6 +296,12 @@ def check(ctx, cfg):
             # An earlier export or assignment of GIT_DIR/GIT_WORK_TREE hides
             # where every later git call would run (S4R-rules-C1-2).
             poisoned = True
+    if outside is not None:
+        # The grammar's refusal stands, and this rule's own per-segment
+        # answers are printed beside it, never in its place: a rule that
+        # answers one block alone hides what the segments carry
+        # (co-final-product-375-r2-C1-1).
+        return [outside, *blocks]
     return blocks or None
 
 
