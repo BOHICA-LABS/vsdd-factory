@@ -1,0 +1,62 @@
+[
+ {
+  "id": "co-final-product-369-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "WHERE THE PLACE COUNT CANNOT MEASURE, THE ID IS REFUSED. state/gate_evidence.py::_place_counts no longer reads an empty or garbled answer of its `git cat-file --batch` child as `missing` and no longer leaves the child's exit unread: a header of no `<oid> <type> <size>` or `<oid> missing` form, a body shorter than its header's size, a child that exits non-zero, and a `missing` answer for a base blob that no gitlink's section names each rise as git trouble, which the home wraps in the store's one refusal (git_failed, with what the child answered). The gitlink exemption reads the section's own lines (an index line with the 160000 mode, `new file mode`, `deleted file mode`, `old mode` or `new mode` naming it), never a substring; five gitlink stories answer an id as on the base. PLAYED BY THE REPORT in process on exports of the base and of the mark with a stand-in for the one child: the base answers an id where the child exits 128, answers `missing` or exits 7 behind a true answer; the mark refuses in each (U/.check/co-final-product-427-report/out/refusal-worlds.txt). NO ID MOVES ELSEWHERE: the five kept id tools answer alike on base and mark in 1,127 cells, the 30 kept replays alike (19 keep the id, 11 move it), the 56 rows of the real delivery alike. Tests through real repositories and stand-ins that read their request before they answer; four rows of the 369 table. THE WHOLE SUITE OF THE JOINED TREE dceac2c13fe72c15e4cf0b704f0e417c3cfd174f (co-final-product-427-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33108, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py::_place_counts; next/tests/unit/test_co_final_product_369_round.py; next/tests/unit/co_final_product_369_breaks.json"
+ },
+ {
+  "id": "co-final-product-369-r2-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "THE COUNT'S COST: the base file's lines are indexed once a blob (a line's bytes to its sorted places) and a hunk's block is compared only at the places of its first line that stand above the hunk. The fixer's measure: 0.28 s an id for 100,000 lines and 1,000 hunks where the unindexed form took 6.85 s; the answer equal (the report: the kept tools' ids equal on base and mark in every cell). A cost test beside the bytes hasher on the same diff and one row (the unindexed form put back: red). THE WHOLE SUITE OF THE JOINED TREE dceac2c13fe72c15e4cf0b704f0e417c3cfd174f (co-final-product-427-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33108, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py::_place_counts; next/tests/unit/test_co_final_product_369_round.py; next/tests/unit/co_final_product_369_breaks.json"
+ },
+ {
+  "id": "ORCH-2122",
+  "outcome": "fixed",
+  "what_was_done": "TESTS ALONE: a test now holds the id's `--text` reading: a file under a `binary` attribute whose NUL stands past the reader's 8,000-byte window, a story that changes one line, a target that moves a far line: the clean replay keeps its id; with `--text` out of the id's text words the test is red (one row). THE WHOLE SUITE OF THE JOINED TREE dceac2c13fe72c15e4cf0b704f0e417c3cfd174f (co-final-product-427-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33108, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_369_round.py; next/tests/unit/co_final_product_369_breaks.json"
+ },
+ {
+  "id": "ORCH-2162",
+  "outcome": "fixed",
+  "what_was_done": "IN PULL-REQUEST MODE THE DELIVERY'S OWN REBASE IS KEPT ONLY WHERE THE HOME'S OWN ID OF EVERY REPLAYED COMMIT STANDS, AND THE REBASED HEAD HAS ONE RULE WHICHEVER WAY THE CHECKS ANSWER. THE WAY BUILT IS THE FIRST OF THE TWO (said by the fixer before it built): delivery/pr.py::_rebase_kept compares each pair through the new ::_home_id_of (state/gate_evidence.py::patch_id of the commit against its parent, the empty tree for a root commit: the fixed words and the place count); a pair the seat cannot measure is never kept; ::_patch_id_of is gone. PLAYED BY THE REPORT through the two looks' kept plays on exports of the base and of the mark (the suite's in-process work with the forge double; 16 rows a tree): IN THE COUNT CLASS (the target adds a block equal to the hunk's whole old side above the change) the base keeps the rebase and merges it in the same call though the home's id of the rebased head is not the stored one; THE MARK DOES NOT KEEP IT: it answers `conflict` with `the target's head was merged into the story branch and committed in <the worktree>; the story's files in the merge: <files>` whether the checks answer within the call or are still pending, and the next call answers `green evidence does not cover the head <commit>` for a feature and a chore alike. The two controls (the target changed another file; distinct lines above in the same file) are kept and merged on both trees, in the same call and at the second call; a trailing blank on a context line takes the merge form on both. NOTHING MERGES ON THE MARK THAT THE BASE REFUSES. Tests in tests/unit/test_delivery_pr_update.py and the round's own file; rows in both tables. THE THREE PAGES THAT SPEAK OF THIS REBASE ARE OFF THE ROUND'S LINES: ORCH-2194. THE WHOLE SUITE OF THE JOINED TREE dceac2c13fe72c15e4cf0b704f0e417c3cfd174f (co-final-product-427-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33108, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py::_rebase_kept, ::_home_id_of; next/tests/unit/test_delivery_pr_update.py; next/tests/unit/test_co_final_product_427_round.py; next/tests/unit/co_final_product_427_breaks.json"
+ },
+ {
+  "id": "co-final-product-427-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "TESTS ALONE (the first confirmer's entry, a major by its label: the seat's fail-closed branch had no test): tests/unit/test_delivery_pr_update.py::test_an_unmeasurable_pair_is_not_kept makes the seat unable to measure in the kept control world (the home's refusal in one case, git trouble in the other) and asserts that the rebase is not kept; one row of the round's table (the branch turned to `kept`: red). Confirmed by the second confirmer; the table reads 2 of 2 held by the report. THE WHOLE SUITE OF THE JOINED TREE dceac2c13fe72c15e4cf0b704f0e417c3cfd174f (co-final-product-427-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33108, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_delivery_pr_update.py; next/tests/unit/co_final_product_427_breaks.json"
+ },
+ {
+  "id": "co-final-product-427-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "TESTS ALONE (the first confirmer's entry, a major by its label: two parts of the gitlink exemption were held by no test): a gitlink section followed by a text section whose base blob no repository holds refuses (the flag is a section's own), and an index line whose blob id begins with the digits 160000 under mode 100644 is no gitlink; two rows of the 369 table, each red by its own test. The report read the table whole: 28 of 28 held. THE WHOLE SUITE OF THE JOINED TREE dceac2c13fe72c15e4cf0b704f0e417c3cfd174f (co-final-product-427-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33108, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_369_round.py; next/tests/unit/co_final_product_369_breaks.json"
+ },
+ {
+  "id": "co-final-product-427-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "WORDS ALONE: two product docstrings named delivery/pr.py::subprocess_patch_id as the rebase check's second seat; they now say that it is the home's bytes hash of one diff text, kept for its landed tests with no product caller, and that the seat is ::_home_id_of. No assertion of the 277 and 369 round files moved. THE WHOLE SUITE OF THE JOINED TREE dceac2c13fe72c15e4cf0b704f0e417c3cfd174f (co-final-product-427-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33108, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py::subprocess_patch_id; next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py::patch_id_of"
+ },
+ {
+  "id": "co-final-product-427-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "WORDS ALONE, by the report's fork under the orchestrating session's standing rule: the same class in two docstrings of the unit's test file (the module docstring and test_the_second_seat_asks_the_home) is levelled; the file's syntax tree without docstrings is equal before and after; the mark co-final-product-427-words; its record rides the seal (rewrite/findings/outcomes/co-final-product-427-words.json). THE WHOLE SUITE OF THE JOINED TREE dceac2c13fe72c15e4cf0b704f0e417c3cfd174f (co-final-product-427-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33108, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_369_round.py"
+ },
+ {
+  "id": "ORCH-2194",
+  "outcome": "left-for-builder",
+  "what_was_done": "THE THREE PAGES STILL SAY THE DELIVERY'S OWN REBASE AS IT WAS BEFORE THE ROUND (judged by the second seat without the place count; merged in the same call where every commit is kept; a rebase that moved the id refused at the next call): rewrite/spec/topics/governed-delivery.md, rewrite/spec/records/evidence.md (held by co-final-product-302) and rewrite/spec/topics/evidence-lookup.md were off the round's lines; the fixer returned three sentences, which the report read against its own play (one clause of the first is worded again: on the mark a replay that moves the id is not kept in the first call). The rider stands in the unit's for-leftovers folder for a spec call behind the stackings of this unit and of co-final-product-302. THE WHOLE SUITE OF THE JOINED TREE dceac2c13fe72c15e4cf0b704f0e417c3cfd174f (co-final-product-427-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33108, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/topics/governed-delivery.md; rewrite/spec/records/evidence.md; rewrite/spec/topics/evidence-lookup.md"
+ },
+ {
+  "id": "ORCH-2195",
+  "outcome": "left-for-builder",
+  "what_was_done": "THE RUN'S PROCESS (no row of the product): 360 tool calls and 278 Bash commands by four agents; three `git config` commands without --file inside scratch repositories of the first fixer's own; that fixer's temp root kept in a file under /tmp and read back; one signal by the first confirmer to a process id read from a file of its own; eight lines started detached, each waited for; the three further plays the notes ordered are not in the fixer's record (the first confirmer noted it and made no entry); a kept play of the first look no longer runs on a tree that holds the round (a corrected copy stands with the report's evidence). No real claude program, no copy of a worktree, no removal by pattern, no git write in a worktree or the main checkout but the unit tool's marks. THE WHOLE SUITE OF THE JOINED TREE dceac2c13fe72c15e4cf0b704f0e417c3cfd174f (co-final-product-427-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33108, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "the run wf_d38fe954-4aa of round co-final-product-427"
+ }
+]

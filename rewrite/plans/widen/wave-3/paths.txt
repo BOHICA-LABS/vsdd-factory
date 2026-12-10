@@ -10406,3 +10406,23 @@ co-final-spec-35  hunk rewrite/spec/tables/config-keys.toml
 # pass puts that line back to the base's bytes.
 co-final-product-428  hunk next/tests/unit/co_final_product_299_breaks.json
 co-final-product-428  hunk next/tests/unit/test_fix_frame_descope_pr.py
+
+# co-final-product-429, FOUR PATH LINES OWED ONLY IF THE ORCHESTRATING SESSION RULES WAY (b) OF report/word-asked-after-the-report.txt (a small second ruled pass that finishes ORCH-2042 in the unit): four landed test files whose helper worlds lay a member's baseline by a hand-closed standing closure with no record; under the one reader such a member owes its run, so each world is laid as the product's own ingest close lays it (the record beside the closure), every assertion kept. Holders read with U/.orch/sweeps/holders_of.py at 19:55 on 2026-12-09: none at work (co-final-product-278 and co-final-product-336, landed).
+# tests/unit/test_proof_brown_checks.py is NOT among them: state/hub.py::baselined, which the brown proof's judge asks, is not changed by the plan.
+co-final-product-429  hunk next/tests/unit/test_hub_run_due.py
+co-final-product-429  hunk next/tests/unit/test_hub_run_seam.py
+co-final-product-429  hunk next/tests/unit/test_co_final_product_270_round.py
+co-final-product-429  hunk next/tests/unit/test_co_final_product_266_round.py
+co-final-product-429  hunk rewrite/spec/commands/repos-split.md
+
+# The round co-final-product-365 (2026-12-09; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+# BUT, RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-429: this round changes next/plugins/vsdd-factory/py/vsdd/state/hub.py in the lines its notes name and no other; whichever is joined second is replayed over the other.
+co-final-product-365  own  rewrite/findings/outcomes/co-final-product-365*.json
+co-final-product-365  own  next/tests/unit/test_co_final_product_365_round.py
+co-final-product-365  own  next/tests/unit/co_final_product_365_breaks.json
+co-final-product-365  hunk next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py
+co-final-product-365  hunk next/plugins/vsdd-factory/py/vsdd/state/hub.py
+co-final-product-365  hunk next/tests/unit/test_co_final_product_98_round.py
+co-final-product-365  hunk next/tests/unit/co_final_product_98_breaks.json
+co-final-product-365  hunk rewrite/spec/commands/init.md

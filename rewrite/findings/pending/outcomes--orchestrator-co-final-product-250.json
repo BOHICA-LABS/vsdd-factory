@@ -1,0 +1,68 @@
+[
+ {
+  "id": "ORCH-660",
+  "outcome": "fixed",
+  "what_was_done": "PART (4) IS MADE IN THE PACKET A PERSON READS (its one rest, ORCH-2173, is cured by the unit's third pass; the pages' sentence has an entry of its own, ORCH-2203). The stuck packet of the verify unit (blocked.verify) carries, behind the frame's loop lines and each as a line of the body's list: whether the verify unit is closed, with the closure's stamp; the cycle's release decision and its stored reading (a stale one with the ref, the commit the ref names now and the digest the decision is for; that the cycle opens none where none stands); and, while the unit is not closed, the hold lines the close's own rule gives at that minute. Never a story's packet and never a child's. Measured by the third report on exports of the level, of the pass's start and of the last mark and on the lay over the stack's top co-final-product-329: every packet but the verify unit's own stuck packet is byte for byte the level's (1,787 files against the level, 1,788 on the lay; in the row of sixteen runless checkpoints 33 files and none in one run only); the hold lines equal the close's in 32 of 32 worlds; the asking wrote nothing in 43 of 43 notes. THE WHOLE SUITE OF THE JOINED TREE 8b0f9ec62aaa20335f6cc20ba21177a7a5ec272f (co-final-product-250-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33108, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py (::open_unit_decision, ::_blocked_lines, ::_own_verify_unit, ::_verify_unit_lines); next/plugins/vsdd-factory/py/vsdd/state/packets.py::verify_stuck_lines; next/tests/unit/test_co_final_product_250_round.py; U/.check/co-final-product-250-r2-report/; U/.check/co-final-product-250-r3-report/"
+ },
+ {
+  "id": "ORCH-2004",
+  "outcome": "fixed",
+  "what_was_done": "FIXED ON THE LAST MARK, AND THE SEAL'S RECORD SAYS WHAT THE STOP WAS. The left-open line of the verify unit's own stuck packet counts blocking findings alone, cut before the wall's mapping in state/surveys/packet.py::_stuck_lines; the line left the reader. THE STOP: the first fixer built the cut for every stuck packet of a verify run, and the packet of blocked.<story> that the verify close opens lost its advisory keys (`adv:one` became `none`; `blk:00, adv:one` became `blk:00`): the first confirmer said the stop of (N7) and returned the entry not fixed. THE SECOND FIXER BUILT OVER THAT STOP: one predicate (::_own_verify_unit) gates the cut and the reader's lines, as (T2) words it. RULED IN BY THE ORCHESTRATING SESSION ((H2) of the third pass's ruling, on the second report's measure); measured by the report's own hand and not on the fixer's word: on the last mark no packet but the verify unit's own stuck packet moves; the wall's four states print the walled key alone, and no walled word stands in any line, packet, decision record or checkpoint answer. THE WHOLE SUITE OF THE JOINED TREE 8b0f9ec62aaa20335f6cc20ba21177a7a5ec272f (co-final-product-250-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33108, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py (::_stuck_lines, ::_own_verify_unit, ::_blocked_lines); next/tests/unit/test_co_final_product_250_round.py; next/tests/unit/packet_sections_breaks.json (one row anchored again); U/.check/co-final-product-250-r2-report/"
+ },
+ {
+  "id": "ORCH-2005",
+  "outcome": "fixed",
+  "what_was_done": "The left-open line says `none` only where the verdict reads with a result and holds no blocking key; where the verdict has no result (failed, no_result) or cannot be read (StoreError, OSError, ValueError) the line stands with every key of the pass, as on the level. Played by the report: one low finding with the round measured: `none`; ten high and one low: eight keys and `(2 more)`; no round measured: the line as on the level; the verdict's read faulting in three classes: every key, nothing rises. THE WHOLE SUITE OF THE JOINED TREE 8b0f9ec62aaa20335f6cc20ba21177a7a5ec272f (co-final-product-250-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33108, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py::_stuck_lines; next/tests/unit/test_co_final_product_250_round.py"
+ },
+ {
+  "id": "co-final-product-250-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "ONE HOME FOR THE HOLD LINES: state/surveys/verify.py::hold_lines runs the close's own rule on a context that opens no decision; the second home (state/packets.py::_verify_hold_lines) and its imports of verify.py's private names are gone; the one statement of ::close_rule that opens the stories' decisions stands under a condition the asking does not meet. Measured by the report: the asking's answer equals ::close_rule's ctx.hold in 32 of 32 worlds on the last mark and 32 of 32 on the lay, and the asking wrote no byte of the store in any of them; a fault of the close's own reads takes the hold lines out and nothing rises. THE WHOLE SUITE OF THE JOINED TREE 8b0f9ec62aaa20335f6cc20ba21177a7a5ec272f (co-final-product-250-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33108, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py (::close_rule's one statement, ::_AskContext, ::hold_lines); next/plugins/vsdd-factory/py/vsdd/state/packets.py (::_hold_lines); next/tests/unit/co_final_product_299_breaks.json (one row anchored again); next/tests/unit/test_co_final_product_250_round.py"
+ },
+ {
+  "id": "co-final-product-250-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "FIXED IN THE UNIT'S FIRST ROUND (the first confirmer's entry, a minor, caused by that round's own fix: one test pinned the packet's LACK of the facts ORCH-660's part (4) asks for as if it were right): the three `not in` assertions and their comment left ::test_the_verify_packets_choices_are_the_bases; the second pass's wiring then put the facts' own assertions into the round's file (ORCH-2007's row); the choice-line assertions of that test stand unchanged. THE WHOLE SUITE OF THE JOINED TREE 8b0f9ec62aaa20335f6cc20ba21177a7a5ec272f (co-final-product-250-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33108, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_250_round.py::test_the_verify_packets_choices_are_the_bases"
+ },
+ {
+  "id": "ORCH-2006",
+  "outcome": "fixed",
+  "what_was_done": "A closure record that cannot be read is no longer said as not closed: the closed line and the hold lines leave, the release decision's line stands. Played by the report in the stale world and in the held world with the record spoiled by hand. THE WHOLE SUITE OF THE JOINED TREE 8b0f9ec62aaa20335f6cc20ba21177a7a5ec272f (co-final-product-250-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33108, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/packets.py::verify_stuck_lines; next/tests/unit/test_co_final_product_250_round.py"
+ },
+ {
+  "id": "ORCH-2007",
+  "outcome": "fixed",
+  "what_was_done": "Tests only: the round's choices test reads the direct choice's effect from the product's own table at test time; the round's file is green on the lay over the stack's top. THE WHOLE SUITE OF THE JOINED TREE 8b0f9ec62aaa20335f6cc20ba21177a7a5ec272f (co-final-product-250-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33108, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_250_round.py::test_the_verify_packets_choices_are_the_bases"
+ },
+ {
+  "id": "ORCH-2173",
+  "outcome": "fixed",
+  "what_was_done": "FIXED BY THE UNIT'S THIRD AND LAST PASS (the orchestrating session's way (b): a unit is not joined with a line it adds that names a command the product then refuses). In state/surveys/verify.py::close_rule the story line's one call hands on whether the asking opens decisions (`opens=getattr(ctx, 'opens_decisions', True)`): the real close words its line as before; the packet's asking, which opens nothing, names the story's own descope command only where that decision stands open and otherwise the verify step (`its close asks you about the story` where no close has run; `its first step takes the story out` where the story's decision is stored rejected). RED FIRST on the pass's start through the real survey and checkpoint: the packet named `vsdd decide blocked.S-9.02 descope` for a decision that did not stand and it answered exit 1, unknown. MEASURED BY THE REPORT'S OWN HAND on exports of the level, of the pass's start and of the last mark, on the lay over the stack's top and on a second lay with round co-final-product-428's last mark: in the six worlds of the second and fifth play the pass's start names that command in three worlds for a decision that does not stand (each typed: exit 1) and the last mark in none; every command the packet names for a story's decision is typed as printed and exits 0 (three worlds); against the pass's start the verify unit's own stuck packet differs by the story line alone, in the worlds where no close has run (1,868 files: 1,857 equal; of the eleven others seven differ by the closed line's clock alone, three stood in one run only, one is that line); the packet's own choice retry was typed and the verify step followed to its end: the close then asks about the story, and where the story's decision is stored rejected the run's first step takes the story out and the release decision opens. One landed row of co_final_product_299_breaks.json (close-names-decide-command-while-merge-open) anchored again in its old alone, held; rows ORCH-2173-B1 and ORCH-2173-B2 held. THE WHOLE SUITE OF THE JOINED TREE 8b0f9ec62aaa20335f6cc20ba21177a7a5ec272f (co-final-product-250-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33108, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py (::close_rule's story line, ::hold_lines' docstring); next/tests/unit/test_co_final_product_250_round.py; next/tests/unit/co_final_product_250_breaks.json; next/tests/unit/co_final_product_299_breaks.json; U/.check/co-final-product-250-r3-report/"
+ },
+ {
+  "id": "co-final-product-250-r2-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "FIXED, TESTS ALONE, by the unit's third pass: one test asks ::_blocked_lines with no cycle for a verify run whose pass holds one low finding (the advisory key's line stands, no line of the reader) and one test asks the predicate ::_own_verify_unit with a child's detail (it answers none); rows co-final-product-250-r3-C2-1 and co-final-product-250-r3-C2-2 held. No line of state/surveys/packet.py moved ((H5) of the pass's ruling over (T2): the child-mark condition stays and is tested). THE WHOLE SUITE OF THE JOINED TREE 8b0f9ec62aaa20335f6cc20ba21177a7a5ec272f (co-final-product-250-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33108, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_250_round.py; next/tests/unit/co_final_product_250_breaks.json"
+ },
+ {
+  "id": "co-final-product-250-r3-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "FIXED, TESTS ALONE, in the third pass's second round (the first confirmer's entry, graded major by it: one comparison of the equality test compared the asking with itself). The story branch of ::test_the_hold_lines_equal_the_closes_on_every_branch keeps the real close's answer, asserts that the asking's story line stands once in it and names the descope command, and types that command through the landed helper; row ORCH-2173-B2 held. No product line moved. THE WHOLE SUITE OF THE JOINED TREE 8b0f9ec62aaa20335f6cc20ba21177a7a5ec272f (co-final-product-250-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33108, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_250_round.py; next/tests/unit/co_final_product_250_breaks.json"
+ },
+ {
+  "id": "ORCH-2203",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT FIXED BY THIS UNIT, BY ITS RULINGS (it changes no page): no page says what the stuck packet of the verify unit now says. One sentence for rewrite/spec/topics/human-stops.md or rewrite/spec/workflows/verify.md, by a spec call behind this unit's stacking, behind spec call co-final-spec-34 and round co-final-product-428; its rider stands in the join folder's for-leftovers/ and is placed at the stacking. THE WHOLE SUITE OF THE JOINED TREE 8b0f9ec62aaa20335f6cc20ba21177a7a5ec272f (co-final-product-250-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33108, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/topics/human-stops.md; rewrite/spec/workflows/verify.md; U/.orch/co-final-product-250-join/for-leftovers/"
+ }
+]
