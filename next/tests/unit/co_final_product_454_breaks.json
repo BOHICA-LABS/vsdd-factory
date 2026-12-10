@@ -1,0 +1,22 @@
+[
+ {
+  "id": "release-line-for-another-cycle-named-again",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "    for name, qualified, record in judged:\n        if takes and name != takes:",
+  "new": "    for name, qualified, record in judged:\n        if False:",
+  "tests": [
+   "tests/unit/test_co_final_product_454_round.py::test_the_line_names_the_cycle_the_steps_args_name"
+  ],
+  "why": "ORCH-2260 undone: the check names the stale decision of every open cycle again, and a line speaks of a decision the step typed as printed does not reach \u2014 the bare command takes the open cycle that is no hotfix (surveys.pick_cycle), while the walk's step carries the hotfix's id (routes.second_cycle): the unit test's count of one line fails."
+ },
+ {
+  "id": "release-line-cycle-spelling-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "    named_step = (f\"run /vsdd-factory:verify cycle={takes}\" if takes\n                  else \"run /vsdd-factory:verify\")",
+  "new": "    named_step = \"run /vsdd-factory:verify\"",
+  "tests": [
+   "tests/unit/test_co_final_product_454_round.py::test_the_line_names_the_cycle_the_steps_args_name"
+  ],
+  "why": "The line stops naming the cycle the step takes: the problem's step and the remedy are spelled bare again while the step carries a cycle, and the unit test that pins the --cycle spelling fails on the first line's tail and on the remedy."
+ }
+]

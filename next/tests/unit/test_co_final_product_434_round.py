@@ -60,11 +60,13 @@ kind.
 
 from __future__ import annotations
 
+import json
 import shutil
 import subprocess
 import time
 
 from tests.unit import survey_build_project as sbp
+from tests.unit import verdicts_rest_fixtures as support
 from tests.unit._fresh_repo import tenv  # noqa: F401 - tenv: stand-ins
 from tests.unit.hub_project import make_hub
 from tests.unit.test_fix_release_decision_ref import (
@@ -766,3 +768,123 @@ def test_a_standing_release_decision_is_named_never(tmp_path):
     _git(root, "branch", "-f", "release-line", newer)
     assert decision_status(root, "release@_standing") == "stale"
     assert [p for p in checks(root, _obj(), None) if p["code"] == CODE] == []
+
+
+# --------------------------------------------------------------------------
+# ORCH-2260: two cycles open. The walk serves the hotfix first and the
+# verify step carries its id in args.cycle; the line the check prints is
+# that cycle's alone and its step names it, for the bare command typed as
+# the line used to print it takes the open cycle that is no hotfix. The
+# world is built through the real doors: the hotfix opened by the critical
+# survey (the M5 route) beside the verify-ready product cycle, both cycles
+# closed by the real dispatcher's verify, and the refs moved after.
+
+
+def _close_a_cycle(root, monkeypatch, cycle, sha):
+    """One verify close of ``cycle`` through the real dispatcher at the head
+    ``sha``, the shape of _close_pr_cycle with the cycle named."""
+    sbp.gr_stand_in(monkeypatch, standing={
+        "ok": True, "error": "", "cycle": cycle, "sha": sha,
+        "base": "", "route": "standard", "required": (), "checks": {},
+        "out_of_date": [], "complete": True, "proven": ["prop-1"],
+        "flaky": [],
+    })
+    code, out, err = sbp.vsdd(root, "survey", "verify", "--cycle", cycle,
+                              "--json")
+    assert code == 0, (out, err)
+    run = json.loads(out)["run_id"]
+    support.store_pass(root, run, sha, "", workflow="verify",
+                       method="review-system",
+                       agent_type="vsdd-factory:adversary", pass_=1,
+                       name="review-adversary-l1-p1", findings=[])
+    support.use_rounds(monkeypatch, [{
+        "run": run, "round": 1, "sha": sha, "passed": True,
+        "findings": [], "needs": {"security": False, "ui": False},
+        "batches": 0, "holdout": {"seed": "", "contracts": {}},
+    }], workflow="release")
+    code, data, err = sbp.vsdd(root, "checkpoint", "verify", "--run", run,
+                               "--json")
+    assert code == 0, (data, err)
+    return data
+
+
+def test_two_open_cycles_the_line_names_the_cycle_the_step_takes(
+        tmp_path, monkeypatch):
+    from tests.unit import survey_upkeep_project as sup
+    from tests.unit.story_progress import STORY
+    from vsdd.config import load
+    from vsdd.state import worktrees
+    from vsdd.state.cycles import cycle_read
+    from vsdd.state.decisions import decision_status
+    from vsdd.state.locks import lock_release
+
+    hotfix = "hotfix-1.2.1"
+    # the product cycle verify-ready; the release the hotfix is cut from
+    root = _prepare(tmp_path, monkeypatch)
+    sup.released(root)
+    # the hotfix opens through the real survey by a critical request
+    code, out, err = sbp.vsdd(
+        root, "survey", "feature", "--severity", "critical",
+        "--request-uri", sbp.encode("the sign endpoint leaks memory"),
+        "--json", key=sbp.caller_key(root))
+    assert code == 0, (out, err)
+    assert json.loads(out)["cycle"] == hotfix, out
+    # its stopped run holds the lock; freed by the hand, as the product's
+    # own line tells the person to (vsdd lock release --force)
+    lock_release(root, force=True)
+    sbp.admit(root, hotfix, STORY)
+    sbp.deliver(root, hotfix, STORY)
+    _branch, head = worktrees.target_of(
+        root, load(root / ".factory" / "factory.toml"),
+        cycle_read(root, hotfix))
+    # the hotfix verified through the real dispatcher: the close binds its
+    # own branch; the product cycle stays ready for verify, no decision of
+    # its own yet
+    _close_a_cycle(root, monkeypatch, hotfix, head)
+    time.sleep(1.1)
+    # the integration branch moves on and the hotfix branch is advanced with
+    # the merge: the hotfix's release decision reads stale
+    _git(root, "-c", "user.email=t@example.invalid", "-c", "user.name=T",
+         "commit", "-q", "--allow-empty", "-m", "the next work lands")
+    newer = _git(root, "rev-parse", "HEAD")
+    _git(root, "branch", "-f", "hotfix/1.2.1", newer)
+    assert decision_status(root, f"release@{hotfix}") == "stale"
+
+    st = _status(root)
+    # the step the status names takes the hotfix: the walk serves it first
+    assert st["next"] == {"kind": "workflow", "command": "verify",
+                          "args": {"cycle": hotfix}}, st
+    # the line is the hotfix's and names its cycle in the step
+    lines = _stale_lines(st)
+    assert lines == [
+        f"the release decision is stale: refs/heads/{_branch} names "
+        f"{newer[:12]}, the cycle was verified at {head[:12]}: "
+        f"run /vsdd-factory:verify cycle={hotfix}"], st["problems"]
+    found = [p for p in st["problems"] if p["code"] == CODE][0]
+    assert found["fix"] == (
+        f"run /vsdd-factory:verify cycle={hotfix}: it verifies the cycle "
+        "again and opens the release decision anew at what the ref names")
+    # the step typed as the line prints it runs while the decision reads
+    # stale (the ruling's (T1) (d)): no line names a step the product
+    # refuses when typed. What is typed here is the clerk's door, whose
+    # own argument is the flag form; the slash step the line names takes
+    # the verifier's key=value word and is typed through the shipped
+    # verifier at
+    # test_co_final_product_454_round
+    # ::test_the_line_typed_runs_through_the_shipped_verifier.
+    sbp.gr_stand_in(monkeypatch, standing={
+        "ok": True, "error": "", "cycle": hotfix, "sha": newer,
+        "base": "", "route": "standard", "required": (), "checks": {},
+        "out_of_date": [], "complete": True, "proven": ["prop-1"],
+        "flaky": [],
+    })
+    time.sleep(1.1)
+    rcode, rout, rerr = sbp.vsdd(root, "survey", "verify", "--cycle", hotfix,
+                                 "--json")
+    assert rcode == 0, (rout, rerr)
+    # and the bare command the line used to name takes the cycle that is no
+    # hotfix: the reason the line names the cycle now
+    time.sleep(1.1)
+    bcode, bout, berr = sbp.vsdd(root, "survey", "verify", "--json")
+    assert bcode == 0, (bout, berr)
+    assert json.loads(bout)["cycle"] == CYCLE, bout

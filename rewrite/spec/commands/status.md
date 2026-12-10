@@ -59,7 +59,9 @@ and mounts nothing in an `unmounted` clone (`init` does); a mount on another bra
 with the terminal remedy (D11). The checks are the section table's core rows, 10 s each: `mount`, `records`,
 `validate`, `uncommitted`, `unpushed`, `lock`, `jobs`, `spikes`, `caps` (a record file past the byte limit its
 `[caps]` row sets), `unclassed`, `counts` (the deferred register, warned past the deferred-item row's `max_files` (40)), `commands`, `toolchain`, `release` (a `release` decision of an open cycle that reads stale, named only
-where the status's own next step is the verify workflow: the problem
+where the status's own next step is the verify workflow — with two cycles open the walk serves the hotfix
+first, and the line is then that cycle's alone, its step spelled `run /vsdd-factory:verify cycle=<id>`,
+the bare command taking the cycle that is no hotfix (ORCH-2260): the problem
 names the commit the cycle was verified at and, at a hub, the hub head the decision is measured by
 (RESOLUTIONS-hub.md P2), or, single project, the record's `ref` and the commit the ref names now; its
 remedy is `run /vsdd-factory:verify`, which takes an open cycle, so a closed cycle's decision is named

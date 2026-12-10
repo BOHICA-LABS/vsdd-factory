@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-454-C1-1",
+  "origin": "co-final-product-454, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py::_brief_next",
+  "problem": "THE NEXT LINE OF `vsdd status` DROPS THE CYCLE THE ROUTE'S STEP CARRIES. Already true on the base 160da15c; this round did not cause it, and the function is not on the round's lines (the round holds ::_check_release alone). Met while measuring ORCH-2260 on the unit's last mark 3b7da6ac, through the real dispatcher: with the hotfix open beside the verify-ready product cycle c-1 (the hotfix opened by the critical survey and verified, as the round's played test builds it), `vsdd status --json` answers next = {\"kind\": \"workflow\", \"command\": \"verify\", \"args\": {\"cycle\": \"hotfix-1.2.1\"}} (routes.second_cycle, Row 5), but the text report prints 'Next: /vsdd-factory:verify': _brief_next renders f\"/vsdd-factory:{command}\" and reads no args. Typed as printed, the bare workflow takes the open cycle that is no hotfix (surveys.pick_cycle: c-1), not the hotfix the route serves; the round's played test shows the bare `vsdd survey verify --json` taking c-1. The drive skill hands next.args to the workflow whole, so a driven run is not affected; a person who types the Next line is. Not on the path of ordinary use (two open cycles, one of them a hotfix).",
+  "proposed_resolution": "In status_checks.py::_brief_next, where next.kind is workflow and next.args holds a cycle, render the workflow's own argument word as the verify and release workflows read it (cycle=<id>, workflows/verify.js and workflows/release.js parseArgs; rewrite/spec/workflows/verify.md 'Arguments'): 'Next: /vsdd-factory:verify cycle=hotfix-1.2.1'. A step with no args renders as now. Test: a played two-cycle world (the 434 round's builder) whose text status holds that Next line, and a unit test of brief() with next.args.cycle set; break: drop the args read and both fail. Bring the status page (rewrite/spec/commands/status.md, the briefing's next line) level.",
+  "packages": ["W5"],
+  "on_slice_path": false
+ }
+]

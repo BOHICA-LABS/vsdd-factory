@@ -823,7 +823,21 @@ def _check_release(root, obj, inv) -> list[dict]:  # noqa: ARG001
     form (surveys.verify._binding_slip)
     (test_a_ref_git_cannot_resolve_reads_the_degraded_line), and at a hub
     whose head is measured the line names the hub head
-    (test_a_hub_names_the_hub_head)."""
+    (test_a_hub_names_the_hub_head).
+
+    With two cycles open the walk serves the hotfix first and the step
+    carries its id in ``args.cycle`` (:func:`routes.second_cycle`): the
+    line is then that cycle's alone, and its step names it —
+    ``run /vsdd-factory:verify cycle=<id>`` — for the bare command typed
+    as the line used to print it takes the open cycle that is no hotfix
+    (:func:`surveys.pick_cycle`), which is not always the cycle the line
+    spoke of (ORCH-2260, measured through the real dispatcher:
+    test_two_open_cycles_the_line_names_the_cycle_the_step_takes). The
+    step is the slash workflow, whose arguments are ``key=value`` words:
+    the verifier takes ``cycle=<id>`` and refuses any other word before
+    its first step (rewrite/spec/workflows/verify.md, "Any other word is
+    refused"; the flag spelling ``--cycle <id>`` is the clerk's
+    ``vsdd survey verify`` form, not the slash step's)."""
     from .cycles import cycle_read
     from .decisions import (_cycle_names, _decisions_dir, decision_status,
                             decisions_list)
@@ -839,11 +853,26 @@ def _check_release(root, obj, inv) -> list[dict]:  # noqa: ARG001
     if not (isinstance(step, dict) and step.get("kind") == "workflow"
             and step.get("command") == "verify"):
         return found
+    # ORCH-2260: with two cycles open the walk serves the hotfix first and
+    # every workflow answer carries its id in args.cycle
+    # (routes.second_cycle, Row 5; measured through the real dispatcher in
+    # the round's played test). The step takes that cycle, so the line is
+    # that cycle's alone and names it: typed as printed, the bare command
+    # takes the open cycle that is no hotfix (surveys.pick_cycle), which is
+    # not always the one the line speaks of. A step that names no cycle
+    # takes the walk's one cycle, and every stale decision is named, as
+    # before.
+    takes = ""
+    step_args = step.get("args")
+    if isinstance(step_args, dict):
+        takes = str(step_args.get("cycle", "") or "")
+    named_step = (f"run /vsdd-factory:verify cycle={takes}" if takes
+                  else "run /vsdd-factory:verify")
     # The check reads only what it judges (T3): the candidates come from
     # the release records' file names — the kind door's naming rule — and
     # each candidate's own cycle record is read; no record of another
     # cycle is parsed, and cycles_open is never taken over every cycle.
-    judged: list[tuple[str, dict]] = []
+    judged: list[tuple[str, str, dict]] = []
     for name in _cycle_names(root):
         directory = _decisions_dir(root, name)
         if not directory.is_dir():
@@ -857,8 +886,15 @@ def _check_release(root, obj, inv) -> list[dict]:  # noqa: ARG001
         own = cycle_read(root, name)
         if own is None or own.get("closed"):
             continue
-        judged.extend(decisions_list(root, cycle=name, kind="release"))
-    for qualified, record in judged:
+        listed = decisions_list(root, cycle=name, kind="release")
+        judged.extend((name, one, record) for one, record in listed)
+    for name, qualified, record in judged:
+        if takes and name != takes:
+            # the step takes another cycle: the walk's rows run for that
+            # one first, and this decision's line prints when the walk
+            # serves its own cycle — the route's line and the other
+            # problems name what comes first
+            continue
         if record.get("kind") != "release":
             continue
         if decision_status(root, qualified) != "stale":
@@ -875,8 +911,8 @@ def _check_release(root, obj, inv) -> list[dict]:  # noqa: ARG001
                     "release_decision_stale",
                     f"the release decision is stale: the hub head is "
                     f"{head[:12]}, the cycle was verified "
-                    f"at {verified[:12]}: run /vsdd-factory:verify",
-                    "run /vsdd-factory:verify: it verifies the cycle again "
+                    f"at {verified[:12]}: {named_step}",
+                    f"{named_step}: it verifies the cycle again "
                     "and opens the release decision anew at the hub head",
                 )
             )
@@ -892,8 +928,8 @@ def _check_release(root, obj, inv) -> list[dict]:  # noqa: ARG001
                 "release_decision_stale",
                 f"the release decision is stale: {ref} names "
                 f"{named[:12] or 'no commit'}{why}, the cycle was verified "
-                f"at {verified[:12]}: run /vsdd-factory:verify",
-                "run /vsdd-factory:verify: it verifies the cycle again and "
+                f"at {verified[:12]}: {named_step}",
+                f"{named_step}: it verifies the cycle again and "
                 "opens the release decision anew at what the ref names",
             )
         )
