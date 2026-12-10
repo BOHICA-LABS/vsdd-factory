@@ -1,0 +1,14 @@
+[
+ {
+  "id": "ORCH-2176",
+  "outcome": "not-fixed",
+  "what_was_done": "Class not closed. The asked part is built and holds: `cp -RL tools/sl1.py tools/c7.py` is in CP_LAST_SETTING_REFUSED, and the row c2-1-r-floor-dropped applied by hand in an export of the mark fails ::test_cp_s_last_link_setting_decides on that form (1 failed, 41 passed); run_breaks.py holds it. But R's floor is tested only where R stands AHEAD of the follow setting. This confirmer's own break of the same condition, in an export of the mark: the R branch's `floor = True` changed to `floor = floor or setting != \"follow\"` (R's floor only ahead of a follow). The 7 files of the line without tests/lint, through the queue, then give 1164 passed, 1 skipped. Read at function level (::_cp_keepers called directly, no hook form played), `-LR`, `-L -R` and `--dereference -R` answer keep on the mark and follow under that break. So `cp -LR tools/sl1.py tools/c7.py && echo x > tools/c7.py` would pass where the base (letters & {P,a,d,R}) refuses it: the forbidden direction. No cell of cells-425-own.json, cells-425-twins.json or cells-425-preserve.json holds an R behind a follow setting. The code is right today; only the guard is missing.",
+  "where": "next/tests/unit/test_co_final_product_425_round.py (CP_LAST_SETTING_REFUSED, ::test_cp_s_last_link_setting_decides); next/tests/unit/co_final_product_425_breaks.json"
+ },
+ {
+  "id": "co-final-product-425-C2-1",
+  "outcome": "not-fixed",
+  "what_was_done": "Parts (2) and (3) are fixed. (2): the plain cp is in CP_LAST_SETTING_PASSING, asserted for the rule alone and the whole registry, and the plain-cp carried twin has an entries=None assertion appended with none removed. Under a break that reads no setting as keep, 5 tests of the round fail, both of these among them. (3): the page now names the over-refusal of the floor's spellings and holds 13,076 bytes (12,932 on since, 12,970 on r2-1, limit 13,232); spec_lint reports 0 problems. Part (1) is fixed for `-L` only. The row c2-1-follow-never-overrides-keep and this confirmer's break of the -L assignment alone each fail ::test_cp_s_last_link_setting_decides on `cp --no-dereference -L`. But this confirmer's break of the `--dereference` assignment ALONE (`setting = setting or \"follow\"`) turns no test: the 7 files give 1164 passed, 1 skipped. Read at function level, `--no-dereference --dereference` and `--archive --dereference` answer follow on the mark and keep under that break. That is an over-refusal where cp follows. The row breaks both assignments together and is held by the -L form alone.",
+  "where": "next/tests/unit/test_co_final_product_425_round.py (CP_LAST_SETTING_PASSING); next/tests/unit/co_final_product_425_breaks.json"
+ }
+]

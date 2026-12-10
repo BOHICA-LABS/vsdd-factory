@@ -79,8 +79,8 @@
  {
   "id": "fsvt-typed-reading-dropped",
   "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
-  "old": "        found.extend(_read(seg, {}, at, plain))\n        for reading in readings:\n            found.extend(_read(seg, reading, at, plain))\n",
-  "new": "        if not readings:\n            found.extend(_read(seg, {}, at, plain))\n        for reading in readings:\n            found.extend(_read(seg, reading, at, plain))\n",
+  "old": "        found.extend(_read(seg, {}, at, plain, empty))\n        for reading in readings:\n            found.extend(_read(seg, reading, at, plain, empty))",
+  "new": "        if not readings:\n            found.extend(_read(seg, {}, at, plain, empty))\n        for reading in readings:\n            found.extend(_read(seg, reading, at, plain, empty))",
   "tests": [
    "tests/hooks/test_fix_shell_variable_targets.py::test_row[m-option-name]",
    "tests/hooks/test_fix_shell_variable_targets.py::test_monotone_bound_targets_only_grow"
@@ -362,8 +362,8 @@
  {
   "id": "fsvt-r2-mv-sources-dropped",
   "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
-  "old": "            if program == \"mv\":\n                _add(found, source, where)\n",
-  "new": "            if False:\n                _add(found, source, where)\n",
+  "old": "            if program == \"mv\":\n                _add(found, source, where, empty)",
+  "new": "            if False:\n                _add(found, source, where, empty)",
   "tests": [
    "tests/hooks/test_fix_shell_variable_targets.py::test_row[r2-m01]",
    "tests/hooks/test_fix_shell_variable_targets.py::test_row[m-option-name]"

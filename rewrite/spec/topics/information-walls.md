@@ -139,7 +139,24 @@ Linux has no `/.vol`):
   plain readable twin of the same command keeps its answer, and a link to a new name of the story's
   own stays allowed (ORCH-1792, the ruling (F-3)). A relative write to another name behind a maker
   whose name the reader cannot read is not refused, though the link may stand at that name
-  (ORCH-2093).
+  (ORCH-2093). The landing the clause holds moves with the link: a `mv`, and a `cp` that keeps the
+  links it reads, set it down at their destination, and the write behind the link is read behind
+  the name it stands at now (ORCH-2092). `cp`'s link-keeping is read from one setting, in
+  the order written — `-L`/`--dereference` set follow, `-P`, `-d`, `-a`, `--no-dereference`
+  and `--archive` set keep, the last one written wins — a recursion (`-r`, `-R`,
+  `--recursive`) keeps where none is written, and one of the base's four letters `P`, `a`,
+  `d`, `R` in a short word keeps the link whatever stands behind it: the floor's spellings
+  (`-PL` and its twins) are read as keeping the link where `cp` follows, so the wall
+  refuses more than `cp` keeps there, and never less (co-final-product-425-C2-1). A remover's operand that
+  names a made link by its closing separator (`rm -r link/`), a glob beneath a made link, and
+  `find`'s `-delete` over such a path resolve through the overlay as a write beneath the link
+  does: the remover is judged at the entries the link's target holds, and the glob is expanded
+  there — the glob expanded only where the write reader takes the word as a target, so a
+  read-only call through a made link keeps the answer the base holds it to
+  (co-final-product-425-C1-2). `find` reads its leading options (`-H`, `-L`, `-P`, and `-O`
+  with its level and `-D` with its debug classes) before its start points, and with `-L` or
+  `-H` a start point that is a made link is followed into its target, whose entries the
+  deletion empties (co-final-product-425-C1-5).
 - The output word of `patch` is a write target beside the operands the call keeps, in `-o <file>`,
   `-o<file>`, `--output <file>` and `--output=<file>`; the `.rej` companion file patch writes on its
   own is not read (ORCH-1793).
@@ -149,4 +166,12 @@ Linux has no `/.vol`):
   (`--max-lines`, `--eof`, `--replace`, `-e`, `-i`, `-l`) never take a separate word. An
   interpreter's own delete (`perl`'s `unlink`, python's `os.remove`) and an operand the wrapper
   takes from its standard input are not read, where the plain remover of the same file is refused
-  (ORCH-1700).
+  (ORCH-1700). A short option word of more than two characters is one word of its own: a word
+  whose every letter is a plain flag's is a plain flag (`-0r`, `-r0t`), and a cluster that ends in
+  a value-taking letter with its value written fused — the first letter a value letter among them
+  (`-n1`, `-P4`, `-i{}`, `-0n1`) — is that option with the rest of its word for the fused value;
+  the word after either is the program. A cluster that ends in a required-value letter with
+  nothing written after it (`-0n 1`, `-tn 1`) takes the word after it for that option's value,
+  and the word beside the program: one word is only a cluster whose value is written fused
+  (co-final-product-425-C1-1). A word no table knows is read both ways as before
+  (the ruling (Q4), co-final-product-357-r2-C1-1).

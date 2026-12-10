@@ -1,0 +1,26 @@
+[
+ {
+  "id": "ORCH-2176",
+  "outcome": "fixed",
+  "what_was_done": "Tests only; no product line moved. Added the R twin of the ruled -aL/-PL/-dL, `cp -RL tools/sl1.py tools/c7.py`, to CP_LAST_SETTING_REFUSED, so ::test_cp_s_last_link_setting_decides holds it refused create_only before `echo x > tools/c7.py`, the rule alone and the whole registry. Added the break row c2-1-r-floor-dropped to the unit's table (old: the `elif letter == \"R\":` branch with `floor = True`; new: the branch without it), tests ::test_cp_s_last_link_setting_decides. Measured red with run_breaks.py: the whole table answers 23 breaks, 23 held, 0 not held, 0 control failures; the new row held.",
+  "where": "next/tests/unit/test_co_final_product_425_round.py (::test_cp_s_last_link_setting_decides, CP_LAST_SETTING_REFUSED); next/tests/unit/co_final_product_425_breaks.json (row c2-1-r-floor-dropped)"
+ },
+ {
+  "id": "co-final-product-425-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "(1) Added `cp --no-dereference -L tools/sl1.py tools/c7.py` (the follow setting written after a long keep name) to CP_LAST_SETTING_PASSING, and added the break row c2-1-follow-never-overrides-keep, which encodes the confirmed break exactly: both follow assignments of ::_cp_keepers (for --dereference and for -L) read `setting = setting or \"follow\"`; measured red. (2) Added the plain `cp tools/sl1.py tools/c7.py` to CP_LAST_SETTING_PASSING, and appended an entries=None (whole-registry) assertion of the plain-cp carried twin in ::test_the_plain_cp_twin_of_the_carried_landing_passes, removing no assertion. (3) In the cp sentence of rewrite/spec/topics/information-walls.md, replaced 'is read as `cp` reads it' with 'is read from one setting' and the ending 'the write behind the copy lands where `cp` lands it' with words naming the over-refusal: the floor's spellings (`-PL` and its twins) are read as keeping the link where `cp` follows, so the wall refuses more than `cp` keeps there, and never less. Page 12,970 -> 13,076 bytes, inside the 13,232 limit; rewrite/tools/spec_lint.py answers 0 problems.",
+  "where": "next/tests/unit/test_co_final_product_425_round.py (::test_cp_s_last_link_setting_decides, ::test_the_plain_cp_twin_of_the_carried_landing_passes, CP_LAST_SETTING_PASSING); next/tests/unit/co_final_product_425_breaks.json (row c2-1-follow-never-overrides-keep); rewrite/spec/topics/information-walls.md (the cp sentence)"
+ },
+ {
+  "id": "co-final-product-425-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "In ::test_a_read_only_call_through_a_made_link_keeps_its_base_answer the second and third main-session forms now make the link in the command that reads through it: `ln -s .factory fx && ls fx/*` and `ln -s .factory fx && wc -l fx/*.toml`, played at co['root'], the rule alone and the whole registry, passing. Measured red: in a scratch clone with the row c1-2-globbed-through-reads-every-argument-again applied to hooks/writes.py and the test's devops forms and standalone cat form taken out, the test fails (1 failed, exit 1); unbroken the same test passes.",
+  "where": "next/tests/unit/test_co_final_product_425_round.py (::test_a_read_only_call_through_a_made_link_keeps_its_base_answer)"
+ },
+ {
+  "id": "co-final-product-425-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "(1) The row c1-5-word-behind-d-not-skipped's why now says what the break does: the word behind `-D` is read as a start point beside the real one, so the reader's start points differ from the plain spelling's, the guarded spellings keeping their refusal (`tools/t30/` is read still) and the round's test not failing; the round test was dropped from the row's tests and the reader-level test kept, tests/hooks/test_writes.py::test_find_s_leading_option_words_follow_and_hold_their_start_points. Measured again with run_breaks.py: the row is held (1 failed), the whole table 23/23 held. (2) The `#:` block above ::_cp_keepers, which documented no assignment and repeated the docstring after the two tables left, is now a plain `#` comment of three lines pointing at the docstring; a grep of every next/tests/**/*_breaks.json finds no row anchored on it. Comments on the pass's own lines only.",
+  "where": "next/tests/unit/co_final_product_425_breaks.json (row c1-5-word-behind-d-not-skipped); next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (the comment above ::_cp_keepers)"
+ }
+]

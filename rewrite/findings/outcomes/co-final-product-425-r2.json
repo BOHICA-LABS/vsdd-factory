@@ -1,0 +1,44 @@
+[
+ {
+  "id": "co-final-product-425-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "::_cp_keepers alone was rewritten as ruling (T1) words it, its comment and docstring beside it: cp's link setting is one setting read in the order written (a short word letter by letter, a long name by its name before '='); -L/--dereference set follow, -P, -d, -a, --no-dereference and --archive set keep, the last one written wins; where none is written the call keeps links exactly when it is recursive (-r, -R, --recursive); -H is read as not written; no --preserve word is read; and the base's four letters P, a, d, R in a short word keep the link whatever stands behind them (the floor, so no cell of cp's class moved from refused to passed). The ordered reading is written INSIDE ::_cp_keepers; no helper was added. The two tables _CP_KEEP_LETTERS and _CP_KEEP_LONGS went (referenced nowhere else; ::_link_made and ::carried_unread go on calling the one function and moved no line). Tests added to next/tests/unit/test_co_final_product_425_round.py: test_cp_s_last_link_setting_decides (the ruled refused spellings -La, -LP, -L -P, -Ld, -L -a, -L -d, --dereference -P, -L --no-dereference, -L --archive, -aL, -PL, -dL, -R, -P, -d, -a, -dp, -Pv, -rP, --preserve=links -R, --preserve=all -R, and the passing plain cp, -v, -L, --dereference, -rL, -Lr, --dereference -r, --preserve=mode, --preserve=links, --preserve=all, --preserve=links,all, each through the real hook entry for devops in the create-only world, the rule alone and the whole registry) and test_a_link_keeping_cp_carries_the_landing_at_its_spelling (the carried twins cp -LP and cp -PL behind a link made in /tmp, with a readable absolute source and with an unread one, refused create_only, the {wt} placeholder substituted as the report's probe substitutes it). Break rows added to next/tests/unit/co_final_product_425_breaks.json: c2-1-order-of-the-words-unread (the early return put back), c2-1-dereference-name-dropped, c2-1-no-dereference-read-as-no-setting, c2-1-recursion-read-behind-a-follow-setting, c2-1-floor-letters-dropped, each measured red by the breaks run (21/21 held, 0 not held). The sentence on cp in rewrite/spec/topics/information-walls.md now says the rule (T6); the page went 12932 to 12970 bytes.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py ::_cp_keepers; next/tests/unit/test_co_final_product_425_round.py::test_cp_s_last_link_setting_decides, ::test_a_link_keeping_cp_carries_the_landing_at_its_spelling; next/tests/unit/co_final_product_425_breaks.json rows c2-1-*; rewrite/spec/topics/information-walls.md"
+ },
+ {
+  "id": "ORCH-2176",
+  "outcome": "fixed",
+  "what_was_done": "Closed by the floor of (T1), as the ruling directs: wherever one of the letters P, a, d or R stands in a short word the call keeps links as on the base, so cp -aL, cp -PL, cp -dL and the carried cp -PL behind a link made in /tmp answer [10, write-scopes/create_only] again, the rule alone and the whole registry, asserted in the round's test file. No cell of cp's class moved from refused to passed (bound (B)(2): the full line and the table's 21 rows are green against the new text).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py ::_cp_keepers (floor); next/tests/unit/test_co_final_product_425_round.py::test_cp_s_last_link_setting_decides, ::test_a_link_keeping_cp_carries_the_landing_at_its_spelling"
+ },
+ {
+  "id": "ORCH-2175",
+  "outcome": "fixed",
+  "what_was_done": "Closed by (T1) with (Q5) way (i): the round's own --preserve reading left, and no --preserve word is read at all now; cp --preserve=mode, --preserve=links, --preserve=all and --preserve=links,all answer 0 as on the base again, while --preserve=links -R and --preserve=all -R stay refused by their recursion (the passing and refused halves of test_cp_s_last_link_setting_decides). The page's --preserve words and the sentence 'a dereferencing -L/--dereference keep no link' left information-walls.md as (T6) directs (0 occurrences remain). The re-made row c1-3-preserve-read-with-any-value now holds the condition 'a preserve word read as a keeper'.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py ::_cp_keepers; next/tests/unit/test_co_final_product_425_round.py::test_cp_s_last_link_setting_decides; next/tests/unit/co_final_product_425_breaks.json row c1-3-preserve-read-with-any-value; rewrite/spec/topics/information-walls.md"
+ },
+ {
+  "id": "co-final-product-425-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "Closed by (T2)'s rows: the two guards the second confirmer measured untested are anchored again on the lines the (T1) rewrite made, each measured red through the queue. c1-3-preserve-read-with-any-value now breaks the 'a preserve word is no setting' condition (its break makes cp --preserve=mode refused and test_the_dereferencing_cp_spellings_pass red), and c1-3-dereference-keeps-none-unread now breaks the follow-letter branch (its break makes cp -rL refused and test_the_dereferencing_cp_spellings_pass and test_cp_s_last_link_setting_decides red). No other row of the table moved.",
+  "where": "next/tests/unit/co_final_product_425_breaks.json rows c1-3-preserve-read-with-any-value and c1-3-dereference-keeps-none-unread; next/plugins/vsdd-factory/py/vsdd/hooks/writes.py ::_cp_keepers"
+ },
+ {
+  "id": "co-final-product-425-C1-5",
+  "outcome": "fixed",
+  "what_was_done": "Tests alone, per (T3) way (i): no line of ::_find_leading or ::_is_leading_option moved. Appended to next/tests/unit/test_co_final_product_425_round.py::test_find_s_leading_option_words_hold_their_start_points (behind ln -s ../tally tools/t30, find -H tools/t30 -delete, find -O3 tools/t30/ -delete and find -D tree tools/t30/ -delete refused create_only by the write rule alone and by the whole registry) and to next/tests/hooks/test_writes.py::test_find_s_leading_option_words_follow_and_hold_their_start_points (at reader level -H reads the link's target and its entries as -L does, the attached -O3/-D tree words leave the start points standing, and find -P . -name '*.pyc' -delete keeps its answer). Three rows added, each measured red: c1-5-h-out-of-the-follow-set (-H out of the follow set), c1-5-word-behind-d-not-skipped (the word behind -D not skipped), c1-5-attached-o-and-d-clause-off (the attached -O and -D clause off). find -- <a made link>/ -delete is left as found, its row the close-out's after 1.0.",
+  "where": "next/tests/unit/test_co_final_product_425_round.py::test_find_s_leading_option_words_hold_their_start_points; next/tests/hooks/test_writes.py::test_find_s_leading_option_words_follow_and_hold_their_start_points; next/tests/unit/co_final_product_425_breaks.json rows c1-5-h-out-of-the-follow-set, c1-5-word-behind-d-not-skipped, c1-5-attached-o-and-d-clause-off"
+ },
+ {
+  "id": "co-final-product-425-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "Tests alone, per (T4): the round's helper ::_ask takes the place it asks from (a place parameter; the worktree as before when none is given). The main session's ln -s .factory fx && cat fx/*, ls fx/* and wc -l fx/*.toml are played at the project's root and pass (the rule alone and the whole registry), and ln -s .factory fx && rm -rf fx/* beside them is refused naming write-scopes/shell_state_write. The test is measured red under the row c1-2-globbed-through-reads-every-argument-again: with that row applied, the main session's three read forms at the root answer [10, write-scopes/shell_state_write] and the passing assertions fail, as the second confirmer measured.",
+  "where": "next/tests/unit/test_co_final_product_425_round.py::_ask, ::test_a_read_only_call_through_a_made_link_keeps_its_base_answer"
+ },
+ {
+  "id": "co-final-product-425-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "Nothing to build, per the orchestrating session's notes: (T5) keeps both rows of next/tests/hooks/fix_shell_variable_targets_breaks.json as anchored and the pass's record names them. The table stands on the unit's lines by the path line of the orchestrating session; the rows fsvt-typed-reading-dropped (anchored in writes.py ::_targets) and fsvt-r2-mv-sources-dropped (anchored in writes.py ::_copy_like) stand once each and were changed by neither this pass nor its outcome (they lie outside ::_cp_keepers, whose lines alone the pass rewrote). The tests that prove them (test_monotone_bound_targets_only_grow, test_row[r2-m01]) pass in this pass's measured line.",
+  "where": "next/tests/hooks/fix_shell_variable_targets_breaks.json rows fsvt-typed-reading-dropped and fsvt-r2-mv-sources-dropped (named, not changed); next/tests/hooks/test_fix_shell_variable_targets.py"
+ }
+]

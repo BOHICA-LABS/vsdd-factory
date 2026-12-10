@@ -1,0 +1,32 @@
+[
+ {
+  "id": "co-final-product-425-C2-1",
+  "origin": "co-final-product-425, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "problem": "Caused by the fix of co-final-product-425-C1-3: the wall is now WEAKER THAN ITS BASE. ::_cp_keepers answers False whenever -L or --dereference stands anywhere in the call (`if \"L\" in letters or \"dereference\" in longs: return False`). GNU cp reads -L, -P, -d, -a, --dereference, --no-dereference and --archive as ONE setting, and the last one written wins. Measured with /bin/cp (coreutils 9.4) on this worker: `cp -La link copy`, -LP, `-L -P`, -Ld, `-L -a`, `-L -d`, `--dereference -P`, `-L --no-dereference` and `-L --archive` leave the copy a symbolic link. `-aL`, -PL, -dL, -rL, -Lr and -L make a regular file. Measured through the real hook for devops in the create-only world, rule alone and whole registry, base 1dbff9ff against the mark b52e0105: `cp -La tools/sl1.py tools/c7.py && echo x > tools/c7.py`, and the same with -LP, `-L -P`, -Ld, `-L -a`, `-L -d` and `--dereference -P`, answer [10, write-scopes/create_only] on the base and [0] on the mark. Each copies the standing link as a link, and the write lands on the base's tally/units.py. `-L --no-dereference` and `-L --archive` answer [0] on both trees (open since the base). The carried twin `ln -s \"$PWD/tally/units.py\" /tmp/l6 && cp -LP /tmp/l6 tools/m6.py && echo x > tools/m6.py` (and -La) answers [0] on the mark. The spec sentence the fix wrote (\"a dereferencing -L/--dereference keep no link\") says what the code does, not what cp does. The round's rulings forbid joining a wall weaker than its base. The over-refusals C1-3 cured stay cured.",
+  "proposed_resolution": "In ::_cp_keepers, read the dereference setting in the order of the words: walk the option words left to right, a cluster letter by letter, a long name by its name before '='. -L and --dereference set follow; -P, -d, -a, --no-dereference and --archive set keep. -H, which follows a command-line link, sets follow for the operand. The call keeps links when the last setting is keep, or when no setting stands and the call is recursive (-r, -R, --recursive) or names links or all in a --preserve value. carried_unread and ::_link_made keep calling this one function. Rewrite the sentence in rewrite/spec/topics/information-walls.md: the last of these options wins. Tests in next/tests/unit/test_co_final_product_425_round.py: the nine keep-last spellings above, each followed by `echo x > tools/c7.py`, are refused create_only for devops (rule alone and whole registry), and so is the carried twin with -LP. These pass: -aL, -PL, -dL, -rL, -Lr, `--dereference -r`, --preserve=mode. `cp --preserve=all -R` stays refused. The last two carry C1-3's untested parts. Break row in next/tests/unit/co_final_product_425_breaks.json: -L read as no keeper wherever it stands (the current early return put back).",
+  "packages": ["H2"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-425-C2-2",
+  "origin": "co-final-product-425, confirmation",
+  "severity": "major",
+  "where": "next/tests/hooks/fix_shell_variable_targets_breaks.json",
+  "problem": "The second fix pass changed a file outside the round's lines, and its account does not report it. No line of co-final-product-425 in rewrite/plans/widen/wave-3/paths.txt names next/tests/hooks/fix_shell_variable_targets_breaks.json, a landed table of another unit. `git diff 18490565 b52e0105` shows its two rows fsvt-typed-reading-dropped and fsvt-r2-mv-sources-dropped anchored again: `old` and `new` gain the new `empty` argument, and id, why and tests stand. The fixer's account and rewrite/findings/outcomes/co-final-product-425-2.json name the re-anchored rows of the 425 table only. The round's rulings say that a row of a table not on the lines that a wording would leave unable to apply is a stop for that wording: keep the anchored text standing, or name the row and its table in the return. The change itself is sound. Each re-anchored `old` stands exactly once in the mark's writes.py; all 335 rows of the tree's tables on writes.py and write_scopes.py apply once. Both rows are red on their tests, through the queue in a scratch export of the mark (test_monotone_bound_targets_only_grow and test_row[r2-m01] fail).",
+  "proposed_resolution": "The orchestrating session, at the join, puts next/tests/hooks/fix_shell_variable_targets_breaks.json on the round's lines for these two rows' `old` and `new` alone and records it. Otherwise the next pass keeps the anchored text `found.extend(_read(seg, {}, at, plain))` and `_add(found, source, where)` standing in ::_targets and ::_copy_like and gives `empty` by another way. The next pass's return names the table and both rows either way.",
+  "packages": ["H2"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-425-C2-3",
+  "origin": "co-final-product-425, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_425_round.py",
+  "problem": "The main-session part of C1-2 stands where it cannot fail. test_a_read_only_call_through_a_made_link_keeps_its_base_answer plays `ln -s .factory fx && cat fx/*` for main with the cwd at the story's worktree (::_ask sets payload['cwd'] = co['wt']). The worktree holds no .factory, so `fx/*` expands to nothing there through any overlay. With the row c1-2-globbed-through-reads-every-argument-again applied in a scratch export of the mark, the three forms of the finding answer [10, write-scopes/shell_state_write] for main at the project root. They answer [0] for the rule alone at the worktree, which is where the test plays. The test goes red on that break only through its devops forms. The code is right: on the mark, the three forms answer [0] at the root, and `ln -s .factory fx && rm -rf fx/*` is refused shell_state_write there.",
+  "proposed_resolution": "In test_co_final_product_425_round.py, give ::_ask a place argument and play the main session's `ln -s .factory fx && cat fx/*`, `ls fx/*` and `wc -l fx/*.toml` at co['root'], the rule alone. `ln -s .factory fx && rm -rf fx/*` is refused shell_state_write beside them. Measure the test red under c1-2-globbed-through-reads-every-argument-again with the devops forms taken out of the run.",
+  "packages": ["H2"],
+  "on_slice_path": false
+ }
+]

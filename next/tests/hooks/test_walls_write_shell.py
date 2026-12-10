@@ -674,3 +674,41 @@ def test_every_branch_of_the_walk_keeps_its_refusal(story, label, command):
     assert code == 10, (label, err)
     assert "write-scopes/" in err, (label, err)
 
+
+
+def test_xargs_words_that_are_one_word_are_read_one_way(story):
+    """The ``xargs`` option words that are one word of their own — the fused
+    spellings and the plain-flag clusters of the ruling (Q4) — read one way:
+    before ``echo rm <file>`` the call ``xargs`` runs is ``echo`` and the
+    state file stands, and before the plain remover the remover is refused;
+    a word no table knows is read both ways as before, its separate-value
+    reading refused beside the flag reading (the ruling (Q4),
+    co-final-product-357-r2-C1-1)."""
+    for word in ("-n1", "-P4", "-i{}", "-0r", "-0n1"):
+        _allowed(story.root,
+                 f"echo a | xargs {word} echo rm .factory/factory.toml")
+        code, _out, err = _run(
+            story.root, f"echo a | xargs {word} rm .factory/factory.toml")
+        assert code == 10, (word, err)
+        assert "write-scopes/shell_state_write" in err, (word, err)
+    for word in ("-Z", "--unknown-long"):
+        code, _out, err = _run(
+            story.root,
+            f"echo a | xargs {word} echo rm .factory/factory.toml")
+        assert code == 10, (word, err)
+        assert "write-scopes/shell_state_write" in err, (word, err)
+
+
+def test_xargs_split_clusters_take_their_value_from_the_next_word(story):
+    """A cluster that ends in a required-value letter with nothing written
+    after it takes that option's value from the word after it, and the word
+    beside is the program: the remover behind it is refused as the plain
+    one, and before ``echo rm`` the state file stands
+    (co-final-product-425-C1-1)."""
+    for words in ("-0n 1", "-rn 1", "-tn 1", "-r0n 1"):
+        _allowed(story.root,
+                 f"echo a | xargs {words} echo rm .factory/factory.toml")
+        code, _out, err = _run(
+            story.root, f"echo a | xargs {words} rm .factory/factory.toml")
+        assert code == 10, (words, err)
+        assert "write-scopes/shell_state_write" in err, (words, err)

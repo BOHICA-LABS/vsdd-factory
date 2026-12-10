@@ -1,0 +1,14 @@
+[
+ {
+  "id": "co-final-product-425-C1-3",
+  "outcome": "not-fixed",
+  "what_was_done": "The over-refusals the finding names are gone: through the real hook, devops in the create-only world, rule alone and whole registry, `cp --preserve=mode tools/sl1.py tools/c7.py && echo x > tools/c7.py` and `cp -rL ...` answer [0], while `cp --preserve=links -R`, `cp -r`, `cp --archive` and `cp -P` stay [10, write-scopes/create_only]; the rows c1-3-preserve-read-with-any-value and c1-3-dereference-keeps-none-unread are red. Two parts of the finding have no test that fails on their break, measured in a scratch export of the mark through the queue (the round's whole test file, 39 passed under each): `if \"L\" in letters or \"dereference\" in longs:` cut to `if \"L\" in letters:` (the --dereference part), and `if \"links\" in values or \"all\" in values:` cut to `if \"links\" in values:` (the `all` part). And the reading of -L the fix made is order-blind and makes the wall weaker than its base: new entry co-final-product-425-C2-1, whose fix rewrites this function and whose tests carry these two parts.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py::_cp_keepers; next/tests/unit/test_co_final_product_425_round.py"
+ },
+ {
+  "id": "co-final-product-425-C1-5",
+  "outcome": "not-fixed",
+  "what_was_done": "The two forms the finding names are refused [10, write-scopes/create_only] by write-scopes alone and by the whole registry (`find -P tools/t30/ -delete`, `find -L tools/t30 -delete` behind `ln -s ../tally tools/t30`), `find -P . -name '*.pyc' -delete` keeps [0], and the row c1-5-find-leading-options-not-skipped is red. But three guards of the fix have no test that fails on their break (each measured green in a scratch export of the mark through the queue, the round's test file and tests/hooks/test_writes.py, 59 passed): -H dropped from the follow set (`follows = follows or word == \"-L\"`), -D's word not skipped (`index += 1`), and the attached -O<level> and -D<list> clause (`return False`); the play shows them working today (`find -H tools/t30 -delete`, `find -O3 tools/t30/ -delete`, `find -D tree tools/t30/ -delete` refused). And the class is not closed: GNU find (findutils 4.9.0 on this worker) ends its leading words at `--` (`/usr/bin/find -- lnk/ -print` lists the link's target folder and its entries), and `ln -s ../tally tools/t30 && find -- tools/t30/ -delete` answers [0] for devops through write-scopes alone on the base and on the mark (the whole registry refuses it by bash-destructive/worktree_delete on both).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py::_find_leading, ::_is_leading_option; next/tests/unit/test_co_final_product_425_round.py, next/tests/hooks/test_writes.py"
+ }
+]

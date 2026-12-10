@@ -1,0 +1,8 @@
+[
+ {
+  "id": "co-final-product-425-r2-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "WORDS ALONE, by the fork of the orchestrating session that took the report of the pass co-final-product-425-r2 (19:40 on 2026-12-09), under the mark co-final-product-425-r2-words: the docstring of ::_cp_keepers said two things that were not so. (1) Its last clause read `so the reading never answers keep nowhere where the base answered keep`; it now reads `so the reading never answers follow where the base answered keep`, which is the floor's rule. (2) It opened with `the link setting read as cp reads it`, the over-claim the pass took out of the limits page; it now says the setting is read in the order written, and names the floor's four spellings (-PL, -aL, -dL, -RL) as the place where the reading answers keep while cp follows: the wall refuses more than cp keeps there and never less. No line of code moved: the file's syntax tree without docstrings is equal before and after, and every break row of every table anchored on the file stands exactly once (243 rows).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py::_cp_keepers (docstring)"
+ }
+]

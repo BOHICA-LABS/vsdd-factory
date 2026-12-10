@@ -18,8 +18,8 @@
  {
   "id": "orch-1793-patch-output-word-unread",
   "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
-  "old": "        for _name, value in _option_pairs(args, (\"-o\", \"--output\")):\n            if value:\n                _add(found, value, where)",
-  "new": "        for _name, value in _option_pairs(args, (\"-o\", \"--output\")):\n            if False:  # the output word is read no more (ORCH-1793 broken)\n                _add(found, value, where)",
+  "old": "        for _name, value in _option_pairs(args, (\"-o\", \"--output\")):\n            if value:\n                add(value)",
+  "new": "        for _name, value in _option_pairs(args, (\"-o\", \"--output\")):\n            if False:  # the output word is read no more (ORCH-1793 broken)\n                add(value)",
   "tests": [
    "tests/unit/test_co_final_product_357_round.py::test_patchs_output_word_is_a_write_target[fused]",
    "tests/unit/test_co_final_product_357_round.py::test_patchs_output_word_is_a_write_target[long_equals]",
@@ -135,8 +135,8 @@
  {
   "id": "c1-2-wrapper-redirects-lost",
   "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
-  "old": "            wrapped_found.extend(_read(wrapped, names, where, plain))\n        return _clean(found[:mark] + wrapped_found)",
-  "new": "            return _read(wrapped, names, where, plain)  # the segment's own redirect targets are lost (C1-2 broken)",
+  "old": "            wrapped_found.extend(_read(wrapped, names, where, plain, empty))\n        return _clean(found[:mark] + wrapped_found)",
+  "new": "            return _read(wrapped, names, where, plain, empty)  # the segment's own redirect targets are lost (C1-2 broken)",
   "tests": [
    "tests/unit/test_co_final_product_357_round.py::test_the_wrappers_redirect_targets_are_judged",
    "tests/unit/test_co_final_product_357_round.py::test_the_reader_gives_both_targets_of_the_wrapper"

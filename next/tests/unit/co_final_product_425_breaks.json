@@ -1,0 +1,269 @@
+[
+ {
+  "id": "orch-2092-a-closing-separator-children-unjudged",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "            if not under and folder_question and _empties_folder(program, args):\n                # a remover's operand that names the folder by its closing",
+  "new": "            if False and folder_question and _empties_folder(program, args):\n                # a remover's operand that names the folder by its closing",
+  "tests": [
+   "tests/unit/test_co_final_product_425_round.py::test_a_remover_through_a_made_link_by_its_closing_separator",
+   "tests/hooks/test_writes.py::test_a_remover_s_closing_separator_resolves_through_the_overlay"
+  ],
+  "why": "a remover's operand that names a made link by its closing separator is read beneath the link's target only when the folder's entries are judged beside it (ORCH-2092's (A)); with the reading out, `ln -s ../tally tools/t30 && rm -r tools/t30/` passes for devops where the wall refuses it"
+ },
+ {
+  "id": "orch-2092-a-glob-beneath-a-made-link-unread",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    out.extend(_globbed_through(seg, links, empty))",
+  "new": "    pass  # the glob beneath a made link stays unexpanded (ORCH-2092 broken)",
+  "tests": [
+   "tests/unit/test_co_final_product_425_round.py::test_a_remover_through_a_made_link_by_its_closing_separator",
+   "tests/hooks/test_writes.py::test_a_remover_s_closing_separator_resolves_through_the_overlay"
+  ],
+  "why": "a glob beneath a made link is expanded at the link's target, the disk holding no entry at the landing (ORCH-2092's (A)); with the pass out, `ln -s ../tally tools/t30 && rm -rf tools/t30/*` passes for devops where the wall refuses it"
+ },
+ {
+  "id": "orch-2092-carried-unread-landing-unfollowed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+  "old": "    landings = (*landings, *_carried_before(ctx, segment))",
+  "new": "    landings = tuple(landings)  # a carried landing is unfollowed (ORCH-2092's (C) broken)",
+  "tests": [
+   "tests/unit/test_co_final_product_425_round.py::test_an_unread_landing_carried_by_mv_or_cp_p_is_refused_at_its_goal"
+  ],
+  "why": "the landing of an unread link maker moves with the link a `mv` or a link-keeping `cp` carries, and the write behind the new name is refused (ORCH-2092's (C)); with the carrying out, `ln -s \"$PWD/tally/units.py\" /tmp/l6 && mv /tmp/l6 tools/m6.py && echo x > tools/m6.py` passes for devops where the wall refuses it"
+ },
+ {
+  "id": "r2-c1-1-q4-fused-words-read-both-ways",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    elif len(word) > 2 and _xargs_short_word(word) is not None:\n        _walk_xargs(tail, out, doubled)                  # one word: the word after it is the program\n        return",
+  "new": "    elif False and len(word) > 2 and _xargs_short_word(word) is not None:\n        _walk_xargs(tail, out, doubled)                  # one word: the word after it is the program\n        return",
+  "tests": [
+   "tests/unit/test_co_final_product_425_round.py::test_a_fused_or_clustered_xargs_word_is_read_one_way",
+   "tests/hooks/test_writes.py::test_a_fused_or_clustered_xargs_word_is_one_word",
+   "tests/hooks/test_walls_write_shell.py::test_xargs_words_that_are_one_word_are_read_one_way"
+  ],
+  "why": "a short option word of more than two characters whose letters the tables know is one word, the word after it the program (the ruling (Q4), co-final-product-357-r2-C1-1); read both ways again, `echo a | xargs -n1 echo rm tally/units.py` is refused for devops where the base refuses nothing"
+ },
+ {
+  "id": "c1-1-split-value-from-next-word-unread",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    if body[index] in _XARGS_VALUE_SHORTS:\n        return \"fused\" if index + 1 < len(body) else \"split\"",
+  "new": "    if body[index] in _XARGS_VALUE_SHORTS:\n        return \"fused\"  # the value need not follow: the split reading is gone (C1-1 broken)",
+  "tests": [
+   "tests/unit/test_co_final_product_425_round.py::test_a_split_cluster_takes_its_value_from_the_next_word[-0n 1]",
+   "tests/hooks/test_writes.py::test_a_split_xargs_cluster_reads_its_value_word",
+   "tests/hooks/test_walls_write_shell.py::test_xargs_split_clusters_take_their_value_from_the_next_word"
+  ],
+  "why": "a cluster that ends in a required-value letter with nothing written after it takes its value from the word after it, the word beside the program (co-final-product-425-C1-1); with the condition dropped, `echo a | xargs -0n 1 rm tally/units.py` is read with `1` for the program and passes for devops where the base refuses it"
+ },
+ {
+  "id": "c1-2-globbed-through-reads-every-argument-again",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    for raw in (empty if empty is not None\n                else (*seg.args, *(redirect.target for redirect in seg.redirects))):",
+  "new": "    for raw in (*seg.args, *(redirect.target for redirect in seg.redirects)):",
+  "tests": [
+   "tests/unit/test_co_final_product_425_round.py::test_a_read_only_call_through_a_made_link_keeps_its_base_answer",
+   "tests/unit/test_co_final_product_425_round.py::test_a_remover_through_a_made_link_by_its_closing_separator"
+  ],
+  "why": "the overlay expands beneath a made link only the glob words the write reader takes as targets (co-final-product-425-C1-2); reading every argument again, `ln -s ../tally tools/t30 && cat tools/t30/*` is refused for devops where the base refuses nothing"
+ },
+ {
+  "id": "c1-3-preserve-read-with-any-value",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        if word.startswith(\"--\"):\n            name = word[2:].split(\"=\", 1)[0]\n            if name == \"dereference\":",
+  "new": "        if word.startswith(\"--\"):\n            name = word[2:].split(\"=\", 1)[0]\n            if name == \"preserve\":\n                setting = \"keep\"  # any preserve value reads a keeper (broken)\n            if name == \"dereference\":",
+  "tests": [
+   "tests/unit/test_co_final_product_425_round.py::test_the_dereferencing_cp_spellings_pass",
+   "tests/unit/test_co_final_product_425_round.py::test_cp_s_last_link_setting_decides"
+  ],
+  "why": "no `--preserve` word is a setting of cp's link reading (co-final-product-425-C2-1, formerly co-final-product-425-C1-3); read as a keeper, `cp --preserve=mode tools/sl1.py tools/c7.py && echo x > tools/c7.py` is refused for devops where the base refuses nothing"
+ },
+ {
+  "id": "c1-3-dereference-keeps-none-unread",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "                if letter == \"L\":\n                    setting = \"follow\"",
+  "new": "                if letter == \"L\":\n                    pass  # the follow letter reads no setting (broken)",
+  "tests": [
+   "tests/unit/test_co_final_product_425_round.py::test_the_dereferencing_cp_spellings_pass",
+   "tests/unit/test_co_final_product_425_round.py::test_cp_s_last_link_setting_decides"
+  ],
+  "why": "`-L`/`--dereference` set the follow side of cp's one link setting (co-final-product-425-C2-1, formerly co-final-product-425-C1-3); with the letter dropped, `cp -rL tools/sl1.py tools/c7.py && echo x > tools/c7.py` is refused for devops where the base refuses nothing"
+ },
+ {
+  "id": "c1-4-carried-unread-keeper-condition-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        if program not in (\"mv\", \"cp\") or (program == \"cp\"\n                                           and not _cp_keepers(args)):\n            return ()",
+  "new": "        if program not in (\"mv\", \"cp\"):\n            return ()  # the keeper condition is gone (C1-4 broken)",
+  "tests": [
+   "tests/unit/test_co_final_product_425_round.py::test_the_plain_cp_twin_of_the_carried_landing_passes"
+  ],
+  "why": "only a `cp` that keeps the links it reads carries an unread landing, for a plain `cp` dereferences (co-final-product-425-C1-4); with the condition gone, the plain twin `ln -s \"$PWD/tally/units.py\" /tmp/l6 && cp /tmp/l6 tools/m6.py && echo x > tools/m6.py` is refused for devops where the base refuses nothing"
+ },
+ {
+  "id": "c1-4-link-made-keeper-table-cut-short",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        keeper = _cp_keepers(args)",
+  "new": "        keeper = bool(letters & {\"P\", \"a\", \"d\", \"R\"})  # the table cut short (C1-4 broken)",
+  "tests": [
+   "tests/unit/test_co_final_product_425_round.py::test_cp_s_link_keeping_spellings_are_read_from_the_one_table"
+  ],
+  "why": "the link maker reads its keeper letters from the one table of `_cp_keepers` (co-final-product-425-C1-4); cut short, `cp -r tools/sl1.py tools/c7.py && echo x > tools/c7.py` keeps no link and passes for devops where the wall refuses it"
+ },
+ {
+  "id": "c1-4-find-delete-branch-disabled",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    if program == \"find\" and \"-delete\" in args:",
+  "new": "    if False and program == \"find\" and \"-delete\" in args:",
+  "tests": [
+   "tests/hooks/test_writes.py::test_find_s_delete_reads_its_start_points",
+   "tests/unit/test_co_final_product_425_round.py::test_a_remover_through_a_made_link_by_its_closing_separator"
+  ],
+  "why": "`find` removes what it names when `-delete` stands, the start points removal targets (co-final-product-425-C1-4); with the branch out, `ln -s ../tally tools/t30 && find tools/t30/ -delete` is read with no removal target and passes for devops where the wall refuses it"
+ },
+ {
+  "id": "c1-4-empties-folder-find-clause-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    return program in _FOLDER_EMPTYING or (program == \"find\"\n                                           and \"-delete\" in args)",
+  "new": "    return program in _FOLDER_EMPTYING  # the find clause is dropped (C1-4 broken)",
+  "tests": [
+   "tests/hooks/test_writes.py::test_find_s_delete_reads_its_start_points",
+   "tests/unit/test_co_final_product_425_round.py::test_a_remover_through_a_made_link_by_its_closing_separator"
+  ],
+  "why": "a closing-separator operand empties the folder for `find -delete` beside the removers (co-final-product-425-C1-4); with the clause dropped, the entries of the target are no longer judged and `find tools/t30/ -delete` through the made link loses its refusal"
+ },
+ {
+  "id": "c1-5-find-leading-options-not-skipped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        if _is_leading_option(word):\n            follows = follows or word in (\"-H\", \"-L\")\n            index += 2 if word in (\"-O\", \"-D\") else 1\n            continue",
+  "new": "        if False:  # the leading options are read as the base reads them (C1-5 broken)\n            follows = follows or word in (\"-H\", \"-L\")\n            index += 2 if word in (\"-O\", \"-D\") else 1\n            continue",
+  "tests": [
+   "tests/unit/test_co_final_product_425_round.py::test_find_s_leading_options_are_read_before_its_start_points",
+   "tests/hooks/test_writes.py::test_find_s_leading_options_stand_before_its_start_points"
+  ],
+  "why": "GNU find reads its leading options `-H`, `-L`, `-P`, `-O` and `-D` before its start points (co-final-product-425-C1-5); with the skip out, `find -P tools/t30/ -delete` and `find -L tools/t30 -delete` read no start point and pass for devops where the wall refuses them"
+ },
+ {
+  "id": "c2-1-order-of-the-words-unread",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    setting = \"\"          # the last link-setting word written, \"\" when none\n    recursive = False\n    floor = False         # one of the base's four letters P, a, d, R written",
+  "new": "    letters, longs = _option_letters(args)\n    if \"L\" in letters or \"dereference\" in longs:\n        return False  # the order of the words unread (the early return back)\n    setting = \"\"          # the last link-setting word written, \"\" when none\n    recursive = False\n    floor = False         # one of the base's four letters P, a, d, R written",
+  "tests": [
+   "tests/unit/test_co_final_product_425_round.py::test_cp_s_last_link_setting_decides"
+  ],
+  "why": "cp's link setting is read in the order the words are written, the last one winning (co-final-product-425-C2-1); with the order-blind early return put back, `cp -La tools/sl1.py tools/c7.py && echo x > tools/c7.py` passes for devops where the base refuses it"
+ },
+ {
+  "id": "c2-1-dereference-name-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "            if name == \"dereference\":\n                setting = \"follow\"",
+  "new": "            if False and name == \"dereference\":\n                setting = \"follow\"  # the long name dereference dropped (broken)",
+  "tests": [
+   "tests/unit/test_co_final_product_425_round.py::test_the_dereferencing_cp_spellings_pass",
+   "tests/unit/test_co_final_product_425_round.py::test_cp_s_last_link_setting_decides"
+  ],
+  "why": "`--dereference` is the long spelling of the follow setting (co-final-product-425-C2-1); with the name dropped, `cp --dereference -r tools/sl1.py tools/c7.py && echo x > tools/c7.py` is refused for devops where the base refuses nothing"
+ },
+ {
+  "id": "c2-1-no-dereference-read-as-no-setting",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "            elif name in (\"no-dereference\", \"archive\"):\n                setting = \"keep\"",
+  "new": "            elif name == \"archive\":\n                setting = \"keep\"  # no-dereference read as no setting (broken)",
+  "tests": [
+   "tests/unit/test_co_final_product_425_round.py::test_cp_s_link_keeping_spellings_are_read_from_the_one_table",
+   "tests/unit/test_co_final_product_425_round.py::test_cp_s_last_link_setting_decides"
+  ],
+  "why": "`--no-dereference` is one of the keep settings, the last written winning (co-final-product-425-C2-1); read as no setting, `cp --no-dereference tools/sl1.py tools/c7.py && echo x > tools/c7.py` passes for devops where the base refuses it"
+ },
+ {
+  "id": "c2-1-recursion-read-behind-a-follow-setting",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    if setting:\n        return setting == \"keep\"\n    return recursive",
+  "new": "    if setting and setting != \"follow\":\n        return setting == \"keep\"\n    return recursive  # the recursion read behind a follow setting (broken)",
+  "tests": [
+   "tests/unit/test_co_final_product_425_round.py::test_the_dereferencing_cp_spellings_pass",
+   "tests/unit/test_co_final_product_425_round.py::test_cp_s_last_link_setting_decides"
+  ],
+  "why": "a follow setting written last decides over a recursion spelled beside it (co-final-product-425-C2-1); with the recursion read behind it, `cp -rL tools/sl1.py tools/c7.py && echo x > tools/c7.py` is refused for devops where the base refuses nothing"
+ },
+ {
+  "id": "c2-1-floor-letters-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    if floor:\n        return True\n    if setting:\n        return setting == \"keep\"",
+  "new": "    if False and floor:\n        return True  # the base's four letters' floor dropped (broken)\n    if setting:\n        return setting == \"keep\"",
+  "tests": [
+   "tests/unit/test_co_final_product_425_round.py::test_cp_s_last_link_setting_decides"
+  ],
+  "why": "the base's four letters are the floor: one of `P`, `a`, `d`, `R` in a short word keeps the link whatever stands behind it (co-final-product-425-C2-1); with the floor dropped, `cp -aL tools/sl1.py tools/c7.py && echo x > tools/c7.py` passes for devops where the base refuses it"
+ },
+ {
+  "id": "c2-1-r-floor-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "                elif letter == \"R\":\n                    floor = True\n                    recursive = True",
+  "new": "                elif letter == \"R\":\n                    recursive = True  # R's floor dropped (broken)",
+  "tests": [
+   "tests/unit/test_co_final_product_425_round.py::test_cp_s_last_link_setting_decides"
+  ],
+  "why": "the base's four letters are the floor: `R` in a short word keeps the link whatever stands behind it (co-final-product-425-C2-1); with R's floor dropped, `cp -RL tools/sl1.py tools/c7.py && echo x > tools/c7.py` passes for devops where the base refuses it"
+ },
+ {
+  "id": "c2-1-follow-never-overrides-keep",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "            if name == \"dereference\":\n                setting = \"follow\"\n            elif name in (\"no-dereference\", \"archive\"):\n                setting = \"keep\"\n            elif name == \"recursive\":\n                recursive = True\n        elif word.startswith(\"-\") and len(word) > 1:\n            for letter in word[1:]:\n                if letter == \"L\":\n                    setting = \"follow\"",
+  "new": "            if name == \"dereference\":\n                setting = setting or \"follow\"  # a follow never overrides (broken)\n            elif name in (\"no-dereference\", \"archive\"):\n                setting = \"keep\"\n            elif name == \"recursive\":\n                recursive = True\n        elif word.startswith(\"-\") and len(word) > 1:\n            for letter in word[1:]:\n                if letter == \"L\":\n                    setting = setting or \"follow\"  # a follow never overrides (broken)",
+  "tests": [
+   "tests/unit/test_co_final_product_425_round.py::test_cp_s_last_link_setting_decides"
+  ],
+  "why": "the last of cp's link settings decides: a follow setting written after a keep name overrides it (co-final-product-425-C2-1); with a follow reading never-override, `cp --no-dereference -L tools/sl1.py tools/c7.py && echo x > tools/c7.py` is refused for devops where the base refuses nothing"
+ },
+ {
+  "id": "c1-5-h-out-of-the-follow-set",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "            follows = follows or word in (\"-H\", \"-L\")",
+  "new": "            follows = follows or word == \"-L\"  # -H out of the follow set (broken)",
+  "tests": [
+   "tests/hooks/test_writes.py::test_find_s_leading_option_words_follow_and_hold_their_start_points",
+   "tests/unit/test_co_final_product_425_round.py::test_find_s_leading_option_words_hold_their_start_points"
+  ],
+  "why": "`-H` follows a made link into its target as `-L` does (co-final-product-425-C1-5); with `-H` out of the follow set, `find -H tools/t30 -delete` behind a made link reads the link itself and not the target's entries"
+ },
+ {
+  "id": "c1-5-word-behind-d-not-skipped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "            index += 2 if word in (\"-O\", \"-D\") else 1",
+  "new": "            index += 1  # the word behind -O/-D not skipped (broken)",
+  "tests": [
+   "tests/hooks/test_writes.py::test_find_s_leading_option_words_follow_and_hold_their_start_points"
+  ],
+  "why": "`-D` holds its debug classes in the word after it, which find reads no start point from (co-final-product-425-C1-5); not skipped, the word behind `-D` is read as a start point beside the real one, so the reader's start points differ from the plain spelling's — the guarded spellings keep their refusal (`tools/t30/` is read still) and the round's test does not fail; the reader-level test names the start points"
+ },
+ {
+  "id": "c1-5-attached-o-and-d-clause-off",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    return len(word) > 2 and word.startswith(\"-\") and word[1] in \"OD\"",
+  "new": "    return False  # the attached -O and -D clause off (broken)",
+  "tests": [
+   "tests/hooks/test_writes.py::test_find_s_leading_option_words_follow_and_hold_their_start_points",
+   "tests/unit/test_co_final_product_425_round.py::test_find_s_leading_option_words_hold_their_start_points"
+  ],
+  "why": "`find`'s attached leading words `-O3` and `-Dhelp` are leading options whole (co-final-product-425-C1-5); with the clause off, `find -O3 tools/t30/ -delete` reads no start point and loses the refusal"
+ },
+ {
+  "id": "c2-1-r-floor-only-ahead-of-a-follow",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "                elif letter == \"R\":\n                    floor = True\n                    recursive = True",
+  "new": "                elif letter == \"R\":\n                    floor = floor or setting != \"follow\"  # R's floor only ahead of a follow (broken)\n                    recursive = True",
+  "tests": [
+   "tests/unit/test_co_final_product_425_round.py::test_cp_s_last_link_setting_decides"
+  ],
+  "why": "the base's four letters are the floor wherever they are written: `R` behind a follow setting keeps the link too (ORCH-2176); with R's floor read only ahead of a follow, `cp -LR tools/sl1.py tools/c7.py && echo x > tools/c7.py`, `cp -L -R ...` and `cp --dereference -R ...` pass for devops where the base refuses them"
+ },
+ {
+  "id": "c2-1-long-follow-never-overrides-keep",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "            if name == \"dereference\":\n                setting = \"follow\"",
+  "new": "            if name == \"dereference\":\n                setting = setting or \"follow\"  # the long follow never overrides (broken)",
+  "tests": [
+   "tests/unit/test_co_final_product_425_round.py::test_cp_s_last_link_setting_decides"
+  ],
+  "why": "the last of cp's link settings decides for the long names too: `--dereference` written behind `--no-dereference` or `--archive` sets follow (co-final-product-425-C2-1, part 1); with the long follow reading never-override, `cp --no-dereference --dereference tools/sl1.py tools/c7.py && echo x > tools/c7.py` and `cp --archive --dereference ...` are refused for devops where the base refuses nothing"
+ }
+]

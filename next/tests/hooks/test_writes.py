@@ -323,3 +323,163 @@ def test_a_plain_flag_xargs_option_takes_no_separate_word(tmp_path):
     for command in ("xargs -i unlink gone.txt",
                     "xargs --max-lines unlink gone.txt"):
         assert run(tmp_path, command) == [os.path.join(base, "gone.txt")], command
+
+
+def _threaded_last(tmp_path, command: str) -> list[str]:
+    """The write targets of one command's last segment, the command threaded
+    as the hook threads it, so the overlay its earlier segments make is
+    attached."""
+    from vsdd.hooks import writes
+
+    where = _project(tmp_path)
+    threaded = writes.thread_names(parse(command, where))
+    return list(write_targets(threaded.segments[-1]))
+
+
+def test_a_fused_or_clustered_xargs_word_is_one_word(tmp_path):
+    """A short option word of more than two characters is one word of its
+    own: a word whose every letter is a plain flag's is a plain flag, and a
+    cluster that ends in a value-taking letter with its value written fused
+    is that option with the rest of its word for the fused value — the word
+    after either is the program, whose writes the reader reads, and the
+    remover stands beside it as the plain one (the ruling (Q4),
+    co-final-product-357-r2-C1-1)."""
+    base = _project(tmp_path)
+    for command in (
+        "xargs -n1 echo unlink gone.txt",
+        "xargs -P4 echo unlink gone.txt",
+        "xargs -I{} echo unlink gone.txt",
+        "xargs -d, echo unlink gone.txt",
+        "xargs -s100 echo unlink gone.txt",
+        "xargs -EEOF echo unlink gone.txt",
+        "xargs -a/dev/null echo unlink gone.txt",
+        "xargs -i{} echo unlink gone.txt",
+        "xargs -l1 echo unlink gone.txt",
+        "xargs -e_ echo unlink gone.txt",
+        "xargs -0r echo unlink gone.txt",
+        "xargs -rt echo unlink gone.txt",
+        "xargs -r0t echo unlink gone.txt",
+        "xargs -0n1 echo unlink gone.txt",
+        "xargs -tn1 echo unlink gone.txt",
+    ):
+        assert run(tmp_path, command) == [], command
+    for command in (
+        "xargs -n1 unlink gone.txt",
+        "xargs -0r unlink gone.txt",
+        "xargs -rt unlink gone.txt",
+        "xargs -0n1 unlink gone.txt",
+        "xargs -tn1 unlink gone.txt",
+    ):
+        assert run(tmp_path, command) == [os.path.join(base, "gone.txt")], command
+    for command in ("xargs -Z echo unlink gone.txt",
+                    "xargs -9 echo unlink gone.txt"):
+        word = os.path.join(base, "gone.txt")
+        assert run(tmp_path, command) == [word], command
+
+
+def test_a_remover_s_closing_separator_resolves_through_the_overlay(tmp_path):
+    """A remover's operand that names a made link by its closing separator
+    is read beneath the link's target: the entries the target holds are
+    targets beside the folder itself, and a glob beneath a made link is
+    expanded at the link's target (ORCH-2092's (A))."""
+    base = _project(tmp_path)
+    (tmp_path / "proj" / "tally").mkdir()
+    (tmp_path / "proj" / "tally" / "units.py").write_text("", encoding="utf-8")
+    made = "ln -s ../tally tools/t30"
+    targets = _threaded_last(tmp_path, f"{made} && rm -r tools/t30/")
+    assert targets == [os.path.join(base, "tools", "t30", ""),
+                       os.path.join(base, "tally"),
+                       os.path.join(base, "tally", "units.py")], targets
+    globbed = _threaded_last(tmp_path, f"{made} && rm -rf tools/t30/*")
+    assert globbed == [os.path.join(base, "tally", "units.py")], globbed
+
+
+def test_find_s_delete_reads_its_start_points(tmp_path):
+    """``find`` removes what it names when ``-delete`` stands: the start
+    points are removal targets, read as ``rm``'s operands are (ORCH-2092's
+    (A))."""
+    base = _project(tmp_path)
+    (tmp_path / "proj" / "tally").mkdir()
+    (tmp_path / "proj" / "tally" / "units.py").write_text("", encoding="utf-8")
+    targets = _threaded_last(
+        tmp_path, "ln -s ../tally tools/t30 && find tools/t30/ -delete")
+    assert targets == [os.path.join(base, "tools", "t30", ""),
+                       os.path.join(base, "tally"),
+                       os.path.join(base, "tally", "units.py")], targets
+    assert run(tmp_path, "find src -name '*.o'") == []
+
+
+def test_a_split_xargs_cluster_reads_its_value_word(tmp_path):
+    """A cluster that ends in a required-value letter with nothing written
+    after it takes that option's value from the word after it, and the word
+    beside is the program, whose writes the reader reads
+    (co-final-product-425-C1-1)."""
+    base = _project(tmp_path)
+    gone = os.path.join(base, "gone.txt")
+    for command in ("xargs -0n 1 unlink gone.txt",
+                    "xargs -rn 1 unlink gone.txt",
+                    "xargs -tn 1 unlink gone.txt",
+                    "xargs -r0n 1 unlink gone.txt",
+                    "xargs -0d , unlink gone.txt",
+                    "xargs -0a /dev/null unlink gone.txt"):
+        assert run(tmp_path, command) == [gone], command
+    for command in ("xargs -0n 1 echo unlink gone.txt",
+                    "xargs -0d , echo unlink gone.txt"):
+        assert run(tmp_path, command) == [], command
+
+
+def test_find_s_leading_options_stand_before_its_start_points(tmp_path):
+    """``find`` reads its leading options before its start points: with
+    ``-P`` a start point that names a made link by its closing separator is
+    read still, as the plain spelling's is, and with ``-L`` a start point
+    that is a made link is followed into its target, whose entries the
+    deletion empties (co-final-product-425-C1-5)."""
+    base = _project(tmp_path)
+    (tmp_path / "proj" / "tally").mkdir()
+    (tmp_path / "proj" / "tally" / "units.py").write_text("", encoding="utf-8")
+    plain = _threaded_last(
+        tmp_path, "ln -s ../tally tools/t30 && find tools/t30/ -delete")
+    assert _threaded_last(
+        tmp_path,
+        "ln -s ../tally tools/t30 && find -P tools/t30/ -delete") == plain
+    assert plain == [os.path.join(base, "tools", "t30", ""),
+                     os.path.join(base, "tally"),
+                     os.path.join(base, "tally", "units.py")], plain
+    followed = _threaded_last(
+        tmp_path, "ln -s ../tally tools/t30 && find -L tools/t30 -delete")
+    assert followed == [os.path.join(base, "tools", "t30"),
+                        os.path.join(base, "tally"),
+                        os.path.join(base, "tally", "units.py")], followed
+    assert run(tmp_path, "find . -name '*.pyc' -delete") == run(
+        tmp_path, "find -P . -name '*.pyc' -delete")
+
+
+def test_find_s_leading_option_words_follow_and_hold_their_start_points(
+        tmp_path):
+    """At reader level ``-H`` reads a made link's target and its entries as
+    ``-L`` does, and the attached ``-O3``/``-D tree`` words leave the start
+    points standing, while ``-P`` keeps the plain answer
+    (co-final-product-425-C1-5)."""
+    base = _project(tmp_path)
+    (tmp_path / "proj" / "tally").mkdir()
+    (tmp_path / "proj" / "tally" / "units.py").write_text("", encoding="utf-8")
+    plain = _threaded_last(
+        tmp_path, "ln -s ../tally tools/t30 && find tools/t30/ -delete")
+    followed = _threaded_last(
+        tmp_path, "ln -s ../tally tools/t30 && find -L tools/t30 -delete")
+    assert _threaded_last(
+        tmp_path,
+        "ln -s ../tally tools/t30 && find -H tools/t30 -delete") == followed
+    for word in ("-O3", "-D tree"):
+        assert _threaded_last(
+            tmp_path,
+            f"ln -s ../tally tools/t30 && find {word} tools/t30/ -delete"
+        ) == plain, word
+    assert plain == [os.path.join(base, "tools", "t30", ""),
+                     os.path.join(base, "tally"),
+                     os.path.join(base, "tally", "units.py")], plain
+    assert followed == [os.path.join(base, "tools", "t30"),
+                        os.path.join(base, "tally"),
+                        os.path.join(base, "tally", "units.py")], followed
+    assert run(tmp_path, "find . -name '*.pyc' -delete") == run(
+        tmp_path, "find -P . -name '*.pyc' -delete")

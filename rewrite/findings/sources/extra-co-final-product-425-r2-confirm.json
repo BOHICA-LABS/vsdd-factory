@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-425-r2-C1-1",
+  "origin": "co-final-product-425-r2, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/co_final_product_425_breaks.json (row c1-5-word-behind-d-not-skipped); next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (the `#:` comment above ::_cp_keepers)",
+  "problem": "Two texts of the pass say what is not so; the pass caused both. (1) The why of row c1-5-word-behind-d-not-skipped says that, with the word behind -D not skipped, `find -D tree tools/t30/ -delete` 'reads tree for a start point and loses the refusal'. Applied by hand in a scratch export of the mark, through the queue: tests/unit/test_co_final_product_425_round.py::test_find_s_leading_option_words_hold_their_start_points passes (the refusal stays, because tools/t30/ is still read beside tree), and only tests/hooks/test_writes.py::test_find_s_leading_option_words_follow_and_hold_their_start_points fails. The row is held by the reader-level test alone, though it names the round's test too. (2) The `#:` comment above ::_cp_keepers described the two tables the pass removed. It now stands before no assignment (`#:` is the form that documents an attribute) and repeats the docstring.",
+  "proposed_resolution": "(1) In next/tests/unit/co_final_product_425_breaks.json, rewrite that row's why to say what the break does: the word behind -D is read as a start point beside the real one, and the reader's start points are no longer the plain spelling's. Keep in its tests the reader-level test that fails; drop the round's test or name it as not failing. Measure the row again with run_breaks.py. (2) In next/plugins/vsdd-factory/py/vsdd/hooks/writes.py, turn the `#:` block above ::_cp_keepers into a plain `#` comment or drop it. This changes comments only, on the pass's own lines; no row stands on them (checked: 241 rows of the tables on writes.py, each standing once).",
+  "packages": ["H2"],
+  "on_slice_path": false
+ }
+]

@@ -212,6 +212,7 @@ def _unread_link(ctx, segment, path, abspath, grants, forms):
     landings = getattr(segment, "unread_links", ())
     if not landings:
         return None
+    landings = (*landings, *_carried_before(ctx, segment))
     norm = os.path.normpath(abspath)
     for landing in landings:
         if norm == landing or norm.startswith(landing + os.sep):
@@ -272,6 +273,27 @@ def _placed(raw, places, norm):
         if os.path.normpath(os.path.abspath(os.path.join(at, raw))) == norm:
             return True
     return False
+
+
+def _carried_before(ctx, segment) -> tuple[str, ...]:
+    """The landings an earlier carrier moved (ORCH-2092's (C)): the command's
+    segments are walked up to the write's own, each carrier's destination
+    joined, so a link whose landing the unread-link clause holds and that a
+    ``mv`` or a link-keeping ``cp`` sets down at a new name is read behind
+    that name. A carrier only adds landings; the record is walked in the
+    command's order, a landing carried twice carried the second hop too."""
+    command = ctx.command
+    if command is None:
+        return ()
+    from ..hooks.writes import carried_unread
+
+    record: tuple[str, ...] = ()
+    for before in command.segments:
+        if before is segment:
+            break
+        landings = (*getattr(before, "unread_links", ()), *record)
+        record = (*record, *carried_unread(before, landings))
+    return record
 
 
 def _one_form(ctx, form: paths.Form, grants, bash: bool, target=None):

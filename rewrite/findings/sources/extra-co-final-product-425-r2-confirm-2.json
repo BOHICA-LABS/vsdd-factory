@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-425-r2-C2-1",
+  "origin": "co-final-product-425-r2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (the docstring of ::_cp_keepers)",
+  "problem": "The docstring of ::_cp_keepers says two things that are not so. This pass's new comment above the function now points to that docstring as the rule's only home ('the rule is the docstring's, and its words stand there'). The pass's first fixer wrote the docstring (41440b88), and this fixer did not change it. (1) Its last clause, 'so the reading never answers keep nowhere where the base answered keep', is garbled. The rule it means is that the reading never answers follow where the base answered keep. (2) It opens with 'the link setting read as ``cp`` reads it'. That is the over-claim co-final-product-425-C2-1 (3) took out of rewrite/spec/topics/information-walls.md: in the floor's spellings (-PL, -aL, -dL, -RL) the reading answers keep where cp follows.",
+  "proposed_resolution": "Docstring words only, in next/plugins/vsdd-factory/py/vsdd/hooks/writes.py::_cp_keepers. Replace 'read as ``cp`` reads it' with 'read from one setting' (the page's words). Replace the last clause with 'so the reading never answers follow where the base answered keep; in the floor's spellings (``-PL`` and its twins) it answers keep where ``cp`` follows'. No break row of any next/tests/**/*_breaks.json is anchored on the docstring (checked). No line of code moves and no test is needed.",
+  "packages": ["H2"],
+  "on_slice_path": false
+ }
+]

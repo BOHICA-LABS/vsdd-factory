@@ -54,7 +54,7 @@
  {
   "id": "orch-954-links-target-unjudged",
   "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
-  "old": "    found.extend(_linked(found, seg, plain))",
+  "old": "    found.extend(_linked(found, seg, plain, empty))",
   "new": "    # the link's typed target is not judged (ORCH-954 broken)",
   "tests": [
    "tests/unit/test_co_final_product_303_round.py::test_a_link_made_and_written_through_is_judged_at_its_target[link_then_redirect]"
@@ -567,8 +567,8 @@
  {
   "id": "overlay-cp-long-link-unread",
   "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
-  "old": "        link_shape = bool((letters & {\"l\", \"s\"})\n                          or longs & {\"link\", \"symbolic\", \"symbolic-link\"})\n        keeper = bool(letters & {\"P\", \"a\", \"d\", \"R\"})\n        if not (link_shape or keeper):\n            return ()",
-  "new": "        link_shape = bool(letters & {\"s\"})\n        keeper = bool(letters & {\"P\", \"a\", \"d\", \"R\"})\n        if not (link_shape or keeper):\n            return ()",
+  "old": "        link_shape = bool((letters & {\"l\", \"s\"})\n                          or longs & {\"link\", \"symbolic\", \"symbolic-link\"})\n        keeper = _cp_keepers(args)\n        if not (link_shape or keeper):\n            return ()",
+  "new": "        link_shape = bool(letters & {\"s\"})\n        keeper = _cp_keepers(args)\n        if not (link_shape or keeper):\n            return ()",
   "tests": [
    "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[hard_copy_long_spelling]"
   ],
@@ -577,8 +577,8 @@
  {
   "id": "overlay-cp-long-symbolic-unread",
   "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
-  "old": "        link_shape = bool((letters & {\"l\", \"s\"})\n                          or longs & {\"link\", \"symbolic\", \"symbolic-link\"})\n        keeper = bool(letters & {\"P\", \"a\", \"d\", \"R\"})\n        if not (link_shape or keeper):\n            return ()",
-  "new": "        link_shape = bool((letters & {\"l\"})\n                          or longs & {\"link\", \"symbolic-link\"})\n        keeper = bool(letters & {\"P\", \"a\", \"d\", \"R\"})\n        if not (link_shape or keeper):\n            return ()",
+  "old": "        link_shape = bool((letters & {\"l\", \"s\"})\n                          or longs & {\"link\", \"symbolic\", \"symbolic-link\"})\n        keeper = _cp_keepers(args)\n        if not (link_shape or keeper):\n            return ()",
+  "new": "        link_shape = bool((letters & {\"l\"})\n                          or longs & {\"link\", \"symbolic-link\"})\n        keeper = _cp_keepers(args)\n        if not (link_shape or keeper):\n            return ()",
   "tests": [
    "tests/unit/test_co_final_product_303_round.py::test_every_branch_of_the_overlay_keeps_its_refusal[symbolic_copy_long_spelling_cut_short]"
   ],
@@ -738,7 +738,7 @@
  {
   "id": "walk-named-readings-at-the-own-place-alone",
   "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
-  "old": "        for reading in readings:\n            found.extend(_read(seg, reading, at, plain))",
+  "old": "        for reading in readings:\n            found.extend(_read(seg, reading, at, plain, empty))",
   "new": "        for reading in readings:\n            found.extend(_read(seg, reading))",
   "tests": [
    "tests/hooks/test_walls_write_shell.py::test_every_branch_of_the_walk_keeps_its_refusal[named_target_behind_a_move]"

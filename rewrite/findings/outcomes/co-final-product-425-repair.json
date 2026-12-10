@@ -1,0 +1,14 @@
+[
+ {
+  "id": "ORCH-2176",
+  "outcome": "fixed",
+  "what_was_done": "A TESTS-ONLY REPAIR by the fork of the orchestrating session that took the report of the pass co-final-product-425-r2 (19:36 on 2026-12-09; the mark co-final-product-425-repair; an independent look is owed before the seal): the pass's last confirmer found that R's floor was held only where R stands ahead of the follow setting: its own break (the R branch's `floor = True` read as `floor = floor or setting != \"follow\"`) turned no test. The product is right on the mark: `cp -LR`, `cp -L -R` and `cp --dereference -R` before `echo x > tools/c7.py` are refused create_only for devops, the rule alone and the whole registry, on the base and on the mark (and passed on the mark before the pass). ADDED, tests alone: those three spellings, the confirmer's own, in CP_LAST_SETTING_REFUSED, and the row c2-1-r-floor-only-ahead-of-a-follow. RED FIRST on an export of the words mark, the one named test played directly: under that break the pass's test passes (1 passed) and the repaired test fails (1 failed); with no break it passes. No product line and no other test moved; no assertion was removed, weakened or skipped.",
+  "where": "next/tests/unit/test_co_final_product_425_round.py (CP_LAST_SETTING_REFUSED); next/tests/unit/co_final_product_425_breaks.json (the row c2-1-r-floor-only-ahead-of-a-follow)"
+ },
+ {
+  "id": "co-final-product-425-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "A TESTS-ONLY REPAIR by the same fork, under the same mark: part (1) of the entry (the last setting written wins) was held for the letter -L alone: the pass's last confirmer's break of the `--dereference` assignment alone (`setting = setting or \"follow\"`) turned no test. The product is right on the mark: `cp --no-dereference --dereference` and `cp --archive --dereference` before the write pass for devops, as on the base. ADDED, tests alone: those two spellings, the confirmer's own, in CP_LAST_SETTING_PASSING, and the row c2-1-long-follow-never-overrides-keep. RED FIRST the same way: under that break the pass's test passes and the repaired test fails. Parts (2) and (3) of the entry were fixed by the pass and confirmed.",
+  "where": "next/tests/unit/test_co_final_product_425_round.py (CP_LAST_SETTING_PASSING); next/tests/unit/co_final_product_425_breaks.json (the row c2-1-long-follow-never-overrides-keep)"
+ }
+]
