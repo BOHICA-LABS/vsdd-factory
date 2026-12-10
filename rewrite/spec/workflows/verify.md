@@ -182,8 +182,15 @@ says what it could not do;
 on a cycle whose kind is `hotfix` no story run is built, and the refusal says the limit in
 plain words, offering no descope; and no verify survey
 begins on those routes while the story stands. On a hotfix kind the cycle's own close
-refuses too — no release decision is approved, so no version can be given — and no command
-of 1.0 ends such a cycle while the story stands.
+refuses too, with and without a version — no release decision is approved, so no version can
+be given, and the close's line between the person's descope and the next feature survey names
+the feature survey with the change request. On a hotfix kind neither the story's own run
+(refused at its usage) nor the verify survey (refused at its first row) takes the story out;
+where the frame's decision `blocked.feature` stands, or at the frame's own gap
+`spec-gap.feature`, the person's descope (`vsdd decide <that id> descope`) with the next
+feature survey takes the stories out by the one rule and, where none is kept or merged,
+closes the cycle with no release;
+whether a person's own run opens `blocked.feature` there is not shown.
 
 Required checks by the cycle's route ([[table:routes]]): standard and first release, all that apply; a
 maintenance cycle (no route), all that apply, in delta scope; `trivial`, the suite and traceability
@@ -204,7 +211,14 @@ an answer and not silence: the run ends `failed` with the checkpoint's reason ke
 summary (on a converged loop, after the word that the loop converged but is not closed), and the
 close is asked again only when it printed nothing. If the loop did not converge, the decision's
 summary says that the cycle is NOT verified at the commit, with the loop's outcome, its reason and the
-count of the findings that block. The packet lists what is open: one line for each blocking finding,
+count of the findings that block. The stuck packet of the verify unit says whether the unit is
+closed, names the cycle's release decision and the reading it holds, carries the lines the verify
+close would hold with at that minute, and counts the last review pass's blocking findings alone as
+left open; its story line names a decide command only for a decision that stands open, and
+otherwise the step that works there: on a standard cycle the verify step, which the packet's
+choice `retry` runs; on a fast route the story's own run, or, where the story waits on a
+request's hold, the hold's step as the story survey words it; on a hotfix kind the limit in
+plain words. The packet lists what is open: one line for each blocking finding,
 with its key, severity, title and owner; for a specification gap also the pages it cites, and the
 sentence that no builder can fix it. A walled finding shows its walled key and its severity alone
 ([[topic:walled-findings]]). The choices stay approve and hold: the person can hold, or accept the

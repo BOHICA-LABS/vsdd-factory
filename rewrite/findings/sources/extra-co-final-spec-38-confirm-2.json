@@ -1,0 +1,42 @@
+[
+  {
+    "id": "co-final-spec-38-C2-1",
+    "origin": "co-final-spec-38, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/risks-hooks.md; rewrite/spec/topics/decisions.md",
+    "problem": "CAUSED BY THE FIX: the second pass changed two pages that stand on no line of co-final-spec-38. The lines in rewrite/plans/widen/wave-3/paths.txt (the main checkout's, read 2026-12-10) are the outcome records and hunks in seven pages: decision-kinds.toml, information-walls.md, verify.md, gate-release.md, human-stops.md, step-results.md, survey.md. git diff --name-only 551197c3 3d16ee9a also lists rewrite/spec/topics/risks-hooks.md (items 15, 16 and 17 added: the cp link-keeping passage, the CDPATH passage, the step-results fallback passage) and rewrite/spec/topics/decisions.md (the section 'How a decision is recorded, and why an agent cannot forge one' added). The launch notes say: 'A FILE OUTSIDE THOSE LINES THAT AN ENTRY TURNS OUT TO NEED IS NAMED IN YOUR RETURN, WITH THE REASON, AND LEFT.' The earlier confirmation's resolutions said the same thing: a move to 'a page ... named on a path line of its own' (C1-1), 'Add a path line for rewrite/spec/topics/decisions.md' (C1-2), and for ORCH-1575 'Left for the builder: the next spec round, with a path line for rewrite/spec/topics/risks-hooks.md'. The fixer's account reports both files, but its C1-2 entry says the off-line receiver was named 'as the notes' ruling directs', and the notes direct the opposite. The moves are word for word (normalized-text check: the cp passage, 558 characters; CDPATH, 299; the fallback, 537; the decision section, 2,399) and spec lint reads 0 problems. The risk is at the landing: about thirty units run beside this one, and the task promises only the seven given pages free of them. A second unit that adds an item 15 to risks-hooks.md, or edits decisions.md, conflicts with this one or collides with its numbering. Four of this round's fixes rest on the room these moves made: ORCH-1575, ORCH-2199, co-final-spec-38-C1-1 and co-final-spec-38-C1-2.",
+    "proposed_resolution": "The orchestrating session settles this before the commit, and no page text changes. Way (a): see that no unit in flight holds rewrite/spec/topics/risks-hooks.md or rewrite/spec/topics/decisions.md, then give co-final-spec-38 a hunk line for each in wave-3/paths.txt. Way (b): take both moves back, which also takes back the room of ORCH-1575, ORCH-2199, C1-1 and C1-2, and send those four entries to the next spec round with the two lines. Either way, spec lint at 0 problems and the human-stops page tests green (test_fix_blocked_step_opens.py, test_fix_frame_descope_pr.py, test_fix_persons_word.py, test_co_final_product_441_round.py).",
+    "packages": ["spec"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-spec-38-C2-2",
+    "origin": "co-final-spec-38, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/gate-release.md; rewrite/spec/workflows/verify.md",
+    "problem": "The hotfix tails written for ORCH-2197 say less than the product does. Both pages name only `blocked.feature`: 'where the frame's decision `blocked.feature` stands, the person's descope (`vsdd decide blocked.feature descope`) with the next feature survey takes the stories out by the one rule and closes the cycle with no release' (gate-release.md lines 129-132; verify.md lines 189-191). Since ORCH-944, which is in the base, the frame's own `spec-gap.feature` stored rejected is read in the same place on a hotfix cycle. state/cycles.py::frame_rejected_decision reads `blocked` and then `spec-gap` (lines 466-475). Its gate, feature_cycle_on_a_fast_route, accepts kind `hotfix` (lines 437-443). state/surveys/feature.py takes the stories out through _rejected_frame_decision and _descope_out, which then closes the cycle with no version (lines 1069-1071, 1103-1117). state/cmd_cycle.py::feature_survey_pending names the survey in the close's line between the two (lines 92-105). So on a hotfix kind a person's descope of the frame's own gap ends the cycle the same way, and the pages do not name it. Read from the code only; not played.",
+    "proposed_resolution": "On both pages, write the frame's decision as the reader reads it: 'where the frame's decision `blocked.feature` stands, or at the frame's own gap `spec-gap.feature`, the person's descope (`vsdd decide <that id> descope`) with the next feature survey takes the stories out by the one rule ...'. This is about 50 bytes on each page. verify.md has 76 bytes of room and gate-release.md has 2,561. Read it against cycles.py::frame_rejected_decision. Spec lint at 0 problems; tests/unit/test_fix_release_gate_baseline.py and tests/unit/test_fix_release_decision_ref.py green.",
+    "packages": ["W5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-spec-38-C2-3",
+    "origin": "co-final-spec-38, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/information-walls.md",
+    "problem": "The ORCH-1575 sentence, laid word for word from the rider, writes the continuation's backslash as `\\\\` inside a code span: 'a command indented on the line behind `\\\\` is read exactly as its one-line twin' (line 132). A code span shows both characters, so the page names two backslashes. The lexer's continuation is one backslash and a line feed: hooks/shell.py line 339, `char == \"\\\\\" and text[index + 1 : index + 2] == \"\\n\"`. The spec writes a single backslash as a one-character code span elsewhere (rules/auto-allow.md:101, topics/governed-delivery.md:74). In a shell, two backslashes and a line feed are not a continuation: the line ends there, and the next line is a command of its own. Played through the shipped launcher for the implementer at the project root: one backslash, line feed and an indented `cat .factory/holdout/HS-001.md` is refused read-walls/class_denied, as its one-line twin is. The two-backslash form is also refused, but by its separate second line. The rest of the sentence matches the measure: continuations behind `&&`, `;` and `|` are refused like their twins; `( cd .factory & >/dev/null; cat holdout/HS-001.md )` is refused while `( cd .factory & cat holdout/HS-001.md )` passes; the top-level `cd .factory & >/dev/null; cat holdout/HS-001.md` passes while the joined `&>` is refused; `bash -c 'cd .factory & >/dev/null; cat holdout/HS-001.md'` passes.",
+    "proposed_resolution": "Write the backslash as one character inside its code span (`\\`) on line 132 of rewrite/spec/topics/information-walls.md. This saves one byte. Spec lint at 0 problems.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-spec-38-C2-4",
+    "origin": "co-final-spec-38, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/risks-hooks.md",
+    "problem": "CAUSED BY THE FIX: two of the passages moved word for word to risks-hooks.md lost what they refer to. Item 17 ends 'The weekly conformance tier re-checks the two facts' and says 'If a later platform release changes the behaviour'. The two facts, and the behaviour, are named only on rules/step-results.md: 'the payload carries the whole result as `tool_input`, and a block makes the agent correct the result and return again', which stayed there. On risks-hooks.md, 'the two facts' has nothing before it, and the closing link [[rule:step-results]] is the only pointer. Item 16, 'The CDPATH kind is read from ...', is cut from the walls page's relative-write clause: the move record that a CDPATH the command sets keeps raised (information-walls.md lines 189-199). Nothing on risks-hooks.md says what 'the CDPATH kind' is the kind of.",
+    "proposed_resolution": "Keep the moved words, and name the referents in each item's bold lead. For example, item 16: '**The CDPATH kind of the relative-write clause's move record ([[topic:information-walls]]).**' Item 17: '**The fallback if the two platform facts of [[rule:step-results]] change (the payload carries the whole result; a block makes the agent answer again) needs no tool in the agent.**' risks-hooks.md is at 7,077 bytes. This needs the path line that co-final-spec-38-C2-1 asks for. Spec lint at 0 problems.",
+    "packages": ["spec"],
+    "on_slice_path": false
+  }
+]

@@ -87,11 +87,11 @@ and what it cannot see — holds a page of its own: [[topic:git-wall]].
 ## Limits
 
 Stated plainly in [[topic:risks-hooks]]: the shell is not sandboxed, so the
-`Bash` checks are heuristics, and tools the runner cannot inspect are handled by keeping them off
-walled agents (need A2). A real sandbox is out of scope for 1.0.
+`Bash` checks are heuristics; tools the runner cannot inspect are kept off
+walled agents (need A2); a real sandbox is out of scope for 1.0.
 
 The `Bash` reading's limits of 1.0, each a form that passes for a caller denied the class the path
-holds (`holdout`, or a product class the row denies) (the process-relative one only where the
+holds (`holdout`, or a product class the row denies; the process-relative one only where the
 descriptor is a plain file), measured on the tree through the real hook (ORCH-30's filing entry;
 Linux has no `/.vol`):
 
@@ -104,6 +104,11 @@ Linux has no `/.vol`):
   resolves the link first: with a link outside the project to `.factory/holdout`,
   `cat <outside>/l/../holdout/HS-001.md` reads the holdout file (answer 0) while the same read
   through the link without `..` is refused (ORCH-34).
+- A file under the holdout folder that is itself a link out of the wall, reached by a path
+  through a link to that folder (`tlnk/s.md`), is read as the file it leads to: by that path a
+  caller the walls keep from the holdout may Read or cat it, and a step result may cite it; its
+  own `.factory/holdout/` spelling is refused. Keep no link in the holdout folder that leads
+  out of it.
 - A `cd` whose target is spelled with a tilde gives the next segment no place, so its relative
   words are read at the old directory: with the project under the home,
   `cd ~/<project>/.factory && cat holdout/HS-001.md` passes (0), while the tilde word
@@ -122,6 +127,12 @@ Linux has no `/.vol`):
   string the parse enters is read as segments, whose argument words are not brace-expanded:
   `cat .factory/{holdout,x}/HS-001.md` passes (0) while the plain word
   `cat .factory/holdout/HS-001.md` is refused (co-final-spec-C1-1).
+- On a command's own path a line continuation before the command's first word hides nothing:
+  the lexer skips a backslash-and-line-feed pair wherever no word has begun, so a command
+  indented on the line behind `\` is read exactly as its one-line twin, and a real background
+  `&` with a spaced `>`-family redirect behind it is a background operator everywhere but an
+  interior the reader hands on as rejoined words, where the pairs are gone from the text and
+  `& >` cannot be told apart from `&>` (co-final-product-108-r4-C1-3, co-final-product-108-r4-C2-1).
 - A process-relative name outside the device list (`/proc/thread-self/fd/<n>`, a name through
   `/proc/self/root/...`, `//dev/fd/<n>`) is not classed by its spelling: the answer is taken from
   where the judging process's own descriptor leads. The same `cat /proc/thread-self/fd/1` was
@@ -129,28 +140,25 @@ Linux has no `/.vol`):
   descriptor was a plain file (fix-dev-fd-C1-1).
 - An archiver or a recursive copy over the state directory passes: `tar cf - .factory | tar tf -`
   and `cp -r .factory <outside>` answer 0 (WR-walls-read-13).
-- A link maker one of whose words the reader cannot read whole makes no entry of the overlay, and a
-  write through that link's name as the command spells it (the name, a path beneath it, or the
+- A link maker one of whose words the reader cannot read whole makes no overlay entry, and a
+  write through that link's name as spelled (the name, a path beneath it, or the
   same unread word), by a relative or unread target, is refused for a caller under a create-only
   grant or a class wall — `create_only` where the landing's covering grants are all create-only, naming
   the landing's own class, and `unread_link` otherwise, a landing of no class among them — the
   sentence naming the step that works: make the link in a call of its own. A caller a full grant of
   the project class covers, the main session and a caller of no page, stands behind no wall. The
   plain readable twin of the same command keeps its answer, and a link to a new name of the story's
-  own stays allowed (ORCH-1792, the ruling (F-3)). A relative write to another name behind a maker
+  own stays allowed (ORCH-1792, ruling (F-3)). A relative write to another name behind a maker
   whose name the reader cannot read is not refused, though the link may stand at that name
-  (ORCH-2093). The landing the clause holds moves with the link: a `mv`, and a `cp` that keeps the
-  links it reads, set it down at their destination, and the write behind the link is read behind
+  (ORCH-2093). The landing the clause holds moves with the link: a `mv`, and a link-keeping `cp`,
+  set it down at their destination, and the write behind the link is read behind
   the name it stands at now (ORCH-2092). A link the command itself made whose text is relative is
-  read again from the place the carrier lands it, and the write behind it is judged at what the
-  text names there: under a create-only grant the write through the moved link to a file the
-  codebase came with is refused `create_only` (ORCH-2204). `cp`'s link-keeping is read from one setting, in
-  the order written — `-L`/`--dereference` set follow, `-P`, `-d`, `-a`, `--no-dereference`
-  and `--archive` set keep, the last one written wins — a recursion (`-r`, `-R`,
-  `--recursive`) keeps where none is written, and one of the base's four letters `P`, `a`,
-  `d`, `R` in a short word keeps the link whatever stands behind it: the floor's spellings
-  (`-PL` and its twins) are read as keeping the link where `cp` follows, so the wall
-  refuses more than `cp` keeps there, and never less (co-final-product-425-C2-1). A remover's operand that
+  read again from the place the carrier lands it: under a create-only grant the write through the
+  moved link to a file the codebase came with is refused `create_only` (ORCH-2204); the write
+  behind a moved relative link is judged, for every caller, at what the link's text names from the
+  place it lands, so a refusal for the place the text pointed at before the move does not stand
+  where the landing's reading lies inside the caller's grant. What `cp`'s link-keeping is read
+  from is named in [[topic:risks-hooks]]. A remover's operand that
   names a made link by its closing separator (`rm -r link/`), a glob beneath a made link, and
   `find`'s `-delete` over such a path resolve through the overlay as a write beneath the link
   does: the remover is judged at the entries the link's target holds, and the glob is expanded
@@ -181,17 +189,14 @@ Linux has no `/.vol`):
 - A relative write behind a move the reader cannot read from the command's own text — a
   substitution, a backtick, a name the command gave no literal value, a tilde spelling, a glob, a
   brace, an arithmetic word, a default expansion, or a CDPATH the command itself sets — is refused
-  for every caller, the sentence naming the two ways that work: the file's absolute path, or a move
-  by a literal directory; each of the two judged as the write rule always judged it (ORCH-2030).
-  The record the walk keeps ends with its subshell and at a later move by a literal absolute
-  directory only where three things hold: the move's own joiner is none, `;`, a newline or `&&`
+  for every caller, which names the two ways that work: the file's absolute path, or a move
+  by a literal directory; each judged as the write rule always judged it (ORCH-2030).
+  The record the walk keeps ends with its subshell and at a later literal-absolute-directory
+  move only where three things hold: the move's own joiner is none, `;`, a newline or `&&`
   (never `||`, `|` or `&`), every segment from that move to the judged one is joined by `&&`, and
   every reading of its word is an absolute directory that exists — a relative or unread reading
-  keeps the record; the record stands again behind `cd -`, `popd` and a bare `cd`. The CDPATH kind
-  is read from a prefix assignment on the move itself, from a plain assignment of an earlier
-  segment, from a prefix assignment on an earlier command, and from a word of `export`, `declare`,
-  `typeset`, `readonly` or `local` that holds `=`; `printf -v`, `read` and a `${CDPATH:=...}`
-  default are not read. A `for` header's literal words are readings of the record beside the
+  keeps the record; the record stands again behind `cd -`, `popd` and a bare `cd`. The CDPATH
+  kind's readings are named in [[topic:risks-hooks]]. A `for` header's literal words are readings of the record beside the
   readings the command's own assignments give the name, never in their place: where every reading
   is a literal and the loop's body assigns the name nothing, the record is not raised; it is raised
   where one reading is unread — a glob, a substitution, a header without its `in` list — and where

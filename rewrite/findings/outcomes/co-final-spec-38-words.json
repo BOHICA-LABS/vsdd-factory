@@ -1,0 +1,20 @@
+[
+  {
+    "id": "co-final-spec-38-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "Words alone, by the orchestrating session's ruling (R2) on the round's report: on both pages the hotfix tail names the frame's own gap beside the frame's blocked decision, as the second confirmer worded it: 'where the frame's decision `blocked.feature` stands, or at the frame's own gap `spec-gap.feature`, the person's descope (`vsdd decide <that id> descope`) with the next feature survey takes the stories out by the one rule'. Read against the code of the base first: state/cycles.py::frame_rejected_decision reads `blocked.<workflow>@<cycle>` and then `spec-gap.<workflow>@<cycle>` and answers the one stored rejected (lines 466 to 475) on a cycle that ::feature_cycle_on_a_fast_route accepts, the kind hotfix among them (lines 437 to 443); the feature survey takes the stories out through that reader (state/surveys/feature.py lines 1063 to 1071 and ::_descope_out). Read from the code and not played, as the entry says. No other word of either page moved and nothing was trimmed: gate-release.md 13,823 -> 13,863 bytes; verify.md 16,308 -> 16,348 bytes, 36 under the lint's 16,384. Spec lint 0 problems. The mark co-final-spec-38-words is taken only behind a green line through the queue of tests/lint whole and of every landed test that reads a changed page (the lines: U/.check/co-final-spec-38-report/).",
+    "where": "rewrite/spec/commands/gate-release.md (the paragraph on the forms of the refusal's line, its hotfix tail); rewrite/spec/workflows/verify.md (the verification's first row, its hotfix tail)"
+  },
+  {
+    "id": "co-final-spec-38-C2-3",
+    "outcome": "fixed",
+    "what_was_done": "Words alone, by the ruling (R2): the code span of the ORCH-1575 sentence shows one backslash where it showed two ('a command indented on the line behind `\\` is read exactly as its one-line twin'). Read against the code of the base first: the lexer's continuation is one backslash with a line feed behind it, skipped wherever no word has begun (hooks/shell.py lines 339 to 347; the source's quoted pair there is one character). The spec writes a single backslash as a one-character code span elsewhere (rules/auto-allow.md line 101, topics/governed-delivery.md line 74). No other word of the sentence moved. information-walls.md 16,287 -> 16,286 bytes. Spec lint 0 problems.",
+    "where": "rewrite/spec/topics/information-walls.md (the list of reading facts, the continuation's sentence)"
+  },
+  {
+    "id": "co-final-spec-38-C2-4",
+    "outcome": "fixed",
+    "what_was_done": "Words alone, by the ruling (R2): the bold leads of items 16 and 17 name what the moved words refer to, as the second confirmer worded them; every moved word stands as it stood. Item 16: '**The CDPATH kind of the relative-write clause's move record ([[topic:information-walls]]).**' (the walls page's relative-write bullet names 'a CDPATH the command itself sets' among the moves the reader cannot read and sends the kind's readings here). Item 17: '**The fallback if the two platform facts of [[rule:step-results]] change (the payload carries the whole result; a block makes the agent answer again) needs no tool in the agent.**' (the two facts as rules/step-results.md says them). risks-hooks.md 7,077 -> 7,275 bytes. Spec lint 0 problems. The page stands on a line of this unit by the orchestrating session's ruling (R1) on co-final-spec-38-C2-1 alone.",
+    "where": "rewrite/spec/topics/risks-hooks.md (items 16 and 17)"
+  }
+]

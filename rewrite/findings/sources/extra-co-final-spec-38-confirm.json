@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-spec-38-C1-1",
+    "origin": "co-final-spec-38, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/rules/step-results.md; rewrite/spec/topics/information-walls.md",
+    "problem": "CAUSED BY THE FIX: four of the room-making trims the fixer called needless changed or thinned a fact. (1) step-results.md, the store-refusal sentence now reads 'one fix line for its cause, the store's own sentence:' (base: 'read from the store's own sentence'). The fix line is the rule's own wording, read from the store's sentence; it is not that sentence (rules/step_results.py::_refusal_fix: 'its figures read from the store's own sentence'; _SUMMARY_LENGTH_TEMPLATE, _RECORD_CAP_TEMPLATE, _STEP_EXISTS_FIX, _SENTENCE_FIX). (2) step-results.md, the cases list now reads 'one whose commit differs (blocked)' (base: 'differs from its record's'), so the comparand is gone. (3) information-walls.md, the Limits lede now reads 'the shell is not sandboxed and the `Bash` checks are heuristics' (base: ', so the'), so the cause is gone. (4) information-walls.md, the link-maker bullet now reads '- the step that works: make the link in a call of its own' (base: 'the sentence naming the step that works'), so the page no longer says that the refusal's own sentence names the step (rules/write_scopes.py:189 _LINK_STEP). The fixer's account names (1) and (2) as needless and (3) as 'and also' to 'and' (the base has no 'and also'), and does not name (4).",
+    "proposed_resolution": "Restore the four facts: (1) 'one fix line for its cause, read from the store's sentence:'; (2) 'one whose commit is not its record's'; (3) the causal 'so'; (4) 'the sentence naming the step that works'. step-results.md stands at 16,384 of 16,384 bytes, so the room comes first: a word-for-word move of one passage to a page that has room and is named on a path line of its own, with one link sentence in its place. The walls page has 43 bytes; its two restorations cost about 25. Spec lint 0 problems.",
+    "packages": ["spec"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-spec-38-C1-2",
+    "origin": "co-final-spec-38, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/human-stops.md",
+    "problem": "The round's notes asked that rewrite/spec/topics/human-stops.md be left with room of 300 bytes or more for a product round's coming clause (the order behind a descope at a fast route's own gap). The page stands at 16,380 of 16,384 bytes, 4 bytes of room: the ORCH-2272 clause took 76 of the base's 80. The fixer named this and made no room, since no receiving page stands on the round's lines. The room is still owed.",
+    "proposed_resolution": "A path line for rewrite/spec/topics/decisions.md (4,739 bytes). Move the four bullets of human-stops.md's section 'How a decision is recorded, and why an agent cannot forge one' (lines 163 to 189, about 2.4 KB; no test pins them, by a grep of next/tests and next/tools) word for word to it, with one link sentence [[topic:decisions]] in their place. Then spec lint at 0 problems, and the human-stops page tests green: tests/unit/test_fix_blocked_step_opens.py, test_fix_frame_descope_pr.py, test_fix_persons_word.py::test_page_sentences_name_the_choice_word_and_guidance and test_co_final_product_441_round.py::test_the_pages_say_the_way_out.",
+    "packages": ["spec"],
+    "on_slice_path": false
+  }
+]

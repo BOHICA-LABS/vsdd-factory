@@ -1,0 +1,14 @@
+[
+  {
+    "id": "ORCH-2197",
+    "outcome": "fixed",
+    "what_was_done": "Words alone, by the orchestrating session's word on the report's point (c) (the second mark of words): both hotfix tails say the condition the code has, in the same clause: the frame's descope with the next feature survey takes the stories out by the one rule `and, where none is kept or merged, closes the cycle with no release`. Read against the code of the base first: state/surveys/feature.py::_descope_out closes the cycle with no version only behind its loop and its merged check: a story the one rule keeps stops the survey with the rule's own error (lines 1144 to 1145), and where a story's delivery is merged the survey returns before the close (lines 1161 to 1162). The clause is 31 bytes a page and fits: gate-release.md 13,863 -> 13,894 bytes; verify.md 16,348 -> 16,379, 5 under the lint's 16,384; nothing trimmed, no other word moved. Spec lint 0 problems. The mark co-final-spec-38-words-2 is taken only behind a green line through the queue of the two landed tests that read these pages (tests/unit/test_fix_release_gate_baseline.py, tests/unit/test_fix_release_decision_ref.py; the line: U/.check/co-final-spec-38-report/).",
+    "where": "rewrite/spec/commands/gate-release.md (the paragraph on the forms of the refusal's line, its hotfix tail); rewrite/spec/workflows/verify.md (the verification's first row, its hotfix tail)"
+  },
+  {
+    "id": "co-final-spec-38-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "Words alone, by the orchestrating session's word on the report's point (b) (the second mark of words): item 16 takes back the four small words the first pass had trimmed on the walls' page before the second pass moved the passage (three `from`; `that holds` where it read `holding`), so the moved CDPATH passage is the base's word for word (317 bytes with blanks folded, compared by bytes against rewrite/spec/topics/information-walls.md on the base 551197c3). All four moves of the round now stand word for word as the base held the passages. risks-hooks.md 7,275 -> 7,293 bytes. Spec lint 0 problems. The page stands on a line of the unit since the orchestrating session's one add_paths call (the ruling (R1)).",
+    "where": "rewrite/spec/topics/risks-hooks.md (item 16)"
+  }
+]

@@ -7,8 +7,7 @@ sources: [BLUEPRINT.md#4.9, state.md#2.16, pipeline.md#2.5]
 
 # `vsdd survey`
 
-First step of every workflow: checks the caller marker and preconditions, opens a run, takes the lock,
-makes worktrees and returns what is done.
+First step of every workflow.
 
 ## Syntax
 
@@ -65,8 +64,10 @@ reconcile would mark `done` releases at the next survey. Then the command checks
 decisions: a story
 whose open decision (`spec-gap.<s>`, `blocked.<s>` or `finding.<s>`) waits is refused with the `decide`
 line and the packet path, and a story a decision descoped is refused too, nothing written, no lock
-taken, on a standard cycle; on a fast route its run begins under the cycle's lock and takes
-the story out by the one rule; the run ends checked, the lock released, answering `story <s> was descoped
+taken, on a standard cycle; on a fast route (a cycle of kind hotfix is refused outright at the
+usage) its run begins under the cycle's lock and takes
+the story out by the one rule; a story the rule keeps is answered with the kept answer's own
+sentence; the run ends checked, the lock released, answering `story <s> was descoped
 by decision <id>` (exit 1). The refusal lists the decision that waits in the answer's `decisions`, for the story and
 every other frame, and ends with "A person settles this: type `/vsdd-factory:decide <id> <choice>` in the
 session, or run `vsdd decide <id> <choice>` in a terminal." The mission is the request body's first line after the `Decision
@@ -119,8 +120,8 @@ The `config` requires its seven members — `tier_override`, `review_rules`, `ho
 (ORCH-205), so a clerk's relay can lose none without the loss named. Its `leftovers` key lists the
 unrecorded files of an earlier attempt that the survey's row set aside; the key's classes and the
 flushes' guarantee are [[topic:survey-leftovers]].
-Failure: no caller marker ("the survey refuses to start a run when its call has no marker, because that
-means the hooks are not active for this session"), an unmet precondition, or a lock held by a live run
+Failure: no caller marker ("the survey refuses to start a run when its call has no marker"), an
+unmet precondition, or a lock held by a live run
 (`ok: false` with the holder). A lock the caller's own session holds for the same workflow and subject is
 not a failure: the survey re-enters or takes over, as [[topic:run-lock]] sets out, so running the same
 command again after an interruption continues the work.

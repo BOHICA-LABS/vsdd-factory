@@ -62,6 +62,36 @@ dependency detection in `vsdd story deliver` reads `dependencies.toml` ([[artifa
 `dependencies` of every approved `merge` decision that is newer than the latest approved `spec` decision.
 The next `spec` or amendment run has the architect fold them into `dependencies.toml`.
 
+## How a decision is recorded, and why an agent cannot forge one
+
+- A decision is opened only by `vsdd checkpoint`, which is code. For the brief, the interactive brief
+  skill runs `vsdd checkpoint brief` when the person says the draft is ready. The packet is a file a
+  person can read: what is being decided, the evidence, the choices, and the recommendation where
+  there is one. Every packet ends with "A person settles this: type `/vsdd-factory:decide <id>
+  <choice>` in the session, or run `vsdd decide <id> <choice>` in a terminal." — the same sentence the
+  survey's refusal for a waiting decision ends with.
+- A decision is settled only by a person. They type
+  `/vsdd-factory:decide <id> <choice> [key=value ...] [-- note]`, which is the person-only `decide`
+  skill ([[skill:decide]]). The hook runner sees the typed command on the prompt-expansion event and
+  writes the decision record itself, before any model reads the message. A person can also run
+  `vsdd decide` in their own terminal, through the shim that `setup` installs. Every agent is blocked
+  from that command and from writing the decision store.
+- An approval is bound to a digest of what was approved: the specification file set for `spec`, the
+  commit for `release`. The brief, which has its own decision, and the two guidance files,
+  `conventions.md` and `review-rules.md`, which have their own lock, are outside that set. Approval
+  changes no file, so the digest is over the files exactly as they are. If the content changes
+  afterwards the decision reads as `stale` and the stop returns. In a session, settling writes the
+  decision record and nothing else; the next survey commits it.
+- The approved specification set is locked as a whole: while the latest `spec` decision is approved
+  and no live run holds an amendment, no file in the specification classes can be written, whether or
+  not it carries a status. It changes only inside a `feature` or `spec` run that holds an amendment,
+  and that run ends at decision `spec` again, whose packet lists each changed file. An accepted
+  decision record stays frozen even under an amendment. Specification gaps found during a wave are
+  batched: the stories wait, the wave finishes, and one amendment run covers them all, inside the
+  open cycle ([[topic:amendments]]).
+- When a decision opens, the tool notifies through the channel in project configuration, and the
+  session briefing lists open decisions.
+
 ## Team use (decision D33; built when the build widens)
 
 Not on the thin slice path. Settling gains the person and the clone (`settled_by_person`, `settled_on`),

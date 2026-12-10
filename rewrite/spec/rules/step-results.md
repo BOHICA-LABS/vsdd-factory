@@ -159,7 +159,7 @@ hook does it (`pipeline.md` needs H1 and H2).
    held" — the rule never refuses over a fault it cannot measure.
 
 Cases in `tests/hooks/cases/step-results.toml` hold the gate check: a passing entry that names no
-evidence record (blocked); one whose commit differs from its record's (blocked); one that matches
+evidence record (blocked); one whose commit is not its record's (blocked); one that matches
 (stored); a failing entry with no record (stored).
 
 The rule does not re-validate the whole result against its JSON Schema: the store validates the step
@@ -169,20 +169,16 @@ store refuses a `done` result of a review method of the verdict rows' perimeter 
 `review-data`, with the failing key named, so the agent answers again and no `done` review record
 that the tool would judge invalid can stand; a `blocked` result is not held to it (ORCH-256). A store
 refusal ends with one fix line for its cause, read from the store's own sentence: a summary over its
-limit its figures, with the rest's remedy; another shape fault the sentence's remedy; a record past the cap its bytes and the
+limit its figures and, where the sentence names another fault too, the rest's remedy; another shape fault the sentence's remedy; a record past the cap its bytes and the
 cap; a step another agent stored the standing record; a run not live and an identity not the prompt's
 the answer again; an ended run the ended remedy; the store cuts no summary. It reads only the fields
-it uses, whose names come from `<plugin>/schemas/step-result.schema.json` and
+it uses, named by `<plugin>/schemas/step-result.schema.json` and
 `finding.schema.json`.
 
 The two platform facts under this rule were proven by the probe of 2026-11-23: the payload carries the
-whole result as `tool_input`, and a block makes the agent correct the result and return again. There is
-no `vsdd step record` command: the adversary, the code-reviewer, the security-reviewer and the
-scenario-reviewer have no shell, so no fallback that needs a tool in the agent can stand in. If a
-later platform release changes the behaviour, the fallback is one that
-needs no tool in the agent: the runner stores the result at `SubagentStop` from the subagent's
-transcript (`agent_transcript_path`), and ungrounded findings are marked advisory when the tool
-computes the verdict. The weekly conformance tier re-checks the two facts.
+whole result as `tool_input`, and a block makes the agent correct the result and return again. Why no
+fallback that needs a tool in the agent can stand in, and what stands in its place, is named in
+[[topic:risks-hooks]].
 
 ## Shipped scripts only (decision D36; built when the build widens)
 

@@ -68,7 +68,7 @@ opened_when = "A reviewer showed the approved specification is silent or wrong"
 approved = ["amend"]
 revise = ["not-a-gap -- <reason>"]
 rejected = ["descope"]
-note = "amend writes an amendment request for the open cycle ([[artifact:change-request]]); the amendment run ends at decision spec, and plan then runs in delta scope"
+note = "amend writes an amendment request for the open cycle ([[artifact:change-request]]); the amendment run ends at decision spec, and plan then runs in delta scope; on the feature frame's spec-gap of a fast-route cycle, or of one whose route was never written, amend is refused (1.0 keeps amendments out of a fast-route cycle): descope, then file the change again"
 
 [[kind]]
 id = "blocked"

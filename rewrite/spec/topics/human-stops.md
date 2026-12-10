@@ -115,8 +115,9 @@ holds the waves after it ([[workflow:wave]]).
   `spike_limit` also `open-spike name=<name>` (a named, human-led spike, [[topic:named-spikes]]). For
   an optional environment check also `skip` — it leaves the blocked step out and goes on — listed only
   where a step is so marked; `skip` on a step that is not is refused with the packet's own words. A
-  `stuck` unit's packet names the loop that is at its cap with its counts as the store holds them and
-  the open findings of the last review pass, the first eight and the count of the rest, and its
+  `stuck` unit's packet names the loop that is at its cap with its counts and the open findings of
+  the last review pass, the first eight and the count of the rest, as the store holds them and the
+  judged cycle's own where another cycle's runs stand in the store, and its
   `retry` runs the frame's next step once more — there is no blocked step (ORCH-390), but for the
   red-gate stop below the packet holds the blocked step's reason and question. The packet ends with
   the who-settles sentence ([[topic:decisions]]).
@@ -159,33 +160,9 @@ the story decision's (the frames' packet builder is held to what it prints today
 
 ## How a decision is recorded, and why an agent cannot forge one
 
-- A decision is opened only by `vsdd checkpoint`, which is code. For the brief, the interactive brief
-  skill runs `vsdd checkpoint brief` when the person says the draft is ready. The packet is a file a
-  person can read: what is being decided, the evidence, the choices, and the recommendation where
-  there is one. Every packet ends with "A person settles this: type `/vsdd-factory:decide <id>
-  <choice>` in the session, or run `vsdd decide <id> <choice>` in a terminal." — the same sentence the
-  survey's refusal for a waiting decision ends with.
-- A decision is settled only by a person. They type
-  `/vsdd-factory:decide <id> <choice> [key=value ...] [-- note]`, which is the person-only `decide`
-  skill ([[skill:decide]]). The hook runner sees the typed command on the prompt-expansion event and
-  writes the decision record itself, before any model reads the message. A person can also run
-  `vsdd decide` in their own terminal, through the shim that `setup` installs. Every agent is blocked
-  from that command and from writing the decision store.
-- An approval is bound to a digest of what was approved: the specification file set for `spec`, the
-  commit for `release`. The brief, which has its own decision, and the two guidance files,
-  `conventions.md` and `review-rules.md`, which have their own lock, are outside that set. Approval
-  changes no file, so the digest is over the files exactly as they are. If the content changes
-  afterwards the decision reads as `stale` and the stop returns. In a session, settling writes the
-  decision record and nothing else; the next survey commits it.
-- The approved specification set is locked as a whole: while the latest `spec` decision is approved
-  and no live run holds an amendment, no file in the specification classes can be written, whether or
-  not it carries a status. It changes only inside a `feature` or `spec` run that holds an amendment,
-  and that run ends at decision `spec` again, whose packet lists each changed file. An accepted
-  decision record stays frozen even under an amendment. Specification gaps found during a wave are
-  batched: the stories wait, the wave finishes, and one amendment run covers them all, inside the
-  open cycle ([[topic:amendments]]).
-- When a decision opens, the tool notifies through the channel in project configuration, and the
-  session briefing lists open decisions.
+The recording, and why an agent cannot forge one, is [[topic:decisions]]'s: opened only by `vsdd
+checkpoint`, settled only by a person, the approval bound to its digest, the specification set
+locked as a whole.
 
 Reopening work is explicit. `revise` and `hold` mark stages as not done in the unit's closure record,
 from the stage named by `stage=` or, by default, from the review stage, whose fix loop then works on

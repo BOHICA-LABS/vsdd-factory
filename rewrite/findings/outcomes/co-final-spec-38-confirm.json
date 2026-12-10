@@ -1,0 +1,32 @@
+[
+  {
+    "id": "ORCH-2155",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts (1) and (3) hold on the base, as the fixer says (verify.md's verify_ready sentence names an open decision's commands and no run, as state/preconditions.py::_open_story_clause does; gate-release.md says a person's descope is the way out on every route but the hotfix kind). Part (2) is not fixed, and the fix made it wrong: gate-release.md's fast-route passage now says the run is named for 'a spec-gap decision settled `amend` among them, whose named run waits on the amendment', and limits the hold clause to 'and no decision of the story stands'. On this tree the line names the hold's step there, not the run: state/surveys/verify.py::_story_way_out reaches step_line for a blocking decision settled with another choice, and step_line reads state/surveys/settle.py::held_by before it names the run. Played on the mark (bugfix route, spec-gap.S-9.02 settled amend, the landed 428 world): gate line '... story S-9.02; the story waits on amendment CR-001: /vsdd-factory:feature --amend, then measure again'; release close '... the story waits on amendment CR-001: /vsdd-factory:feature --amend before the cycle is closed'. The landed test tests/unit/test_co_final_product_428_round.py::test_the_amendment_cells_lines_name_the_amendments_step (green on the tree) asserts that neither line names /vsdd-factory:story. The outcome's claim that the line names the run 'before any hold reading' is false.",
+    "where": "rewrite/spec/commands/gate-release.md"
+  },
+  {
+    "id": "ORCH-2197",
+    "outcome": "not-fixed",
+    "what_was_done": "The untrue 'no command of 1.0 ends such a cycle' is gone from both pages. But both pages still say, as their own claim, that on a hotfix kind no step of the cycle takes the story out (gate-release.md 'and on a hotfix kind no step of the cycle takes the story out'; verify.md 'no step of the cycle takes the story out: the stop ends by the feature frame's own route'). Then they name the next feature survey, which does take the story out: state/surveys/feature.py::_descope_out takes every story out by surveys/units.py::descope, and the close's own line that both pages name says 'the feature survey takes the stories out and closes the cycle' (state/cmd_cycle.py::_SURVEY_REMEDY). Replayed on the mark (the rider's cell F, test_zz428r2_hotfix2.py, run through the queue): close exit 2 with that line; next feature survey exit 1 'descoped: the feature was taken out of cycle hotfix-1.2.1; the cycle is closed with no release'; the closure is descoped by blocked.feature@hotfix-1.2.1. Also: in that play four typed feature surveys did not open blocked.feature (it was opened the landed tests' way), yet the pages give the frame's descope as the person's route with no such condition.",
+    "where": "rewrite/spec/commands/gate-release.md; rewrite/spec/workflows/verify.md"
+  },
+  {
+    "id": "ORCH-2199",
+    "outcome": "not-fixed",
+    "what_was_done": "The sentence laid word for word says more than the walls do. Played through the real read-walls hook on the mark: a file .factory/holdout/out-link.md that is a link to src/notes.md, to a file outside the project, or by a relative text, is refused read-walls/class_denied (exit 10) by its own spelling, for the implementer and the code reviewer: Read with the absolute path, Read with `.factory/holdout/out-link.md`, and Bash `cat .factory/holdout/out-link.md`. It passes (exit 0 for Read and cat) only by a path that reaches it through a link to the holdout folder (`tlnk/out-link.md`, with tlnk -> .factory/holdout). That is the look's S12 spelling (U/.check/co-final-product-409-look/reads-every-spelling-W10.json: S02 to S10 refused HOLDOUT; S12, S13 and S28 pass). The page names no such spelling before 'Read it by that spelling', so it reads as the file's own spelling, which is refused.",
+    "where": "rewrite/spec/topics/information-walls.md"
+  },
+  {
+    "id": "ORCH-2265",
+    "outcome": "not-fixed",
+    "what_was_done": "The sentence is on verify.md, but its per-route clause 'on a fast route the story's own run' leaves out the hold. Where the story waits on a request's hold, the stuck packet's story line names the hold's step: state/packets.py::verify_stuck_lines -> _hold_lines -> surveys/verify.py::hold_lines -> _story_way_out(opens=False) -> step_line, which reads settle.py::held_by first. Played on the mark (bugfix route, spec-gap.S-9.02 settled amend): verify_stuck_lines gives 'story S-9.02 is admitted to the cycle and neither delivered nor descoped: the story waits on amendment CR-001: /vsdd-factory:feature --amend before the release is decided'. The two other cells agree with the sentence: with no decision on bugfix 'run /vsdd-factory:story S-9.02', and on standard 'run /vsdd-factory:verify: its close asks you about the story'.",
+    "where": "rewrite/spec/workflows/verify.md"
+  },
+  {
+    "id": "ORCH-1575",
+    "outcome": "not-fixed",
+    "what_was_done": "Not laid, and the fixer's reason holds. The page is at 16,341 of 16,384 bytes and the sentence is 551 bytes. Making room needs a word-for-word move to a page that is on none of this round's path lines: rewrite/spec/topics/risks-hooks.md (5,314 bytes), or rewrite/spec/rules/read-walls.md, which the notes' point (4) holds. The sentence has not been read against the stack's top.",
+    "where": "rewrite/spec/topics/information-walls.md"
+  }
+]

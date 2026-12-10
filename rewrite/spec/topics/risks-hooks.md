@@ -68,3 +68,26 @@ design (the sources line above).
     the plain twin may pass (`( cd X & >/dev/null; echo x > f )` beside `( cd X & echo x > f )`).
     A named limit of the walls' shell reader, recorded before cutover
     ([[rule:read-walls]], [[rule:write-scopes]]).
+15. **`cp`'s link-keeping.** `cp`'s link-keeping is read from one setting, in the order written —
+    `-L`/`--dereference` set follow, `-P`, `-d`, `-a`, `--no-dereference` and `--archive` set
+    keep, the last one written wins — a recursion (`-r`, `-R`, `--recursive`) keeps where none is
+    written, and one of the base's four letters `P`, `a`, `d`, `R` in a short word keeps the link
+    whatever stands behind it: the floor's spellings (`-PL` and its twins) are read as keeping
+    the link where `cp` follows, so the wall refuses more than `cp` keeps there, and never less
+    (co-final-product-425-C2-1). A named limit of the walls' write reader
+    ([[topic:information-walls]]).
+16. **The CDPATH kind of the relative-write clause's move record
+    ([[topic:information-walls]]).** The CDPATH kind is read from a prefix assignment on the move itself, from a
+    plain assignment of an earlier segment, from a prefix assignment on an earlier command, and from a word
+    of `export`, `declare`, `typeset`, `readonly` or `local` that holds `=`; `printf -v`, `read` and
+    a `${CDPATH:=...}` default are not read. A named limit of the walls' write reader
+    ([[topic:information-walls]]).
+17. **The fallback if the two platform facts of [[rule:step-results]] change (the payload
+    carries the whole result; a block makes the agent answer again) needs no tool in the
+    agent.** There is no `vsdd step
+    record` command: the adversary, the code-reviewer, the security-reviewer and the
+    scenario-reviewer have no shell, so no fallback that needs a tool in the agent can stand in.
+    If a later platform release changes the behaviour, the fallback is one that needs no tool in
+    the agent: the runner stores the result at `SubagentStop` from the subagent's transcript
+    (`agent_transcript_path`), and ungrounded findings are marked advisory when the tool computes
+    the verdict. The weekly conformance tier re-checks the two facts ([[rule:step-results]]).
