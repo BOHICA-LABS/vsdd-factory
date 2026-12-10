@@ -10613,3 +10613,47 @@ co-final-product-455  own  next/tests/unit/co_final_product_455_breaks.json
 co-final-product-455  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py
 co-final-product-455  hunk next/tests/unit/test_co_final_product_428_round.py
 co-final-product-455  hunk next/tests/unit/co_final_product_428_breaks.json
+
+# co-final-product-446 (the report's fork, 2026-12-10): two landed tables of breaks whose rows are anchored on the lines of
+# next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py that the round's cure moved; the round anchored four rows again
+# (their old and new alone) and the report's repair made one of them faithful to its why. Nobody else holds either file.
+co-final-product-446  hunk next/tests/unit/fix_stuck_packet_wall_breaks.json
+co-final-product-446  hunk next/tests/unit/fix_spec_closes_on_failed_scenarios_breaks.json
+
+# The round co-final-product-452 (2026-12-10; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-452  own  rewrite/findings/outcomes/co-final-product-452*.json
+co-final-product-452  own  next/tests/unit/test_co_final_product_452_round.py
+co-final-product-452  own  next/tests/unit/co_final_product_452_breaks.json
+co-final-product-452  hunk next/plugins/vsdd-factory/py/vsdd/events.py
+co-final-product-452  hunk next/tests/unit/test_events.py
+co-final-product-452  hunk next/tests/unit/co_final_product_120_breaks.json
+co-final-product-452  hunk rewrite/spec/topics/event-log.md
+
+# fix-ci-unit-8-split, PATH LINES (a fork of the orchestrating session, 04:49 on 2026-12-10): a small unit of the CI file and its tests, no product line: the hosted macOS leg unit-8 of check/22 was cancelled by the job's 75 minutes at 97 per cent with no failure (ORCH-2269): the part is split by file name (unit-8 keeps the 3* products; a new part unit-9 takes the 4* to 9* products, the seed r and the test_d names) and the unit job's pytest line prints the slowest cases (--durations=40 --durations-min=5.0), which the lint's pytest-line grammar reads as two options that name no test.
+fix-ci-unit-8-split  hunk next/.github/workflows/ci.yml
+fix-ci-unit-8-split  hunk next/tests/lint/test_ci_workflow.py
+fix-ci-unit-8-split  hunk next/tests/unit/test_fix_hosted_17.py
+fix-ci-unit-8-split  hunk next/tests/unit/fix_hosted_17_breaks.json
+fix-ci-unit-8-split  own  next/tests/unit/fix_ci_unit_8_split_breaks.json
+fix-ci-unit-8-split  own  rewrite/findings/outcomes/fix-ci-unit-8-split*.json
+fix-ci-unit-8-split  own  rewrite/findings/sources/extra-fix-ci-unit-8-split*.json
+
+# The round co-final-product-441 (2026-12-10; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-441  own  rewrite/findings/outcomes/co-final-product-441*.json
+co-final-product-441  own  next/tests/unit/test_co_final_product_441_round.py
+co-final-product-441  own  next/tests/unit/co_final_product_441_breaks.json
+co-final-product-441  hunk next/plugins/vsdd-factory/py/vsdd/state/requests.py
+co-final-product-441  hunk next/plugins/vsdd-factory/py/vsdd/state/decisions.py
+co-final-product-441  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py
+co-final-product-441  hunk next/plugins/vsdd-factory/py/vsdd/state/cycles.py
+co-final-product-441  hunk next/plugins/vsdd-factory/py/vsdd/delivery/governed.py
+co-final-product-441  hunk next/plugins/vsdd-factory/py/vsdd/state/packets.py
+co-final-product-441  hunk rewrite/spec/topics/human-stops.md
+co-final-product-441  hunk rewrite/spec/commands/decide.md
+co-final-product-441  hunk next/tests/unit/test_fix_persons_word.py
+co-final-product-441  hunk next/tests/unit/fix_persons_word_breaks.json
+co-final-product-441  hunk next/tests/unit/fix_feature_dead_end_breaks.json
+co-final-product-441  hunk next/tests/unit/fix_frame_descope_pr_breaks.json
+co-final-product-441  hunk next/tests/unit/flags_approve_breaks.json
