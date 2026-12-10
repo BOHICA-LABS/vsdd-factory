@@ -895,6 +895,192 @@ def _blocking_line(finding: dict, walled, root, cites: bool) -> str:
     return _clip_bytes(f"{line} [{'; '.join(notes)}]")
 
 
+def _earlier_pass_lines(ctx, unread: bool = False) -> list[str]:
+    """ORCH-770's naming: the advisory findings of the verify loop's earlier
+    passes that no later pass raised again and no fix story's commit
+    touched at its location, as the release decision's packet lists them
+    under ``found in an earlier pass and not raised again:`` — each as
+    ``pass <p>: <key> (<severity>): <title>``, the pass that raised it, the
+    title's whitespace joined, scrubbed of machine paths and the line cut
+    as the packet's other lines are. A walled finding is its walled key and
+    its severity with the wall's line, nothing of its own (the rule of
+    ``verdicts.public_verdict``). The findings block nothing and count in
+    no verdict.
+
+    The earlier passes are read through the verdict store —
+    :func:`verdicts.rebuilt` at the judged cycle, so the loop read is the
+    one the verdict closed (its last loop-1 entry) and each pass holds the
+    counted winners only: another cycle's run, a superseded attempt, a
+    record of another agent, a failed or blocked pass stand in no pass
+    (co-final-product-453-C1-1). Each pass's findings are judged with the
+    loop's own rule — :func:`convergence.judge` at the pass's perimeter and
+    waivers — and the advisory bucket alone is read: a finding the verdict
+    blocked or deferred, a spec gap included, is no advisory finding lost
+    to a later pass's silence. A key a later pass raised again, and a key a
+    later pass's claim check resolved or withdrew, print no line; a finding
+    whose location a delivered fix story's changed files hold was handed to
+    a fixer and is not listed. A fault of the read is said by the packet's
+    one line — ``the earlier review passes could not be read``, standing in
+    the block's place — and moves no answer: nothing is put into
+    ``ctx.errors``, the close answers as it does with no read at all (5.1:
+    the fault is named, never silent). ``unread``: :func:`close_detail`'s
+    own read of the walled set has already faulted with the store's error
+    (ruling T3), so the store is not read a second time — the same one line
+    stands behind the blocking lines."""
+    from ..store import StoreError, root_of
+
+    root = root_of(ctx.root)
+    # The packet's one line for a read that faults, in the block's place:
+    # the fault's own text is not printed, for it may name a record's file
+    # (ruling T1 of the unit's second pass).
+    line = ["the earlier review passes could not be read"]
+    if unread:
+        return line
+    try:
+        from .. import convergence, verdicts
+
+        rebuilt_ = verdicts.rebuilt(root, ctx.subject, workflow="verify",
+                                    cycle=ctx.cycle)
+    except (StoreError, OSError, ValueError):
+        # the fault of the read is said by the packet's one line; nothing is
+        # put into ctx.errors and no answer moves (ruling T1)
+        return line
+    loops = [one for one in rebuilt_.get("loops") or [] if one.get("loop") == 1]
+    if not loops:
+        return []
+    # The loop the close's verdict closed: the last loop-1 entry whose own
+    # verdict ended as the close's did. A measured round of a run the judged
+    # cycle's scope unread (another cycle's) stands as a loop of its own
+    # with no counted reviewer record; its verdict is no close and its
+    # passes hold no counted review.
+    closing = ctx.measured.get("verdict")
+    outcome = (str(closing.get("outcome", ""))
+               if isinstance(closing, dict) else "")
+    chosen = next((one for one in reversed(loops)
+                   if str((one.get("verdict") or {}).get("outcome", ""))
+                   == outcome), None)
+    if chosen is None:
+        chosen = next((one for one in reversed(loops)
+                       if any((one_pass.get("review") or {}).get("ok")
+                              for one_pass in (one.get("input") or {}).get(
+                                  "passes") or [])), loops[-1])
+    loop_input = chosen.get("input") or {}
+    passes = loop_input.get("passes") or []
+    perimeter = str(loop_input.get("perimeter", "") or "")
+    waived = list(loop_input.get("waived") or [])
+    # the wall fails closed (ruling T3): a walled set the store does not
+    # give reads as unreadable, and every key is its walled key
+    walled_raw = rebuilt_.get("walled")
+    walled = (set(walled_raw)
+              if isinstance(walled_raw, (list, set, tuple)) else None)
+    touched = _fix_story_files(root, ctx.cycle)
+
+    def raised_keys(holder: dict) -> set:
+        review = holder.get("review") or {}
+        return {str(one.get("key", "")) for one in
+                (review.get("findings") or []) if isinstance(one, dict)}
+
+    def settled_keys(holder: dict) -> set:
+        review = holder.get("review") or {}
+        return {str(one.get("key", "")) for one in
+                (review.get("claim_checks") or [])
+                if isinstance(one, dict)
+                and one.get("outcome") in ("resolved", "withdrawn")}
+
+    lines: list[str] = []
+    for index, holder in enumerate(passes[:-1], 1):
+        review = holder.get("review") or {}
+        if not review.get("ok"):
+            continue  # a pass the verdict does not count prints no line
+        findings = [one for one in review.get("findings") or []
+                    if isinstance(one, dict)]
+        try:
+            advisory = convergence.judge(findings, perimeter,
+                                         waived)["advisory"]
+        except KeyError as exc:
+            ctx.errors.append(
+                f"the earlier review passes could not be judged: {exc}")
+            continue
+        raised_later: set = set()
+        settled_later: set = set()
+        for later in passes[index:]:
+            raised_later |= raised_keys(later)
+            settled_later |= settled_keys(later)
+        seen: set = set()
+        for finding in advisory:
+            key = str(finding.get("key", "") or "")
+            if not key or key in seen:
+                continue
+            seen.add(key)
+            if key in raised_later or key in settled_later:
+                continue  # a later pass raised it again, or settled it
+            path = (finding.get("location") or {}).get("path", "")
+            if str(path or "") in touched:
+                continue  # a fix story's commit touched it at its location
+            lines.append(_earlier_pass_line(index, finding, key, walled,
+                                            root))
+    if not lines:
+        return []
+    return ["found in an earlier pass and not raised again:", *lines]
+
+
+def _earlier_pass_line(pass_no: int, finding: dict, key: str, walled,
+                       root) -> str:
+    """One listed finding of an earlier pass, the packet's line for it: the
+    pass, the key (walled where the wall holds it), the severity and, when
+    the finding is not walled, its title — scrubbed and cut as the packet's
+    other lines are (ORCH-770)."""
+    from .. import verdicts
+    from ..packets import _clip_bytes, _scrub
+
+    severity = str(finding.get("severity", "") or "") or "-"
+    if walled is None or key in walled:
+        head = f"pass {pass_no}: {verdicts.walled_key(key)} ({severity})"
+        return _clip_bytes(f"{head}: {_WALL_LINE}")
+    title = " ".join(str(finding.get("title", "") or "").split())
+    line = f"pass {pass_no}: {key} ({severity})"
+    return _clip_bytes(f"{line}: {_scrub(title, root)}" if title else line)
+
+
+def _fix_story_files(root, cycle: str) -> set:
+    """The files the cycle's delivered fix stories changed, each story's own
+    diff from its delivery's ``base`` to its ``head``
+    (:func:`verdicts.changed_files`): the one reading of ``a fix story's
+    commit touched at its location`` (ORCH-770). A closure whose story
+    file names no ``fix`` kind, that no delivery merged, or whose commits
+    git cannot read, contributes nothing."""
+    from ..store import StoreError
+
+    out: set = set()
+    try:
+        from ...state.artifacts import ArtifactError, load_artifact
+        from ..cycles import closures_list
+        from .. import verdicts
+
+        for closure in closures_list(root, cycle):
+            if str(closure.get("workflow", "")) != "story":
+                continue
+            delivery = closure.get("delivery") or {}
+            if str(delivery.get("state", "")) != "merged":
+                continue
+            try:
+                kind = str(load_artifact(
+                    root, str(closure.get("subject", ""))).frontmatter.get(
+                    "kind", "") or "")
+            except ArtifactError:
+                continue
+            if kind != "fix":
+                continue
+            changed = verdicts.changed_files(
+                root, str(delivery.get("base", "") or ""),
+                str(delivery.get("head", "") or ""))
+            if changed:
+                out.update(changed)
+    except (StoreError, OSError, ValueError):
+        return out
+    return out
+
+
 def close_detail(ctx) -> dict:
     """The release decision's packet: what stands, what is proven — the
     verification-property registry's ids, with the closures' proven ones;
@@ -934,6 +1120,7 @@ def close_detail(ctx) -> dict:
         if state != "passed":
             review.append(f"the {check} check is {state}")
     blocking = list(verdict.get("blocking", [])) if unverified else []
+    unread = False
     if unverified:
         try:
             walled = set(verdicts.rebuilt(ctx.root, ctx.subject,
@@ -942,6 +1129,7 @@ def close_detail(ctx) -> dict:
             # a store fault (ruling T3): the unread wall fails closed and
             # every key is walled; any other fault is the checkpoint's path
             # H, which writes no packet (5.1: never a silent default)
+            unread = True
             walled = {str(finding.get("key", "")) for finding in blocking}
         review.append(
             "the review loop did not converge: "
@@ -960,6 +1148,12 @@ def close_detail(ctx) -> dict:
     for story, source in _descoped_findings(ctx.root, ctx.cycle):
         review.append(f"descoped: {story} (admitted for "
                       f"{source or 'an unnamed finding'})")
+    # (ORCH-770): the advisory findings an earlier pass raised and no later
+    # pass raised again, none of them a fix story's commit has touched at
+    # its location — the person who approves the release reads what was
+    # found and lost to the verdict's silence. They block nothing and count
+    # in no verdict.
+    review += _earlier_pass_lines(ctx, unread)
     if standing.get("ok"):
         ctx.measured["proven"] = proven
     # a standing that does not stand proves nothing: proven is unwritten

@@ -1,0 +1,8 @@
+[
+  {
+    "id": "ORCH-770",
+    "outcome": "not-fixed",
+    "what_was_done": "Recorded 'fixed' but not fixed in every part. (1) THE HAND-OVER IS NOT BUILT: a fix story that `vsdd story new-fix --verify` / `--wave` writes still lists no advisory finding of its round under a heading of its own. The fixer measured correctly that newfix._sources serves blocking findings only and that a round with advisory findings alone writes no story (its test test_newfix_serves_blocking_and_no_story_for_advisories_alone passes; that half is the base's own). The fix story's body is written by gates/fixstories.py::_body (called through fixstories.fix_units from delivery/newfix.py::_serve), a file off the round's lines owned by gate-wave (G6a), so that part is a remainder for G6a, not a fix. (2) The wave's half of the naming is neither built nor named in the outcome (a converged wave close opens no decision and so has no packet; the closure's form is a stop of this round). (3) The sentences ORCH-770 owes rewrite/spec/workflows/verify.md (Ends: the release packet now lists 'found in an earlier pass and not raised again:') and rewrite/spec/topics/convergence.md (step 3, 'handed over once') are not returned word for word with each page's byte count (14,763 and 8,708 bytes on the tree): the verify page no longer says what the release packet prints. (4) The naming that is built (state/surveys/verify.py::_earlier_pass_lines) has the defects of co-final-product-453-C1-1: it lists a resolved blocking finding as lost, and it reads another cycle's verify run.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/fixstories.py; next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py; rewrite/spec/workflows/verify.md; rewrite/spec/topics/convergence.md"
+  }
+]

@@ -709,6 +709,16 @@ def _scrubbed_summary(summary: str, root) -> str:
 #: tests/unit/test_fix_release_decision_ref.py.
 WALL_LINE = "details are inside the holdout wall"
 
+#: The severities in their order, the highest first (ORCH-722): a finding
+#: of severity critical or high is a severe one, and the advisory lines of
+#: a close name the highest severity their verdicts hold.
+_SEVERITIES = ("critical", "high", "medium", "low")
+
+#: The severities the close's packet names an advisory finding at
+#: (ORCH-722: a medium or low advisory finding is counted in the head line
+#: and not listed).
+_SEVERE = frozenset({"critical", "high"})
+
 #: The review loops each judged frame's close reads, in the order they run
 #: (ORCH-686; fix-spec-close-packet-C1-1): ``(loop, subject)`` — the loop's
 #: name as its head line prints it (``""`` for the unit's own review) and
@@ -795,7 +805,14 @@ def close_review(ctx, noun: str) -> tuple[str, list[str]]:
     decision — the frame's workflow in :data:`SPEC_FRAMES` (ORCH-828) — and
     an advisory finding whose rating fell from the pass before is named with
     both ratings and the reviewer's sentence
-    (:func:`_advisory_lines`; row 74 as answered).
+    (:func:`_advisory_lines`; row 74 as answered); each advisory finding of
+    severity critical or high is named after the open findings, as
+    ``advisory: <key> (<severity>, advisory): <title>`` — a medium or low
+    advisory finding is counted in the head line and not listed
+    (ORCH-722). A finding whose key the loop's own waivers hold the person
+    settled: it is neither counted nor listed as taken as advisory — no
+    clause, no line, no count in the summary, no lifting of the highest
+    severity (ORCH-2313).
     A loop other than
     the unit's own that has no counted pass is said in one line and moves
     no summary (the loop is not owed its end: the close's gate, ORCH-754,
@@ -804,7 +821,15 @@ def close_review(ctx, noun: str) -> tuple[str, list[str]]:
     ``summary`` is ``<noun> is ready to approve`` when every loop that ran
     converged; it names the cap and counts the blocking findings of every
     loop stopped at its cap; a loop that ended neither way is named with
-    its outcome, its reason and its open count. A fault of a read is loud
+    its outcome, its reason and its open count; a converged close that took
+    findings of severity critical or high as advisory says how many and how
+    severe, in place of ``ready to approve`` alone — over counted findings
+    of one severity as ``<n> finding(s) of severity <highest> was/were
+    taken as advisory and is/are listed below``, and over counted findings
+    whose severities differ as ``<n> finding(s), the highest of severity
+    <highest>, were taken as advisory and are listed below`` (ORCH-722,
+    ORCH-2310). A fault of a
+    read is loud
     in ``ctx.errors`` and is the section's last line, no finding of that
     loop printed, its walled set not being known; the close still opens its
     decision."""
@@ -818,8 +843,12 @@ def close_review(ctx, noun: str) -> tuple[str, list[str]]:
     capped = 0
     unsettled = ""
     domain_said = False
+    severe_total = 0
+    severe_top = ""
+    severities: set = set()
     for loop, read_at, waivers_at in review_loops(ctx):
         named = f"{loop} review" if loop else "review"
+        cycle_kw = _cycle_kw(ctx)
         try:
             verdict = verdicts.verdict(ctx.root, read_at, workflow=workflow,
                                        waivers_from=waivers_at,
@@ -832,6 +861,25 @@ def close_review(ctx, noun: str) -> tuple[str, list[str]]:
             # finding printed its walled advisory findings in clear.
             walled = set(verdicts.rebuilt(ctx.root, read_at, workflow=workflow)
                          .get("walled") or []) if (open_ or verdict.get("advisory")) else set()
+            # The loop's own waivers, the same settled waivers the verdict
+            # counted: the read the verdict's own computation makes, no
+            # fault path beside its own (ruling T2 of the unit's second
+            # pass). A finding whose key they hold the person settled — it
+            # is taken as advised by no one: not counted in the head
+            # line's clause, not listed, not counted in the summary, and it
+            # lifts no highest severity (ORCH-2313, way (A)).
+            waived_keys = set(
+                verdicts.waivers_in_cycle(ctx.root, waivers_at or read_at,
+                                          cycle_kw["cycle"], key=read_at)
+                if cycle_kw else verdicts.waivers(ctx.root,
+                                                  waivers_at or read_at,
+                                                  key=read_at))
+            if waived_keys and walled:
+                # a walled finding's waiver as the store expands it
+                # (:func:`verdicts._waived_expanded`): the walled word
+                # counts for every key of the loop's wall that hashes to it
+                waived_keys.update(one for one in walled
+                                   if verdicts.walled_key(one) in waived_keys)
         except (StoreError, ValueError) as exc:  # 5.1: named, never silent
             line = f"the {named} verdict could not be read: {exc}"
             ctx.errors.append(line)
@@ -842,12 +890,39 @@ def close_review(ctx, noun: str) -> tuple[str, list[str]]:
         outcome = str(verdict.get("outcome", "") or "")
         reason = str(verdict.get("reason", "") or "")
         why = f" ({reason})" if reason else ""
-        lines.append(
-            f"the {named} {outcome}{why}: "
-            f"{_counted(verdict.get('passes'), 'pass', 'passes')}, "
-            f"{_counted(verdict.get('rounds_used'), 'round', 'rounds')} used")
+        # ORCH-722: where the loop's verdict holds an advisory finding of
+        # severity critical or high, the head line also names the loop's
+        # advisory findings' count — a medium or low one among them
+        # counted — and their highest severity. A loop with none of
+        # severity critical or high prints the head line as before, byte
+        # for byte.
+        advisory = [one for one in verdict.get("advisory") or []
+                    if isinstance(one, dict)
+                    and str(one.get("key", "") or "") not in waived_keys]
+        severe = [one for one in advisory
+                  if str(one.get("severity", "")) in _SEVERE]
+        head = (f"the {named} {outcome}{why}: "
+                f"{_counted(verdict.get('passes'), 'pass', 'passes')}, "
+                f"{_counted(verdict.get('rounds_used'), 'round', 'rounds')} used")
+        if severe:
+            head += (f"; {_counted(len(advisory), 'advisory', 'advisory')}, "
+                     f"the highest {_highest(advisory)}")
+            severe_total += len(severe)
+            severities.update(str(one.get("severity", "")) for one in severe)
+            top = _highest(advisory)
+            if not severe_top or _rank(top) < _rank(severe_top):
+                severe_top = top
+        lines.append(head)
         lines += [_open_line(position, finding, walled, ctx.root)
                   for position, finding in open_]
+        # ORCH-722: each advisory finding of severity critical or high,
+        # named after the open findings — its key and title, never
+        # 'converged, clean' over a high finding; a finding the advisory
+        # blocks below name already (a rating that fell, one left open in
+        # the domain files) is named there and not twice.
+        spared = _spared(advisory, workflow)
+        lines += [_open_line("advisory", one, walled, ctx.root, mark="advisory")
+                  for one in severe if not spared(one)]
         # The two kinds of line of the specification's packet (row 74 as
         # answered, ORCH-738 and ORCH-737 part (2)): a finding whose rating
         # fell from the pass before, named with both ratings and the
@@ -881,7 +956,64 @@ def close_review(ctx, noun: str) -> tuple[str, list[str]]:
         summary = unsettled
     else:
         summary = f"{noun} is ready to approve"
+        # ORCH-722: a converged close that took findings of severity
+        # critical or high as advisory says so, and sends the reader to the
+        # review section's lines that name them. Where the counted findings
+        # carry one severity the sentence names it; where they differ, the
+        # count and the highest stand alone, the count under no one
+        # severity (ruling T3 of the unit's second pass, ORCH-2310).
+        if severe_total:
+            if len(severities) == 1:
+                taken = "was taken" if severe_total == 1 else "were taken"
+                listed = "is listed below" if severe_total == 1 else "are listed below"
+                summary += (f"; {_counted(severe_total, 'finding', 'findings')} of "
+                            f"severity {severe_top} {taken} as advisory and "
+                            f"{listed}")
+            else:
+                summary += (f"; {_counted(severe_total, 'finding', 'findings')}, "
+                            f"the highest of severity {severe_top}, were "
+                            "taken as advisory and are listed below")
     return summary, lines
+
+
+def _rank(severity: str) -> int:
+    """A severity's place in :data:`_SEVERITIES`, the highest first; a word
+    that names no severity ranks last (ORCH-722)."""
+    try:
+        return _SEVERITIES.index(severity)
+    except ValueError:
+        return len(_SEVERITIES)
+
+
+def _highest(findings: list) -> str:
+    """The highest severity the findings carry, ``"-"`` when none names
+    one (ORCH-722)."""
+    return min((str(one.get("severity", "")) for one in findings
+                if isinstance(one, dict)),
+               key=_rank, default="-")
+
+
+def _spared(advisory: list, workflow: str):
+    """The predicate over the loop's advisory findings that answers whether
+    the close's packet names the finding in one of its other advisory
+    blocks — a rating that fell from the pass before, or one left open in
+    the product domain files (:func:`_advisory_lines`); a severe advisory
+    of those two kinds is named there, not twice (ORCH-722). A fallen
+    rating is named in its own line in every frame; a domain finding rides
+    under the sentence only where the frame's close prints the domain block
+    — the frame's workflow in :data:`SPEC_FRAMES` — so the plan's close,
+    whose packet has no domain block, names its domain-placed advisory
+    findings among the advisory lines (co-final-product-453-C1-3)."""
+    from .. import convergence
+
+    def spared(finding: dict) -> bool:
+        if finding.get("fell_from") is not None:
+            return True
+        return (workflow in SPEC_FRAMES
+                and convergence.placed(
+                    finding.get("location")).startswith(DOMAIN_DIR))
+
+    return spared
 
 
 def _advisory_lines(verdict: dict, walled: set, root) -> tuple[list[str], list[str]]:
@@ -909,12 +1041,16 @@ def _advisory_lines(verdict: dict, walled: set, root) -> tuple[list[str], list[s
     return fallen, domain
 
 
-def _open_line(position: str, finding: dict, walled: set, root) -> str:
+def _open_line(position: str, finding: dict, walled: set, root,
+               mark: str = "") -> str:
     """One open finding of a verdict (schema-valid: a mapping) as the
     packet prints it: ``<position>: <key> (<severity>): <title>``, the
     title's whitespace joined, scrubbed of machine paths and the line cut as
-    the packet's other lines are. A walled finding is its walled key and its
-    severity with :data:`WALL_LINE`, and nothing of its own
+    the packet's other lines are. ``mark`` names the position the finding
+    was read at when it is not an open one — an advisory finding's line
+    carries it after the severity (``(<severity>, advisory)``, ORCH-722). A
+    walled finding is its walled key and its severity with
+    :data:`WALL_LINE`, and nothing of its own
     (topics/walled-findings.md; :func:`verdicts.walled_key`, the rule of
     :func:`verdicts.public_verdict`)."""
     from .. import verdicts
@@ -922,9 +1058,10 @@ def _open_line(position: str, finding: dict, walled: set, root) -> str:
 
     key = str(finding.get("key", "") or "")
     severity = str(finding.get("severity", "") or "") or "-"
+    annotated = f"{severity}, {mark}" if mark else severity
     fell = finding.get("fell_from")
     if key in walled:
-        head = f"{position}: {verdicts.walled_key(key)} ({severity})"
+        head = f"{position}: {verdicts.walled_key(key)} ({annotated})"
         if fell:  # both ratings, and no sentence (a walled finding carries none)
             head = (f"{position}: {verdicts.walled_key(key)} "
                     f"({severity}, rated {fell} by the pass before)")
@@ -937,7 +1074,7 @@ def _open_line(position: str, finding: dict, walled: set, root) -> str:
         if note:
             tail += f"; the reviewer's sentence: {_scrub(_clip(note, 300), root)}"
         return _clip_bytes(f"{line}{tail}")
-    line = f"{position}: {key} ({severity})"
+    line = f"{position}: {key} ({annotated})"
     return _clip_bytes(f"{line}: {_scrub(title, root)}" if title else line)
 
 

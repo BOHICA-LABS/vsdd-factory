@@ -123,7 +123,12 @@ cycle is open; the specification is approved ([[table:preconditions]]).
   `stops.plan_ceiling_agents` ([[topic:human-stops]]). The decision's packet prints the tool's
   verdict of the plan's review in one line when the review converged (`the review converged
   (clean): <n> passes, <n> rounds used`), and the plan unit's closure stores the verdict
-  ([[record:closure]]).
+  ([[record:closure]]). Where the verdict took an advisory finding of severity critical or high as
+  advisory, the line also names the advisory findings' count and their highest severity, each such
+  finding is named after the open findings with its key, severity and title, and the summary says
+  how many findings were taken as advisory and where they are listed (ORCH-722). A finding whose
+  key the loop's waivers hold the person waived is not among the findings taken as advisory: it is
+  neither counted nor listed, and lifts no highest severity (ORCH-2313).
 
 ## Readiness
 

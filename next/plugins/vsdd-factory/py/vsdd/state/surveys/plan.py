@@ -144,9 +144,15 @@ def close_detail(ctx) -> dict:
     answer = (ctx.measured.get("gates") or {}).get("plan") or {}
     metrics = answer.get("metrics") if isinstance(answer.get("metrics"), dict) else {}
     estimate = metrics.get("estimate") if isinstance(metrics.get("estimate"), dict) else {}
-    _summary, review = close_review(ctx, "the plan")
+    summary, review = close_review(ctx, "the plan")
     return {
-        "summary": "the plan is ready to approve",
+        # the plan's own summary: a plan review blocked at its cap does not
+        # close — it holds and opens ``finding.plan`` — so the close's own
+        # words stand where they are the plan's ready-to-approve sentence,
+        # which carries what was taken as advisory beside them (ORCH-722),
+        # and the plan's sentence stands where the review ended another way.
+        "summary": summary if summary.startswith(
+            "the plan is ready to approve") else "the plan is ready to approve",
         "review": review,
         "estimate": estimate or None,
     }

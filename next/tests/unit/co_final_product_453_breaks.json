@@ -1,0 +1,244 @@
+[
+  {
+    "id": "orch722-advisory-lines-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "        lines += [_open_line(\"advisory\", one, walled, ctx.root, mark=\"advisory\")\n                  for one in severe if not spared(one)]",
+    "new": "        lines += []",
+    "tests": [
+      "tests/unit/test_co_final_product_453_round.py::test_spec_close_names_one_high_advisory"
+    ],
+    "why": "The advisory block of ORCH-722 taken out of the close's review section: a spec close over one high finding with no anchor prints no advisory line, and the packet no longer names the finding the ruling says is never covered by 'converged, clean'."
+  },
+  {
+    "id": "orch722-head-clause-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "            head += (f\"; {_counted(len(advisory), 'advisory', 'advisory')}, \"\n                     f\"the highest {_highest(advisory)}\")",
+    "new": "            head = head",
+    "tests": [
+      "tests/unit/test_co_final_product_453_round.py::test_spec_close_names_one_high_advisory"
+    ],
+    "why": "The head line's advisory count and highest severity taken out: the review's first line reads as the base's, so the packet does not say that findings were taken as advisory where the ruling requires the count and the top severity."
+  },
+  {
+    "id": "orch722-medium-listed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "_SEVERE = frozenset({\"critical\", \"high\"})",
+    "new": "_SEVERE = frozenset({\"critical\", \"high\", \"medium\"})",
+    "tests": [
+      "tests/unit/test_co_final_product_453_round.py::test_spec_close_medium_prints_as_the_base"
+    ],
+    "why": "The severity filter widened past the ruling: a medium advisory is listed and the close over a medium finding no longer prints byte for byte what the base prints, which the bound and the kept cell c04 hold."
+  },
+  {
+    "id": "orch722-walled-title-shown",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "        return _clip_bytes(f\"{head}: {WALL_LINE}\")",
+    "new": "        return _clip_bytes(f\"{head}: {finding.get('title', '')}\")",
+    "tests": [
+      "tests/unit/test_co_final_product_453_round.py::test_spec_close_walled_advisory_hides_the_title"
+    ],
+    "why": "The wall's words replaced by the finding's own title in the advisory line: a walled finding's title leaves the holdout wall in the packet, which topics/walled-findings.md and public_verdict's rule refuse."
+  },
+  {
+    "id": "orch722-summary-clause-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "                summary += (f\"; {_counted(severe_total, 'finding', 'findings')} of \"\n                            f\"severity {severe_top} {taken} as advisory and \"\n                            f\"{listed}\")",
+    "new": "                summary = summary",
+    "tests": [
+      "tests/unit/test_co_final_product_453_round.py::test_plan_close_names_both_high_advisories"
+    ],
+    "why": "The summary's advisory clause taken out: a converged close over high advisory findings reads 'ready to approve' alone, the very silence the ruling on ORCH-722 ends."
+  },
+  {
+    "id": "orch722-plan-summary-constant",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/plan.py",
+    "old": "        \"summary\": summary if summary.startswith(\n            \"the plan is ready to approve\") else \"the plan is ready to approve\",",
+    "new": "        \"summary\": \"the plan is ready to approve\",",
+    "tests": [
+      "tests/unit/test_co_final_product_453_round.py::test_plan_close_names_both_high_advisories"
+    ],
+    "why": "The plan's summary expression taken back to the base's constant: the close's own ready-to-approve sentence, which carries what was taken as advisory, is dropped and the plan's packet is silent over its high advisory findings again (co-final-product-453-C1-4)."
+  },
+  {
+    "id": "orch722-domain-spared-at-plan-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "        return (workflow in SPEC_FRAMES\n                and convergence.placed(\n                    finding.get(\"location\")).startswith(DOMAIN_DIR))",
+    "new": "        return convergence.placed(\n            finding.get(\"location\")).startswith(DOMAIN_DIR)",
+    "tests": [
+      "tests/unit/test_co_final_product_453_round.py::test_plan_close_names_a_domain_finding_in_the_advisory_lines"
+    ],
+    "why": "The frame's workflow taken out of the sparing: a domain-placed advisory finding is spared at a plan close too, where no domain block prints, and the key appears nowhere in the packet (co-final-product-453-C1-3)."
+  },
+  {
+    "id": "orch722-fallen-spared-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "    def spared(finding: dict) -> bool:\n        if finding.get(\"fell_from\") is not None:\n            return True\n        return (workflow in SPEC_FRAMES\n                and convergence.placed(\n                    finding.get(\"location\")).startswith(DOMAIN_DIR))",
+    "new": "    def spared(finding: dict) -> bool:\n        return False",
+    "tests": [
+      "tests/unit/test_co_final_product_453_round.py::test_a_fallen_domain_finding_is_named_once"
+    ],
+    "why": "The sparing taken out altogether: a severe advisory finding that is both fallen and in a domain file is named in the advisory lines and again in the domain block — the packet names it twice (co-final-product-453-C1-3)."
+  },
+  {
+    "id": "orch722-first-loop-severity",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "            severe_total += len(severe)\n            severities.update(str(one.get(\"severity\", \"\")) for one in severe)\n            top = _highest(advisory)\n            if not severe_top or _rank(top) < _rank(severe_top):\n                severe_top = top",
+    "new": "            severe_total += len(severe)\n            severities.update(str(one.get(\"severity\", \"\")) for one in severe)\n            if not severe_top:\n                severe_top = _highest(advisory)",
+    "tests": [
+      "tests/unit/test_co_final_product_453_round.py::test_the_summary_names_the_critical_of_two_loops"
+    ],
+    "why": "The highest severity across the loops taken as the first loop's alone: a specification loop with a high advisory and a scenario loop with a critical one reads 'of severity high' in the summary, not the highest (co-final-product-453-C1-3)."
+  },
+  {
+    "id": "orch770-earlier-pass-block-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+    "old": "    review += _earlier_pass_lines(ctx, unread)",
+    "new": "    review += []",
+    "tests": [
+      "tests/unit/test_co_final_product_453_round.py::test_release_packet_names_earlier_pass_advisories"
+    ],
+    "why": "The earlier-pass advisory block taken out of the release decision's packet: the two medium findings of pass 1 are lost to the verdict's silence again and the person who approves the release reads nothing of them."
+  },
+  {
+    "id": "orch770-walled-title-shown",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+    "old": "        return _clip_bytes(f\"{head}: {_WALL_LINE}\")",
+    "new": "        return _clip_bytes(f\"{head}: {' '.join(str(finding.get('title', '')).split())}\")",
+    "tests": [
+      "tests/unit/test_co_final_product_453_round.py::test_release_packet_names_earlier_pass_advisories"
+    ],
+    "why": "The wall's words replaced by the finding's title in an earlier-pass advisory line: a walled finding's title leaves the holdout wall in the release packet, which the rule of public_verdict refuses."
+  },
+  {
+    "id": "orch770-judged-buckets-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+    "old": "        try:\n            advisory = convergence.judge(findings, perimeter,\n                                         waived)[\"advisory\"]\n        except KeyError as exc:\n            ctx.errors.append(\n                f\"the earlier review passes could not be judged: {exc}\")\n            continue\n        raised_later: set = set()\n        settled_later: set = set()\n        for later in passes[index:]:\n            raised_later |= raised_keys(later)\n            settled_later |= settled_keys(later)\n        seen: set = set()\n        for finding in advisory:\n            key = str(finding.get(\"key\", \"\") or \"\")\n            if not key or key in seen:\n                continue\n            seen.add(key)\n            if key in raised_later or key in settled_later:\n                continue  # a later pass raised it again, or settled it",
+    "new": "        advisory = findings\n        raised_later: set = set()\n        settled_later: set = set()\n        for later in passes[index:]:\n            raised_later |= raised_keys(later)\n            settled_later |= settled_keys(later)\n        seen: set = set()\n        for finding in advisory:\n            key = str(finding.get(\"key\", \"\") or \"\")\n            if not key or key in seen:\n                continue\n            seen.add(key)\n            if False:\n                continue  # a later pass raised it again, or settled it",
+    "tests": [
+      "tests/unit/test_co_final_product_453_round.py::test_release_packet_names_fix_commit_off_the_blockers_path",
+      "tests/unit/test_co_final_product_453_round.py::test_release_packet_drops_a_key_raised_again"
+    ],
+    "why": "The judged buckets taken out of the earlier-pass read: every finding of an earlier pass is listed whatever the loop's own rule judged it — blocking, deferred, raised again or settled by a claim check — and the packet says lost what the loop answered (co-final-product-453-C1-1 parts 1 and 3)."
+  },
+  {
+    "id": "orch770-wall-fails-open",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+    "old": "    walled = (set(walled_raw)\n              if isinstance(walled_raw, (list, set, tuple)) else None)",
+    "new": "    walled = (set(walled_raw)\n              if isinstance(walled_raw, (list, set, tuple)) else set())",
+    "tests": [
+      "tests/unit/test_co_final_product_453_round.py::test_release_packet_lists_every_key_when_the_wall_cannot_be_read"
+    ],
+    "why": "The unread wall taken as an empty set instead of failing closed: a listed finding's key and title print in clear where the walled set cannot be read, which the wall's rule refuses (co-final-product-453-C1-1 part 4)."
+  },
+  {
+    "id": "orch770-cycle-keyword-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+    "old": "        rebuilt_ = verdicts.rebuilt(root, ctx.subject, workflow=\"verify\",\n                                    cycle=ctx.cycle)",
+    "new": "        rebuilt_ = verdicts.rebuilt(root, ctx.subject, workflow=\"verify\")",
+    "tests": [
+      "tests/unit/test_co_final_product_453_round.py::test_release_packet_never_names_a_later_cycles_earlier_pass"
+    ],
+    "why": "The judged cycle's keyword taken out of the store read: another cycle's verify run is read beside the judged one's and the hotfix cycle's own finding reaches the product's release packet (co-final-product-453-C1-1 part 2)."
+  },
+  {
+    "id": "orch770-touched-filter-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+    "old": "            if str(path or \"\") in touched:\n                continue  # a fix story's commit touched it at its location",
+    "new": "            if False:\n                continue  # a fix story's commit touched it at its location",
+    "tests": [
+      "tests/unit/test_co_final_product_453_round.py::test_release_packet_drops_a_finding_a_fix_storys_commit_touched"
+    ],
+    "why": "The touched-at-its-location filter taken out of the earlier-pass read: an advisory finding whose file a delivered fix story's commit changed is listed as lost although it was handed to a fixer (ORCH-770, the rider's own test)."
+  },
+  {
+    "id": "orch770-fix-kind-filter-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+    "old": "            if kind != \"fix\":\n                continue\n            changed = verdicts.changed_files(",
+    "new": "            if False:\n                continue\n            changed = verdicts.changed_files(",
+    "tests": [
+      "tests/unit/test_co_final_product_453_round.py::test_release_packet_keeps_a_finding_only_a_story_of_another_kind_touched"
+    ],
+    "why": "The fix-kind test taken out of the fix stories' files: a merged delivery of a story of any kind counts as a fix story's commit, and an advisory finding no fixer was handed drops out of the release packet (ORCH-770)."
+  },
+  {
+    "id": "orch770-judged-bucket-alone-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+    "old": "        try:\n            advisory = convergence.judge(findings, perimeter,\n                                         waived)[\"advisory\"]\n        except KeyError as exc:\n            ctx.errors.append(\n                f\"the earlier review passes could not be judged: {exc}\")\n            continue\n",
+    "new": "        advisory = findings\n",
+    "tests": [
+      "tests/unit/test_co_final_product_453_round.py::test_release_packet_lists_no_blocking_finding_of_an_earlier_pass"
+    ],
+    "why": "The judged advisory bucket alone taken out, the later-pass filters kept: at a release blocked at its cap the blocking finding of pass 1 that no later pass raised or settled is listed under the earlier passes as if it were an advisory finding lost (co-final-product-453-C1-1 (a))."
+  },
+  {
+    "id": "orch770-settled-filter-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+    "old": "            if key in raised_later or key in settled_later:",
+    "new": "            if key in raised_later:",
+    "tests": [
+      "tests/unit/test_co_final_product_453_round.py::test_release_packet_drops_a_key_a_later_claim_check_settled"
+    ],
+    "why": "The claim-check filter alone taken out: an advisory finding a later pass's claim check marked resolved is listed as found and not raised again, though the loop settled it (co-final-product-453-C1-1 (a))."
+  },
+  {
+    "id": "orch770-read-fault-line-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+    "old": "    if unread:\n        return line",
+    "new": "    if unread:\n        return []",
+    "tests": [
+      "tests/unit/test_co_final_product_453_round.py::test_the_wall_fault_world_answers_as_the_base"
+    ],
+    "why": "The packet's one line taken out of the block's place where ::close_detail's own read of the walled set has already faulted: the release packet says nothing of the earlier passes that cannot be read (ruling T1 (b) of the pass; co-final-product-453-C1-1 (c))."
+  },
+  {
+    "id": "orch770-read-fault-back-in-errors",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+    "old": "    except (StoreError, OSError, ValueError):\n        # the fault of the read is said by the packet's one line; nothing is\n        # put into ctx.errors and no answer moves (ruling T1)\n        return line",
+    "new": "    except (StoreError, OSError, ValueError) as exc:\n        ctx.errors.append(f\"the earlier review passes could not be read: {exc}\")\n        return []",
+    "tests": [
+      "tests/unit/test_co_final_product_453_round.py::test_a_fault_of_the_earlier_passes_read_is_said_by_the_packets_line"
+    ],
+    "why": "The fault put back into ctx.errors: the close answers ok false with the fault's text in the error, the very answer way (i) rules away — the fault is said by the packet's one line and no answer moves (ruling T1 (a) of the pass; ORCH-2309)."
+  },
+  {
+    "id": "orch770-second-store-read",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+    "old": "    review += _earlier_pass_lines(ctx, unread)",
+    "new": "    review += _earlier_pass_lines(ctx)",
+    "tests": [
+      "tests/unit/test_fix_release_decision_ref.py::test_the_wall_fails_closed_when_the_walled_set_cannot_be_read"
+    ],
+    "why": "The store read a second time for the earlier passes where ::close_detail's own read of the walled set has already faulted: a stand-in for the reader that takes no keyword ``cycle`` breaks the read a second time and the close falls to the checkpoint's path H, no packet (ruling T1 (b) of the pass; ORCH-2309)."
+  },
+  {
+    "id": "orch722-last-loop-severity",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "            if not severe_top or _rank(top) < _rank(severe_top):\n                severe_top = top",
+    "new": "            severe_top = top",
+    "tests": [
+      "tests/unit/test_co_final_product_453_round.py::test_the_summary_names_the_highest_severity_not_the_last_loops"
+    ],
+    "why": "The highest severity across the loops taken as the last loop's: a specification loop with a critical advisory finding and a scenario loop with a high one reads 'of severity high' in the summary (co-final-product-453-C1-3 part (2))."
+  },
+  {
+    "id": "orch722-waived-not-counted",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "        advisory = [one for one in verdict.get(\"advisory\") or []\n                    if isinstance(one, dict)\n                    and str(one.get(\"key\", \"\") or \"\") not in waived_keys]",
+    "new": "        advisory = [one for one in verdict.get(\"advisory\") or []\n                    if isinstance(one, dict)]",
+    "tests": [
+      "tests/unit/test_co_final_product_453_round.py::test_a_waived_finding_is_not_taken_as_advisory"
+    ],
+    "why": "The waivers taken out of the count and the listing: a finding the person waived is counted in the head line's clause, named in an advisory line and counted in the summary as taken as advisory, and its severity lifts the highest (ruling T2 of the pass; ORCH-2313)."
+  },
+  {
+    "id": "orch722-summary-two-severity-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "            else:\n                summary += (f\"; {_counted(severe_total, 'finding', 'findings')}, \"\n                            f\"the highest of severity {severe_top}, were \"\n                            \"taken as advisory and are listed below\")",
+    "new": "            else:\n                summary += (f\"; {_counted(severe_total, 'finding', 'findings')} of \"\n                            f\"severity {severe_top} were taken as advisory and \"\n                            \"are listed below\")",
+    "tests": [
+      "tests/unit/test_co_final_product_453_round.py::test_the_summary_names_the_highest_severity_not_the_last_loops",
+      "tests/unit/test_co_final_product_453_round.py::test_the_summary_names_the_highest_severity_within_one_loop"
+    ],
+    "why": "The two-severity form taken back to the one-severity sentence: a close whose counted findings differ in severity reads the count under the highest as if all of it were of that severity (ruling T3 of the pass; ORCH-2310)."
+  }
+]

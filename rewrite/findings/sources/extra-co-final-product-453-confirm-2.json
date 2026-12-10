@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-453-C2-1",
+    "origin": "co-final-product-453, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py::_earlier_pass_lines",
+    "problem": "CAUSED BY THE FIX OF co-final-product-453-C1-1. Two branches of the rewritten _earlier_pass_lines are reached by no test. (1) The fallback loop choice: `if chosen is None:` falls back to the last loop-1 entry that has an ok pass. In a scratch export of the mark I made it never taken (`if chosen is None and False:`, so `chosen.get` would raise wherever the branch is needed), and test_co_final_product_453_round.py, test_wf_verify_seam.py and test_co_final_product_299_round.py stay green (48 passed). The branch is taken whenever no loop-1 entry of the judged cycle ended with the outcome of the close's verdict. That verdict is read without the cycle at state/surveys/verify.py's survey (`verdicts.verdict(ctx.root, ctx.subject, workflow=\"verify\")`), so this happens, for example, when another cycle's verify run is the store's last loop and ended another way. (2) The KeyError handler around convergence.judge cannot be reached: the perimeter is the release row's own name, read from the loop's input, and that name is a key of convergence.REACH.",
+    "proposed_resolution": "In next/tests/unit/test_co_final_product_453_round.py, add a close that the fallback serves: the product cycle's loop blocked at its cap, and another cycle's later verify run converged, so the close's unscoped verdict names an outcome no scoped loop ended with. Assert which pass-1 advisory findings the block lists, and add a break row on the fallback (`if chosen is None:` made `if chosen is None and False:`) that names this test. Remove the unreachable `except KeyError` around convergence.judge, or add a test that reaches it.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

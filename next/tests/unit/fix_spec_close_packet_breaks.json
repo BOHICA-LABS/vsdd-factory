@@ -105,7 +105,7 @@
   {
     "id": "FSCP-10",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/plan.py",
-    "old": "    _summary, review = close_review(ctx, \"the plan\")\n",
+    "old": "    summary, review = close_review(ctx, \"the plan\")\n",
     "new": "    review = None\n",
     "tests": [
       "tests/unit/test_fix_spec_close_packet.py::test_a_converged_plan_says_so_in_one_line"

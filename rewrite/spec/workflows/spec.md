@@ -146,7 +146,13 @@ service-clone creation move to `plan` and to ordinary stories.
   line of its own with its outcome, reason, passes and rounds used (the scenario loop's as "the
   scenario review", a loop with no counted pass said so), each loop's findings masked by its own
   walled set; the count is of the blocking findings of every loop stopped at its cap, and the
-  closure's verdict is the specification loop's. The packet also names two things beside the open
+  closure's verdict is the specification loop's. Where a loop's verdict holds an advisory finding of
+  severity critical or high, the loop's line also names the advisory findings' count and their
+  highest severity, each such finding is named after the open findings with its key, severity and
+  title, and a converged summary says how many findings were taken as advisory and where they are
+  listed (ORCH-722). A finding whose key the loop's waivers hold the person waived is not among
+  the findings taken as advisory: it is neither counted in the count and the summary nor listed,
+  and lifts no highest severity (ORCH-2313). The packet also names two things beside the open
   findings: the advisory findings the verdict leaves open in a domain file of the product part,
   under one sentence that says that where a domain file and a contract disagree, the contract is
   what a builder follows — a block a specification's decision carries, at the `spec` and `ingest`
