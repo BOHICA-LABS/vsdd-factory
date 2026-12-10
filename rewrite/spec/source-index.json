@@ -341,6 +341,7 @@
   "rules/step-results.md",
   "rules/tests-first.md",
   "rules/write-scopes.md",
+  "topics/bash-read-grammar.md",
   "topics/hook-runner.md",
   "topics/hook-wiring.md",
   "topics/merge-guard-limit.md",
@@ -1218,6 +1219,9 @@
   "rules/tests-first.md",
   "rules/write-scopes.md",
   "topics/ancestor-searches.md",
+  "topics/bash-destructive-fed-shells.md",
+  "topics/bash-destructive-limit.md",
+  "topics/bash-read-grammar.md",
   "topics/grep-glob-readings.md",
   "topics/merge-guard-limit.md"
  ],
@@ -1226,12 +1230,15 @@
   "rules/bash-destructive.md",
   "rules/bash-git.md",
   "rules/gate-guard.md",
-  "rules/secrets.md"
+  "rules/secrets.md",
+  "topics/bash-destructive-fed-shells.md",
+  "topics/bash-destructive-limit.md"
  ],
  "hooks.md#2.11.2": [
   "rules/read-walls.md",
   "rules/write-scopes.md",
   "topics/ancestor-searches.md",
+  "topics/bash-read-grammar.md",
   "topics/git-wall.md",
   "topics/grep-glob-readings.md",
   "topics/information-walls.md"
