@@ -1,0 +1,143 @@
+[
+ {
+  "id": "cfp426-stdin-call-in-check",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+  "old": "    fed = _stdin_shell_block(ctx)",
+  "new": "    fed = None",
+  "tests": [
+   "tests/unit/test_co_final_product_426_round.py::test_every_listed_spelling_is_refused",
+   "tests/unit/test_co_final_product_426_round.py::test_two_inputs_of_the_plain_sort_refuse"
+  ],
+  "why": "The whole-command refusal is asked before the segments are judged, beside the grammar's arm: a call that never asks it leaves every form the rule names passing whole, and the refusal tests turn red."
+ },
+ {
+  "id": "cfp426-stdin-code",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+  "old": "                \"opaque_stdin\",",
+  "new": "                \"unread_stdin\",",
+  "tests": [
+   "tests/unit/test_co_final_product_426_round.py::test_every_listed_spelling_is_refused"
+  ],
+  "why": "The code names the refusal the tests anchor on: a renamed code answers under a tag no test holds, and the refusal's verdict line loses its name."
+ },
+ {
+  "id": "cfp426-stdin-reads-arms",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+  "old": "    if reads and (herestr or numbered or infile or piped):",
+  "new": "    if False and reads and (herestr or numbered or infile or piped):",
+  "tests": [
+   "tests/unit/test_co_final_product_426_round.py::test_every_listed_spelling_is_refused"
+  ],
+  "why": "A here-string, a descriptor written out, a redirected file and a pipe are the ways a shell takes its commands: a reader that drops the arm passes the forms the named limit H82 lists and the tests hold red."
+ },
+ {
+  "id": "cfp426-stdin-pipe-arm",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+  "old": "    piped = seg.joiner == \"|\"",
+  "new": "    piped = False",
+  "tests": [
+   "tests/unit/test_co_final_product_426_round.py::test_every_listed_spelling_is_refused"
+  ],
+  "why": "The joiner is the reader's own word for a pipe: a walk that no longer reads it passes the plain installer line piped into a shell and the download piped into a shell, the plain forms of row 154 the refusal cells hold."
+ },
+ {
+  "id": "cfp426-stdin-infile-arm",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+  "old": "    infile = [op for op in ops if _STDIN_INFILE_OP.fullmatch(op)]",
+  "new": "    infile = []",
+  "tests": [
+   "tests/unit/test_co_final_product_426_round.py::test_every_listed_spelling_is_refused"
+  ],
+  "why": "A redirected file is one of the plain forms of row 154: a reader that collects no redirected file passes `sh < install-426.sh`, whose commands the file carries, and the refusal cell turns red."
+ },
+ {
+  "id": "cfp426-stdin-two-inputs",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+  "old": "    if reads and inputs >= 2:",
+  "new": "    if False and reads and inputs >= 2:",
+  "tests": [
+   "tests/unit/test_co_final_product_426_round.py::test_two_inputs_of_the_plain_sort_refuse"
+  ],
+  "why": "Two inputs at once feed the shell commands from the standard input whatever each carries alone: a reader that drops the count passes the two-here-document command the rider's `two inputs` names."
+ },
+ {
+  "id": "cfp426-stdin-count-ignores-reads",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+  "old": "    if reads and inputs >= 2:",
+  "new": "    if inputs >= 2:",
+  "tests": [
+   "tests/unit/test_co_final_product_426_round.py::test_the_controls_answer_as_today"
+  ],
+  "why": "A shell whose commands stand behind -c or in a script file given by name keeps its own judgment, data piped or redirected into it among it (term (1) of row 154): a count that does not ask the read refuses every doubly fed -c or script call, and the data controls turn red."
+ },
+ {
+  "id": "cfp426-stdin-reads-always",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+  "old": "    return not has_c and not script",
+  "new": "    return True",
+  "tests": [
+   "tests/unit/test_co_final_product_426_round.py::test_the_controls_answer_as_today"
+  ],
+  "why": "A predicate that answers yes everywhere reads every call's standard input as its commands: the data controls behind -c and at a script call are then refused whole, and the control test turns red."
+ },
+ {
+  "id": "cfp426-stdin-start-file",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+  "old": "    return any(word in _STDIN_START_OPTS or word.split(\"=\", 1)[0] in _STDIN_START_OPTS",
+  "new": "    return False and any(word in _STDIN_START_OPTS or word.split(\"=\", 1)[0] in _STDIN_START_OPTS",
+  "tests": [
+   "tests/unit/test_co_final_product_426_round.py::test_every_listed_spelling_is_refused"
+  ],
+  "why": "An option that names a start file feeds the shell a script the reader does not read, behind -c as well as beside a here-document: a reader that drops it passes the kind (5) spellings."
+ },
+ {
+  "id": "cfp426-stdin-source-arm",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+  "old": "    if program in (\"source\", \".\"):",
+  "new": "    if False and program in (\"source\", \".\"):",
+  "tests": [
+   "tests/unit/test_co_final_product_426_round.py::test_every_listed_spelling_is_refused"
+  ],
+  "why": "The running shell's own source and dot of the standard input read what the input carries as commands: a reader that drops the arm passes the kind (3) spellings of the named limit."
+ },
+ {
+  "id": "cfp426-stdin-eval-arm",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+  "old": "    if program == \"eval\":",
+  "new": "    if False and program == \"eval\":",
+  "tests": [
+   "tests/unit/test_co_final_product_426_round.py::test_every_listed_spelling_is_refused"
+  ],
+  "why": "An eval of what the standard input reads runs the carried text as commands: a reader that drops the arm passes the `eval \"$(cat)\"` spelling of the named limit."
+ },
+ {
+  "id": "cfp426-stdin-shell-name",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+  "old": "        if bare in HEREDOC_SHELL_READERS:",
+  "new": "        if False and bare in HEREDOC_SHELL_READERS:",
+  "tests": [
+   "tests/unit/test_co_final_product_426_round.py::test_every_listed_spelling_is_refused"
+  ],
+  "why": "The rule's word is a shell, sh, bash, dash, zsh or ksh, and never another interpreter: a reader that no longer names the shell passes every spelling the rule refuses."
+ },
+ {
+  "id": "cfp426-stdin-reads-predicate",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+  "old": "    return not has_c and not script",
+  "new": "    return False",
+  "tests": [
+   "tests/unit/test_co_final_product_426_round.py::test_every_listed_spelling_is_refused"
+  ],
+  "why": "A shell whose commands stand behind -c or in a script file is judged as today and its standard input is data: a predicate that answers no anywhere lets every stdin-fed spelling pass, and the refusal test turns red."
+ },
+ {
+  "id": "cfp426-wave-read-permits-cells-levelled",
+  "file": "next/tests/hooks/fix_wave_read_permits_cases.json",
+  "old": "  \"scope\": \"core\",\n  \"text\": \"vsdd -C {root} config --json | sh\",\n  \"after\": \"block\",",
+  "new": "  \"scope\": \"core\",\n  \"text\": \"vsdd -C {root} config --json | sh\",\n  \"after\": \"none\",",
+  "tests": [
+   "tests/hooks/test_fix_wave_read_permits.py::test_cell[p12[imp]@core]"
+  ],
+  "why": "The landed case table rules the answer the hook gives for each cell. With the unit a shell that takes its commands from a pipe is refused whole (opaque_stdin, for every caller), so the four cells of `vsdd -C {root} config --json | sh` and its twin behind `head` are ruled block: the answer of before the unit put back in the table turns the cell red."
+ }
+]

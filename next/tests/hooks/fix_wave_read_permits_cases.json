@@ -1880,7 +1880,7 @@
   "caller": "imp",
   "scope": "core",
   "text": "vsdd -C {root} config --json | sh",
-  "after": "none",
+  "after": "block",
   "base": "none"
  },
  {
@@ -1892,7 +1892,7 @@
   "caller": "imp",
   "scope": "extended",
   "text": "vsdd -C {root} config --json | sh",
-  "after": "none",
+  "after": "block",
   "base": "none"
  },
  {
@@ -2480,7 +2480,7 @@
   "caller": "imp",
   "scope": "core",
   "text": "vsdd -C {root} config --json | head -n 5 | sh",
-  "after": "none",
+  "after": "block",
   "base": "none"
  },
  {
@@ -2492,7 +2492,7 @@
   "caller": "imp",
   "scope": "extended",
   "text": "vsdd -C {root} config --json | head -n 5 | sh",
-  "after": "none",
+  "after": "block",
   "base": "none"
  },
  {

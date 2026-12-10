@@ -31,6 +31,7 @@ tool call's text and decides in two steps, never by enumerating spellings
 from __future__ import annotations
 
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -39,6 +40,8 @@ from ..hooks import shell
 from ..hooks.shell import (
     HEREDOC_SHELL_READERS, free_text_value_words, shell_command_string,
 )
+from .bash_destructive import _STDIN_DEVICES as _STDIN_SOURCE_NAMES
+from .gate_guard import _SHELL_VALUE_OPTIONS as _STDIN_VALUE_OPTIONS
 
 __all__: list[str] = []
 
@@ -265,6 +268,184 @@ def _heredoc_grammar_block(ctx):
     )
 
 
+#: The remedy of the stdin-command refusal (term (2) of row 154): the ways
+#: the rule already judges, named so that each typed back is answered as
+#: today — the same commands behind ``-c``, typed plainly, or in a script
+#: file the shell is given by name; a download first to a file; a start
+#: file loaded from the commands themselves.
+_STDIN_SHELL_FIX = (
+    "Type the same commands behind -c, typed plainly, or in a script file "
+    "the shell is given by name; for a download, write it to a file, read "
+    "it, and run the file by name; behind an option that names a start "
+    "file, load the file from the commands themselves "
+    "(bash -c '. <file>; <commands>')."
+)
+
+#: The wrapper words the reader may still report in front of the shell it
+#: does not resolve itself: the segment's own words are walked past them to
+#: the shell they start (the measure's reading of kind (1) behind a
+#: wrapper). The common table is the reader's own (hooks/shell.py); the
+#: walk is tested past ``doas``, the one word the reader leaves
+#: unresolved.
+_STDIN_WRAPPERS = frozenset(shell._WRAPPER_PROGRAMS | {"doas"})
+
+#: A shell's option that names a start file — the file is a script the
+#: reader does not read (the named limit H82's kind (5)). The option
+#: spellings whose value the scan skips are the one table of gate_guard
+#: (``_SHELL_VALUE_OPTIONS``), imported above as ``_STDIN_VALUE_OPTIONS``.
+_STDIN_START_OPTS = ("--rcfile", "--init-file")
+
+#: The names of the standard input a `source`, a `.` or an `eval` of what
+#: it reads may be handed — the reader's own device words, kept by
+#: bash_destructive (``_STDIN_DEVICES``) and imported above as
+#: ``_STDIN_SOURCE_NAMES`` (the measure's kind (3)).
+
+_STDIN_ASSIGNMENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*=.*")
+_STDIN_DURATION = re.compile(r"[0-9.]+[smhd]?")
+_STDIN_C_OPTION = re.compile(r"-[A-Za-z]*c[A-Za-z]*")
+_STDIN_HEREDOC_OP = re.compile(r"\d*<<-?")
+_STDIN_INFILE_OP = re.compile(r"\d*<")
+_STDIN_NUMBERED_OP = re.compile(r"0(?:<<<|<<-?|<)")
+_STDIN_EVAL_OF_READ = re.compile(r"\$\(\s*(cat(\s+-)?|<\s*/dev/stdin)\s*\)"
+                                 r"|`\s*cat\s*`")
+
+
+def _stdin_bare(word: str) -> str:
+    """The word with one pair of quotes taken off and the directories before
+    its last slash dropped: how a program word is read by name."""
+    word = word.strip()
+    if len(word) >= 2 and word[0] == word[-1] and word[0] in "'\"":
+        word = word[1:-1]
+    return word.rsplit("/", 1)[-1]
+
+
+def _stdin_shell_of(seg):
+    """The shell the segment's program, or the program its wrapper words
+    start, names: ``(name, the shell's args)`` or ``None``. Only the
+    reader's own words are read, never the raw text."""
+    words = [seg.program or "", *seg.args]
+    index = 0
+    while index < len(words):
+        word = words[index]
+        bare = _stdin_bare(word) if word else ""
+        if bare in HEREDOC_SHELL_READERS:
+            return bare, words[index + 1:]
+        if (bare in _STDIN_WRAPPERS
+                or (word and _STDIN_ASSIGNMENT.fullmatch(word))
+                or (index > 0 and word.startswith("-"))
+                or (index > 0 and _STDIN_DURATION.fullmatch(word))):
+            index += 1
+            continue
+        return None
+    return None
+
+
+def _stdin_reads_commands(shell_args) -> bool:
+    """Whether the shell call reads its standard input, by the option words
+    reported: no c-carrying option and no script operand, a ``-s`` and a
+    standard-input name aside (the measure's reading; the same reading the
+    reader's own ``shell_command_string`` gives, with a start-file option's
+    value word not taken for the operand)."""
+    args = list(shell_args)
+    has_c = False
+    skip = False
+    for word in args:
+        if skip:
+            skip = False
+            continue
+        if word in _STDIN_VALUE_OPTIONS:
+            skip = True
+            continue
+        if word == "--" or not (word.startswith("-") or word.startswith("+")):
+            break
+        if _STDIN_C_OPTION.fullmatch(word):
+            has_c = True
+            break
+    operands = []
+    skip = False
+    for word in args:
+        if skip:
+            skip = False
+            continue
+        if word in _STDIN_VALUE_OPTIONS:
+            skip = True
+            continue
+        if word == "--":
+            continue
+        if word.startswith("-") or word.startswith("+"):
+            continue
+        operands.append(word)
+    script = (not has_c and bool(operands) and "-s" not in args
+              and operands[0].strip("'\"") not in _STDIN_SOURCE_NAMES)
+    return not has_c and not script
+
+
+def _stdin_shell_kinds(seg, shell_args) -> bool:
+    """Whether the reader's own fields show the shell taking its commands
+    from its standard input: a here-string; a here-document or here-string
+    with its descriptor written out; a pipe; a redirected file; two inputs
+    at once; or an option that names a start file. A plain here-document is
+    read and judged already; the standard input of a ``-c`` or script call
+    is data: none of the three refuses."""
+    ops = [redirect.op for redirect in seg.redirects]
+    herestr = [op for op in ops if op.endswith("<<<")]
+    heredoc = [op for op in ops if _STDIN_HEREDOC_OP.fullmatch(op)]
+    infile = [op for op in ops if _STDIN_INFILE_OP.fullmatch(op)]
+    numbered = [op for op in ops if _STDIN_NUMBERED_OP.fullmatch(op)]
+    piped = seg.joiner == "|"
+    reads = _stdin_reads_commands(shell_args)
+    if reads and (herestr or numbered or infile or piped):
+        return True
+    inputs = len(herestr) + len(heredoc) + len(infile) + (1 if piped else 0)
+    if reads and inputs >= 2:
+        return True
+    return any(word in _STDIN_START_OPTS or word.split("=", 1)[0] in _STDIN_START_OPTS
+               for word in shell_args)
+
+
+def _stdin_segment_refuses(seg) -> bool:
+    """Whether the segment is a shell fed its commands, or a ``source``, a
+    ``.`` or an ``eval`` of the standard input's own read."""
+    named = _stdin_shell_of(seg)
+    if named is not None and _stdin_shell_kinds(seg, named[1]):
+        return True
+    program = _stdin_bare(seg.program) if seg.program else ""
+    if program in ("source", "."):
+        return bool(seg.args) and seg.args[0].strip("'\"") in _STDIN_SOURCE_NAMES
+    if program == "eval":
+        return bool(_STDIN_EVAL_OF_READ.search(" ".join(seg.args)))
+    return False
+
+
+def _stdin_shell_block(ctx):
+    """The command's own refusal when a shell in it takes its COMMANDS from
+    its standard input, asked beside the grammar's refusal of a
+    here-document and before the segments are judged: for every caller,
+    whatever grant, mode, branch or key of this rule's own configuration
+    stands. What the pipe, the here-string or the redirected file will
+    carry, the reader cannot read, and a guard that refuses what it does
+    not read is never weaker than its base. The reader's own redirects,
+    joiner and option words decide, never the raw text — the three
+    characters of a here-string inside a quoted search pattern name no
+    shell's input — and the rule's word is a shell (``sh``, ``bash``,
+    ``dash``, ``zsh``, ``ksh``), never another interpreter: a program
+    handed its program as a block of lines is judged as any other call.
+    One block answers for the command, whatever segment carries the
+    form."""
+    for seg in shell.walk(ctx.command.segments):
+        if _stdin_segment_refuses(seg):
+            from ..hooks.model import Block
+
+            return Block(
+                "opaque_stdin",
+                "A shell in the command takes its commands from its "
+                "standard input, which the reader cannot read: the "
+                "command is refused whole before its parts are judged.",
+                _STDIN_SHELL_FIX,
+            )
+    return None
+
+
 def check(ctx, cfg):
     """Every shell segment held to the guarded branches of its project. The
     branch each segment acts on is threaded through the command per place
@@ -281,6 +462,7 @@ def check(ctx, cfg):
         return None
     outside = _heredoc_grammar_block(ctx)
     blocks = []
+    fed = _stdin_shell_block(ctx)
     poisoned = False
     heads: dict[str, tuple] = {}
     for segment in command.segments:
@@ -296,12 +478,17 @@ def check(ctx, cfg):
             # An earlier export or assignment of GIT_DIR/GIT_WORK_TREE hides
             # where every later git call would run (S4R-rules-C1-2).
             poisoned = True
+    if fed is not None and outside is not None:
+        # Both whole-command refusals stand: each prints beside the other.
+        return [outside, fed, *blocks]
     if outside is not None:
         # The grammar's refusal stands, and this rule's own per-segment
         # answers are printed beside it, never in its place: a rule that
         # answers one block alone hides what the segments carry
         # (co-final-product-375-r2-C1-1).
         return [outside, *blocks]
+    if fed is not None:
+        return [fed, *blocks]
     return blocks or None
 
 

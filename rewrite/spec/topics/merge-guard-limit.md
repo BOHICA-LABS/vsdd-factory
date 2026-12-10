@@ -50,6 +50,36 @@ multiplication; for the rest, the end word a name wholly inside one pair of quot
 and the end word alone on its line. What the rule refuses beyond the grammar's own reading is
 given back by a later round that shows its bound, the message form's round first.
 
+A shell that takes its COMMANDS from its standard input is refused whole with `opaque_stdin`,
+before any placement question, for every caller and whatever grant, mode, branch or key of the
+rule's own configuration stands: by a here-string; by a here-document or here-string with its
+descriptor written out; by a pipe; by a redirected file; by the running shell's own `source`, `.`
+or `eval` of what it reads; by two inputs at once; or behind an option that names a start file
+(`--rcfile`, `--init-file`). The rule reads the redirects, the joiner and the option words the
+reader reports for a segment whose program, or the program its wrapper words start, is a shell
+(`sh`, `bash`, `dash`, `zsh`, `ksh`) — never the raw text — and its word is a shell, never another
+interpreter: a program handed its program as a block of lines is judged as any other call. A shell
+whose commands stand behind `-c` or in a script file given by name is judged as today, also when
+data is piped or redirected into it, and a plain here-document with no descriptor written out stays
+read and judged by the grammar above. The refusal's one sentence says what to type instead: the
+same commands behind `-c`, typed plainly, or in a script file the shell is given by name; for a
+download, to a file, read it, run it by name; behind an option that names a start file, the file
+loaded from the commands themselves (`bash -c '. <file>; <commands>'`). The ground is the reader's
+own blindness: what the pipe, the here-string or the redirected file will carry it cannot read, and
+a guard that refuses what it does not read is never weaker than its base. Not read, as a limit and
+not as a promise: a pipe written `|&` (the reader gives the shell behind it the joiner `&`, so a
+download piped into a shell in that spelling passes: ORCH-716); a shell fed inside a command string
+handed to a program the reader does not enter (among them `su -c`, `watch`, `flock`, `script`,
+`ssh`, `find -exec`, `docker exec`, `strace`): this rule does not refuse it; behind each program
+named here a download that a here-string feeds to `cat`, piped into a shell, passes
+(`su -c 'cat <<< "$(curl -s …)" | sh'`: the named limit H79), and with the here-string feeding the
+shell itself (`su -c 'sh <<< "$(curl -s …)"'`) the destructive rule refuses the string
+(`rce_pipe_to_shell`), but for a string handed to `ssh` with no shell word before it, which passes
+in that shape too; and two kinds the reader leaves as they were: a command inside a subshell that
+also holds an ANSI-C word (`$'...'`) is left unread where the same with a plainly quoted word is
+refused, and a list whose `||` is split by a backslash and a line feed passes where the same list
+with the operator written whole is refused.
+
 ## Limit
 
 The rule reads the text of a tool call. It cannot see git run by a script, make or an interpreter, and
