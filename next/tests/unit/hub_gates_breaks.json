@@ -276,8 +276,8 @@
   {
     "id": "hg-28",
     "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
-    "old": "        for name in members:\n            one = PC.plan(ctx[\"root\"], ctx[\"cycle\"], repo=name)",
-    "new": "        for name in members[:1]:\n            one = PC.plan(ctx[\"root\"], ctx[\"cycle\"])",
+    "old": "        state, _flags = PC.flags_state(ctx[\"config\"])\n        for name in members:\n            one = None",
+    "new": "        state, _flags = PC.flags_state(ctx[\"config\"])\n        for name in members[:1]:\n            one = None",
     "tests": [
       "tests/unit/test_hub_gates.py::test_member_loop_names_the_member"
     ],
@@ -286,8 +286,8 @@
   {
     "id": "hg-29",
     "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py",
-    "old": "    for name in names:\n        one = PC.choice(scope[\"root\"], repo=name)",
-    "new": "    for name in names[:1]:\n        one = PC.choice(scope[\"root\"])",
+    "old": "    for name in names:\n        # the member's site resolved once, before any row runs (the rider\n        # of widen-hub-gates-r2-C2-1): a member's own fault — a member not\n        # cloned (M4), one that is no checkout, an entry whose path is\n        # refused — is the designed unmeasured finding naming the member,\n        # never a crash\n        try:\n            SH.site(scope[\"root\"], name, config=scope.get(\"config\"))",
+    "new": "    for name in names[:1]:\n        # the member's site resolved once, before any row runs (the rider\n        # of widen-hub-gates-r2-C2-1): a member's own fault — a member not\n        # cloned (M4), one that is no checkout, an entry whose path is\n        # refused — is the designed unmeasured finding naming the member,\n        # never a crash\n        try:\n            SH.site(scope[\"root\"], name, config=scope.get(\"config\"))",
     "tests": [
       "tests/unit/test_hub_gates.py::test_member_loop_names_the_member"
     ],
@@ -705,5 +705,45 @@
       "tests/unit/test_gate_plan_route.py::test_t20_readiness_items_at_a_hub_are_schema_clean"
     ],
     "why": "gate_plan._missing names the member of each unmet item at a hub, in the lack's own form (widen-hub-gates-r2-C1-1); the break lists the bare need, so two members that lack the same need read as one"
+  },
+  {
+    "id": "hg-68-member-site-fault-is-the-unmeasured-finding",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+    "old": "    state, _flags = _flags_state(config)\n    rows: list[tuple[str, str, str, str]] = []\n    _say(rows, check, str(exc), subject=f\"member {repo}\")\n    return Outcome(tuple(_rows_as_findings(rows)),\n                   _metrics(state, [check], unmeasured=_lines(rows)))",
+    "new": "    raise",
+    "tests": [
+      "tests/unit/test_hub_gates.py::test_missing_member_flag_checks_name_it"
+    ],
+    "why": "the rider of widen-hub-gates-r2-C2-1: plan_checks.member_outcome is the one form of a member's site fault — the unmeasured finding naming the member with the plan's 5.1 row 1 sentence; the break raises instead, so the gates' member loops answer the dispatcher's crash and the test's exit-1 cells fail"
+  },
+  {
+    "id": "hg-69-the-heads-translation-catches-the-hubs-error",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+    "old": "    except (*_faults(), HubError) as exc:",
+    "new": "    except _faults() as exc:",
+    "tests": [
+      "tests/unit/test_hub_gates.py::test_missing_member_flag_checks_name_it"
+    ],
+    "why": "the rider of widen-hub-gates-r2-C2-1, at the least: plan_checks._head_safe turns vsdd.hub.HubError into an unmeasured line under its check; the break leaves the hub's error outside the handler, so the checks' own answers raise and the direct-call cells fail"
+  },
+  {
+    "id": "hg-70-the-plan-loop-resolves-every-members-site",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+    "old": "                except HubError as exc:\n                    one = PC.member_outcome(name, exc, ctx[\"config\"],\n                                            check=\"F-READY\")",
+    "new": "                except HubError as exc:\n                    raise",
+    "tests": [
+      "tests/unit/test_hub_gates.py::test_missing_member_flag_checks_name_it"
+    ],
+    "why": "the rider of widen-hub-gates-r2-C2-1: _flags_outcome's member loop resolves every member's site once, before any row runs, and answers a HubError with the designed finding; the break re-raises, so the plan gate answers the dispatcher's crash"
+  },
+  {
+    "id": "hg-71-the-spec-loop-resolves-every-members-site",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py",
+    "old": "        except HubError as exc:\n            one = PC.member_outcome(name, exc, scope.get(\"config\"),\n                                    check=\"F-CHOICE\")",
+    "new": "        except HubError as exc:\n            raise",
+    "tests": [
+      "tests/unit/test_hub_gates.py::test_missing_member_flag_checks_name_it"
+    ],
+    "why": "the rider of widen-hub-gates-r2-C2-1: gate_spec._f_choice's member loop resolves every member's site once, before any row runs, and answers a HubError with the designed finding; the break re-raises, so the spec gate answers the dispatcher's crash"
   }
 ]

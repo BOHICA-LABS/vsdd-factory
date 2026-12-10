@@ -552,14 +552,26 @@ def _f_choice(scope: dict) -> list:
         scope["flags_outcome"] = outcome
         return list(outcome.findings)
     from ..flags.plan_checks import Outcome
+    from ..hub import HubError
+    from ..state import hub as SH
 
     findings: list = []
     ran: set = set()
     unmeasured: list = []
     for name in names:
-        one = PC.choice(scope["root"], repo=name)
-        findings.extend(dict(row, title=f"{name}: {row.get('title', '')}")
-                        for row in one.findings)
+        # the member's site resolved once, before any row runs (the rider
+        # of widen-hub-gates-r2-C2-1): a member's own fault — a member not
+        # cloned (M4), one that is no checkout, an entry whose path is
+        # refused — is the designed unmeasured finding naming the member,
+        # never a crash
+        try:
+            SH.site(scope["root"], name, config=scope.get("config"))
+        except HubError as exc:
+            one = PC.member_outcome(name, exc, scope.get("config"),
+                                    check="F-CHOICE")
+        else:
+            one = PC.choice(scope["root"], repo=name)
+        findings.extend(PC.member_titled(name, row) for row in one.findings)
         ran |= set(one.metrics.get("ran") or ())
         unmeasured.extend(one.metrics.get("unmeasured") or ())
     metrics = dict(one.metrics, ran=sorted(ran), unmeasured=unmeasured,

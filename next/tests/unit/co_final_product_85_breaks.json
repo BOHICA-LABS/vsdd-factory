@@ -24,8 +24,8 @@
  {
   "id": "orch-710-the-members-title-dropped",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py",
-  "old": "        findings.extend(dict(row, title=f\"{name}: {row.get('title', '')}\")\n",
-  "new": "        findings.extend(dict(row, title=row.get('title', ''))\n",
+  "old": "        findings.extend(PC.member_titled(name, row) for row in one.findings)",
+  "new": "        findings.extend(row for row in one.findings)",
   "tests": [
    "tests/unit/test_co_final_product_85_round.py::test_h_nobranch_is_titled_for_the_member"
   ],

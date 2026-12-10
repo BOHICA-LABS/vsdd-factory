@@ -1044,13 +1044,32 @@ def _flags_outcome(ctx) -> object:
             ctx["flags_outcome"] = PC.plan(ctx["root"], ctx["cycle"])
             return ctx["flags_outcome"]
         from ..flags.plan_checks import Outcome
+        from ..hub import HubError
+        from ..state import hub as SH
 
         findings: list = []
         metrics: dict = {}
+        # F-READY runs only while the flags state is on, and only its rows
+        # read the member's site (finding co-final-product-433-C1-2): while
+        # the state is off the site is left to PC.plan, so a member the
+        # plan's own rows answer is not named a second time here. Resolved
+        # once, before any row runs, while the state is on (the rider of
+        # widen-hub-gates-r2-C2-1): a member's own fault — a member not
+        # cloned (M4), one that is no checkout, an entry whose path is
+        # refused — is the designed unmeasured finding naming the member,
+        # never a crash.
+        state, _flags = PC.flags_state(ctx["config"])
         for name in members:
-            one = PC.plan(ctx["root"], ctx["cycle"], repo=name)
-            findings.extend(dict(row, title=f"{name}: {row.get('title', '')}")
-                            for row in one.findings)
+            one = None
+            if state == "on":
+                try:
+                    SH.site(ctx["root"], name, config=ctx["config"])
+                except HubError as exc:
+                    one = PC.member_outcome(name, exc, ctx["config"],
+                                            check="F-READY")
+            if one is None:
+                one = PC.plan(ctx["root"], ctx["cycle"], repo=name)
+            findings.extend(PC.member_titled(name, row) for row in one.findings)
             ran = set(metrics.get("ran") or ()) | set(one.metrics.get("ran") or ())
             metrics.update(dict(one.metrics, ran=sorted(ran)))
         metrics["members"] = list(members)

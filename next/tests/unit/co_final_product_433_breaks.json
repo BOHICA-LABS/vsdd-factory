@@ -1,0 +1,44 @@
+[
+  {
+    "id": "cfp-433-1-the-spec-loop-translates-the-members-fault",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py",
+    "old": "        except HubError as exc:\n            one = PC.member_outcome(name, exc, scope.get(\"config\"),\n                                    check=\"F-CHOICE\")",
+    "new": "        except HubError as exc:\n            raise",
+    "tests": [
+      "tests/unit/test_co_final_product_433_round.py::test_spec_gate_names_the_bad_path_member",
+      "tests/unit/test_co_final_product_433_round.py::test_spec_gate_names_the_bad_path_twin"
+    ],
+    "why": "the rider of widen-hub-gates-r2-C2-1's addition: at a bad_path entry the spec gate's member loop answers the designed finding naming the member; the break re-raises, so both worlds answer the dispatcher's crash and the exit-1 cells fail"
+  },
+  {
+    "id": "cfp-433-2-the-translator-is-the-one-form",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+    "old": "    state, _flags = _flags_state(config)\n    rows: list[tuple[str, str, str, str]] = []\n    _say(rows, check, str(exc), subject=f\"member {repo}\")\n    return Outcome(tuple(_rows_as_findings(rows)),\n                   _metrics(state, [check], unmeasured=_lines(rows)))",
+    "new": "    raise",
+    "tests": [
+      "tests/unit/test_co_final_product_433_round.py::test_sweep_spec_check_is_measured_not_crashed"
+    ],
+    "why": "the rider of widen-hub-gates-r2-C2-1's addition: plan_checks.member_outcome is the one form the sweep's spec check inherits for a bad_path member — the row fails with the member's line; the break raises instead, so the frame reports the check crashed and the test's not-crashed cell fails"
+  },
+  {
+    "id": "cfp-433-3-the-member-title-stays-within-the-schema",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+    "old": "    return dict(row, title=f\"{name}: {row.get('title', '')}\"[:160])",
+    "new": "    return dict(row, title=f\"{name}: {row.get('title', '')}\")",
+    "tests": [
+      "tests/unit/test_co_final_product_433_round.py::test_member_titles_stay_within_the_schema",
+      "tests/unit/test_co_final_product_433_round.py::test_sweep_spec_check_titles_the_member_within_the_schema"
+    ],
+    "why": "finding co-final-product-433-C1-1: plan_checks.member_titled is the one home of the member title, and its cut holds the prefixed title at the 160 the schema finding allows — the break removes the cut, so the plain-directory member's sentence pushes the title to 165 and every gate answer leaves gate-result while the sweep's spec check reports its own invalid finding"
+  },
+  {
+    "id": "cfp-433-4-the-site-is-resolved-only-while-flags-are-on",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+    "old": "        state, _flags = PC.flags_state(ctx[\"config\"])",
+    "new": "        state = \"on\"",
+    "tests": [
+      "tests/unit/test_co_final_product_433_round.py::test_flags_off_member_is_named_once"
+    ],
+    "why": "finding co-final-product-433-C1-2: the member loop resolves the member's site only while the flags state is on, because F-READY never runs and PC.plan reads no member site while it is off — the break pins the state to on, so the site is resolved unconditionally and the flags-off plan gate names the member a second time beside planned_lacks's own row"
+  }
+]

@@ -734,17 +734,49 @@ def _judge_choice(root, config, state, table, tc_rel, ingested,
 def _head_safe(root, config, unmeasured: list, check: str = "F-CHOICE",
                subject: str = "the integration head",
                repo: str = "") -> str:
-    """The head's commit id; a git fault that is not the branch's absence
-    is an unmeasured line under ``check`` (finding WR-flags-plan-C1-3)."""
+    """The head's commit id; a git fault that is not the branch's absence,
+    and the hub's own error for the member's site — a member not cloned
+    (M4), one that is no checkout, an entry whose path is refused — is an
+    unmeasured line under ``check``, naming the member with the plan's
+    5.1 row 1 sentence (finding widen-hub-gates-r2-C2-1): never a crash,
+    never a pass."""
+    from ..hub import HubError
+
     try:
         # the base's two-argument call in a single project: flags-plan's
         # stand-in answers it (the widening's WR-hub-gates-TRIAL-1)
         return integration_head(root, config, repo=repo) if repo \
             else integration_head(root, config)
-    except _faults() as exc:
+    except (*_faults(), HubError) as exc:
         _say(unmeasured, check, f"the integration head cannot be read: {exc}",
              subject=subject)
         return ""
+
+
+def member_outcome(repo: str, exc: Exception, config,
+                   check: str = "F-READY") -> Outcome:
+    """One member's site fault as its flags Outcome — the one form the
+    gates' member loops answer when the member's site cannot be resolved
+    (finding widen-hub-gates-r2-C2-1): the unmeasured finding under
+    ``check``, the member named with the plan's 5.1 row 1 sentence —
+    never a crash, never a pass. ``exc`` is the
+    :class:`~vsdd.hub.HubError` :func:`vsdd.state.hub.site` raised; the
+    flags state is read from the configuration the caller already holds."""
+    state, _flags = _flags_state(config)
+    rows: list[tuple[str, str, str, str]] = []
+    _say(rows, check, str(exc), subject=f"member {repo}")
+    return Outcome(tuple(_rows_as_findings(rows)),
+                   _metrics(state, [check], unmeasured=_lines(rows)))
+
+
+def member_titled(name: str, row: dict) -> dict:
+    """One member's finding titled for the member — ``<name>: <title>`` cut
+    at the 160 the schema ``finding`` allows a title (finding
+    co-final-product-433-C1-1): the gates' member loops title every member
+    finding through this one form, so the plan's 5.1 row 1 sentence about a
+    member directory of 40 characters and more cannot push the prefixed
+    title past the schema."""
+    return dict(row, title=f"{name}: {row.get('title', '')}"[:160])
 
 
 def _judge_contracts(root, cleaned, findings: list) -> None:

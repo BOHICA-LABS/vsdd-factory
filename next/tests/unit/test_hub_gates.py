@@ -766,6 +766,74 @@ def test_missing(tmp_path):
     assert json.loads(out)["error"].startswith("member web is not cloned at")
 
 
+def test_missing_member_flag_checks_name_it(tmp_path):
+    """5.1 row 1 through the flag checks (widen-hub-gates-r2-C2-1): with a
+    member not cloned, the plan gate and the spec gate's flag answer name
+    the member with the M4 sentence, exit 1, and no answer says
+    ``internal error``; a story of the cloned member is measured at its own
+    gate; and the checks themselves turn the member's site fault into the
+    unmeasured finding — the head's translation — never a raise."""
+    import shutil
+
+    hub = make_hub(tmp_path)
+    from tests.unit.flags_plan_project import (
+        approve,
+        decision_record,
+        proposal,
+    )
+    from tests.unit.hub_project import admitted_story
+    from vsdd.flags import plan_checks as PC
+
+    run_id = admitted_story(hub, tmp_path, story="S-1.01", repo="api")
+    proposal(hub, detected=True, interface=["interface/i.py"])
+    decision_record(hub)
+    approve(hub, flags="named")
+    from vsdd.flags.fill import fill
+
+    fill(hub)
+    key = caller(hub)
+    home = _home()
+    shutil.rmtree(hub / "repos" / "web é")
+
+    # the plan gate over the cycle: exit 1, web named with the M4 sentence
+    code, out, err = vsdd(hub, "gate", "plan", "--cycle", "c-1", "--json",
+                          key=key, tmp=home)
+    assert code == 1, (out, err)
+    answer = json.loads(out)
+    lines = " | ".join(answer.get("failures") or [])
+    assert "web: member web is not cloned at" in lines, lines
+    assert "internal error" not in lines and "internal error" not in err
+
+    # the spec gate --only flags: the same answer
+    code, out, err = vsdd(hub, "gate", "spec", "--only", "flags", "--json",
+                          key=key, tmp=home)
+    assert code == 1, (out, err)
+    answer = json.loads(out)
+    lines = " | ".join(answer.get("failures") or [])
+    assert "web: member web is not cloned at" in lines, lines
+    assert "internal error" not in lines and "internal error" not in err
+
+    # a story of the cloned member is measured at its own gate: api's own
+    # flags answer is unmeasured nowhere, and nothing crashed
+    code, out, err = vsdd(hub, "gate", "plan", "--story", "S-1.01",
+                          "--run", run_id, "--json", key=key, tmp=home)
+    assert code != 2, (out, err)
+    assert "internal error" not in (out + err)
+    flags = (json.loads(out).get("metrics") or {}).get("flags") or {}
+    assert flags.get("unmeasured") == [], flags
+
+    # the head's translation at the checks themselves: the member's site
+    # fault is the unmeasured finding naming the member, never a raise
+    out_plan = PC.plan(hub, "c-1", repo="web")
+    assert any("member web is not cloned at" in one
+               for one in out_plan.metrics["unmeasured"]), out_plan.metrics
+    out_choice = PC.choice(hub, repo="web")
+    assert any("member web is not cloned at" in one
+               for one in out_choice.metrics["unmeasured"]), out_choice.metrics
+    assert any("member web is not cloned at" in str(one.get("title", ""))
+               for one in out_choice.findings), out_choice.findings
+
+
 # -- g::env ------------------------------------------------------------------
 
 def test_env(tmp_path):
