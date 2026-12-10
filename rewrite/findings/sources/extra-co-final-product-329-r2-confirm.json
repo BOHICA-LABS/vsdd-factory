@@ -1,0 +1,22 @@
+[
+    {
+        "id": "co-final-product-329-r2-C1-1",
+        "origin": "co-final-product-329-r2, confirmation",
+        "severity": "minor",
+        "where": "next/tests/lint/test_printed_git_lines.py::test_hub_member_standing_sentences_keep_their_words",
+        "problem": "This pass's fix caused it: an assertion that stood on `since` was weakened. On `since` the test asserted, with no condition, that 'no work tree' and 'git clone' stand in the door's sentence. It now asserts only `if \"no work tree\" in piece`, so it passes when the words are gone. Measured in a scratch export of the last mark: with 'with no work tree' taken out of state/cmd_init.py's bare-member sentence ('repository with no work tree (a bare one): a member ' -> 'repository (a bare one): a member '), tests/lint/test_printed_git_lines.py -k 'hub_member or bare_member' reads 2 passed. The landed tests/unit/test_co_final_product_98_round.py:606 still pins the words in the product.",
+        "proposed_resolution": "In ::test_hub_member_standing_sentences_keep_their_words, first assert that some piece holds 'no work tree' (door = [p for p in pieces if 'no work tree' in p]; assert door, pieces). Then assert 'git clone' and the person's words in each piece of door. Add a row to next/tests/lint/printed_git_lines_breaks.json that takes 'with no work tree' out of state/cmd_init.py's sentence and names this test. It must be red first.",
+        "packages": ["H3"],
+        "on_slice_path": false
+    },
+    {
+        "id": "co-final-product-329-r2-C1-2",
+        "origin": "co-final-product-329-r2, confirmation",
+        "severity": "minor",
+        "where": "next/tests/lint/printed_git_lines_breaks.json",
+        "problem": "Ruling (T3) asks for one break row for each of its red-first conditions. Two have tests but no row. (i) A finding with a refused repro carries the person's words. (ii) A finding with the HEAD form carries none. Measured by hand in a scratch export of the last mark. With the final `return _PERSONS_STEP` of mutation._persons_suggestion made `return \"\"`, three tests turn red: ::test_a_refused_repro_finding_carries_the_words_in_its_suggestion, ::test_the_ids_range_finding_carries_the_words_and_the_head_form_none and ::test_the_head_guard_prints_the_story_ids. With its `if exc.clause == \"range\" and _head_range(scope): return \"\"` arm deleted, ::test_the_ids_range_finding_carries_the_words_and_the_head_form_none turns red. The table has rows pgl-repro-precut-mark, pgl-suggestion-join and pgl-head-guard-deleted, but none for these two conditions.",
+        "proposed_resolution": "Add two rows to next/tests/lint/printed_git_lines_breaks.json. The first replaces the final `return _PERSONS_STEP` of gates/checks/mutation.py::_persons_suggestion with `return \"\"` and names ::test_a_refused_repro_finding_carries_the_words_in_its_suggestion. The second deletes the `if exc.clause == \"range\" and _head_range(scope):\\n        return \"\"` arm and names ::test_the_ids_range_finding_carries_the_words_and_the_head_form_none. Each must be held by the breaks tool.",
+        "packages": ["S3"],
+        "on_slice_path": false
+    }
+]

@@ -636,7 +636,8 @@ def test_bound_ref_answers_the_remote_choices_fault(tmp_path, monkeypatch):
     root = _prepare(tmp_path, monkeypatch)
     branch = _ambiguous_world(root)
     message = (f"branch {branch} has no upstream and 2 remotes (fork, "
-               f"origin): run git config branch.{branch}.remote <name>")
+               f"origin; the git config runs in your own terminal): "
+               f"run git config branch.{branch}.remote <name>")
     with pytest.raises(WorktreeError) as raised:
         verify_frame._bound_ref(root, CYCLE, branch)
     assert str(raised.value) == message, raised
@@ -660,7 +661,8 @@ def test_close_rule_holds_when_the_remote_choice_fails(tmp_path, monkeypatch):
                           texts={}, measured={}, hold=[], errors=[])
     assert verify_frame.close_rule(ctx) is False, ctx.hold
     assert ctx.hold == [f"the target commit cannot be read: branch {branch} "
-                        f"has no upstream and 2 remotes (fork, origin): run "
+                        "has no upstream and 2 remotes (fork, origin; the "
+                        "git config runs in your own terminal): run "
                         f"git config branch.{branch}.remote <name>"], ctx.hold
     assert ctx.texts.get("ref") is None, ctx.texts
     assert ctx.texts.get("commit") is None, ctx.texts

@@ -173,8 +173,8 @@
   {
     "id": "fix-import-titles-C1-1-note-place",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py",
-    "old": "            if dry_run else\n            f\"the archive tag {TAG}'s tree (a NEW name's digest hashes \"",
-    "new": "            if not dry_run else\n            f\"the archive tag {TAG}'s tree (a NEW name's digest hashes \"",
+    "old": "            if dry_run else\n            f\"the archive tag {TAG}'s tree: a NEW name's digest hashes \"",
+    "new": "            if not dry_run else\n            f\"the archive tag {TAG}'s tree: a NEW name's digest hashes \"",
     "tests": [
       "tests/unit/test_co_importer_closeout.py::test_fit_c1_1_the_note_names_the_tip_for_a_dry_run_and_the_tag_after"
     ],

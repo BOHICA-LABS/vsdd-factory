@@ -1,0 +1,32 @@
+[
+    {
+        "id": "co-final-product-329-r2-C2-1",
+        "origin": "co-final-product-329-r2, confirmation",
+        "severity": "major",
+        "where": "next/tests/unit/proof_team_1_breaks.json",
+        "problem": "This pass's fix caused it: a file off the unit's lines was changed, and no stop was returned. The fixer re-anchored row PT1-s08-no-missing of next/tests/unit/proof_team_1_breaks.json. That table is proof-team-1's own (the main checkout's rewrite/plans/widen/wave-7/paths.txt line 65). No line of co-final-product-329 in wave-3/paths.txt names it: only co_final_product_118_breaks.json and co_importer_breaks.json are anchored tables of this unit. git diff --stat 195b1fbc 18352ade names the file, so bound (a) and check (8) of the notes fail. The ruling lists 'a file changed off the unit's lines' among the stops that are said first. The account mentions the change inside part (c) of its outcome, not as a stop. The change was avoidable. The row's old text ('if lines.get(\"remote\", {}).get(\"status\") == \"refused\":\\n            return _finished(_result(\\n                \"missing\", remote=remote,') broke only because `note = ...` was put between the `if` and the `return`. The re-anchored row is held (run_breaks.py --only PT1-s08-no-missing: 1 of 1), so nothing is red. The defect is the scope.",
+        "proposed_resolution": "Put next/tests/unit/proof_team_1_breaks.json back to the bytes of 195b1fbc. In state/sync.py::_sync_under_lock, keep the base's three anchor lines: compute the note before the `if lines.get(\"remote\", ...) == \"refused\":` line, or inline it in the error's f-string. Re-make the old text of row pgl-sync-preflight-words in next/tests/lint/printed_git_lines_breaks.json to match. Then check that run_breaks.py holds PT1-s08-no-missing on the worktree's table, holds the round's table whole, and that git diff --stat against 195b1fbc names no file off the unit's lines. If the orchestrating session prefers to keep the re-anchor, it adds the path line 'co-final-product-329  hunk next/tests/unit/proof_team_1_breaks.json' instead.",
+        "packages": ["S3", "M5"],
+        "on_slice_path": false
+    },
+    {
+        "id": "co-final-product-329-r2-C2-2",
+        "origin": "co-final-product-329-r2, confirmation",
+        "severity": "minor",
+        "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+        "problem": "This pass's fix caused it: the push step's rewritten carrier and the remedy beside it name two different commits. The new carrier (::_sync_under_lock, lines 895-901) says 'push the old head back with git -C .factory -c core.hooksPath=/dev/null push <remote> <built_on>:refs/heads/factory-artifacts'. The _result it returns (lines 904-908) passes no built_on. So ::remedy (line 2292: `vanished = result.get(\"built_on\") or result.get(\"head\")`) prints 'git -C .factory -c core.hooksPath=/dev/null push <remote> <head>:refs/heads/factory-artifacts, or git -C .factory reset --hard ...; then vsdd sync'. vsdd status shows the carrier as the problem's text and the remedy as its Fix: one names R0, the other the mount's head. Both restore the lost history, so the remedy works, but the person reads two different first commands. WR-team-sync-10 says the rewritten remedy names R0. No test reaches this path: no test fakes a rewritten push answer (grep 'verdict\": \"rewritten\"' over tests/ finds none).",
+        "proposed_resolution": "In state/sync.py::_sync_under_lock, pass built_on=built_on to the _result of the push step's missing and rewritten return. Then ::remedy and the carrier name the same R0. Add a test that monkeypatches vsdd.state.sync_push.push_commit to answer {\"verdict\": \"rewritten\", \"remote_head\": <x>, \"error\": \"the state branch on <remote> no longer contains <id>\"} and asserts that the push command of result['error'] equals the first clause of sync.remedy(result). Add a break row that drops built_on=, red first.",
+        "packages": ["S3"],
+        "on_slice_path": false
+    },
+    {
+        "id": "co-final-product-329-r2-C2-3",
+        "origin": "co-final-product-329-r2, confirmation",
+        "severity": "minor",
+        "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+        "problem": "This pass's fix caused it: the rewritten error now credits the wrong commits to the authors it names. To bring the words inside the 200-character cut, the authors' list was moved. It no longer stands beside 'lost N commits this clone built on'; it is a parenthetical after 'the remote's history' (line 761). The rewritten error now reads '... or move the mount onto the remote's history (Grace, Ada): git -C .factory reset --hard refs/remotes/<remote>/factory-artifacts'. The names come from _authors_of(listed..seen_head) (line 751): the authors of the commits the remote lost, which that reset throws away. Placed there, they read as the authors of the remote's history, which the reset keeps. A person deciding between the push and the reset is told the opposite of whose work the reset drops. The remedy still works.",
+        "proposed_resolution": "In state/sync.py::_sync_under_lock's rewritten error, say whose the names are, after the words. For example: '... or move the mount onto the remote's history, which drops the lost commits (by {names}): git -C .factory reset --hard ...'. Or put a closing clause after the command: '; the lost commits are by {names}'. Keep 'lost {count} commits' (the pin at tests/unit/test_team_sync_outcomes.py:562), the anchor 'or move the mount onto ' and row pgl-sync-rewritten-words of printed_git_lines_breaks.json. Grep every next/tests/**/*_breaks.json for the moved text first. Keep the words inside 200 characters with remote names of 6 and 40 characters. Add an assertion to ::test_the_carriers_words_stand_inside_the_status_cut that the names stand after a phrase that names the lost commits, with a break row that puts them back beside 'the remote's history', red first.",
+        "packages": ["S3"],
+        "on_slice_path": false
+    }
+]

@@ -36,7 +36,10 @@ def repro(kind: str, *, root="", where="", shell="", head="", rng="", key=""):
     line a person or an agent pastes: it runs from any directory and survives
     a project path with a space (U4), so every path it is given — root, tree,
     cwd — is shlex-quoted, and the tree of a measured run is a mktemp
-    template, a fresh detached worktree per use, never a fixed name. `kind`:
+    template, a fresh detached worktree per use, never a fixed name. A repro
+    whose step the walls refuse to a session says whose step it is (the rider
+    of ORCH-1538): either the range stands in the HEAD forms a session may
+    run, or the line carries the person's words as a shell comment. `kind`:
 
     - ``config`` — the effective configuration of ``root``;
     - ``range`` — the files ``rng`` (``<base>..<head>``) touch at ``root``;

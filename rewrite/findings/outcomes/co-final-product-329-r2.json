@@ -1,0 +1,50 @@
+[
+    {
+        "id": "co-final-product-329-C2-1",
+        "outcome": "fixed",
+        "what_was_done": "The four arms of state/sync.py::remedy() (missing, rewritten and the two diverged arms) answer the base's lines byte for byte again: the 'in your own terminal: ' prefixes are out, and the diff against the base 63febf41 shows only the three error carriers and the push refusal, which hold. The four landed readers pass unedited (test_the_diverged_answer_says_why_a_merged_config_does_not_load and test_a_plain_merge_conflicts_answer_and_remedy_stand measured in the round's line). The four arms are named on NOT_A_REMEDY as the command piece of a remedy whose carrier says the words, with one lint test holding the arms bare and pasteable (test_sync_remedy_lines_paste_whole, after test_sync_remedy_prefixes_the_terminal) and one holding each carrier of sync.py that shows a refused command says whose step (test_sync_error_carriers_say_whose_step, test_push_undo_remedy_says_whose_step). Break row pgl-wide-remedy-excusal plants the rows' removal.",
+        "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py::remedy; next/tests/lint/test_printed_git_lines.py::test_sync_remedy_lines_paste_whole, ::test_sync_error_carriers_say_whose_step, ::test_printed_git_strings_are_marked_listed_or_allowed; next/tests/lint/printed_git_lines_breaks.json row pgl-wide-remedy-excusal"
+    },
+    {
+        "id": "ORCH-1942",
+        "outcome": "fixed",
+        "what_was_done": "The same restoration as co-final-product-329-C2-1: remedy() answers the base's command and nothing else, so the remedy line runs as printed wherever a person or the team proof pastes it. The team proof's scenario (tests/team/test_proof_team_base.py::test_s08_the_state_branch_deleted) plays the plain push and is held by the whole-file leg of the round's line; the sync table reads 111 of 111 by the breaks tool with the worktree's team_sync_breaks.json.",
+        "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py::remedy; tests/team/test_proof_team_base.py::test_s08_the_state_branch_deleted (played, unedited)"
+    },
+    {
+        "id": "ORCH-1539",
+        "outcome": "fixed",
+        "what_was_done": "Settled with co-final-product-329-C2-1: remedy()'s missing, rewritten and both diverged arms are the base's text, stand named on NOT_A_REMEDY as a stop, and the naming is proved by the break row pgl-wide-remedy-excusal (rows dropped, the lint turns red on the refused push and merge spans). The remotes.py ambiguous and other_ref arms stay fixed as the first run left them; no later-round work is pre-empted here.",
+        "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py::remedy; next/tests/lint/test_printed_git_lines.py (NOT_A_REMEDY rows and ::test_printed_git_strings_are_marked_listed_or_allowed); next/tests/lint/printed_git_lines_breaks.json row pgl-wide-remedy-excusal"
+    },
+    {
+        "id": "ORCH-1538",
+        "outcome": "fixed",
+        "what_was_done": "The lint's approach is now one rule that fails when it cannot read a string: every printed string's spans are drawn with the round-3 report's VERB and SPAN (backticks stripped, placeholders filled before the match, each 'git <verb>' taken from anywhere in the text to the end of its clause), a node that names git and is not marked, listed or excused must have every span play not refused, and a node that names git and gives no candidate fails. The five planted forms are five break rows, each red first by the lint's own assertion: pgl-wide-prose-span (a command in the middle of prose), pgl-wide-backtick-span (a command in backticks), pgl-wide-fstring-span (a whole-text f-string with an interpolation), pgl-wide-remedy-excusal (remedy's missing arm unexcused) and pgl-mount-pruned-words (_M3_PRUNED without its words; the compound prune-and-add span is measured refused). The three named tests hold what they say: test_release_merge_remedies_say_whose_step plays the remedy's own 'git merge <work branch>' (measured refused to the main session, so the play is no longer vacuous), and the two cmd_init tests (test_branch_rename_remedy_says_whose_step, test_bare_member_clone_remedy_says_whose_step, with test_hub_member_standing_sentences_keep_their_words made the same) read the printed strings whole and no window of the source. A string the wider extraction named that is a remedy for a person: none stands unnamed — remedy's four arms are the one case, said here and rowed as (T1) orders. Added NOT_A_REMEDY rows for the wall wordings and diagnoses the wider reach names: hooks/gitrev.py's revision hint, worktree-move, worktree-add--force, show-branch, stash and remote-add--mirror wordings, rules/bash_destructive.py's reset --hard, clean -f, checkout ., restore . and worktree remove --force wordings, rules/bash_git.py's force-with-lease wording, state/handcommits.py's log-shape diagnosis and the not-a-git-checkout diagnoses of state/hub.py and state/surveys/row_hub.py.",
+        "where": "next/tests/lint/test_printed_git_lines.py (_spans, _names_git, _violations, NOT_A_REMEDY, ::test_printed_git_strings_are_marked_listed_or_allowed, ::test_release_merge_remedies_say_whose_step, ::test_branch_rename_remedy_says_whose_step, ::test_bare_member_clone_remedy_says_whose_step, ::test_hub_member_standing_sentences_keep_their_words); next/tests/lint/printed_git_lines_breaks.json rows pgl-wide-probe-line (kept), pgl-wide-prose-span, pgl-wide-backtick-span, pgl-wide-fstring-span, pgl-wide-remedy-excusal, pgl-mount-pruned-words"
+    },
+    {
+        "id": "ORCH-1943",
+        "outcome": "fixed",
+        "what_was_done": "The list OWED_AFTER_1_0 and its test test_owed_after_1_0_rows_stand leave the lint. Its thirteen strings are asked through the hook like every other printed command (measured in an export of the seal: all twelve commands the strings name are allowed to the main session, so no row hides a refusal), and its one prose string stands on NOT_A_REMEDY: state/imports/apply.py's 'git has no committer identity' with its why.",
+        "where": "next/tests/lint/test_printed_git_lines.py (OWED_AFTER_1_0 removed, ::test_owed_after_1_0_rows_stand removed, NOT_A_REMEDY row for the prose string); next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py line 501's string is the row's object"
+    },
+    {
+        "id": "co-final-product-329-C1-1",
+        "outcome": "fixed",
+        "what_was_done": "gates/checks/mutation.py::_shortened and the pre-cut loop are gone: _repro_command answers the base's line byte for byte, so a repro is cut by the finding's own cap (treejob.finding's 800 with the page's mark) and never by a quote counter. The person's words moved into the finding's suggestion: the two scored findings keep their standing suggestion word for word and gain _PERSONS_STEP behind it ('run every mutant of the module, or grow its valid count; ...', 'write tests that kill the module's surviving mutants; ...'), the cannot-measure finding gains the words as its suggestion where its repro is the measured-run line or the ids form of the range, and the whole suggestion stands inside the 600 characters treejob.finding stores. Tests: test_long_command_keeps_the_cut_inside_the_repro_cap (a 1,012-character command with mixed quotes stores a repro that ends in the page's mark and splits by shlex up to the cut; a short one carries no mark), test_a_refused_repro_finding_carries_the_words_in_its_suggestion, test_the_standing_suggestions_gain_the_words (the three kinds through the real check), test_measured_run_repro_pastes_bare, test_range_repro_fallback_pastes_bare. Break row pgl-repro-precut-mark plants the quote-count walk-back and pre-cut's return.",
+        "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/mutation.py (_repro_command, _PERSONS_STEP, _persons_suggestion, _judge); next/tests/lint/test_printed_git_lines.py (the tests above); next/tests/lint/printed_git_lines_breaks.json row pgl-repro-precut-mark"
+    },
+    {
+        "id": "co-final-product-329-C2-2",
+        "outcome": "fixed",
+        "what_was_done": "The same base restoration serves the cap: _repro_command no longer shortens a long configured command itself and adds no comment, so a 1,012-character command's stored repro is cut by the finding's cap and ends in the page's mark ' [cut: longer than 800 characters]' (convergence.md's Blocking-finding item 2), and the whole command is in the check's log. Test test_long_command_keeps_the_cut_inside_the_repro_cap asserts the mark stands in the cut line and not in the short one. The break row pgl-repro-precut-mark drops the mark by pre-cutting again. rewrite/spec/topics/convergence.md is untouched, as (T3) orders over the entry's older words.",
+        "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/mutation.py::_repro_command; next/tests/lint/test_printed_git_lines.py::test_long_command_keeps_the_cut_inside_the_repro_cap; next/tests/lint/printed_git_lines_breaks.json row pgl-repro-precut-mark"
+    },
+    {
+        "id": "co-final-product-329-C1-2",
+        "outcome": "fixed",
+        "what_was_done": "One test through the real check in the guard's own world: a story head one commit past pre_merge_head (built with commit-tree, so the root's HEAD stays one first-parent step past it), the check's judge answering an unmeasured range — the finding's repro is the ids form '<pre_merge_head>..<commit>' and not a HEAD~<n> of the root's history, it pastes, and its suggestion carries the person's words (test_the_head_guard_prints_the_story_ids). The break row pgl-head-guard-deleted deletes the head-is-HEAD check in mutation._head_range and turns the test red.",
+        "where": "next/tests/lint/test_printed_git_lines.py::test_the_head_guard_prints_the_story_ids; next/plugins/vsdd-factory/py/vsdd/gates/checks/mutation.py::_head_range (unedited, the row's object); next/tests/lint/printed_git_lines_breaks.json row pgl-head-guard-deleted"
+    }
+]

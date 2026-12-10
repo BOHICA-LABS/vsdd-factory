@@ -1,0 +1,32 @@
+[
+    {
+        "id": "co-final-product-329-C2-1",
+        "outcome": "fixed",
+        "what_was_done": "Parts (a)-(f). (a) The preflight's missing carrier (sync.py ::_sync_under_lock, the remote-status refused arm) now appends '. To put it back, in your own terminal: git -C .factory -c core.hooksPath=/dev/null push <remote> refs/heads/<branch>:refs/heads/<branch>' after the preflight's message, the words of the former line-705 carrier. (b) The push step's missing and rewritten results gain the same words around sync_push's detail ('the push found the <branch> branch of <remote> gone.'; '<detail>: nothing was pushed.'), spoken instead of the bare error. (c) The rewritten error says the words before the authors: the count stays in the lead ('lost {count} commits', the landed pin of tests/unit/test_team_sync_outcomes.py::test_rewound_twice_and_the_record_holds_r0) and the authors' list is a parenthetical before the second command, so the words end at character 132 (remote name 6) and 166 (40), the author count not mattering — inside the 200 cut, measured by the new test at part (f). The move re-anchored the PT1-s08-no-missing row of next/tests/unit/proof_team_1_breaks.json, whose old sat on the preflight lines: old and new alone. (d) The diverged error is a STOP returned first: it is pinned byte for byte by tests/unit/test_team_sync_combine.py lines 771 and 805-811, which stand on no line of this unit, so no byte of ::_local's diverged text was changed; NOT_A_REMEDY's merge row was reworded to say that it waits for that ruling and claims nothing yet about the carrier's words. (e) minting.py's refusal (lines 238-248) is returned as a stop, likewise: state/minting.py and state/sync_push.py stand off the unit's lines, and their carrier shows sync_push's error beside the bare remedy — the owner must put the words there (the sync.py half, part (b), is in). (f) test_sync_error_carriers_say_whose_step now walks six carriers (preflight, push-step missing, push-step rewritten, second-listing missing, rewritten, no-shared-history), each through a stem of its own with a door that must be non-empty and marked, and test_the_carriers_words_stand_inside_the_status_cut measures the 200-character cut at remote names of 6 and 40 and with one and eight authors. Break rows pgl-sync-preflight-words, pgl-sync-push-missing-words, pgl-sync-push-rewritten-words and the re-anchored pgl-sync-rewritten-words take the words out, red first.",
+        "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py (::_sync_under_lock, the three carriers); next/tests/lint/test_printed_git_lines.py (::test_sync_error_carriers_say_whose_step, ::test_the_carriers_words_stand_inside_the_status_cut, NOT_A_REMEDY's two sync.py rows); next/tests/lint/printed_git_lines_breaks.json (pgl-sync-preflight-words, pgl-sync-push-missing-words, pgl-sync-push-rewritten-words, pgl-sync-rewritten-words re-anchored); next/tests/unit/proof_team_1_breaks.json (PT1-s08-no-missing, old and new alone, re-anchored on the moved preflight lines)"
+    },
+    {
+        "id": "ORCH-1539",
+        "outcome": "fixed",
+        "what_was_done": "Settled with co-final-product-329-C2-1, parts (a), (b), (c) and (f): the ordinary missing path's carrier (the preflight message) and the push step's two carriers carry the words, and the rewritten carrier's words stand inside the 200-character cut with eight authors, measured by test_the_carriers_words_stand_inside_the_status_cut.",
+        "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py (::_sync_under_lock); next/tests/lint/test_printed_git_lines.py (::test_sync_error_carriers_say_whose_step, ::test_the_carriers_words_stand_inside_the_status_cut)"
+    },
+    {
+        "id": "ORCH-1538",
+        "outcome": "fixed",
+        "what_was_done": "Part (d): the per-node judgment of ::_violations is factored into ::_node_problems, which a test hands the tree of a synthetic source. test_a_node_that_names_git_and_gives_no_candidate_fails plants '_Z = \"run git  status first\"' (two spaces: matches _VERB in ::_names_git, gives no span), asserts the problem 'names git and gives no candidate', and the break row pgl-no-candidate-judgment (deleting the append, leaving []) is held, red first.",
+        "where": "next/tests/lint/test_printed_git_lines.py (::_node_problems, ::test_a_node_that_names_git_and_gives_no_candidate_fails); next/tests/lint/printed_git_lines_breaks.json row pgl-no-candidate-judgment"
+    },
+    {
+        "id": "co-final-product-329-r2-C1-1",
+        "outcome": "fixed",
+        "what_was_done": "test_hub_member_standing_sentences_keep_their_words first asserts that some piece of the door's answer holds 'no work tree' (door = [...]; assert door, pieces), then asserts 'git clone' and the person's words in each piece of door. The break row pgl-hub-nowrap-words takes 'with no work tree' out of cmd_init.py's bare-member sentence ('repository with no work tree (a bare one):' becomes 'repository (a bare one):') and is held, red first: the door empties and the test fails at assert door.",
+        "where": "next/tests/lint/test_printed_git_lines.py::test_hub_member_standing_sentences_keep_their_words; next/tests/lint/printed_git_lines_breaks.json row pgl-hub-nowrap-words (object next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py, whose line the unit holds)"
+    },
+    {
+        "id": "co-final-product-329-r2-C1-2",
+        "outcome": "fixed",
+        "what_was_done": "Two rows. pgl-persons-return-blank makes 'return _PERSONS_STEP' at the end of gates/checks/mutation.py::_persons_suggestion 'return \"\"' and names ::test_a_refused_repro_finding_carries_the_words_in_its_suggestion (measured: three tests turn red). pgl-range-arm-deleted deletes the 'if exc.clause == \"range\" and _head_range(scope): return \"\"' arm and names ::test_the_ids_range_finding_carries_the_words_and_the_head_form_none (measured: red). Both held by the breaks tool.",
+        "where": "next/tests/lint/printed_git_lines_breaks.json rows pgl-persons-return-blank and pgl-range-arm-deleted (objects in next/plugins/vsdd-factory/py/vsdd/gates/checks/mutation.py)"
+    }
+]

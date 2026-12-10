@@ -418,3 +418,55 @@ def test_rp_aside_drops_a_lone_ghost_entry(tmp_path, monkeypatch):
     assert answer["state"] == "nothing" and answer["removed"] == 0, answer
     kept = [entry.get("kept") for entry in _read(root).get("aside", [])]
     assert "local/aside/fold/ghost.json" not in kept, kept
+
+
+def test_rewritten_fix_names_the_recorded_head(tmp_path):
+    """ORCH-2066 — after a rewritten sync the status's problem and its Fix
+    carry the head the record keeps (R0), and the remedy prints no push
+    whose source is empty: that push deletes the branch on the remote when
+    the line is typed. Every printed line here is read, never typed against
+    anything but the pair's own bare repository."""
+    import subprocess
+
+    from vsdd.state import status_team
+    from vsdd.state.clone import clone_read
+    from vsdd.state.sync import remedy as sync_remedy
+
+    ns = pair(tmp_path)
+    assert _run_sync(ns.origin)["state"] == "synced"
+    r0 = clone_read(ns.origin)["sync"]["remote_head"]
+    assert r0, "the record holds no remote_head"
+    # the remote loses r0: a teammate's forced rewind of the state branch
+    new_tip = subprocess.run(
+        ["git", "-C", str(ns.bare), "rev-parse", f"{r0}^"],
+        capture_output=True, text=True)
+    assert new_tip.returncode == 0, new_tip.stderr
+    rewound = subprocess.run(
+        ["git", "-C", str(ns.bare), "update-ref",
+         "refs/heads/factory-artifacts", new_tip.stdout.strip()],
+        capture_output=True, text=True)
+    assert rewound.returncode == 0, rewound.stderr
+    answer = _run_sync(ns.origin)
+    assert answer["state"] == "rewritten", answer
+
+    obj = status_report.status(ns.origin)
+    problems = [one for one in status_team.problems(ns.origin, obj)
+                if one["code"] == "sync_rewritten"]
+    assert problems, obj
+    fix = problems[0]["fix"]
+    # the Fix names R0 where the record holds it, and no push whose source
+    # is empty stands in any arm of the remedy
+    assert r0 in fix, fix
+    assert "push shared :" not in fix, fix
+
+    # a result that holds no commit at all: the remedy says what a person
+    # does, and prints no push
+    assert sync_remedy({"state": "rewritten", "remote": "shared",
+                        "head": "", "built_on": ""}) == "vsdd sync"
+    # a rewritten state whose record holds no head at all (the plain
+    # project keeps no record): the remedy prints no push
+    plain = make_project(tmp_path / "plain-no-record")
+    problems = status_team.problems(
+        plain, {"sync": {"state": "rewritten", "remote": "shared",
+                         "error": "the state branch was rewound"}})
+    assert problems[0]["fix"] == "vsdd sync", problems

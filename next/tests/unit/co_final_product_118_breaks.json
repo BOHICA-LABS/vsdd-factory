@@ -79,7 +79,7 @@
     {
         "id": "orch-936-push-text-fits-the-status",
         "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
-        "old": "_PUSH_REFUSAL = (\n    \"a symbolic link in a record's place; push refused. Undo: \"\n    \"git -C .factory reset --soft {built_on}, remove the link, \"\n    \"restore the record from git, then vsdd sync: {path}\"\n)",
+        "old": "_PUSH_REFUSAL = (\n    \"A link in a record's place; push refused. Your own terminal: \"\n    \"git -C .factory reset --soft {built_on}, remove the link, \"\n    \"restore the record from git, vsdd sync: {path}\"\n)",
         "new": "_PUSH_REFUSAL = (\n    \"{path} is a symbolic link; the push is refused. Undo it with \"\n    \"git -C .factory reset --soft {built_on}, then remove the link, \"\n    \"restore the record from git, and vsdd sync\"\n)",
         "tests": [
             "tests/unit/test_co_final_product_118_round.py::test_push_refusal_keeps_remedy_at_long_path",
@@ -110,7 +110,7 @@
     {
         "id": "orch-936-push-text-180-again",
         "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
-        "old": "_PUSH_REFUSAL = (\n    \"a symbolic link in a record's place; push refused. Undo: \"\n    \"git -C .factory reset --soft {built_on}, remove the link, \"\n    \"restore the record from git, then vsdd sync: {path}\"\n)",
+        "old": "_PUSH_REFUSAL = (\n    \"A link in a record's place; push refused. Your own terminal: \"\n    \"git -C .factory reset --soft {built_on}, remove the link, \"\n    \"restore the record from git, vsdd sync: {path}\"\n)",
         "new": "_PUSH_REFUSAL = (\n    \"a symbolic link stands in a record's place; the push is refused. \"\n    \"Undo with git -C .factory reset --soft {built_on}, remove the link, \"\n    \"restore the record from git, then vsdd sync: {path}\"\n)",
         "tests": [
             "tests/unit/test_co_final_product_118_round.py::test_push_refuses_a_link_an_earlier_flush_committed",

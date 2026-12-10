@@ -143,7 +143,7 @@ def _rounds(root, kind: str, group: str, digest: str, render, *,
     """The mint's one loop, five rounds, under ``sync.lock``
     (:func:`mint` holds it). Every return is an answer; the fault classes
     the loop names are the ones its steps raise."""
-    from .sync import remedy as sync_remedy, sync as run_sync
+    from .sync import push_step_words, remedy as sync_remedy, sync as run_sync
 
     for _round in range(MAX_ROUNDS):
             # Step 1, the sync: the number is taken in the fetched tree.
@@ -241,6 +241,8 @@ def _rounds(root, kind: str, group: str, digest: str, render, *,
                     id=ident, path=rel, commit=commit,
                     error=str(pushed.get("error", "the remote did not take the push")),
                 )
+                vain["error"] = push_step_words(
+                    str(vain["state"]), vain["error"], remote, head)
                 vain["remedy"] = sync_remedy({
                     "state": str(vain["state"]), "remote": remote,
                     "error": vain["error"], "built_on": head,

@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-final-product-329-r2-C2-1",
+    "outcome": "not-fixed",
+    "what_was_done": "The finding's own file is restored: git hash-object of next/tests/unit/proof_team_1_breaks.json reads 584e1abe102bdfd4d7c75c73101ca65233a53c70, the label seal's blob. The three lines of ::_sync_under_lock that PT1-s08-no-missing quotes stand once on the mark (0 times on 18352ade, 1 time on the base and on 838c78ee). The breaks tool holds PT1-s08-no-missing (1/1) and the round's table whole (46/46, does_not_parse 0). What still fails is the scope clause of its DONE WHEN, and the fixer's record says the opposite ('unit.sh scope ... silent'). `sh /Users/jmagady/dev2/vsdd-factory/rewrite/tools/unit.sh scope co-final-product-329` prints 'OUTSIDE next/tests/unit/team_handoff_breaks.json' and 'OUTSIDE next/tests/unit/team_sync_breaks.json' and exits 1 on the mark. This finding's class (a table of another unit changed off the unit's lines, and not said first) came back in two more tables. The cure is entry co-final-product-329-r3-C1-1, and this entry closes when that one does.",
+    "where": "next/tests/unit/team_handoff_breaks.json; next/tests/unit/team_sync_breaks.json (see co-final-product-329-r3-C1-1)"
+  }
+]

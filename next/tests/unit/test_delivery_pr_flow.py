@@ -1058,7 +1058,8 @@ def test_title_and_upstream_shapes(tmp_path, monkeypatch):
     # P4b answers the real module's message, remedy included
     # (STACK-delivery-pr-2)
     assert out["error"] == (
-        "branch develop's upstream merge ref is refs/heads/up, not its own name: "
+        "branch develop's upstream merge ref is refs/heads/up, not its own "
+        "name (the git config runs in your own terminal): "
         "run git config branch.develop.merge refs/heads/develop"
     )
 

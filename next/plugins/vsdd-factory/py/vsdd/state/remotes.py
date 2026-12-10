@@ -95,11 +95,14 @@ def branch_remote(root, branch: str) -> Choice:
             return Choice(
                 branch, "ambiguous", "",
                 f"branch {branch} has no upstream and {len(names)} remotes "
-                f"({', '.join(names)}): run git config branch.{branch}.remote <name>",
+                f"({', '.join(names)}; the git config runs in your own "
+                "terminal): "
+                f"run git config branch.{branch}.remote <name>",
             )
         return Choice(
             branch, "none", "",
-            f"branch {branch} has no upstream and the repository has no remote: "
+            f"branch {branch} has no upstream and the repository has no remote "
+            "(the git config runs in your own terminal): "
             f"run git config branch.{branch}.remote <name>, "
             f"after git remote add <name> <address>",
         )
@@ -119,11 +122,13 @@ def branch_remote(root, branch: str) -> Choice:
             )
         return Choice(
             branch, "other_ref", chosen,
-            f"branch {branch}'s upstream merge ref is {merge}, not its own name: "
+            f"branch {branch}'s upstream merge ref is {merge}, not its own "
+            "name (the git config runs in your own terminal): "
             f"run git config branch.{branch}.merge refs/heads/{branch}",
         )
     return Choice(
         branch, "no_remote", "",
         f"branch {branch}'s remote is {chosen!r}, which no remote of this "
-        f"repository lists: run git config branch.{branch}.remote <name>",
+        "repository lists (the git config runs in your own terminal): "
+        f"run git config branch.{branch}.remote <name>",
     )

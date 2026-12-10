@@ -1,0 +1,14 @@
+[
+  {
+    "id": "ORCH-1538",
+    "outcome": "not-fixed",
+    "what_was_done": "Most named lines in the eight files now carry the person's words, but two parts are open. (1) The lint over the plugin's printed strings is not built. next/tests/lint/test_printed_git_lines.py checks hand-picked 320-character source windows. Nothing reads the plugin's printed strings, so a line that names a refused git command and is neither level nor on OWED_BY_PARTS or SECOND_PASS fails nothing. test_owed_lines_stand_their_parts only asserts that each needle still stands. Measured: my own break that removes ', in your own terminal' from the first STATE.md restore form alone (state/imports/apply.py, about line 789) leaves the file at 20 passed, because that window reaches the second form's words. (2) Lines still not level, held by landed exact-word pins and named by the fixer for a second pass: state/sync.py remedy(), the diverged arms 'git -C .factory merge refs/remotes/<remote>/<branch>, then vsdd sync' (lines 2281 and 2283; pin tests/unit/test_team_sync_outcomes.py::test_remedies_run_as_the_refused_caller), and state/imports/apply.py _MOUNT_CMD 'git worktree add .factory factory-artifacts' in _M3, _M3_PRUNED and _m3_stray (lines 52-61 and 94; pins tests/unit/test_importer_cmd.py _M3_TEXT, _M3_PRUNED_TEXT and _m3_move_aside). The fix also caused new problems: co-final-product-329-C1-1 and -C1-2.",
+    "where": "next/tests/lint/test_printed_git_lines.py; next/plugins/vsdd-factory/py/vsdd/state/sync.py; next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py"
+  },
+  {
+    "id": "ORCH-1539",
+    "outcome": "not-fixed",
+    "what_was_done": "Lines in this part's files that are still not level, held by landed exact-word pins and named by the fixer for a second pass. state/sync.py remedy(), missing and rewritten arms: 'git -C .factory -c core.hooksPath=/dev/null push ...' and 'git -C .factory reset --hard refs/remotes/<remote>/<branch>' (lines 2262-2263 and 2272-2273; pin tests/unit/test_team_sync_outcomes.py::test_remedies_run_as_the_refused_caller). state/remotes.py, ambiguous arm 'run git config branch.<b>.remote <name>' (lines 97-98; pins tests/unit/test_fix_release_decision_ref.py lines 637 and 662). state/remotes.py, other_ref arm 'run git config branch.<b>.merge refs/heads/<b>' (lines 122-123; pin tests/unit/test_delivery_pr_flow.py line 1061). Of this entry's levelled lines, the remotes unlisted arm (lines 126-130) now prints a command that does not run as printed and turns landed tests red: see co-final-product-329-C1-1.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py; next/plugins/vsdd-factory/py/vsdd/state/remotes.py"
+  }
+]

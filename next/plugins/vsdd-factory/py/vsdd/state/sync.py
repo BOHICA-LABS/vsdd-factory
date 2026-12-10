@@ -529,6 +529,30 @@ def _sync(root, reason, paths, *, run: str, budget, call_seconds: int, started: 
         return _result("busy", error="another sync of this clone holds the lock; it does the work")
 
 
+def push_step_words(state: str, detail: str, remote: str, built_on: str) -> str:
+    """The push step's words for a missing and a rewritten result, one
+    wording for every caller: the sync's own push and the mint's vain
+    result both speak it (finding co-final-product-329-C2-1 part (e)) —
+    the sentences the sync spoke, moved, not written anew."""
+    from .mount import STATE_BRANCH
+
+    if state == "missing":
+        return (
+            f"the push found the {STATE_BRANCH} branch of {remote} gone. "
+            "To put it back, in your own terminal: "
+            f"git -C .factory -c core.hooksPath=/dev/null push {remote} "
+            f"refs/heads/{STATE_BRANCH}:refs/heads/{STATE_BRANCH}"
+        )
+    if state == "rewritten":
+        return (
+            f"{detail}: nothing was pushed. To put it back, in your own "
+            "terminal: push the old head back with "
+            f"git -C .factory -c core.hooksPath=/dev/null push {remote} "
+            f"{built_on}:refs/heads/{STATE_BRANCH}"
+        )
+    return detail
+
+
 def _sync_under_lock(root, reason, paths, *, run, cfg, config_object, team_on, deadline,
                      started, budget, call_seconds: int, label: str = ""):
     from .mount import STATE_BRANCH
@@ -566,10 +590,19 @@ def _sync_under_lock(root, reason, paths, *, run, cfg, config_object, team_on, d
             return _finished(_result(
                 "refused", remote=remote, error=str(blocker.get("message", "")),
             ), root=root)
+        # The note is computed above the anchor lines the team proof's
+        # table quotes, so the three lines stand unbroken
+        # (co-final-product-329-r2-C2-1).
+        note = lines.get("remote", {}).get("message") or \
+            f"{remote} holds no {STATE_BRANCH}"
         if lines.get("remote", {}).get("status") == "refused":
             return _finished(_result(
                 "missing", remote=remote,
-                error=lines["remote"]["message"] or f"{remote} holds no {STATE_BRANCH}",
+                error=(
+                    f"{note}. To put it back, in your own terminal: "
+                    f"git -C .factory -c core.hooksPath=/dev/null push {remote} "
+                    f"refs/heads/{STATE_BRANCH}:refs/heads/{STATE_BRANCH}"
+                ),
             ), root=root)
         if lines.get("remote", {}).get("status") == "unmeasured":
             return _finished(_result(
@@ -702,7 +735,8 @@ def _sync_under_lock(root, reason, paths, *, run, cfg, config_object, team_on, d
                 return _finished(_result(
                     "missing", remote=remote, head=head,
                     error=(
-                        f"{remote} has no {STATE_BRANCH} branch. To put it back: "
+                        f"{remote} has no {STATE_BRANCH} branch. To put it back, "
+                        "in your own terminal: "
                         f"git -C .factory -c core.hooksPath=/dev/null push {remote} "
                         f"refs/heads/{STATE_BRANCH}:refs/heads/{STATE_BRANCH}"
                     ),
@@ -748,11 +782,13 @@ def _sync_under_lock(root, reason, paths, *, run, cfg, config_object, team_on, d
                     built_on=seen_head,
                     error=(
                         f"the state branch on {remote} lost {count} commits this clone "
-                        f"built on ({', '.join(names) or 'unknown authors'}); nothing was "
-                        "combined or pushed. Push the old head back with "
+                        "built on; nothing was combined or pushed. To put it "
+                        "back, in your own terminal: push the old head back with "
                         f"git -C .factory -c core.hooksPath=/dev/null push {remote} "
                         f"{seen_head}:refs/heads/{STATE_BRANCH}, or move the mount onto "
-                        f"the remote's history: git -C .factory reset --hard "
+                        f"the remote's history, which drops the lost commits "
+                        f"(by {', '.join(names) or 'unknown authors'}): "
+                        f"git -C .factory reset --hard "
                         f"refs/remotes/{remote}/{STATE_BRANCH}"
                     ),
                 ), root=root)
@@ -877,10 +913,21 @@ def _sync_under_lock(root, reason, paths, *, run, cfg, config_object, team_on, d
                     error=answer.get("error", "the push got no answer"),
                 ), root=root)
             state = verdict if verdict in ("missing", "rewritten") else "refused"
+            detail = str(answer.get("error", "the remote did not take the push"))
+            spoken = push_step_words(state, detail, remote, built_on)
+            if state == "rewritten":
+                # The rewritten result carries built_on (R0), so the carrier
+                # and the remedy name the same commit
+                # (co-final-product-329-r2-C2-2).
+                return _finished(_result(
+                    state, remote=remote, head=head, built_on=built_on,
+                    remote_head=str(answer.get("remote_head", "")),
+                    error=spoken,
+                ), root=root)
             return _finished(_result(
                 state, remote=remote, head=head,
                 remote_head=str(answer.get("remote_head", "")),
-                error=answer.get("error", "the remote did not take the push"),
+                error=spoken,
             ), root=root)
 
 
@@ -1004,9 +1051,9 @@ _LINK_REFUSAL = (
 #: ``<built_on>:<path>``; the page of the sync (command:sync) spells that
 #: restore out.
 _PUSH_REFUSAL = (
-    "a symbolic link in a record's place; push refused. Undo: "
+    "A link in a record's place; push refused. Your own terminal: "
     "git -C .factory reset --soft {built_on}, remove the link, "
-    "restore the record from git, then vsdd sync: {path}"
+    "restore the record from git, vsdd sync: {path}"
 )
 
 
@@ -1283,8 +1330,9 @@ def _local(root: Path, cfg: dict, record: dict, remote: str, listed: str, head: 
                     "refused", remote=remote, head=head, remote_head=listed,
                     error=(
                         f"the state branch on {remote} shares no history with this clone's; "
-                        "nothing was combined. Run vsdd init --fresh, then put this clone's "
-                        f"state back: git -C .factory -c core.hooksPath=/dev/null push "
+                        "nothing was combined. Run vsdd init --fresh, then put this "
+                        "clone's state back, in your own terminal: "
+                        f"git -C .factory -c core.hooksPath=/dev/null push "
                         f"{remote} refs/heads/{STATE_BRANCH}:refs/heads/{STATE_BRANCH}"
                     ),
                 )
@@ -1567,6 +1615,7 @@ def _local(root: Path, cfg: dict, record: dict, remote: str, listed: str, head: 
                         aside=[e for e in aside_entries],
                         hand_edits=hand_edits, settled=settled,
                         error=(
+                            "The merge runs in your own terminal: "
                             f"a path both sides changed does not combine ({first['path']}): "
                             + (f"{words}: " if words else "")
                             + f"the mount's head {head[:12]} and the fetched head {listed[:12]} "
@@ -2265,6 +2314,11 @@ def remedy(result: dict) -> str:
         # WR-team-sync-10: the old remedy pushed the rewound remote's head
         # straight back).
         vanished = str(result.get("built_on", "")) or str(result.get("head", ""))
+        if not vanished:
+            # No commit is known to push back and none is guessed: a push
+            # whose source is empty deletes the branch on the remote when
+            # the line is typed (ORCH-2066). The sync measures the head.
+            return "vsdd sync"
         return (
             f"git -C .factory -c core.hooksPath=/dev/null push {remote} {vanished}:refs/heads/{STATE_BRANCH}, "
             f"or git -C .factory reset --hard refs/remotes/{remote}/{STATE_BRANCH}; then vsdd sync"

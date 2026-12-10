@@ -50,14 +50,16 @@ _M6 = "is not the import's work directory; move it aside"
 # the next add at .factory takes that name -- a declared limit, written into
 # the spec, never a remedy the command carries.
 _MOUNT_CMD = "git worktree add .factory factory-artifacts"
-_M3 = f"the old state is not mounted: run {_MOUNT_CMD}"
+_M3 = (f"the old state is not mounted; the worktree add runs in your own "
+       f"terminal: run {_MOUNT_CMD}")
 _STATE_REF = f"refs/heads/{STATE_BRANCH}"
 _NO_STATE = (
     "there is no pre-1.0 state here (no factory-artifacts branch); "
     "vsdd init --fresh starts a project without an import"
 )
 _M3_PRUNED = (
-    "the old state's mount .factory is a registration whose directory is gone: "
+    "the old state's mount .factory is a registration whose directory is gone; "
+    "the prune and the add run in your own terminal: "
     f"run git worktree prune && {_MOUNT_CMD}"
 )
 
@@ -92,7 +94,8 @@ def _m3_stray(target: str) -> str:
     moves the stray and never overwrites what a person had aside."""
     return (
         "the old state's mount .factory is not a worktree: move it aside "
-        f"(mv .factory '{target}'), then run git worktree prune && {_MOUNT_CMD}"
+        f"(mv .factory '{target}'), then, in your own terminal: "
+        f"run git worktree prune && {_MOUNT_CMD}"
     )
 
 
@@ -605,8 +608,8 @@ def _state_of(root: Path, tip: str, tag_sha: str, import_commit: str) -> str:
         raise ImportRefused(
             f"the mount .factory's staged state is neither the import's tree nor the "
             f"archived state ({', '.join(staged[:5])}): see what is staged "
-            "(git -C .factory status) and settle the named paths yourself, then "
-            "run again"
+            "in your own terminal (git -C .factory status) and settle the "
+            "named paths yourself, then run again"
         )
     if import_commit:
         return "moved-on"
@@ -775,7 +778,7 @@ def _blocked_result(root: Path, tip: str, dry_run: bool, mount_uncommitted: list
             parts.append(
                 f"{lead} {'is' if others == 0 else 'are'} deleted or moved in .factory: "
                 "restore them (git -C .factory restore --staged --worktree .) and "
-                "run again"
+                "run again; the restore runs in your own terminal"
             )
         else:
             if state_md_deleted:
@@ -791,7 +794,8 @@ def _blocked_result(root: Path, tip: str, dry_run: bool, mount_uncommitted: list
                           "git -C .factory restore --staged --worktree STATE.md")
                 parts.append(
                     "the old state's STATE.md is deleted in .factory, and the import "
-                    f"reads it: restore it ({source}) and run again"
+                    "reads it: restore it in your own terminal "
+                    f"({source}) and run again"
                 )
             if reader is None:
                 parts.append(
@@ -805,8 +809,9 @@ def _blocked_result(root: Path, tip: str, dry_run: bool, mount_uncommitted: list
                 # carries words of a walled class
                 parts.append(
                     f"the old state has {len(mount_uncommitted)} uncommitted file(s) "
-                    "(git -C .factory status names them); commit them in .factory "
-                    "and run again"
+                    "(the status runs in your own terminal: "
+                    "git -C .factory status names them); "
+                    "commit them in .factory and run again"
                 )
     for entry in worktree_uncommitted:  # M2
         parts.append(
@@ -888,12 +893,12 @@ def _withheld_object(root: Path, object_: dict, reader, *, dry_run: bool = False
         out[name] = revised
     if withheld:
         place = (
-            f"the state branch's tip "
+            f"the state branch's tip, read in your own terminal "
             f"(git -C .factory ls-tree -r --name-only {object_.get('tip', '')})"
             if dry_run else
-            f"the archive tag {TAG}'s tree (a NEW name's digest hashes "
-            "'.factory/' before the path "
-            "git -C .factory ls-tree -r --name-only HEAD lists)"
+            f"the archive tag {TAG}'s tree: a NEW name's digest hashes "
+            "'.factory/' before the path; list it in your own terminal: "
+            "git -C .factory ls-tree -r --name-only HEAD"
         )
         # a NEW path's name stands in no tree before the import: the tip's
         # tree holds the old layout alone, so the person's terminal is the

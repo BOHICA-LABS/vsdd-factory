@@ -803,6 +803,7 @@ def test_a_plain_merge_conflicts_answer_and_remedy_stand(tmp_path):
     mb = _git(mount, "merge-base", answer["head"], answer["remote_head"])
     names, count = _both_authors(ns.clone, answer["head"], answer["remote_head"], mb)
     assert answer["error"] == (
+        "The merge runs in your own terminal: "
         f"a path both sides changed does not combine (factory.toml): "
         f"the mount's head {answer['head'][:12]} and the fetched head "
         f"{answer['remote_head'][:12]} "

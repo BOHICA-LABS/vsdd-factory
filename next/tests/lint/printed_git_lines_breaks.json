@@ -1,0 +1,437 @@
+[
+ {
+  "id": "pgl-range-head-form",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/checks/mutation.py",
+  "old": "    return f\"HEAD~{count}..HEAD\"",
+  "new": "    return \"\"",
+  "tests": [
+   "tests/lint/test_printed_git_lines.py::test_range_repro_runs_in_head_forms",
+   "tests/lint/test_printed_git_lines.py::test_head_form_lists_the_same_files_as_the_ids"
+  ]
+ },
+ {
+  "id": "pgl-head-range-verify",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/checks/mutation.py",
+  "old": "        if git(scope.root, \"rev-parse\",\n               f\"HEAD~{count}\").strip() != str(scope.base):\n            return \"\"",
+  "new": "        if git(scope.root, \"rev-parse\",\n               f\"HEAD~{count}\").strip() == \"never\":\n            return \"\"",
+  "tests": [
+   "tests/lint/test_printed_git_lines.py::test_range_with_a_merge_and_an_off_chain_base_prints_ids",
+   "tests/lint/test_printed_git_lines.py::test_head_form_lists_the_same_files_as_the_ids"
+  ]
+ },
+ {
+  "id": "pgl-unmarked-probe-line",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "def remedy(result: dict) -> str:",
+  "new": "_UNMARKED_PROBE = \"(git -C .factory status)\"\n\n\ndef remedy(result: dict) -> str:",
+  "tests": [
+   "tests/lint/test_printed_git_lines.py::test_printed_git_strings_are_marked_listed_or_allowed"
+  ]
+ },
+ {
+  "id": "pgl-release-conflict-text",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/release_land.py",
+  "old": "    through = f\"git merge {work_branch}\"\n    if url:\n        through = f\"{through}, or the pull request {url}\"\n    return (f\"release {rel.version} does not merge into {branch}: merge it by hand \"\n            f\"({through}); then run /vsdd-factory:release again; the merge runs \"\n            \"in your own terminal\")",
+  "new": "    through = f\"git merge {work_branch}\"\n    if url:\n        through = f\"{through}, or the pull request {url}\"\n    return (f\"release {rel.version} does not merge into {branch}: merge it by hand \"\n            f\"({through}); then run /vsdd-factory:release again\")",
+  "tests": [
+   "tests/lint/test_printed_git_lines.py::test_release_merge_remedies_say_whose_step"
+  ]
+ },
+ {
+  "id": "pgl-release-conflict-line",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/release_land.py",
+  "old": "    through = f\"git merge {rel.branch_work}, or the pull request {pull.url}\"\n    return (f\"release {rel.version} does not merge into {branch}: merge it by hand \"\n            f\"({through}); then run /vsdd-factory:release again; the merge runs \"\n            \"in your own terminal\")",
+  "new": "    through = f\"git merge {rel.branch_work}, or the pull request {pull.url}\"\n    return (f\"release {rel.version} does not merge into {branch}: merge it by hand \"\n            f\"({through}); then run /vsdd-factory:release again\")",
+  "tests": [
+   "tests/lint/test_printed_git_lines.py::test_release_merge_remedies_say_whose_step"
+  ]
+ },
+ {
+  "id": "pgl-switch-person-terminal",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+  "old": "    \"that is a person's work, run in the person's own terminal: an agent has \"\n    \"no business in a repository whose HEAD was written by hand.\"",
+  "new": "    \"that is a person's work: an agent has no business in a repository \"\n    \"whose HEAD was written by hand.\"",
+  "tests": [
+   "tests/lint/test_printed_git_lines.py::test_switch_remedy_says_whose_step"
+  ]
+ },
+ {
+  "id": "pgl-branch-rename-words",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py",
+  "old": "            f\"or git branch -m {RC_BRANCH} <other-name> to start clean again, \"\n            \"in your own terminal\"",
+  "new": "            f\"or git branch -m {RC_BRANCH} <other-name> to start clean again\"",
+  "tests": [
+   "tests/lint/test_printed_git_lines.py::test_branch_rename_remedy_says_whose_step"
+  ]
+ },
+ {
+  "id": "pgl-bare-clone-words",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py",
+  "old": "                    f\"again in your own terminal: git clone <url> {directory}\"",
+  "new": "                    f\"again: git clone <url> {directory}\"",
+  "tests": [
+   "tests/lint/test_printed_git_lines.py::test_bare_member_clone_remedy_says_whose_step"
+  ]
+ },
+ {
+  "id": "pgl-remotes-none-words",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/remotes.py",
+  "old": "            f\"branch {branch} has no upstream and the repository has no remote \"\n            \"(the git config runs in your own terminal): \"\n            f\"run git config branch.{branch}.remote <name>, \"\n            f\"after git remote add <name> <address>\",",
+  "new": "            f\"branch {branch} has no upstream and the repository has no remote: \"\n            f\"run git config branch.{branch}.remote <name>, \"\n            f\"after git remote add <name> <address>\",",
+  "tests": [
+   "tests/lint/test_printed_git_lines.py::test_remote_choice_remedies_say_whose_step"
+  ]
+ },
+ {
+  "id": "pgl-remotes-unlisted-words",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/remotes.py",
+  "old": "        \"repository lists (the git config runs in your own terminal): \"\n        f\"run git config branch.{branch}.remote <name>\",",
+  "new": "        f\"repository lists: run git config branch.{branch}.remote <name>\",",
+  "tests": [
+   "tests/lint/test_printed_git_lines.py::test_remote_choice_remedies_say_whose_step"
+  ]
+ },
+ {
+  "id": "pgl-remotes-ambiguous-words",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/remotes.py",
+  "old": "                f\"({', '.join(names)}; the git config runs in your own \"\n                \"terminal): \"",
+  "new": "                f\"({', '.join(names)}): \",",
+  "tests": [
+   "tests/lint/test_printed_git_lines.py::test_remote_choice_remedies_say_whose_step"
+  ]
+ },
+ {
+  "id": "pgl-remotes-other-ref-words",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/remotes.py",
+  "old": "            f\"branch {branch}'s upstream merge ref is {merge}, not its own \"\n            \"name (the git config runs in your own terminal): \"",
+  "new": "            f\"branch {branch}'s upstream merge ref is {merge}, not its own name: \"",
+  "tests": [
+   "tests/lint/test_printed_git_lines.py::test_remote_choice_remedies_say_whose_step"
+  ]
+ },
+ {
+  "id": "pgl-sync-missing-words",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "                        f\"{remote} has no {STATE_BRANCH} branch. To put it back, \"\n                        \"in your own terminal: \"",
+  "new": "                        f\"{remote} has no {STATE_BRANCH} branch. To put it back: \"",
+  "tests": [
+   "tests/lint/test_printed_git_lines.py::test_sync_error_carriers_say_whose_step"
+  ]
+ },
+ {
+  "id": "pgl-sync-rewritten-words",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "                        \"built on; nothing was combined or pushed. To put it \"\n                        \"back, in your own terminal: push the old head back with \"",
+  "new": "                        \"built on; nothing was combined or pushed. Push the old head back with \"",
+  "tests": [
+   "tests/lint/test_printed_git_lines.py::test_sync_error_carriers_say_whose_step"
+  ]
+ },
+ {
+  "id": "pgl-sync-diverged-words",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "                        \"nothing was combined. Run vsdd init --fresh, then put this \"\n                        \"clone's state back, in your own terminal: \"",
+  "new": "                        \"nothing was combined. Run vsdd init --fresh, then put this \"\n                        \"clone's state back: \"",
+  "tests": [
+   "tests/lint/test_printed_git_lines.py::test_sync_error_carriers_say_whose_step"
+  ]
+ },
+ {
+  "id": "pgl-push-refusal-words",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "_PUSH_REFUSAL = (\n    \"A link in a record's place; push refused. Your own terminal: \"\n    \"git -C .factory reset --soft {built_on}, remove the link, \"\n    \"restore the record from git, vsdd sync: {path}\"\n)",
+  "new": "_PUSH_REFUSAL = (\n    \"a symbolic link in a record's place; push refused. Undo: \"\n    \"git -C .factory reset --soft {built_on}, remove the link, \"\n    \"restore the record from git, then vsdd sync: {path}\"\n)",
+  "tests": [
+   "tests/lint/test_printed_git_lines.py::test_push_undo_remedy_says_whose_step"
+  ]
+ },
+ {
+  "id": "pgl-import-staged-words",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py",
+  "old": "            \"in your own terminal (git -C .factory status) and settle the \"",
+  "new": "            \"(git -C .factory status) and settle the \"",
+  "tests": [
+   "tests/lint/test_printed_git_lines.py::test_import_remedies_say_whose_step"
+  ]
+ },
+ {
+  "id": "pgl-import-restore-words",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py",
+  "old": "                \"restore them (git -C .factory restore --staged --worktree .) and \"\n                \"run again; the restore runs in your own terminal\"",
+  "new": "                \"restore them (git -C .factory restore --staged --worktree .) and \"\n                \"run again\"",
+  "tests": [
+   "tests/lint/test_printed_git_lines.py::test_import_remedies_say_whose_step"
+  ]
+ },
+ {
+  "id": "pgl-import-state-md-words",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py",
+  "old": "                    \"reads it: restore it in your own terminal \"",
+  "new": "                    \"reads it: restore it \"",
+  "tests": [
+   "tests/lint/test_printed_git_lines.py::test_import_remedies_say_whose_step"
+  ]
+ },
+ {
+  "id": "pgl-import-names-words",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py",
+  "old": "                    \"(the status runs in your own terminal: \"\n                    \"git -C .factory status names them); \"",
+  "new": "                    \"(git -C .factory status names them); \"",
+  "tests": [
+   "tests/lint/test_printed_git_lines.py::test_import_remedies_say_whose_step"
+  ]
+ },
+ {
+  "id": "pgl-import-lstree-tip-words",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py",
+  "old": "            f\"the state branch's tip, read in your own terminal \"",
+  "new": "            f\"the state branch's tip \"",
+  "tests": [
+   "tests/lint/test_printed_git_lines.py::test_import_remedies_say_whose_step"
+  ]
+ },
+ {
+  "id": "pgl-import-lstree-head-words",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py",
+  "old": "            f\"the archive tag {TAG}'s tree: a NEW name's digest hashes \"\n            \"'.factory/' before the path; list it in your own terminal: \"\n            \"git -C .factory ls-tree -r --name-only HEAD\"",
+  "new": "            f\"the archive tag {TAG}'s tree: a NEW name's digest hashes \"\n            \"'.factory/' before the path: \"\n            \"git -C .factory ls-tree -r --name-only HEAD\"",
+  "tests": [
+   "tests/lint/test_printed_git_lines.py::test_import_remedies_say_whose_step"
+  ]
+ },
+ {
+  "id": "pgl-mount-stray-words",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py",
+  "old": "        f\"(mv .factory '{target}'), then, in your own terminal: \"\n        f\"run git worktree prune && {_MOUNT_CMD}\"",
+  "new": "        f\"(mv .factory '{target}'), then run git worktree prune && {_MOUNT_CMD}\"",
+  "tests": [
+   "tests/lint/test_printed_git_lines.py::test_mount_remedies_say_whose_step"
+  ]
+ },
+ {
+  "id": "pgl-mount-words",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py",
+  "old": "_M3 = (f\"the old state is not mounted; the worktree add runs in your own \"\n       f\"terminal: run {_MOUNT_CMD}\")",
+  "new": "_M3 = f\"the old state is not mounted: run {_MOUNT_CMD}\"",
+  "tests": [
+   "tests/lint/test_printed_git_lines.py::test_mount_remedies_say_whose_step"
+  ]
+ },
+ {
+  "id": "pgl-wide-prose-span",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "def remedy(result: dict) -> str:",
+  "new": "_Z_WIDE = \"look with git -C .factory status first\"\n\n\ndef remedy(result: dict) -> str:",
+  "tests": [
+   "tests/lint/test_printed_git_lines.py::test_printed_git_strings_are_marked_listed_or_allowed"
+  ]
+ },
+ {
+  "id": "pgl-wide-backtick-span",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "def remedy(result: dict) -> str:",
+  "new": "_Z_BACKTICK = \"run `git -C .factory status` first\"\n\n\ndef remedy(result: dict) -> str:",
+  "tests": [
+   "tests/lint/test_printed_git_lines.py::test_printed_git_strings_are_marked_listed_or_allowed"
+  ]
+ },
+ {
+  "id": "pgl-wide-fstring-span",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "    from .mount import STATE_BRANCH\n\n    if state in (\"synced\", \"off\", \"no_remote\", \"\"):",
+  "new": "    from .mount import STATE_BRANCH\n    _Z_FMERGE = (f\"git -C .factory merge refs/remotes/{remote}/factory-artifacts, \"\n                 f\"then vsdd sync\")\n\n    if state in (\"synced\", \"off\", \"no_remote\", \"\"):",
+  "tests": [
+   "tests/lint/test_printed_git_lines.py::test_printed_git_strings_are_marked_listed_or_allowed"
+  ]
+ },
+ {
+  "id": "pgl-wide-remedy-excusal",
+  "file": "next/tests/lint/test_printed_git_lines.py",
+  "old": "    # the command piece of command:sync's remedy (state.sync.remedy): the\n    # remedy travels as its own line, and the sync's error text stands\n    # beside it on the status and the mint\n    (\"state/sync.py\", \"core.hooksPath=/dev/null push\",\n     \"the command piece of command:sync's remedy: the sync's own error \"\n     \"text for the missing and the rewritten state — the preflight's \"\n     \"carrier, the second listing's, the push step's two and the rewritten \"\n     \"error — names the same push whose step it is\"),\n    (\"state/sync.py\", \"merge refs/remotes//, then\",\n     \"the command piece of command:sync's remedy: it travels beside the \"\n     \"sync's diverged answer, whose carrier says whose step the merge is — \"\n     \"the answer opens with the merge's own-terminal sentence \"\n     \"(co-final-product-329-C2-1 part (d), the ruled third pass; the \"\n     \"byte-for-byte pins of tests/unit/test_team_sync_combine.py hold the \"\n     \"answer's tail)\"),",
+  "new": "",
+  "tests": [
+   "tests/lint/test_printed_git_lines.py::test_printed_git_strings_are_marked_listed_or_allowed"
+  ]
+ },
+ {
+  "id": "pgl-mount-pruned-words",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py",
+  "old": "_M3_PRUNED = (\n    \"the old state's mount .factory is a registration whose directory is gone; \"\n    \"the prune and the add run in your own terminal: \"\n    f\"run git worktree prune && {_MOUNT_CMD}\"\n)",
+  "new": "_M3_PRUNED = (\n    \"the old state's mount .factory is a registration whose directory is gone; \"\n    f\"run git worktree prune && {_MOUNT_CMD}\"\n)",
+  "tests": [
+   "tests/lint/test_printed_git_lines.py::test_mount_remedies_say_whose_step",
+   "tests/lint/test_printed_git_lines.py::test_printed_git_strings_are_marked_listed_or_allowed"
+  ]
+ },
+ {
+  "id": "pgl-repro-precut-mark",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/checks/mutation.py",
+  "old": "    substituted = shell.replace(PLACEHOLDER, shlex.quote(str(report_path(scope))))\n    return repro(\"measured\", root=root_of(scope.root), head=scope.head,\n                 key=safe_segment(scope.key), shell=substituted)",
+  "new": "    substituted = shell.replace(PLACEHOLDER, shlex.quote(str(report_path(scope))))\n\n    def _walk(text):\n        while text and (text.count(\"'\") % 2 or text.count(\"\\\"\") % 2):\n            text = text[:-1]\n        return text\n\n    if len(substituted) > 200:\n        substituted = _walk(substituted[:200])\n    return repro(\"measured\", root=root_of(scope.root), head=scope.head,\n                 key=safe_segment(scope.key), shell=substituted)",
+  "tests": [
+   "tests/lint/test_printed_git_lines.py::test_long_command_keeps_the_cut_inside_the_repro_cap"
+  ]
+ },
+ {
+  "id": "pgl-suggestion-join",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/checks/mutation.py",
+  "old": "                    suggestion=(\"run every mutant of the module, or grow its valid count; \"\n                                + _PERSONS_STEP),",
+  "new": "                    suggestion=\"run every mutant of the module, or grow its valid count\",",
+  "tests": [
+   "tests/lint/test_printed_git_lines.py::test_the_standing_suggestions_gain_the_words"
+  ]
+ },
+ {
+  "id": "pgl-head-guard-deleted",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/checks/mutation.py",
+  "old": "        if str(scope.head) != git(scope.root, \"rev-parse\", \"HEAD\").strip():\n            return \"\"",
+  "new": "        if False and str(scope.head) != git(scope.root, \"rev-parse\", \"HEAD\").strip():\n            return \"\"",
+  "tests": [
+   "tests/lint/test_printed_git_lines.py::test_the_head_guard_prints_the_story_ids"
+  ]
+ },
+ {
+  "id": "pgl-sync-preflight-words",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "        note = lines.get(\"remote\", {}).get(\"message\") or \\\n            f\"{remote} holds no {STATE_BRANCH}\"\n        if lines.get(\"remote\", {}).get(\"status\") == \"refused\":\n            return _finished(_result(\n                \"missing\", remote=remote,\n                error=(\n                    f\"{note}. To put it back, in your own terminal: \"\n                    f\"git -C .factory -c core.hooksPath=/dev/null push {remote} \"\n                    f\"refs/heads/{STATE_BRANCH}:refs/heads/{STATE_BRANCH}\"\n                ),\n            ), root=root)",
+  "new": "        note = lines.get(\"remote\", {}).get(\"message\") or \\\n            f\"{remote} holds no {STATE_BRANCH}\"\n        if lines.get(\"remote\", {}).get(\"status\") == \"refused\":\n            return _finished(_result(\n                \"missing\", remote=remote,\n                error=note,\n            ), root=root)",
+  "tests": [
+   "tests/lint/test_printed_git_lines.py::test_sync_error_carriers_say_whose_step"
+  ]
+ },
+ {
+  "id": "pgl-sync-push-missing-words",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "    if state == \"missing\":\n        return (\n            f\"the push found the {STATE_BRANCH} branch of {remote} gone. \"\n            \"To put it back, in your own terminal: \"\n            f\"git -C .factory -c core.hooksPath=/dev/null push {remote} \"\n            f\"refs/heads/{STATE_BRANCH}:refs/heads/{STATE_BRANCH}\"\n        )",
+  "new": "    if state == \"missing\":\n        return \"\"",
+  "tests": [
+   "tests/lint/test_printed_git_lines.py::test_sync_error_carriers_say_whose_step"
+  ]
+ },
+ {
+  "id": "pgl-sync-push-rewritten-words",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "    if state == \"rewritten\":\n        return (\n            f\"{detail}: nothing was pushed. To put it back, in your own \"\n            \"terminal: push the old head back with \"\n            f\"git -C .factory -c core.hooksPath=/dev/null push {remote} \"\n            f\"{built_on}:refs/heads/{STATE_BRANCH}\"\n        )",
+  "new": "    if state == \"rewritten\":\n        return detail",
+  "tests": [
+   "tests/lint/test_printed_git_lines.py::test_sync_error_carriers_say_whose_step"
+  ]
+ },
+ {
+  "id": "pgl-no-candidate-judgment",
+  "file": "next/tests/lint/test_printed_git_lines.py",
+  "old": "    spans = _spans(printed)\n    if not spans:\n        # a node that names git, is not marked, listed or excused, and\n        # gives no candidate fails: the rule fails when it cannot read a\n        # string (ORCH-1538)\n        return [(rel, node.lineno, printed[:80],\n                 \"names git and gives no candidate\")]",
+  "new": "    spans = _spans(printed)\n    if not spans:\n        return []",
+  "tests": [
+   "tests/lint/test_printed_git_lines.py::test_a_node_that_names_git_and_gives_no_candidate_fails"
+  ]
+ },
+ {
+  "id": "pgl-hub-nowrap-words",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py",
+  "old": "                    \"repository with no work tree (a bare one): a member \"",
+  "new": "                    \"repository (a bare one): a member \"",
+  "tests": [
+   "tests/lint/test_printed_git_lines.py::test_hub_member_standing_sentences_keep_their_words"
+  ]
+ },
+ {
+  "id": "pgl-persons-return-blank",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/checks/mutation.py",
+  "old": "    if exc.clause == \"range\" and _head_range(scope):\n        return \"\"\n    return _PERSONS_STEP",
+  "new": "    if exc.clause == \"range\" and _head_range(scope):\n        return \"\"\n    return \"\"",
+  "tests": [
+   "tests/lint/test_printed_git_lines.py::test_a_refused_repro_finding_carries_the_words_in_its_suggestion"
+  ]
+ },
+ {
+  "id": "pgl-range-arm-deleted",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/checks/mutation.py",
+  "old": "    if exc.clause == \"range\" and _head_range(scope):\n        return \"\"\n    return _PERSONS_STEP",
+  "new": "    return _PERSONS_STEP",
+  "tests": [
+   "tests/lint/test_printed_git_lines.py::test_the_ids_range_finding_carries_the_words_and_the_head_form_none"
+  ]
+ },
+ {
+  "id": "pgl-sync-diverged-lead-words",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "                        error=(\n                            \"The merge runs in your own terminal: \"\n                            f\"a path both sides changed does not combine ({first['path']}): \"",
+  "new": "                        error=(\n                            f\"a path both sides changed does not combine ({first['path']}): \"",
+  "tests": [
+   "tests/lint/test_printed_git_lines.py::test_sync_error_carriers_say_whose_step"
+  ],
+  "why": "the diverged carrier's leading sentence is taken out: the merge runs in nobody's terminal any more"
+ },
+ {
+  "id": "pgl-mint-vain-call",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/minting.py",
+  "old": "                vain = _result(\n                    {\"missing\": \"missing\", \"rewritten\": \"rewritten\"}.get(\n                        verdict, \"refused\"),\n                    id=ident, path=rel, commit=commit,\n                    error=str(pushed.get(\"error\", \"the remote did not take the push\")),\n                )\n                vain[\"error\"] = push_step_words(\n                    str(vain[\"state\"]), vain[\"error\"], remote, head)",
+  "new": "                vain = _result(\n                    {\"missing\": \"missing\", \"rewritten\": \"rewritten\"}.get(\n                        verdict, \"refused\"),\n                    id=ident, path=rel, commit=commit,\n                    error=str(pushed.get(\"error\", \"the remote did not take the push\")),\n                )",
+  "tests": [
+   "tests/lint/test_printed_git_lines.py::test_the_mints_vain_refusal_says_whose_step_missing",
+   "tests/lint/test_printed_git_lines.py::test_the_mints_vain_refusal_says_whose_step_rewritten"
+  ],
+  "why": "the mint's vain result no longer calls the sync's one wording function: the refusal carries the bare push error"
+ },
+ {
+  "id": "pgl-sync-push-result-built-on",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "                return _finished(_result(\n                    state, remote=remote, head=head, built_on=built_on,",
+  "new": "                return _finished(_result(\n                    state, remote=remote, head=head,",
+  "tests": [
+   "tests/lint/test_printed_git_lines.py::test_the_push_steps_rewritten_result_carries_built_on"
+  ],
+  "why": "the rewritten result carries no built_on: the remedy falls back to the mount's head and names another commit than the carrier"
+ },
+ {
+  "id": "pgl-sync-lost-names",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "                        f\"the remote's history, which drops the lost commits \"\n                        f\"(by {', '.join(names) or 'unknown authors'}): \"",
+  "new": "                        f\"the remote's history ({', '.join(names) or 'unknown authors'}): \"",
+  "tests": [
+   "tests/lint/test_printed_git_lines.py::test_the_carriers_words_stand_inside_the_status_cut"
+  ],
+  "why": "the authors' names stand beside `the remote's history` again, where they read as the authors the reset keeps"
+ },
+ {
+  "id": "pgl-status-remote-head",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_team.py",
+  "old": "        if state == \"rewritten\":\n            record = _record(root_of(root)) or {}\n            head = str((record.get(\"sync\") or {}).get(\"remote_head\", \"\"))\n            if head:\n                fix = sync_remedy(\n                    {\n                        \"state\": state,\n                        \"remote\": key.get(\"remote\", \"\"),\n                        \"head\": head,\n                        \"error\": key.get(\"error\", \"\"),\n                    }\n                )",
+  "new": "        head = \"\"",
+  "tests": [
+   "tests/unit/test_team_sync_report.py::test_rewritten_fix_names_the_recorded_head"
+  ],
+  "why": "the status hands the remedy an empty head again: the Fix no longer names the head the record keeps"
+ },
+ {
+  "id": "pgl-remedy-no-vanished-guard",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "        if not vanished:\n            # No commit is known to push back and none is guessed: a push\n            # whose source is empty deletes the branch on the remote when\n            # the line is typed (ORCH-2066). The sync measures the head.\n            return \"vsdd sync\"",
+  "new": "        if False and not vanished:\n            # No commit is known to push back and none is guessed: a push\n            # whose source is empty deletes the branch on the remote when\n            # the line is typed (ORCH-2066). The sync measures the head.\n            return \"vsdd sync\"",
+  "tests": [
+   "tests/unit/test_team_sync_report.py::test_rewritten_fix_names_the_recorded_head"
+  ],
+  "why": "the remedy prints the push where no commit is known: a push whose source is empty deletes the remote's branch"
+ },
+ {
+  "id": "pgl-lint-fold-of-plus",
+  "file": "next/tests/lint/test_printed_git_lines.py",
+  "old": "    if not (isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add)):\n        return None",
+  "new": "    if True:\n        return None",
+  "tests": [
+   "tests/lint/test_printed_git_lines.py::test_the_lint_folds_a_plus_of_constants_into_one_string"
+  ],
+  "why": "the lint does not fold a plus of string constants any more: the planted plus form escapes it"
+ },
+ {
+  "id": "pgl-lint-fold-of-fstring-piece",
+  "file": "next/tests/lint/test_printed_git_lines.py",
+  "old": "        if isinstance(one, (ast.Constant, ast.JoinedStr)):\n            leaves.append(one)\n            return True",
+  "new": "        if isinstance(one, ast.Constant):\n            leaves.append(one)\n            return True",
+  "tests": [
+   "tests/lint/test_printed_git_lines.py::test_the_lint_folds_a_plus_of_constants_into_one_string"
+  ],
+  "why": "the lint does not fold a plus chain that holds an f-string piece any more: the planted f-string chain escapes it"
+ }
+]

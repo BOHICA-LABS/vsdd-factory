@@ -204,6 +204,21 @@ def problems(root, obj: dict) -> list[dict]:
                 "error": key.get("error", ""),
             }
         )
+        # ORCH-2066: the record keeps the head the remote lost; for a
+        # rewritten state the remedy is asked again with it, so the Fix
+        # names that head where the record holds one.
+        if state == "rewritten":
+            record = _record(root_of(root)) or {}
+            head = str((record.get("sync") or {}).get("remote_head", ""))
+            if head:
+                fix = sync_remedy(
+                    {
+                        "state": state,
+                        "remote": key.get("remote", ""),
+                        "head": head,
+                        "error": key.get("error", ""),
+                    }
+                )
         out.append(
             {
                 "code": f"sync_{state}",

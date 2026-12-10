@@ -270,6 +270,42 @@ def _finding_fields(clause: str, path: str) -> dict:
             "path": path or ".factory/factory.toml"}
 
 
+def _head_range(scope) -> str:
+    """The range in the HEAD forms a session may run (the rider of
+    ORCH-1538): ``HEAD~<n>..HEAD`` where the scope's head is its own tree's
+    ``HEAD`` and ``HEAD~<n>`` reads back the base's own commit — the only
+    case where the printed form lists the commits ``<base>..<head>`` lists,
+    a merge in the range included (co-final-product-329-C1-2: the count a
+    plain ``rev-list --count`` gives sweeps the commits a merge brings in,
+    so ``HEAD~<n>`` walks first parents past the base; the count candidacy
+    is a first-parent walk, and ``rev-parse`` holds it to the base).
+    ``""`` where the ids must stand: a head the tree does not sit on, a
+    base off the first-parent chain, an uncountable range."""
+    from ...state.gitrun import GitError, git
+
+    try:
+        if str(scope.head) != git(scope.root, "rev-parse", "HEAD").strip():
+            return ""
+        count = int(git(scope.root, "rev-list", "--count", "--first-parent",
+                        f"{scope.base}..{scope.head}").strip())
+        if count < 1:
+            return ""
+        if git(scope.root, "rev-parse",
+               f"HEAD~{count}").strip() != str(scope.base):
+            return ""
+    except (GitError, ValueError):
+        return ""
+    return f"HEAD~{count}..HEAD"
+
+
+#: The person's words a finding carries in its ``suggestion`` when the step
+#: its repro names is one the walls refuse a session (the rider of
+#: ORCH-1538, the ruled second pass): the repro line itself stays a line a
+#: person pastes whole, cut by the finding's cap with the mark saying so,
+#: and the suggestion names whose step the refused command is.
+_PERSONS_STEP = "run it in your own terminal: the walls refuse it to a session"
+
+
 def _repro_command(scope, shell: str) -> str:
     """The repro of a measured-run finding (WR-wave-checks-13), through the
     package's one repro builder (WR-wave-checks-C1-1): the command rewrites
@@ -289,9 +325,24 @@ def _repro_of(scope, exc: Unmeasured) -> str:
     if exc.clause in ("placeholder", "module-map", "component"):
         return repro("config", root=root_of(scope.root))
     if exc.clause == "range":
+        rng = _head_range(scope)
+        if rng:
+            return repro("range", root=root_of(scope.root), rng=rng)
         return repro("range", root=root_of(scope.root),
                      rng=f"{scope.base}..{scope.head}")
     return _repro_command(scope, scope.config.command("mutation") or "true")
+
+
+def _persons_suggestion(scope, exc: Unmeasured) -> str:
+    """The person's words for a finding whose repro names a step the walls
+    refuse a session: the measured-run line and the ids form of the range
+    are such steps; the config repro is a ``vsdd`` read and the HEAD form of
+    the range is a session's to run (the rider of ORCH-1538, ruled)."""
+    if exc.clause in ("placeholder", "module-map", "component"):
+        return ""
+    if exc.clause == "range" and _head_range(scope):
+        return ""
+    return _PERSONS_STEP
 
 
 def _map_location(scope) -> str:
@@ -316,6 +367,7 @@ def _judge(scope, ran) -> treejob.Outcome:
             observed="; ".join(exc.lines),
             repro=_repro_of(scope, exc),
             clause=exc.clause,
+            suggestion=_persons_suggestion(scope, exc),
             **_finding_fields(exc.clause, exc.path),
         )
         return treejob.Outcome(failures=list(exc.lines), findings=[made])
@@ -354,7 +406,8 @@ def _judge(scope, ran) -> treejob.Outcome:
                     level="integration",
                     owner="verifier",
                     expected=f"module {module.name} reaches {float(threshold):g} at {module.criticality}",
-                    suggestion="run every mutant of the module, or grow its valid count",
+                    suggestion=("run every mutant of the module, or grow its valid count; "
+                                + _PERSONS_STEP),
                 )
             )
         else:
@@ -380,7 +433,8 @@ def _judge(scope, ran) -> treejob.Outcome:
                         owner="test-writer",
                         path=_worst_file(files_of.get(module.name, ())),
                         expected=f"module {module.name} reaches {float(threshold):g} at {module.criticality}",
-                        suggestion="write tests that kill the module's surviving mutants",
+                        suggestion=("write tests that kill the module's surviving mutants; "
+                                    + _PERSONS_STEP),
                     )
                 )
         metric_rows[module.name] = {

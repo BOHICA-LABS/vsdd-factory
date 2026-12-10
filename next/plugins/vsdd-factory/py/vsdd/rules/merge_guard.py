@@ -108,8 +108,8 @@ _MAIN_FIX = (
 #: was written by hand (the ruling on the finding widen-rules-order-r5-C1-1).
 _PERSON_FIX = (
     "Set the branch again with `git switch <branch>`, which rewrites HEAD; "
-    "that is a person's work: an agent has no business in a repository whose "
-    "HEAD was written by hand."
+    "that is a person's work, run in the person's own terminal: an agent has "
+    "no business in a repository whose HEAD was written by hand."
 )
 
 #: The remedy of a verdict taken over a ``.git`` pointer not in a form git

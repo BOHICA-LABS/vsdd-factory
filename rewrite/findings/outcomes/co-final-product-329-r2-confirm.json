@@ -1,0 +1,20 @@
+[
+    {
+        "id": "co-final-product-329-C2-1",
+        "outcome": "not-fixed",
+        "what_was_done": "Part (a) holds: remedy()'s four arms are the base's bytes, and the four landed readers pass unedited. The confirmer's round line was 2441 passed, 13 skipped, 0 failed; team_sync_breaks.json held 111 of 111. Still open is the rest of ruling (T1): the carriers beside the remedy do not say whose step it is. Measured through the real commands in an export of the last mark, in the team proof's own worlds. (1) Diverged (s12's world). vsdd sync's error reads '... (1 commits by Grace, Ada). Merge in .factory/ with git, then run vsdd sync' next to the bare merge. vsdd status cuts the text at '... Merge in .factory/ with git, ' and its fix is the bare merge. The merge is refused to the main session: with only NOT_A_REMEDY's merge row taken out, the lint names sync.py:2281 and :2283 as refused. The error is pinned byte for byte by the landed tests/unit/test_team_sync_combine.py, lines 771 and 805-811. That is a stop, and the fixer neither made the change nor returned the stop. (2) Missing (s08's world, the state branch deleted). The error is the preflight's 'shared holds no factory-artifacts branch to take state from' (sync.py lines 569-573). The status's text and fix give the bare push with no words. The carrier that the fixer and test_sync_error_carriers_say_whose_step hold, at line 703, is not the one this ordinary path reaches. The push step's missing and rewritten results (lines 881-885) also show sync_push.py's error ('' for missing) beside the bare remedy. (3) In the rewritten error, with eight 14-character author names, the words end at character 260 (a remote name of 6 characters) and 294 (40 characters), past status_team._ERROR_CHARS = 200. (4) The whys of NOT_A_REMEDY's two sync.py rows are untrue of these carriers. (5) minting.py's refusal (lines 238-248) shows sync_push's error beside the bare remedy, and no stop was returned for it.",
+        "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py (::_sync_under_lock lines 569-573 and 881-885, the rewritten error at 750-759, ::_local's diverged error at 1572-1578); next/tests/lint/test_printed_git_lines.py (NOT_A_REMEDY's two sync.py rows, ::test_sync_error_carriers_say_whose_step)"
+    },
+    {
+        "id": "ORCH-1539",
+        "outcome": "not-fixed",
+        "what_was_done": "Ruling (T1) settles this with co-final-product-329-C2-1. The remedy() arms are the base's again and are named on NOT_A_REMEDY, and break row pgl-wide-remedy-excusal is held. The remotes.py arms hold. Still open: the missing and rewritten arms do not say whose step they are in the carrier a person and a session read. The ordinary missing path's carrier (the preflight's message at sync.py lines 569-573, measured in s08's world) and the push step's carriers (lines 881-885) carry no words. The rewritten carrier's words fall past the status's 200-character cut when eight authors are named. One fix with co-final-product-329-C2-1, parts (2) and (3).",
+        "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py::_sync_under_lock"
+    },
+    {
+        "id": "ORCH-1538",
+        "outcome": "not-fixed",
+        "what_was_done": "The wider extraction holds. The five planted forms are break rows, and all five are held (the round's table read 32 of 32). OWED_AFTER_1_0 is gone. The release_land play asks the remedy's own command. The cmd_init tests read printed strings whole. Still open, part (d) of the finding: 'a node that names git and gives no candidate fails' has no test that fails without it. Deleting the problems.append of that branch in ::_violations (a scratch export of the last mark) leaves tests/lint/test_printed_git_lines.py at 28 passed. The branch is reachable, for example by 'run git  status first' (two spaces) or 'git -C <a dir> status'.",
+        "where": "next/tests/lint/test_printed_git_lines.py::_violations (the no-candidate branch); next/tests/lint/printed_git_lines_breaks.json"
+    }
+]

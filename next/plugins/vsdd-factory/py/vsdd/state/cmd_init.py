@@ -505,7 +505,8 @@ def _run_fresh(inv: Invocation, args, root: Path) -> Reply:
     if _rc_exists(root) and _local_branch_exists(root):
         raise Refuse(
             f"{RC_BRANCH} exists: run vsdd init to finish an interrupted clean start, "
-            f"or git branch -m {RC_BRANCH} <other-name> to start clean again"
+            f"or git branch -m {RC_BRANCH} <other-name> to start clean again, "
+            "in your own terminal"
         )
     _check_mount_clean(root)
     if not _identity_ok(root):
@@ -831,7 +832,7 @@ def _hub_member_specs(args, root: Path) -> list[dict]:
                     "repository with no work tree (a bare one): a member "
                     "is the top of its own work tree, a place where work "
                     "is done — move the folder aside and clone the member "
-                    f"again: git clone <url> {directory}"
+                    f"again in your own terminal: git clone <url> {directory}"
                 )
             refusal = (
                 f"--member {name}: {directory / '.git'} is not a git "

@@ -195,7 +195,8 @@ def _conflict_text(rel, branch: str, work_branch: str, url: str) -> str:
     if url:
         through = f"{through}, or the pull request {url}"
     return (f"release {rel.version} does not merge into {branch}: merge it by hand "
-            f"({through}); then run /vsdd-factory:release again")
+            f"({through}); then run /vsdd-factory:release again; the merge runs "
+            "in your own terminal")
 
 
 def _with_again(text: str) -> str:
@@ -387,7 +388,8 @@ def _conflict_line(rel, branch: str, pull) -> str:
     WR-release-6)."""
     through = f"git merge {rel.branch_work}, or the pull request {pull.url}"
     return (f"release {rel.version} does not merge into {branch}: merge it by hand "
-            f"({through}); then run /vsdd-factory:release again")
+            f"({through}); then run /vsdd-factory:release again; the merge runs "
+            "in your own terminal")
 
 
 def _wait_ci(rel, runner, repo, number: int) -> None:

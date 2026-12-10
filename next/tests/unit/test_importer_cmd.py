@@ -373,7 +373,8 @@ def test_c4_unmounted_without_a_prune_says_prune_then_add(tmp_path):
 #: .factory takes the name, and `git worktree move` or `git worktree repair`
 #: is git's own way out.
 _M3_REMEDY = "git worktree add .factory factory-artifacts"
-_M3_TEXT = f"the old state is not mounted: run {_M3_REMEDY}"
+_M3_TEXT = (f"the old state is not mounted; the worktree add runs in your "
+            f"own terminal: run {_M3_REMEDY}")
 
 
 def _m3_move_aside(target: str) -> str:
@@ -382,7 +383,8 @@ def _m3_move_aside(target: str) -> str:
     shell (WR-importer-C1-3)."""
     return (
         "the old state's mount .factory is not a worktree: move it aside "
-        f"(mv .factory '{target}'), then run git worktree prune && {_M3_REMEDY}"
+        f"(mv .factory '{target}'), then, in your own terminal: "
+        f"run git worktree prune && {_M3_REMEDY}"
     )
 
 
@@ -939,7 +941,8 @@ def _aside_keeps_its_own(root, aside):
 def _printed_remedy(error: str) -> str:
     """The command the printed refusal gives, joined as a person types it:
     the message's own words, never a retelling."""
-    move, separator, rest = error.partition(", then run ")
+    move, separator, rest = error.partition(
+        ", then, in your own terminal: run ")
     if not separator:
         return error.partition(": run ")[2]
     command = move.rpartition("(")[2]
@@ -1901,7 +1904,8 @@ _IMPOSSIBLE = {
 # -- what the closed table pins -----------------------------------------------
 
 _M3_PRUNED_TEXT = (
-    "the old state's mount .factory is a registration whose directory is gone: "
+    "the old state's mount .factory is a registration whose directory is "
+    "gone; the prune and the add run in your own terminal: "
     f"run git worktree prune && {_M3_REMEDY}"
 )
 _NO_STATE_TEXT = (
