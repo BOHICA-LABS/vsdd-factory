@@ -23,7 +23,9 @@ glob word the globber expands, sorted, 200 paths at most; a candidate text spell
 is read, before `~`, the working directory, a glob or `os.path.abspath` applies to it, at every
 position reading a path — the exact spelling is the one exemption, no spelling normalising onto
 a name carries it, while `/dev/fd/<n>` for n above 2 is `outside` by its spelling. A stream name
-(the eight less /dev/null, /dev/tty) is exempt only while no redirect of the command opens a
+(the six of the eight that are neither /dev/null nor /dev/tty; and /dev/fd/3 to /dev/fd/9, a
+descriptor the command's own redirect opens read back by its name, itself never exempt) is
+exempt only while no redirect of the command opens a
 path; else every path any redirect opens is read beside it — in every segment and shell string
 it enters, an `exec` segment's among them, by every path-opening operator: `<`, `>`, `>>`, `>|`,
 `<>`, `&>`, `&>>`, and `>&word` for a word no number or `-`; a duplication opens none, and a

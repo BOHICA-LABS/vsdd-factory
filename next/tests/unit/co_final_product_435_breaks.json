@@ -1,0 +1,57 @@
+[
+ {
+  "id": "orch878-stream-redirect-judged-at-candidate-placements",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+  "old": "    found: list[str] = []\n    for (segment, _depth), (candidates, unplaced) in zip(\n        world, _candidate_placements(world)\n    ):\n        for redirect in segment.redirects:\n            if not _redirect_opens(redirect.op, redirect.target):\n                continue\n            if unplaced:\n                # ORCH-878, R1 of fix-walls-rule-C2-1: a segment the parse\n                # gave no place to is judged at every candidate placement,\n                # exactly as the wall judges that segment's own words — the\n                # base answered the redirect at the payload's working\n                # directory, a path no wall names.\n                for where in candidates:\n                    _collect_text(\n                        found, redirect.target, where, home,\n                        origins, (redirect.target, redirect.target),\n                    )\n            else:\n                _collect_text(\n                    found, redirect.target, segment.where, home,\n                    origins, (redirect.target, redirect.target),\n                )\n    return found",
+  "new": "    found: list[str] = []\n    for segment, _depth in world:\n        for redirect in segment.redirects:\n            if _redirect_opens(redirect.op, redirect.target):\n                _collect_text(\n                    found, redirect.target, segment.where or \"\", home,\n                    origins, (redirect.target, redirect.target),\n                )\n    return found",
+  "tests": [
+   "tests/unit/test_co_final_product_435_round.py::test_rider_forms_stream_twin_blocked_implementer",
+   "tests/unit/test_co_final_product_435_round.py::test_rider_forms_stream_twin_blocked_test_writer",
+   "tests/unit/test_co_final_product_435_round.py::test_rider_forms_stream_twin_blocked_main_wall_on",
+   "tests/unit/test_co_final_product_435_round.py::test_code_reviewer_stream_twins_blocked_like_its_direct_reads"
+  ],
+  "why": "the stream question judged a redirect of a segment with no place at the payload's working directory again (ORCH-878): the holdout scenario behind a pushd, a popd, a cd - or a bash -c move is read by the stream twin where the direct read is refused read-walls/class_denied"
+ },
+ {
+  "id": "orch878-fd3-stream-names-armed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+  "old": "    \"/dev/stderr\": 2,\n    \"/dev/fd/2\": 2,\n    # A descriptor the command opens by its own redirect is read back by its\n    # /dev/fd/N name — `3>> x` beside a word /dev/fd/3 reads x (ORCH-878's\n    # seventh form, the crafted spelling of a stream name read back after a\n    # redirect; the single-digit spellings, as sh writes them)\n    \"/dev/fd/3\": 3,\n    \"/dev/fd/4\": 4,\n    \"/dev/fd/5\": 5,\n    \"/dev/fd/6\": 6,\n    \"/dev/fd/7\": 7,\n    \"/dev/fd/8\": 8,\n    \"/dev/fd/9\": 9,\n}",
+  "new": "    \"/dev/stderr\": 2,\n    \"/dev/fd/2\": 2,\n}",
+  "tests": [
+   "tests/unit/test_co_final_product_435_round.py::test_rider_forms_stream_twin_blocked_implementer",
+   "tests/unit/test_co_final_product_435_round.py::test_rider_forms_stream_twin_blocked_test_writer",
+   "tests/unit/test_co_final_product_435_round.py::test_rider_forms_stream_twin_blocked_main_wall_on"
+  ],
+  "why": "a stream name read back after the command's own redirect stops arming the whole-command stream question again (ORCH-878's seventh form): `cat /dev/fd/3 3>> holdout/HS-001.md` behind a pushd reads the scenario where the direct read is refused read-walls/class_denied"
+ },
+ {
+  "id": "orch878-move-state-enters-the-inner-level",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+  "old": "                walk(level + 1, here, ours)\n",
+  "new": "                walk(level + 1, [], [])\n",
+  "tests": [
+   "tests/unit/test_co_final_product_435_round.py::test_move_state_enters_a_deeper_level"
+  ],
+  "why": "the walk's state does not enter a deeper level: the stream twin of `pushd .factory && bash -c 'cat /dev/stderr 2>> holdout/HS-001.md'` (the rider's fifth form with the move outside the shell string) passes again where its direct read is refused read-walls/class_denied"
+ },
+ {
+  "id": "orch2275-fd3-arms-a-placed-segment",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+  "old": "    \"/dev/fd/3\": 3,\n",
+  "new": "    # \"/dev/fd/3\": 3,\n",
+  "tests": [
+   "tests/unit/test_co_final_product_435_round.py::test_the_placed_third_descriptor_cell_is_refused"
+  ],
+  "why": "/dev/fd/3 is no stream name again: `cat /dev/fd/3 3>> .factory/holdout/HS-001.md`, one placed segment that reads the scenario back through the descriptor its own redirect opened, passes the read walls' row again for the implementer, the test-writer and the main session with the wall on (ORCH-2275: the one placed cell the cure of ORCH-878 moved, taken in by the orchestrating session's word of 04:55 on 2026-12-10)"
+ },
+ {
+  "id": "orch878-placed-directories-enter-the-inner-level",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+  "old": "        here = list(placed)\n",
+  "new": "        here = []\n",
+  "tests": [
+   "tests/unit/test_co_final_product_435_round.py::test_the_walks_agree_where_the_state_crosses_into_a_deeper_level"
+  ],
+  "why": "the walk drops the parent's placed directories at an inner level and keeps the move targets: the reader's copy gives the inner `cat` of `pushd .factory && bash -c 'cat /dev/stderr 2>> holdout/HS-001.md'` fewer candidates than rules/read_walls.py::_walked gives it, so the stream question answers more weakly than the wall's walk there (the rest of co-final-product-435-C1-1: no test failed under this break)"
+ }
+]

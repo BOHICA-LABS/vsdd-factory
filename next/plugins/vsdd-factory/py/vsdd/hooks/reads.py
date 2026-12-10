@@ -298,6 +298,17 @@ _STREAM_DESCRIPTORS = {
     "/dev/fd/1": 1,
     "/dev/stderr": 2,
     "/dev/fd/2": 2,
+    # A descriptor the command opens by its own redirect is read back by its
+    # /dev/fd/N name — `3>> x` beside a word /dev/fd/3 reads x (ORCH-878's
+    # seventh form, the crafted spelling of a stream name read back after a
+    # redirect; the single-digit spellings, as sh writes them)
+    "/dev/fd/3": 3,
+    "/dev/fd/4": 4,
+    "/dev/fd/5": 5,
+    "/dev/fd/6": 6,
+    "/dev/fd/7": 7,
+    "/dev/fd/8": 8,
+    "/dev/fd/9": 9,
 }
 
 
@@ -407,14 +418,109 @@ def _whole_call_stream_targets(
     if not any(_segment_holds_stream(seg, depth) for seg, depth in world):
         return []
     found: list[str] = []
-    for segment, _depth in world:
+    for (segment, _depth), (candidates, unplaced) in zip(
+        world, _candidate_placements(world)
+    ):
         for redirect in segment.redirects:
-            if _redirect_opens(redirect.op, redirect.target):
+            if not _redirect_opens(redirect.op, redirect.target):
+                continue
+            if unplaced:
+                # ORCH-878, R1 of fix-walls-rule-C2-1: a segment the parse
+                # gave no place to is judged at every candidate placement,
+                # exactly as the wall judges that segment's own words — the
+                # base answered the redirect at the payload's working
+                # directory, a path no wall names.
+                for where in candidates:
+                    _collect_text(
+                        found, redirect.target, where, home,
+                        origins, (redirect.target, redirect.target),
+                    )
+            else:
                 _collect_text(
-                    found, redirect.target, segment.where or "", home,
+                    found, redirect.target, segment.where, home,
                     origins, (redirect.target, redirect.target),
                 )
     return found
+
+
+#: The builtins whose move the reader's own tracking covers, as
+#: rules/read_walls.py's walk tracks them (the one rule of
+#: fix-walls-rule-C2-1).
+_MOVE_TRACKING = ("cd", "pushd", "popd")
+
+
+def _candidate_placements(
+    world: list[tuple[Segment, int]],
+) -> list[tuple[tuple[str, ...], bool]]:
+    """The candidate placements of every segment of the world, in the walk's
+    own order, as rules/read_walls.py::_walked computes them for the wall
+    (the one rule of fix-walls-rule-C2-1, R1): a segment the parse placed is
+    judged at its one placement; a segment it left with no ``where`` — after
+    pushd, popd, ``cd -``, a bare cd or a cd the shell alone expands — is
+    judged at every directory the command has been placed in or moved to,
+    every ``where`` yielded so far and every literal target of a move since,
+    each resolved at every one of them, the set only growing, for popd and
+    ``cd -`` add nothing and take nothing away. The rule imports this module,
+    so the bookkeeping is mirrored here, not imported; the seed the rule
+    walks with is the payload's working directory, which the parse stamped on
+    the segments' own ``where`` — save a compound's holder the parse stamped
+    no ``where`` on (a subshell that holds a move), which the copy therefore
+    leaves with no candidates where the walk starts from that seed; a holder
+    carries no redirect of its own, its redirects riding on the closer, which
+    is placed, so the stream question answers as the wall's. The world is a
+    pre-order walk, so the state
+    enters a deeper level along the segment that runs it and is restored when
+    the walk rises above it, as the rule's own recursion copies it. A move
+    whose target is not a literal leaves the candidates wanting; the
+    wanting-candidates verdict is the rule's own, taken on the segment's
+    direct reads beside these targets (R2)."""
+    answers: list[tuple[tuple[str, ...], bool]] = []
+    index = 0
+    count = len(world)
+
+    def walk(depth: int, placed: list[str], moves: list[str]) -> None:
+        nonlocal index
+        here = list(placed)
+        ours = list(moves)
+        while index < count:
+            segment, level = world[index]
+            if level < depth:
+                return
+            unplaced = not segment.where
+            candidates: tuple[str, ...] = ()
+            if unplaced:
+                seen: dict[str, None] = {}
+                for one in here + ours:
+                    if one:
+                        seen.setdefault(one, None)
+                candidates = tuple(seen)
+            answers.append((candidates, unplaced))
+            if segment.where and segment.where not in here:
+                here.append(segment.where)
+            if segment.program in _MOVE_TRACKING:
+                _move_candidates(segment.args, here, ours)
+            index += 1
+            if index < count and world[index][1] == level + 1:
+                walk(level + 1, here, ours)
+
+    walk(0, [], [])
+    return answers
+
+
+def _move_candidates(args: tuple[str, ...], placed: list[str], moves: list[str]) -> None:
+    """The candidate placements a move adds, as the wall's walk adds them
+    (fix-walls-rule-C2-1, R1): the literal directories the move's first word
+    names, resolved at every candidate — the placed directories and each
+    recorded target — every one that exists joining the set."""
+    word = args[0] if args else ""
+    if not word:
+        return
+    for base in list(placed) + list(moves):
+        text = word if os.path.isabs(word) else os.path.join(base, word)
+        if os.path.isdir(text):
+            resolved = os.path.abspath(text)
+            if resolved not in moves:
+                moves.append(resolved)
 
 
 def _segment_holds_stream(seg: Segment, depth: int) -> bool:

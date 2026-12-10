@@ -1,0 +1,32 @@
+[
+ {
+  "id": "co-final-product-435-C1-1",
+  "origin": "co-final-product-435, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+  "problem": "Caused by the fix of ORCH-878. No test fails when the state is not carried into a deeper level. The branch is reads.py::_candidate_placements::walk, the call `walk(level + 1, here, ours)`: the parent's placed directories and move targets go into an inner level, as rules/read_walls.py::_walked passes them on. The confirmer's break `walk(level + 1, here, ours)` -> `walk(level + 1, [], [])` in a scratch export of the mark 934615f5 leaves all 8 tests of tests/unit/test_co_final_product_435_round.py green (9 passed with the confirmer's probe). Under that break, `pushd .factory && bash -c 'cat /dev/stderr 2>> holdout/HS-001.md'` goes back to exit 0 for vsdd-factory:implementer and for the main session with the wall on. That is its answer on the base ee39fea8; on the mark it is exit 10 read-walls/class_denied. Its direct twin `pushd .factory && bash -c 'cat holdout/HS-001.md'` is exit 10 on the base, on the mark and under the break. In every one of the rider's seven forms the inner level's first segment has a place of its own, so the threading never decides an answer there. The break only removes candidates, and no landed test held this cell refused on the base, so no landed test can turn red under it either.",
+  "proposed_resolution": "In next/tests/unit/test_co_final_product_435_round.py, add one test that holds `pushd .factory && bash -c 'cat /dev/stderr 2>> holdout/HS-001.md'` class_denied through the real hook (make/tool_payload/blocks of tests/hooks/test_walls_read_rule.py) for IMPLEMENTER and for agent=None. This is the rider's fifth form with the move outside the shell string, and its direct twin is refused on the base. In next/tests/unit/co_final_product_435_breaks.json, add a third row: old `                walk(level + 1, here, ours)\\n`, new `                walk(level + 1, [], [])\\n`, naming that test. Measure the row red with the breaks tool. If the orchestrating session rules this twin a new form, the test goes and the branch stays untested: say so in the return.",
+  "packages": ["H3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-435-C1-2",
+  "origin": "co-final-product-435, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/topics/bash-read-grammar.md",
+  "problem": "Caused by the fix of ORCH-878. Its second region adds /dev/fd/3 to /dev/fd/9 to hooks/reads.py::_STREAM_DESCRIPTORS, so the code now has 13 stream names. The spec's sentence on lines 25-26, `A stream name (the eight less /dev/null, /dev/tty) is exempt only while no redirect of the command opens a path`, still names six. The sentence is stale. The same addition is the subject of the stop the confirmer returns to the orchestrating session: the placed cell `cat /dev/fd/3 3>> .factory/holdout/HS-001.md` moved from exit 0 on the base to class_denied on the mark.",
+  "proposed_resolution": "Wait for the orchestrating session's ruling on the stop about the /dev/fd/3..9 stream names. Build nothing before it. If the ruling keeps them, change the parenthesis on line 26 of rewrite/spec/topics/bash-read-grammar.md so that it names them, for example `(the eight less /dev/null, /dev/tty, and /dev/fd/3 to /dev/fd/9, a descriptor the command's own redirect opens read back by its name)`, and run python3 -B rewrite/tools/spec_lint.py to 0 problems. If the ruling takes them out, the sentence stands and this entry is closed with that ruling.",
+  "packages": ["H3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-435-C1-3",
+  "origin": "co-final-product-435, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py",
+  "problem": "Caused by the fix of ORCH-878. The fix defines a second time what one module already defines. reads.py::_MOVE_TRACKING, ::_candidate_placements and ::_move_candidates copy rules/read_walls.py::_MOVE_BUILTINS, ::_walked and ::_move_targets. The docstring says they are copied, not imported, because the rule imports reads. No test holds the two walks to each other. The confirmer compared them over 11 commands (the rider's seven forms, their twins, a subshell form and a `cd $X` form): every segment that carries a redirect gets the same candidates from both. One segment differs: in `(pushd .factory; cat /dev/stderr 2>> holdout/HS-001.md)` the subshell segment itself has no place, and the copy gives it candidates () where the wall gives (<cwd>,). So the docstring's sentence `the seed the rule walks with is the payload's working directory, which the parse stamped on the segments' own where` is not true for a subshell that holds a move. No answer moved, because that segment's redirects go on its closer, which has a place.",
+  "proposed_resolution": "In next/tests/unit/test_co_final_product_435_round.py, add a test that compares the two walks. For each of the round's forms, parse at a real project, pair every segment that rules/read_walls.py::_walked(segments, (cwd,)) yields with its entry in reads._candidate_placements(reads._call_world(segments)), and assert the same unplaced flag and the same candidates for every segment that carries a path-opening redirect. A change to either walk then turns this test red. Correct the docstring's sentence about the seed so that it names the subshell that holds a move. One definition for both walks needs rules/read_walls.py: a public function in hooks/reads.py that rules/read_walls.py::_bash and the stream reader both call. That part is left to the round that holds rules/read_walls.py.",
+  "packages": ["H3"],
+  "on_slice_path": false
+ }
+]
