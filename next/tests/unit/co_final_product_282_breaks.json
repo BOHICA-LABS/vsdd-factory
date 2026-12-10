@@ -14,5 +14,33 @@
     "new": "\"harness@toolchain\"",
     "tests": ["tests/hooks/test_fix_harness_grant.py::test_devops_changes_a_harness_file_of_the_base_in_a_toolchain_chore"],
     "why": "The clause loses :create, so it covers files of the base too, a change of tools/lint.py in the toolchain chore is allowed and the create_only case fails."
+  },
+  {
+    "id": "cfp282-r3-writes-paragraph-old-grant",
+    "file": "rewrite/spec/agents/devops.md",
+    "old": "in a `toolchain` story, new source and test files and new files of the class `harness` —\nthe runner the configured test command names and a first test among them;",
+    "new": "in a `toolchain` story, the runner the configured test command names and a first test, each a new\nfile;",
+    "tests": ["tests/unit/test_co_final_product_282_round.py::TestWordCopies::test_the_agent_page_writes_paragraph_names_the_three_classes"],
+    "why": "the Writes sentence narrowed back to the runner and a first test alone, the words of before the pass (co-final-product-282-r3-C1-1's replacement, adapted to the settled sentence): the Writes-paragraph pin fails on the page"
+  },
+  {
+    "id": "cfp282-rule-page-toolchain-sentence-unpinned",
+    "file": "rewrite/spec/rules/write-scopes.md",
+    "old": "may create new files of the classes `source` and `tests` and new\nfiles of the class `harness` — that runner",
+    "new": "may create new files of the class `harness` — that runner",
+    "tests": [
+      "tests/unit/test_co_final_product_282_round.py::TestWordCopies::test_the_rule_page_holds_the_settled_toolchain_sentence_whole"
+    ],
+    "why": "the rule page's harness chore sentence narrowed back to the (T8) words, the classes `source` and `tests` dropped (co-final-product-438-C1-1, the class of co-final-product-282-r3-C1-1 met on the rule page): the whole-sentence pin fails while the once-per-page checks stay green"
+  },
+  {
+    "id": "cfp282-moved-section-check-2-unnamed",
+    "file": "rewrite/spec/rules/script-origin.md",
+    "old": "so check 2 of [[rule:write-scopes]] blocks the edit already",
+    "new": "so check 2 blocks the edit already",
+    "tests": [
+      "tests/unit/test_co_final_product_282_round.py::TestWordCopies::test_the_moved_shipped_scripts_section_names_the_write_rule_check"
+    ],
+    "why": "the section moved from the write rule's page (co-final-product-438-C1-2) points at a bare check 2 again, which on the script-origin page is Record late, not the write rule's check: the moved-section pin fails"
   }
 ]

@@ -108,9 +108,10 @@ until the implementer changes the code.
   previous pass. A fixer is given the findings inline. In a kind with no red gate the review task
   names the kind's implement agent as each finding's owner, with what it may write (its granted
   classes; on a create-only grant at the story's method, a new source or test file or one this
-  story created; in a toolchain chore, new files of the class `harness` — the runner and a first
-  test among them — or one this story created; a change of a harness file of the base stays
-  blocked), and for a finding on a file it may not write the agent that writes it, scope
+  story created; in a toolchain chore, a new source or test file or new files of the class
+  `harness` — the runner and a first test among them — or one this story created; a change of a
+  harness file of the base stays blocked), and for a finding on a file it may not write the agent
+  that writes it, scope
   `integration`: it is deferred, never reaches the story's fix step.
 - Returns: review data; fix data; ruling data ([[schema:review-data]], [[schema:fix-data]],
   [[schema:ruling-data]]).

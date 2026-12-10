@@ -155,9 +155,10 @@ likewise — for `devops`, whose own stage is the implement stage, both match th
 of an empty repository in the scaffold chore story, and nowhere else. `source:create@toolchain`,
 `tests:create@toolchain` and `harness:create@toolchain` are the same shape for the harness chore: in a
 chore story whose resolved implement method is `toolchain` — the codebase with no suite whose test
-command names a runner — `devops` may create new files of the class `harness` — that runner and a first
-test among them — and the files the story made, wherever the configuration classes the runner's folder; a
-change of a harness file of the base stays blocked.
+command names a runner — `devops` may create new files of the classes `source` and `tests` and new
+files of the class `harness` — that runner and a first test among them — and the files the story
+made, wherever the configuration classes the runner's folder; a change of a harness file of the base
+stays blocked.
 
 ## Case table
 
@@ -205,11 +206,4 @@ Spike containment (the spike runner may write only its own worktree and `tmp`) i
 
 ## Shipped scripts only (decision D36; built when the build widens)
 
-Not on the thin slice path. Every launch result invites the model to edit the run's saved script,
-which lies under the session's own directory, and to launch it again ([[topic:platform-proven-4]],
-item 66). That file is outside the project, so check 2 blocks the edit already. For a target
-`workflows/scripts/*.js` under a session directory the block's fix line says where such a change
-belongs: a workflow of your own is kept as a file in the project and started from there, which
-decision D36 does not judge, and a factory workflow is changed by its maintainers and reaches a
-project by a release
-([[topic:script-origin-routes]], "A person's own workflows"). It adds no check and blocks nothing new.
+The section's words stand on [[rule:script-origin]], under its heading of the same name.

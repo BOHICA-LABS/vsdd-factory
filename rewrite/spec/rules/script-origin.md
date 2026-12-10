@@ -178,3 +178,14 @@ run does not turn its checkpoint away ([[packaging:workflow-manifest]]); a run n
 judged shipped holds no lock: its survey opened none. Where an open run's verdict turns
 to a refusal — the session's records gone — the lock is released as for a run that
 died: at the session's end or when it goes stale ([[topic:run-lock]]).
+
+## Shipped scripts only (decision D36; built when the build widens)
+
+Not on the thin slice path. Every launch result invites the model to edit the run's saved script,
+which lies under the session's own directory, and to launch it again ([[topic:platform-proven-4]],
+item 66). That file is outside the project, so check 2 of [[rule:write-scopes]] blocks the edit already.
+For a target `workflows/scripts/*.js` under a session directory that block's fix line says where such
+a change belongs: a workflow of your own is kept as a file in the project and started from there,
+which decision D36 does not judge, and a factory workflow is changed by its maintainers and reaches
+a project by a release ([[topic:script-origin-routes]], "A person's own workflows"). It adds no
+check and blocks nothing new.

@@ -27,9 +27,10 @@ The named sets are defined in [[topic:tool-sets]].
 Is given: method name; the chore story and its worktree path; what the story must set up.
 
 Writes: CI, repository configuration and manifests; in a `repo-setup` story, the first source and test files of
-the scaffold; in a `toolchain` story, new files of the class `harness` — the runner the configured test
-command names and a first test among them; commits inside the story worktree. It runs no `git push`, opens no
-pull request, merges nothing and makes no worktree: `vsdd story deliver` and `vsdd survey` do.
+the scaffold; in a `toolchain` story, new source and test files and new files of the class `harness` —
+the runner the configured test command names and a first test among them; commits inside the story worktree. It
+runs no `git push`, opens no pull request, merges nothing and makes no worktree: `vsdd story deliver` and
+`vsdd survey` do.
 
 Returns in `data`: in a chore story and its other building methods, `test_defects`, `[]`; in a fix
 pass, `resolutions` (fix-data); the green gate result in `gates`. `files` goes in `summary`.

@@ -101,9 +101,24 @@ class TestWordCopies:
     def test_the_workflow_page_names_the_harness_file_for_a_toolchain_chore(self):
         page = _joined(tree_path("rewrite/spec/workflows/story.md").read_text(encoding="utf-8"))
         assert (
-            "in a toolchain chore, new files of the class `harness` — the runner and a first "
-            "test among them — or one this story created" in page
+            "in a toolchain chore, a new source or test file or new files of the class "
+            "`harness` — the runner and a first test among them — or one this story created" in page
         ), page
+
+    def test_the_agent_page_writes_paragraph_names_the_three_classes(self):
+        """(co-final-product-282-r3-C1-1) The Writes paragraph of the agent's page is
+        pinned whole, not only once per page beside the Walls sentence: it names the
+        three classes of the toolchain grant — new source and test files beside new files
+        of the class `harness` — and not the older words that made the runner and a first
+        test the whole grant."""
+        page = tree_path("rewrite/spec/agents/devops.md").read_text(encoding="utf-8")
+        paragraph = _joined(
+            next(block for block in page.split("\n\n") if block.startswith("Writes:"))
+        )
+        assert (
+            "new source and test files and new files of the class `harness`" in paragraph
+        ), paragraph
+        assert "a first test, each a new file" not in paragraph, paragraph
 
     def test_every_page_speaks_of_the_grant_as_new_files_of_the_class_harness(self):
         """(T8) of the r3 ruling: the clause is for the class, not for the
@@ -123,3 +138,29 @@ class TestWordCopies:
         rule = _joined(tree_path(pages[0]).read_text(encoding="utf-8"))
         assert "that runner and a first test among them" in rule, rule
         assert "may create that runner and a first test, new files" not in rule, rule
+
+    def test_the_rule_page_holds_the_settled_toolchain_sentence_whole(self):
+        """(co-final-product-438-C1-1) The rule page's harness chore sentence is pinned
+        whole, not only through the once-per-page words of (T8): the settled sentence
+        names the classes `source` and `tests` beside the class `harness` and the files
+        the story made. Narrowing it back to the (T8) words — the classes dropped,
+        break row cfp282-rule-page-toolchain-sentence-unpinned — leaves this red."""
+        page = _joined(tree_path("rewrite/spec/rules/write-scopes.md").read_text(encoding="utf-8"))
+        assert (
+            "`devops` may create new files of the classes `source` and `tests` and new files "
+            "of the class `harness` — that runner and a first test among them — and the files "
+            "the story made" in page
+        ), page
+
+    def test_the_moved_shipped_scripts_section_names_the_write_rule_check(self):
+        """(co-final-product-438-C1-2) The section that moved from the write rule's page
+        says whose check 2 and whose block it means: the script-origin page has no
+        check 2 of its own — its numbered list under ``What it does`` has item 2 as
+        Record late. Unnaming it again (break row
+        cfp282-moved-section-check-2-unnamed) leaves this red."""
+        page = tree_path("rewrite/spec/rules/script-origin.md").read_text(encoding="utf-8")
+        section = _joined(
+            page.split("## Shipped scripts only (decision D36; built when the build widens)", 1)[1]
+        )
+        assert "check 2 of [[rule:write-scopes]]" in section, section
+        assert "so check 2 blocks" not in section, section
