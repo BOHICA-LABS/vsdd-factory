@@ -1,0 +1,12 @@
+[
+  {
+    "id": "orch-2182-mention-comparison-without-case",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "    lowered = text.lower()",
+    "new": "    lowered = text",
+    "tests": [
+      "tests/unit/test_co_final_product_431_round.py::test_what_a_case_folding_disk_takes_for_a_walled_name"
+    ],
+    "why": "The walls' comparison without case taken away (ORCH-2182): with the command's text no longer lowered, the plain upper-case spelling of a walled worktree's name no longer matches the worktree's lowered path, every control cell of the round's measure test answers 0 where it must answer 10 with the read-walls class reading, and the test reads red on every disk. Measured red before the row was kept; the spelled cells of the three riders' spellings stay green under this break, which is why the row is anchored on the control cells alone."
+  }
+]

@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-431-C1-1",
+    "origin": "co-final-product-431, confirmation",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/co-final-product-431.json",
+    "problem": "The outcome record of ORCH-2182 names one walled name wrongly. Its what_was_done says the cases are '... kept xiy -> kept xİy, Ikept z -> İkept z with a dotted capital I ...', and the fixer's account says the same. The test it describes (next/tests/unit/test_co_final_product_431_round.py, CASES, line 59) and the rider both use the walled name 'ikept z' with a lower-case i: ('a dotted capital I for a leading i', 'ikept z', 'İkept z'), and the case id pytest prints is 'ikept z -> \\u0130kept z'. The record's 'Ikept z' is the plain upper-case spelling of the leading letter, which is the control kind of spelling, not the walled name. Nothing in the product or the test is wrong; only the record misstates which folder the case makes, so a reader who rebuilds the case from the record makes the wrong folder.",
+    "proposed_resolution": "In rewrite/findings/outcomes/co-final-product-431.json, entry ORCH-2182, field what_was_done: change 'Ikept z -> İkept z' to 'ikept z -> İkept z'. A text-only change with no test. The check is to read the record next to CASES in next/tests/unit/test_co_final_product_431_round.py.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  }
+]

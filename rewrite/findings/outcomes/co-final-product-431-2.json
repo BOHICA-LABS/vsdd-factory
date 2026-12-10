@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-final-product-431-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Text-only repair of the round's own outcome record: in rewrite/findings/outcomes/co-final-product-431.json, entry ORCH-2182, field what_was_done, the case list now reads 'ikept z -> İkept z with a dotted capital I' where it read 'Ikept z -> İkept z with a dotted capital I'. The walled name is 'ikept z' with a lower-case i, as CASES line 59 of next/tests/unit/test_co_final_product_431_round.py holds it (('a dotted capital I for a leading i', 'ikept z', 'İkept z')) and as pytest prints the id; the plain upper-case 'Ikept z' was the control kind of spelling, which would make a reader rebuilding the case from the record create the wrong folder. Checked by reading the record next to CASES in the round's test file: the record now names the walled name, spelled 'ikept z -> İkept z', exactly once, and no 'Ikept z' remains; the record still parses as a one-entry JSON array. No product line, no landed test and no other record changed (nothing was wrong in the product or the test).",
+    "where": "rewrite/findings/outcomes/co-final-product-431.json (ORCH-2182, what_was_done), read next to next/tests/unit/test_co_final_product_431_round.py CASES line 59"
+  }
+]
