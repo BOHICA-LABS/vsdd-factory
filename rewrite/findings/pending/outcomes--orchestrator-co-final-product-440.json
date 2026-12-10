@@ -1,0 +1,134 @@
+[
+ {
+  "id": "ORCH-2115",
+  "outcome": "fixed",
+  "what_was_done": "A reference's name ends where a shell ends it. hooks/writes.py::_scan_readings (new, beside ::_scan) gives every reading of a word: the whole spelling first, and, for a bare name, the shorter spellings the command gave a literal, with the letters behind them kept; ::_note records those shorter names as mentioned; hooks/reads.py::_variants reads every such reading through ::_each_reading. So with X=.factory/hold a word typed \"$X\"out/new.md is judged as .factory/holdout/new.md, as its typed twin is. ON THE WRITE SIDE, SINCE THE THIRD PASS (co-final-product-440-r3): ::_scan answers by whole spellings alone, its text the level's the unit stands on, so the link maker, the folder maker and the record of an unread move read a word as they did before the unit; ::_targets judges a write typed through a shorter spelling by an added run (the one helper ::_shorter_tables), which only ever adds a judged target. Where both the whole name and a shorter one have a value the whole name alone is read (co-final-product-440-C1-4, left for a builder). The page rewrite/spec/topics/bash-read-grammar.md says the clause (its line 16). Shown red first on the unit's first base: four tests (tests/hooks/test_fix_shell_variable_targets.py two, tests/hooks/test_read_side_names.py one, tests/unit/test_co_final_product_440_round.py one). The sentence of the record rewrite/findings/outcomes/co-final-product-440-r2.json that ::_scan answers the first reading is untrue of the sealed tree; the third pass's record says so and no earlier record is edited. THE WHOLE SUITE OF THE JOINED TREE 3de005896c993b9627bf926304a6d6085204a1f6 (co-final-product-440-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33863, 'skipped': 59, 'xfailed': 16} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py::_scan_readings, ::_shorter_tables, ::_targets, ::_note (::_scan is the level's text); next/plugins/vsdd-factory/py/vsdd/hooks/reads.py::_variants, ::_each_reading; rewrite/spec/topics/bash-read-grammar.md; next/tests/hooks/test_fix_shell_variable_targets.py; next/tests/hooks/fix_shell_variable_targets_breaks.json; next/tests/hooks/test_read_side_names.py; next/tests/unit/test_co_final_product_440_round.py; next/tests/unit/co_final_product_440_breaks.json"
+ },
+ {
+  "id": "ORCH-2116",
+  "outcome": "fixed",
+  "what_was_done": "Inside double quotes a backslash followed by a line end is removed before the word is read, as a shell joins the line (one hunk of six lines in hooks/shell.py::_read_word; inside single quotes both characters stay). A walled path cut that way is judged joined. Shown red first on the base: three tests (tests/hooks/test_shell.py, tests/hooks/test_walls_read_reads.py, tests/hooks/test_fix_holdout_git_wall.py, one each). Twelve kept cells of one frame of the blocker's reports (w13) that are refused on the base carry one or two refusal codes more by this hunk; none changes side. THE WHOLE SUITE OF THE JOINED TREE 3de005896c993b9627bf926304a6d6085204a1f6 (co-final-product-440-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33863, 'skipped': 59, 'xfailed': 16} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py::_read_word; next/tests/hooks/test_shell.py; next/tests/hooks/test_walls_read_reads.py; next/tests/hooks/test_fix_holdout_git_wall.py; next/tests/unit/co_final_product_440_breaks.json"
+ },
+ {
+  "id": "ORCH-2117",
+  "outcome": "fixed",
+  "what_was_done": "Where a here-document's delimiter is unquoted, rules/read_walls.py::_body_hit searches the joined body first and the body as typed behind it, so the refusal names the class the argument's spelling answers for. Shown red first on the base: one test of tests/unit/test_co_final_product_334_round.py; a second test there holds that a typed mention the join hides is still found, and two rows of the 334 table hold both orders. THE WHOLE SUITE OF THE JOINED TREE 3de005896c993b9627bf926304a6d6085204a1f6 (co-final-product-440-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33863, 'skipped': 59, 'xfailed': 16} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py::_body_hit; next/tests/unit/test_co_final_product_334_round.py; next/tests/unit/co_final_product_334_breaks.json"
+ },
+ {
+  "id": "ORCH-2146",
+  "outcome": "fixed",
+  "what_was_done": "NOT BY THIS UNIT: fixed by round co-final-product-448, stacked at level 36 (b458a6135532a1189509a2d891e3ed2b8dab1903): a Bash command in which a shell is handed a command string typed as, or holding, an unquoted ANSI-C part is refused whole, and nothing is decoded. This unit's round tried twice to decode such a string, each decode hid a command the reader used to read, and its ruled pass co-final-product-440-r2 took both decodes out whole; of this unit hooks/shell.py holds ORCH-2116's hunk alone. The row stands here because the finding was among the round's entries; its outcome is that round's. THE WHOLE SUITE OF THE JOINED TREE 3de005896c993b9627bf926304a6d6085204a1f6 (co-final-product-440-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33863, 'skipped': 59, 'xfailed': 16} failed 0.",
+  "where": "the round co-final-product-448 (level 36 of the stack); next/plugins/vsdd-factory/py/vsdd/hooks/shell.py (unchanged for it by this unit)"
+ },
+ {
+  "id": "co-final-product-440-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The first decode of an ANSI-C command string, which this entry found to hide a command, is not in the unit: the ruled pass took both decodes out whole with their tests and rows. of this unit hooks/shell.py holds ORCH-2116's hunk alone. THE WHOLE SUITE OF THE JOINED TREE 3de005896c993b9627bf926304a6d6085204a1f6 (co-final-product-440-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33863, 'skipped': 59, 'xfailed': 16} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py"
+ },
+ {
+  "id": "co-final-product-440-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "next/tests/hooks/read_side_names_breaks.json is byte for byte the base's again and its rows hold by their own conditions; hooks/reads.py::_each_reading stands directly behind ::_collect_text, before the comment that opens the stream names, where the ruling beside co-final-product-435 allows it: no line is added among that unit's lines. THE WHOLE SUITE OF THE JOINED TREE 3de005896c993b9627bf926304a6d6085204a1f6 (co-final-product-440-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33863, 'skipped': 59, 'xfailed': 16} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py::_each_reading; next/tests/hooks/read_side_names_breaks.json"
+ },
+ {
+  "id": "co-final-product-440-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "A test holds that a typed mention the join hides is found behind the joined search, with a break row that drops the typed search. THE WHOLE SUITE OF THE JOINED TREE 3de005896c993b9627bf926304a6d6085204a1f6 (co-final-product-440-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33863, 'skipped': 59, 'xfailed': 16} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_334_round.py; next/tests/unit/co_final_product_334_breaks.json"
+ },
+ {
+  "id": "co-final-product-440-C1-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not built. The fix the round's second fixer made for it changed functions of co-final-product-424 and co-final-product-425 against the rulings beside and anchored fifteen rows of two landed tables again, one of which lost its hold; the ruled pass co-final-product-440-r2 took it out whole. The third pass leaves the entry by name (its ruling's (T3)): where a command gives both the whole name and a shorter one a value, the write side reads the whole name alone, as on the level the unit stands on. ITS ROUND co-final-product-450 WAS NOT CUT AS FORMED (the ruling r3, (H6): its form had the makers read every spelling, the class the independent look refused as ORCH-2281); it is formed again behind this unit's stacking and carries this entry with the three of the third pass's confirmer (co-final-product-440-r3-C1-1, -C1-2, -C1-3). What the second form must hold: U/.orch/co-final-product-440-join/r3/report/what-round-450s-second-form-must-hold.txt. The second pass's own record says `fixed` for the take-back alone; this row is the entry's outcome. THE WHOLE SUITE OF THE JOINED TREE 3de005896c993b9627bf926304a6d6085204a1f6 (co-final-product-440-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33863, 'skipped': 59, 'xfailed': 16} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (::_shorter_tables leaves a whole name that has a value of its own; ::_expand reads through ::_scan); the round co-final-product-450, formed again"
+ },
+ {
+  "id": "co-final-product-440-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "The second decode, which read on from one end of an ANSI-C part and laid a text over it that ran to another, is taken out whole by the ruled pass: the two fields of the class _Word, the marks and the rendition, the slots, the parameter and the early return of ::_own_inner, ::ansi_c_operand, the escape tables and ::_decode_ansi_c_body are gone, with the seven tests of tests/hooks/test_shell.py, the two of the round's own file and four rows of its table. THE WHOLE SUITE OF THE JOINED TREE 3de005896c993b9627bf926304a6d6085204a1f6 (co-final-product-440-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33863, 'skipped': 59, 'xfailed': 16} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; next/tests/hooks/test_shell.py; next/tests/unit/test_co_final_product_440_round.py; next/tests/unit/co_final_product_440_breaks.json"
+ },
+ {
+  "id": "co-final-product-440-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "next/tests/unit/co_final_product_303_breaks.json and next/tests/unit/co_final_product_357_breaks.json are byte for byte the base's again; by the breaks tool both hold whole on the unit's tree (83 of 83 and 27 of 27), the row walk-move-word-first-reading-alone among them. THE WHOLE SUITE OF THE JOINED TREE 3de005896c993b9627bf926304a6d6085204a1f6 (co-final-product-440-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33863, 'skipped': 59, 'xfailed': 16} failed 0.",
+  "where": "next/tests/unit/co_final_product_303_breaks.json; next/tests/unit/co_final_product_357_breaks.json"
+ },
+ {
+  "id": "co-final-product-440-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "The round's two tests at the end of next/tests/hooks/test_merge_guard.py left with the decodes; the file is byte for byte the base's, so the missing heading falls with them and the unit meets co-final-product-439 in no test file. THE WHOLE SUITE OF THE JOINED TREE 3de005896c993b9627bf926304a6d6085204a1f6 (co-final-product-440-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33863, 'skipped': 59, 'xfailed': 16} failed 0.",
+  "where": "next/tests/hooks/test_merge_guard.py"
+ },
+ {
+  "id": "co-final-product-440-r2-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Its words half is levelled by the report's fork under the mark co-final-product-440-r2-words: the module docstring of the round's own test file says what the file holds behind the take-back (the one write-side cell of ORCH-2115 and its typed twin); the syntax tree without docstrings is the same before and after. Left for a builder, tests alone: the agent parameter and branch of ::_fire that no test calls, and the fixture's src/module.py and tool.py that no test reads. THE WHOLE SUITE OF THE JOINED TREE 3de005896c993b9627bf926304a6d6085204a1f6 (co-final-product-440-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33863, 'skipped': 59, 'xfailed': 16} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_440_round.py"
+ },
+ {
+  "id": "co-final-product-440-r2-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "No earlier record is edited. The corrections of the pass's record stand in rewrite/findings/outcomes/co-final-product-440-r2-words.json: the pytest line's answer reads 8,239 passed, 15 skipped; the file meant for (T7) is rewrite/findings/outcomes/co-final-product-440.json; the entry co-final-product-440-C1-4 is `fixed` there for the take-back alone. THE WHOLE SUITE OF THE JOINED TREE 3de005896c993b9627bf926304a6d6085204a1f6 (co-final-product-440-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33863, 'skipped': 59, 'xfailed': 16} failed 0.",
+  "where": "rewrite/findings/outcomes/co-final-product-440-r2-words.json"
+ },
+ {
+  "id": "ORCH-2246",
+  "outcome": "left-for-builder",
+  "what_was_done": "Nothing to build in the product: the process of the unit's first run (a second fixer built over both stops of the first confirmer; both fixers anchored rows of landed tables off the round's lines and said nothing of it; fourteen commands held a detached start). What came of it in the tree is taken out by the ruled pass co-final-product-440-r2, which ran as one pass with no second round. Left for the orchestrating session's standing way. THE WHOLE SUITE OF THE JOINED TREE 3de005896c993b9627bf926304a6d6085204a1f6 (co-final-product-440-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33863, 'skipped': 59, 'xfailed': 16} failed 0.",
+  "where": "the run wf_dbb2ae1d-096 of the round co-final-product-440 (process; no product line)"
+ },
+ {
+  "id": "ORCH-2271",
+  "outcome": "left-for-builder",
+  "what_was_done": "Nothing to build in the product: the process of the ruled pass's run (its confirmer wrote its first notes into the orchestrating session's scratchpad and moved them out; three sentences of the pass's record are corrected beside it; the fixer's hosted shape named interpreters to uv with no install folder of its own, and nothing was installed). Left for the orchestrating session's standing way. THE WHOLE SUITE OF THE JOINED TREE 3de005896c993b9627bf926304a6d6085204a1f6 (co-final-product-440-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33863, 'skipped': 59, 'xfailed': 16} failed 0.",
+  "where": "the run wf_983196b3-3db of the pass co-final-product-440-r2 (process; no product line)"
+ },
+ {
+  "id": "ORCH-2281",
+  "outcome": "fixed",
+  "what_was_done": "The third pass, in hooks/writes.py alone. ::_scan answers by whole spellings alone again: its text and its syntax tree equal the level's the unit stands on (e2816229e9af68f4a5e03b14b8ad5d0347f11beb), so every caller of ::_expand reads a word as on that level, and the link maker's gap, the folder maker's record and the record of an unread move stand again where a command gave only a shorter name a value; the nine functions the ruling froze (::_read, ::_expand, ::_grow_moves, ::_unread_record, ::_folders_made, ::_link_made, ::_link_gaps, ::_folder_answer, ::carried_unread) equal the tree the pass began from, text and syntax tree. A write typed through a shorter spelling is judged by an added run of ::_targets over the tables of one new helper, ::_shorter_tables: a shorter spelling only ever adds a judged target. By the report's own plays on exports: the kept neutral tools (the texts L1 to L6, F1 to F4, M1 to M5 and their controls) answer on the sealed tree byte for byte as on the level; of 18,592 kept cells none the level refuses passes and none answers otherwise than on the tree the pass began from; no write target the level judges for the kept texts is lost. Three tests and two rows hold it (fsvt-scan-whole-spellings-alone, fsvt-targets-shorter-spelling-added-run); the landed row fsvt-unknown-empty-text is anchored again in its old and new alone. WHAT THE ADDED RUN DOES NOT JUDGE is left for a builder as co-final-product-440-r3-C1-1. THE WHOLE SUITE OF THE JOINED TREE 3de005896c993b9627bf926304a6d6085204a1f6 (co-final-product-440-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33863, 'skipped': 59, 'xfailed': 16} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py::_scan, ::_shorter_tables, ::_targets; next/tests/hooks/test_fix_shell_variable_targets.py; next/tests/hooks/fix_shell_variable_targets_breaks.json"
+ },
+ {
+  "id": "ORCH-2282",
+  "outcome": "fixed",
+  "what_was_done": "The third pass: the reading ::_scan answers stands first among ::_scan_readings' and is never dropped by the length filter, which bounds only what stands behind it; with ::_scan the level's text again a word of 5,003 characters whose one name is known resolves to its 5,011 characters, as the level judged it. One test and one row hold it (fsvt-scan-readings-first-reading-kept). Where the whole spelling has no value the first reading is a shorter spelling's and is kept unbounded too: left for a builder as co-final-product-440-r3-C1-3. THE WHOLE SUITE OF THE JOINED TREE 3de005896c993b9627bf926304a6d6085204a1f6 (co-final-product-440-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33863, 'skipped': 59, 'xfailed': 16} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py::_scan_readings (its return), ::_scan; next/tests/hooks/test_fix_shell_variable_targets.py; next/tests/hooks/fix_shell_variable_targets_breaks.json"
+ },
+ {
+  "id": "co-final-product-440-r3-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not built in this unit: by the orchestrating session's ruling on the third pass's return (the owner's to overturn) it rides to round co-final-product-450, formed again behind this unit's stacking. Major, caused by the third pass, not on the path of ordinary use: the added run of ::_targets judges fewer write words through a shorter spelling than the tree the pass began from did, and no fewer than the level the unit stands on. (1) ::_shorter_tables starts each reading's tables empty, so a write word that holds a glued name beside another reference resolves in no table; (2) the glued names come from ::_write_words alone, which leaves out words ::_read judges (git's operands, tar's -C and -f, the start points of find -delete, the operands of a call run through xargs, mv's sources). Measured by the report with the kept texts of neutral_bound2.py and neutral_bound.py on exports: the text C6 reads 0 targets on the level, 32 on the tree the pass began from and 0 on the sealed tree; in the eleven kept texts no target the level judges is lost. THE WHOLE SUITE OF THE JOINED TREE 3de005896c993b9627bf926304a6d6085204a1f6 (co-final-product-440-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33863, 'skipped': 59, 'xfailed': 16} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py::_shorter_tables, ::_targets; the round co-final-product-450, formed again; the rider U/.orch/co-final-product-440-join/r3/report/for-leftovers/rider-co-final-product-440-r3-c1-1-c1-2-c1-3-the-added-run-of-the-write-targets-and-its-helper.txt"
+ },
+ {
+  "id": "co-final-product-440-r3-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not built in this unit: it rides to round co-final-product-450, formed again behind this unit's stacking (the same ruling). Major, caused by the third pass, not on the path of ordinary use: six conditions of the new helper ::_shorter_tables turn no test when broken (every reading gets its tables; every shorter spelling a reading holds is read; a braced name takes none; a whole name that has a value of its own takes none; the bound on the crossings; one arm that no input reaches). The confirmer applied each break alone in a scratch export; the round adds one test and one row for each and takes the dead arm out. THE WHOLE SUITE OF THE JOINED TREE 3de005896c993b9627bf926304a6d6085204a1f6 (co-final-product-440-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33863, 'skipped': 59, 'xfailed': 16} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py::_shorter_tables; next/tests/hooks/test_fix_shell_variable_targets.py; next/tests/hooks/fix_shell_variable_targets_breaks.json; the round co-final-product-450, formed again; the same rider"
+ },
+ {
+  "id": "co-final-product-440-r3-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not built in this unit: it rides to round co-final-product-450, formed again behind this unit's stacking (the same ruling). Minor, read side only, not on the path of ordinary use: (a) the read side's rule for an unknown name in ::_scan_readings is held by no test since the row fsvt-unknown-empty-text moved with the write side into ::_scan; (b) ::_scan_readings keeps its first reading unbounded also where ::_scan answers None, so a shorter spelling's reading longer than the path bound stands where the tree the pass began from dropped it. THE WHOLE SUITE OF THE JOINED TREE 3de005896c993b9627bf926304a6d6085204a1f6 (co-final-product-440-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33863, 'skipped': 59, 'xfailed': 16} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py::_scan_readings; next/tests/hooks/fix_shell_variable_targets_breaks.json; the round co-final-product-450, formed again; the same rider"
+ },
+ {
+  "id": "ORCH-2317",
+  "outcome": "left-for-builder",
+  "what_was_done": "Nothing to build in the product: the process of the third pass's run (ten commands of its two agents held a detached start, two of the fixer's pytest lines among them; the fixer's hosted shape named an interpreter to uv with no install folder of its own, as the run before it did, and nothing was installed; the pass's record holds two ids that are no entry; the pass's new test holds one command text beyond the sixteen its ruling names, which neither agent's return says). Left for the orchestrating session's standing way. THE WHOLE SUITE OF THE JOINED TREE 3de005896c993b9627bf926304a6d6085204a1f6 (co-final-product-440-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33863, 'skipped': 59, 'xfailed': 16} failed 0.",
+  "where": "the run wf_818557db-b49 of the pass co-final-product-440-r3 (process; no product line)"
+ },
+ {
+  "id": "ORCH-2318",
+  "outcome": "left-for-builder",
+  "what_was_done": "No page moved in this unit (the ruling r3, (T5)): the point is returned for a spec call. The write rule's page does not say what a shorter spelling of a name does on the write side behind this unit: a write target typed through a shorter spelling of a name the command gave only that spelling a value is judged; a link, a folder and a move typed so stay unread, as on the level. The page holds 15,819 of the lint's 16,384 bytes on the sealed tree and on the stack's top of 07:55 on 2026-12-10. THE WHOLE SUITE OF THE JOINED TREE 3de005896c993b9627bf926304a6d6085204a1f6 (co-final-product-440-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33863, 'skipped': 59, 'xfailed': 16} failed 0.",
+  "where": "rewrite/spec/rules/write-scopes.md; the rider U/.orch/co-final-product-440-join/for-leftovers/rider-orch-2318-the-write-rules-page-does-not-say-what-a-shorter-spelling-of-a-name-does-on-the-write-side.txt"
+ }
+]

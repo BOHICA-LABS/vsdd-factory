@@ -1,0 +1,50 @@
+[
+ {
+  "id": "ORCH-944",
+  "outcome": "fixed",
+  "what_was_done": "On a fast route (trivial, bugfix, hotfix) and on a cycle whose route was never written, the settle of `amend` at the feature frame's own spec-gap decision is refused: `vsdd decide` answers exit 1 `fast_route_amend`, '1.0 keeps amendments out of a fast-route cycle: descope this change, then file it again with the request corrected', and writes nothing (the base accepted it, wrote an amendment request and refused every later run at the route gate). `descope` at that decision is read by the dead-end rule in its three seats through one reader: the survey takes the cycle's undelivered stories out (in pull-request mode it closes an open pull request once and leaves a merged story alone), closes the cycle with no release and names the next queued request; the person's `cycle close` in the window names the survey; a request filed after the close starts at once. The packet's lines under amend and descope say both routes; one sentence on the stops page and one on the decide page. On the standard route and in a plan run nothing moves but the packet's two lines. Measured by the report on exports of the base and of the last mark: the kept play of co-final-product-75, 39 worlds (4 equal whole, 12 moved in the packet alone, 23 moved as ruled), and three plays of its own in both delivery modes. THE WHOLE SUITE OF THE JOINED TREE e951e56436013465cdcf95d1cb4cffe9c58770a9 (co-final-product-441-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33863, 'skipped': 59, 'xfailed': 16} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/requests.py::fast_route_amend_check; state/decisions.py::SETTLE_CHECKS; state/cycles.py::feature_cycle_on_a_fast_route, ::frame_rejected_decision, ::_descoped_feature, ::feature_survey_pending; state/surveys/feature.py::_rejected_frame_decision, ::_descope_out; delivery/governed.py::_frame_descoped; state/packets.py::_SPEC_GAP_LINES; rewrite/spec/topics/human-stops.md; rewrite/spec/commands/decide.md; next/tests/unit/test_co_final_product_441_round.py (eleven cases); next/tests/unit/co_final_product_441_breaks.json (eleven rows)"
+ },
+ {
+  "id": "co-final-product-441-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The packet's line under amend says again what amend does on the standard route and in a plan run beside the fast route's refusal: 'writes an amendment request; a story waits for the amendment run; refused on a fast route: descope, file again' (110 characters, the landed cap). THE WHOLE SUITE OF THE JOINED TREE e951e56436013465cdcf95d1cb4cffe9c58770a9 (co-final-product-441-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33863, 'skipped': 59, 'xfailed': 16} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/packets.py::_SPEC_GAP_LINES; next/tests/unit/test_fix_persons_word.py; next/tests/unit/fix_persons_word_breaks.json"
+ },
+ {
+  "id": "co-final-product-441-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The settle check's own kind and route conditions, one of them a branch no test reached, are folded into one predicate, feature_cycle_on_a_fast_route, which the dead-end rule's reader asks too; the landed rows on the reader's conditions witness the check. THE WHOLE SUITE OF THE JOINED TREE e951e56436013465cdcf95d1cb4cffe9c58770a9 (co-final-product-441-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33863, 'skipped': 59, 'xfailed': 16} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py::feature_cycle_on_a_fast_route; state/requests.py::fast_route_amend_check; next/tests/unit/co_final_product_441_breaks.json row cfp441-route-condition-of-the-check-dropped"
+ },
+ {
+  "id": "co-final-product-441-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The round's packet case reads the product's own lines and ends every needle at the line's newline; a row puts '; a frame runs on' back behind the amend line and is held. THE WHOLE SUITE OF THE JOINED TREE e951e56436013465cdcf95d1cb4cffe9c58770a9 (co-final-product-441-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33863, 'skipped': 59, 'xfailed': 16} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_441_round.py::test_the_packet_lines_say_both_routes_and_never_runs_on; next/tests/unit/co_final_product_441_breaks.json row cfp441-amend-line-runs-on-again"
+ },
+ {
+  "id": "co-final-product-441-C1-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not built: the note of the spec-gap kind in the decision-kinds table still says that amend writes an amendment request, with no word of the fast route's refusal; the table is off the round's lines and the entry reached no fixer. A rider for the next spec round: J/for-leftovers/rider-co-final-product-441-c1-4-the-spec-gap-kinds-note-in-the-decision-kinds-table.txt. THE WHOLE SUITE OF THE JOINED TREE e951e56436013465cdcf95d1cb4cffe9c58770a9 (co-final-product-441-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33863, 'skipped': 59, 'xfailed': 16} failed 0.",
+  "where": "rewrite/spec/tables/decision-kinds.toml"
+ },
+ {
+  "id": "co-final-product-441-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "The fold of feature_survey_pending's own kind and route lines into the predicate is left for after 1.0 by the orchestrating session's ruling of 2026-12-10; no product statement moved. The mark of words made the docstrings true (the predicate no longer calls itself the one home), put the landed tables' rows back to the base's words but for old and new, and gave the window's and the survey seat's doubled guards rows that are measured red (every touched table whole: 11, 11, 16, 19, 18 and 32 rows held). The rider, to be copied to the after-1.0 folder by hand: J/for-leftovers/rider-co-final-product-441-c2-1-the-windows-kind-and-route-lines-fold-into-the-predicate-after-1-0.txt. THE WHOLE SUITE OF THE JOINED TREE e951e56436013465cdcf95d1cb4cffe9c58770a9 (co-final-product-441-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33863, 'skipped': 59, 'xfailed': 16} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py::feature_survey_pending; next/tests/unit/co_final_product_273_breaks.json; next/tests/unit/co_final_product_441_breaks.json"
+ },
+ {
+  "id": "ORCH-2307",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not built: after descope at a fast route's frame decision, a request filed again before the next bare run of the feature command is queued, and the queue's sentence names a command that repeats the sentence; the bare command closes the cycle and names the request, which then starts. The base answers the same behind blocked.feature's descope. The rider with two ways: J/for-leftovers/rider-orch-2307-descope-then-the-request-filed-again-at-once-is-queued.txt. THE WHOLE SUITE OF THE JOINED TREE e951e56436013465cdcf95d1cb4cffe9c58770a9 (co-final-product-441-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33863, 'skipped': 59, 'xfailed': 16} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py; the sentences of state/requests.py::fast_route_amend_check, state/packets.py::_SPEC_GAP_LINES and rewrite/spec/topics/human-stops.md"
+ },
+ {
+  "id": "ORCH-2308",
+  "outcome": "left-for-builder",
+  "what_was_done": "The run's process, for the notes of the close-out's rounds: the second fixer built over the first confirmer's two stops; the first fixer edited a file off the round's lines, wrote three landed tables again whole and changed landed rows beyond old and new; eleven detached starts; one file written into the session's scratchpad. THE WHOLE SUITE OF THE JOINED TREE e951e56436013465cdcf95d1cb4cffe9c58770a9 (co-final-product-441-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33863, 'skipped': 59, 'xfailed': 16} failed 0.",
+  "where": "the run wf_5aaac3f5-979 of round co-final-product-441 (process; no product line)"
+ }
+]
