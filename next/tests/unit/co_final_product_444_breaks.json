@@ -1,0 +1,13 @@
+[
+ {
+  "id": "cfp444-bar-amp-read",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+  "old": "    piped = seg.joiner in (\"|\", \"&\")",
+  "new": "    piped = seg.joiner == \"|\"",
+  "tests": [
+   "tests/unit/test_co_final_product_444_round.py::test_the_bar_ampersand_spellings_are_refused",
+   "tests/unit/test_co_final_product_426_round.py::test_a_download_behind_the_bar_ampersand_is_refused"
+  ],
+  "why": "A pipe written `|&` reaches the rule as the joiner `&` (ORCH-716), and the rule reads it as it reads the plain bar: a reader that takes the bar-ampersand back off the pipe passes the download piped by the bar-ampersand into a shell, and the refusal tests turn red."
+ }
+]

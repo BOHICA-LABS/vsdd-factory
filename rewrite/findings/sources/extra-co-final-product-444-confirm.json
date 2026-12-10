@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-444-C1-1",
+  "origin": "co-final-product-444, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py::_stdin_shell_kinds; rewrite/spec/topics/merge-guard-limit.md",
+  "problem": "The fix caused this. The line `piped = seg.joiner in (\"|\", \"&\")` reads every segment that follows the joiner `&` as piped. The reader gives that joiner to the command after a background `&` as well as to the command after `|&`; measured with the mark's reader, `sleep 1 & sh`, `x &\\nsh` and `x & bash -i` all carry the joiner `&`. So a shell that reads its standard input behind a background job, with nothing fed into it, is now refused whole. `echo typed-426 & sh` exits 0 on the base 61f9f6db and exits 10 with merge-guard/opaque_stdin on the mark 6a550796, for both callers, at the project root and in the story worktree. On both trees `echo typed-426; sh` passes, and a bare shell alone is not refused. The two-inputs arm (`inputs = ... + (1 if piped else 0)`) now also counts a plain here-document into a shell behind a background `&` as two inputs; this was read in the code, not played. The page lists only `by a pipe`, and the comment above the line says only `|&`; neither says this. The 7,985 recorded commands, read with the mark's own reader, hold 0 such commands, and no shipped plugin file types one, so it is not on the path of ordinary use.",
+  "proposed_resolution": "Within the round's lines: in rewrite/spec/topics/merge-guard-limit.md, add to the sentence that lists the feeds, as a limit of over-refusal and not as a promise, that a shell reading its standard input behind a `&` is refused as one behind a pipe. The reason: the reader gives the command after `|&` and the command after a background `&` the same joiner `&`, and the rule cannot tell them apart. Say the same in the comment above `piped = ...` in rules/merge_guard.py::_stdin_shell_kinds. Add a strict expected failure in next/tests/unit/test_co_final_product_444_round.py (xfail strict=True, its reason naming this id and the reader) asserting that `echo typed-426 & sh` passes with exit 0 for both callers. It turns red when the reader is cured. The cure that tells the two apart is the reader's: hooks/shell.py giving `|&` the joiner `|`, the first form of ORCH-716. That file is off this round's lines and is left to the package that owns the reader.",
+  "packages": ["H5", "H3"],
+  "on_slice_path": false
+ }
+]

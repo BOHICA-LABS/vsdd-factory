@@ -33,7 +33,7 @@
  {
   "id": "cfp426-stdin-pipe-arm",
   "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
-  "old": "    piped = seg.joiner == \"|\"",
+  "old": "    piped = seg.joiner in (\"|\", \"&\")",
   "new": "    piped = False",
   "tests": [
    "tests/unit/test_co_final_product_426_round.py::test_every_listed_spelling_is_refused"
