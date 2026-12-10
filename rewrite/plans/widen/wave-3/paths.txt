@@ -10466,3 +10466,9 @@ co-final-product-433  hunk next/tests/unit/co_final_product_85_breaks.json
 # co-final-spec-35, TWO PATH LINES OWED ONLY IF THE ORCHESTRATING SESSION RULES WAY (i) OF report/word-asked-after-the-report.txt (the words levelled by the report's fork, with the paragraph on fed shells moved word for word to a page of its own for the room): the new page and its registration. Nothing of either name stands on the stack's top (looked at 22:54 on 2026-12-09); the lint takes a page registered in registry.d as it takes one of registry.toml.
 co-final-spec-35  own  rewrite/spec/topics/bash-destructive-fed-shells.md
 co-final-spec-35  own  rewrite/spec/registry.d/co-final-spec-35.toml
+
+# co-final-product-434, ONE PATH LINE OWED (the report of round co-final-product-434, 2026-12-09): the round's fixers wrote the page that owns the fact,
+# rewrite/spec/commands/status.md (its checks list names the row `release`), and the page stands on no line of the unit: unit.sh scope prints
+# OUTSIDE rewrite/spec/commands/status.md and exits 1. Nobody holds the page (U/.orch/sweeps/holders_of.py at 22:14 on 2026-12-09); it holds 9,110 bytes on
+# the last mark and 8,708 on the base and on the stack's top, of the lint's 16,384. Owed under every way that keeps the page's hunk in the unit.
+co-final-product-434  hunk rewrite/spec/commands/status.md

@@ -1,0 +1,74 @@
+[
+ {
+  "id": "ORCH-2030",
+  "outcome": "fixed",
+  "what_was_done": "THE CLAUSE OF USER ROW 126, WAY (b). For every caller a Bash command that writes a file by a relative path behind a move to a directory the command's own text does not name (a substitution, a backtick, a name the command gave no literal value, a tilde spelling, a glob, a brace, an arithmetic word, a default expansion, a relative directory while the command itself sets CDPATH) is refused with write-scopes/unread_move and one sentence that names the two ways out, the file's absolute path or a move by a literal directory, each judged as before. The walk keeps the record of such a move: it ends with its subshell and at a later move by a literal directory only where that move's own joiner is none, a semicolon, a newline or && (never ||, a pipe or the background), every segment from it to the judged one is joined by &&, and every reading of its word is an absolute directory that exists; it stands again behind cd -, popd and a bare cd. MEASURED BY THE REPORT ON THE PASS'S LAST MARK AND ON BOTH LAYS: no cell the base refuses is allowed (the 41 forms, the kept own grid of 1,426 cells, the kept 303 grid of 15,728 cells); every moved cell is refused by the clause and by no other check (own grid 281 newly and 21 joined, 303 grid 184 and 56); the rider's 263 and 224 cells refused again; of the 7,985 recorded commands (23,955 cells, every ask answered) none answers otherwise than on the base; the printed text is the base's wherever code and tags are. The second fixer's build over the first confirmer's three askings is ruled in by the orchestrating session's word of 21:11 on 2026-12-09 (ORCH-2209). THE ONE INDEPENDENT LOOK CONFIRMED the sealed tree by its own run (U/.check/co-final-product-424-look/); the seal's record rides the commit (rewrite/findings/outcomes/co-final-product-424-seal.json). THE WHOLE SUITE OF THE JOINED TREE 571b0005471e79ee7c393a785bf17b4f94518723 (co-final-product-424-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33296, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py; next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py; rewrite/spec/rules/write-scopes.md; rewrite/spec/topics/information-walls.md; next/tests/unit/test_co_final_product_424_round.py; next/tests/unit/co_final_product_424_breaks.json; next/tests/hooks/test_walls_write_shell.py; next/tests/hooks/test_writes.py"
+ },
+ {
+  "id": "co-final-product-424-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "A loop over directories the text names is judged as before the clause: a for header's literal words are readings of the record, and the walk pushes one entry for every loop opener (a for or select header, while, until, an arithmetic for, the loops a function header folds), so each done closes its own loop: the four nested forms, L1 to L4 and N1 to N4 answer as the base for the six callers; a header whose list is a glob stays refused. The pop and the function-header branch are each held by a row (the second by the tests-only repair); the docstring of ::_opened_loops says where its count differs from the level's. After 1.0, tests' strength and words (the rider): the interior assertion and the docstring of test_a_function_headers_folded_loop_closes_itself. THE WHOLE SUITE OF THE JOINED TREE 571b0005471e79ee7c393a785bf17b4f94518723 (co-final-product-424-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33296, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (::_Walk.annotate, ::_opened_loops); next/tests/unit/test_co_final_product_424_round.py; next/tests/unit/co_final_product_424_breaks.json"
+ },
+ {
+  "id": "co-final-product-424-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The table off the unit's lines keeps its bytes but the one field the ruling names: next/tests/hooks/git_directory_door_breaks.json holds the landed row GD6 with its `old` alone anchored again (a path line of the unit since 16:34 on 2026-12-09); confirmed by the first round's second confirmer; the table whole: 36 of 36 held. THE WHOLE SUITE OF THE JOINED TREE 571b0005471e79ee7c393a785bf17b4f94518723 (co-final-product-424-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33296, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/hooks/git_directory_door_breaks.json"
+ },
+ {
+  "id": "co-final-product-424-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The re-anchored row that measured a crash measures its rule again (confirmed by the first round's second confirmer); the three on-lines tables whole by the breaks tool on the pass's last mark: 84 of 84, 28 of 28 and 124 of 124 held. THE WHOLE SUITE OF THE JOINED TREE 571b0005471e79ee7c393a785bf17b4f94518723 (co-final-product-424-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33296, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/tests/unit/co_final_product_303_breaks.json; next/tests/unit/co_final_product_357_breaks.json; next/tests/hooks/fix_shell_variable_targets_breaks.json"
+ },
+ {
+  "id": "co-final-product-424-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "The write rule's page names the clause's code in its closed list in a wording of equal length that cuts no fact: rewrite/spec/rules/write-scopes.md stands at 16,382 of the lint's 16,384 bytes on every tree; what the clause does not read is named on the limits page (term (2) of the director's answer on USER row 126, the one case of its reading). THE WHOLE SUITE OF THE JOINED TREE 571b0005471e79ee7c393a785bf17b4f94518723 (co-final-product-424-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33296, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/rules/write-scopes.md; rewrite/spec/topics/information-walls.md"
+ },
+ {
+  "id": "co-final-product-424-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "THE FORBIDDEN CELL OF THE FIRST ROUND IS CLOSED: ::_grow_moves and its call stand at the base's bytes, the header's words are read beside the readings the threading gives the name and never in their place, and `for d in src; do d=.factory; cd \"$d\" && echo x >> holdout/HS-001.md; done` with its subshell twin answers as the base for the six callers, both ways, at both places. The body rule is built (the record is raised where the loop's body assigns the name and no literal of that assignment reaches the move). The limits page and the docstrings say what it reads and name as NOT READ, a limit and not a promise, by a reading of the code, a value the body gives the name by read, printf -v, mapfile, getopts, a default expansion or arithmetic (words alone); the row that measured a crash measures the rule (the tests-only repair). THE WHOLE SUITE OF THE JOINED TREE 571b0005471e79ee7c393a785bf17b4f94518723 (co-final-product-424-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33296, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (::_unread_record, ::_loop_body_assigned); rewrite/spec/topics/information-walls.md; next/tests/unit/test_co_final_product_424_round.py; next/tests/unit/co_final_product_424_breaks.json"
+ },
+ {
+  "id": "co-final-product-424-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "A word of export, declare, typeset, readonly or local counts as an assignment only where it holds `=`: `export CDPATH; cd src && make > build.log` answers as the base; the declare -p branch left; the page, the comment, the docstrings and the round file's words name the CDPATH forms that are read and the three that are not (printf -v, read, a default expansion). THE WHOLE SUITE OF THE JOINED TREE 571b0005471e79ee7c393a785bf17b4f94518723 (co-final-product-424-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33296, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (::_assigned_names, ::_unread_record's docstring); rewrite/spec/topics/information-walls.md; next/tests/unit/test_co_final_product_424_round.py"
+ },
+ {
+  "id": "co-final-product-424-r2-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "Part (1), the page against the product: the two forms the entry names (a prefix assignment on a command, or an assignment inside a subshell, in the body of a loop whose header gives the name a literal) are refused by the clause on the sealed tree in all 24 cells and both ways of asking where the base allows them (measured by the report word for word); by the orchestrating session's word they STAY REFUSED and the limits page says so in the sentence on a for header's words; named in the line to the director under term (4) of its answer on USER row 126: BY THE DIRECTOR'S READING OF 22:23 ON 2026-12-09 they are no stop in that term's sense and the seal is not held by them; the owner's entry names both with an example and what is written in their place, and the refusal for them is the clause's one sentence, each of its two ways answering on the sealed commit exactly as on the pushed trunk (24 of 24 answers each: the report's play of 22:25). Part (2), the line that updates every enclosing loop's set and that no test holds, is not built: tests' strength where the product is right, after 1.0 or with forms granted later (the rider in the join folder's after-1-0/). THE WHOLE SUITE OF THE JOINED TREE 571b0005471e79ee7c393a785bf17b4f94518723 (co-final-product-424-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33296, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/topics/information-walls.md; next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (docstrings of ::_unread_record, ::_loop_body_assigned)"
+ },
+ {
+  "id": "co-final-product-424-r2-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "PROCESS, no change of the product: a play of the recorded commands through the kept probe writes the runner's caller marker into the proof projects the commands name (ORCH-2210 holds the whole of it: 74,148 files on 2026-12-09 by three plays). The cure is kept: U/.check/co-final-product-424-r2-report/tools/probe_rec.py with tools/child.sh (the marker under the play's own root; the proof cache bound read-only): the way for every later play of recorded commands. THE WHOLE SUITE OF THE JOINED TREE 571b0005471e79ee7c393a785bf17b4f94518723 (co-final-product-424-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33296, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "U/.check/co-final-product-424-r2-report/tools/probe_rec.py; U/.check/co-final-product-424-r2-report/tools/child.sh"
+ },
+ {
+  "id": "ORCH-2172",
+  "outcome": "left-for-builder",
+  "what_was_done": "PROCESS, the unit's first run: a confirmer measured a moved control, filed it as an ordinary entry with a way to build, and the next fixer built that way, which made the forbidden cell the ruled pass closed. The ruled pass's notes carry the rule in every pass (a stop is returned and is never an ordinary open entry). THE WHOLE SUITE OF THE JOINED TREE 571b0005471e79ee7c393a785bf17b4f94518723 (co-final-product-424-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33296, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "R/rewrite/plans/widen/launch/co-final-product-424-r2.json (the notes); U/.orch/co-final-product-424-join/r2/ruling-r2.txt"
+ },
+ {
+  "id": "ORCH-2209",
+  "outcome": "left-for-builder",
+  "what_was_done": "PROCESS, the ruled pass: its second fixer built over three askings of its first confirmer (forms outside the granted 41); ruled in as it stands by the orchestrating session's word of 21:11 on 2026-12-09 after the report measured the kept sets equal on the pass's first and last mark; what the build made outside them (24 cells refused by the clause) is said on the limits page and to the director. For later generators: a confirmer's cure that names forms outside the granted set is an asking, and the second fixer returns such an entry. THE WHOLE SUITE OF THE JOINED TREE 571b0005471e79ee7c393a785bf17b4f94518723 (co-final-product-424-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33296, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "U/.orch/co-final-product-424-join/r2/word-given-by-the-orchestrating-session-after-the-r2-report.txt; U/.orch/co-final-product-424-join/r2-report/README-report-r2.txt"
+ },
+ {
+  "id": "ORCH-2210",
+  "outcome": "left-for-builder",
+  "what_was_done": "PROCESS: three plays of the recorded commands wrote 74,148 caller-marker files into 20 rehearsal projects of the proof cache on 2026-12-09 (none of them this report's; nothing is removed there by an agent); the kept pair of the report is the way for any later play (point (8) of the word). THE WHOLE SUITE OF THE JOINED TREE 571b0005471e79ee7c393a785bf17b4f94518723 (co-final-product-424-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33296, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "U/.check/co-final-product-424-r2-report/out/markers-earlier-plays-left-in-the-proof-projects.txt; U/.check/co-final-product-424-r2-report/tools/"
+ }
+]
