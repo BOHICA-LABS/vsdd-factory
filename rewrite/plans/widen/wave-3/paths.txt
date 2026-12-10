@@ -10595,3 +10595,21 @@ co-final-product-449  hunk next/tests/unit/test_co_final_product_431_round.py
 co-final-product-449  hunk next/tests/unit/test_fix_orch_2182_measure_mark.py
 co-final-product-449  hunk next/tests/unit/fix_orch_2182_measure_mark_breaks.json
 co-final-product-449  hunk rewrite/spec/rules/read-walls.md
+
+# The round co-final-product-451 (2026-12-10; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-451  own  rewrite/findings/outcomes/co-final-product-451*.json
+co-final-product-451  own  next/tests/unit/test_co_final_product_451_round.py
+co-final-product-451  own  next/tests/unit/co_final_product_451_breaks.json
+co-final-product-451  hunk next/plugins/vsdd-factory/py/vsdd/state/claims.py
+co-final-product-451  hunk next/plugins/vsdd-factory/py/vsdd/state/checkpoint.py
+co-final-product-451  hunk next/plugins/vsdd-factory/py/vsdd/gates/release.py
+
+# The round co-final-product-455 (2026-12-10; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-455  own  rewrite/findings/outcomes/co-final-product-455*.json
+co-final-product-455  own  next/tests/unit/test_co_final_product_455_round.py
+co-final-product-455  own  next/tests/unit/co_final_product_455_breaks.json
+co-final-product-455  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py
+co-final-product-455  hunk next/tests/unit/test_co_final_product_428_round.py
+co-final-product-455  hunk next/tests/unit/co_final_product_428_breaks.json
