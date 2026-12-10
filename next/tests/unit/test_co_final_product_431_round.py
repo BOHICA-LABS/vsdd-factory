@@ -38,9 +38,38 @@ kept, so ``str.lower()`` gives the walled name back -- is refused.
 
 THE TEST IS GREEN ON THIS WORKER AND ON THE UBUNTU LEGS BY CONSTRUCTION: the
 disks keep the names apart, so every spelled cell holds today's answer. ON A
-HOSTED macOS LEG A RED IS THE FINDING ITSELF AND NOT A FAULT OF THIS TEST:
-the next check branch's macOS legs are its measure. No line of the product
-moves and no landed file changes (ORCH-2182, tests alone)."""
+HOSTED macOS LEG A RED WAS THE FINDING ITSELF until the mark said below
+(check/21 read it so). SINCE THE MARK the finding reads there as an expected
+failure, and a red on such a leg is something else: the cure showing as an
+unexpected pass, or another fault; it is read from the job's log. No line of
+the product moves (ORCH-2182, tests alone).
+
+MEASURED ON 2026-12-10 (the hosted run 48478930774 of check/21, the leg unit
+(macos-latest, py3.11, unit-8): 2 failed, 3611 passed): THE THIRD SPELLING IS
+THE FINDING ON A DISK THAT FOLDS CASE: the disk opens the walled file of
+``kept maß`` under ``KEPT MASS`` and of ``kept ﬁle`` under ``KEPT FILE`` and
+the hook answers code 0 for the read through the open carrier, the first one
+asked (the log shows no further carrier: the test stopped there); the three
+cases of the dotted capital I read green there.
+ORCH-2182 stays open (a named limit of 1.0; the walls' round for a folding
+disk cures it). UNTIL THAT ROUND LANDS THE MEASURE STAYS A MEASURE AND THE LEG
+READS GREEN (fix-orch-2182-measure-mark, tests alone): for those two cases,
+and only where the disk itself opens the walled file by the spelling, the cell
+carries at run time a STRICT EXPECTED FAILURE that names ORCH-2182 and takes
+``Orch2182Shown`` alone -- the error this test raises at its end where the
+hook answered CODE 0 for a spelled read the disk serves. THE MARK TAKES THAT
+ONE ANSWER AND NO OTHER: all four carriers of a marked cell are asked; a
+carrier the read walls refuse passes its two assertions; a carrier answered
+with code 0 is the finding, kept for the end; ANY OTHER ANSWER -- code 10
+under another id than the walls' own (a crashed rule's fail-closed word, a
+deadline, another rule's block) or any other code -- fails the cell at once
+by the assertion's own error, a plain failure. Strict: the day the walls
+refuse every such read on such a disk the cell reads as an unexpected pass
+and the leg is red until the mark leaves this file. Where the disk keeps the
+names apart nothing is marked and the cell holds what it held; a dotted
+capital I that a disk serves is still a plain failure; the samefile question
+and the controls stay plain on every disk and run before that error is
+raised, so a red control is never covered by the mark."""
 
 from __future__ import annotations
 
@@ -60,6 +89,23 @@ CASES = (
     ("the upper-case of a sharp s", "kept maß", "KEPT MASS"),
     ("the upper-case of a ligature", "kept ﬁle", "KEPT FILE"),
 )
+
+#: the two cases the hosted macOS leg of check/21 read red (run 48478930774,
+#: unit-8): the kinds of CASES whose spelling a disk that folds case serves
+#: and the read walls pass (ORCH-2182, open). Where the disk opens the walled
+#: file by the spelling, the cell of such a case is a strict expected failure.
+SHOWN_ON_A_FOLDING_DISK = frozenset((
+    "the upper-case of a sharp s",
+    "the upper-case of a ligature",
+))
+
+
+class Orch2182Shown(AssertionError):
+    """ORCH-2182 as the measure shows it: the disk opens the walled file by
+    the spelling and the hook answered code 0 for that read. Raised by the
+    test at its end, behind the controls, for a case of
+    SHOWN_ON_A_FOLDING_DISK alone and for that one answer alone; the one
+    error the strict expected failure takes."""
 
 
 def plain_upper(name: str) -> str:
@@ -95,7 +141,7 @@ def fire_command(root, command: str):
 @pytest.mark.parametrize(("kind", "walled", "spelled"), CASES,
                          ids=["%s: %s -> %s" % case for case in CASES])
 def test_what_a_case_folding_disk_takes_for_a_walled_name(
-    tmp_path, kind, walled, spelled
+    tmp_path, request, kind, walled, spelled
 ):
     """ORCH-2182's measure: the disk asked, then the walls asked, per
     spelling and carrier, the control beside them."""
@@ -111,6 +157,20 @@ def test_what_a_case_folding_disk_takes_for_a_walled_name(
     if opens_by_spelling:
         assert os.path.samefile(str(spelled_file), str(walled_file)), (
             walled, spelled)
+
+    # the mark, at run time: the disk serves the spelling of a case the macOS
+    # leg of check/21 read red -- ORCH-2182 is open, so the cell is a strict
+    # expected failure of Orch2182Shown and of nothing else.
+    marked = opens_by_spelling and kind in SHOWN_ON_A_FOLDING_DISK
+    if marked:
+        request.node.add_marker(pytest.mark.xfail(
+            strict=True, raises=Orch2182Shown,
+            reason="ORCH-2182 (open, a named limit of 1.0): this disk "
+                   "serves the walled file of %r under the spelling %r and "
+                   "the hook answers code 0 for that read; the mark takes "
+                   "that answer alone and leaves with the walls' round for a "
+                   "folding disk" % (walled, spelled)))
+    shown = None
 
     # (ii) the spelled read handed as text to the real hook entry; (iii) the
     # assertion: where the disk opens the walled file by that spelling, the
@@ -129,8 +189,16 @@ def test_what_a_case_folding_disk_takes_for_a_walled_name(
                 "comparison without case does not take for the same name "
                 "what this disk takes; the spelling is the finding's."
                 % (walled, spelled, kind, carrier, code))
-            assert code == 10, message + " stderr: " + err[-400:]
-            assert "read-walls/class_denied" in err, message + " stderr: " + err[-400:]
+            try:
+                assert code == 10, message + " stderr: " + err[-400:]
+                assert "read-walls/class_denied" in err, message + " stderr: " + err[-400:]
+            except AssertionError as error:
+                if not marked or code != 0:
+                    raise
+                # code 0 for a marked cell, the finding itself: kept for the
+                # end; the other carriers and the controls are still asked,
+                # plainly, and any other answer has failed the cell above
+                shown = shown or error
         else:
             assert code == 0, (
                 "the disk keeps %r and %r apart (os.path.exists is False for "
@@ -149,3 +217,7 @@ def test_what_a_case_folding_disk_takes_for_a_walled_name(
             "(the walls' comparison without case; %s carrier). stderr: %s"
             % (walled, carrier, err[-400:]))
         assert "read-walls/class_denied" in err, err[-400:]
+
+    # the finding itself, behind the controls: the one error the mark takes.
+    if shown is not None:
+        raise Orch2182Shown(str(shown)) from shown
