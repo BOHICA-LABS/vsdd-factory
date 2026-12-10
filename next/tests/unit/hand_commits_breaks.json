@@ -325,7 +325,7 @@
  {
   "id": "h8-section-cut",
   "file": "next/plugins/vsdd-factory/methods/review-story-diff.md",
-  "old": "## Commits made by hand\n\nAn item `hand:<12 hex>` names a commit that reached the branch outside the factory. Its patch is the path the task gives with the item, else the file `hand.<12 hex>.patch` in the folder of the diff patch. Read it against the contracts of the modules it touches and report each defect as a finding.\nIts `coverage` entry is `checked` only when you read the patch: `not_checkable` and `skipped` leave it open for a person.\nWhen the commit changes behaviour a contract fixes, or adds behaviour no contract covers, stop: `blocked`, kind `spec_gap`, naming the commit and the contract; no other stop of this method has that kind.\n\n",
+  "old": "## Commits made by hand\n\nAn item `hand:<12 hex>` names a commit that reached the branch outside the factory. Its patch is the path the task gives with the item, else the file `hand.<12 hex>.patch` in the folder of the diff patch. Read it against the contracts of the modules it touches and report each defect as a finding. Where the patch deletes, renames, moves or skips a test, say so as a finding.\nIts `coverage` entry is `checked` only when you read the patch: `not_checkable` and `skipped` leave it open for a person.\nWhen the commit changes behaviour a contract fixes, or adds behaviour no contract covers, stop: `blocked`, kind `spec_gap`, naming the commit and the contract; no other stop of this method has that kind.\n\n",
   "new": "",
   "tests": [
    "tests/lint/test_hand_commits_methods.py::test_the_same_words_in_the_three_files"

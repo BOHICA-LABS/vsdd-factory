@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-456-C2-1",
+  "origin": "co-final-product-456, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/topics/verdicts.md (the bullet at lines 89-92, inside the list that `What the tool rebuilds` leads with 'with these inputs:', lines 75-121; the sentence at lines 131-132)",
+  "problem": "Caused by the fix of co-final-product-456-C1-2 (b), which followed the place that finding proposed. The story's two sentences now stand as a bullet in the list of `What the tool rebuilds` that line 75 leads with '... with these inputs:'. That list holds the inputs the tool replays converge() over: A pass, Items to account for, Disputes and claims, Rulings, Waivers, The cap. The reviewer's reading of the base tests is not an input of the rebuild, so the bullet reads as if the tool's verdict took the base tests in. The sentence after the list is now untrue: 'The conformance fixtures hold one case for each input above, and one in which a builder echoes a reviewer's method ([[packaging:tests-conformance]])' (lines 131-132). next/tests/conformance/cases/ (r01 to r36) holds no case for this bullet.",
+  "proposed_resolution": "Words alone. Take the two sentences out of the list, with their words unchanged and without the bullet's '- '. Put them as a paragraph of their own, either directly after the list's last bullet ('The cap', before 'The replay does not stop at the first pass ...') or after the perimeters' paragraph (before '- A **review record**'). In next/tests/unit/test_co_final_product_456_round.py::test_the_verdicts_page_says_the_plain_words, keep the pair assertion. Add one assertion: in the whitespace-joined text, the story's pair does not stand between 'with these inputs:' and 'The replay does not stop'. Add a row to next/tests/unit/co_final_product_456_breaks.json that puts the pair back into the list, measured held by run_breaks.py. Re-anchor cf456-verdicts-story-sentence-cut (old and new alone).",
+  "packages": ["gates"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-456-C2-2",
+  "origin": "co-final-product-456, confirmation",
+  "severity": "minor",
+  "where": "rewrite/findings/outcomes/co-final-product-456.json (ORCH-2291: what_was_done and where; ORCH-2278: what_was_done)",
+  "problem": "Caused by the fix. For C1-4 this pass rewrote ORCH-2291's what_was_done, but left the page sentence as it stood before this pass's re-scope. The record still says 'rewrite/spec/topics/verdicts.md gained one sentence where the page says what a story's review accounts for: 'where the diff deletes, renames, moves or skips a test of the story's base, the reviewer says so as a finding: the reviewer is asked, no gate is, and a review that misses the removal is stopped by nothing.'', and its `where` says 'the paragraph after the perimeters table'. Neither stands on the page now (verdicts.md lines 89-92). Its words FOR THE OWNER'S ENTRY AND THE NAMED LIMIT H92 say 'no gate asks it; and a review that misses the removal is stopped by nothing' with no scope. The page now scopes them behind the red gate's first freeze, so the owner's entry and the page would not say the same plain thing (the director's term (2) on USER row 173). ORCH-2278's what_was_done likewise quotes the hand sentence's 'director's sentence' with no scope, while the page now carries the scope sentence.",
+  "proposed_resolution": "Records alone; no product line moves. Amend ORCH-2291's and ORCH-2278's what_was_done and where in rewrite/findings/outcomes/co-final-product-456.json. Quote the two page sentences as they stand at the seal: the story's sentences in their place, and the Team use pair. Give the words for the owner's entry and H92 with the page's own scope: behind the red gate's first freeze for a story, and at any time for a hand commit outside a story once co-final-product-456-C1-2 (c) is settled. Check that the file parses as a JSON array (python3 -B).",
+  "packages": ["gates"],
+  "on_slice_path": false
+ }
+]

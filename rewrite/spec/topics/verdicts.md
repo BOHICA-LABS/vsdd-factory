@@ -39,6 +39,11 @@ workflow and the table gives the perimeter (a method cannot: `security-review` s
 a failed round has no review record). Loops are read by workflow and subject: two loops that must not share
 claims carry different subjects.
 
+The story's reviewer also reads the tests of the story's base: where the diff deletes, renames, moves or
+skips one, the reviewer says so as a finding. Behind the red gate's first freeze ([[command:gate-red]]
+refuses a removal by the tests step) the reviewer is asked, no gate is, and a review that misses the
+removal is stopped by nothing.
+
 - A **review record** is a `done` record that carries a `pass`, whose `method` is a review method of the
   row and whose stored `agent_type` is that owner. A record that fails either is not a review record, so a
   builder that returns a clean review, under its own method or a reviewer's, changes nothing. Per run, loop,
@@ -150,4 +155,6 @@ counts: F-ITEMS in [[table:flag-story-checks]].
 
 Not on the thin slice path. Each hand commit in a perimeter's range is one more item a review must
 account for, `hand:<12 hex>`, given with the path of its patch, and only `checked` counts for it:
-T-ITEMS in [[table:team-delivery-checks]].
+T-ITEMS in [[table:team-delivery-checks]]. Where the commit's patch deletes, renames, moves or skips
+a test, the reviewer says so as a finding. A commit made by hand outside a story meets no red gate:
+the reviewer is asked, no gate is, and a review that misses the removal is stopped by nothing.

@@ -1,0 +1,14 @@
+[
+ {
+  "id": "co-final-product-456-C1-2",
+  "outcome": "not-fixed",
+  "what_was_done": "Parts (a) and (b) are fixed. Part (c) is not properly fixed, and the re-scope stands without a recorded word. (a) The story's sentences now read 'The story's reviewer also reads the tests of the story's base: where the diff deletes, renames, moves or skips one, the reviewer says so as a finding. Behind the red gate's first freeze ([[command:gate-red]] refuses a removal by the tests step) the reviewer is asked, no gate is, and a review that misses the removal is stopped by nothing.' (rewrite/spec/topics/verdicts.md lines 89-92). That agrees with rewrite/spec/commands/gate-red.md (Removal, lines 47-93). (b) The lead no longer says 'accounts for'. Breaks measured in a git-archive export of refs/widen/co-final-product-456/last (809dd321), through the queue: putting back the old unscoped wording fails test_the_verdicts_page_says_the_plain_words, and so does putting back the old lead. (c) The hand sentence of `Team use` (lines 157-160) took the story's scope word for word. That scope fits only a hand commit on a story's branch. T-ITEMS (rewrite/spec/tables/team-delivery-checks.toml line 90) also makes a hand commit an item 'at the wave and release perimeters, in each round whose range holds the commit', where there is no red gate and no tests step. That is the case the director's answer on USER row 170 names under WHAT IT COSTS: 'a hand commit outside a story that takes a test away passes when the reviewer misses it'. For it, the page's plain words now stand only under a scope that does not apply, and the parenthesis reads as if some gate read the removal. C1-2's resolution asked for the orchestrating session's word before the director's plain words were re-scoped. co-final-product-456-2.json takes the round task's text as that word, and no word is recorded.",
+  "where": "rewrite/spec/topics/verdicts.md (Team use, lines 157-160)"
+ },
+ {
+  "id": "co-final-product-456-C1-3",
+  "outcome": "not-fixed",
+  "what_was_done": "Unchanged, as the finding's own resolution asks: no word moved and nothing was built. next/plugins/vsdd-factory/methods/review-story-diff.md is the same blob in 005a6744 and 809dd321. Step 1 still ends with the unconditional 'Where the diff deletes, renames, moves or skips a test of the story's base, say so as a finding.', while `## Feature flags` (flag-off, flag-removed) allows such moves and F-STATES requires one. The question to the director is posed in rewrite/findings/outcomes/co-final-product-456-2.json and has no answer. That record also writes 'THE RULED READING, recorded meanwhile: every such move is said as a finding ... with severity shaped by step 5'. That is the fixer's reading, not a ruling of the director. The finding stays with the director, through the orchestrating session's row.",
+  "where": "next/plugins/vsdd-factory/methods/review-story-diff.md (step 1, line 12)"
+ }
+]

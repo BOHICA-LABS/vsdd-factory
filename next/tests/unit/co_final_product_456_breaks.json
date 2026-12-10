@@ -1,0 +1,92 @@
+[
+ {
+  "id": "cf456-hand-duty-story-cut",
+  "file": "next/plugins/vsdd-factory/methods/review-story-diff.md",
+  "old": "Read it against the contracts of the modules it touches and report each defect as a finding. Where the patch deletes, renames, moves or skips a test, say so as a finding.",
+  "new": "Read it against the contracts of the modules it touches and report each defect as a finding.",
+  "tests": [
+   "tests/unit/test_co_final_product_456_round.py::test_the_hand_duty_names_a_taken_away_test_in_three_methods"
+  ],
+  "why": "ORCH-2278: without the clause the hand item's duty in the story's review does not ask whether the patch takes a test away; the round's test must fail"
+ },
+ {
+  "id": "cf456-hand-duty-wave-cut",
+  "file": "next/plugins/vsdd-factory/methods/review-wave.md",
+  "old": "Read it against the contracts of the modules it touches and report each defect as a finding. Where the patch deletes, renames, moves or skips a test, say so as a finding.",
+  "new": "Read it against the contracts of the modules it touches and report each defect as a finding.",
+  "tests": [
+   "tests/unit/test_co_final_product_456_round.py::test_the_hand_duty_names_a_taken_away_test_in_three_methods"
+  ],
+  "why": "ORCH-2278: the wave's reviewer reads a hand commit that reaches the integration branch with no story's gate behind it; without the clause no item names the taken-away test; the round's test must fail"
+ },
+ {
+  "id": "cf456-hand-duty-system-cut",
+  "file": "next/plugins/vsdd-factory/methods/review-system.md",
+  "old": "Read it against the contracts of the modules it touches and report each defect as a finding. Where the patch deletes, renames, moves or skips a test, say so as a finding.",
+  "new": "Read it against the contracts of the modules it touches and report each defect as a finding.",
+  "tests": [
+   "tests/unit/test_co_final_product_456_round.py::test_the_hand_duty_names_a_taken_away_test_in_three_methods"
+  ],
+  "why": "ORCH-2278: the clause stands alike in the three reviewer methods; a cut in the system's review must fail the round's test as the other two do"
+ },
+ {
+  "id": "cf456-story-review-step1-cut",
+  "file": "next/plugins/vsdd-factory/methods/review-story-diff.md",
+  "old": "and a key the format does not know is a finding. Where the diff deletes, renames, moves or skips a test of the story's base, say so as a finding.",
+  "new": "and a key the format does not know is a finding.",
+  "tests": [
+   "tests/unit/test_co_final_product_456_round.py::test_the_story_review_names_a_base_test_taken_away"
+  ],
+  "why": "ORCH-2291: without the clause the story's own review is not asked about a test of the story's base that the diff takes away or skips, and no gate asks it either; the round's test must fail"
+ },
+ {
+  "id": "cf456-verdicts-hand-sentence-cut",
+  "file": "rewrite/spec/topics/verdicts.md",
+  "old": " Where the commit's patch deletes, renames, moves or skips\na test, the reviewer says so as a finding. A commit made by hand outside a story meets no red gate:\nthe reviewer is asked, no gate is, and a review that misses the removal is stopped by nothing.",
+  "new": "",
+  "tests": [
+   "tests/unit/test_co_final_product_456_round.py::test_the_verdicts_page_says_the_plain_words"
+  ],
+  "why": "ORCH-2278: the verdicts page's hand-item sentence must say, in plain words, that the reviewer is asked and no gate is; the round's test must fail"
+ },
+ {
+  "id": "cf456-verdicts-story-sentence-cut",
+  "file": "rewrite/spec/topics/verdicts.md",
+  "old": "The story's reviewer also reads the tests of the story's base: where the diff deletes, renames, moves or\nskips one, the reviewer says so as a finding. Behind the red gate's first freeze ([[command:gate-red]]\nrefuses a removal by the tests step) the reviewer is asked, no gate is, and a review that misses the\nremoval is stopped by nothing.",
+  "new": "",
+  "tests": [
+   "tests/unit/test_co_final_product_456_round.py::test_the_verdicts_page_says_the_plain_words"
+  ],
+  "why": "ORCH-2291: the verdicts page's story-review sentence must say, in plain words, what a story's review accounts for and that no gate asks it; the round's test must fail"
+ },
+ {
+  "id": "cf456-hand-duty-gate-word",
+  "file": "next/plugins/vsdd-factory/methods/review-story-diff.md",
+  "old": "Where the patch deletes, renames, moves or skips a test, say so as a finding.",
+  "new": "Where the patch deletes, renames, moves or skips a test, the gate refuses until you say so as a finding.",
+  "tests": [
+   "tests/unit/test_co_final_product_456_round.py::test_the_clauses_speak_as_the_reviewers_duty_and_no_gate"
+  ],
+  "why": "The director's term (7) on USER row 170: the clause is the reviewer's duty and no gate answers otherwise; a wording that reads as a gate's refusal must fail the round's test"
+ },
+ {
+  "id": "cf456-verdicts-hand-gate-promise",
+  "file": "rewrite/spec/topics/verdicts.md",
+  "old": "the reviewer says so as a finding. A commit made by hand outside a story meets no red gate:\nthe reviewer is asked, no gate is, and a review that misses the removal is stopped by nothing.",
+  "new": "the reviewer says so as a finding, and the wave gate refuses the commit.",
+  "tests": [
+   "tests/unit/test_co_final_product_456_round.py::test_the_verdicts_page_says_the_plain_words"
+  ],
+  "why": "co-final-product-456-C1-1, the confirmation's measured variant: the hand sentence's plain words carried by no sentence beside the clause, and a gate promised in the reviewer's duty sentence (the director's term (7) on USER row 170); the round's test must fail"
+ },
+ {
+  "id": "cf456-story-clause-twice",
+  "file": "next/plugins/vsdd-factory/methods/review-story-diff.md",
+  "old": "4. Per claim, read the code: `resolved`, `not_resolved` or `withdrawn`.",
+  "new": "4. Per claim, read the code: `resolved`, `not_resolved` or `withdrawn`. Where the diff deletes, renames, moves or skips a test of the story's base, say so as a finding.",
+  "tests": [
+   "tests/unit/test_co_final_product_456_round.py::test_the_story_review_names_a_base_test_taken_away"
+  ],
+  "why": "co-final-product-456-C1-1: the story clause stands exactly once in the method; a second telling on step 4's line must fail the round's test"
+ }
+]
