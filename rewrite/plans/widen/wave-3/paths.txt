@@ -10749,3 +10749,9 @@ co-final-spec-37  hunk rewrite/spec/packaging/proof-team.md
 co-final-spec-37  hunk rewrite/spec/topics/git-wall.md
 co-final-spec-37  hunk rewrite/spec/commands/survey.md
 co-final-spec-37  hunk rewrite/spec/packaging/ci.md
+
+# co-final-product-455, ONE PATH LINE OWED (the fork that took the round's report, 2026-12-10): the round's first fixer wrote three lines into rewrite/spec/workflows/verify.md (the sentence on the run typed again); the unit tool's scope check names the page OUTSIDE; its one other holder by a path line is co-final-product-428, stacked (level 28); spec call 37 passes this page to call 38 for this round.
+co-final-product-455  hunk rewrite/spec/workflows/verify.md
+
+# co-final-product-449 (2026-12-10): by the orchestrating session's ruling on the round's report (R1) the round retires ONE row of the landed table of co-final-product-416 (cfp416-r2-the-whole-lowering-turned-per-character: its break is rescued by the round's cure) and its own table takes the row's subject; the round's lines are widened to that table for that one row.
+co-final-product-449  hunk next/tests/unit/co_final_product_416_breaks.json
