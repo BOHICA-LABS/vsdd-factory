@@ -81,6 +81,18 @@ cannot read (`vsdd.state.surveys.feature.members_without_baseline` raises `Basel
 `StoreError`) is answered `the members' baselines cannot be read: <fault>`, no flow named
 (co-final-product-429-C1-1).
 
+At a hub whose members hold their baselines and where no specification decision stands, the refusal
+and `vsdd status` name two true steps, not one: the route's own step — the `synthesize` stage,
+`run /vsdd-factory:multi stage=synthesize`, whose run holds the amendment the hub's next work owes,
+where the `synthesize` row (`vsdd.gates.hubdue.synthesize`) holds, a member the `repo` of no
+`active` subsystem, and the route's next row where it does not — and the split's
+`run /vsdd-factory:brief`, because the split's mandate is an approved `spec` decision choosing
+`topology=split` and none stands. The brief flow is the walk that builds one, every step of the
+walk accepted when typed (`vsdd new brief`, `vsdd checkpoint brief`, `vsdd decide brief approve`,
+then the `spec` survey, whose close opens the decision, and `vsdd decide spec approve
+topology=split`); behind that approval the split runs. A person who owes the hub the amendment
+follows the route's stage, and a person who wants the members split begins at the brief flow.
+
 A new member: `git init -b <branches.integration> repos/<name>`, a first empty commit, the member's
 exclude line in the hub's `.git/info/exclude`; then one append of all the new `[[repo]]` entries,
 written under `flush.lock` the way the toolchain write is measured: the new text parses to the old

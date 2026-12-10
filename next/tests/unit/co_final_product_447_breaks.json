@@ -1,0 +1,12 @@
+[
+ {
+  "id": "c447-open-decision-remedy-loses-topology",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+  "old": "raise _Refused(_M4 + \"vsdd decide spec approve topology=split\")",
+  "new": "raise _Refused(_M4 + \"vsdd decide spec approve\")",
+  "tests": [
+   "tests/unit/test_co_final_product_447_round.py::test_the_brief_walk_leads_from_the_splits_refusal_to_the_split"
+  ],
+  "why": "co-final-product-447-C1-1: the walk's tail refusal loses the topology key the page names, and the walk test's last-mile assertion — the split ends `vsdd decide spec approve topology=split` after the real close opens the decision — fails under it"
+ }
+]
