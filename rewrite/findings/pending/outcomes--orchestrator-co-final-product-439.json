@@ -1,0 +1,140 @@
+[
+ {
+  "id": "ORCH-2029",
+  "outcome": "fixed",
+  "what_was_done": "THE MESSAGE FORM PASSES FOR COMMANDS NAMED ONE BY ONE, AND NOTHING NEAR IT DOES. The here-document rule's refusal is given back for ONE form: the substitution $(cat <<'WORD' ... WORD ... ) as the whole value, inside one pair of double quotes, of the message option of git commit (-m, --message) or of the body option (--body) of gh pr create, gh pr edit, gh issue create, gh issue comment and gh pr comment (the five host commands stand in delivery/host.py::MESSAGE_FORM_COMMANDS). SINCE THE THIRD PASS (co-final-product-439-r3) THE OPENER'S LINE IS READ BY A POSITIVE GRAMMAR OF THE WHOLE LINE: hooks/shell.py::_message_form_opener matches one anchored pattern for each command and option word (seven; ::_message_form_patterns) from the line's first character to its last: blanks or tabs or none, the command's words, then middle words that are each a plain word, one double-quoted value that holds no double quote, dollar sign, backquote or backslash, or one single-quoted value, then the command's own option word, a run of blanks or, behind a long option, one equals sign, the opening double quote, the opener and the line's end; ::_heredoc_grammar_line, called and not a byte of it moved, is folded over the lines before that line: where one of them leaves the grammar or a quote stands open behind the last, there is no form. The end word stands alone on its line; the next line begins with the closing parenthesis and quote, behind them a blank, a tab, `;`, `|`, `&` or the line's end; the text holds no other `<<`, the body no lone `<<`; ::_heredoc_typed_alone gives the form back only for the opener-inside-a-substitution reason at the form's own line. THE REPORT'S MEASURE (the kept tools of the earlier reports; base aba1d0f2 against the mark 034e8e03): of the 2,211 kept frame cells three move from refused to passed (q5-message-form for its three callers), of the worlds' 48 cells three (c1-2-the-same-message-through-a-here-document), of the 21,815 recorded-command cells none; nothing moves from passed to refused; against the second pass's mark eab5fb29 no cell of the 24,074 moves, by exit, by codes and by the answer's words; on the lay over the stack's top 551197c3 the same six cells move and no other. HISTORY: the first round held the middle of the line to plain characters; the second pass opened it for a quoted title and tied the form to its command by a split of the line into words, which its confirmer returned as a stop (a separator word in the head, a quote left open); the third pass is the director's way (a) on USER row 176. LEFT FOR A TESTS PASS: co-final-product-439-r3-C1-1 and co-final-product-439-r3-C1-2. THE WHOLE SUITE OF THE JOINED TREE 4dd4eace39cb5b4550d5948f495f3dc6d5362ea3 (co-final-product-439-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 34191, 'skipped': 59, 'xfailed': 17} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py (::_message_form_read, ::_message_form_opener, ::_message_form_patterns, ::_message_form_programs, _MESSAGE_FORM_SUBSTITUTION, _MESSAGE_FORM_MIDDLE_WORD, the heal of ::_heredoc_typed_alone); next/plugins/vsdd-factory/py/vsdd/delivery/host.py (MESSAGE_FORM_COMMANDS); next/tests/unit/test_co_final_product_439_round.py; next/tests/unit/co_final_product_439_breaks.json; next/tests/unit/test_co_final_product_375_round.py (::test_the_message_form_passes, ::test_the_message_form_bodies_are_the_bodies); rewrite/spec/topics/merge-guard-limit.md"
+ },
+ {
+  "id": "ORCH-2191",
+  "outcome": "fixed",
+  "what_was_done": "WORLD (1) OF USER ROW 161, CURED IN ITS SENTENCE. The refusal names the multiplication only where the shift's own two characters are the typed text's only `<<` (rules/merge_guard.py::_shift_is_the_only_left, which reads the reader's public ::heredoc_lone_opens): the shift alone, whose multiplication passes (kept row way-q12-the-shift-as-a-multiplication). Where an arithmetic span stands before a here-document the reader names the span's own reason (`an arithmetic span before a <<`) and the sentence names the Write tool, the command's own file option and the span in a Bash call of its own; the multiplication beside its document, which stays refused (kept row way-arithmetic-form-the-shift-as-a-multiplication-beside-its-document, refused on the base, the mark, the top and the lay), is no longer printed as its cure. Since the third pass a test asserts that the shift alone is told the multiplication exactly once (co-final-product-439-C2-1). THE WHOLE SUITE OF THE JOINED TREE 4dd4eace39cb5b4550d5948f495f3dc6d5362ea3 (co-final-product-439-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 34191, 'skipped': 59, 'xfailed': 17} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (::_heredoc_grammar_block, ::_shift_is_the_only_left, _HEREDOC_ARITHMETIC_FIX, _HEREDOC_SPAN_CALL_FIX, _HEREDOC_SPAN_CALL_PLAIN_FIX, _HEREDOC_FILE_FIX); next/plugins/vsdd-factory/py/vsdd/hooks/shell.py (the three returns of ::_heredoc_grammar_line for an arithmetic span, made in the first round; ::heredoc_lone_opens); next/tests/unit/test_co_final_product_439_round.py (::test_the_multiplication_is_named_for_its_own_span, ::test_the_arithmetic_span_reason_is_the_shifts); next/tests/unit/test_co_final_product_375_round.py; rewrite/spec/topics/merge-guard-limit.md"
+ },
+ {
+  "id": "co-final-product-375-r2-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "THE ARM'S SENTENCES, WHAT WAS LEFT OF THE ENTRY. The message kind is read from the option the substitution is the value of (rules/merge_guard.py::_heredoc_message_option: -m, --message, --body, -b, a short bundle that ends in the message letter, an attached value behind --message= and --body= alone): WORLD (2) OF USER ROW 161 IS CURED IN ITS SENTENCE: a commit with -am and the message through a here-document stays refused and is told the one form that works there, the text itself inside one pair of quotes behind -m (kept row short-bundle-am-message-form on the lay; the way passes: way-message-in-quotes-three-paragraphs). Each span the grammar reads nowhere names the file ways, the command's own file option among them; the page says it. The third pass added the row for the file-option clause (cfp375-r2-file-option-clause) and typed the attached-title cell of ::test_the_message_kind_is_the_options_own to the entry's letter, still expecting the file ways. THE WHOLE SUITE OF THE JOINED TREE 4dd4eace39cb5b4550d5948f495f3dc6d5362ea3 (co-final-product-439-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 34191, 'skipped': 59, 'xfailed': 17} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (::_heredoc_message_option, ::_message_option_word, ::_message_option_value_begins, the sentences); next/tests/unit/test_co_final_product_439_round.py (::test_the_message_kind_is_the_options_own, ::test_the_span_marks_name_the_file_ways); next/tests/unit/co_final_product_439_breaks.json; rewrite/spec/topics/merge-guard-limit.md"
+ },
+ {
+  "id": "co-final-product-375-r3-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "WORLD (3) OF USER ROW 161 STAYS, AND IS A NAMED LIMIT OF THE ORCHESTRATING SESSION'S HAND AT THE STACKING. A commit message typed inside one pair of single quotes that holds a backquoted git push is refused as on the base: merge-guard/push_to_guarded for the main session, and bash-git/family_not_granted beside it for the implementer and the test writer (kept row c1-2-quoted-message-with-a-backticked-note: equal on the base, the mark, the top and the lay). The first round built a gate in the merge guard that read the typed text's quotes; both its confirmers read it wider than a shell, and the second pass took it out whole on the ruling (H2) of 01:59 on 2026-12-10: rules/merge_guard.py::_segment walks every inner as on the base, and by syntax tree the guard's walk equals the base's. WHAT THE UNIT GIVES THAT WORLD: the same message through the here-document form passes again for all three callers (kept row c1-2-the-same-message-through-a-here-document), and the message from a file by -F passes as before. The record rewrite/findings/outcomes/co-final-product-439.json says `fixed` for this entry and that the quoted message exits 0: untrue of the tree since the second pass (named, without editing it, in co-final-product-439-r3.json under co-final-product-439-r2-C1-4). The reader's second round takes the quoted spelling ((N5) of the ruling of the third pass); its twin in the commit rule is co-final-product-439-C1-4. THE WHOLE SUITE OF THE JOINED TREE 4dd4eace39cb5b4550d5948f495f3dc6d5362ea3 (co-final-product-439-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 34191, 'skipped': 59, 'xfailed': 17} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (::_segment, ::_walk_inner, ::_spanned: the base's reading); next/tests/hooks/test_merge_guard.py (::test_commit_message_punctuation_is_message_text holds the refusal)"
+ },
+ {
+  "id": "co-final-product-375-r3-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "The break row the record of co-final-product-375 lacked stands in that unit's landed table: cfp375-r3-typed-alone-double-quote (the double-quote condition of the rule of the typed text alone), red by tests/unit/test_co_final_product_375_round.py::test_the_typed_text_alone_reads_each_form. The table holds 29 rows (27 on the base; none left, none changed). THE WHOLE SUITE OF THE JOINED TREE 4dd4eace39cb5b4550d5948f495f3dc6d5362ea3 (co-final-product-439-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 34191, 'skipped': 59, 'xfailed': 17} failed 0.",
+  "where": "next/tests/unit/co_final_product_375_breaks.json"
+ },
+ {
+  "id": "co-final-product-439-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "THE GATE IS OUT (the first confirmer's major: the merge guard's gate and span matcher read quotes otherwise than the reader). By the ruling (H2) on the second pass rules/merge_guard.py::_typed_span_single_quoted, ::_inner_is_quoted_text and the gate's branch of ::_segment are taken out, and ::_segment walks every inner as on the base; no reading of quotes by a walk of the guard's own or by a search of the typed text is left in the file. The report of the third pass reads the guard's file equal to the second pass's mark byte for byte (sha256 85e26526be2f...). What the gate was built for stays open: co-final-product-375-r3-C1-2. THE WHOLE SUITE OF THE JOINED TREE 4dd4eace39cb5b4550d5948f495f3dc6d5362ea3 (co-final-product-439-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 34191, 'skipped': 59, 'xfailed': 17} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py; next/tests/hooks/test_merge_guard.py (::test_commit_message_punctuation_is_message_text)"
+ },
+ {
+  "id": "co-final-product-439-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The heal gives the form back only for its own reason and line, and the closer's tail is read: ::_heredoc_typed_alone returns the grammar's reason unless it is the opener-inside-a-substitution reason at the form's own opener line; of the line that closes the substitution only the two characters `)\"` are the form's, and what stands behind them is walked through the three views like any other line (::test_the_heal_is_bound_to_the_openers_own_reason, ::test_the_closers_tail_is_walked_like_any_other_line). SINCE THE THIRD PASS the row of the reason's binding (cfp439-heal-reason-line) is out of the round's table and no test tells the binding from its absence: co-final-product-439-r3-C1-1, condition (7). THE WHOLE SUITE OF THE JOINED TREE 4dd4eace39cb5b4550d5948f495f3dc6d5362ea3 (co-final-product-439-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 34191, 'skipped': 59, 'xfailed': 17} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py (::_heredoc_typed_alone, ::_message_form_read's answer); next/tests/unit/test_co_final_product_439_round.py"
+ },
+ {
+  "id": "co-final-product-439-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The landed cells the first levelling dropped are kept beside the new ones: the unterminated first cell of tests/hooks/test_merge_guard.py::test_commit_message_punctuation_is_message_text is asserted refused with the here-document's code through the real hook, beside the form's passing cell; the frame message-form of the 375 round's refused frames is replaced by the pass row ::test_the_message_form_bodies_are_the_bodies (the round's five commands ride in the form's body as data). THE WHOLE SUITE OF THE JOINED TREE 4dd4eace39cb5b4550d5948f495f3dc6d5362ea3 (co-final-product-439-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 34191, 'skipped': 59, 'xfailed': 17} failed 0.",
+  "where": "next/tests/hooks/test_merge_guard.py; next/tests/unit/test_co_final_product_375_round.py"
+ },
+ {
+  "id": "co-final-product-439-C1-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "REACHED NO FIXER; NOT THIS UNIT'S MAKING AND NOT ITS FILE (equal on the base and on every tree the report played). rules/bash_git.py reads a backquoted span inside a single-quoted commit message as a push: the implementer and the test writer are refused with bash-git/family_not_granted for the quoted message of world (3). Round co-final-product-355 holds the file. Its rider stands in the join folder's for-leftovers/ (rider-co-final-product-439-c1-4-...) and is placed at this unit's stacking; it is built with the merge guard's twin (co-final-product-375-r3-C1-2) where the reader says how a word was typed. THE WHOLE SUITE OF THE JOINED TREE 4dd4eace39cb5b4550d5948f495f3dc6d5362ea3 (co-final-product-439-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 34191, 'skipped': 59, 'xfailed': 17} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py; next/tests/hooks/test_rules_bash_git.py"
+ },
+ {
+  "id": "co-final-product-439-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "The span's call is a sentence of its own (_HEREDOC_SPAN_CALL_FIX), printed for the arithmetic span and the span marks alone, not for every file-ways reason (the assignment substitution of the kept row q19 prints no span call). Since the third pass ::test_the_multiplication_is_named_for_its_own_span asserts that the shift alone is told the multiplication exactly once, with the row cfp439-shift-span-call. THE WHOLE SUITE OF THE JOINED TREE 4dd4eace39cb5b4550d5948f495f3dc6d5362ea3 (co-final-product-439-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 34191, 'skipped': 59, 'xfailed': 17} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (_HEREDOC_SPAN_CALL_FIX, _HEREDOC_SPAN_CALL_PLAIN_FIX, ::_heredoc_grammar_block); next/tests/unit/test_co_final_product_439_round.py; next/tests/unit/co_final_product_439_breaks.json"
+ },
+ {
+  "id": "co-final-product-439-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "The helper the gate left without a caller is gone with it: rules/merge_guard.py::_outside_single_quotes, its test and its row cfp439-span-quote-walk are out (the ruling (H2) on the second pass); no row guards a path the product does not take. THE WHOLE SUITE OF THE JOINED TREE 4dd4eace39cb5b4550d5948f495f3dc6d5362ea3 (co-final-product-439-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 34191, 'skipped': 59, 'xfailed': 17} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py; next/tests/unit/test_co_final_product_439_round.py; next/tests/unit/co_final_product_439_breaks.json"
+ },
+ {
+  "id": "co-final-product-439-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "The unused assignment in ::test_the_message_form_pairs_as_the_shells_pair is deleted; the linter's default rules read clean over the files the unit changed. THE WHOLE SUITE OF THE JOINED TREE 4dd4eace39cb5b4550d5948f495f3dc6d5362ea3 (co-final-product-439-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 34191, 'skipped': 59, 'xfailed': 17} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_439_round.py"
+ },
+ {
+  "id": "co-final-product-439-C2-4",
+  "outcome": "fixed",
+  "what_was_done": "The merge guard reads the reader by public names alone: the import of _span_substitution_quoted left with the gate, and the reading of shell._HEREDOC_GRAMMAR_LONE is the reader's new public ::heredoc_lone_opens. The report reads no underscore name of the reader in the guard on the mark (the kept ast_cmp.py). THE WHOLE SUITE OF THE JOINED TREE 4dd4eace39cb5b4550d5948f495f3dc6d5362ea3 (co-final-product-439-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 34191, 'skipped': 59, 'xfailed': 17} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (::_shift_is_the_only_left, the imports); next/plugins/vsdd-factory/py/vsdd/hooks/shell.py (::heredoc_lone_opens)"
+ },
+ {
+  "id": "ORCH-2256",
+  "outcome": "fixed",
+  "what_was_done": "TESTS ALONE: the 92 landed tests that asserted the here-document's refusal for the message form's spelling answer each cell's own rule again, and four cells more (the here-document parameter of the advise test and of the off test, the row w20 for two callers): tests/hooks/test_fix_session_link_attribution.py (::test_the_grid_over_the_line_grammar computes every expectation from the page's sentence again) and tests/hooks/test_fix_shell_interior_quoting.py. Read from the commit before the levelling and measured on the tree. The third pass took the one untrue sentence out of the docstring of ::test_where_no_line_end_is_made_the_line_passes (co-final-product-439-r2-C1-2); no assertion moved. THE WHOLE SUITE OF THE JOINED TREE 4dd4eace39cb5b4550d5948f495f3dc6d5362ea3 (co-final-product-439-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 34191, 'skipped': 59, 'xfailed': 17} failed 0.",
+  "where": "next/tests/hooks/test_fix_session_link_attribution.py; next/tests/hooks/test_fix_shell_interior_quoting.py"
+ },
+ {
+  "id": "ORCH-2257",
+  "outcome": "fixed",
+  "what_was_done": "The five host commands of the ruled list stand in the host module as one table (delivery/host.py::MESSAGE_FORM_COMMANDS) and the reader takes them from there by the public name, behind a lazy import; hooks/shell.py spells the host tool's name nowhere and the landed pin tests/hooks/test_rules_bash_hunks.py::test_tool_named_once is green with not a byte of it moved. THE WHOLE SUITE OF THE JOINED TREE 4dd4eace39cb5b4550d5948f495f3dc6d5362ea3 (co-final-product-439-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 34191, 'skipped': 59, 'xfailed': 17} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/host.py (MESSAGE_FORM_COMMANDS); next/plugins/vsdd-factory/py/vsdd/hooks/shell.py (::_message_form_programs)"
+ },
+ {
+  "id": "co-final-product-439-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "THE STOP OF THE SECOND PASS'S CONFIRMER, CURED BY THE SAME BUILD AS ORCH-2029: a separator standing as its own word in the head of the opener's line (two ampersands and the word true), a quote the head leaves open, and a quote left open by a line before it hand the form to no text any more: the whole line matches one anchored pattern or there is no form, and the grammar's own line reader is folded over the lines before it. The three near misses of (N2) are typed once each to the ruling's letter and asserted at the reader and through the real hook (::test_the_third_pass_near_misses_at_the_reader_and_the_hook: refused with merge-guard/opaque_heredoc). THE WHOLE SUITE OF THE JOINED TREE 4dd4eace39cb5b4550d5948f495f3dc6d5362ea3 (co-final-product-439-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 34191, 'skipped': 59, 'xfailed': 17} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py (::_message_form_read, ::_message_form_opener, ::_message_form_patterns); next/tests/unit/test_co_final_product_439_round.py; next/tests/unit/co_final_product_439_breaks.json (cfp439-form-middle-separator, cfp439-form-fold-open-quote, cfp439-form-quote-closes)"
+ },
+ {
+  "id": "co-final-product-439-r2-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Words alone: the untrue sentence left the docstring of tests/hooks/test_fix_session_link_attribution.py::test_where_no_line_end_is_made_the_line_passes (the w20 spelling is the message form's own and passes as its attribution reading answers); no assertion moved; the hunk stands at line 716, apart from round co-final-product-355's hunks (lines 380 to 420 of that file), as the ruling beside that round asks. THE WHOLE SUITE OF THE JOINED TREE 4dd4eace39cb5b4550d5948f495f3dc6d5362ea3 (co-final-product-439-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 34191, 'skipped': 59, 'xfailed': 17} failed 0.",
+  "where": "next/tests/hooks/test_fix_session_link_attribution.py"
+ },
+ {
+  "id": "co-final-product-439-r2-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The row cfp439-message-form-read holds by the forms refused and not by a raise: its break is `healed = None` with the four-name unpacking unchanged. THE WHOLE SUITE OF THE JOINED TREE 4dd4eace39cb5b4550d5948f495f3dc6d5362ea3 (co-final-product-439-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 34191, 'skipped': 59, 'xfailed': 17} failed 0.",
+  "where": "next/tests/unit/co_final_product_439_breaks.json"
+ },
+ {
+  "id": "co-final-product-439-r2-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "Record alone: rewrite/findings/outcomes/co-final-product-439-r3.json names, without editing an earlier record, the two sentences of the earlier records that are untrue of the tree behind the third pass (the first round's `exits 0 ... for all three callers` for the quoted message of world (3); the first round's second record on two functions that are gone). THE WHOLE SUITE OF THE JOINED TREE 4dd4eace39cb5b4550d5948f495f3dc6d5362ea3 (co-final-product-439-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 34191, 'skipped': 59, 'xfailed': 17} failed 0.",
+  "where": "rewrite/findings/outcomes/co-final-product-439-r3.json"
+ },
+ {
+  "id": "co-final-product-439-r2-C1-5",
+  "outcome": "fixed",
+  "what_was_done": "The name heredoc_lone_opens stands in the list __all__ of hooks/shell.py. THE WHOLE SUITE OF THE JOINED TREE 4dd4eace39cb5b4550d5948f495f3dc6d5362ea3 (co-final-product-439-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 34191, 'skipped': 59, 'xfailed': 17} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py (__all__)"
+ },
+ {
+  "id": "co-final-product-439-r3-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "TESTS' STRENGTH; THE CODE IS RIGHT. The third pass's confirmer broke seven conditions of the opener line's grammar and of the heal, each alone, and no test of the two round files turned red: the line-start anchor; the double-quoted middle word's exclusion of the dollar sign and of the double quote; the single-quoted word's exclusion of the single quote; the equals sign behind a long option alone; the runs of blanks; the heal's binding to the reason. The report read each condition in the code against (G2), (N6) and (G3) of the ruling: each is built as worded. The report broke each by hand in a scratch export of the mark, one line a break through the queue: no test of the round's file or of the form's three tests in the 375 round file turns red for any of the seven (nine breaks: the runs of blanks are three), while the four conditions the confirmer says are held each turn a test red. The table lost the row cfp439-heal-reason-line on the ground that the pattern makes its break impossible, which is untrue: the break applies; it is its test that no longer tells. One near miss a condition needs the orchestrating session's word on forms first ((N2) of the pass named three and no more): the rider is written and NOT PLACED (for-leftovers/rider-NOT-PLACED-until-the-forms-are-ruled-co-final-product-439-r3-c1-1-...). THE WHOLE SUITE OF THE JOINED TREE 4dd4eace39cb5b4550d5948f495f3dc6d5362ea3 (co-final-product-439-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 34191, 'skipped': 59, 'xfailed': 17} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py (::_message_form_opener, ::_message_form_patterns, _MESSAGE_FORM_MIDDLE_WORD, the heal of ::_heredoc_typed_alone); next/tests/unit/test_co_final_product_439_round.py; next/tests/unit/co_final_product_439_breaks.json"
+ },
+ {
+  "id": "co-final-product-439-r3-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "A COST, NOTHING PASSES BY IT. Each of the seven opener patterns begins with a doubled run of blanks or tabs (`[ \\t]*[ \\t]*`), so a failing match on a line that begins with a long run of blanks is quadratic in the run; the patterns are also built anew for every line. The reader is asked only for a text the grammar already refuses, and the text stays refused. THE REPORT'S OWN MEASURE (Python's re alone, the patterns read from the mark; one call of the reader): 0.0095 s at 1,000 blanks, 0.61 s at 8,000, 2.58 s at 16,000, 9.59 s at 32,000 (tabs about half as slow again); the hook's four-second deadline is passed at about 20,700 blanks on one line (4.02 s measured at 20,667) and at about 16,500 tabs; with the one doubled run taken out the same match takes 0.0006 s at 32,000. Past the deadline a person reads `the merge-guard rule was still running when its 4 s deadline passed; the rules after it did not run` with the remedy to set the rule's quarantine and report the fault: the call is still refused, with words that send the reader after a fault of the plugin and not after the here-document. A rider for the close-out: one doubled run taken out, the patterns built once. THE WHOLE SUITE OF THE JOINED TREE 4dd4eace39cb5b4550d5948f495f3dc6d5362ea3 (co-final-product-439-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 34191, 'skipped': 59, 'xfailed': 17} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py (::_message_form_patterns, ::_message_form_opener)"
+ },
+ {
+  "id": "co-final-product-439-r3-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "ANOTHER UNIT'S TEST, TESTS ALONE (ORCH-2365). In the confirmer's line one landed test read red once and green alone: tests/hooks/test_fix_holdout_git_wall.py::test_the_upstream_reader_answers_the_call_s_keys_the_multi_merge_and_the_spellings (`destination path ... c9302 already exists and is not an empty directory`). Three helpers of that file name a clone's folder by a text's hash modulo 9,999 (lines 996, 1056, 1114): the hash is seeded anew in every process, so two texts of one test meet on one folder name about once in several hundred runs. The file is fix-holdout-git-wall's, the unit changed no byte of it, and it is the top's on the lay. A rider for a tests pass: the folders named by a counter. THE WHOLE SUITE OF THE JOINED TREE 4dd4eace39cb5b4550d5948f495f3dc6d5362ea3 (co-final-product-439-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 34191, 'skipped': 59, 'xfailed': 17} failed 0.",
+  "where": "next/tests/hooks/test_fix_holdout_git_wall.py (the three helpers named with_config)"
+ }
+]
