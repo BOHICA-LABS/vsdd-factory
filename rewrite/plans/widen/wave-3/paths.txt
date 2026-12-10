@@ -10822,3 +10822,42 @@ co-final-product-461  hunk next/tests/unit/co_final_product_444_breaks.json
 co-final-product-461  hunk next/tests/unit/test_co_final_product_426_round.py
 co-final-product-461  hunk next/tests/unit/co_final_product_426_breaks.json
 co-final-product-461  hunk rewrite/spec/topics/merge-guard-limit.md
+
+# The round co-final-product-450 (2026-12-10; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-450  own  rewrite/findings/outcomes/co-final-product-450*.json
+co-final-product-450  own  next/tests/unit/test_co_final_product_450_round.py
+co-final-product-450  own  next/tests/unit/co_final_product_450_breaks.json
+co-final-product-450  hunk next/plugins/vsdd-factory/py/vsdd/hooks/writes.py
+co-final-product-450  hunk next/tests/hooks/test_fix_shell_variable_targets.py
+co-final-product-450  hunk next/tests/hooks/fix_shell_variable_targets_breaks.json
+
+# The round co-final-product-462 (2026-12-10; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+# BUT, RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-450: this round changes next/plugins/vsdd-factory/py/vsdd/hooks/writes.py in the lines its notes name and no other; whichever is joined second is replayed over the other.
+co-final-product-462  own  rewrite/findings/outcomes/co-final-product-462*.json
+co-final-product-462  own  next/tests/unit/test_co_final_product_462_round.py
+co-final-product-462  own  next/tests/unit/co_final_product_462_breaks.json
+co-final-product-462  hunk next/plugins/vsdd-factory/py/vsdd/hooks/writes.py
+co-final-product-462  hunk next/tests/hooks/test_writes.py
+co-final-product-462  hunk next/tests/unit/test_co_final_product_425_round.py
+co-final-product-462  hunk next/tests/unit/co_final_product_425_breaks.json
+co-final-product-462  hunk next/tests/unit/co_final_product_357_breaks.json
+co-final-product-462  hunk next/tests/unit/test_co_final_product_445_round.py
+co-final-product-462  hunk next/tests/unit/co_final_product_445_breaks.json
+
+# The round co-final-product-463 (2026-12-10; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-463  own  rewrite/findings/outcomes/co-final-product-463*.json
+co-final-product-463  own  next/tests/unit/test_co_final_product_463_round.py
+co-final-product-463  own  next/tests/unit/co_final_product_463_breaks.json
+co-final-product-463  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py
+co-final-product-463  hunk next/plugins/vsdd-factory/py/vsdd/state/requests.py
+co-final-product-463  hunk next/plugins/vsdd-factory/py/vsdd/state/packets.py
+co-final-product-463  hunk rewrite/spec/commands/decide.md
+co-final-product-463  hunk next/tests/unit/test_co_final_product_441_round.py
+co-final-product-463  hunk next/tests/unit/co_final_product_441_breaks.json
+co-final-product-463  hunk next/tests/unit/test_fix_persons_word.py
+co-final-product-463  hunk next/tests/unit/fix_persons_word_breaks.json
+co-final-product-463  hunk next/tests/unit/fix_feature_dead_end_breaks.json
+co-final-product-463  hunk next/tests/unit/fix_frame_descope_pr_breaks.json
