@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-449-C2-1",
+    "origin": "co-final-product-449, confirmation",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/co-final-product-449.json (the ORCH-2255 entry)",
+    "problem": "Caused by the second pass, which changed the tree and left the ORCH-2255 entry as round 1 wrote it. Six statements of the entry are no longer true of the tree at d76e9cf0. (1) It names ::_walled_spike among the nine places that 'keep their bytes'; the second pass changed it to fold both sides. (2) It says ::_walled_pairings 'folds the walled worktree's own path once more'; it now gives the path's lower and, where they differ, the fold beside it. (3) It quotes the page clause as 'compared without case by the walls' own fold (NFC, then casefold)' and gives 12,961 bytes; the clause now reads otherwise, and the page holds 13,162 bytes. (4) It says the round's table has 'two rows, each measured red: 2 held'; the table has five rows, 5 held. (5) It calls the four landed rows 'honored'; the row cfp416-r2-the-whole-lowering-turned-per-character is not held (breaks tool, 3 of 4). (6) It says the walled name typed whole is 'a reading that any single-sided revert leaves passing'; measured, the witness is refused under every single-sided revert. The second-pass record co-final-product-449-2.json corrects some of this only for the C1 ids, so the ledger's text for ORCH-2255 misleads a reader.",
+    "proposed_resolution": "Rewrite the what_was_done of the ORCH-2255 entry in rewrite/findings/outcomes/co-final-product-449.json to describe the tree as it stands. Cover: the three changed functions (::_walled_spike, ::_walled_pairings, ::_mention_hit) and the new ::_mention_hit_by_fold; the page clause as it reads now, with 13,162 bytes; the round's table at five rows, 5 held; the 416 row as not held and waiting for the orchestrating session's ruling; and the witness as measured. Keep the measure figures of M1 and M2 as they were. Then check that the file parses as a JSON array.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  }
+]

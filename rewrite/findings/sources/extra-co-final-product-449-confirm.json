@@ -1,0 +1,52 @@
+[
+  {
+    "id": "co-final-product-449-C1-1",
+    "origin": "co-final-product-449, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py::_mention_hit (the fold fallback into ::_mention_hit_by_fold); next/tests/unit/co_final_product_431_breaks.json; next/tests/unit/co_final_product_416_breaks.json",
+    "problem": "A STOP UNDER THE ROUND'S RULINGS: a row of a landed table is weakened. Caused by this fix. Two landed rows of tables outside this round's lines still have an anchor that stands once, but they no longer hold on the mark. They were measured in a scratch export of each tree, through the queue. (1) co_final_product_431_breaks.json row orch-2182-mention-comparison-without-case (`    lowered = text.lower()` -> `    lowered = text`). On base 530daad0 it is HELD: 5 failed in test_co_final_product_431_round.py::test_what_a_case_folding_disk_takes_for_a_walled_name. On the mark 3a1d7368 it is NOT HELD: 5 passed. (2) co_final_product_416_breaks.json row cfp416-r2-the-whole-lowering-turned-per-character. On the base it is HELD: 1 failed in test_co_final_product_416_round.py::test_a_walled_worktree_whose_name_ends_in_sigma_is_refused. On the mark it is NOT HELD: 1 passed. The cause: the fold pass runs for every text whose fold differs from itself, which means any text holding one capital letter. It re-decides every text the base scan's lowering misses, so a break of the base scan's lowering is caught by the fold pass. The guarded line then has no test that fails for it. The fixer's record says these four landed rows are 'honored'. Two of them are only standing.",
+    "proposed_resolution": "The confirmer proposes no build, because this is a stop: the orchestrating session rules, and no second fixer builds over it. Two shapes for the ruling. (a) One scan over the fold: the base scan's text leaves ::_mention_hit, which moves the anchors of the 416 and 431 rows. Their owners re-anchor those rows (old and new only; ids, why and tests stand). (b) Both scans stay. This round's own table gains a row that breaks the base lowering and the fold pass together, so the lowering is measured again, and the owners of the two rows rule them stale. Their why texts are false on this tree. Whichever shape is ruled, both tables are run whole by the breaks tool at the round's return: every row held.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-449-C1-2",
+    "origin": "co-final-product-449, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py::_walled_pairings with ::_mention_hit and ::_mention_hit_by_fold",
+    "problem": "A STOP UNDER THE ROUND'S RULINGS: a wall weaker than its base. Caused by this fix. This was read from the code and checked against standard-library facts; it was NOT played through the hook, because the rulings forbid a seat's own spelling of a walled name. The walled prefix is folded whole: paths._folded composes it by NFC, then casefolds it. The command text is folded one character at a time in ::_mention_hit_by_fold, so it is never NFC-composed. The base scan compares the lowered text against the folded prefix. Instance (i): a walled worktree whose path, as paths.walled_roots gives it (the ledger carrier, or realpath of a listing), holds a decomposed sequence such as `e` + U+0301. HFS+ stores names that way, and Linux keeps whatever was created. On the base, prefix = the lowered path, still decomposed, and the path typed as stored is a mention. On the mark, prefix = the NFC form (U+00E9). The base scan misses it, and the fold scan's pieces stay `e`,U+0301 and miss it too. B2 then passes the read in the carriers only B2 judges: python3 -c open(...), os.listdir and here-document bodies. Checked: NFC('e\\u0301') is '\\u00e9', and the per-character fold is ['0x65','0x301']. Instance (ii): a walled name holding a Cherokee letter, typed in capitals. str.lower() gives small letters on both sides on the base, so it is a match there. On the mark, casefold maps small letters to capitals, so the prefix is in capitals. The base scan compares small text against capitals, and the `if folded == text: return None` guard ends the scan for a text that is all capitals. Checked: casefold of U+13A0 is itself; its lower is U+AB70, and the fold of that is U+13A0. The page now says the comparison is 'by the walls' own fold (NFC, then casefold)'. The text side is not composed.",
+    "proposed_resolution": "The confirmer proposes no build, because this is a stop: the orchestrating session rules, and decides whether a case of a kept set is made to measure it. For the ruling, two shapes keep every answer the base gave. (a) ::_walled_pairings returns the base's own pairing `_walled_prefix(...)` beside its fold where the two differ, so the base scan matches every text it matched before. (b) The fold pass folds the text by NFC chunks: a base character with the combining marks that follow it, folded whole by paths._folded, with owners and starts kept per chunk. The guard becomes `folded == text.lower()` or `text.isascii()`, so both sides carry the same whole fold. The page's clause then says what the code does.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-449-C1-3",
+    "origin": "co-final-product-449, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py::_walled_spike",
+    "problem": "Caused by this fix, which left this place unfolded. The two cured spellings are refused with the generic sentence. Measured through the real hook in a scratch export of the mark, on the measure's own cases: all 8 spelled cells (KEPT MASS and KEPT FILE, through the open, listdir, cat and heredoc carriers) read 'Why: <command> is in the holdout class, which the vsdd-factory:implementer caller may not read.' The plain spelling and the controls read '... is in the kept worktree of walled spike SP-001, read as the holdout class; ...'. The cause: ::_class_block names the spike through ::_walled_spike, which still asks `_walled_prefix(...) in str(shown).lower()`, and 'kept maß' is not in 'kept mass'. The fixer's record says _walled_spike is not on the two measured cells' path. It is on their path, for the refusal's sentence.",
+    "proposed_resolution": "In ::_walled_spike, compare the fold of shown against paths._folded(_walled_prefix(walled_root, root)), the same pair ::_walled_pairings uses, within whatever C1-2's ruling settles. In next/tests/unit/test_co_final_product_449_round.py, assert 'kept worktree of walled spike' in err for the two measured spellings through the open carrier. Add a row to next/tests/unit/co_final_product_449_breaks.json that takes ::_walled_spike back to str.lower().",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-449-C1-4",
+    "origin": "co-final-product-449, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py::_mention_hit (the guard `if folded == text: return None`)",
+    "problem": "Caused by this fix. The per-character fold pass runs for every text that holds a capital letter, even where it cannot decide otherwise than the base scan did: for an ASCII text, casefold and str.lower() are one and NFC changes nothing. Measured at function level, an ASCII text with capitals and no walled name, base -> mark: 1,000 chars 0.01 -> 0.33 ms; 50,000 chars 0.06 -> 18.68 ms; 500,000 chars 0.53 -> 202.89 ms. ::_body_hit scans an unquoted body twice and the segment's text again. The PreToolUse row's deadline is 4.0 s in gate mode, where a deadline is a block, so a here-document of a few MB with capitals moves toward a refusal by time.",
+    "proposed_resolution": "In ::_mention_hit, skip the fold pass where text.isascii() (it answers exactly as the base scan there), within whatever C1-2's ruling settles for the guard. Add a test in next/tests/unit/test_co_final_product_449_round.py that counts the calls of paths._folded (monkeypatched) for a long ASCII text with capitals: none. Add a break row that removes the skip.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-449-C1-5",
+    "origin": "co-final-product-449, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_449_round.py; next/tests/unit/co_final_product_449_breaks.json row orch-2255-the-mention-scan-fold-taken-back-to-lower",
+    "problem": "Two texts claim more than was measured. The round's docstring says the walled name typed whole is 'a reading ... that any single-sided revert of the fold leaves passing'. The row's why says that witness 'reads code 0 under the mismatched sides and is red with them'. Measured: under that row's break, test_co_final_product_449_round.py reads green (2 passed). The row holds by the 431 measure alone (2 failed there). The witness uses the cat carrier, whose target the token judgment refuses whatever B2 says, and the spelled upper-case reads still meet the folded prefix through the base scan's str.lower().",
+    "proposed_resolution": "Correct the docstring and the row's why to what was measured. Or send the witness through a carrier that only B2 judges (the open or heredoc carrier of carriers()), so it bites on both single-sided reverts; then rerun the table whole.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  }
+]

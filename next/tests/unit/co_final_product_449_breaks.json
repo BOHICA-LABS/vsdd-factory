@@ -1,0 +1,73 @@
+[
+ {
+  "id": "orch-2255-the-walled-pairings-fold-taken-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+  "old": "        folded = paths._folded(prefix)\n        if folded != prefix:\n            pairings.append((\"holdout\", folded, ()))\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_co_final_product_431_round.py::test_what_a_case_folding_disk_takes_for_a_walled_name",
+   "tests/unit/test_co_final_product_449_round.py::test_the_walls_refuse_the_measured_spellings"
+  ],
+  "why": "The pairings' fold member taken back: the walled worktree's own path spelled by its lower only, the walls' own fold of it gone, so a spelled upper-case read (kept mass) meets no pairing -- the base's lower and the scan's fold alike miss it -- and the measure's sharp s and ligature cells answer code 0 again (the read passes, the finding as H91 holds it). The round's witness of the name typed whole keeps its refusal under this row, the base's pairing reading it, and is not this row's red."
+ },
+ {
+  "id": "orch-2255-the-walled-pairings-lower-taken-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+  "old": "        prefix = _walled_prefix(walled_root, root)\n        pairings.append((\"holdout\", prefix, ()))\n",
+  "new": "        prefix = _walled_prefix(walled_root, root)\n",
+  "tests": [
+   "tests/unit/test_co_final_product_449_round.py::test_a_walled_name_stored_decomposed_is_refused_when_typed_as_stored"
+  ],
+  "why": "The pairings' lower member taken back: the worktree's own path spelled by its fold only, so a name the disk stores decomposed and that is typed as stored -- the disk's own spelling -- meets no pairing and the read answers code 0 where the base answered the class (the confirmed case of the round's second look: what the base gave, the fold alone does not)."
+ },
+ {
+  "id": "orch-2255-the-spike-sentence-taken-back-to-lower",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+  "old": "    text = paths._folded(str(shown))\n    root = _project_root(ctx)\n    for walled_root, ident in walled:\n        if paths._folded(_walled_prefix(walled_root, root)) in text:\n",
+  "new": "    text = str(shown).lower()\n    root = _project_root(ctx)\n    for walled_root, ident in walled:\n        if _walled_prefix(walled_root, root) in text:\n",
+  "tests": [
+   "tests/unit/test_co_final_product_449_round.py::test_the_walls_refuse_the_measured_spellings"
+  ],
+  "why": "The refusal's sentence taken back to str.lower() on both sides: _walled_spike reads the shown text and the worktree's own path by their lowers, the spelled upper-case read of a name that holds a sharp s or a ligature names no worktree, and the read is answered the generic holdout sentence where the kept worktree's own sentence stands -- the round's sentence assertion reads red."
+ },
+ {
+  "id": "orch-2255-the-comparison-without-case-taken-out-whole",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+  "old": "    lowered = text.lower()\n    if len(lowered) == len(text):\n        owners = None\n    else:\n        owners = []\n        starts = []\n        filled = 0\n        for position, char in enumerate(text):\n            starts.append(filled)\n            width = len(char.lower())\n            owners.extend([position] * width)\n            filled += width\n    for name, prefix, nested in pairings:\n        start = 0\n        while True:\n            index = lowered.find(prefix, start)\n            if index < 0:\n                break\n            start = index + 1\n            if owners is None:\n                before = text[index - 1] if index > 0 else \"\"\n                after_index = index + len(prefix)\n                after = text[after_index] if after_index < len(text) else \"\"\n            else:\n                first = owners[index]\n                last = owners[index + len(prefix) - 1]\n                if starts[first] != index or starts[last] + len(\n                    text[last].lower()\n                ) != index + len(prefix):\n                    continue\n                before = text[first - 1] if first > 0 else \"\"\n                after = text[last + 1] if last + 1 < len(text) else \"\"\n            if before and before in _BOUNDARY_STOPS:\n                continue\n            if after and after in _BOUNDARY_STOPS:\n                continue\n            if any(lowered[index:].startswith(n) for n in nested):\n                continue\n            return name\n    if text.isascii():\n        # an ASCII text's fold is its lower: the fold scan would search the\n        # lowered text above for the pairings' folded members and answer\n        # exactly as that scan answers, so the text is not folded again\n        return None\n    return _mention_hit_by_fold(text, pairings)",
+  "new": "    lowered = text\n    for name, prefix, nested in pairings:\n        start = 0\n        while True:\n            index = lowered.find(prefix, start)\n            if index < 0:\n                break\n            start = index + 1\n            before = text[index - 1] if index > 0 else \"\"\n            after_index = index + len(prefix)\n            after = text[after_index] if after_index < len(text) else \"\"\n            if before and before in _BOUNDARY_STOPS:\n                continue\n            if after and after in _BOUNDARY_STOPS:\n                continue\n            if any(lowered[index:].startswith(n) for n in nested):\n                continue\n            return name\n    return None\n",
+  "tests": [
+   "tests/unit/test_co_final_product_431_round.py::test_what_a_case_folding_disk_takes_for_a_walled_name"
+  ],
+  "why": "The walls' comparison without case taken out of the scan whole -- the base scan's lowering and the fold pass of the cure with it, a case-sensitive scan left: every spelled and control cell of the measure answers code 0 where it must answer 10 with the walls' own class reading. The row orch-2182-mention-comparison-without-case of co-final-product-431's table anchors the base scan alone and the fold pass of this round outruns it; this row breaks the two together."
+ },
+ {
+  "id": "orch-2255-the-ascii-skip-of-the-fold-taken-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+  "old": "    if text.isascii():",
+  "new": "    if False:",
+  "tests": [
+   "tests/unit/test_co_final_product_449_round.py::test_a_text_of_ascii_letters_alone_is_not_folded_again"
+  ],
+  "why": "The skip that keeps a text of ASCII letters alone out of the fold pass taken out: the scan folds an ASCII text character by character where its lower answered already, the fold-call count of the round's own test rises above none, and the test reads red (the measure's own cells stay green under this row: their spelled texts are carried by the base scan against the pairings' folded members)."
+ },
+ {
+  "id": "orch-2255-the-text-lowered-one-character-at-a-time",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+  "old": "    lowered = text.lower()\n    if len(lowered) == len(text):",
+  "new": "    lowered = \"\".join(low if len(low := char.lower()) == 1 else char for char in text)\n    if len(lowered) == len(text):",
+  "tests": [
+   "tests/unit/test_co_final_product_449_round.py::test_the_text_is_lowered_whole_for_the_pairing_by_its_lower"
+  ],
+  "why": "The whole lowering of the command's text turned to a character-by-character one (the break of the landed row cfp416-r2-the-whole-lowering-turned-per-character of co_final_product_416_breaks.json, its old and new texts unchanged): a word-final capital sigma lowered on its own answers the medial sigma where the whole-string lowering answers the final sigma, the text and the pairing by the path's lower part, and the round's function-level test, which hands the scan that pairing alone with the kept name and cells of co-final-product-416's round, reads red. Through the hook the pairings' fold member answers the medial sigma, so the 416 round's own test of the sigma name stays green under this break alone and is red only with the fold member's append taken out of _walled_pairings as well (measured by the round's second confirmer and by the report's fork): the 416 row no longer measured the lowering line and was retired from its table by the orchestrating session's ruling of 2026-12-10 on co-final-product-449-C1-1; this row holds its subject."
+ },
+ {
+  "id": "orch-2255-the-fold-pass-text-side-taken-back-to-lower",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+  "old": "    pieces = [paths._folded(char) for char in text]",
+  "new": "    pieces = [char.lower() for char in text]",
+  "tests": [
+   "tests/unit/test_co_final_product_449_round.py::test_a_text_of_ascii_letters_alone_is_not_folded_again"
+  ],
+  "why": "The fold pass's text side taken back to str.lower(), a character at a time: a ligature typed for the plain letters of a pairing no longer folds to them, the scan answers nothing where it answered the class, and the ligature line of the round's function-level test reads red: it is the one test the fold pass alone decides (the measure's cells and the witness of the name typed whole stay refused under this row, the base scan carrying them against the pairings' members)."
+ }
+]

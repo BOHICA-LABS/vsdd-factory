@@ -50,7 +50,11 @@ How "the paths the call would read" is found:
   program reading it (`rg` without `--unrestricted`, `--no-ignore`, a `u` cluster or a `-g`/`--glob`/`--iglob` glob). The rule refuses what its reader can positively read: it follows no shell function's body to its call, no variable used as a directory, no program its reader does not know as a reader of files, no archiver, no stream tool after a pipe, no command given to `xargs` or `eval`. Give
   a walled agent no general shell. `vsdd refs` and `coverage` print the paths and titles of files in the caller's denied classes save `holdout` and `reviews`; `vsdd path` prints the path of any identified artifact, a holdout scenario's included." The grammar and its stated limits stand on
   [[topic:bash-read-grammar]]. Beside the tokens, an occurrence of a denied class's own path prefix in
-  the raw command text counts — compared without case, bounded by characters outside
+  the raw command text counts — compared without case: a walled worktree's path by its lower and, where it
+  differs, by the walls' own fold (NFC, then casefold) beside it, the command's text by its lower and,
+  where that decides nothing and it holds a character outside ASCII, by the same fold one character at a
+  time (a sequence typed decomposed is compared as typed, not composed) —
+  bounded by characters outside
   `[A-Za-z0-9_.-]`, and not continuing into a prefix of an allowed nested class. A here-document's
   body is raw command text for this count, whatever program reads it, or none (a note, a commit
   message).

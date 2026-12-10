@@ -1,37 +1,48 @@
-"""ORCH-2182 (fix-orch-2182-measure-mark): the measure's two cells carry a strict expected failure
-where a disk serves the spelling, the mark takes one answer alone, and nothing else is covered.
+"""ORCH-2182 (fix-orch-2182-measure-mark, brought level by ORCH-2255's round):
+the measure's two cells read the walls' own refusal under the stand-in for a
+folding disk, the controls are never covered, and another answer fails the
+cell at its assertion.
 
-The hosted macOS leg of check/21 (run 48478930774, unit (macos-latest, py3.11, unit-8): 2 failed,
-3611 passed) read the finding itself: the disk opens the walled file of ``kept maß`` under
-``KEPT MASS`` and of ``kept ﬁle`` under ``KEPT FILE`` and the hook answers code 0 for the read
-through the open carrier. ORCH-2182 stays open (a named limit of 1.0), so
-``tests/unit/test_co_final_product_431_round.py`` marks those two cells at run time, where the
-disk itself opens the walled file by the spelling, and the mark takes one answer alone: the
-hook's code 0 for a spelled read the disk serves. On a disk that keeps the names apart (this
-worker, the ubuntu legs) the mark is never set, so its answers are played here in a child
-``pytest`` over that file with stand-ins for the test's OWN names alone -- its question to the
-disk and, in three plays, its ``fire_command`` -- nothing of the product patched (the hook runs
-in the child's process and sees the disk as it is); every spelling is one of the file's CASES:
+The hosted macOS leg of check/21 (run 48478930774, unit (macos-latest,
+py3.11, unit-8): 2 failed, 3611 passed) read the finding itself: the disk
+opens the walled file of ``kept maß`` under ``KEPT MASS`` and of ``kept ﬁle``
+under ``KEPT FILE`` and the hook answers code 0 for the read through the open
+carrier. ORCH-2255's round cured it -- the read walls compare a walled
+worktree's path by its lower and by the walls' own fold beside it
+(``hooks/paths.py::_folded``, NFC then casefold), and the command's text by
+its lower and, where that decides nothing, by the same fold one character at
+a time -- and the strict
+expected failure the unit set on the two cells left with the cure, so
+``tests/unit/test_co_final_product_431_round.py`` carries plain assertions
+again. This file keeps the stand-in the mark was played with, and pins the
+brought-level answers on a disk that keeps the names apart (this worker, the
+ubuntu legs), where the stand-in answers for the disk's question alone -- the
+test's own ``os`` -- and, in three plays, for its ``fire_command`` -- nothing
+of the product patched (the hook runs in the child's process and sees the
+disk as it is); every spelling is one of the file's CASES:
 
-* ``disk``: the disk answers as the macOS leg's did -- the two cells read XFAIL, ORCH-2182 in the
-  reason, the three other cases pass, the run is green (with the mark taken out they fail by the
-  finding's error: a row of this unit's breaks table holds that);
-* ``disk+walls``: and the hook's answer for the two spelled reads is the read walls' refusal --
-  the two cells read as unexpected passes of a strict mark and the run is red: the day the walls
-  refuse such a read on such a disk the leg is red until the mark leaves;
-* ``disk+control``: and the plain upper-case control of the two walled names answers 0 -- the two
-  cells read FAILED by the control's own assertion: a red control is never covered by the mark;
-* ``disk+other``: and the hook's answer for the two spelled reads is code 10 under another id
-  than the walls' own -- the two cells read FAILED by the assertion's own error, no expected
-  failure: the mark takes code 0 and no other answer;
-* ``dotted``: the disk serves the three dotted capital I spellings instead -- those three cells
-  read FAILED plainly, no expected failure: the mark is set for the two kinds the leg read red
-  and for no other.
+* ``disk``: the disk answers as the macOS leg's did -- the two measured
+  spellings are refused by the real walls (the fold takes them for the
+  walled name), the three dotted capital I spellings hold the base's answer,
+  the run is green: 5 passed, no expected failure anywhere;
+* ``disk+walls``: and the hook's answer for the two spelled reads is stood in
+  as the read walls' refusal -- the same green: the cells take the walls'
+  own answer and the stand-in's alike;
+* ``disk+control``: and the plain upper-case control of the two walled names
+  answers 0 -- the two cells read FAILED by the control's own assertion: a
+  red control is never covered;
+* ``disk+other``: and the hook's answer for the two spelled reads is code 10
+  under another id than the walls' own -- the two cells read FAILED by the
+  refusal-id assertion: the cells take the walls' own id and no other;
+* ``dotted``: the disk serves the three dotted capital I spellings instead --
+  those three cells read FAILED plainly (a spelling the fold keeps apart
+  that a disk serves is the finding's shape), no expected failure: the two
+  measured kinds are the only ones whose refusal the fold grounds.
 
-The child is bounded as the hooks tests' helper bounds a child (ORCH-1717): the 4 GiB limit where
-the platform takes the setting, the child's own peak answered and held here against the same
-4 GiB, and the parent's time bound. THE REAL MEASURE IS THE macOS LEG OF THE NEXT CHECK BRANCH.
-The mark and this file leave with the walls' round for a folding disk (tests alone)."""
+The child is bounded as the hooks tests' helper bounds a child (ORCH-1717):
+the 4 GiB limit where the platform takes the setting, the child's own peak
+answered and held here against the same 4 GiB, and the parent's time bound.
+THE REAL MEASURE IS THE macOS LEG OF THE NEXT CHECK BRANCH."""
 import os
 import re
 import subprocess
@@ -137,34 +148,35 @@ def _play(folder: Path, mode: str):
 
 
 @pytest.mark.parametrize("mode", ["disk", "disk+walls", "disk+control", "disk+other", "dotted"])
-def test_the_two_cells_carry_a_strict_mark_where_the_disk_serves_the_spelling(tmp_path, mode):
+def test_the_two_cells_read_the_walls_own_refusal_under_the_stand_in(tmp_path, mode):
     code, counts, out = _play(tmp_path, mode)
     lines = out.splitlines()
     xfail = [line for line in lines if line.startswith("XFAIL ")]
     failed = [line for line in lines if line.startswith("FAILED ")]
     if mode == "disk":
-        # the finding shown: two strict expected failures that name it, a green run
-        assert (code, counts) == (0, {"passed": 3, "xfailed": 2}), out
-        assert len(xfail) == 2 and all("ORCH-2182" in line for line in xfail), out
-        assert ["sharp s" in line for line in xfail] == [True, False], out
-        assert not failed, out
+        # the cure shown under the stand-in for the disk: the real walls refuse the
+        # two measured spellings, every cell passes, no mark anywhere
+        assert (code, counts) == (0, {"passed": 5}), out
+        assert not xfail and not failed and "[XPASS(strict)]" not in out, out
     elif mode == "disk+walls":
-        # the walls refuse the read the disk serves: unexpected passes of a strict mark, a red run
-        assert (code, counts) == (1, {"passed": 3, "failed": 2}), out
-        assert out.count("[XPASS(strict)]") == 2 and len(failed) == 2 and not xfail, out
-        assert all("ORCH-2182" in line for line in lines if "[XPASS(strict)]" in line), out
+        # the walls' own refusal stood in: the cells take it exactly as they took
+        # the real walls' answer, the same green
+        assert (code, counts) == (0, {"passed": 5}), out
+        assert not xfail and not failed and "XPASS" not in out, out
     elif mode == "disk+control":
-        # a red control beside the finding: failed by the control's own assertion, not covered
+        # a red control beside the cure: failed by the control's own assertion, not covered
         assert (code, counts) == (1, {"passed": 3, "failed": 2}), out
         assert len(failed) == 2 and not xfail and "XPASS" not in out, out
         assert out.count("the plain upper-case spelling of") >= 2, out
     elif mode == "disk+other":
-        # code 10 under another id than the walls' own: the assertion's own error, not the finding's
+        # code 10 under another id than the walls' own: failed by the refusal-id
+        # assertion, the cells take the walls' own id and no other
         assert (code, counts) == (1, {"passed": 3, "failed": 2}), out
         assert len(failed) == 2 and not xfail and "XPASS" not in out, out
         assert out.count("yet the hook answers code 10") >= 2 and "Orch2182Shown" not in out, out
     else:
-        # a dotted capital I that a disk serves: three plain failures, no cell of them marked
+        # a dotted capital I that a disk serves: three plain failures, the finding's
+        # shape for a spelling the fold keeps apart, no mark anywhere
         assert (code, counts) == (1, {"passed": 2, "failed": 3}), out
         assert len(failed) == 3 and all("dotted capital I" in line for line in failed), out
         assert not xfail and "XPASS" not in out and "Orch2182Shown" not in out, out

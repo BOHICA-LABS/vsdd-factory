@@ -11,16 +11,6 @@
     "why": "the boundary read put back at the lowered index, so that a text whose lowering changed its length reads the character behind a match one place past the typed character: for a walled worktree whose name holds U+0130 the read lands on a word character of the file's name, the mention is passed over and reads the base refuses pass (ORCH-2118; ruling (T1) (ii) and (iii))"
   },
   {
-    "id": "cfp416-r2-the-whole-lowering-turned-per-character",
-    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
-    "old": "    lowered = text.lower()\n    if len(lowered) == len(text):",
-    "new": "    lowered = \"\".join(low if len(low := char.lower()) == 1 else char for char in text)\n    if len(lowered) == len(text):",
-    "tests": [
-      "tests/unit/test_co_final_product_416_round.py::test_a_walled_worktree_whose_name_ends_in_sigma_is_refused"
-    ],
-    "why": "the whole lowering turned to a character-by-character one: a word-final capital sigma lowered on its own answers the medial sigma where the whole-string lowering answers the final sigma, the two sides of the comparison part, a walled worktree whose name holds it is matched by no prefix, and reads the base refuses pass (co-final-product-416-C2-1; ruling (T1) (i))"
-  },
-  {
     "id": "cfp416-r2-the-match-inside-one-typed-character-counted",
     "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
     "old": "    lowered = text.lower()\n    if len(lowered) == len(text):",

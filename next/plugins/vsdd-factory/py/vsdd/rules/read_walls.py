@@ -334,19 +334,34 @@ def _walled_spike(ctx, row, shown):
             ident = paths.walled_at(form.path, ctx.project, ctx.cwd)
             if ident is not None:
                 return ident
-    text = str(shown).lower()
+    text = paths._folded(str(shown))
     root = _project_root(ctx)
     for walled_root, ident in walled:
-        if _walled_prefix(walled_root, root) in text:
+        if paths._folded(_walled_prefix(walled_root, root)) in text:
             return ident
     return None
 
 
 def _walled_pairings(ctx, row):
     """B2 for the kept worktrees: each one's own path, a mention of the
-    class ``holdout``."""
+    class ``holdout`` — the pairing the base read it by, the path as
+    :func:`_walled_prefix` spells it, and, where the walls' own fold
+    (:func:`paths._folded`, NFC then casefold) spells the path differently,
+    that fold beside it. The base pairing keeps every answer the base gave
+    (a name stored composed and typed decomposed, one whose letters
+    ``str.lower()`` and the fold part — a Cherokee letter among them); the
+    fold pairing takes for the name what a disk that folds case takes, the
+    upper-case spelling of a name that holds a sharp s or a ligature
+    (finding ORCH-2255)."""
     root = _project_root(ctx)
-    return [("holdout", _walled_prefix(walled_root, root), ()) for walled_root, _ident in _walled(ctx, row)]
+    pairings = []
+    for walled_root, _ident in _walled(ctx, row):
+        prefix = _walled_prefix(walled_root, root)
+        pairings.append(("holdout", prefix, ()))
+        folded = paths._folded(prefix)
+        if folded != prefix:
+            pairings.append(("holdout", folded, ()))
+    return pairings
 
 
 def _walled_homes(ctx, row, forms, stems, root: Path):
@@ -2531,19 +2546,23 @@ def _mentions(ctx, row, segment, pairings) -> Block | None:
 
 
 def _mention_hit(text: str, pairings):
-    """The class of the first B2 mention in ``text``, or ``None``. Both
-    sides of the comparison are lowered by the same whole-string call,
-    ``str.lower()`` — the text as the base lowers it and as every prefix it
-    meets is lowered. ``str.lower()`` turns U+0130, a capital I with a dot,
-    into two characters — the one character whose lower holds two — so
-    where the lowered text is longer than the text as typed, the character
-    before the match and the character behind it are read at the typed
-    characters the match's first and last lowered characters came from, and
-    a match that begins or ends inside one typed character is no mention;
-    the base read past that character, so a mention of a walled worktree
-    whose name holds it slipped the boundary test (findings
-    co-final-product-334-C2-3 and ORCH-2118). Where the lowering keeps the
-    length, every line answers as on the base, byte for byte."""
+    """The class of the first B2 mention in ``text``, or ``None``. The scan
+    first reads the text as the base read it, lowered by ``str.lower()`` on
+    the text's side, against the pairings the pairing builders give — the
+    paths the base read by their lower and, beside them, the paths' folds
+    (:func:`_walled_pairings`) — so every cell answers as on the base where
+    that comparison decides, byte for byte. Where it decides nothing, and
+    the text holds a letter outside ASCII (a text of ASCII letters alone
+    folds to its lower, and the scan above answered it), the same scan is
+    run on the fold — every typed character folded on its own and the
+    pieces joined, the walls' own fold :func:`paths._folded` reached a
+    character at a time (finding ORCH-2255: a disk that folds case takes
+    the upper-case spelling of a walled name that holds a sharp s or a
+    ligature for the name, and the walls take both spellings by the same
+    fold; the fold can hold more characters than the text as typed, so the
+    character before the match and the character behind it are read at the
+    typed characters the match's first and last folded characters came
+    from — findings co-final-product-334-C2-3, ORCH-2118 and ORCH-2180)."""
     lowered = text.lower()
     if len(lowered) == len(text):
         owners = None
@@ -2576,6 +2595,60 @@ def _mention_hit(text: str, pairings):
                     continue
                 before = text[first - 1] if first > 0 else ""
                 after = text[last + 1] if last + 1 < len(text) else ""
+            if before and before in _BOUNDARY_STOPS:
+                continue
+            if after and after in _BOUNDARY_STOPS:
+                continue
+            if any(lowered[index:].startswith(n) for n in nested):
+                continue
+            return name
+    if text.isascii():
+        # an ASCII text's fold is its lower: the fold scan would search the
+        # lowered text above for the pairings' folded members and answer
+        # exactly as that scan answers, so the text is not folded again
+        return None
+    return _mention_hit_by_fold(text, pairings)
+
+
+def _mention_hit_by_fold(text: str, pairings):
+    """The fold scan the base comparison leaves undecided (:func:
+    ``_mention_hit``): both sides of the comparison go through the walls' own
+    fold, :func:`paths._folded`, and the scan's mapping is built from the
+    fold itself — every typed character's width is the length of its own
+    fold, and the folded text is the pieces' join, so the folded index of
+    every typed character stands. Where the fold keeps the length — every
+    text of ASCII letters alone among it — every cell answers as on the
+    base, byte for byte; the pieces' join turns a sharp s into two letters
+    and a ligature into two or three, so the upper-case spelling of a walled
+    name that holds one is a mention of it, while a capital I with a dot,
+    whose fold holds more than the plain i's, keeps its distance: a match
+    that begins or ends inside one typed character is no mention, the
+    boundary test reading the typed characters the match's folded characters
+    came from."""
+    pieces = [paths._folded(char) for char in text]
+    lowered = "".join(pieces)
+    owners = []
+    starts = []
+    filled = 0
+    for position, piece in enumerate(pieces):
+        starts.append(filled)
+        owners.extend([position] * len(piece))
+        filled += len(piece)
+    for name, prefix, nested in pairings:
+        start = 0
+        while True:
+            index = lowered.find(prefix, start)
+            if index < 0:
+                break
+            start = index + 1
+            first = owners[index]
+            last = owners[index + len(prefix) - 1]
+            if starts[first] != index or starts[last] + len(
+                pieces[last]
+            ) != index + len(prefix):
+                continue
+            before = text[first - 1] if first > 0 else ""
+            after = text[last + 1] if last + 1 < len(text) else ""
             if before and before in _BOUNDARY_STOPS:
                 continue
             if after and after in _BOUNDARY_STOPS:

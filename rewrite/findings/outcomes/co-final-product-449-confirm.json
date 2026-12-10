@@ -1,0 +1,8 @@
+[
+  {
+    "id": "ORCH-2274",
+    "outcome": "not-fixed",
+    "what_was_done": "The code part holds, by reading only (no folding disk on this worker). On this tree the measure's two cells take the folds_to_the_name branch before the disk's answer is read, and that branch asserts the walls' refusal, which the walls give by their text fold whatever the disk does. So every case of tests/unit/test_fix_orch_2182_measure_mark.py::test_the_two_cells_read_the_walls_own_refusal_under_the_stand_in expects the same on a disk that serves the two spellings as on this worker's disk: disk 5 passed; disk+walls 5 passed; disk+control 2 failed and 3 passed; disk+other 2 failed and 3 passed; dotted 3 failed and 2 passed. No mark is left, so the 3 failed and 2 xfailed that check/22's unit-6 leg read cannot recur. This rests on the dotted spellings being kept apart by that disk, as check/21 measured. What is missing is the record. Parts (2) and (3) of the 04:56 note are not done: rewrite/findings/outcomes/co-final-product-449.json carries ORCH-2255 alone, and the fixer's return says nothing of ORCH-2274 case by case. The record should read ORCH-2274 fixed by this round, saying what was shown (the five stand-in plays, green in the round's pytest line on this worker: 2225 passed, 21 skipped) and what was only read (the hosted macOS answer of each case, as above). The next check branch's macOS leg is its measure.",
+    "where": "rewrite/findings/outcomes/co-final-product-449.json"
+  }
+]

@@ -1,62 +1,43 @@
 [
   {
-    "id": "orch-2182-the-strict-mark-taken-out",
+    "id": "orch-2182-the-refusal-assertion-taken-back-to-the-pass",
     "file": "next/tests/unit/test_co_final_product_431_round.py",
-    "old": "    if marked:\n        request.node.add_marker(pytest.mark.xfail(\n",
-    "new": "    if False:\n        request.node.add_marker(pytest.mark.xfail(\n",
+    "old": "        if folds_to_the_name:\n            message = (\n",
+    "new": "        if False:\n            message = (\n",
     "tests": [
-      "tests/unit/test_fix_orch_2182_measure_mark.py::test_the_two_cells_carry_a_strict_mark_where_the_disk_serves_the_spelling"
+      "tests/unit/test_co_final_product_431_round.py::test_what_a_case_folding_disk_takes_for_a_walled_name",
+      "tests/unit/test_fix_orch_2182_measure_mark.py::test_the_two_cells_read_the_walls_own_refusal_under_the_stand_in"
     ],
-    "why": "The repair taken out of ORCH-2182's measure: no cell is marked. Where the disk serves the upper-case spelling of a walled name that holds a sharp s or a ligature and the hook answers code 0 for the read, each of the two cells still asks its four carriers and its controls and then fails at the test's end by the finding's own error, Orch2182Shown, chained from the first finding assertion (the open carrier's `assert code == 10`), not at that assertion's line as on the unit as cut; with no mark to take it the error is a plain failure. The play under the stand-in for the disk's answer reads 2 failed where it must read 2 xfailed, and this unit's test turns red in its first case. On the worker's own disk, which keeps the names apart, the measure itself stays green either way, which is why only a disk that folds case shows it."
+    "why": "The brought-level measure taken out where it bites: the two measured spellings lose their refusal assertion and fall through to the base's passes answer, so on this worker's disk the sharp s and ligature cells read code 0 -- the finding as H91 holds it -- and the measure itself reads red; the mark test's disk play, whose stand-in makes the disk answer as the macOS leg's did, reads two plain failures where it must read 5 passed. The line is the round's own; its old stands exactly once."
   },
   {
-    "id": "orch-2182-the-mark-takes-every-assertion",
+    "id": "orch-2182-the-fold-taken-for-every-spelling",
     "file": "next/tests/unit/test_co_final_product_431_round.py",
-    "old": "            strict=True, raises=Orch2182Shown,\n",
-    "new": "            strict=True, raises=AssertionError,\n",
-    "tests": [
-      "tests/unit/test_fix_orch_2182_measure_mark.py::test_the_two_cells_carry_a_strict_mark_where_the_disk_serves_the_spelling"
-    ],
-    "why": "The mark made to take any failed assertion of the cell and not the finding's own error alone: a red control beside the finding (the plain upper-case spelling of the walled name answering 0) would read as an expected failure and the leg would stay green over it. The play with the control stood in reads 2 xfailed where it must read 2 failed, and this unit's test turns red in its third case: a red control is never covered by the mark."
-  },
-  {
-    "id": "orch-2182-the-mark-not-strict",
-    "file": "next/tests/unit/test_co_final_product_431_round.py",
-    "old": "            strict=True, raises=Orch2182Shown,\n",
-    "new": "            strict=False, raises=Orch2182Shown,\n",
-    "tests": [
-      "tests/unit/test_fix_orch_2182_measure_mark.py::test_the_two_cells_carry_a_strict_mark_where_the_disk_serves_the_spelling"
-    ],
-    "why": "The mark without its strictness: the day the read walls refuse the spelled read on a disk that folds case the two cells would read as plain unexpected passes, the leg would stay green and the mark would stay in the file with nothing to say that ORCH-2182 is cured there. The play with the walls' refusal stood in reads a green run where it must read 2 failed, and this unit's test turns red in its second case."
-  },
-  {
-    "id": "orch-2182-the-mark-takes-any-answer-but-the-refusal",
-    "file": "next/tests/unit/test_co_final_product_431_round.py",
-    "old": "                if not marked or code != 0:\n                    raise\n",
-    "new": "                if not marked:\n                    raise\n",
-    "tests": [
-      "tests/unit/test_fix_orch_2182_measure_mark.py::test_the_two_cells_carry_a_strict_mark_where_the_disk_serves_the_spelling"
-    ],
-    "why": "The handler as the first mark had it: for a marked cell every failed finding assertion is kept as the finding, whatever the hook answered. A spelled read answered with code 10 under another id than the read walls' own (a crashed rule's fail-closed word, a deadline, another rule's block) then fails the second finding assertion, is kept, and the cell reads as an expected failure of ORCH-2182 although the hook did not pass the read: the leg stays green over a fault that is not the finding. The play with such an answer stood in reads 2 xfailed where it must read 2 failed by the assertion's own error, and this unit's test turns red in its fourth case: the mark takes the hook's code 0 and no other answer."
-  },
-  {
-    "id": "orch-2182-the-mark-set-for-every-kind",
-    "file": "next/tests/unit/test_co_final_product_431_round.py",
-    "old": "    marked = opens_by_spelling and kind in SHOWN_ON_A_FOLDING_DISK\n",
-    "new": "    marked = opens_by_spelling\n",
-    "tests": [
-      "tests/unit/test_fix_orch_2182_measure_mark.py::test_the_two_cells_carry_a_strict_mark_where_the_disk_serves_the_spelling"
-    ],
-    "why": "The mark set for every case whose spelling a disk serves and not for the two kinds the hosted macOS leg read red alone. A dotted capital I spelling that a disk serves and the hook passes, which no leg has shown, would then read as an expected failure of ORCH-2182 and a new reach of the finding would stay green. The play with the disk stood in for the three dotted capital I spellings reads 3 xfailed where it must read 3 failed plainly, and this unit's test turns red in its fifth case."
-  },
-  {
-    "id": "orch-2182-the-mark-set-without-the-disks-answer",
-    "file": "next/tests/unit/test_co_final_product_431_round.py",
-    "old": "    marked = opens_by_spelling and kind in SHOWN_ON_A_FOLDING_DISK\n",
-    "new": "    marked = kind in SHOWN_ON_A_FOLDING_DISK\n",
+    "old": "    folds_to_the_name = paths._folded(spelled) == paths._folded(walled)\n",
+    "new": "    folds_to_the_name = True\n",
     "tests": [
       "tests/unit/test_co_final_product_431_round.py::test_what_a_case_folding_disk_takes_for_a_walled_name"
     ],
-    "why": "The mark set for the two kinds on every disk and not only where the disk itself opens the walled file by the spelling. On a disk that keeps the names apart (this worker, the ubuntu legs) the two cells hold what the base answers, pass, and read as unexpected passes of a strict mark: the measure itself turns red there by `[XPASS(strict)]` in two cells, with no stand-in at all."
+    "why": "The fold made to take every spelled name for the walled name and not only the two the fold grounds: a dotted capital I, whose fold keeps it apart from the plain i, would take the refusal assertion on this worker's disk and read code 0 there -- a new reach of the finding would stay green. The three dotted cells read red by the refusal assertion, as ORCH-2180's reading requires they not."
+  },
+  {
+    "id": "orch-2182-the-stands-in-answer-unpinned",
+    "file": "next/tests/unit/test_fix_orch_2182_measure_mark.py",
+    "old": "        assert out.count(\"yet the hook answers code 10\") >= 2 and \"Orch2182Shown\" not in out, out\n",
+    "new": "        assert out.count(\"yet the hook answers code 10\") >= 2 and \"Orch2182Shown\" in out, out\n",
+    "tests": [
+      "tests/unit/test_fix_orch_2182_measure_mark.py::test_the_two_cells_read_the_walls_own_refusal_under_the_stand_in"
+    ],
+    "why": "The disk+other play unpinned: the brought-level reading is that a spelled read answered code 10 under another id than the read walls' own (a crashed rule's fail-closed word, a deadline, another rule's block) fails the cell by the refusal-id assertion, and the run names no expected failure. With the pin inverted the play reads red: the cells take the walls' own id and no other."
+  },
+  {
+    "id": "orch-2182-the-stand-in-green-unpinned",
+    "file": "next/tests/unit/test_fix_orch_2182_measure_mark.py",
+    "old": "        assert not xfail and not failed and \"[XPASS(strict)]\" not in out, out\n",
+    "new": "        assert not xfail and not failed and \"[XPASS(strict)]\" in out, out\n",
+    "tests": [
+      "tests/unit/test_fix_orch_2182_measure_mark.py::test_the_two_cells_read_the_walls_own_refusal_under_the_stand_in"
+    ],
+    "why": "The disk play's green unpinned in the parent: the brought-level reading is that under the stand-in for the folding disk the real walls refuse the two measured spellings and every cell passes; a strict expected failure left anywhere in the measure would surface as an unexpected pass here, and the pin is what says the mark left with the cure. With the pin inverted the disk play reads red on a green child."
   }
 ]
