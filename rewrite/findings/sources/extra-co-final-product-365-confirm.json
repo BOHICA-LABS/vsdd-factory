@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-365-C1-1",
+    "origin": "co-final-product-365, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_98_round.py",
+    "problem": "Caused by the fix of co-final-product-141-C2-1: an assertion of a landed test was deleted that the entry does not call wrong. The base's test_a_member_whose_work_tree_is_named_elsewhere_gets_the_standing_refusal held `assert \"git clone <url>\" not in answer  # not the bare remedy either`. The renamed test_a_member_whose_work_tree_is_named_elsewhere_gets_a_refusal_of_its_own no longer has it (git diff aba1d0f2 shows the line removed). The entry calls only the assertion that 'an init may be under way' is in the answer wrong. The new sentence, '--member <name>: <dir>/.git names its work tree at <path>, not <dir>: a member is the top of its own work tree — run git -C <dir> config --unset core.worktree in your own terminal, then run the same command again', holds no 'git clone <url>', so the deleted assertion is still true. The outcome record co-final-product-365.json says the assertion 'pinned the misleading sentence', but the standing sentence never held 'git clone <url>'. Little guarding is lost, because 'no work tree' not in answer still keeps the bare sentence out. The rule of the round's notes (3) is broken all the same.",
+    "proposed_resolution": "In next/tests/unit/test_co_final_product_98_round.py::test_a_member_whose_work_tree_is_named_elsewhere_gets_a_refusal_of_its_own, put the line back: `assert \"git clone <url>\" not in answer  # not the bare remedy either`, beside `assert \"no work tree\" not in answer`. Correct the outcome text of co-final-product-141-C2-1 in rewrite/findings/outcomes/co-final-product-365.json so that it no longer says this assertion pinned the misleading sentence. No product change. The test stays green on the mark, because the assertion holds against the new sentence.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-365-C1-2",
+    "origin": "co-final-product-365, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/hub.py",
+    "problem": "Caused by the fix of co-final-product-141-C2-1. (1) hub.py::member_repository_state takes the work tree path git printed as `located[len(\"false\\n\"):].strip()`. This removes the blanks and tabs at the ends of the path, so the door's new sentence does not name the path git printed, as the rider's rule (2) asks. Measured through the real launcher on an export of the mark ca2cda06: a member m cloned at a hub, then `git -C m config core.worktree '<W>/else where '` (the folder name ends in a blank, and the folder exists). The reader hands PosixPath('<W>/else where'), and `vsdd init --hub --member=m=m` exits 2 with '... names its work tree at <W>/else where, not <W>/hub/m: ...'. The trailing blank is gone. The cure (config --unset core.worktree) still works, so the message misleads while its remedy works. Round 98's own reader keeps such names whole (co-final-product-98-C2-1). (2) The bound and flattening of a carried text, `_ellipsize(one_line(...))`, now has a second home in cmd_init.py::_hub_member_specs, beside hub.py::_git_reason. cmd_init.py also imports status_origin's underscore name `_ellipsize`. The two agree today.",
+    "proposed_resolution": "In hub.py::member_repository_state, take the path whole: `located[len(\"false\\n\"):]` with at most the trailing line feed removed (rstrip(\"\\n\")), and none of its blanks. Hand it back as the fifth element already flattened and bounded, through one helper in hub.py that _git_reason also calls (for example `_carried(text) -> _ellipsize(one_line(text))`). cmd_init.py::_hub_member_specs then uses the element as given and drops its imports of status_origin._ellipsize and status_rule_errors.one_line. Test, in next/tests/unit/test_co_final_product_98_round.py: a member whose core.worktree names an existing folder whose name ends in a blank. The door's answer holds `str(that folder)` followed by ', not ', and the typed `config --unset core.worktree` ends in a member taken. Break row in co_final_product_98_breaks.json: `.rstrip(\"\\n\")` back to `.strip()`, red by that assertion.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

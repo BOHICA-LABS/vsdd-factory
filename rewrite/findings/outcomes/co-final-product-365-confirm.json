@@ -1,0 +1,8 @@
+[
+  {
+    "id": "ORCH-1781",
+    "outcome": "not-fixed",
+    "what_was_done": "The product part holds: played through the real launcher (bin/vsdd, PATH of uv alone plus /usr/bin:/bin, a scratch HOME and git configuration) on an export of the mark ca2cda06, world r3 (GIT_TEST_ASSUME_DIFFERENT_OWNER=1, the member out of safe.directory): exit 2 with '--member m: <W>/hub/m/.git is a git repository, but git will not read it: settle in your own terminal what git's line names, then run the same command again git says: fatal: detected dubious ownership in repository at '<W>/hub/m'', no git init named; git config --global --add safe.directory <dir> then exit 0. The emptied .git, a HEAD-only .git, an unreadable .git and world a5 still get the standing sentence byte for byte as on the base aba1d0f2. Its test is red on row orch1781-standing-sentence-where-git-refuses and on a break of my own that drops the carried line. STILL WRONG, a part of the finding with no test that fails without it: the rider's (5b) clause of sentence (1), 'in your own terminal'. A break of my own in a scratch export of the mark that turns 'settle in your own terminal what git's line names' into 'settle what git's line names' left test_where_git_refuses_the_member_s_repository_the_door_names_the_cause and tests/lint/test_printed_git_lines.py green (35 passed): the test asserts no such words and the lint reads only spans that name a git command, which sentence (1) does not. Off the path of ordinary use; the product is right.",
+    "where": "next/tests/unit/test_co_final_product_98_round.py::test_where_git_refuses_the_member_s_repository_the_door_names_the_cause; next/tests/unit/co_final_product_98_breaks.json"
+  }
+]

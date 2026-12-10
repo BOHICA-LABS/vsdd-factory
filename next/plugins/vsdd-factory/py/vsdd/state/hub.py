@@ -52,51 +52,73 @@ def _config_error(exc) -> Exception:
     return exc if isinstance(exc, ConfigError) else ConfigError(str(exc))
 
 
+def _carried(text: str) -> str:
+    """A text the product carries whole in one sentence line, cleaned and
+    bounded as every carried line is: :func:`vsdd.state.status_rule_errors
+    .one_line` — the product's one flattener, a control character to a
+    space — then the carried line's bound,
+    :func:`vsdd.state.status_origin._ellipsize`'s cut at
+    :data:`vsdd.state.status_origin.FIX_CHARS` (160) at a space with an
+    ellipsis (ORCH-990, way (A)). Every text git printed that a sentence
+    names goes through this one shape — git's own line of reason
+    (:func:`_git_reason`) and the work tree path git printed
+    (:func:`member_repository_state`) beside it."""
+    from .status_origin import _ellipsize
+    from .status_rule_errors import one_line
+
+    return _ellipsize(one_line(text))
+
+
 def _git_reason(exc) -> str:
     """git's own first line of reason, cleaned and bounded as every carried
-    line is: :func:`vsdd.state.status_rule_errors.one_line` — the product's
-    one flattener, a control character to a space — then the carried line's
-    bound, :func:`vsdd.state.status_origin._ellipsize`'s cut at
-    :data:`vsdd.state.status_origin.FIX_CHARS` (160) at a space with an
-    ellipsis. Empty when git gave no reason of its own: the plain
-    ``not a git repository`` has the standing sentences, whose words
-    already fit it (ORCH-990, way (A))."""
+    line is, through :func:`_carried`. Empty when git gave no reason of its
+    own: the plain ``not a git repository`` has the standing sentences,
+    whose words already fit it (ORCH-990, way (A))."""
     stderr = getattr(exc, "stderr", "") or ""
     stripped = stderr.strip()
     first = stripped.splitlines()[0] if stripped else ""
     if not first or "not a git repository" in first:
         return ""
-    from .status_origin import _ellipsize
-    from .status_rule_errors import one_line
-
-    return _ellipsize(one_line(first))
+    return _carried(first)
 
 
-def member_repository_state(root, directory) -> tuple[bool, bool, str, Path | None]:
+def member_repository_state(
+    root, directory
+) -> tuple[bool, bool, str, Path | None, str | None]:
     """The reader's answer with the kinds beside it (ORCH-1043, ORCH-990):
-    ``(is_checkout, no_work_tree_of_its_own, git_line, git_dir)`` — the one
-    ask :func:`member_is_repository` reads. ``no_work_tree_of_its_own``
-    answers True exactly where git's answer is ``false`` with no work tree
-    printed after it (measured on git 2.43.0: ``--show-cdup`` prints
-    nothing at all in a repository with no work tree, so ``gitrun.git``
-    hands ``false``) — the folder's ``.git`` bare-configured, git's dir
-    ``<folder>/.git``, and the folder itself a bare repository that holds a
-    ``.git`` entry, git's dir the folder. ``git_dir`` is the git dir git
-    found there, resolved, so the door's bare sentence names the repository
-    git means and not the folder's ``.git`` entry whatever it holds
-    (co-final-product-141-C1-1). Where git's answer names a work tree
-    elsewhere (``core.worktree`` set: ``false`` and then the path — a
-    ``startswith`` would take a repository that has a work tree for a bare
-    one), the member is no checkout and no bare one: the standing sentences
-    speak. ``git_line`` carries git's own first line of reason where git
-    gave one. Readers that need only the checkout answer read
+    ``(is_checkout, no_work_tree_of_its_own, git_line, git_dir,
+    work_tree)`` — the one ask :func:`member_is_repository` reads.
+    ``no_work_tree_of_its_own`` answers True exactly where git's answer is
+    ``false`` with no work tree printed after it (measured on git 2.43.0:
+    ``--show-cdup`` prints nothing at all in a repository with no work
+    tree, so ``gitrun.git`` hands ``false``) — the folder's ``.git``
+    bare-configured, git's dir ``<folder>/.git``, and the folder itself a
+    bare repository that holds a ``.git`` entry, git's dir the folder.
+    ``git_dir`` is the git dir git found there, resolved, so the door's
+    bare sentence names the repository git means and not the folder's
+    ``.git`` entry whatever it holds (co-final-product-141-C1-1). Where
+    git's answer names a work tree elsewhere (``core.worktree`` set:
+    ``false`` and then the path — a ``startswith`` would take a repository
+    that has a work tree for a bare one), the member is no checkout and no
+    bare one, and ``work_tree`` carries the path git printed with the
+    line feeds at its end taken off — ``gitrun.git`` has taken git's own
+    one, the reader takes every further one, and the text decoding has
+    folded a carriage return before a line feed away: a blank at the end
+    of the folder's own name rides, a tab rides as the flattener's
+    blank, a line feed or a carriage return there is lost
+    (co-final-product-365-C2-2, measured on git 2.43.0) — flattened and
+    bounded through :func:`_carried` as the carried line is, for the
+    door's sentence of its own to name it
+    (co-final-product-141-C2-1, co-final-product-365-C1-2).
+    ``git_line`` carries git's own first line of reason where git gave
+    one. Readers that need only the checkout answer read
     :func:`member_is_repository`."""
     from ..gates.repos import _member_ceiling
     from .gitrun import GitError, git
 
     directory = Path(directory)
     if not (directory / ".git").exists():
-        return False, False, "", None
+        return False, False, "", None, None
     ceiling = _member_ceiling(root)
     try:
         located = git(
@@ -104,22 +126,35 @@ def member_repository_state(root, directory) -> tuple[bool, bool, str, Path | No
             check=True, env=ceiling,
         )
     except GitError as exc:
-        return False, False, _git_reason(exc), None
+        return False, False, _git_reason(exc), None, None
     if located == "true\n":
-        return True, False, "", None
+        return True, False, "", None, None
     if located != "false":
         # a work tree named elsewhere (`core.worktree`: the answer carries
         # the path after `false`), or any other shape of the answer — no
-        # checkout, and git exited 0, so no reason of its own to carry
-        return False, False, "", None
+        # checkout, and git exited 0, so no reason of its own to carry.
+        # The path git printed goes with the kinds, for the door's sentence
+        # of its own to name it: the line feeds at its end are taken off
+        # (git's own one `gitrun.git` has taken already, so a line feed of
+        # the folder's own name goes here; a carriage return there the text
+        # decoding has folded away before), so a blank of the folder's own
+        # name rides and a tab rides as the flattener's blank
+        # (co-final-product-141-C2-1, co-final-product-365-C1-2,
+        # co-final-product-365-C2-2), and the text is flattened and bounded
+        # as every carried line is
+        named = (
+            located[len("false\n"):].rstrip("\n")
+            if located.startswith("false\n") else ""
+        )
+        return False, False, "", None, _carried(named) if named else None
     try:
         gitdir = Path(
             git(directory, "rev-parse", "--absolute-git-dir", check=True, env=ceiling)
         ).resolve()
     except GitError:
-        return False, False, "", None
+        return False, False, "", None, None
     own = gitdir == (directory / ".git").resolve() or gitdir == directory.resolve()
-    return False, own, "", gitdir
+    return False, own, "", gitdir, None
 
 
 def member_is_repository(root, directory) -> bool:
@@ -160,8 +195,8 @@ def member_is_repository(root, directory) -> bool:
     under the ceiling) raises :class:`GitError`: every one of them answers
     False. The answer with the kinds beside it is
     :func:`member_repository_state`."""
-    is_checkout, _no_work_tree, _git_line, _gitdir = member_repository_state(
-        root, directory
+    is_checkout, _no_work_tree, _git_line, _gitdir, _work_tree = (
+        member_repository_state(root, directory)
     )
     return is_checkout
 
@@ -220,8 +255,8 @@ def site(root, repo: str = "", *, config=None) -> Site:
     # it; the line is cleaned and bounded by _git_reason, and the
     # remedy's wording keeps its shape — the status's row
     # hs-site-remedy-wording anchors it
-    is_checkout, _no_work_tree, git_line, _gitdir = member_repository_state(
-        root, directory
+    is_checkout, _no_work_tree, git_line, _gitdir, _work_tree = (
+        member_repository_state(root, directory)
     )
     if not is_checkout:
         message = "".join((

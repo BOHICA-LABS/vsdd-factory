@@ -22,7 +22,7 @@
   {
     "id": "orch777-site-guard",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/hub.py",
-    "old": "    is_checkout, _no_work_tree, git_line, _gitdir = member_repository_state(\n        root, directory\n    )\n    if not is_checkout:\n        message = \"\".join((",
+    "old": "    is_checkout, _no_work_tree, git_line, _gitdir, _work_tree = (\n        member_repository_state(root, directory)\n    )\n    if not is_checkout:\n        message = \"\".join((",
     "new": "    if not (directory / \".git\").exists():\n        message = \"\".join((",
     "tests": [
       "tests/unit/test_co_final_product_98_round.py::test_the_hubs_answers_for_a_member_that_lost_its_repository"
@@ -52,8 +52,8 @@
   {
     "id": "orch777-git-file-checkout",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/hub.py",
-    "old": "    if located == \"true\\n\":\n        return True, False, \"\", None",
-    "new": "    if located == \"true\\n\" and Path(\n        git(directory, \"rev-parse\", \"--absolute-git-dir\", check=True, env=ceiling),\n    ).resolve() == (directory / \".git\").resolve():\n        return True, False, \"\", None",
+    "old": "    if located == \"true\\n\":\n        return True, False, \"\", None, None",
+    "new": "    if located == \"true\\n\" and Path(\n        git(directory, \"rev-parse\", \"--absolute-git-dir\", check=True, env=ceiling),\n    ).resolve() == (directory / \".git\").resolve():\n        return True, False, \"\", None, None",
     "tests": [
       "tests/unit/test_co_final_product_98_round.py::test_the_bound_a_git_file_is_a_checkout"
     ],
@@ -72,8 +72,8 @@
   {
     "id": "c2-reader-strip-restored",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/hub.py",
-    "old": "        located = git(\n            directory, \"rev-parse\", \"--is-inside-work-tree\", \"--show-cdup\",\n            check=True, env=ceiling,\n        )\n    except GitError as exc:\n        return False, False, _git_reason(exc), None\n    if located == \"true\\n\":\n        return True, False, \"\", None",
-    "new": "        located = git(\n            directory, \"rev-parse\", \"--show-toplevel\",\n            check=False, env=ceiling,\n        ).strip()\n    except GitError as exc:\n        return False, False, _git_reason(exc), None\n    if located and Path(located).resolve() == directory.resolve():\n        return True, False, \"\", None",
+    "old": "        located = git(\n            directory, \"rev-parse\", \"--is-inside-work-tree\", \"--show-cdup\",\n            check=True, env=ceiling,\n        )\n    except GitError as exc:\n        return False, False, _git_reason(exc), None, None\n    if located == \"true\\n\":\n        return True, False, \"\", None, None",
+    "new": "        located = git(\n            directory, \"rev-parse\", \"--show-toplevel\",\n            check=False, env=ceiling,\n        ).strip()\n    except GitError as exc:\n        return False, False, _git_reason(exc), None, None\n    if located and Path(located).resolve() == directory.resolve():\n        return True, False, \"\", None, None",
     "tests": [
       "tests/unit/test_co_final_product_98_round.py::test_a_member_folder_named_with_a_trailing_blank_tab_or_line_feed",
       "tests/unit/test_co_final_product_98_round.py::test_scan_lists_a_clone_whose_name_ends_in_a_blank"
@@ -83,7 +83,7 @@
   {
     "id": "orch989-dot-git-condition-taken-out",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/hub.py",
-    "old": "    if not (directory / \".git\").exists():\n        return False, False, \"\", None\n    ceiling = _member_ceiling(root)",
+    "old": "    if not (directory / \".git\").exists():\n        return False, False, \"\", None, None\n    ceiling = _member_ceiling(root)",
     "new": "    ceiling = _member_ceiling(root)",
     "tests": [
       "tests/unit/test_co_final_product_98_round.py::test_a_git_directory_that_is_its_own_work_tree_is_no_checkout"
@@ -93,8 +93,8 @@
   {
     "id": "c2r2-text-comparison-through-gitrun",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/hub.py",
-    "old": "        located = git(\n            directory, \"rev-parse\", \"--is-inside-work-tree\", \"--show-cdup\",\n            check=True, env=ceiling,\n        )\n    except GitError as exc:\n        return False, False, _git_reason(exc), None\n    if located == \"true\\n\":\n        return True, False, \"\", None",
-    "new": "        located = git(\n            directory, \"rev-parse\", \"--show-toplevel\",\n            check=False, env=ceiling,\n        )\n    except GitError as exc:\n        return False, False, _git_reason(exc), None\n    if located and Path(located).resolve() == directory.resolve():\n        return True, False, \"\", None",
+    "old": "        located = git(\n            directory, \"rev-parse\", \"--is-inside-work-tree\", \"--show-cdup\",\n            check=True, env=ceiling,\n        )\n    except GitError as exc:\n        return False, False, _git_reason(exc), None, None\n    if located == \"true\\n\":\n        return True, False, \"\", None, None",
+    "new": "        located = git(\n            directory, \"rev-parse\", \"--show-toplevel\",\n            check=False, env=ceiling,\n        )\n    except GitError as exc:\n        return False, False, _git_reason(exc), None, None\n    if located and Path(located).resolve() == directory.resolve():\n        return True, False, \"\", None, None",
     "tests": [
       "tests/unit/test_co_final_product_98_round.py::test_a_differential_over_member_folder_names_of_every_character_class"
     ],
@@ -103,8 +103,8 @@
   {
     "id": "r2c1-2-answer-bound-to-the-resolved-folder",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/hub.py",
-    "old": "        return True, False, \"\", None",
-    "new": "        return directory.resolve() == directory, False, \"\", None",
+    "old": "        return True, False, \"\", None, None",
+    "new": "        return directory.resolve() == directory, False, \"\", None, None",
     "tests": [
       "tests/unit/test_co_final_product_98_round.py::test_the_reader_answers_a_member_reached_through_links"
     ],
@@ -113,8 +113,8 @@
   {
     "id": "orch1043-inside-work-tree-taken-out",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/hub.py",
-    "old": "        located = git(\n            directory, \"rev-parse\", \"--is-inside-work-tree\", \"--show-cdup\",\n            check=True, env=ceiling,\n        )\n    except GitError as exc:\n        return False, False, _git_reason(exc), None\n    if located == \"true\\n\":\n        return True, False, \"\", None",
-    "new": "        located = git(\n            directory, \"rev-parse\", \"--show-cdup\",\n            check=True, env=ceiling,\n        )\n    except GitError as exc:\n        return False, False, _git_reason(exc), None\n    if located == \"\":\n        return True, False, \"\", None",
+    "old": "        located = git(\n            directory, \"rev-parse\", \"--is-inside-work-tree\", \"--show-cdup\",\n            check=True, env=ceiling,\n        )\n    except GitError as exc:\n        return False, False, _git_reason(exc), None, None\n    if located == \"true\\n\":\n        return True, False, \"\", None, None",
+    "new": "        located = git(\n            directory, \"rev-parse\", \"--show-cdup\",\n            check=True, env=ceiling,\n        )\n    except GitError as exc:\n        return False, False, _git_reason(exc), None, None\n    if located == \"\":\n        return True, False, \"\", None, None",
     "tests": [
       "tests/unit/test_co_final_product_98_round.py::test_a_member_under_a_bare_repository_is_refused_at_the_door",
       "tests/unit/test_co_final_product_98_round.py::test_a_member_inside_a_bare_repository_is_refused_after_the_mount"
@@ -167,7 +167,7 @@
     "old": "    if located != \"false\":",
     "new": "    if not located.startswith(\"false\"):",
     "tests": [
-      "tests/unit/test_co_final_product_98_round.py::test_a_member_whose_work_tree_is_named_elsewhere_gets_the_standing_refusal"
+      "tests/unit/test_co_final_product_98_round.py::test_a_member_whose_work_tree_is_named_elsewhere_gets_a_refusal_of_its_own"
     ],
     "why": "co-final-product-141-C1-1, the startswith put back for the exact comparison: 'false' with a work tree named after it (core.worktree set) passes the loose comparison, the reader asks the git dir of a repository that has a work tree and answers no_work_tree — the door calls a repository with a work tree a bare one"
   },
@@ -204,11 +204,61 @@
   {
     "id": "orch990-carried-line-unbounded",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/hub.py",
-    "old": "    return _ellipsize(one_line(first))",
+    "old": "    return _carried(first)",
     "new": "    return first",
     "tests": [
       "tests/unit/test_co_final_product_98_round.py::test_the_carried_git_line_is_flattened_and_bounded"
     ],
     "why": "ORCH-990, the carried line's flattener and bound taken out: git's own first line rides raw, its control characters forging the briefing's line breaks and a long stderr carried whole past every bound the briefing's lines keep"
+  },
+  {
+    "id": "orch1781-standing-sentence-where-git-refuses",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py",
+    "old": "                refusal = (\n                    f\"--member {name}: {directory / '.git'} is a git \"\n                    \"repository, but git will not read it: settle in your \"\n                    \"own terminal what git's line names, then run the same \"\n                    \"command again\"\n                )",
+    "new": "                refusal = (\n                    f\"--member {name}: {directory / '.git'} is not a git \"\n                    \"repository: an init may be under way — run the same \"\n                    \"command again; if the folder stays so, complete it \"\n                    f\"yourself: git init {directory}\"\n                )",
+    "tests": [
+      "tests/unit/test_co_final_product_98_round.py::test_where_git_refuses_the_member_s_repository_the_door_names_the_cause"
+    ],
+    "why": "ORCH-1781, the standing sentence spoken where git refuses the member's repository for a reason of its own: the sentence bids git init in a repository that reads — the re-initialisation exits 0 and the same command answers the same refusal again, the measured loop — where the cure is the one git's own line names"
+  },
+  {
+    "id": "orch1782-c2-work-tree-elsewhere-branch-off",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py",
+    "old": "            if work_tree is not None:\n",
+    "new": "            if False and work_tree is not None:\n",
+    "tests": [
+      "tests/unit/test_co_final_product_98_round.py::test_a_member_whose_work_tree_is_named_elsewhere_gets_a_refusal_of_its_own"
+    ],
+    "why": "co-final-product-141-C2-1, the sentence of its own off: a repository whose work tree git names elsewhere falls to the standing sentence, whose cause is not what is so and whose git init re-initialises the repository and loops, where the cure is one config --unset core.worktree line"
+  },
+  {
+    "id": "orch1782-ceiling-out-of-the-first-asks-answer",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/hub.py",
+    "old": "            check=True, env=ceiling,\n        )\n    except GitError as exc:",
+    "new": "            check=True,\n        )\n    except GitError as exc:",
+    "tests": [
+      "tests/unit/test_co_final_product_98_round.py::test_the_reader_s_answer_when_the_hub_s_repository_names_the_member"
+    ],
+    "why": "ORCH-1782, the ceiling out of the reader's first ask, read by the answer: the hub's own repository names the member's folder its work tree, git held by nothing answers true and an empty distance, and a folder that is no checkout of its own is taken a checkout — where the row that stood before is red by the carried line alone"
+  },
+  {
+    "id": "orch1781-own-terminal-words-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py",
+    "old": "\"repository, but git will not read it: settle in your \"\n                    \"own terminal what git's line names",
+    "new": "\"repository, but git will not read it: settle \"\n                    \"what git's line names",
+    "tests": [
+      "tests/unit/test_co_final_product_98_round.py::test_where_git_refuses_the_member_s_repository_the_door_names_the_cause"
+    ],
+    "why": "ORCH-1781, the (5b) clause out — the words that say whose step the settling is: the walls refuse a git config to a session (rule (Y3)), and a sentence that bids the settling without saying it is the person's own terminal step names a step the product itself refuses to a session, the lint standing green, which reads only the spans that name a git command"
+  },
+  {
+    "id": "c1-2-strip-back-on-the-path-git-printed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/hub.py",
+    "old": "            located[len(\"false\\n\"):].rstrip(\"\\n\")\n            if located.startswith(\"false\\n\") else \"\"",
+    "new": "            located[len(\"false\\n\"):].strip()\n            if located.startswith(\"false\\n\") else \"\"",
+    "tests": [
+      "tests/unit/test_co_final_product_98_round.py::test_a_work_tree_path_is_named_as_git_printed_it"
+    ],
+    "why": "co-final-product-365-C1-2, the strip back for the path git printed: blanks and tabs of the folder's own name are taken off its ends, and the door names a folder that is not there while the cure it names still works — the message misleads and its remedy does not"
   }
 ]

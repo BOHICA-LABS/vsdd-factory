@@ -815,8 +815,8 @@ def _hub_member_specs(args, root: Path) -> list[dict]:
             # git's search stops at the root: the repository around the
             # folder — at a hub, the hub's own — never answers, and its url
             # is not written.
-            _is, no_work_tree, git_line, gitdir = member_repository_state(
-                root, directory
+            _is, no_work_tree, git_line, gitdir, work_tree = (
+                member_repository_state(root, directory)
             )
             if no_work_tree:
                 # the bare repository git means is the git dir it found: the
@@ -834,6 +834,23 @@ def _hub_member_specs(args, root: Path) -> list[dict]:
                     "is done — move the folder aside and clone the member "
                     f"again in your own terminal: git clone <url> {directory}"
                 )
+            if work_tree is not None:
+                # co-final-product-141-C2-1: the answer was `false` and then
+                # the path — the member's own repository names its work tree
+                # elsewhere, where the standing sentence's cause does not
+                # hold and its `git init` loops. The path git printed rides
+                # flattened and bounded from the reader, as the carried line
+                # is (ORCH-990, way (A)), and the step the sentence names is
+                # the person's own (ORCH-1538 with ORCH-1539, rule (Y3): the
+                # walls refuse a `git config` to a session)
+                raise Refuse(
+                    f"--member {name}: {directory / '.git'} names its work "
+                    f"tree at {work_tree}, not "
+                    f"{directory}: a member is the top of its own work tree "
+                    "— run git -C "
+                    f"{directory} config --unset core.worktree in your own "
+                    "terminal, then run the same command again"
+                )
             refusal = (
                 f"--member {name}: {directory / '.git'} is not a git "
                 "repository: an init may be under way — run the same "
@@ -841,7 +858,17 @@ def _hub_member_specs(args, root: Path) -> list[dict]:
                 f"yourself: git init {directory}"
             )
             if git_line:
-                # ORCH-990, way (A): git's own reason, where git has one
+                # ORCH-990, way (A): git's own reason is carried — and, where
+                # it is git that refuses the member's repository, the
+                # sentence around it is ORCH-1781's, for the standing cause
+                # does not hold there and its `git init` loops: the settling
+                # is the person's own step (rule (Y3))
+                refusal = (
+                    f"--member {name}: {directory / '.git'} is a git "
+                    "repository, but git will not read it: settle in your "
+                    "own terminal what git's line names, then run the same "
+                    "command again"
+                )
                 refusal = f"{refusal} git says: {git_line}"
             raise Refuse(refusal)
         specs.append({"name": name, "path": path, "directory": directory})

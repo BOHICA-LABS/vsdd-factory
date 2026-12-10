@@ -630,18 +630,20 @@ def test_a_member_repository_with_no_work_tree_is_refused_and_the_remedy(
     assert rows["m"] == "present"  # the member is taken
 
 
-def test_a_member_whose_work_tree_is_named_elsewhere_gets_the_standing_refusal(
+def test_a_member_whose_work_tree_is_named_elsewhere_gets_a_refusal_of_its_own(
     tmp_path,
 ):
     """A member whose repository names its work tree elsewhere
     (``core.worktree`` set by hand) is no checkout, and no bare one: the
-    door refuses it with the standing sentence, not with the bare one —
-    git's answer is ``false`` with the path after it (measured on
-    git 2.43.0), so the repository has a work tree and the door says
-    neither 'a git repository with no work tree' nor a bare repository
-    (co-final-product-141-C1-1). Measured on the base before the fix: the
-    bare sentence was spoken here, calling a repository with a work tree a
-    bare one."""
+    door refuses it with a sentence of its own, naming the path git
+    printed and the cure that was measured to work, not the standing
+    sentence — there ``git init`` re-initialises the repository and the
+    same command answers the same refusal again (co-final-product-141-C2-1;
+    git's answer is ``false`` with the path after it, measured on
+    git 2.43.0, so the repository has a work tree and the door says
+    neither 'a git repository with no work tree' nor a bare repository).
+    Measured on the base before the fix: the standing sentence rode out,
+    whose remedy loops in this world."""
     hub, seed_url = _hub_with_remote(tmp_path)
     member = hub / "m"
     _git(hub, "clone", "-q", seed_url, "m")
@@ -651,9 +653,157 @@ def test_a_member_whose_work_tree_is_named_elsewhere_gets_the_standing_refusal(
     code, out, err = vsdd(hub, "init", "--hub", "--member=m=m", tmp=tmp_path)
     assert code != 0, out
     answer = out + err
-    assert "an init may be under way" in answer  # the standing refusal
+    assert str(elsewhere) in answer  # the answer names <elsewhere>
+    assert "core.worktree" in answer  # ... and the cure by its name
     assert "no work tree" not in answer  # not the bare sentence
     assert "git clone <url>" not in answer  # not the bare remedy either
+    assert "an init may be under way" not in answer  # not the standing one
+    assert "git init" not in answer  # its remedy loops in this world
+    assert "git says:" not in answer  # git exited 0 there
+    assert not (hub / ".factory" / "factory.toml").exists()  # nothing mounted
+    # the remedy carried out, as a person types it (a child of the test's
+    # own, never through the hook), ends in a member taken
+    _git(member, "config", "--unset", "core.worktree")
+    code, out, err = vsdd(hub, "init", "--hub", "--member=m=m", tmp=tmp_path)
+    assert code == 0, (out, err)
+    import vsdd.state.hub as SH
+
+    rows = {row["name"]: row["state"] for row in SH.members(hub, _config_of(hub))}
+    assert rows["m"] == "present"
+
+
+def test_a_work_tree_path_is_named_as_git_printed_it(tmp_path):
+    """co-final-product-365-C1-2: a blank at the end of the folder's own
+    name rides in the path git printed — the reader takes line feeds off
+    its end and no blank — and the sentence names the folder git names,
+    the one that exists, not a folder beside it (a name that ends in a
+    line feed or a carriage return still loses it in the sentence:
+    co-final-product-365-C2-2). Measured on the
+    mark before the fix: with ``core.worktree`` set to an existing folder
+    whose name ends in a blank, the door named the path without its
+    trailing blank — a folder that is not there — while the cure it named
+    still worked, so the message misled and its remedy did not."""
+    hub, seed_url = _hub_with_remote(tmp_path)
+    member = hub / "m"
+    _git(hub, "clone", "-q", seed_url, "m")
+    elsewhere = tmp_path / "else where "
+    elsewhere.mkdir()
+    _git(member, "config", "core.worktree", str(elsewhere))
+    code, out, err = vsdd(hub, "init", "--hub", "--member=m=m", tmp=tmp_path)
+    assert code != 0, out
+    answer = out + err
+    # the path git printed, its trailing blank among it
+    assert str(elsewhere) + ", not " in answer
+    # the remedy carried out, as a person types it, ends in a member taken
+    _git(member, "config", "--unset", "core.worktree")
+    code, out, err = vsdd(hub, "init", "--hub", "--member=m=m", tmp=tmp_path)
+    assert code == 0, (out, err)
+    import vsdd.state.hub as SH
+
+    rows = {row["name"]: row["state"] for row in SH.members(hub, _config_of(hub))}
+    assert rows["m"] == "present"
+
+
+def test_where_git_refuses_the_member_s_repository_the_door_names_the_cause(
+    tmp_path, monkeypatch
+):
+    """ORCH-1781, world r3: a member cloned by another owner and not named
+    in ``safe.directory`` (``GIT_TEST_ASSUME_DIFFERENT_OWNER`` with a git
+    configuration of the test's own) is a repository git will not read —
+    the door says so, carries git's own line, and names no ``git init``:
+    the standing sentence's remedy was measured to loop there. The cure
+    git's own advice names, typed into the configuration of the test's
+    own, ends in a member taken. Measured on the base before the fix: the
+    standing sentence rode out with git's line beside it, ``git init``
+    re-initialised the repository, and the same command answered the same
+    refusal again."""
+    door = tmp_path / "door"
+    door.mkdir()
+    seed = tmp_path / "door-seed.git"
+    seed.mkdir()
+    safe_entries = "[safe]\n"
+    for place in (door, door / ".factory", seed):
+        safe_entries += f"\tdirectory = {place}\n"
+    own_config = tmp_path / "gitconfig-of-its-own"
+    # the identity rides in the configuration of the test's own: the runner
+    # strips the caller's GIT_CONFIG_COUNT trio from its git children, so
+    # the mount's commit needs it here, where the person would keep theirs
+    own_config.write_text(
+        "[user]\n\tname = Factory Test\n\temail = factory@example.test\n"
+        + safe_entries,
+        encoding="utf-8",
+    )
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", str(own_config))
+    monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
+    _git(door, "init", "-q", "-b", "main")
+    _git(seed, "init", "-q", "--bare", "-b", "main")
+    _git(door, "remote", "add", "origin", str(seed))
+    (door / "README.md").write_text("# door\n", encoding="utf-8")
+    _git(door, "add", "-A")
+    _git(door, "commit", "-qm", "door")
+    _git(door, "clone", "-q", str(seed), "m")
+    _git(door / "m", "commit", "-q", "--allow-empty", "-m", "seed")
+    # the world stands built: from here git assumes another owner for every
+    # repository it opens, and the member — and only the member — stands
+    # outside the safe list
+    monkeypatch.setenv("GIT_TEST_ASSUME_DIFFERENT_OWNER", "1")
+    code, out, err = vsdd(door, "init", "--hub", "--member=m=m", tmp=tmp_path)
+    assert code != 0, out
+    answer = out + err
+    assert "is a git repository, but git will not read it" in answer
+    assert "git says: fatal: detected dubious ownership in repository at" in answer
+    # whose step the settling is (the rider's (5b), rule (Y3)): the sentence
+    # says it in so many words, for the walls refuse a git config to a session
+    assert (
+        "settle in your own terminal what git's line names, "
+        "then run the same command again"
+    ) in answer
+    assert "git init" not in answer  # the standing remedy loops in this world
+    assert "an init may be under way" not in answer
+    assert not (door / ".factory" / "factory.toml").exists()  # nothing mounted
+    # the cure git's own advice names, typed as a person types it, into the
+    # configuration of the test's own
+    subprocess.run(
+        ["git", "config", "--global", "--add", "safe.directory", str(door / "m")],
+        check=True, capture_output=True, text=True,
+    )
+    code, out, err = vsdd(door, "init", "--hub", "--member=m=m", tmp=tmp_path)
+    assert code == 0, (out, err)
+    import vsdd.state.hub as SH
+
+    rows = {row["name"]: row["state"] for row in SH.members(door, _config_of(door))}
+    assert rows["m"] == "present"  # the member is taken
+
+
+def test_the_reader_s_answer_when_the_hub_s_repository_names_the_member(
+    tmp_path,
+):
+    """ORCH-1782, world a5: a repository at the hub's root that names the
+    member's folder as its work tree (``core.worktree``) and a member
+    whose ``.git`` is an empty folder. Held by the reader's ceiling, the
+    reader answers False — the hub's own repository is never opened for
+    the member — and the door refuses with the standing sentence: git
+    answers its plain ``not a git repository`` there, so no line is
+    carried. Measured in process on the base before the test existed: with
+    the ceiling taken out of the reader's first ask, git answers ``true``
+    and an empty distance — so the break row that takes ``env=ceiling``
+    out of the first ask turns this test red on the answer's assertion,
+    where the row that stood before is red by the carried line."""
+    import vsdd.state.hub as SH
+
+    hub, _seed_url = _hub_with_remote(tmp_path)
+    member = hub / "m"
+    member.mkdir()
+    (member / ".git").mkdir()
+    _git(hub, "config", "core.worktree", str(member))
+    assert SH.member_is_repository(hub, member) is False
+    code, out, err = vsdd(hub, "init", "--hub", "--member=m=m", tmp=tmp_path)
+    assert code != 0, out
+    answer = out + err
+    assert "is not a git repository" in answer  # the standing sentence
+    assert "an init may be under way" in answer
+    assert "git says:" not in answer  # git's plain answer: no line carried
+    assert "no work tree" not in answer  # not the bare sentence
     assert not (hub / ".factory" / "factory.toml").exists()  # nothing mounted
 
 

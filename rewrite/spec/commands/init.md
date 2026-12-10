@@ -112,11 +112,17 @@ notice that another clone wrote this state ([[table:team-checks]], T-JOIN; [[rec
 adds one member — a directory at or under the root with a `.git` directory that git, held to the
 member's own folder, names as the top of its own work tree; a `.git` directory git does not read as a
 repository is refused, the line naming both remedies (run the same command again; `git init <dir>`),
-and where git refuses for a reason of its own the line carries git's own (ORCH-990); a repository
+and where git refuses to read the member's repository for a reason of its own, the line says that
+git will not read it, carries git's own first line (ORCH-990), and names no `git init`: the step it
+names is the same command again once what git names is settled, in the person's own terminal
+(ORCH-1781); a repository
 with no work tree (a bare one) is refused with its own line naming the git dir git found — the
 folder's `.git` bare-configured, or the folder itself where the bare repository holds the `.git`
 entry (co-final-product-141-C1-1) — a member is a place where work is done, so clone the member
-again; a repository whose work tree git names elsewhere is refused with the standing line; and the
+again; a repository whose work tree git names elsewhere (`core.worktree` set) is refused with a
+line of its own that names the path git printed and the cure measured to work — `git -C <dir>
+config --unset core.worktree` in the person's own terminal, then the same command again
+(co-final-product-141-C2-1); and the
 door's test and the url's reads are held to
 the member's own folder (ORCH-777); the name defaults to the
 base name and fits `[a-z0-9][a-z0-9-]{0,39}`, no name twice; the url is the remote the member's branch
