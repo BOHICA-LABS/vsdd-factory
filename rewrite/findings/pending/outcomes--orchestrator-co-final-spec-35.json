@@ -1,0 +1,62 @@
+[
+ {
+  "id": "ORCH-1736",
+  "outcome": "fixed",
+  "what_was_done": "THE SENTENCES THE DESTRUCTIVE RULE'S LIMIT OWED SINCE co-final-product-292 STAND, BROUGHT LEVEL WITH RULE THREE (the rider's second form): a head sentence says that a command holding a here-document outside the grammar's top level is refused whole by the merge guard before this rule's reading counts; what the rule reads where a shell reader is fed by a here-string or a here-document, and where that reading ends, stands on a page of its own (topics/bash-destructive-fed-shells.md: the room of the Limit's page was made by that move, by the orchestrating session's word of 23:01 on 2026-12-09, and by no cut); the Limit names the case seat, the function, ssh host, the group's pass-on member, the evaluating member, the descriptor-spelled standard input, the brace and substitution spellings of a delete, and the removers of a find with their wrappers; the clause of the named limit H79 says which rule answers first; the named limit H80's sentence takes the truer wording. TWO ROUNDS AND A WORDS LEVELLING: each fixer recorded the entry fixed where a part was not (the first on three false measures, the second with part (2) wrong and with facts cut for room); the report's fork levelled the words on the orchestrating session's word, every sentence read against its own run of the kept forms on the round's base (1,448 answers, both callers, nothing run), AN INDEPENDENT CONFIRMER READ THE WORDS AND STOPPED ON ONE SENTENCE OF THE NEW PAGE (0 of 1,448 answers differed from the report's; no fact was cut): a body of assignments was said to pass for two seats that no kept form holds; A SECOND LEVELLING (the mark ec1d477812650cca24297bc213f7b65017088a1e, 00:14 on 2026-12-10) narrowed four places of rewrite/spec/topics/bash-destructive-fed-shells.md to what is measured, each with its form named: the seats' sentence; the escaped backtick; the way on of a word held in parts; and it says that a delete brought by a here-string passes (finding ORCH-1737), which no page said; THE CONFIRMER, RESUMED, READ THE FOUR PLACES AGAIN ON THE SECOND MARK AND ANSWERED NOT CONFIRMED ON ONE CLAUSE ALONE (the tail of the escaped opener's place: `an escaped opener as an argument passes`, where the kept argument rows hold an escaped `$(` in a quoted body alone, three forms, each passing for both callers; no measured answer spoke against the clause, it said more than the rows hold); it held the three other places and the rest of that one, that no fact was cut, that no form of the levelling's own stands on the page, and spec lint 0 problems (46 answers, none differing from its earlier ones). A THIRD LEVELLING (the mark b0c4285c120465f344c04eb547c6bfbedc123da0, 00:29 on 2026-12-10) narrowed that one clause to `an escaped `$(` as an argument in a quoted body passes`, held by a play of the three kept rows on the base (six answers, exit 0); two lines of the page changed and nothing else (3,571 bytes). BY THE ORCHESTRATING SESSION'S RULE FOR A WORDS-ONLY MINOR LEFT OPEN BY A LOOK THERE WAS NO THIRD READING BY THE CONFIRMER: the orchestrating session read the diff of the two marks and sealed. The confirmer's two notes on the Limit's page are entered as ORCH-2242 and ORCH-2243 for a spec call. THE WHOLE SUITE OF THE JOINED TREE 55557b00e5fb028a7e58e89d365753cf54d49362 (co-final-spec-35-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33315, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/topics/bash-destructive-limit.md; rewrite/spec/topics/bash-destructive-fed-shells.md; rewrite/spec/registry.d/co-final-spec-35.toml"
+ },
+ {
+  "id": "ORCH-1928",
+  "outcome": "fixed",
+  "what_was_done": "ONE PARAGRAPH OF THE LIMIT, as the orchestrating session ruled it the Limit's on 2026-12-08: a download piped into a shell the rule does not know as one passes (a shell behind busybox, doas or chronic; a shell named by a variable; a download into xargs sh -c; an interpreter whose own program runs its standard input), and a shell named by a path, a quoted or a backslashed name and an interpreter with no program of its own refuse; every instance played by the report (eleven pass, nine refuse, both callers). The second round had cut seven of its instances for room; the words levelling put them back. THE WHOLE SUITE OF THE JOINED TREE 55557b00e5fb028a7e58e89d365753cf54d49362 (co-final-spec-35-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33315, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/topics/bash-destructive-limit.md"
+ },
+ {
+  "id": "ORCH-2068",
+  "outcome": "fixed",
+  "what_was_done": "THE SYNC PAGE AND THE RELEASE PAGE SAY WHOSE STEP A PRINTED GIT COMMAND IS: the sync page's table says what moving the mount onto the remote's history drops and that the git commands of its last column run in a person's own terminal (the walls refuse them to a session; the sync's answer says so beside each); the release page's conflict line carries `then run /vsdd-factory:release again; the merge runs in your own terminal`. Confirmed by the round's first confirmer (four printed git lines handed to the hook: refused for both callers); read by the report against state/sync.py and gates/release_land.py; unmoved by the second round and by the words levelling. THE WHOLE SUITE OF THE JOINED TREE 55557b00e5fb028a7e58e89d365753cf54d49362 (co-final-spec-35-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33315, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/commands/sync.md; rewrite/spec/commands/release.md"
+ },
+ {
+  "id": "ORCH-2189",
+  "outcome": "fixed",
+  "what_was_done": "THE PAGES SAY WHEN NO VERSION FILE IS SET BY CODE: the release page names a manifest that is no UTF-8 text at the approved commit beside the other cases where nothing is set and the why is said; the configuration page's comment on version_files names the waits (at a hub, before a first release, where the manifest's version stands above the version the release computes). THE KEYS TABLE's own row is left as it stands: rewrite/spec/tables/config-keys.toml has 18 bytes of room and the row's text is the anchor of a landed break row (co_final_product_396_breaks.json::cfp396-config-keys-row-terse); by the rider and the orchestrating session's word the clause stays on the configuration page alone. Confirmed by the round's first confirmer; read by the report against gates/release.py and state/toolchain.py; unmoved by the second round and by the words levelling. THE WHOLE SUITE OF THE JOINED TREE 55557b00e5fb028a7e58e89d365753cf54d49362 (co-final-spec-35-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33315, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/commands/release.md; rewrite/spec/topics/project-configuration.md"
+ },
+ {
+  "id": "co-final-spec-35-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "THE LIMIT'S PAGE IS UNDER THE RIDER'S BOUND BY A MOVE: 14,903 bytes (the bound: 15,984; the lint's cap: 16,384), where the round's last mark held 16,384 with facts cut for room; the paragraph on a fed shell stands whole on its own page (3,556 bytes on the second words mark) and every cut fact stands again. THE WHOLE SUITE OF THE JOINED TREE 55557b00e5fb028a7e58e89d365753cf54d49362 (co-final-spec-35-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33315, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/topics/bash-destructive-limit.md; rewrite/spec/topics/bash-destructive-fed-shells.md"
+ },
+ {
+  "id": "co-final-spec-35-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "THE TAIL OF THE CLAUSE OF THE NAMED LIMIT H79 SAYS WHAT THE BASE ANSWERS: the here-document forms of a shell's own string are refused whole by the merge guard first, the here-string forms inside another program's string pass every rule, and a plain pipe in such a string is read by this rule (the seven kept forms, the four here-string forms and two plain pipes played by the report, both callers). THE WHOLE SUITE OF THE JOINED TREE 55557b00e5fb028a7e58e89d365753cf54d49362 (co-final-spec-35-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33315, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/topics/bash-destructive-limit.md"
+ },
+ {
+  "id": "ORCH-2225",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT FIXED, THE RECORD OF THE CLOSE-OUT'S PROCESS (minor; no product line): 333 tool calls and 238 Bash commands by four agents; both fixers recorded ORCH-1736 fixed where a part was not; the second fixer cut facts for room against the rider; six detached starts. THE WHOLE SUITE OF THE JOINED TREE 55557b00e5fb028a7e58e89d365753cf54d49362 (co-final-spec-35-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33315, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "the run wf_9621a7cd-b1f of the spec round co-final-spec-35 (process)"
+ },
+ {
+  "id": "ORCH-2226",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT FIXED, A SPEC CALL'S BEHIND THE STACKING OF co-final-product-426 (minor): once that round is stacked the merge guard also refuses whole a shell that takes its commands from its standard input, so the head sentence of the two pages names one of two merge-guard refusals; its rider stands in for-leftovers/ and owes the new page's path line beside the Limit's. THE WHOLE SUITE OF THE JOINED TREE 55557b00e5fb028a7e58e89d365753cf54d49362 (co-final-spec-35-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33315, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/topics/bash-destructive-limit.md (its head sentence) and rewrite/spec/topics/bash-destructive-fed-shells.md (the same sentence); behind the stacking of round co-final-product-426"
+ },
+ {
+  "id": "ORCH-2242",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT FIXED, A SPEC CALL'S BEHIND THIS UNIT'S STACKING (minor; the independent confirmer's note S2; the page keeps its bytes in this unit by the orchestrating session's word): the clause names eight programs that run a command string (`su -c`, `watch`, `flock -c`, `script -c`, `ssh <host> sh -c`, `find -exec sh -c`, `docker exec … sh -c`, `strace sh -c`) and says that the here-string forms inside another program's string pass every rule; the round's kept rows hold that for su -c, watch, flock -c and docker exec … sh -c alone (four forms, exit 0 for both callers); no kept row of this round holds a here-string reader inside script -c, ssh, find -exec sh -c or strace sh -c. No measured answer speaks against the clause. The rider (J/for-leftovers/) reads the kept commands first and makes no new form. THE WHOLE SUITE OF THE JOINED TREE 55557b00e5fb028a7e58e89d365753cf54d49362 (co-final-spec-35-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33315, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/topics/bash-destructive-limit.md (the clause of the named limit H79, lines 24 to 30 on the unit's mark); behind the stacking of co-final-spec-35"
+ },
+ {
+  "id": "ORCH-2243",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT FIXED, A SPEC CALL'S BEHIND THIS UNIT'S STACKING (minor; the independent confirmer's note S5; the page keeps its bytes in this unit): the page's example of a remover behind a shell spells `-exec sh -c 'rm \"$1\"' -- {} \\;` where the kept row (group z6, the removers of a find; it passes for both callers) spells an underscore in the place of the two hyphens. The example takes the kept row's spelling in a spec call; the rider is the one of the confirmer's two notes. THE WHOLE SUITE OF THE JOINED TREE 55557b00e5fb028a7e58e89d365753cf54d49362 (co-final-spec-35-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 33315, 'skipped': 52, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/topics/bash-destructive-limit.md (line 159 on the unit's mark: the removers a find names); behind the stacking of co-final-spec-35"
+ }
+]
