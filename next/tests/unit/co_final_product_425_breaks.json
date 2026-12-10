@@ -233,7 +233,7 @@
   "tests": [
    "tests/hooks/test_writes.py::test_find_s_leading_option_words_follow_and_hold_their_start_points"
   ],
-  "why": "`-D` holds its debug classes in the word after it, which find reads no start point from (co-final-product-425-C1-5); not skipped, the word behind `-D` is read as a start point beside the real one, so the reader's start points differ from the plain spelling's — the guarded spellings keep their refusal (`tools/t30/` is read still) and the round's test does not fail; the reader-level test names the start points"
+  "why": "`-D` holds its debug classes in the word after it, which find reads no start point from (co-final-product-425-C1-5); not skipped, the word behind `-D` is read as a start point beside the real one, so the reader's start points differ from the plain spelling's \u2014 the guarded spellings keep their refusal (`tools/t30/` is read still) and the round's test does not fail; the reader-level test names the start points"
  },
  {
   "id": "c1-5-attached-o-and-d-clause-off",
@@ -265,5 +265,15 @@
    "tests/unit/test_co_final_product_425_round.py::test_cp_s_last_link_setting_decides"
   ],
   "why": "the last of cp's link settings decides for the long names too: `--dereference` written behind `--no-dereference` or `--archive` sets follow (co-final-product-425-C2-1, part 1); with the long follow reading never-override, `cp --no-dereference --dereference tools/sl1.py tools/c7.py && echo x > tools/c7.py` and `cp --archive --dereference ...` are refused for devops where the base refuses nothing"
+ },
+ {
+  "id": "orch-2204-a-carried-relative-text-is-judged-where-it-was-made",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "                        if raw:\n                            settled = _carried_text(landing, raw, links)",
+  "new": "                        if raw:\n                            settled = os.path.normpath(pointed)",
+  "tests": [
+   "tests/unit/test_co_final_product_425_round.py::test_a_readable_relative_text_a_mover_carries_is_read_where_it_lands"
+  ],
+  "why": "a link the command made whose text is relative, moved into the tree by the same command: the carrier registers the pair with the target read where the link was made, so the write behind the moved link passes under a create-only grant that must refuse it (ORCH-2204)"
  }
 ]

@@ -839,7 +839,9 @@ def _link_made(segment, held, candidates, links=(), folders=(), gaps=None):
     folder an earlier segment makes by ``mkdir``, answer as a folder answers,
     the write landing beneath the link's target; several sources linked into
     a folder make a pair each; a link carried by ``mv`` or by a
-    link-keeping copy registers the new name with the old link's target; the
+    link-keeping copy registers the new name with the old link's target,
+    the relative text a plain symbolic link carries read again from the
+    place the move lands it (ORCH-2204); the
     overlay is resolved through itself when the write is judged
     (co-final-product-357-r2-C1-3); ``busybox`` names
     the real program its first argument. The landing is read at the segment's
@@ -915,13 +917,20 @@ def _link_made(segment, held, candidates, links=(), folders=(), gaps=None):
                     # its own: ``-l`` and ``-s`` keep the link shape the
                     # pair makes beside them (co-final-product-357-C1-3)
                 else:
+                    # the text a relative link carries is read again from
+                    # the place it lands (ORCH-2204): the write behind the
+                    # moved link is judged at what the text names there
+                    raw = getattr(pointed, "raw", "")
                     for place in places:
                         landing = destination if os.path.isabs(destination) else (
                             os.path.join(place, destination) if place else "")
                         if not landing:
                             continue
-                        pair = (os.path.normpath(landing),
-                                os.path.normpath(pointed))
+                        if raw:
+                            settled = _carried_text(landing, raw, links)
+                        else:
+                            settled = os.path.normpath(pointed)
+                        pair = (os.path.normpath(landing), settled)
                         if pair not in pairs:
                             pairs.append(pair)
                     continue
@@ -946,8 +955,15 @@ def _link_made(segment, held, candidates, links=(), folders=(), gaps=None):
                     os.path.join(base, source) if base else "")
                 if not target:
                     continue
-                pair = (os.path.normpath(landing),
-                        os.path.normpath(target))
+                settled = os.path.normpath(target)
+                if symbolic and not relative and not os.path.isabs(source):
+                    # the text a plain symbolic link carries is read again
+                    # from the place the link stands (ORCH-2204): the pair
+                    # carries the word, a carrier re-reads it where it lands
+                    marked = _Carried(settled)
+                    marked.raw = source
+                    settled = marked
+                pair = (os.path.normpath(landing), settled)
                 if pair not in pairs:
                     pairs.append(pair)
     return tuple(pairs)
@@ -1014,8 +1030,9 @@ def _folder_answer(destination, places, links, folders):
 def _carried_target(source, places, links):
     """The target a link-keeping move or copy carries (ORCH-1698's (d)): a
     source that is a landing of the command's own links resolves to its
-    target, a standing link to the reading of its own name. ``None`` when
-    the source names no link."""
+    target, its relative text carried with it (ORCH-2204), a standing link
+    to the reading of its own name. ``None`` when the source names no
+    link."""
     for place in places or ("",):
         norm = (source if os.path.isabs(source)
                 else os.path.join(place, source) if place else "")
@@ -1024,7 +1041,13 @@ def _carried_target(source, places, links):
         norm = os.path.normpath(norm)
         for landing, pointed in links:
             if norm == landing:
-                return _resolve_through(pointed, links)
+                settled = _resolve_through(pointed, links)
+                raw = getattr(pointed, "raw", "")
+                if not raw:
+                    return settled
+                carried = _Carried(settled)
+                carried.raw = raw
+                return carried
         try:
             if os.path.islink(norm):
                 pointed = os.readlink(norm)
@@ -1034,6 +1057,26 @@ def _carried_target(source, places, links):
         except OSError:
             continue
     return None
+
+
+class _Carried(str):
+    """The target a made pair carries (ORCH-2204): the string is the path
+    the pair always was; ``raw`` is the relative source word the link was
+    made with, which a carrier reads again from the place the link lands."""
+
+    raw = ""
+
+
+def _carried_text(landing, raw, links):
+    """The target a carried link's own text names where the link lands
+    (ORCH-2204): the relative word joined at the landing's directory,
+    resolved through the overlay as the pair it replaces was, and carried
+    with its text for the next hop."""
+    through = _resolve_through(os.path.normpath(os.path.join(
+        os.path.dirname(os.path.normpath(landing)), raw)), links)
+    carried = _Carried(through)
+    carried.raw = raw
+    return carried
 
 
 def _link_gaps(gaps, words, head, places):

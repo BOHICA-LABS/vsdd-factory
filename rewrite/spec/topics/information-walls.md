@@ -141,7 +141,10 @@ Linux has no `/.vol`):
   whose name the reader cannot read is not refused, though the link may stand at that name
   (ORCH-2093). The landing the clause holds moves with the link: a `mv`, and a `cp` that keeps the
   links it reads, set it down at their destination, and the write behind the link is read behind
-  the name it stands at now (ORCH-2092). `cp`'s link-keeping is read from one setting, in
+  the name it stands at now (ORCH-2092). A link the command itself made whose text is relative is
+  read again from the place the carrier lands it, and the write behind it is judged at what the
+  text names there: under a create-only grant the write through the moved link to a file the
+  codebase came with is refused `create_only` (ORCH-2204). `cp`'s link-keeping is read from one setting, in
   the order written — `-L`/`--dereference` set follow, `-P`, `-d`, `-a`, `--no-dereference`
   and `--archive` set keep, the last one written wins — a recursion (`-r`, `-R`,
   `--recursive`) keeps where none is written, and one of the base's four letters `P`, `a`,

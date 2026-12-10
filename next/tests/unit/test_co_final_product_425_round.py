@@ -28,7 +28,8 @@ ROW = next(entry for entry in registry.RULES if entry.id == "write-scopes")
 
 CALLERS = {"main": None, "implementer": "vsdd-factory:implementer",
            "code-reviewer": "vsdd-factory:code-reviewer",
-           "devops": "vsdd-factory:devops"}
+           "devops": "vsdd-factory:devops",
+           "test-writer": "vsdd-factory:test-writer"}
 
 #: The forms of one kind a kind's row: the answer the create-only world
 #: gives the devops row on the cured tree, measured (the r2 report's
@@ -264,6 +265,36 @@ def test_an_unread_landing_carried_by_mv_or_cp_p_is_refused_at_its_goal(co):
             code, err = _ask(co, "devops", command, entries)
             assert code == 10, (command, entries, err)
             assert "write-scopes/create_only" in err, (command, entries, err)
+
+
+def test_a_readable_relative_text_a_mover_carries_is_read_where_it_lands(co):
+    """The kept cell P6 of the page set, a readable source whose text is
+    relative: the write behind a link the command made and moved into the
+    tree is judged at what the text names where the link lands, a file the
+    codebase came with — devops is refused create-only, and the test
+    writer, whose row a full grant covers, keeps the answer the base gives,
+    the rule alone and the whole registry (ORCH-2204; the sealed look's
+    point (L7) took both callers)."""
+    command = ("ln -s ../tally/units.py /tmp/l6 && "
+               "mv /tmp/l6 tools/m6.py && echo x > tools/m6.py")
+    for entries in ((ROW,), None):
+        code, err = _ask(co, "devops", command, entries)
+        assert code == 10, (entries, err)
+        assert "write-scopes/create_only" in err, (entries, err)
+    _passes(co, command, caller="test-writer")
+    _passes(co, command, caller="test-writer", whole=True)
+
+
+def test_the_readable_twins_that_name_a_new_file_keep_their_answers(co):
+    """The controls of the same page set, P0 and P1, a readable twin that
+    names a new file and no carrier in the command: the answers the base
+    gave them stand for devops and for the test writer (ORCH-2204)."""
+    for command in ('ln -s "$PWD/tally/units.py" /tmp/l6 && echo x > tools/new.py',
+                    'ln -s "$PWD/tally/units.py" tools/x6 && echo x > tools/new.py'):
+        _passes(co, command)
+        _passes(co, command, whole=True)
+        _passes(co, command, caller="test-writer")
+        _passes(co, command, caller="test-writer", whole=True)
 
 
 def test_the_plain_twins_keep_their_answers(co):

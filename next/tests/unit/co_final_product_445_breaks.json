@@ -1,0 +1,52 @@
+[
+ {
+  "id": "orch-2204-the-reader-marks-no-relative-text",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "                if symbolic and not relative and not os.path.isabs(source):",
+  "new": "                if False and symbolic and not relative and not os.path.isabs(source):",
+  "tests": [
+   "tests/hooks/test_writes.py::test_a_relative_text_a_made_link_carries_is_read_again_where_it_lands"
+  ],
+  "why": "the pair a plain symbolic link makes carries no relative text, so the carrier registers the target read where the link was made and the write behind the moved link is judged at a path outside the project (ORCH-2204)"
+ },
+ {
+  "id": "orch-2204-main-is-judged-where-the-link-lands",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "                        if raw:\n                            settled = _carried_text(landing, raw, links)",
+  "new": "                        if raw:\n                            settled = os.path.normpath(pointed)",
+  "tests": [
+   "tests/unit/test_co_final_product_445_round.py::test_the_kept_cells_for_main_are_judged_where_the_link_lands"
+  ],
+  "why": "the carrier registers the carried pair with the target read where the link was made, so the main caller keeps the base refusal outside_project on the kept cells P6 and G3R instead of the ruled answer judged at what the text names where the link lands (the laid ruling on the cure's shape, 2026-12-10; ORCH-2204)"
+ },
+ {
+  "id": "orch-2204-a-carried-target-the-overlay-rewrites-keeps-its-raw",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "                raw = getattr(pointed, \"raw\", \"\")\n                if not raw:\n                    return settled\n                carried = _Carried(settled)\n                carried.raw = raw\n                return carried",
+  "new": "                return settled",
+  "tests": [
+   "tests/unit/test_co_final_product_445_round.py::test_a_carried_target_the_overlay_rewrites_keeps_its_raw"
+  ],
+  "why": "a carried target the overlay rewrites loses the relative word, and the next hop reads the text where the link was made instead of where it lands (co-final-product-445-C1-2 part 1; ORCH-2204)"
+ },
+ {
+  "id": "orch-2204-a-carried-text-resolves-through-the-overlay",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    through = _resolve_through(os.path.normpath(os.path.join(\n        os.path.dirname(os.path.normpath(landing)), raw)), links)",
+  "new": "    through = os.path.normpath(os.path.join(\n        os.path.dirname(os.path.normpath(landing)), raw))",
+  "tests": [
+   "tests/unit/test_co_final_product_445_round.py::test_a_carried_text_under_a_made_landing_resolves_through_the_overlay"
+  ],
+  "why": "the re-read target is joined at the landing's directory but not resolved through the overlay, so a target beneath another landing of the links no longer follows that landing's target (co-final-product-445-C1-2 part 2; ORCH-2204)"
+ },
+ {
+  "id": "orch-2204-a-carried-text-carries-its-word-for-the-next-hop",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    carried = _Carried(through)\n    carried.raw = raw\n    return carried",
+  "new": "    return through",
+  "tests": [
+   "tests/unit/test_co_final_product_445_round.py::test_a_carried_text_carries_its_word_for_the_next_hop"
+  ],
+  "why": "the resolution a carrier takes is returned bare, without the relative word, so a second carrier cannot read the text again from the place its link lands (co-final-product-445-C1-2 part 3; ORCH-2204)"
+ }
+]

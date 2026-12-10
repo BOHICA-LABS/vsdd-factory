@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-445-C1-1",
+  "origin": "co-final-product-445, confirmation",
+  "severity": "major",
+  "where": "next/tests/unit/co_final_product_303_breaks.json",
+  "problem": "A STOP OF THE ROUND'S RULINGS (a line of a file off the round's lines), caused by the fix and not reported in the fixer's account or its outcome. next/tests/unit/co_final_product_303_breaks.json is not among co-final-product-445's lines in rewrite/plans/widen/wave-3/paths.txt. The fixer changed it: (1) the row orch-954-overlay-unnormalised was anchored again, its old text from `pair = (os.path.normpath(landing),\\n os.path.normpath(target))` (found once on the base, 0 times on the mark) to `settled = marked\\n pair = (os.path.normpath(landing), settled)`, and its new text from `pair = (landing, target)` to `pair = (landing, settled)`; (2) the rows r7-c2-3-cut-comment-words and r7-c2-4-conjunct-comment had their em-dashes rewritten as \\u2014 (equal after decoding). The rulings gave two ways for such a row: keep the anchored text standing in writes.py, or name the row and its table in the return; neither was taken. Measured: the breaks tool over the table whole holds 84 of 84; the row's own test still fails on the new break (1 failed); the target half that the old break also un-normalised is no longer in the row, but five other tests fail on it (the confirmer's break `settled = target`).",
+  "proposed_resolution": "No build proposed (a stop): the orchestrating session rules whether the re-anchored row and the two re-encoded rows stand (measured held, 84 of 84), or whether writes.py keeps the base's two anchored lines standing (the mark laid on the pair after them) and the 303 table goes back byte for byte to the base.",
+  "packages": ["H2"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-445-C1-2",
+  "origin": "co-final-product-445, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "problem": "Three branches of the ORCH-2204 cure are reached by no test (a branch no test reaches, K7). Each was broken in an export of the mark 40d6e9dc, and tests/hooks/test_writes.py, tests/hooks/test_walls_write_shell.py and the round files of co-final-product-303, -357, -424, -425 and -445 all pass on it (153 and 483 passed): (1) _carried_target's wrapping of the carried text again when _resolve_through rewrites the target (the lines from `raw = getattr(pointed, \"raw\", \"\")` to `return carried`, broken to `return settled`); (2) _carried_text's resolution through the overlay (`through = _resolve_through(os.path.normpath(os.path.join(...)), links)` broken to the plain normpath); (3) _carried_text's carrying of the text for the next hop (`carried = _Carried(through)` ... `return carried` broken to `return through`). They act only in forms outside the round's ruled twins (a made link whose target lies beneath another made link; a second carry), which no kept cell holds.",
+  "proposed_resolution": "In next/tests/unit/test_co_final_product_445_round.py, function-level tests that need no new command spelling: call _carried_target with a links tuple in which another landing rewrites the carried target and assert the result keeps its .raw; call _carried_text with a landing whose re-read target lies beneath a landing of links and assert the overlay's resolution; assert _carried_text's result carries .raw. Add one row of breaks each to next/tests/unit/co_final_product_445_breaks.json with the three break texts above, each measured red first. Or remove the branches the ruling does not need, measured on the kept sets with nothing moving.",
+  "packages": ["H2"],
+  "on_slice_path": false
+ }
+]

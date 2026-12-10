@@ -394,6 +394,48 @@ def test_a_remover_s_closing_separator_resolves_through_the_overlay(tmp_path):
     assert globbed == [os.path.join(base, "tally", "units.py")], globbed
 
 
+def test_a_relative_text_a_made_link_carries_is_read_again_where_it_lands(
+        tmp_path):
+    """A link the command makes with a relative source word and the same
+    command then moves into the tree: the carried pair names what the text
+    says where the link lands, not what it said where the link was made
+    (ORCH-2204)."""
+    base = _project(tmp_path)
+    (tmp_path / "proj" / "tally").mkdir()
+    (tmp_path / "proj" / "tally" / "units.py").write_text("", encoding="utf-8")
+    targets = _threaded_last(
+        tmp_path, "ln -s ../tally/units.py /tmp/l6 && "
+                  "mv /tmp/l6 tools/m6.py && echo x > tools/m6.py")
+    assert targets == [os.path.join(base, "tools", "m6.py"),
+                       os.path.join(base, "tally", "units.py")], targets
+
+
+def test_an_absolute_text_a_made_link_carries_stays_put(tmp_path):
+    """The absolute twin of the carried link keeps the pair it always
+    carried: the text names its file wherever the link stands
+    (ORCH-2204's control)."""
+    base = _project(tmp_path)
+    (tmp_path / "proj" / "tally").mkdir()
+    (tmp_path / "proj" / "tally" / "units.py").write_text("", encoding="utf-8")
+    targets = _threaded_last(
+        tmp_path, f"ln -s {base}/tally/units.py /tmp/l6 && "
+                  "mv /tmp/l6 tools/m6.py && echo x > tools/m6.py")
+    assert targets == [os.path.join(base, "tools", "m6.py"),
+                       os.path.join(base, "tally", "units.py")], targets
+
+
+def test_a_made_link_no_mover_carries_adds_no_target(tmp_path):
+    """The readable twin that names a new file, no carrier in the command
+    (the page set's P0): the single target the base gave it stands
+    (ORCH-2204's control)."""
+    base = _project(tmp_path)
+    (tmp_path / "proj" / "tally").mkdir()
+    (tmp_path / "proj" / "tally" / "units.py").write_text("", encoding="utf-8")
+    targets = _threaded_last(
+        tmp_path, "ln -s ../tally/units.py /tmp/l6 && echo x > tools/new.py")
+    assert targets == [os.path.join(base, "tools", "new.py")], targets
+
+
 def test_find_s_delete_reads_its_start_points(tmp_path):
     """``find`` removes what it names when ``-delete`` stands: the start
     points are removal targets, read as ``rm``'s operands are (ORCH-2092's

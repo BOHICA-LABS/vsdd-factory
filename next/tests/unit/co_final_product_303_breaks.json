@@ -64,8 +64,8 @@
  {
   "id": "orch-954-overlay-unnormalised",
   "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
-  "old": "                pair = (os.path.normpath(landing),\n                        os.path.normpath(target))",
-  "new": "                pair = (landing, target)  # not normalised (ORCH-954 broken)",
+  "old": "                    settled = marked\n                pair = (os.path.normpath(landing), settled)",
+  "new": "                    settled = marked\n                pair = (landing, settled)  # not normalised (ORCH-954 broken)",
   "tests": [
    "tests/unit/test_co_final_product_303_round.py::test_every_spelling_of_a_link_made_and_written_through_is_judged[dot_slash_landing]"
   ],
