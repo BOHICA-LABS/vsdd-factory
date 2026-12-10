@@ -10786,3 +10786,8 @@ co-final-product-445  hunk next/tests/unit/co_final_product_303_breaks.json
 co-final-product-451  hunk next/plugins/vsdd-factory/py/vsdd/state/commits.py
 co-final-product-451  hunk next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py
 co-final-product-451  hunk rewrite/spec/topics/team-claims.md
+
+# The round co-final-product-355: ONE LINE OWED, by the orchestrating session's ruling (R1) on its report (2026-12-10): the round's lines are widened to the one landed row
+# `trailer-a-key-that-only-begins-alike` of this file (the row deleted by the round's second pass stands again, levelled in its expectation alone; two insertions before line 440,
+# no landed line removed or changed). The file is also held by co-final-product-439 (its third pass writes from line 469 on) and by the landed co-final-product-338 and -375.
+co-final-product-355  hunk next/tests/hooks/test_fix_session_link_attribution.py
