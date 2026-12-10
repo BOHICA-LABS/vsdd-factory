@@ -10448,3 +10448,10 @@ co-final-product-437  hunk next/tests/hooks/test_co_final_product_4_bash.py
 co-final-product-437  hunk next/tests/hooks/test_rules_bash_destructive.py
 co-final-product-437  hunk next/tests/hooks/co_final_product_4_bash_breaks.json
 co-final-product-437  hunk next/tests/hooks/rules_bash_breaks.json
+
+# fix-rlimit-as-macos, PATH LINES (the orchestrating session, 22:09 on 2026-12-09): a fork's small tests-only repair of ORCH-2216 (the hosted macOS leg of check/20: a test's child sets the address-space limit with a bare call, which macOS refuses).
+fix-rlimit-as-macos  hunk next/tests/unit/test_co_final_product_419_round.py
+fix-rlimit-as-macos  own  next/tests/unit/test_fix_rlimit_as_macos.py
+fix-rlimit-as-macos  own  next/tests/unit/fix_rlimit_as_macos_breaks.json
+fix-rlimit-as-macos  own  rewrite/findings/outcomes/fix-rlimit-as-macos*.json
+fix-rlimit-as-macos  own  rewrite/findings/sources/extra-fix-rlimit-as-macos*.json
