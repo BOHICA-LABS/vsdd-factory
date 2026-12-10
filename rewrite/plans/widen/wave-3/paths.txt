@@ -10882,3 +10882,45 @@ fix-orch-2354-hash-named-folders  hunk next/tests/unit/test_proof_brown_checks.p
 fix-orch-2354-hash-named-folders  own  next/tests/unit/fix_orch_2354_hash_named_folders_breaks.json
 fix-orch-2354-hash-named-folders  own  rewrite/findings/outcomes/fix-orch-2354-hash-named-folders*.json
 fix-orch-2354-hash-named-folders  own  rewrite/findings/sources/extra-fix-orch-2354-hash-named-folders*.json
+
+# The round co-final-product-457 (2026-12-10; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-457  own  rewrite/findings/outcomes/co-final-product-457*.json
+co-final-product-457  own  next/tests/unit/test_co_final_product_457_round.py
+co-final-product-457  own  next/tests/unit/co_final_product_457_breaks.json
+co-final-product-457  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py
+co-final-product-457  hunk next/plugins/vsdd-factory/py/vsdd/state/verdicts.py
+co-final-product-457  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py
+co-final-product-457  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py
+co-final-product-457  hunk next/plugins/vsdd-factory/workflows/verify.js
+
+# The round co-final-product-464 (2026-12-10; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-464  own  rewrite/findings/outcomes/co-final-product-464*.json
+co-final-product-464  own  next/tests/unit/test_co_final_product_464_round.py
+co-final-product-464  own  next/tests/unit/co_final_product_464_breaks.json
+co-final-product-464  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_claims.py
+co-final-product-464  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py
+co-final-product-464  hunk next/tests/unit/test_team_claims_survey.py
+co-final-product-464  hunk next/tests/unit/team_claims_breaks.json
+
+# The round co-final-product-465 (2026-12-10; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-465  own  rewrite/findings/outcomes/co-final-product-465*.json
+co-final-product-465  own  next/tests/unit/test_co_final_product_465_round.py
+co-final-product-465  own  next/tests/unit/co_final_product_465_breaks.json
+co-final-product-465  hunk next/plugins/vsdd-factory/py/vsdd/gates/fixstories.py
+co-final-product-465  hunk next/plugins/vsdd-factory/py/vsdd/delivery/newfix.py
+co-final-product-465  hunk next/tests/unit/test_co_final_product_453_round.py
+co-final-product-465  hunk next/tests/unit/co_final_product_453_breaks.json
+
+# The round co-final-product-466 (2026-12-10; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-466  own  rewrite/findings/outcomes/co-final-product-466*.json
+co-final-product-466  own  next/tests/unit/test_co_final_product_466_round.py
+co-final-product-466  own  next/tests/unit/co_final_product_466_breaks.json
+co-final-product-466  hunk next/tests/e2e/origin/facts-plugin/hooks/log.py
+co-final-product-466  hunk next/tests/e2e/origin/facts.py
+co-final-product-466  hunk next/tests/e2e/origin/sessions.py
+co-final-product-466  hunk next/tests/conformance/test_origin_proof_facts.py
+co-final-product-466  hunk next/tests/unit/origin_proof_breaks.json
