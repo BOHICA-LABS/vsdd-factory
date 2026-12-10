@@ -470,7 +470,10 @@ def _story_waits(ctx) -> None:
     ORCH-2196 N2/N3), on a standard product or feature cycle answered here
     as the base answers it, nothing written, for the verification's first
     step takes the story out; an open one waits on the person, the remedy
-    naming the decide line and the packet."""
+    naming the decide line and the packet. On a fast route a story the
+    closure already reads descoped by that decision — the first typing's
+    taking-out left nothing undone — is answered here with the first
+    typing's sentence and nothing written again (ORCH-2259, ORCH-2294)."""
     from ..cycles import cycle_dir
     from ..story_unit import unit_decisions
 
@@ -480,6 +483,36 @@ def _story_waits(ctx) -> None:
     ident = blocking["id"]
     if blocking["status"] == "rejected":
         if _fast_route(ctx):
+            # ORCH-2259: where the first typing of the story's own run took
+            # the story out whole, the run typed again answers the first
+            # typing's sentence and writes nothing again — no run begun, no
+            # lock taken, the closure's bytes the same, the host not asked.
+            # The answer stands only where the taking-out left nothing
+            # undone (ORCH-2294): while the story's worktree stands
+            # (state/worktrees.py::story_path) the taking-out runs again
+            # behind ``begin``, under the run's lock, as on the base — it
+            # says the removal's refusal again, or removes the worktree
+            # where it now can — and the answer's errors carry the
+            # dependents sentence the first typing's carried, composed
+            # again for the road survey by surveys/units.py::
+            # dependents_sentence, a read that writes nothing.
+            from ..cycles import closure_read
+            from ..worktrees import story_path as story_tree
+            from .units import dependents_sentence
+
+            closure = closure_read(ctx.root, ctx.cycle, "story",
+                                   ctx.subject) or {}
+            qual_id = str(blocking.get("id", "") or "")
+            if "@" not in qual_id and blocking.get("kind"):
+                qual_id = f"{blocking.get('kind', '')}.{ctx.subject}"
+            qual = qual_id if "@" in qual_id else f"{qual_id}@{ctx.cycle}"
+            if closure.get("descoped") == qual and not story_tree(
+                    ctx.root, ctx.subject).exists():
+                sentence = dependents_sentence(ctx.root, str(ctx.cycle),
+                                               ctx.subject, road="survey")
+                raise Stop(f"story {ctx.subject} was descoped by decision "
+                           f"{blocking['id']}",
+                           fields={"errors": [sentence] if sentence else []})
             # the fast route's taking-out stands behind ``begin``, under
             # the run's lock (ORCH-2196 N2); this step writes nothing
             return

@@ -92,8 +92,8 @@
  {
   "id": "standard-route-takes-the-story-out",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py",
-  "old": "        if _fast_route(ctx):\n            # the fast route's taking-out stands behind",
-  "new": "        if True:\n            # the fast route's taking-out stands behind",
+  "old": "        if _fast_route(ctx):\n            # ORCH-2259: where the first typing of the story's own run took",
+  "new": "        if True:\n            # ORCH-2259: where the first typing of the story's own run took",
   "tests": [
    "tests/unit/test_co_final_product_428_round.py::test_the_standard_cells_rejected_story_answers_as_the_base"
   ],

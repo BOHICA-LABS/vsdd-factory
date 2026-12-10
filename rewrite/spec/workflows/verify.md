@@ -174,6 +174,11 @@ spike's — the hold's step as the story survey words it; where the story's bloc
 is settled `descope` — or its merge
 decision `reject` — the story's own run takes the story out, and the refusal names that run
 and what its first step does, `/vsdd-factory:story <id>: its first step takes the story out`;
+the run typed again answers the same sentence and writes nothing again — no run begun, no
+lock taken, no closure rewritten, the host not asked — for a story the closure already reads
+descoped by that decision has left the cycle at its first typing; where the first typing
+could not remove the story's worktree, the run typed again takes the story out again and
+says what it could not do;
 on a cycle whose kind is `hotfix` no story run is built, and the refusal says the limit in
 plain words, offering no descope; and no verify survey
 begins on those routes while the story stands. On a hotfix kind the cycle's own close

@@ -1,0 +1,35 @@
+[
+ {
+  "id": "the-second-typing-runs-the-taking-out-again",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py",
+  "old": "            from ..cycles import closure_read\n            from ..worktrees import story_path as story_tree\n            from .units import dependents_sentence\n\n            closure = closure_read(ctx.root, ctx.cycle, \"story\",\n                                   ctx.subject) or {}\n            qual_id = str(blocking.get(\"id\", \"\") or \"\")\n            if \"@\" not in qual_id and blocking.get(\"kind\"):\n                qual_id = f\"{blocking.get('kind', '')}.{ctx.subject}\"\n            qual = qual_id if \"@\" in qual_id else f\"{qual_id}@{ctx.cycle}\"\n            if closure.get(\"descoped\") == qual and not story_tree(\n                    ctx.root, ctx.subject).exists():\n                sentence = dependents_sentence(ctx.root, str(ctx.cycle),\n                                               ctx.subject, road=\"survey\")\n                raise Stop(f\"story {ctx.subject} was descoped by decision \"\n                           f\"{blocking['id']}\",\n                           fields={\"errors\": [sentence] if sentence else []})\n",
+  "new": "            pass\n",
+  "tests": [
+   "tests/unit/test_co_final_product_428_round.py::test_the_second_typing_of_an_out_story_writes_nothing_again",
+   "tests/unit/test_co_final_product_428_round.py::test_the_second_typing_asks_the_host_nothing",
+   "tests/unit/test_co_final_product_455_round.py::test_the_same_answer_in_the_three_fast_shapes"
+  ],
+  "why": "the second typing of a story the first typing took out runs the taking-out again under a new run's lock: the closure's ``closed`` time moves to the later typing and the host is asked for the story's pull request again (ORCH-2259)"
+ },
+ {
+  "id": "the-worktree-question-taken-out-of-the-head-check",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py",
+  "old": "            if closure.get(\"descoped\") == qual and not story_tree(\n                    ctx.root, ctx.subject).exists():\n",
+  "new": "            if closure.get(\"descoped\") == qual:\n",
+  "tests": [
+   "tests/unit/test_co_final_product_455_round.py::test_the_second_typing_says_the_removals_refusal_again",
+   "tests/unit/test_co_final_product_455_round.py::test_the_second_typing_finishes_what_the_removal_left"
+  ],
+  "why": "the head answers while the story's worktree stands (ORCH-2294): the run typed again says nothing of the worktree the removal could not take and never finishes the taking-out where it now can"
+ },
+ {
+  "id": "the-dependents-sentence-taken-out-of-the-head-answer",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py",
+  "old": "                sentence = dependents_sentence(ctx.root, str(ctx.cycle),\n                                               ctx.subject, road=\"survey\")\n",
+  "new": "                sentence = \"\"\n",
+  "tests": [
+   "tests/unit/test_co_final_product_455_round.py::test_the_second_typing_carries_the_dependents_sentence"
+  ],
+  "why": "the head answer loses the dependents sentence the first typing's carried (ORCH-2294): the run typed again answers less than the base's second typing, which names the dependents again"
+ }
+]

@@ -673,3 +673,82 @@ def test_the_fast_route_readings_agree_on_the_five_shapes(
         else:
             assert line == (f"run /vsdd-factory:story {FIX}: its first step"
                             " takes the story out"), (name, line)
+
+
+def test_the_second_typing_of_an_out_story_writes_nothing_again(
+        tmp_path, monkeypatch):
+    """(ORCH-2259) the story's own run typed again after the story is out
+    answers the same sentence and writes nothing again: the closure's
+    ``closed`` time and its bytes stay as the first typing left them, no
+    second run begins and no lock is taken. Measured on b80b9669 before the
+    cure (the three fast shapes alike): the second typing rewrote the
+    closure with a later ``closed`` and left one more ended story run, for
+    the taking-out at ``begin`` ran again under the new run's lock. Red
+    before the row ``the-second-typing-runs-the-taking-out-again``: the
+    check at the head of the story's begin step dropped. The 1.1 s wait
+    gives the rewrite room: the stamp's resolution is a second."""
+    import time
+
+    root = r299._prepare(tmp_path, monkeypatch)
+    r299._ended_verify_run(root)
+    r299._write_fix_story(root)
+    r418._flip_route(root, "bugfix")
+    r299._settle_blocked_descope(root)
+
+    code, body, err = r418._story_survey(root)
+    assert code == 1, (code, body, err)
+    assert f"story {FIX} was descoped by decision blocked.{FIX}" in \
+        str(body.get("error", "")), (body, err)
+
+    from vsdd.state.cycles import closure_path, closure_read
+    from vsdd.state.locks import lock_entries
+    from vsdd.state.runs import runs_list
+
+    closure = closure_read(root, CYCLE, "story", FIX) or {}
+    assert closure.get("descoped") == f"blocked.{FIX}@{CYCLE}", closure
+    path = closure_path(root, CYCLE, "story", FIX)
+    bytes_after_first = path.read_bytes()
+    runs_after_first = [r.get("id", "") for r in runs_list(root,
+                                                           workflow="story")]
+
+    time.sleep(1.1)
+    code, body, err = r418._story_survey(root)
+    assert code == 1, (code, body, err)
+    assert f"story {FIX} was descoped by decision blocked.{FIX}" in \
+        str(body.get("error", "")), (body, err)
+
+    closure_again = closure_read(root, CYCLE, "story", FIX) or {}
+    assert closure_again.get("closed", "") == closure.get("closed", ""), \
+        (closure, closure_again)
+    assert path.read_bytes() == bytes_after_first, "the closure was rewritten"
+    assert [r.get("id", "") for r in runs_list(root, workflow="story")] == \
+        runs_after_first, "a second run began"
+    assert lock_entries(root) == [], lock_entries(root)
+
+
+def test_the_second_typing_asks_the_host_nothing(tmp_path, monkeypatch):
+    """(ORCH-2259) in a project that delivers by pull request the second
+    typing of a story the first typing took out asks the host's stand-in
+    nothing: no listing of the story's pull request again, no second
+    close. Measured on b80b9669 before the cure: the second typing asked
+    the stand-in ``pr list`` for the story's pull request again (the close
+    itself did not repeat — the request reads back closed). Red before the
+    row ``the-second-typing-runs-the-taking-out-again``: the head check
+    dropped, the taking-out ran again and the host was asked."""
+    root, state_dir = r299._pr_fix_world(tmp_path, monkeypatch)
+    r418._flip_route(root, "bugfix")
+    from tests.doubles.gh import control
+
+    code, body, err = r418._story_survey(root)
+    assert code == 1, (code, body, err)
+    assert f"story {FIX} was descoped by decision blocked.{FIX}" in \
+        str(body.get("error", "")), (body, err)
+    calls_after_first = control.calls(state_dir)
+    assert calls_after_first, "the stand-in saw no host call at all"
+
+    code, body, err = r418._story_survey(root)
+    assert code == 1, (code, body, err)
+    assert f"story {FIX} was descoped by decision blocked.{FIX}" in \
+        str(body.get("error", "")), (body, err)
+    assert control.calls(state_dir) == calls_after_first, \
+        (calls_after_first, control.calls(state_dir))

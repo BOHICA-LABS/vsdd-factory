@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-455-C1-1",
+  "origin": "co-final-product-455, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py",
+  "problem": "CAUSED BY THE FIX OF ORCH-2259. The fixer moved the taking-out, the story frame's one call of surveys/units.py::descope, out of the module hook story.py::survey_begin into a new story.py::_take_out, which a new frame step override story.py::_begin_step calls. That breaks a landed pin of another unit: tests/unit/test_fix_frame_descope_pr.py::test_the_callers_of_close_pull_and_descope_are_only_these asserts that descope's callers are exactly five, ('state/surveys/story.py', 'survey_begin') among them. It passes on the base b80b9669 (1 passed) and fails on the mark 5ecde08d (AssertionError: 'Extra items in the left set: (state/surveys/story.py, _take_out); Extra items in the right set: (state/surveys/story.py, survey_begin)'). Both runs were made through the test queue from git-archive copies. The fixer's account does not report it. Ruling (3) of the round's notes stops this way: a pin of another unit that the change turns red. The round's pytest set does not include that file, so the set is green (1753 passed, 13 skipped) while the whole suite is red at the commit that would land.",
+  "proposed_resolution": "Keep the ORCH-2259 cure and change only its shape, all inside the round's lines. (1) In story.py, put the module hook survey_begin back exactly as on b80b9669: the taking-out (the descope call) followed by the admission. (2) Make the frame's own step _begin_step (registered as ('survey', 'begin')) only the head check as written now, followed by `from . import steps as builtin; builtin.survey_begin(ctx)`. The frame machine (surveys/__init__.py::_survey_step) runs the frame's step and then the module hook survey_begin, so the base's order stays: run_begin and the lock, then the taking-out, then the admission. (3) Remove _take_out. (4) Put the base old/new of rows the-taking-out-runs-before-the-lock and the-taking-out-back-below-the-admission back into next/tests/unit/co_final_product_428_breaks.json. (5) In the docstrings of survey_settle and _story_waits, name survey_begin again as the place of the taking-out. test_fix_frame_descope_pr.py is not touched. This shape was probed in a scratch copy of the mark (base story.py plus that _begin_step, the base's 428 breaks table): test_the_callers_of_close_pull_and_descope_are_only_these, test_the_second_typing_of_an_out_story_writes_nothing_again, test_the_second_typing_asks_the_host_nothing and test_the_same_answer_in_the_three_fast_shapes all passed (4 passed), and every story.py anchor of the 428 and 418 breaks tables was found exactly once. Test: the pin green again. Break: the 455 row (the head check replaced by pass) is still red on the three second-typing tests, and the two 428 rows on their base anchors are red on test_a_held_lock_bars_the_taking_out and test_the_taken_out_story_admits_nothing. Run both tables whole under the breaks tool.",
+  "packages": ["W5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-455-C1-2",
+  "origin": "co-final-product-455, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/co_final_product_455_breaks.json",
+  "problem": "Row the-second-typing-runs-the-taking-out-again lists only the two tests in test_co_final_product_428_round.py. The round's own test tests/unit/test_co_final_product_455_round.py::test_the_same_answer_in_the_three_fast_shapes is missing, although its module docstring says 'The reds are held by next/tests/unit/co_final_product_455_breaks.json (the row the-second-typing-runs-the-taking-out-again ...)'. So the breaks tool never measures that test red under the row. Measured by hand under the row's break in a copy of the mark: it fails (bugfix shape, closed 11:10:55Z -> 11:10:56Z).",
+  "proposed_resolution": "Add \"tests/unit/test_co_final_product_455_round.py::test_the_same_answer_in_the_three_fast_shapes\" to the row's tests. Run the table whole under the breaks tool and report its count.",
+  "packages": ["W5"],
+  "on_slice_path": false
+ }
+]
