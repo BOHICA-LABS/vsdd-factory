@@ -16,6 +16,7 @@ import json
 import os
 import shlex
 import shutil
+import sys
 import tempfile
 import subprocess
 import time
@@ -52,6 +53,55 @@ READY_TEXT = "? for shortcuts"
 SCREEN_LIMIT_SECONDS = 120.0
 
 _INTERACTIVE_DROP = ("-p", "--output-format", "--max-budget-usd")
+
+#: The interactive session's tmux socket is
+#: ``<temp dir>/otm<8 random characters>/s`` -- 14 bytes more than the
+#: temp root -- so a temp root whose socket path would pass the system's
+#: bound leaves tmux answering "File name too long" and the session
+#: unmeasured (ORCH-2296).
+
+
+def _socket_path_bound() -> int:
+    """The bytes a unix socket's path holds: the system's ``sun_path``
+    less its end. Linux's ``sun_path`` is 108 bytes (measured on the
+    worker: a socket binds at 107 bytes and is refused at 108); macOS's
+    is 104 bytes by that system's own ``sys/un.h``, read from the
+    definition and measured by nobody. The bound is read by the system
+    the code runs on, at the call."""
+    if sys.platform == "darwin":
+        return 103
+    return 107
+
+
+def _socket_room(base: str) -> int:
+    """The bytes the interactive session's tmux socket path would hold
+    under the temp root ``base`` (``<base>/otm<8>/s``): the temp root as
+    the file system encodes it, in bytes, plus the socket folder's own
+    name and ``/s``."""
+    return len(os.fsencode(base)) + len("/otm") + 8 + len("/s")
+
+
+def _refuse_long_socket(probe) -> None:
+    """The play is refused before it starts when the tmux socket's path
+    would pass the system's bound: the sentence names the session it
+    refuses (``origin-`` and the probe's name; where the probe bears
+    none, the interactive session), the bound with the system's name
+    and the temp root with its length in bytes, and no folder is made,
+    no session started (ORCH-2296 -- a play under a long temp root
+    failed twice with the multiplexer's answer dropped and no word of
+    the bound)."""
+    base = tempfile.gettempdir()
+    room = _socket_room(base)
+    bound = _socket_path_bound()
+    if room > bound:
+        name = str(getattr(probe, "name", "") or "")
+        subject = f"origin-{name}" if name else "the interactive session"
+        system = "macOS" if sys.platform == "darwin" else "Linux"
+        raise SessionError(
+            f"{subject} is refused: the tmux socket's path would hold "
+            f"{room} bytes, past the {bound} bytes a unix socket's path "
+            f"holds on {system}; the temp root {base} is "
+            f"{len(os.fsencode(base))} bytes long")
 
 
 class SessionError(RuntimeError):
@@ -134,6 +184,7 @@ def run_interactive(probe: pb.Probe, run_dir: Path, options: dict | None = None,
     typed lines (WR-origin-proof-C1-1). The session's id is the uuid the
     command line carries (``--session-id``), and that is what the entry
     records."""
+    _refuse_long_socket(probe)
     from .. import origin_driver as od
 
     opts = {**pb.OPTIONS_DEFAULTS, **(options or {})}

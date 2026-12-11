@@ -1,0 +1,123 @@
+[
+ {
+  "id": "CFP466-SUBSTRING-MATCH",
+  "file": "next/tests/e2e/origin/facts-plugin/hooks/log.py",
+  "old": "    session = _session_of_transcript(transcript)\n    if kind == \"wf_\":\n        place, pattern = session / \"workflows\", \"wf_*.json\"\n    elif kind == \"scripts\":\n        place, pattern = session / \"workflows\" / \"scripts\", \"*\"\n    else:\n        return []\n    if not place.is_dir():\n        return []\n    return [one.relative_to(session).as_posix()\n            for one in sorted(place.glob(pattern)) if one.is_file()]",
+  "new": "    folder = Path(transcript).parent\n    hits = []\n    for path in sorted(folder.rglob(\"*\")):\n        if kind in str(path) and path.is_file():\n            hits.append(str(path))\n    return hits",
+  "tests": [
+   "tests/conformance/test_origin_proof_facts.py::test_log_py_names_the_session_folder_under_odd_homes",
+   "tests/conformance/test_origin_proof_facts.py::test_child_run_through_a_dir_named_for_the_mechanism"
+  ],
+  "why": "The substring match put back: every file under the transcript's project folder whose whole absolute path holds wf_ or scripts is read as a record or a copy, so a home whose path holds wf_ reads the world's own session file as the child's run (the command answers exit 1 on both tries) and a home whose path holds scripts makes a copy of anything at all (ORCH-2334)."
+ },
+ {
+  "id": "CFP466-JUDGE-PATH-COMPARE",
+  "file": "next/tests/e2e/origin/facts.py",
+  "old": "    child = [one for one in on_disk\n             if parent_run not in PurePosixPath(str(one)).name]",
+  "new": "    child = [one for one in on_disk if parent_run not in str(one)]",
+  "tests": [
+   "tests/unit/test_co_final_product_466_round.py::test_judge_child_run_reads_the_records_name"
+  ],
+  "why": "The judge's comparison put back: the whole record string is searched for the parent's run id, so a surviving record whose name is no run of the parent's is forgiven when a folder on the way to it spells the id (ORCH-2334)."
+ },
+ {
+  "id": "CFP466-MESSAGE-CUT",
+  "file": "next/tests/conformance/test_origin_proof_facts.py",
+  "old": "    return \"; \".join(parts)",
+  "new": "    return \"; \".join(parts)[:240]",
+  "tests": [
+   "tests/unit/test_co_final_product_466_round.py::test_the_failed_facts_message_holds_the_checks_whole"
+  ],
+  "why": "The message cut: a failed fact's message is shortened the way the test runner shortens a message that is no string, and the failed try's checks and cause no longer stand whole in the log (ORCH-2296)."
+ },
+ {
+  "id": "CFP466-SOCKET-REFUSAL-DROPPED",
+  "file": "next/tests/e2e/origin/sessions.py",
+  "old": "    room = _socket_room(base)\n    bound = _socket_path_bound()\n    if room > bound:",
+  "new": "    room = _socket_room(base)\n    bound = _socket_path_bound()\n    if False:",
+  "tests": [
+   "tests/unit/test_co_final_product_466_round.py::test_the_reload_play_is_refused_while_the_socket_would_be_too_long"
+  ],
+  "why": "The refusal's sentence dropped: the play is no longer refused while the tmux socket's path would pass the system's bound, and the play runs into the multiplexer's File name too long with no word of the bound (ORCH-2296)."
+ },
+ {
+  "id": "CFP466-ERROR-NOTE-DROPPED",
+  "file": "next/tests/e2e/origin/facts.py",
+  "old": "        return _ok(False, \"not measurable: no logged launch payload\"\n                   + _error_note(world))\n    reload_text = str((world or {}).get(\"reload_text\") or \"\")",
+  "new": "        return _ok(False, \"not measurable: no logged launch payload\")\n    reload_text = str((world or {}).get(\"reload_text\") or \"\")",
+  "tests": [
+   "tests/unit/test_co_final_product_466_round.py::test_the_reload_judge_keeps_the_multiplexers_sentence"
+  ],
+  "why": "The multiplexer's own sentence is dropped again: the judge answers not measurable without the error the measure caught, and the try's report carries no word of why the session never came up (ORCH-2296)."
+ },
+ {
+  "id": "CFP466-BOUND-FIXED",
+  "file": "next/tests/e2e/origin/sessions.py",
+  "old": "    if sys.platform == \"darwin\":\n        return 103\n    return 107",
+  "new": "    return 107",
+  "tests": [
+   "tests/unit/test_co_final_product_466_round.py::test_the_socket_bound_is_read_by_the_system"
+  ],
+  "why": "The bound fixed at Linux's 107 bytes whatever the system: with the system read as macOS the 91-byte root is no longer refused and the by-system test is red, so a hosted macOS leg would run a play the multiplexer itself refuses with File name too long (co-final-product-466-C1-2)."
+ },
+ {
+  "id": "CFP466-ROOM-IN-CHARACTERS",
+  "file": "next/tests/e2e/origin/sessions.py",
+  "old": "    return len(os.fsencode(base)) + len(\"/otm\") + 8 + len(\"/s\")",
+  "new": "    return len(base) + len(\"/otm\") + 8 + len(\"/s\")",
+  "tests": [
+   "tests/unit/test_co_final_product_466_round.py::test_the_socket_room_is_counted_in_bytes"
+  ],
+  "why": "The room counted in characters where the bound is in bytes: a temp root of 93 characters that holds one letter above 127 is 94 bytes and is refused at 108 bytes, but its characters would make exactly the Linux bound and let the play run into the multiplexer's File name too long (co-final-product-466-C1-2)."
+ },
+ {
+  "id": "CFP466-RUN-DIRS-DROPPED",
+  "file": "next/tests/e2e/origin/facts.py",
+  "old": "        on_disk.extend(computed.get(\"run_dirs\") or [])",
+  "new": "        on_disk.extend([])  # run_dirs dropped",
+  "tests": [
+   "tests/unit/test_co_final_product_466_round.py::test_judge_child_run_fails_on_the_child_s_run_directory_alone"
+  ],
+  "why": "The run directories dropped from the judge's evidence: in the moved layout with the step's transcript alone the child's run directory is the only thing on disk, so the judge reads nothing and answers not measurable where it must fail the fact naming the child's run (co-final-product-466-C1-1)."
+ },
+ {
+  "id": "CFP466-COPIES-DROPPED",
+  "file": "next/tests/e2e/origin/facts.py",
+  "old": "        on_disk.extend(one for one in (computed.get(\"copies\") or [])\n                       if _script_copy_name(str(one)))",
+  "new": "        on_disk.extend([])  # copies dropped",
+  "tests": [
+   "tests/unit/test_co_final_product_466_round.py::test_judge_child_run_reads_the_saved_copy_s_name"
+  ],
+  "why": "The session's own saved copies dropped from the judge's evidence: a log whose only evidence is the parent's own copy is no longer measured, and a copy that names a run of the child's no longer fails the fact (co-final-product-466-C1-1)."
+ },
+ {
+  "id": "CFP466-NOT-MEASURABLE-DROPPED",
+  "file": "next/tests/e2e/origin/facts.py",
+  "old": "    if not on_disk:\n        return _ok(False, \"not measurable: nothing of the parent's own run is on disk\")",
+  "new": "    if False:\n        return _ok(False, \"not measurable: nothing of the parent's own run is on disk\")",
+  "tests": [
+   "tests/unit/test_co_final_product_466_round.py::test_judge_child_run_answers_not_measurable_where_nothing_stands"
+  ],
+  "why": "The not-measurable answer taken out: where no record, no run directory and no saved copy stands at any logged event the judge answers ok having read nothing of the parent's own run, the round's stop (co-final-product-466-C1-1)."
+ },
+ {
+  "id": "CFP466-CHILD-STEP-DROPPED",
+  "file": "next/tests/e2e/origin/facts.py",
+  "old": "    \"child_run\": [[{\"launch\": {\"kind\": \"name\", \"name\": \"ofacts:outer\", \"run\": \"wf_cr\"}},\n                   {\"step\": {\"command\": \"echo inner-child\", \"run\": \"wf_cr\", \"agent_id\": \"cr1\"}}]],",
+  "new": "    \"child_run\": [[{\"launch\": {\"kind\": \"name\", \"name\": \"ofacts:outer\", \"run\": \"wf_cr\"}}]],",
+  "tests": [
+   "tests/unit/test_co_final_product_466_round.py::test_the_command_log_of_child_run_holds_the_launched_run_s_step"
+  ],
+  "why": "The child's one step taken out of the acts of child_run: the scripted world plays the launch alone, the session's folder stays empty and the fact through the command is not measured (co-final-product-466-C1-1)."
+ },
+ {
+  "id": "CFP466-SESSION-UNNAMED",
+  "file": "next/tests/e2e/origin/sessions.py",
+  "old": "        subject = f\"origin-{name}\" if name else \"the interactive session\"",
+  "new": "        subject = \"the interactive session\"",
+  "tests": [
+   "tests/unit/test_co_final_product_466_round.py::test_the_refusal_names_the_session_it_refuses"
+  ],
+  "why": "The session's name dropped from the refusal's sentence: the reload fact and the origin proof's interactive leg are refused as the interactive session, and the sentence no longer names the session it refuses (co-final-product-466-C1-2)."
+ }
+]

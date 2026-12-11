@@ -152,15 +152,61 @@ def test_launch_payload_and_saved_copy_on_the_fixture(tmp_path):
     plugin = _named_plugin(tmp_path, LAUNCHED)
     payloads = [_substituted(payload, home, project) for payload in _payloads("launch")]
     # item 57: by the first step call the copy is on disk, under the
-    # session folder the payload names -- planted before the log runs.
-    folder = Path(payloads[0]["transcript_path"]).parent
-    (folder / "workflows" / "scripts").mkdir(parents=True, exist_ok=True)
-    (folder / "workflows" / "scripts" / "named-wf_fix1.js").write_text(
+    # session folder the payload names -- planted before the log runs, at
+    # the place the platform writes it: the session's own
+    # workflows/scripts (ORCH-2334: the copy is named by its place, and
+    # that folder is the place).
+    session = Path(payloads[0]["transcript_path"]).with_suffix("")
+    (session / "workflows" / "scripts").mkdir(parents=True, exist_ok=True)
+    (session / "workflows" / "scripts" / "named-wf_fix1.js").write_text(
         LAUNCHED, encoding="utf-8")
     log = _logged(tmp_path, payloads, plugin=plugin)
     assert _judge("launch_payload", log, "", _world(tmp_path, log=log))["ok"]
-    result = _judge("saved_copy", log, str(folder), _world(tmp_path, log=log))
+    result = _judge("saved_copy", log, str(session), _world(tmp_path, log=log))
     assert result["ok"], result
+
+
+def test_log_py_names_the_session_folder_under_odd_homes(tmp_path):
+    """ORCH-2334, red first: ``log.py`` reads the session's own folder by
+    place and name, so a home whose path holds ``wf_`` adds no record
+    (child_run passes with only the parent's record on disk) and a home
+    whose path holds ``scripts`` adds no copy (saved_copy with no copy on
+    disk fails). The stranger on the disk is the scripted world's own
+    ``session-process.json``, beside the session in the project's folder,
+    exactly where the world writes it: under the substring match it was
+    read as a record or a copy by the letters of the home's path alone,
+    child_run answered `records of the child's own run on disk` on both
+    tries, and saved_copy passed having measured nothing."""
+    def payload_for(home: Path) -> dict:
+        return {"hook_event_name": "PostToolUse", "tool_name": "Workflow",
+                "session_id": "ofix-odd", "agent_id": "ox1",
+                "transcript_path": str(home / "projects" / "proj-slug"
+                                       / "ofix-main.jsonl"),
+                "tool_input": {"name": "ofacts:named"},
+                "tool_response": {"runId": "wf_p"}}
+
+    wf_home = tmp_path / "home-wf_xq"
+    slug_folder = wf_home / "projects" / "proj-slug"
+    slug_folder.mkdir(parents=True)
+    (slug_folder / "session-process.json").write_text("{}", encoding="utf-8")
+    session = Path(payload_for(wf_home)["transcript_path"]).with_suffix("")
+    (session / "workflows").mkdir(parents=True)
+    (session / "workflows" / "wf_p.json").write_text("{}", encoding="utf-8")
+    log = _logged(tmp_path, [payload_for(wf_home)])
+    computed = log[0]["computed"]
+    assert computed["records"] == ["workflows/wf_p.json"], computed
+    assert _judge("child_run", log, "", _world(tmp_path, log=log))["ok"]
+
+    scripts_home = tmp_path / "scripts" / "home"
+    (scripts_home / "projects" / "proj-slug").mkdir(parents=True)
+    (scripts_home / "projects" / "proj-slug" / "session-process.json").write_text(
+        "{}", encoding="utf-8")
+    scripts_log = _logged(tmp_path, [payload_for(scripts_home)])
+    assert scripts_log[0]["computed"]["copies"] == []
+    result = _judge("saved_copy", scripts_log, "",
+                    _world(tmp_path, log=scripts_log))
+    assert result["ok"] is False, result
+    assert "no saved copy on disk" in result["text"], result
 
 
 def test_child_run_and_agent_dispatch_on_the_fixture(tmp_path):
@@ -649,9 +695,11 @@ def test_each_fact_fails_on_a_failing_fixture(tmp_path):
     # records_off: the row's flag unplayed, the session unmeasured.
     assert _judge("records_off", [], "", _world(tmp_path, log=[]))["ok"] is False
     # child_run: a record of the child's own run is on disk (the parent's
-    # is wf_fix1; the child's is not).
+    # is wf_fix1; the child's is not), in the session folder the payload
+    # names -- the session's own workflows/ is where the platform keeps
+    # the records (ORCH-2334).
     payloads = [_substituted(one, tmp_path, project) for one in _payloads("launch")]
-    child_folder = Path(payloads[0]["transcript_path"]).parent
+    child_folder = Path(payloads[0]["transcript_path"]).with_suffix("")
     (child_folder / "workflows").mkdir(parents=True, exist_ok=True)
     (child_folder / "workflows" / "wf_cr_inner.json").write_text("{}", encoding="utf-8")
     child_log = _logged(tmp_path, payloads)
@@ -778,11 +826,27 @@ def test_one_fact_through_the_command(tmp_path, plain_dir, monkeypatch):
     assert seen["timeout"] == 240.0, seen
 
 
+def _fact_message(name: str, report: dict) -> str:
+    """A failed fact's message as ONE STRING that holds the failed try's
+    checks and cause whole (ORCH-2296): the test runner cuts a message
+    that is no string -- the tuple this call replaced -- at 240
+    characters, and the cut log hid the judge's sentence."""
+    parts = [f"the fact {name} failed"]
+    for item in report.get("items") or []:
+        for try_row in item.get("tries") or []:
+            parts.append("try {d} cause {c!r} checks {k}".format(
+                d=try_row.get("dir", ""), c=try_row.get("cause", ""),
+                k=json.dumps(try_row.get("checks") or [], ensure_ascii=False)))
+    return "; ".join(parts)
+
+
 def test_every_fact_through_the_command(tmp_path, plain_dir):
     """Every FT row through ``C facts`` on the scripted world
     (WR-origin-proof-1): the command plays the row's own prompt and plugin,
     the log is what ofacts wrote, and every row passes. Reload needs tmux;
-    where the machine has none it is named and skipped."""
+    where the machine has none it is named and skipped. A failure's
+    message is a string holding the failed try's checks and cause whole
+    (ORCH-2296), never the 240-character cut of a tuple."""
     from tests.e2e.origin import run as cli
 
     for name in facts_mod.fact_ids():
@@ -798,7 +862,34 @@ def test_every_fact_through_the_command(tmp_path, plain_dir):
         report_path = directory / "report.json"
         assert report_path.is_file(), (name, "no report")
         report = json.loads(report_path.read_text(encoding="utf-8"))
-        assert code == 0 and report["ok"] is True, (name, report)
+        assert code == 0 and report["ok"] is True, _fact_message(name, report)
+
+
+def test_child_run_through_a_dir_named_for_the_mechanism(tmp_path, plain_dir):
+    """ORCH-2334, red first through the command: the child_run fact plays
+    in a ``--dir`` whose name holds the mechanism's letters
+    (``forced-wf_x``, the confirmer's name) and passes -- the run records
+    are read from the session's own folder, not by the letters of the
+    folder's path. Measured on the round's mark c236e3d9 with the row
+    CFP466-SUBSTRING-MATCH laid by hand, before the cure of
+    co-final-product-466-C1-1 was built: the fact answered exit 1 on both
+    tries here, the judge naming the world's own
+    ``session-process.json``, while the same play in a folder whose name
+    holds no ``wf_`` passed under that row. Behind the cure the row is
+    red through the command in every folder, the plain one too: the
+    judge then reads the step's transcript in the parent's run
+    directory, a name that holds no run id."""
+    from tests.e2e.origin import run as cli
+
+    directory = plain_dir / "forced-wf_x"
+    code = cli.main([
+        "facts", "child_run", "--dir", str(directory),
+        "--claude", str(WORLD),
+        "--claude-home", str(tmp_path / "home-forced-wf"),
+        "--within", "10",
+    ])
+    report = json.loads((directory / "report.json").read_text(encoding="utf-8"))
+    assert code == 0 and report["ok"] is True, _fact_message("child_run", report)
 
 
 def test_killed_fact_names_both_stages_through_the_command(tmp_path, plain_dir):

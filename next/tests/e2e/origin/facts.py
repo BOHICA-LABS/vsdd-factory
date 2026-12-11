@@ -15,7 +15,7 @@ import signal
 import subprocess
 import time
 import tomllib
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 #: The fact ids, in PSO 4's order (the table's rows), read from FT.
 def fact_ids() -> tuple[str, ...]:
@@ -472,7 +472,8 @@ ACTS: dict[str, list[list[dict]]] = {
     "launch_payload": [[{"launch": {"kind": "name", "name": "ofacts:named", "run": "wf_lp"}}]],
     "saved_copy": [[{"launch": {"kind": "name", "name": "ofacts:named", "run": "wf_sc"}},
                     {"step": {"command": "echo saved", "run": "wf_sc", "agent_id": "sc1"}}]],
-    "child_run": [[{"launch": {"kind": "name", "name": "ofacts:outer", "run": "wf_cr"}}]],
+    "child_run": [[{"launch": {"kind": "name", "name": "ofacts:outer", "run": "wf_cr"}},
+                   {"step": {"command": "echo inner-child", "run": "wf_cr", "agent_id": "cr1"}}]],
     "resume_keeps": [[{"launch": {"kind": "resume", "name": "ofacts:named", "run": "wf_rk",
                                   "resumeFromRunId": "wf_rk"}}]],
     "mixed_keys": [[{"launch": {"kind": "name", "name": "ofacts:named", "run": "wf_mk"}},
@@ -656,24 +657,50 @@ def _judge_saved_copy(log, folder, world) -> dict:
     """F6 (items 57, 61): the saved copy is on disk by the first step
     call. The copy is the platform's own write between the launch and the
     step, so the first logged entry that saw a copy is the evidence; the
-    launch's own computed ran before any copy stood. Nothing on disk and
+    launch's own computed ran before any copy stood. Only files under the
+    session's own ``workflows/scripts/`` count -- the names the log
+    computes are relative to the session's folder, and anything else on
+    the disk measures nothing (ORCH-2334: a home whose path held
+    ``scripts`` made every session file a copy). Nothing on disk and
     nothing logged are both answers of their own."""
     del folder, world
     computeds = _computeds(log)
     if not computeds:
         return _ok(False, "not measurable: nothing logged")
     for computed in computeds:
-        copies = computed.get("copies")
+        copies = [one for one in (computed.get("copies") or [])
+                  if _script_copy_name(str(one))]
         if copies:
             return _ok(True, f"the platform saved {len(copies)} copy under workflows/scripts/")
     return _ok(False, "no saved copy on disk by the first step call")
 
 
+def _script_copy_name(name: str) -> bool:
+    """Whether a logged copy's name is one of the session's own saved
+    copies: under ``workflows/scripts/``, relative to the session's
+    folder (the only shape ``log.py`` names since ORCH-2334)."""
+    parts = PurePosixPath(name).parts
+    return len(parts) >= 3 and parts[0] == "workflows" and parts[1] == "scripts"
+
+
 def _judge_child_run(log, folder, world) -> dict:
     """F7 (item 59): a child started with workflow() leaves no run of its
-    own. The parent's own run -- the launch payload's ``runId`` -- is read
-    from the records the log computed, and only a record of the child's
-    own run fails (WR-origin-proof-7); nothing logged is not measurable."""
+    own. The evidence is what a hook can see while the run goes on
+    (items 56 and 57): the session's own run records, its run directories
+    under ``subagents/workflows/`` and its saved copies under
+    ``workflows/scripts/``, over every logged entry -- the platform
+    writes a run record only when a run has ended, so no hook of a first
+    launch finds one (item 57). Each record, run directory and copy is
+    judged by the run id in its NAME (the record's file name, the
+    directory's name, the copy's file name) against the parent's run id
+    of the launch's PostToolUse payload: one that names a run that is
+    not the parent's fails the fact (the child given a run of its own,
+    WR-origin-proof-7), and where nothing of the parent's own run is on
+    disk at any logged event the answer is not measurable, never ok.
+    The record's FILE NAME is what answers: a run record's name is the
+    run's id, and the folders on the way to it belong to no run
+    (ORCH-2334 -- a whole-path substring made a home whose own name held
+    ``wf_`` read as a child's run)."""
     del folder, world
     if not log:
         return _ok(False, "not measurable: nothing logged")
@@ -687,7 +714,13 @@ def _judge_child_run(log, folder, world) -> dict:
     on_disk: list[str] = []
     for computed in computeds:
         on_disk.extend(computed.get("records") or [])
-    child = [one for one in on_disk if parent_run not in str(one)]
+        on_disk.extend(computed.get("run_dirs") or [])
+        on_disk.extend(one for one in (computed.get("copies") or [])
+                       if _script_copy_name(str(one)))
+    if not on_disk:
+        return _ok(False, "not measurable: nothing of the parent's own run is on disk")
+    child = [one for one in on_disk
+             if parent_run not in PurePosixPath(str(one)).name]
     if not child:
         return _ok(True, "the child left no run of its own")
     return _ok(False, f"records of the child's own run on disk: {child[:1]}")
@@ -852,6 +885,16 @@ def _session_folders(log: list[dict], first: str) -> list[Path]:
     return [Path(one) for one in seen]
 
 
+def _error_note(world: dict) -> str:
+    """The session error the measure caught, as the not-measurable
+    sentence's tail: the multiplexer's own answer (a tmux refusal among
+    them) stands in the try's report and is no longer dropped
+    (ORCH-2296 -- it was caught into ``world['error']`` and vanished,
+    with nothing on standard error and an empty cause)."""
+    error = str((world or {}).get("error") or "").strip()
+    return f" ({error})" if error else ""
+
+
 def _judge_reload(log, folder, world) -> dict:
     """F13: after a plugin update and /reload-plugins, which text a
     workflow started by name runs -- the interactive session's answer
@@ -859,11 +902,13 @@ def _judge_reload(log, folder, world) -> dict:
     file's (the update measurably landed) and the last launch's text is
     (WR-origin-proof-7 (5)); when both equal it, nothing was measured --
     the driver's edit made no difference -- and the row is not
-    measurable, never a pass."""
+    measurable, never a pass. A session that never came up names the
+    error the measure caught, whole (ORCH-2296)."""
     del folder
     post = _payloads(log, "PostToolUse", "Workflow")
     if not post:
-        return _ok(False, "not measurable: no logged launch payload")
+        return _ok(False, "not measurable: no logged launch payload"
+                   + _error_note(world))
     reload_text = str((world or {}).get("reload_text") or "")
     if not reload_text:
         return _ok(False, "not measurable: no reload world to read (the interactive "

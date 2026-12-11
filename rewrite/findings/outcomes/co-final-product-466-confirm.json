@@ -1,0 +1,8 @@
+[
+ {
+  "id": "ORCH-2334",
+  "outcome": "not-fixed",
+  "what_was_done": "Parts (1) and (2) are gone on the mark and the fixture row holds, measured by the confirmer: under CFP466-SUBSTRING-MATCH (the base's match put back) tests/conformance/test_origin_proof_facts.py::test_log_py_names_the_session_folder_under_odd_homes is red; saved_copy under a home whose path holds `scripts` with no copy on disk answers 'the platform saved 2 copy under workflows/scripts/' with the base's log.py and judge (it counts the transcript and session-process.json) and 'no saved copy on disk by the first step call' on the mark. STILL WRONG: the rider's command row is not red first. tests/conformance/test_origin_proof_facts.py::test_child_run_through_a_dir_named_for_the_mechanism plays in `plain_dir / \"forced-wf\"` with --claude-home `home-forced-wf`; neither holds `wf_` (the world's slug is -tmp-opf-facts-<8>-forced-wf-child_run-1-project), so under CFP466-SUBSTRING-MATCH it PASSES (measured through the queue on a scratch export of the mark: '1 failed, 1 passed', this test the pass). The row's `tests` list and the fixer's account name it as a test that fails without the cure, and its docstring says the substring match answered exit 1 there. With the folder renamed `forced-wf_x` in the scratch copy it is red under the same break (exit 1 on both tries, the judge naming the world's own session-process.json) and green on the cure. The cure itself is held by the stop co-final-product-466-C1-1 (the child_run judge passes having measured nothing in the platform's layout at hook time).",
+  "where": "next/tests/conformance/test_origin_proof_facts.py"
+ }
+]
