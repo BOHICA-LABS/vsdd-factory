@@ -29763,5 +29763,53 @@
   "where": "next/tests/unit/test_co_final_product_457_round.py::test_a_reopened_closure_closes_again_as_the_base (line 1018); row B18 of next/tests/unit/co_final_product_457_breaks.json",
   "problem": "FOUND BY THE REPORT ON THE LEVELLED MARK AND, APART, BY THE ONE INDEPENDENT LOOK (its finding (F1)); CURED BY THE SECOND MARK f19f0f8b9d152dd3b09afa5695a4b960181ecbc3, TESTS AND WORDS ALONE, by the director's answer for the owner on USER row 206 (way (a)): next/tests/unit/test_co_final_product_457_round.py::test_a_reopened_closure_closes_again_as_the_base, the third pass's test of the closure's state condition, which row B18 names alone, FAILED BY CHANCE WITH NO BREAK LAID. As it stood on the levelled mark, alone, one line through the queue a play: 7 of 20 red on that mark and 5 of 20 red on an export of the base (the look: 2 of 6, 2 of 4, and 1 of 2 on `since`); each red the rerun's checkpoint: exit 1, `the review verdict is failed (no_result): the cycle is not verified`. THE CAUSE: nothing paused between the test's close, its hold and its rerun, and the store stamps to the second: INSIDE ONE SECOND THE PRODUCT ANSWERS failed (no_result) ON THE BASE AND ON THE MARK ALIKE, the class that ORCH-2324 holds; the product is not changed for it. THE PACING: one `time.sleep(1.1)` between the close and the hold and one between the hold and the rerun's survey, as the unit's kept play is paced, and nowhere else; the docstring says why; the pauses move when the test's two runs fall and nothing it asserts (the file's diff: twelve lines added, one changed; no line of an assertion). THE THIRTY PLAYS, the paced test alone, one line through the queue a play: TWENTY on the new tree, 03:24 to 03:25 on 2026-12-11 at a load of 50 to 52: 20 green; TEN on an export of the base with the paced file laid in, 03:25 to 03:26 at a load of 52 to 48: 10 green; NO PLAY RED. Row B18 laid by hand against the paced test: red by an assertion (`'done' == 'needs_human'`). The unit's file whole on the new tree: 18 passed.",
   "proposed_resolution": "Cured by the second mark f19f0f8b9d152dd3b09afa5695a4b960181ecbc3 (one test's pacing and a record; no byte of the product): nothing more is proposed for the test. The class itself, inside one second the product answers failed (no_result), is ORCH-2324's. Whether this entry and the look's finding (F1) take one number is the orchestrating session's."
+ },
+ {
+  "id": "ORCH-2411",
+  "origin": "the fortieth free sweep of the orchestrating session, 2026-12-11, from the written list of the readers of the figure rounds_used (U/.orch/co-final-product-457-join/orch-2398/the-list.txt, a fresh agent's, by reading alone; its C3), and the look of co-final-product-457 (F2; USER rows 206 and 207)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "S3"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py::_counters_row (the row `counters` of a hub's survey answer: the top-level rounds_used of the workflow multi) with next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py::review_rounds",
+  "problem": "READ IN THE CODE AND PLAYED BY NOBODY: BEHIND A VERIFICATION AT A HUB'S LEVEL THAT CARRIES A SECOND LOOP OR MORE, THE ROUNDS USED THAT THE HUB'S OWN SURVEY HANDS ARE THE JUDGED LOOP'S AND NOT ALL OF THEM (0 right behind a new loop's stamp), where the tree before co-final-product-457 counted every round entry of the hub-level verify closure. The unit's way (a loop for each verification, the cure of ORCH-1364), not the survey's row: review_rounds hands out the entries of the closure's own loop to the workflow multi too. By the list's reading nobody reads the hub's count: workflows/multi.js names the field in schema lines and inside a bundled function it never calls, and no Python code reads the answer's top-level rounds_used back. The look of co-final-product-457 named it as its finding F2.",
+  "proposed_resolution": "The round of ORCH-2398 behind the stacking of co-final-product-457, the measure first: the hub's count on the base and on the level under the unit in a played world; where nothing reads it, either the hub's survey hands the cycle's count again or the entry is told and not built, by the orchestrating session's ruling."
+ },
+ {
+  "id": "ORCH-2412",
+  "origin": "the fortieth free sweep of the orchestrating session, 2026-12-11, from the written list of the readers of the figure rounds_used (U/.orch/co-final-product-457-join/orch-2398/the-list.txt, a fresh agent's, by reading alone; its W1), and the same look's word on the unit's second mark (USER rows 207 and 208, the director's terms 29 to 31)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "S3"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py::_stuck_lines (reached through ::_blocked_lines; opened by the stuck rule of state/surveys/outcome.py; kept for a hub by state/surveys/multi.py::_multi_idle)",
+  "problem": "READ IN THE CODE AND PLAYED BY NOBODY: A STUCK PACKET AT A HUB CAN SHOW A SMALLER COUNT THAN THE CYCLE'S AND LEAVE OUT THE WORDS `at its cap`. For a hub's stuck run the packet prints `- the multi loop[ at its cap]: rounds used N of C, passes counted P`; behind a verification at the hub's level that carries a second loop or more, N is made of the judged loop's round entries where the tree before co-final-product-457 took every entry. Words in a person's packet alone: the stuck rule's own test is the count of failed runs and never the rounds; no gate and no refusal reads the figure (the look's read and the list's, not a measure). A person who trusts that line alone may think a loop has rounds left. The same line for the verify unit's own stuck packet reads the judged loop by the ruling and is meant.",
+  "proposed_resolution": "The first entry of the round of ORCH-2398 where the measure shows that the line misleads a person about the cap (term 3 of the orchestrating session's row on USER row 207): the hub's line says the cycle's count, or says in its own words that it counts the last verification; no gate, decision or refusal moves."
+ },
+ {
+  "id": "ORCH-2413",
+  "origin": "the fortieth free sweep of the orchestrating session, 2026-12-11, from the written list of the readers of the figure rounds_used (U/.orch/co-final-product-457-join/orch-2398/the-list.txt, a fresh agent's, by reading alone; its W5 and B2)",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "S3"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_review.py::_show (the command `vsdd review show <unit>`) with next/plugins/vsdd-factory/py/vsdd/state/verdicts.py::public_verdict, which calls the computation with no loop named",
+  "problem": "READ IN THE CODE AND PLAYED BY NOBODY (the list calls it more than loop against cycle): BEHIND A SECOND VERIFICATION THE TWO FORMS OF `vsdd review show` CAN SHOW TWO VERDICTS FOR THE VERIFY UNIT. With the walled findings shown the command prints the judged loop's verdict (verdicts.rebuilt); without them it prints verdicts.public_verdict, which asks the computation with no loop, so the replay runs at loop 1 while review_rounds hands it the judged loop's rounds: the newest loop's records then replay as a loop that is not judged (cap 2, used 0) and the last group's verdict is the answer: outcome, reason, passes, rounds used and the findings' lists can differ from the verdict the close judged. For a hub (the workflow multi) the command answers an error with code 1 where the rebuild holds no loop, which is the state of a hub whose verify closure was just stamped with a new loop and holds no round of it yet. It gates nothing: it is what a person reads. THE GRADE IS THE ORCHESTRATING SESSION'S: major is this sweep's proposal (a command that shows a person another verdict than the one judged), to be set behind the measure.",
+  "proposed_resolution": "The round of ORCH-2398, the measure first: both forms of the command in a played world of a second verification on the base and on the level under the unit; where they differ, public_verdict names the judged loop as rebuilt does, with a test that holds the two forms equal in every field but the walled findings; the hub's error is measured and ruled apart."
+ },
+ {
+  "id": "ORCH-2414",
+  "origin": "the fortieth free sweep of the orchestrating session, 2026-12-11, from the written list of the readers of the figure rounds_used (U/.orch/co-final-product-457-join/orch-2398/the-list.txt, a fresh agent's, by reading alone; its B1, B3 and C7)",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "S3"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py::_earlier_pass_lines (the loop whose earlier passes the release decision's packet lists) and ::checkpoint_closure (the closure's stored verdicts); rewrite/spec/workflows/verify.md (the sentence on the findings of an earlier pass)",
+  "problem": "READ IN THE CODE AND PLAYED BY NOBODY: BEHIND A SECOND VERIFICATION THE RELEASE DECISION'S PACKET WOULD LIST THE EARLIER PASSES OF THE FIRST VERIFICATION'S LOOP AND NOT OF THE JUDGED ONE. ::_earlier_pass_lines keeps `loop == 1` where it picks the loop whose advisory findings stand under `found in an earlier pass and not raised again:`; since co-final-product-457 the judged loop of a second verification is not 1, and the loop-1 groups replay without their rounds, so the block would read a loop with no finding in it where the tree before read the newest run's. The page says: each advisory finding of an earlier pass of the judged cycle's verify loop. A reader inside the verify frame's own packet that the unit did not move. BESIDE IT: ::checkpoint_closure overwrites the closure's top `verdict` with every later loop's summary and its per-loop map takes loops 2 and up alone, so the first loop's stored verdict stands nowhere behind a later loop's first summary. THE GRADE IS THE ORCHESTRATING SESSION'S: major is this sweep's proposal (a packet weaker than its page, if the measure shows it), to be set behind the measure.",
+  "proposed_resolution": "The round of ORCH-2398, the measure first: the packet's block in a played world of a second verification with an advisory finding of an earlier pass of that loop; where the block misses it, the function picks the judged loop, and the closure keeps the first loop's stored verdict under its number; the file is held by the rounds of ORCH-2311 and ORCH-2358: the cure rides behind them."
  }
 ]
