@@ -8,9 +8,10 @@ sources: [hooks.md#2.10, hooks.md#2.11.1]
 
 The limit of forms of [[rule:bash-destructive]], and what the rule does not see within it.
 
-A command that holds a here-document outside the grammar's top level is refused whole by the merge
-guard before this rule's reading counts for a person ([[topic:merge-guard-limit]]); what follows
-says what this rule itself reads.
+A command that holds a here-document outside the grammar's top level, and a shell that takes its
+commands from its standard input other than by a plain here-document at the top level, whose body
+this rule reads, is refused whole by the merge guard before this rule's reading counts for a
+person ([[topic:merge-guard-limit]]); what follows says what this rule itself reads.
 
 The rule blocks what it reads: a command called by its own name with literal words. A script, an
 interpreter, an alias, an unknown wrapper or a path held in a variable is not read, and nothing
@@ -168,7 +169,7 @@ change, a `git rm -r` and a find's delete by a glob refuse as their plain twins 
 spellings `rm -rf src/{a,b}.py` and `chmod -R 000 {src,tests}` pass beside `rm -rf $(ls src)`
 — the rule expands no brace in a delete target — and are the Limit's. The removers a find's `-exec`, `-execdir`
 and `-ok` name are `rm`, `unlink` and `shred`, their paths' too; a remover behind a wrapper or a
-shell (`-exec sudo rm`, `-exec env rm`, `-exec sh -c 'rm "$1"' -- {} \;`) and another program
+shell (`-exec sudo rm`, `-exec env rm`, `-exec sh -c 'rm "$1"' _ {} \;`) and another program
 that destroys (`-exec truncate -s 0`, `-exec mv {} /dev/null`) pass.
 
 And a download piped into a shell the rule does not know as one passes: a shell behind `busybox`,

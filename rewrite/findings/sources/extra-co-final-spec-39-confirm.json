@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-spec-39-C1-1",
+    "origin": "co-final-spec-39, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/workflows/verify.md",
+    "problem": "Caused by the fix of ORCH-2392, in the room it made on the verify page. (1) The section 'Feature flags' was cut to '`vsdd gate release` runs one more check, `flags`, and the release packet's flags section: [[command:gate-release]], [[topic:flag-lifecycle]].' (lines 233-234). Read as a sentence, it makes `vsdd gate release` produce the release packet's flags section, but the checkpoint of verify adds that section (topics/flag-lifecycle.md line 93). The gate's own part is the `flags` check and F-RUNBOOK (commands/gate-release.md line 175). No fact is lost: each removed fact stands on those two pages, but the new sentence's grammar says one that is not so. (2) Ruling (1) of the round asked that the room on verify.md be made as the lint says, by a section moved to a page of its own. The fixer instead trimmed words said twice in four places, and its account calls that 'as the lint says' (the lint's own word is 'split it'). 8 bytes of room stand (16,376 of 16,384), so the riders of co-final-product-457 and ORCH-2358 that the ruling names meet a full page.",
+    "proposed_resolution": "(1) In rewrite/spec/workflows/verify.md replace the two lines by '`vsdd gate release` runs one more check, `flags` ([[command:gate-release]]); the release' / 'packet's flags section: [[topic:flag-lifecycle]].' (3 bytes fewer: 16,373 of 16,384; longest line 88). Then spec_lint must read 0 problems and tests/unit/test_fix_release_decision_ref.py, which reads the page, must pass through the queue. (2) The spec call that takes the riders of co-final-product-457 and ORCH-2358 first moves a section of verify.md to a page of its own, with every citation of what moves moved in the same call, as ruling (1) of this round said, and counts the room it leaves. Words alone: no product line, no test.",
+    "packages": ["spec"],
+    "on_slice_path": false
+  }
+]

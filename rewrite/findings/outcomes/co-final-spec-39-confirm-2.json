@@ -1,0 +1,14 @@
+[
+  {
+    "id": "ORCH-2357",
+    "outcome": "not-fixed",
+    "what_was_done": "Still open, and rightly left by the fixer: rewrite/spec/topics/information-walls.md is on no co-final-spec-39 line of rewrite/plans/widen/wave-3/paths.txt (lines 10988-11000 name the outcomes and twelve hunk files), so this round could not change it. The page is unchanged on the mark e43c113e (16,286 bytes): its continuation sentence (lines 130-135) still ends '(co-final-product-108-r4-C1-3, co-final-product-108-r4-C2-1).' and neither says nor points at what passes inside a declined span. The clause beside item 14 of rewrite/spec/topics/risks-hooks.md (lines 64-74) holds: played through the real hook runner as the holdout-evaluator at the root on the mark, `echo \"$(echo \"(\" )\" ; cd /tmp & >/dev/null; cat src/lib.rs ; echo \"$(echo \")\" )\"` answers 0, while `cd /tmp & >/dev/null; cat src/lib.rs` and `cat src/lib.rs` answer 10 read-walls/class_denied. Left-for-builder: the orchestrating session adds a hunk line for information-walls.md to the spec call that takes it, and that call makes line 135 end '(co-final-product-108-r4-C1-3, co-final-product-108-r4-C2-1); what passes there is item 14 of [[topic:risks-hooks]].' (16,286 -> 16,341 of 16,384); spec_lint 0 problems. Words; not on the path of ordinary use.",
+    "where": "rewrite/spec/topics/information-walls.md"
+  },
+  {
+    "id": "co-final-spec-39-C1-1",
+    "outcome": "not-fixed",
+    "what_was_done": "Part (1) is fixed: rewrite/spec/workflows/verify.md lines 233-234 now read '`vsdd gate release` runs one more check, `flags` ([[command:gate-release]]); the release packet's flags section: [[topic:flag-lifecycle]].', which no longer makes the gate produce the packet's section (topics/flag-lifecycle.md line 93: the checkpoint of verify adds it; commands/gate-release.md line 175: the job's flags check). The page went from 16,376 to 16,373 bytes; spec_lint reads 0 problems; tests/unit/test_fix_release_decision_ref.py passes through the queue. Part (2) is still open: no section of verify.md was moved to a page of its own, and 11 bytes of room stand (16,373 of 16,384), so the riders of co-final-product-457 and ORCH-2358 meet a full page. The fixer's 'fixed' covers part (1) alone; part (2) is a remainder for the spec call that takes those riders. Left-for-builder: that call first moves 'Checks in each round' (5,091 bytes) or a part of 'Fix rounds and required checks' (7,197 bytes) to a topic page of its own, with every citation of what moves moved in the same call. It does not move 'Ends' (2,537 bytes), because tests/unit/test_fix_release_decision_ref.py reads that section on verify.md (line 1351). It then counts the room it leaves; spec_lint 0 problems. Words; not on the path of ordinary use.",
+    "where": "rewrite/spec/workflows/verify.md"
+  }
+]

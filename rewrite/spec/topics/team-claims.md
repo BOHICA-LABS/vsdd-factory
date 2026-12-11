@@ -82,6 +82,16 @@ write; the open scopes' standing cycle record stays refused while their claim ca
 write guard passes, beside the opening's own cycle record, the standing baseline records a bound
 release run of the claim-holding clone writes through its own parts.
 
+The second case judges the story and cycle scopes of a run bound here no older than the clone
+record's `created`, sparing a cycle record's creation, `cycles/<cycle>/cycle.json` not yet
+standing, inside the opening's own call alone: this clone holds the standing `open` or
+`open.hotfix` claim and the opening runs in this process; a claim that a killed opening left, a
+second process of this clone and the time between two commands pass nothing (ORCH-2044,
+ORCH-2160). The race's loser meets both answers the product gives, never the bare code: its request
+is queued and the answer names the cycle it waits for (`queued: <request> starts when cycle <cycle>
+closes: /vsdd-factory:feature <request>`), or, where the loser's opening sync already read the
+winner's claim, the holder's sentence (`... is held on another clone ...`) (ORCH-2046).
+
 ## A wave on a team
 
 The stories of one wave can be claimed by different people: a standalone `story` run takes one story,

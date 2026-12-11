@@ -42,7 +42,7 @@ empty: the run is the cycle's. The commit the reviews account to is the round ba
   ([[command:gate-release]]). The relay hands the gate-result schema; a yes answer that names the
   release gate and its commit but lost a key a reader refuses for (`metrics.required`; `findings`
   on a failed answer; `metrics.needs`; `metrics.holdout_batches`) is asked for once more, a
-  refusal is read as it stands, and an answer lost twice is read as a refusal that names the key.
+  refusal is read as it stands, and a second lost answer is a refusal that names the key.
 - Runs: every round, first, alone.
 - Blocking when: as [[command:gate-release]] defines it.
 
@@ -51,10 +51,8 @@ empty: the run is the cycle's. The commit the reviews account to is the round ba
 - Step and agent: `measured-r<k>`: one clerk running `vsdd gate release`, which runs every measured
   check that is due as one job: `formal` (for every verification property in scope whose module
   changed), `perf` (when budgets are configured), `ui` (UI products). The checks run in parallel
-  inside the tool; `--only <check>` selects one. Its relay is held as the baseline's: a yes answer
-  that lost one of those keys is asked for once more, a refusal is read as it stands, and an
-  answer lost twice is read as a refusal that names the key; the measured answer's
-  `metrics.needs` and `metrics.holdout_batches` are read against the baseline's.
+  inside the tool; `--only <check>` selects one. Its relay is held as the baseline's; the measured
+  answer's `metrics.needs` and `metrics.holdout_batches` are read against the baseline's.
 - Runs: beside the reviewers, after the baseline passes. A failed measured check drops the round's
   reviews, as the tool reads a failed round.
 - Blocking when: as [[command:gate-release]] defines it.
@@ -63,8 +61,7 @@ empty: the run is the cycle's. The commit the reviews account to is the round ba
 
 - Step and agent: `review-adversary-l1-p<k>`, adversary (reviewer). Method `review-system`. One
   review a round: of the whole tree in full scope, of the delta otherwise (the delta's diff patch is
-  `diff_patch` of the round's gate result). In 1.0 verify runs one adversarial review a round, of
-  the whole tree in full scope, never one a subsystem.
+  `diff_patch` of the round's gate result) — never one a subsystem in 1.0.
 - Runs: when the survey's `frame.required` holds `adversarial`, every passed round.
 - Blocking when: the convergence rule, with `system` findings in reach.
 
@@ -221,7 +218,11 @@ request's hold, the hold's step as the story survey words it; on a hotfix kind t
 plain words. The packet lists what is open: one line for each blocking finding,
 with its key, severity, title and owner; for a specification gap also the pages it cites, and the
 sentence that no builder can fix it. A walled finding shows its walled key and its severity alone
-([[topic:walled-findings]]). The choices stay approve and hold: the person can hold, or accept the
+([[topic:walled-findings]]). The packet also lists, under `found in an earlier pass and not raised
+again:`, each advisory finding of an earlier pass of the judged cycle's verify loop that no later
+pass raised again or settled by a claim check and that no delivered fix story's diff touched at its
+path, as `pass <n>: <key> (<severity>): <title>`; these findings block nothing and count in no
+verdict (ORCH-770). The choices stay approve and hold: the person can hold, or accept the
 risk. The return value is a workflow result
 ([[schema:workflow-result]]), whose `verdicts` entry carries the loop's outcome, reason, passes,
 rounds used, head, coverage and the keys of the findings still blocking (`blocking`, the loop's
@@ -229,6 +230,5 @@ blocking set the tool rebuilds) — the tool rebuilds it from the stored records
 
 ## Feature flags (decision D31; built when the build widens)
 
-`vsdd gate release` runs one more check, `flags`, and its baseline check holds the flag runbook
-([[command:gate-release]]). The `release` packet gains a section that lists the flags the release ships,
-turns on and removes, and how to roll each back ([[topic:flag-lifecycle]]).
+`vsdd gate release` runs one more check, `flags` ([[command:gate-release]]); the release
+packet's flags section: [[topic:flag-lifecycle]].

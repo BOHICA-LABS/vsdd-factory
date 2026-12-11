@@ -136,7 +136,13 @@ the form's (a project file can be a link to a device, `logs/debug.log` -> `/dev/
 directory, each as the core spells it and resolved (the slug follows the directory Claude Code runs in). Or under `<config>/plans/`. Any other shell target outside the project answers `outside_project`. The reader resolves a
 write through a link the command itself makes; a write through a link whose maker has a word it
 cannot read whole is refused for a caller under a create-only grant or a class wall — make the link in a
-call of its own (ORCH-1792; the limits page names what it does not read). Nothing else measures a
+call of its own (ORCH-1792; the limits page names what it does not read). A shorter spelling of a
+name the command alone gave a value (`$Dx`, `"$D"x` or `"$Dx"`, quotes read off first) is read on
+the write side too: a write through such a word is judged at the path the value and the letters
+behind it make, the longest first, also beside a longer name with a value of its own, and adds a
+judged target; where the whole name has none, a link, a folder and a move stay unread — the link
+maker records the gap, the folder maker no folder, the move is an unread move that refuses a
+relative write behind it for every caller (ORCH-2281). Nothing else measures a
 shell write: read a story's diff for files outside `[paths]`. The checks a shell write can still
 meet are `stray_state_path`, `shell_state_write`, `state_unmounted`, `class_read_only`,
 `class_code_only`, `create_only`, `outside_project`, `config_invalid`,

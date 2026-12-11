@@ -109,6 +109,10 @@ survey, which reads the stored round.
   (over the checkpoint's `partial`), the decision in its `decisions`, the summary "the fix story
   <id> waits on <decision>".
 
+A wave names no advisory finding of an earlier pass that a later pass did not raise again: a
+converged wave opens no decision and its closure keeps the last pass's verdict alone (a limit of
+1.0; ORCH-770).
+
 ## Waves and open decisions
 
 One rule, written here, in the route table ([[table:routes]]) and in [[topic:human-stops]].

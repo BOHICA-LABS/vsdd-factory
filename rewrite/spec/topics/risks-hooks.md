@@ -66,6 +66,11 @@ design (the sources line above).
     rejoined words, where the blanks between the two cannot be told apart from the joined
     spelling, so the commands behind the move are judged at its target as well: a refusal where
     the plain twin may pass (`( cd X & >/dev/null; echo x > f )` beside `( cd X & echo x > f )`).
+    As a limit and not a promise, what passes there: inside a span the reader declines (a
+    double-quoted substitution that holds a lone parenthesis) a command behind a backgrounded cd
+    with a spaced redirect behind the `&` is judged at the place the cd names, so a source read or
+    a source write passes there as on the trunk before (180 of 38,900 cells of the fourth report's
+    forms; no cell of the state file or of the holdout).
     A named limit of the walls' shell reader, recorded before cutover
     ([[rule:read-walls]], [[rule:write-scopes]]).
 15. **`cp`'s link-keeping.** `cp`'s link-keeping is read from one setting, in the order written —

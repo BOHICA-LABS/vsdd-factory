@@ -10,9 +10,10 @@ What [[rule:bash-destructive]] reads where a shell reader is fed by a here-strin
 here-document, and where that reading ends; the rest of the rule's limit of forms stands on
 [[topic:bash-destructive-limit]].
 
-A command that holds a here-document outside the grammar's top level is refused whole by the merge
-guard before this rule's reading counts for a person ([[topic:merge-guard-limit]]); what follows
-says what this rule itself reads.
+A command that holds a here-document outside the grammar's top level, and a shell that takes its
+commands from its standard input other than by a plain here-document at the top level, whose body
+this rule reads, is refused whole by the merge guard before this rule's reading counts for a
+person ([[topic:merge-guard-limit]]); what follows says what this rule itself reads.
 
 Where a shell reader is fed, the text a here-string or a here-document on its standard input
 brings is its program, whatever the delimiter's quoting: text the outer shell expands holds the

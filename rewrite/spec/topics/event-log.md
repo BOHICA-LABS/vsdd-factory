@@ -79,11 +79,11 @@ the short spellings of the user flags among them, where the event log now masks 
 behind the long spellings followed by a blank, the value's cut itself stops before a name glued
 inside it, so the name stands for the header's rule. A secret-bearing header's name standing
 inside another header's value is characters of that value: the header's rule reads it there, and
-no value behind a name nested so is promised beyond what that read masks. No mask of the redactor
-is taken away by another of its rules: its pipeline is run once more with the basic-auth rule's
-short arm alone — the long arm cuts where the short arm cut nothing, and a cut can change what
-the later rules find — and what that run masks is joined to the answer, so the cure's rules can
-only add a mask. Nothing further is promised (named limits of 1.0). Files
+no value behind a name nested so is promised beyond what that read masks. The long spellings' arm
+takes away no mask the redactor lays without it: where a long spelling followed by white space
+stands, the pipeline is run once more with the basic-auth rule's short arm alone, and what that
+run masks is joined to the answer, so the long arm can only add a mask. Nothing further is
+promised (named limits of 1.0). Files
 older than `log_retention_days` (default 30) are deleted at session end. If a day's file passes
 20 MB, only blocks and errors are written for the rest of the day.
 

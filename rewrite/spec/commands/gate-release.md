@@ -99,7 +99,8 @@ reads, the story closure's `decision` or the first of `spec-gap.<story>`, `block
 `finding.<story>` that stands open or settled rejected — and of `merge.<story>`: the merge
 decision's own two verbs (`vsdd decide merge.<story> approve`, `vsdd decide merge.<story>
 reject`) where a merge decision of the story reads open; the blocking decision's own descope
-command (`vsdd decide <kind>.<story> descope`) where it reads open, of any kind, no `blocked`
+command or the delivery, as the line prints it (`descope it (vsdd decide <kind>.<story> descope)
+or deliver it`) where it reads open, of any kind, no `blocked`
 decision being opened beside it; and, where the blocking decision reads `rejected` — a person
 has answered, and the command alone takes no story out — `run /vsdd-factory:verify: its first
 step takes the story out`, or, where no decision of the story stands, or one is settled while

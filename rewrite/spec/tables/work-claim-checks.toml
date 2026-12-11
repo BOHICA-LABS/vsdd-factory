@@ -24,7 +24,8 @@ the holder, so a code path that skipped the survey, and a run whose unit was tak
 another clone's unit. A workflow that takes no claim is refused in the first case only; two clones
 writing one unclaimed unit at once is T-COMBINE's.
 Their limits (D4): the first judges the `unit`/`run` scopes; the second the `story.<id>` and
-`cycle` ones of a run bound here no older than the clone record's `created`. `spec` paths
+`cycle` ones of a run bound here no older than the clone record's `created`
+([[topic:team-claims]]). `spec` paths
 are the agents', the `open` scopes are not told apart by path, and team use off judges nothing
 ([[table:team-checks]]).
 Deliveries are refused by T-DELIVERY ([[table:team-delivery-checks]])."""
