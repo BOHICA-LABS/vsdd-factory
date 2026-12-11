@@ -29,7 +29,7 @@
   {
     "id": "resume-summary-names-the-head",
     "file": "next/plugins/vsdd-factory/workflows/story.js",
-    "old": "  return end('done', `Story ${sid} is merged at ${out.merged_sha}.` +",
+    "old": "  return end('done', `Story ${sid} is merged at ${out.merged_sha}${advice}.` +",
     "new": "  return end('done', `Story ${sid} is merged at ${u.head}.` +",
     "tests": ["tests/workflows/story_resume.test.mjs"],
     "runner": "node",

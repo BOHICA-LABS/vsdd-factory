@@ -11,7 +11,7 @@ export const meta = {
 // the two sub-blocks, comments and blanks are not counted.
 // Top-level names introduced (everything else a script sees is a platform global): RUN, TOKEN_FLOOR, LIMIT_KEYS, applyLimits, safe,
 //   shellWord, enc, parseArgs, stepSchema, made, brief, runSpike, step, gated, relay, lostKey, emptyOf, runStories, HARD, REACH, judge,
-//   walled, converge, holdoutFindings, JOB_COMMANDS, withStoppedWords, notOnPath, NOT_ON_PATH_SUMMARY; plus the generated constants
+//   walled, advisoryWords, converge, holdoutFindings, JOB_COMMANDS, withStoppedWords, notOnPath, NOT_ON_PATH_SUMMARY; plus the generated constants
 //   (CLOSE_RESERVE, TIER, ROLE, OVERRIDE and every S_* schema literal). Constraints (packaging.md 2.5): declarations only; no import/export; no clocks.
 
 // >>> generated:tables
@@ -4514,6 +4514,13 @@ function judge(findings, perimeter, waived) {
   }
   return v
 }
+// ORCH-2298: the close's advisory words: how many advisory findings stand and how severe the worst
+// is, and nothing of any finding — the findings themselves are read where the tool shows them,
+// which walls the hidden ones. The second argument is the very waiver list the caller handed its
+// loop: a finding the person waived is not counted and lifts no highest severity, a key that
+// stands twice is counted once at the more severe of its ratings.
+const advisoryWords = (l, ws) => { l = (l || []).filter((f) => f && !(ws || []).includes(f.key)); const rk = (f) => ({ critical: 0, high: 1, medium: 2, low: 3 })[f.severity], d = []; for (const f of l) { const g = d.find((x) => x.key === f.key); if (!g) d.push(f); else if (rk(f) < rk(g)) d[d.indexOf(g)] = f }
+  l = d; return !l.length ? '' : `: nothing blocking; ${l.length} advisory, the highest ${['critical','high','medium','low'].find((s) => l.some((f) => f && f.severity === s))}` }
 async function converge(c) {
   const raised = new Map()
   const waived = (c.waived || []).slice()
@@ -5197,8 +5204,10 @@ try {
   // A pass that could not be measured names its cause (5.1), not the bare 'no_result'.
   if (v.outcome === 'failed' && v.reason === 'no_result' && roundCause) return end('failed', roundCause)
   const word = v.outcome === 'converged' ? 'done' : v.outcome === 'failed' ? 'failed' : 'needs_human'
+  // The close's advisory words (ORCH-2298): the converged gate's verdict names what was advisory.
+  const advice = v.outcome === 'converged' ? advisoryWords(v.advisory, s.waived || []) : ''
   const why = v.outcome === 'converged'
-    ? `Wave ${W} passed its gate after ${v.passes} round(s).`
+    ? `Wave ${W} passed its gate after ${v.passes} round(s)${advice}.`
     : `Wave ${W} gate did not converge (${v.reason}); ${v.blocking.length} finding(s) open.`
   return end(word, why)
 

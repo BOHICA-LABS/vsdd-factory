@@ -1,0 +1,140 @@
+{
+  "name": "j12-advisory-severity-order",
+  "about": "Four advisory findings of every severity, in scrambled order and with no anchor: the advisory list keeps the judge's own order, and the prelude's advisory words (advisoryWords, ORCH-2298) are held over this very list by tests/workflows/prelude.test.mjs, in both the Python and the Node copy of the judge.",
+  "kind": "judge",
+  "input": {
+    "findings": [
+      {
+        "key": "code:km",
+        "title": "t-medium",
+        "severity": "medium",
+        "category": "code",
+        "scope": "unit",
+        "owner": "implementer",
+        "location": {
+          "path": "m.py"
+        },
+        "spec_ref": "",
+        "repro": "",
+        "observed": "o",
+        "expected": "e"
+      },
+      {
+        "key": "code:kc",
+        "title": "t-critical",
+        "severity": "critical",
+        "category": "code",
+        "scope": "unit",
+        "owner": "implementer",
+        "location": {
+          "path": "c.py"
+        },
+        "spec_ref": "",
+        "repro": "",
+        "observed": "o",
+        "expected": "e"
+      },
+      {
+        "key": "code:kl",
+        "title": "t-low",
+        "severity": "low",
+        "category": "code",
+        "scope": "unit",
+        "owner": "implementer",
+        "location": {
+          "path": "l.py"
+        },
+        "spec_ref": "",
+        "repro": "",
+        "observed": "o",
+        "expected": "e"
+      },
+      {
+        "key": "code:kh",
+        "title": "t-high",
+        "severity": "high",
+        "category": "code",
+        "scope": "unit",
+        "owner": "implementer",
+        "location": {
+          "path": "h.py"
+        },
+        "spec_ref": "",
+        "repro": "",
+        "observed": "o",
+        "expected": "e"
+      }
+    ],
+    "perimeter": "plan",
+    "waived": []
+  },
+  "expect": {
+    "result": {
+      "blocking": [],
+      "advisory": [
+        {
+          "key": "code:km",
+          "title": "t-medium",
+          "severity": "medium",
+          "category": "code",
+          "scope": "unit",
+          "owner": "implementer",
+          "location": {
+            "path": "m.py"
+          },
+          "spec_ref": "",
+          "repro": "",
+          "observed": "o",
+          "expected": "e"
+        },
+        {
+          "key": "code:kc",
+          "title": "t-critical",
+          "severity": "critical",
+          "category": "code",
+          "scope": "unit",
+          "owner": "implementer",
+          "location": {
+            "path": "c.py"
+          },
+          "spec_ref": "",
+          "repro": "",
+          "observed": "o",
+          "expected": "e"
+        },
+        {
+          "key": "code:kl",
+          "title": "t-low",
+          "severity": "low",
+          "category": "code",
+          "scope": "unit",
+          "owner": "implementer",
+          "location": {
+            "path": "l.py"
+          },
+          "spec_ref": "",
+          "repro": "",
+          "observed": "o",
+          "expected": "e"
+        },
+        {
+          "key": "code:kh",
+          "title": "t-high",
+          "severity": "high",
+          "category": "code",
+          "scope": "unit",
+          "owner": "implementer",
+          "location": {
+            "path": "h.py"
+          },
+          "spec_ref": "",
+          "repro": "",
+          "observed": "o",
+          "expected": "e"
+        }
+      ],
+      "deferred": [],
+      "spec_gaps": []
+    }
+  }
+}

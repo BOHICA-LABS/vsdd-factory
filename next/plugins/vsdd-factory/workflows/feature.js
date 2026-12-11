@@ -14,7 +14,7 @@ export const meta = {
 // the two sub-blocks, comments and blanks are not counted.
 // Top-level names introduced (everything else a script sees is a platform global): RUN, TOKEN_FLOOR, LIMIT_KEYS, applyLimits, safe,
 //   shellWord, enc, parseArgs, stepSchema, made, brief, runSpike, step, gated, relay, lostKey, emptyOf, runStories, HARD, REACH, judge,
-//   walled, converge, holdoutFindings, JOB_COMMANDS, withStoppedWords, notOnPath, NOT_ON_PATH_SUMMARY; plus the generated constants
+//   walled, advisoryWords, converge, holdoutFindings, JOB_COMMANDS, withStoppedWords, notOnPath, NOT_ON_PATH_SUMMARY; plus the generated constants
 //   (CLOSE_RESERVE, TIER, ROLE, OVERRIDE and every S_* schema literal). Constraints (packaging.md 2.5): declarations only; no import/export; no clocks.
 
 // >>> generated:tables
@@ -4517,6 +4517,13 @@ function judge(findings, perimeter, waived) {
   }
   return v
 }
+// ORCH-2298: the close's advisory words: how many advisory findings stand and how severe the worst
+// is, and nothing of any finding — the findings themselves are read where the tool shows them,
+// which walls the hidden ones. The second argument is the very waiver list the caller handed its
+// loop: a finding the person waived is not counted and lifts no highest severity, a key that
+// stands twice is counted once at the more severe of its ratings.
+const advisoryWords = (l, ws) => { l = (l || []).filter((f) => f && !(ws || []).includes(f.key)); const rk = (f) => ({ critical: 0, high: 1, medium: 2, low: 3 })[f.severity], d = []; for (const f of l) { const g = d.find((x) => x.key === f.key); if (!g) d.push(f); else if (rk(f) < rk(g)) d[d.indexOf(g)] = f }
+  l = d; return !l.length ? '' : `: nothing blocking; ${l.length} advisory, the highest ${['critical','high','medium','low'].find((s) => l.some((f) => f && f.severity === s))}` }
 async function converge(c) {
   const raised = new Map()
   const waived = (c.waived || []).slice()
@@ -5377,6 +5384,11 @@ try {
     return routes.length ? routes[0][0] : ''
   }
 
+  // The close's advisory words (ORCH-2298): worded from the specification loop where it is the
+  // run's one loop, and again from both where the scenario loop ran; the clause stands only where
+  // every loop the run ran converged; empty where no review loop ran, so a clean close says as
+  // before.
+  let advice = '', specAdvice = [], specConverged = false
   if (todo('review')) {
     // The specification loop: one adversary per part with items, the ui-reviewer for ux.
     phase('Review')
@@ -5560,6 +5572,7 @@ try {
     if (v.outcome !== 'converged' && !(v.outcome === 'blocked' && v.reason === 'cap')) {
       return end(v.outcome === 'failed' ? 'failed' : 'blocked', `The specification review did not converge (${v.reason}).`)
     }
+    if (v.outcome === 'converged') { specAdvice = v.advisory; specConverged = true; advice = advisoryWords(specAdvice, Array.isArray(s.waived) ? s.waived : []) } // ORCH-2298
 
     // The scenario loop, run second (D6): its entry is the scenarios-check step's, read
     // three ways; nothing of it is adopted silently.
@@ -5645,12 +5658,15 @@ try {
       if (sv.outcome !== 'converged' && !(sv.outcome === 'blocked' && sv.reason === 'cap')) {
         return end(sv.outcome === 'failed' ? 'failed' : 'blocked', `The scenario review did not converge (${sv.reason}).`)
       }
+      // ORCH-2298: the clause is worded where every loop the run ran converged; a loop stopped at
+      // its cap holds a blocking finding open, and its close is the base's sentence byte for byte.
+      advice = specConverged && sv.outcome === 'converged' ? advisoryWords(specAdvice.concat(sv.advisory), Array.isArray(s.waived) ? s.waived : []) : ''
     }
   }
 
   return end('done', amendMark
-    ? 'The amended specification is reviewed; the checkpoint opens the decision.'
-    : 'The specification is evolved and reviewed; the checkpoint opens the decision.')
+    ? `The amended specification is reviewed${advice}; the checkpoint opens the decision.`
+    : `The specification is evolved and reviewed${advice}; the checkpoint opens the decision.`)
 
 } catch (e) {
   return end('failed', `The script stopped on an error: ${String(e && e.message || e).slice(0, 300)}`)

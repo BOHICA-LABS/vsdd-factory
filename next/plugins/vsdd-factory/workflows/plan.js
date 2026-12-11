@@ -14,7 +14,7 @@ export const meta = {
 // the two sub-blocks, comments and blanks are not counted.
 // Top-level names introduced (everything else a script sees is a platform global): RUN, TOKEN_FLOOR, LIMIT_KEYS, applyLimits, safe,
 //   shellWord, enc, parseArgs, stepSchema, made, brief, runSpike, step, gated, relay, lostKey, emptyOf, runStories, HARD, REACH, judge,
-//   walled, converge, holdoutFindings, JOB_COMMANDS, withStoppedWords, notOnPath, NOT_ON_PATH_SUMMARY; plus the generated constants
+//   walled, advisoryWords, converge, holdoutFindings, JOB_COMMANDS, withStoppedWords, notOnPath, NOT_ON_PATH_SUMMARY; plus the generated constants
 //   (CLOSE_RESERVE, TIER, ROLE, OVERRIDE and every S_* schema literal). Constraints (packaging.md 2.5): declarations only; no import/export; no clocks.
 
 // >>> generated:tables
@@ -4517,6 +4517,13 @@ function judge(findings, perimeter, waived) {
   }
   return v
 }
+// ORCH-2298: the close's advisory words: how many advisory findings stand and how severe the worst
+// is, and nothing of any finding — the findings themselves are read where the tool shows them,
+// which walls the hidden ones. The second argument is the very waiver list the caller handed its
+// loop: a finding the person waived is not counted and lifts no highest severity, a key that
+// stands twice is counted once at the more severe of its ratings.
+const advisoryWords = (l, ws) => { l = (l || []).filter((f) => f && !(ws || []).includes(f.key)); const rk = (f) => ({ critical: 0, high: 1, medium: 2, low: 3 })[f.severity], d = []; for (const f of l) { const g = d.find((x) => x.key === f.key); if (!g) d.push(f); else if (rk(f) < rk(g)) d[d.indexOf(g)] = f }
+  l = d; return !l.length ? '' : `: nothing blocking; ${l.length} advisory, the highest ${['critical','high','medium','low'].find((s) => l.some((f) => f && f.severity === s))}` }
 async function converge(c) {
   const raised = new Map()
   const waived = (c.waived || []).slice()
@@ -4945,6 +4952,8 @@ try {
     return m
   }
 
+  // The close's advisory words (ORCH-2298), empty where no review loop ran in this run.
+  let advice = ''
   if (!done.has('review')) {
     // The outline and the write stage run unless the schedule is done: a passing plan gate
     // proves the stories written (D3). The outline is never skipped alone.
@@ -5123,6 +5132,7 @@ try {
     if (v.outcome !== 'converged') {
       return end(v.outcome === 'failed' ? 'failed' : 'blocked', `Review of the plan did not converge (${v.reason}).`)
     }
+    advice = advisoryWords(v.advisory, s.waived || []) // ORCH-2298
   }
 
   phase('Close')
@@ -5132,7 +5142,7 @@ try {
   // it cannot know (WR-wf-plan-6).
   const summary = resuming
     ? 'The plan was scheduled and reviewed by an earlier run.'
-    : `The plan is scheduled and reviewed. ${items.length} stories in ${waves} waves, about ${agentsEstimate} agents.`
+    : `The plan is scheduled and reviewed${advice}. ${items.length} stories in ${waves} waves, about ${agentsEstimate} agents.`
   return end('done', notesText ? `${summary} Survey notes: ${notesText}.` : summary)
 
 } catch (e) {

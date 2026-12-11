@@ -1318,3 +1318,30 @@ test('the no-work sentence names the open decisions alone (co-final-product-457-
   assert.match(run.result.summary, /The cycle is verified at h1; brief waits\./, run.result.summary)
   assert.doesNotMatch(run.result.summary, /release/)
 })
+
+// ORCH-2298: the converged close says the advisory findings' count and highest severity, and
+// nothing of any finding.
+test('v-orc: the converged close says the advisory findings\' count and highest severity', async () => {
+  const run = await runVerify({
+    frame: { route: 'standard', first_release: false, required: ['baseline', 'adversarial'] },
+    gates: [{ passed: true, sha: 'h1', diff_patch: '/p/d.patch', metrics: { required: ['baseline'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } }],
+    findings: { 'review-adversary-l1-p1': [finding({ key: 'code:adv-1', repro: '' }), finding({ key: 'code:adv-2', repro: '' })] },
+  })
+  assert.equal(run.error, null, String(run.error))
+  assert.equal(run.result.summary,
+    'Verify of c-1 converged at h1 after 1 round(s): nothing blocking; 2 advisory, the highest high.')
+  assert.ok(!run.result.summary.includes('code:adv-1'), 'the finding\'s own key stands in the summary')
+  assert.ok(!run.result.summary.includes('code:adv-2'), 'the finding\'s own key stands in the summary')
+})
+
+// A finding the survey waived is neither counted nor named in the converged close.
+test('v-orc-waived: a finding the survey waived is neither counted nor named', async () => {
+  const run = await runVerify({
+    frame: { route: 'standard', first_release: false, required: ['baseline', 'adversarial'] },
+    gates: [{ passed: true, sha: 'h1', diff_patch: '/p/d.patch', metrics: { required: ['baseline'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } } }],
+    waived: ['code:w1'],
+    findings: { 'review-adversary-l1-p1': [finding({ key: 'code:w1' })] },
+  })
+  assert.equal(run.error, null, String(run.error))
+  assert.equal(run.result.summary, 'Verify of c-1 converged at h1 after 1 round(s).')
+})

@@ -1,0 +1,32 @@
+[
+ {
+  "id": "co-final-product-460-C1-1",
+  "origin": "co-final-product-460, confirmation",
+  "severity": "major",
+  "where": "next/workflow-lib/prelude.js (advisoryWords); its six callers in next/plugins/vsdd-factory/workflows/{plan,spec,feature,story,wave,verify}.js",
+  "problem": "Caused by the fix. The new close clause counts and names a finding that the person waived. judge() puts a finding whose key the loop's waivers hold into v.advisory, and every caller passes v.advisory whole to advisoryWords. The rule broken is rewrite/spec/workflows/plan.md, in the same paragraph as the new ORCH-2298 sentence (ORCH-2313): a finding whose key the loop's waivers hold 'is not among the findings taken as advisory: it is neither counted nor listed, and lifts no highest severity'. The packet of the same close follows that rule (next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py, waived_keys), so the summary and the packet now disagree. Measured on the mark 79943c66. Plan scenario SCENARIOS.waivedFinding (survey waived ['code:v1'], review returns code:v1, high): 'The plan is scheduled and reviewed: nothing blocking; 1 advisory, the highest high (code:v1). 2 stories in 2 waves, about 9 agents.' The base gives the plain sentence. Story clean run with unit waived ['code:w1'] and review returning code:w1: 'Story S-1.01 is merged at m1: nothing blocking; 1 advisory, the highest high (code:w1).'",
+  "proposed_resolution": "Give advisoryWords a second argument, the loop's waivers. Drop each finding whose key they hold before the count, the highest severity and the keys are worded. Each caller passes the same waived list it gave converge(): plan's survey waived, spec and feature s.waived, story u.waived, and the wave's and verify's own. Tests: plan.test.mjs SCENARIOS.waivedFinding reads 'The plan is scheduled and reviewed. 2 stories in 2 waves, about 9 agents.' byte for byte; prelude.test.mjs, advisoryWords([high a, high b], ['a']) reads ': nothing blocking; 1 advisory, the highest high (b)'. Add a break row to next/tests/unit/co_final_product_460_breaks.json that removes the filter.",
+  "packages": ["A6a", "H1", "W6"],
+  "on_slice_path": true
+ },
+ {
+  "id": "co-final-product-460-C1-2",
+  "origin": "co-final-product-460, confirmation",
+  "severity": "major",
+  "where": "next/workflow-lib/prelude.js (advisoryWords and its inlined SHA-256, stamped into the twelve workflows); tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree",
+  "problem": "Caused by the fix. The shipped plugin is now over its size cap, so the round's pytest line and tools/check.py static are red. Failure: tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree, 'the plugin is 10493859 bytes in all, over the 10485760-byte cap (icon included)'. An export of the base c1097616 measures 10,469,091 bytes, 16,669 under the cap. The helper stamped into all twelve scripts adds 24,768 bytes, about 2,060 a script, most of it the hand-written SHA-256. Six of those scripts (discover, ingest, maintain, multi, release, spike) never call it. The fixer named the red as a limit for the orchestrating session. It is still a check that does not pass in the unit's tree.",
+  "proposed_resolution": "A ruling first, because both cures reach beyond the entry. (a) The owner raises PLUGIN_TOTAL_MAX in next/tests/lint/shipped_lint.py, together with the L-SIZE row of rewrite/spec/tables/lint-checks.toml and the size bullet of rewrite/spec/packaging/repo-layout.md (package B6; off this unit's lines). The tie test of TestSizeExamples holds the three together. (b) Or the helper shrinks under 16,669/12 bytes a script, with no in-script digest. That means a walled finding is named in some way other than the tool's walled key, which goes against the rider's 'by its walled key alone' and needs the orchestrating session's word. Then rerun tests/lint/test_lint_tree.py and the round's line.",
+  "packages": ["B6", "A6a", "H1", "W6"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-460-C1-3",
+  "origin": "co-final-product-460, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/topics/prelude-converge.md (section 'The close's advisory words'); next/tests/conformance/cases/j12-advisory-severity-order.json (about); next/tests/unit/test_co_final_product_460_round.py (docstrings); next/plugins/vsdd-factory/workflows/story.js line 4914",
+  "problem": "Caused by the fix. Names that stand nowhere in the code, and one dead variable. (1) The page says '`walledKey(key)` is the state tool's `verdicts.walled_key` ... `sha256HexOf` computing the digest'. Neither name exists in prelude.js or in any script: the digest is the inner arrow w of advisoryWords, and the header's list of top-level names holds advisoryWords alone. (2) The j12 case's about names 'advisoryPhrase and advisoryKeys', which do not exist. (3) The round test's module docstring and _node_walled_keys say 'the prelude's walledKey'; the test builds that function itself from advisoryWords. (4) story.js declares advKeys = '' and never reads it.",
+  "proposed_resolution": "The page says that advisoryWords computes the walled key itself: 'walled:' and the first 12 hex of the key's SHA-256 over its UTF-8, the form of verdicts.walled_key. It names no helper that does not exist. j12's about and the round test's docstrings name advisoryWords. Remove advKeys from story.js, keeping advice. spec_lint and the round's page tests still pass.",
+  "packages": ["A6a", "H1", "W6"],
+  "on_slice_path": false
+ }
+]

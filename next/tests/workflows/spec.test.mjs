@@ -816,3 +816,122 @@ test('the survey asked twice; the close command carries the run id and --outcome
   assert.match(failedCloses[failedCloses.length - 1].prompt.split('\n').pop(), /--outcome failed/)
   assert.ok(!closes[0].prompt.split('\n').pop().includes('--outcome'), 'a non-failed close carries no --outcome')
 })
+
+// ORCH-2298: the reviewed close says what was advisory — the count and the highest severity, and
+// nothing of any finding; no advisory finding, the base's sentence.
+test('path::orc: the reviewed close says the advisory findings\' count and highest severity', async () => {
+  const inject = (base) => ({ ...base, data: { ...(base.data || {}), findings: [
+    finding({ key: 'code:adv-1', spec_ref: '', repro: '' }),
+    finding({ key: 'code:adv-2', spec_ref: '', repro: '' }),
+  ] } })
+  const run = await runSpec({ steps: { 'review-product-l1-p1': inject } })
+  assert.equal(run.error, null, String(run.error))
+  assert.equal(run.result.status, 'done')
+  assert.equal(run.result.summary,
+    'The specification is reviewed: nothing blocking; 2 advisory, the highest high; the checkpoint opens the decision.')
+  assert.ok(!run.result.summary.includes('code:adv-1'), 'the finding\'s own key stands in the summary')
+  assert.ok(!run.result.summary.includes('code:adv-2'), 'the finding\'s own key stands in the summary')
+})
+
+// ORCH-2298's bound: a close with no advisory finding prints the base's sentence byte for byte.
+test('path::orc-clean: the clean reviewed close is the base\'s sentence byte for byte', async () => {
+  const run = await runSpec({})
+  assert.equal(run.error, null, String(run.error))
+  assert.equal(run.result.summary, 'The specification is reviewed; the checkpoint opens the decision.')
+})
+
+// The scenario loop's advisory findings join the clause, and nothing of them stands in the words:
+// no key of its own, no walled key, no title and no location of a walled finding.
+test('path::orc-scenarios: nothing of the scenario loop\'s advisory findings stands in the close', async () => {
+  const holdout = (extra = {}) => finding({
+    key: 'holdout:s1', category: 'holdout', scope: 'integration', owner: 'product-owner',
+    location: { path: '' }, spec_ref: 'HS-001', ...extra,
+  })
+  const scenarioFindings = (base) => ({ ...base, data: { ...(base.data || {}), findings: [
+    holdout({ grounded: false }), holdout({ key: 'holdout:s2', severity: 'medium', spec_ref: 'HS-002' }),
+  ] } })
+  const run = await runSpec({ steps: { 'review-scenarios-l1-p1': scenarioFindings } })
+  assert.equal(run.error, null, String(run.error))
+  assert.equal(run.result.summary,
+    'The specification is reviewed: nothing blocking; 2 advisory, the highest high; the checkpoint opens the decision.')
+  assert.ok(!run.result.summary.includes('holdout:s1'), 'the walled finding\'s own key stands in the words')
+  assert.ok(!run.result.summary.includes('holdout:s2'), 'the walled finding\'s own key stands in the words')
+  assert.ok(!run.result.summary.includes('walled:916b79eaeb3c'), 'a walled key stands in the words')
+  assert.ok(!run.result.summary.includes('walled:8f52506f9f2d'), 'a walled key stands in the words')
+  assert.ok(!run.result.summary.includes(holdout().title), 'the walled finding\'s title stands in the words')
+})
+
+// Advisory findings of both loops stand together in the count, each key once.
+test('path::orc-both-loops: the two loops\' advisory findings stand together in the clause', async () => {
+  const adv = (key) => finding({ key, spec_ref: '', repro: '' })
+  const inject = (found) => (base) => ({ ...base, data: { ...(base.data || {}), findings: found } })
+  const scenarioFindings = (base) => ({ ...base, data: { ...(base.data || {}),
+    findings: [finding({ key: 'holdout:s1', category: 'holdout', scope: 'integration', owner: 'product-owner', location: { path: '' }, spec_ref: 'HS-001', grounded: false })] } })
+  const run = await runSpec({ steps: {
+    'review-product-l1-p1': inject([adv('code:adv-1'), adv('code:adv-2')]),
+    'review-scenarios-l1-p1': scenarioFindings,
+  } })
+  assert.equal(run.error, null, String(run.error))
+  assert.equal(run.result.summary,
+    'The specification is reviewed: nothing blocking; 3 advisory, the highest high; the checkpoint opens the decision.')
+  assert.ok(!run.result.summary.includes('code:adv-1'), 'the finding\'s own key stands in the summary')
+  assert.ok(!run.result.summary.includes('code:adv-2'), 'the finding\'s own key stands in the summary')
+  assert.ok(!run.result.summary.includes('holdout:s1'), 'the walled finding\'s own key stands in the words')
+  assert.ok(!run.result.summary.includes('walled:916b79eaeb3c'), 'a walled key stands in the words')
+})
+
+// The clause stands only where every loop the run ran converged: a scenario loop stopped at its
+// cap holds a blocking finding open, and the close is the base's sentence byte for byte.
+test('path::orc-cap: a scenario loop stopped at its cap leaves the close the base\'s sentence', async () => {
+  const holdout = () => finding({
+    key: 'holdout:s1', category: 'holdout', scope: 'integration', owner: 'product-owner',
+    location: { path: '' }, spec_ref: 'HS-001',
+  })
+  const capClose = [{ ok: true, error: '', status: 'done', progress: true, decisions: [{ id: 'spec@c-1', kind: 'spec', summary: 'open issues' }], next: { kind: 'done' } }]
+  const run = await runSpec({
+    limits: { passes: 2 },
+    findings: {
+      'review-product-l1-p1': [finding({ key: 'code:adv-1', spec_ref: '', repro: '' }), finding({ key: 'code:adv-2', spec_ref: '', repro: '' })],
+      'review-scenarios-l1-p1': [holdout()],
+      'review-scenarios-l1-p2': [holdout()],
+    },
+    claims: { 'review-scenarios-l1-p2': [{ key: 'holdout:s1', outcome: 'not_resolved' }] },
+    close: capClose,
+  })
+  assert.equal(run.error, null, String(run.error))
+  assert.equal(run.result.summary, 'The specification is reviewed; the checkpoint opens the decision.')
+})
+
+// A finding the survey waived is neither counted nor named in the reviewed close.
+test('path::orc-waived: a finding the survey waived is neither counted nor named', async () => {
+  const run = await runSpec({
+    surveyShape: (s) => ({ ...s, waived: ['code:v1'] }),
+    steps: { 'review-product-l1-p1': (base) => ({ ...base, data: { ...(base.data || {}), findings: [finding({ key: 'code:v1' })] } }) },
+  })
+  assert.equal(run.error, null, String(run.error))
+  assert.equal(run.result.summary, 'The specification is reviewed; the checkpoint opens the decision.')
+})
+
+// The same condition the other way round (ORCH-2298 and ORCH-2429, levelled behind the second pass):
+// a specification loop stopped at its cap holds a blocking finding open, so the close is the base's
+// sentence byte for byte although the scenario loop behind it converged over an advisory finding.
+test('path::orc-cap-spec: a specification loop stopped at its cap leaves the close the base\'s sentence', async () => {
+  const capClose = [{ ok: true, error: '', status: 'done', progress: true, decisions: [{ id: 'spec@c-1', kind: 'spec', summary: 'open issues' }], next: { kind: 'done' } }]
+  const run = await runSpec({
+    limits: { passes: 2 },
+    findings: {
+      'review-product-l1-p1': [finding()],
+      'review-product-l1-p2': [finding()],
+      'review-scenarios-l1-p1': [finding({
+        key: 'holdout:s1', category: 'holdout', scope: 'integration', owner: 'product-owner',
+        location: { path: '' }, spec_ref: 'HS-001', grounded: false,
+      })],
+    },
+    claims: { 'review-product-l1-p2': [{ key: finding().key, outcome: 'not_resolved' }] },
+    close: capClose,
+  })
+  assert.equal(run.error, null, String(run.error))
+  assert.equal(verdicts(run).map((v) => `${v.loop} ${v.outcome} ${v.reason}`).join('; '),
+    'specification blocked cap; scenarios converged clean')
+  assert.equal(run.result.summary, 'The specification is reviewed; the checkpoint opens the decision.')
+})

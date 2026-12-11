@@ -919,3 +919,127 @@ test('relays::lost_metrics_after_fix: the re-check after a fix round is asked on
   assert.ok(secondPass, 'the loop reached pass 2 in the same run')
   assert.ok((secondPass.prompt || '').includes('The commit under review: cs8'), 'the re-check’s second answer is the set')
 })
+
+// ORCH-2298: the amended close says what was advisory — the count and the highest severity, and
+// nothing of any finding; the amendment play of
+// feature_amendment.test.mjs is the plumbing's model, only the close's words are new here.
+test('amend::orc: the amended close says the advisory findings\' count and highest severity', async () => {
+  const inject = (base) => ({ ...base, data: { ...(base.data || {}), findings: [
+    finding({ key: 'code:adv-1', spec_ref: '', repro: '' }),
+    finding({ key: 'code:adv-2', spec_ref: '', repro: '' }),
+  ] } })
+  const run = await runFeature({
+    ...SCENARIOS.amendRun,
+    config: (c) => ({ ...c, frame: { request: 'CR-2', amendment: true, baseline: 'v1.2.0', brief: '.factory/specs/product/brief.md' } }),
+    deltaExtra: { ui: true },
+    steps: { 'evolve-architecture': (r) => ({ ...r, data: { clones_required: ['svc'], port_candidates: ['ref'] } }), 'review-product-l1-p1': inject },
+    checks: [checkResult()],
+    close: [{ ok: true, error: '', status: 'needs_human', progress: true, decisions: [{ id: 'spec@c-1', kind: 'spec', summary: 'the amended set' }], next: { kind: 'human' } }],
+  })
+  assert.equal(run.error, null, String(run.error))
+  assert.equal(run.result.summary,
+    'The amended specification is reviewed: nothing blocking; 2 advisory, the highest high; the checkpoint opens the decision.')
+  assert.ok(!run.result.summary.includes('code:adv-1'), 'the finding\'s own key stands in the summary')
+  assert.ok(!run.result.summary.includes('code:adv-2'), 'the finding\'s own key stands in the summary')
+})
+
+// The scenario loop's advisory finding joins the amended close, and nothing of it stands in the
+// words: no key of its own, no walled key and no title of the walled finding.
+test('amend::orc-scenarios: nothing of the scenario loop\'s advisory finding stands in the close', async () => {
+  const holdout = finding({
+    key: 'holdout:s1', category: 'holdout', scope: 'integration', owner: 'product-owner',
+    location: { path: '' }, spec_ref: 'HS-001', grounded: false,
+  })
+  const scenarioFindings = (base) => ({ ...base, data: { ...(base.data || {}), findings: [holdout] } })
+  const run = await runFeature({
+    ...SCENARIOS.amendRun,
+    config: (c) => ({ ...c, frame: { request: 'CR-2', amendment: true, baseline: 'v1.2.0', brief: '.factory/specs/product/brief.md' } }),
+    deltaExtra: { ui: true },
+    steps: { 'evolve-architecture': (r) => ({ ...r, data: { clones_required: ['svc'], port_candidates: ['ref'] } }), 'review-scenarios-l1-p1': scenarioFindings },
+    checks: [checkResult()],
+    close: [{ ok: true, error: '', status: 'needs_human', progress: true, decisions: [{ id: 'spec@c-1', kind: 'spec', summary: 'the amended set' }], next: { kind: 'human' } }],
+  })
+  assert.equal(run.error, null, String(run.error))
+  assert.equal(run.result.summary,
+    'The amended specification is reviewed: nothing blocking; 1 advisory, the highest high; the checkpoint opens the decision.')
+  assert.ok(!run.result.summary.includes('holdout:s1'), 'the walled finding\'s own key stands in the words')
+  assert.ok(!run.result.summary.includes('walled:916b79eaeb3c'), 'a walled key stands in the words')
+  assert.ok(!run.result.summary.includes(holdout.title), 'the walled finding\'s title stands in the words')
+})
+
+// A finding the survey waived is neither counted nor named in the amended close.
+test('amend::orc-waived: a finding the survey waived is neither counted nor named', async () => {
+  const run = await runFeature({
+    ...SCENARIOS.amendRun,
+    config: (c) => ({ ...c, frame: { request: 'CR-2', amendment: true, baseline: 'v1.2.0', brief: '.factory/specs/product/brief.md' } }),
+    deltaExtra: { ui: true },
+    surveyShape: (s) => ({ ...s, waived: ['code:v1'] }),
+    steps: { 'evolve-architecture': (r) => ({ ...r, data: { clones_required: ['svc'], port_candidates: ['ref'] } }), 'review-product-l1-p1': (base) => ({ ...base, data: { ...(base.data || {}), findings: [finding({ key: 'code:v1' })] } }) },
+    checks: [checkResult()],
+    close: [{ ok: true, error: '', status: 'needs_human', progress: true, decisions: [{ id: 'spec@c-1', kind: 'spec', summary: 'the amended set' }], next: { kind: 'human' } }],
+  })
+  assert.equal(run.error, null, String(run.error))
+  assert.equal(run.result.summary,
+    'The amended specification is reviewed; the checkpoint opens the decision.')
+})
+
+// The clause stands only where every loop the run ran converged (ORCH-2298 and ORCH-2429, levelled
+// behind the second pass): a specification loop stopped at its cap holds a blocking finding open, so
+// the amended close is the base's sentence byte for byte although the scenario loop behind it
+// converged over an advisory finding. The other half of the condition (a scenario loop at its cap
+// behind a specification loop that converged over advisory findings) is held by no test here: this
+// harness's run of that kind ends at the spec gate's refusal before the close.
+test('amend::orc-cap-spec: a specification loop stopped at its cap leaves the amended close the base\'s sentence', async () => {
+  const run = await runFeature({
+    ...SCENARIOS.amendRun,
+    config: (c) => ({ ...c, frame: { request: 'CR-2', amendment: true, baseline: 'v1.2.0', brief: '.factory/specs/product/brief.md' } }),
+    deltaExtra: { ui: true },
+    steps: { 'evolve-architecture': (r) => ({ ...r, data: { clones_required: ['svc'], port_candidates: ['ref'] } }) },
+    checks: [checkResult()],
+    limits: { passes: 2 },
+    findings: {
+      'review-product-l1-p1': [finding()],
+      'review-product-l1-p2': [finding()],
+      'review-scenarios-l1-p1': [finding({
+        key: 'holdout:s1', category: 'holdout', scope: 'integration', owner: 'product-owner',
+        location: { path: '' }, spec_ref: 'HS-001', grounded: false,
+      })],
+    },
+    claims: { 'review-product-l1-p2': [{ key: finding().key, outcome: 'not_resolved' }] },
+    close: [{ ok: true, error: '', status: 'done', progress: true, decisions: [{ id: 'spec@c-1', kind: 'spec', summary: 'open issues' }], next: { kind: 'done' } }],
+  })
+  assert.equal(run.error, null, String(run.error))
+  assert.equal(run.result.verdicts.map((v) => `${v.loop} ${v.outcome} ${v.reason}`).join('; '),
+    'specification blocked cap; scenarios converged clean')
+  assert.equal(run.result.summary, 'The amended specification is reviewed; the checkpoint opens the decision.')
+})
+
+// Where no scenario file stands the scenario loop is skipped and the specification loop is the
+// run's one loop: its advisory findings reach the close from the site behind that loop
+// (co-final-product-460-r2-C1-1), on the harness's own scenNoFiles.
+test('scen::orc-no-files: the specification loop\'s advisory findings reach the close where no scenario loop ran', async () => {
+  const adv = (key) => finding({ key, spec_ref: '', repro: '' })
+  const run = await runFeature({
+    ...SCENARIOS.scenNoFiles,
+    steps: { 'review-product-l1-p1': (base) => ({ ...base, data: { ...(base.data || {}), findings: [adv('code:adv-1'), adv('code:adv-2')] } }) },
+  })
+  assert.equal(run.error, null, String(run.error))
+  assert.deepEqual(stepNames(run, /^review-scenarios-l1-p1$/), [], 'files 0: no scenario loop')
+  assert.equal(run.result.summary,
+    'The specification is evolved and reviewed: nothing blocking; 2 advisory, the highest high; the checkpoint opens the decision.')
+  assert.ok(!run.result.summary.includes('code:adv-1'), 'the finding\'s own key stands in the summary')
+  assert.ok(!run.result.summary.includes('code:adv-2'), 'the finding\'s own key stands in the summary')
+})
+
+// The same site hands the survey's waivers: a finding the survey waived is neither counted nor
+// named, and the close is the base's sentence byte for byte.
+test('scen::orc-no-files-waived: a finding the survey waived is neither counted nor named where no scenario loop ran', async () => {
+  const run = await runFeature({
+    ...SCENARIOS.scenNoFiles,
+    surveyShape: (s) => ({ ...s, waived: ['code:v1'] }),
+    steps: { 'review-product-l1-p1': (base) => ({ ...base, data: { ...(base.data || {}), findings: [finding({ key: 'code:v1' })] } }) },
+  })
+  assert.equal(run.error, null, String(run.error))
+  assert.deepEqual(stepNames(run, /^review-scenarios-l1-p1$/), [], 'files 0: no scenario loop')
+  assert.equal(run.result.summary, 'The specification is evolved and reviewed; the checkpoint opens the decision.')
+})

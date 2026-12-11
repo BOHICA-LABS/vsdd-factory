@@ -1024,3 +1024,83 @@ test('the contract refuses a wrong method and a wrong gate', () => {
   assert.ok(problems.some((p) => p.includes('closes without --since')), 'the repair row does not demand --since')
   assert.ok(problems.some((p) => p.includes('closes without --refreeze')), 'the re-freeze row does not demand --refreeze')
 })
+
+// ORCH-2298: the merged close says what was advisory — the review loop's advisory findings as a
+// count and a highest severity and nothing of any finding, the verdict still converged and no
+// decision opened that did not before.
+test('the merged close says the advisory findings\' count and highest severity', async () => {
+  const inject = (base) => ({ ...base, data: { ...(base.data || {}), findings: [
+    finding({ key: 'code:adv-1', spec_ref: '', repro: '' }),
+    finding({ key: 'code:adv-2', spec_ref: '', repro: '' }),
+  ] } })
+  const run = await story('clean', { steps: { 'review-adversary-l1-p1': inject } })
+  const r = run.result
+  assert.equal(r.status, 'done')
+  assert.equal(r.verdicts[0].outcome, 'converged')
+  assert.equal(r.summary,
+    'Story S-1.01 is merged at m1: nothing blocking; 2 advisory, the highest high.')
+  assert.ok(!r.summary.includes('code:adv-1'), 'the finding\'s own key stands in the summary')
+  assert.ok(!r.summary.includes('code:adv-2'), 'the finding\'s own key stands in the summary')
+})
+
+// A step answer whose review found these findings and nothing else.
+const orcFindings = (found) => (base) => ({ ...base, data: { ...(base.data || {}), findings: found } })
+
+// Every converged loop of the run leaves its advisory findings in one list: the first review's two
+// high findings stand in the close's count although the repair loop converged clean. A delivery by
+// pull request reads the remote's branch, so the pull request's sentence rides behind the clause.
+test('the advisory findings of every converged loop of the run stand in the close\'s count', async () => {
+  const adv = (key) => finding({ key, spec_ref: '', repro: '' })
+  const run = await story('ciFailed', { steps: { 'review-adversary-l1-p1': orcFindings([adv('code:adv-1'), adv('code:adv-2')]) } })
+  const r = run.result
+  assert.equal(r.status, 'done')
+  assert.equal(r.verdicts[0].outcome, 'converged')
+  assert.equal(r.summary,
+    'Story S-1.01 is merged at m1: nothing blocking; 2 advisory, the highest high. ' +
+    'Pull request https://example/pr/7. The merge is on the remote\'s branch: a delivery by pull request does not move the local branch of that name, and the factory reads the remote\'s. Nothing is left to run.')
+})
+
+// The repair loop's findings join the first review's in the count, each key once, and no loop's
+// wording overwrites an earlier loop's.
+test('the repair loop\'s advisory findings join the first review\'s in the close\'s count', async () => {
+  const adv = (key) => finding({ key, spec_ref: '', repro: '' })
+  const run = await story('ciFailed', { steps: {
+    'review-adversary-l1-p1': orcFindings([adv('code:adv-1'), adv('code:adv-2')]),
+    'review-adversary-l2-p1': orcFindings([adv('code:adv-1'), adv('code:adv-3')]),
+  } })
+  const r = run.result
+  assert.equal(r.status, 'done')
+  assert.equal(r.summary.startsWith(
+    'Story S-1.01 is merged at m1: nothing blocking; 3 advisory, the highest high. '), true,
+  )
+  assert.equal(r.advisory, 4, 'the result\'s own count is the base\'s: the sum of the loops\' list lengths')
+  assert.ok(!r.summary.includes('code:adv-1') && !r.summary.includes('code:adv-2') && !r.summary.includes('code:adv-3'),
+    'a finding\'s own key stands in the summary')
+})
+
+// A finding the unit waived is neither counted nor named in the merged close.
+test('the merged close neither counts nor names a finding the unit waived', async () => {
+  const run = await story('clean', {
+    unit: unit({ waived: ['code:w1'] }),
+    steps: { 'review-adversary-l1-p1': orcFindings([finding({ key: 'code:w1' })]) },
+  })
+  const r = run.result
+  assert.equal(r.status, 'done')
+  assert.equal(r.summary, 'Story S-1.01 is merged at m1.')
+})
+
+// The delivery round's site hands the unit's waivers too (co-final-product-460-C1-1, levelled behind
+// the second pass): a finding the unit waived, returned by the first review, is neither counted nor
+// named behind a repair loop that converged clean; the close is the base's sentence byte for byte.
+test('the merged close behind a repair loop neither counts nor names a finding the unit waived', async () => {
+  const run = await story('ciFailed', {
+    unit: unit({ waived: ['code:w1'] }),
+    steps: { 'review-adversary-l1-p1': orcFindings([finding({ key: 'code:w1' })]) },
+  })
+  const r = run.result
+  assert.equal(r.status, 'done')
+  assert.equal(r.verdicts.map((v) => `${v.loop} ${v.outcome}`).join('; '), '1 converged; 2 converged')
+  assert.equal(r.summary,
+    'Story S-1.01 is merged at m1. ' +
+    'Pull request https://example/pr/7. The merge is on the remote\'s branch: a delivery by pull request does not move the local branch of that name, and the factory reads the remote\'s. Nothing is left to run.')
+})

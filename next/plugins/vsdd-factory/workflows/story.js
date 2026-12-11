@@ -14,7 +14,7 @@ export const meta = {
 // the two sub-blocks, comments and blanks are not counted.
 // Top-level names introduced (everything else a script sees is a platform global): RUN, TOKEN_FLOOR, LIMIT_KEYS, applyLimits, safe,
 //   shellWord, enc, parseArgs, stepSchema, made, brief, runSpike, step, gated, relay, lostKey, emptyOf, runStories, HARD, REACH, judge,
-//   walled, converge, holdoutFindings, JOB_COMMANDS, withStoppedWords, notOnPath, NOT_ON_PATH_SUMMARY; plus the generated constants
+//   walled, advisoryWords, converge, holdoutFindings, JOB_COMMANDS, withStoppedWords, notOnPath, NOT_ON_PATH_SUMMARY; plus the generated constants
 //   (CLOSE_RESERVE, TIER, ROLE, OVERRIDE and every S_* schema literal). Constraints (packaging.md 2.5): declarations only; no import/export; no clocks.
 
 // >>> generated:tables
@@ -4517,6 +4517,13 @@ function judge(findings, perimeter, waived) {
   }
   return v
 }
+// ORCH-2298: the close's advisory words: how many advisory findings stand and how severe the worst
+// is, and nothing of any finding — the findings themselves are read where the tool shows them,
+// which walls the hidden ones. The second argument is the very waiver list the caller handed its
+// loop: a finding the person waived is not counted and lifts no highest severity, a key that
+// stands twice is counted once at the more severe of its ratings.
+const advisoryWords = (l, ws) => { l = (l || []).filter((f) => f && !(ws || []).includes(f.key)); const rk = (f) => ({ critical: 0, high: 1, medium: 2, low: 3 })[f.severity], d = []; for (const f of l) { const g = d.find((x) => x.key === f.key); if (!g) d.push(f); else if (rk(f) < rk(g)) d[d.indexOf(g)] = f }
+  l = d; return !l.length ? '' : `: nothing blocking; ${l.length} advisory, the highest ${['critical','high','medium','low'].find((s) => l.some((f) => f && f.severity === s))}` }
 async function converge(c) {
   const raised = new Map()
   const waived = (c.waived || []).slice()
@@ -4895,6 +4902,9 @@ try { // everything after a run id is known is inside try, so the checkpoint alw
 
   // One review loop: the full diff (loop 1), then one loop per delivery round over the new commits
   // only. Loop and pass ride in every step's name and identity ([[topic:verdicts]]).
+  // The close's advisory words (ORCH-2298): every converged review's verdict of the run leaves
+  // its advisory findings in one list, and a clean close says as before.
+  let advice = '', advised = []
   const lenses = [['adversary', 'review-story-diff']]
     .concat(['critical', 'high'].includes(u.criticality) || u.security ? [['security-reviewer', 'security-review']] : [])
   const review = async (loop, from, cap, must, used) => {
@@ -4989,6 +4999,7 @@ try { // everything after a run id is known is inside try, so the checkpoint alw
     const v = await review(1, u.base, RUN.limits.passes, u.acs || [], u.rounds_used || 0)
     if (v.fixerStopped) return end('blocked', v.fixerStopped)
     if (v.outcome !== 'converged') return end(v.outcome === 'failed' ? 'failed' : 'blocked', `Review did not converge (${v.reason}).`)
+    advised.push(...v.advisory); advice = advisoryWords(advised, u.waived || []) // ORCH-2298, the run's list
   }
 
   // Only a story with user-visible criteria records a demo; the tool builds the table itself otherwise.
@@ -5070,6 +5081,7 @@ try { // everything after a run id is known is inside try, so the checkpoint alw
       if (v.fixerStopped) return end('blocked', v.fixerStopped)
       // Loop 1's mapping holds here too (D2, path 6): no_result ends failed, with --outcome failed.
       if (v.outcome !== 'converged') return end(v.outcome === 'failed' ? 'failed' : 'blocked', `Review of the repair did not converge (${v.reason}).`)
+      advised.push(...v.advisory); advice = advisoryWords(advised, u.waived || []) // ORCH-2298, the repair's loop joins the first's
       if (repaired && u.demo_required) { // evidence again for a demo story: the head moved (D9)
         phase('Evidence')
         const ev = await evidence(round + 1)
@@ -5097,7 +5109,7 @@ try { // everything after a run id is known is inside try, so the checkpoint alw
   // reads the remote's branch for its next base — so the pr summary says where the merge is and
   // what was not moved, in words that leave nothing to run; the local summary is unchanged. The
   // answer carries no branch name, so the sentence names none.
-  return end('done', `Story ${sid} is merged at ${out.merged_sha}.` +
+  return end('done', `Story ${sid} is merged at ${out.merged_sha}${advice}.` +
     (out.pr
       ? ` Pull request ${out.pr}. The merge is on the remote's branch: a delivery by pull request does not move the local branch of that name, and the factory reads the remote's. Nothing is left to run.`
       : ''))

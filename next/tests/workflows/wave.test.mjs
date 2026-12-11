@@ -1568,3 +1568,31 @@ test('contract: every prompt begins with its method line, and the method names t
     assert.ok(agentSection.includes(`\`${method}\``), `${name} does not list the method`)
   }
 })
+
+// ORCH-2298: the gate-passed close says the advisory findings' count and highest severity, and
+// nothing of any finding.
+test('wt::orc: the passed close says the advisory findings\' count and highest severity', async () => {
+  const inject = (base) => ({ ...base, data: { ...(base.data || {}), findings: [
+    waveFinding('code:adv-1', { spec_ref: '', repro: '' }),
+    waveFinding('code:adv-2', { spec_ref: '', repro: '' }),
+  ] } })
+  const run = await runWave({ ...SCENARIOS.plain, steps: { 'review-adversary-l1-p1': inject } })
+  assert.equal(run.error, null, String(run.error))
+  assert.equal(run.result.status, 'done')
+  assert.equal(run.result.summary,
+    'Wave W-1 passed its gate after 1 round(s): nothing blocking; 2 advisory, the highest high.')
+  assert.ok(!run.result.summary.includes('code:adv-1'), 'the finding\'s own key stands in the summary')
+  assert.ok(!run.result.summary.includes('code:adv-2'), 'the finding\'s own key stands in the summary')
+})
+
+// A finding the survey waived is neither counted nor named in the gate-passed close.
+test('wt::orc-waived: a finding the survey waived is neither counted nor named', async () => {
+  const run = await runWave({
+    ...SCENARIOS.plain,
+    survey: { ...(SCENARIOS.plain.survey || {}), waived: ['code:w1'] },
+    steps: { 'review-adversary-l1-p1': (base) => ({ ...base, data: { ...(base.data || {}), findings: [waveFinding('code:w1')] } }) },
+  })
+  assert.equal(run.error, null, String(run.error))
+  assert.equal(run.result.status, 'done')
+  assert.equal(run.result.summary, 'Wave W-1 passed its gate after 1 round(s).')
+})

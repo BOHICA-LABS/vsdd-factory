@@ -127,6 +127,26 @@ passes, as a function that `vsdd gate demo`, `vsdd story deliver`, the survey an
 from the records and by the rules of [[topic:verdicts]].
 
 
+## The close's advisory words
+
+The verdict carries `advisory` whole, and the close summary says what was taken as advisory (ORCH-2298).
+The prelude's `advisoryWords(list, waived)` words the clause — `nothing blocking; <n> advisory, the
+highest <severity>`, the severity picked critical before high before medium before low, and the empty
+string for an empty list. The clause names no finding: nothing of any finding stands in it but that
+count and severity word, and the findings themselves are read in the decision's packet where the close
+opens a decision, and with `vsdd review show <unit>` at any close; both wall a walled finding
+(topics/walled-findings.md). The helper takes the loop's waivers as its second argument and drops,
+before it words anything, each finding whose key they hold: a finding the person waived is not counted
+and lifts no highest severity, as the packet of the same close has it (ORCH-2313). A key that stands
+twice in the list is counted once, at the more severe of its ratings. The
+clause rides the plan's done summary and each of the judged scripts' own close sentences: in story.js
+from the advisory findings of every loop of the run that converged, in spec.js and feature.js from the
+specification loop's together with the scenario loop's, and only where every loop the run ran converged
+— where a loop stopped at its cap the summary is the plain sentence byte for byte. A close with no
+advisory finding prints its summary byte for byte as it would without the helper; no status, no
+decision and no step changes.
+
+
 ## The callbacks
 
 Every later workflow unit builds its `converge()` callbacks against these four contracts, which the

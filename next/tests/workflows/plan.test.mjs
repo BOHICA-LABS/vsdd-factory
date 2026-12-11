@@ -825,3 +825,43 @@ test('U2: the shipped file runs the universal profile end to end with the smalle
   assert.equal(run.error, null, String(run.error && run.error.stack || run.error))
   assert.ok(run.agentsUsed >= 1 && run.agentsUsed <= 80)
 })
+
+// ORCH-2298: the done summary says what was advisory — the count and the highest severity, and
+// nothing of any finding — while the status, the decisions and the steps stay as before.
+// The review's two findings carry no anchor: the hook's half asked once, and what reaches the
+// close is the pair as advisory.
+test('j-orc: the done summary says the advisory findings\' count and highest severity', async () => {
+  const inject = (base) => ({ ...base, data: { ...(base.data || {}), findings: [
+    finding({ key: 'code:adv-1', spec_ref: '', repro: '' }),
+    finding({ key: 'code:adv-2', spec_ref: '', repro: '' }),
+  ] } })
+  const run = await runPlan({ steps: { 'review-adversary-l1-p1': inject } })
+  assertResultShape('j-orc', run)
+  assert.equal(run.result.status, 'done')
+  assert.deepEqual(run.result.decisions, [])
+  assert.equal(run.result.verdicts[0].outcome, 'converged')
+  assert.equal(run.result.verdicts[0].reason, 'clean')
+  assert.equal(run.result.summary,
+    'The plan is scheduled and reviewed: nothing blocking; 2 advisory, the highest high. 2 stories in 2 waves, about 9 agents.')
+  assert.ok(!run.result.summary.includes('code:adv-1'), 'the finding\'s own key stands in the summary')
+  assert.ok(!run.result.summary.includes('code:adv-2'), 'the finding\'s own key stands in the summary')
+})
+
+// ORCH-2298's bound: a close with no advisory finding prints the base's sentence byte for byte.
+test('j-orc-clean: the clean done summary is the base\'s sentence byte for byte', async () => {
+  const run = await runPlan({})
+  assertResultShape('j-orc-clean', run)
+  assert.equal(run.result.summary,
+    'The plan is scheduled and reviewed. 2 stories in 2 waves, about 9 agents.')
+})
+
+// A finding the person waived is neither counted nor named in the close's words: the survey waived
+// code:v1 and the review returned it, and the packet of the same close already keeps the rule.
+test('j-orc-waived: the waived finding is neither counted nor named in the done summary', async () => {
+  const run = await runPlan({ ...SCENARIOS.waivedFinding })
+  assertResultShape('j-orc-waived', run)
+  assert.equal(run.result.status, 'done')
+  assert.equal(run.result.verdicts[0].outcome, 'converged')
+  assert.equal(run.result.summary,
+    'The plan is scheduled and reviewed. 2 stories in 2 waves, about 9 agents.')
+})

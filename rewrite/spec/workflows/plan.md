@@ -128,7 +128,16 @@ cycle is open; the specification is approved ([[table:preconditions]]).
   finding is named after the open findings with its key, severity and title, and the summary says
   how many findings were taken as advisory and where they are listed (ORCH-722). A finding whose
   key the loop's waivers hold the person waived is not among the findings taken as advisory: it is
-  neither counted nor listed, and lifts no highest severity (ORCH-2313).
+  neither counted nor listed, and lifts no highest severity (ORCH-2313). And the done close's own
+  summary says it where the review converged over advisory findings, in the words the prelude's
+  `advisoryWords` forms (topics/prelude-converge.md): `The plan is scheduled and reviewed: nothing
+  blocking; <n> advisory, the highest <severity>` before the schedule's counts. The clause names no
+  finding: nothing of any finding stands in it but that count and severity word, and the findings
+  themselves are read in the decision's packet where the close opens a decision, and with `vsdd
+  review show <unit>` at any close; both wall a walled finding (topics/walled-findings.md); a
+  finding the person waived is neither counted nor named in the summary, as the sentence above says
+  of the packet; where the verdict took no advisory finding the summary is the plain sentence byte
+  for byte (ORCH-2298).
 
 ## Readiness
 

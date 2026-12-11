@@ -2,7 +2,7 @@
   {
     "id": "pr-note-omitted",
     "file": "next/plugins/vsdd-factory/workflows/story.js",
-    "old": "  return end('done', `Story ${sid} is merged at ${out.merged_sha}.` +\n    (out.pr\n      ? ` Pull request ${out.pr}. The merge is on the remote's branch: a delivery by pull request does not move the local branch of that name, and the factory reads the remote's. Nothing is left to run.`\n      : ''))",
+    "old": "  return end('done', `Story ${sid} is merged at ${out.merged_sha}${advice}.` +\n    (out.pr\n      ? ` Pull request ${out.pr}. The merge is on the remote's branch: a delivery by pull request does not move the local branch of that name, and the factory reads the remote's. Nothing is left to run.`\n      : ''))",
     "new": "  return end('done', `Story ${sid} is merged at ${out.merged_sha}.`)",
     "tests": ["tests/workflows/story_pr_note.test.mjs"],
     "runner": "node",

@@ -1187,3 +1187,84 @@ test('p18. the stopped sentence names the driver for a next with args and its ow
   })
   assert.ok(driver > 0, 'no cell carried args')
 })
+
+// ORCH-2298: the close summaries' advisory words.
+
+// p-orc1. advisoryWords: the clause — the count and the highest severity, the order of severities
+// critical before high before medium before low, the judge's own — and nothing for an empty list.
+// The whole answer is asserted, so no finding's key can stand in it.
+test('p-orc1. advisoryWords: the clause, the order of severities, nothing for an empty list', async (t) => {
+  const res = await run(t, 'p-orc-phrase',
+    `return {
+      none: advisoryWords([]),
+      miss: advisoryWords(),
+      one: advisoryWords([{ severity: 'medium' }]),
+      two: advisoryWords([{ severity: 'high', key: 'a' }, { severity: 'high', key: 'b' }]),
+      order: advisoryWords([{ severity: 'medium', key: 'code:km' }, { severity: 'critical', key: 'code:kc' }, { severity: 'low', key: 'code:kl' }, { severity: 'high', key: 'code:kh' }]),
+    }\n`)
+  assert.equal(res.error, null, String(res.error))
+  assert.equal(res.result.none, '')
+  assert.equal(res.result.miss, '')
+  assert.equal(res.result.one, ': nothing blocking; 1 advisory, the highest medium')
+  assert.equal(res.result.two, ': nothing blocking; 2 advisory, the highest high')
+  assert.equal(res.result.order, ': nothing blocking; 4 advisory, the highest critical')
+})
+
+// p-orc2. advisoryWords: nothing of a walled advisory finding stands in the words — not its own
+// key, not its walled key, not its title, location or text.
+test('p-orc2. advisoryWords: nothing of a walled finding stands in the words', async (t) => {
+  const res = await run(t, 'p-orc-keys',
+    `const wf = { severity: 'critical', key: 'holdout:hs7', category: 'holdout', title: 'SECRET TITLE', location: { path: '.factory/holdout/e/x' }, observed: 'SECRET TEXT' }
+     return advisoryWords([wf, { severity: 'high', key: 'a' }])\n`)
+  assert.equal(res.error, null, String(res.error))
+  assert.equal(res.result, ': nothing blocking; 2 advisory, the highest critical')
+  assert.ok(!res.result.includes('holdout:hs7'), 'the walled finding\'s own key stands in the words')
+  assert.ok(!res.result.includes('walled:40dd5f8cd548'), 'a walled key stands in the words')
+  assert.ok(!JSON.stringify(res.result).includes('SECRET'), `a walled finding's own text stands in the words`)
+})
+
+// p-orc4. the helper's words over the conformance judge's own advisory list: the case
+// j12-advisory-severity-order holds the same list in the Python judge, so the ranking here stands
+// against the tool's copy of the rule, and the words are the clause alone.
+test('p-orc4. the advisory words over the j12 case the two judges hold', async (t) => {
+  const caseJson = JSON.parse(fs.readFileSync(path.join(HERE, '..', 'conformance', 'cases', 'j12-advisory-severity-order.json'), 'utf8'))
+  const body = `const c = ${JSON.stringify({ input: caseJson.input })}
+    const v = judge(c.input.findings, c.input.perimeter, c.input.waived)
+    return { list: v.advisory, words: advisoryWords(v.advisory) }
+  `
+  const res = await run(t, 'p-orc-conf', body)
+  assert.equal(res.error, null, String(res.error))
+  assert.deepEqual(JSON.parse(JSON.stringify(res.result.list)).map((f) => f.key),
+    ['code:km', 'code:kc', 'code:kl', 'code:kh'], 'the judge\'s own order')
+  assert.equal(res.result.words, ': nothing blocking; 4 advisory, the highest critical')
+})
+
+// The second ruling on the helper: the second argument is the very waiver list the caller handed
+// its loop, and a finding whose key it holds is not counted (the empty string, so a close whose
+// only advisory findings are waived prints the base's sentence); a key that stands twice is counted
+// once, at the more severe of its ratings, whichever of its copies stands first.
+test('p-orc5. advisoryWords: the waivers, once by key at the more severe rating', async (t) => {
+  const res = await run(t, 'p-orc-second-pass',
+    `const hi = (key) => ({ severity: 'high', key }), cr = (key) => ({ severity: 'critical', key })
+     return {
+      waivedAlone: advisoryWords([{ severity: 'high', key: 'a' }], ['a']),
+      waivedBeside: advisoryWords([hi('a'), hi('b')], ['a']),
+      allWaived: advisoryWords([hi('a'), hi('b')], ['a', 'b']),
+      walledWaived: advisoryWords([{ severity: 'critical', key: 'holdout:hs7', category: 'holdout' }], ['holdout:hs7']),
+      onceByKeyAtHigher: advisoryWords([hi('a'), cr('a'), hi('b')]),
+      laterLessSevere: advisoryWords([cr('a'), hi('a')]),
+      criticalLast: advisoryWords([hi('code:h1'), hi('code:h2'), hi('code:h3'), cr('code:c1')]),
+      fiveSevereCriticalLast: advisoryWords([hi('code:h1'), hi('code:h2'), hi('code:h3'), hi('code:h4'), cr('code:c1')]),
+      fiveHighTail: advisoryWords([hi('code:h1'), hi('code:h2'), hi('code:h3'), hi('code:h4'), hi('code:h5')]),
+     }\n`)
+  assert.equal(res.error, null, String(res.error))
+  assert.equal(res.result.waivedAlone, '')
+  assert.equal(res.result.allWaived, '')
+  assert.equal(res.result.walledWaived, '')
+  assert.equal(res.result.waivedBeside, ': nothing blocking; 1 advisory, the highest high')
+  assert.equal(res.result.onceByKeyAtHigher, ': nothing blocking; 2 advisory, the highest critical')
+  assert.equal(res.result.laterLessSevere, ': nothing blocking; 1 advisory, the highest critical')
+  assert.equal(res.result.criticalLast, ': nothing blocking; 4 advisory, the highest critical')
+  assert.equal(res.result.fiveSevereCriticalLast, ': nothing blocking; 5 advisory, the highest critical')
+  assert.equal(res.result.fiveHighTail, ': nothing blocking; 5 advisory, the highest high')
+})

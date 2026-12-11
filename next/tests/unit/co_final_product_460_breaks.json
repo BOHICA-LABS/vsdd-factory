@@ -1,0 +1,310 @@
+[
+ {
+  "id": "orch2298-plan-summary-says-reviewed-over-advisory-findings",
+  "file": "next/plugins/vsdd-factory/workflows/plan.js",
+  "old": "    : `The plan is scheduled and reviewed${advice}. ${items.length} stories in ${waves} waves, about ${agentsEstimate} agents.`",
+  "new": "    : `The plan is scheduled and reviewed. ${items.length} stories in ${waves} waves, about ${agentsEstimate} agents.`",
+  "tests": [
+   "tests/workflows/plan.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The plan's done summary dropped the advisory clause: a close over two unanchored high findings says 'The plan is scheduled and reviewed.' again and the person is misled (ORCH-2298)."
+ },
+ {
+  "id": "orch2298-spec-summary-says-reviewed-over-advisory-findings",
+  "file": "next/plugins/vsdd-factory/workflows/spec.js",
+  "old": "  return end('done', `The specification is reviewed${advice}; the checkpoint opens the decision.`)",
+  "new": "  return end('done', 'The specification is reviewed; the checkpoint opens the decision.')",
+  "tests": [
+   "tests/workflows/spec.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The specification's reviewed close dropped the advisory clause: a loop that converged over advisory findings reads as clean again (ORCH-2298)."
+ },
+ {
+  "id": "orch2298-feature-summary-says-reviewed-over-advisory-findings",
+  "file": "next/plugins/vsdd-factory/workflows/feature.js",
+  "old": "  return end('done', amendMark\n    ? `The amended specification is reviewed${advice}; the checkpoint opens the decision.`\n    : `The specification is evolved and reviewed${advice}; the checkpoint opens the decision.`)",
+  "new": "  return end('done', amendMark\n    ? 'The amended specification is reviewed; the checkpoint opens the decision.'\n    : 'The specification is evolved and reviewed; the checkpoint opens the decision.')",
+  "tests": [
+   "tests/workflows/feature.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The feature's amended and evolved closes dropped the advisory clause: the evolved specification's review reads as clean again (ORCH-2298)."
+ },
+ {
+  "id": "orch2298-story-summary-says-merged-over-advisory-findings",
+  "file": "next/plugins/vsdd-factory/workflows/story.js",
+  "old": "  return end('done', `Story ${sid} is merged at ${out.merged_sha}${advice}.` +",
+  "new": "  return end('done', `Story ${sid} is merged at ${out.merged_sha}.` +",
+  "tests": [
+   "tests/workflows/story.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The story's merged close dropped the advisory clause: the story's review loop converging over advisory findings reads as clean again (ORCH-2298)."
+ },
+ {
+  "id": "orch2298-wave-summary-says-passed-over-advisory-findings",
+  "file": "next/plugins/vsdd-factory/workflows/wave.js",
+  "old": "    ? `Wave ${W} passed its gate after ${v.passes} round(s)${advice}.`",
+  "new": "    ? `Wave ${W} passed its gate after ${v.passes} round(s).`",
+  "tests": [
+   "tests/workflows/wave.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The wave's gate-passed close dropped the advisory clause: the integration round's advisory findings are invisible to the reader again (ORCH-2298)."
+ },
+ {
+  "id": "orch2298-verify-summary-says-converged-over-advisory-findings",
+  "file": "next/plugins/vsdd-factory/workflows/verify.js",
+  "old": "    return await end('done', `Verify of ${s.cycle} converged at ${String(v.head || '').slice(0, 12)} after ${v.passes} round(s)${advice}.${tail}`)",
+  "new": "    return await end('done', `Verify of ${s.cycle} converged at ${String(v.head || '').slice(0, 12)} after ${v.passes} round(s).${tail}`)",
+  "tests": [
+   "tests/workflows/verify.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The verify's converged close dropped the advisory clause: the cycle's verification converging over advisory findings reads as clean again (ORCH-2298)."
+ },
+ {
+  "id": "orch2298-phrase-forgot-the-order-of-severities",
+  "file": "next/workflow-lib/prelude.js",
+  "old": "the highest ${['critical','high','medium','low'].find((s) => l.some((f) => f && f.severity === s))}",
+  "new": "the highest medium",
+  "tests": [
+   "tests/workflows/prelude.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The helper forgets the order of severities (critical before high before medium before low) and always answers medium: a close over a critical or high advisory finding says 'the highest medium' (ORCH-2298)."
+ },
+ {
+  "id": "orch2298-r3-helper-puts-the-keys-back",
+  "file": "next/workflow-lib/prelude.js",
+  "old": "l = d; return !l.length ? '' : `: nothing blocking; ${l.length} advisory, the highest ${['critical','high','medium','low'].find((s) => l.some((f) => f && f.severity === s))}` }",
+  "new": "l = d; return !l.length ? '' : `: nothing blocking; ${l.length} advisory, the highest ${['critical','high','medium','low'].find((s) => l.some((f) => f && f.severity === s))} (${l.slice(0, 3).map((f) => f.key).join(', ')})` }",
+  "tests": [
+   "tests/workflows/prelude.test.mjs",
+   "tests/workflows/plan.test.mjs",
+   "tests/workflows/spec.test.mjs",
+   "tests/workflows/feature.test.mjs",
+   "tests/workflows/story.test.mjs",
+   "tests/workflows/wave.test.mjs",
+   "tests/workflows/verify.test.mjs"
+  ],
+  "runner": "node",
+  "build": true,
+  "why": "The helper puts the advisory findings' keys back behind the severity: the close's words carry a finding's own key again, by which a walled finding's own key reaches a summary where the base printed none (ORCH-2298, the pass's cure is by construction)."
+ },
+ {
+  "id": "orch2298-r3-helper-counts-a-key-twice",
+  "file": "next/workflow-lib/prelude.js",
+  "old": "for (const f of l) { const g = d.find((x) => x.key === f.key); if (!g) d.push(f); else if (rk(f) < rk(g)) d[d.indexOf(g)] = f }",
+  "new": "for (const f of l) { d.push(f) }",
+  "tests": [
+   "tests/workflows/prelude.test.mjs",
+   "tests/workflows/story.test.mjs"
+  ],
+  "runner": "node",
+  "build": true,
+  "why": "The helper's once-by-key is gone: a key that stands twice in the list the helper is handed is counted by occurrence, and the clause no longer counts each finding's key once (ORCH-2298)."
+ },
+ {
+  "id": "orch2298-r2-helper-counts-the-waived",
+  "file": "next/workflow-lib/prelude.js",
+  "old": "(f) => f && !(ws || []).includes(f.key)",
+  "new": "(f) => f",
+  "tests": [
+   "tests/workflows/prelude.test.mjs",
+   "tests/workflows/plan.test.mjs"
+  ],
+  "runner": "node",
+  "build": true,
+  "why": "The helper's waiver filter is gone: a finding the person waived is counted again, against the page's sentence of ORCH-2313 and the packet of the same close (co-final-product-460-C1-1)."
+ },
+ {
+  "id": "orch2298-r2-helper-takes-once-by-key-out",
+  "file": "next/workflow-lib/prelude.js",
+  "old": "else if (rk(f) < rk(g)) d[d.indexOf(g)] = f",
+  "new": "else if (false) d[d.indexOf(g)] = f",
+  "tests": [
+   "tests/workflows/prelude.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The helper keeps a key's first rating: a key raised high and then critical reads 'the highest high' where the more severe of its ratings is the rule, and no count moves (ORCH-2298, part 3 of the second pass; co-final-product-460-r3-C1-1)."
+ },
+ {
+  "id": "orch2298-r3-helper-lets-the-later-copy-replace-the-earlier",
+  "file": "next/workflow-lib/prelude.js",
+  "old": "else if (rk(f) < rk(g)) d[d.indexOf(g)] = f",
+  "new": "else d[d.indexOf(g)] = f",
+  "tests": [
+   "tests/workflows/prelude.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The later copy of a key always replaces the earlier: a key raised critical and then high reads 'the highest high' where the more severe of its ratings is the rule, and no count moves (ORCH-2298; co-final-product-460-r3-C1-2)."
+ },
+ {
+  "id": "orch2298-r2-plan-hands-no-waivers",
+  "file": "next/plugins/vsdd-factory/workflows/plan.js",
+  "old": "advisoryWords(v.advisory, s.waived || [])",
+  "new": "advisoryWords(v.advisory)",
+  "tests": [
+   "tests/workflows/plan.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The plan's close counts a finding the survey waived: the summary and the packet of the same close disagree again (co-final-product-460-C1-1)."
+ },
+ {
+  "id": "orch2298-r2-wave-hands-no-waivers",
+  "file": "next/plugins/vsdd-factory/workflows/wave.js",
+  "old": "advisoryWords(v.advisory, s.waived || [])",
+  "new": "advisoryWords(v.advisory)",
+  "tests": [
+   "tests/workflows/wave.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The wave's close counts a finding the survey waived: the gate-passed summary counts what the person waived (co-final-product-460-C1-1)."
+ },
+ {
+  "id": "orch2298-r2-verify-hands-no-waivers",
+  "file": "next/plugins/vsdd-factory/workflows/verify.js",
+  "old": "advisoryWords(v.advisory, s.waived || [])",
+  "new": "advisoryWords(v.advisory)",
+  "tests": [
+   "tests/workflows/verify.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The verify's close counts a finding the survey waived: the converged summary counts what the person waived (co-final-product-460-C1-1)."
+ },
+ {
+  "id": "orch2298-r2-story-hands-no-waivers",
+  "file": "next/plugins/vsdd-factory/workflows/story.js",
+  "old": "    advised.push(...v.advisory); advice = advisoryWords(advised, u.waived || []) // ORCH-2298, the run's list",
+  "new": "    advised.push(...v.advisory); advice = advisoryWords(advised) // ORCH-2298, the run's list",
+  "tests": [
+   "tests/workflows/story.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The story's close counts a finding the unit waived: the merged summary counts what the person waived (co-final-product-460-C1-1)."
+ },
+ {
+  "id": "orch2298-r2-story-puts-the-overwrite-back",
+  "file": "next/plugins/vsdd-factory/workflows/story.js",
+  "old": "advised.push(...v.advisory); advice = advisoryWords(advised, u.waived || []) // ORCH-2298, the repair's loop joins the first's",
+  "new": "      advised = v.advisory.slice(); advice = advisoryWords(advised, u.waived || []) // ORCH-2298, the repair's loop joins the first's",
+  "tests": [
+   "tests/workflows/story.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The repair loop's list alone is worded again: a story whose first review left advisory findings loses them from the close when the repair converges clean (ORCH-2298, part 1 of the pass)."
+ },
+ {
+  "id": "orch2298-r2-spec-hands-no-waivers",
+  "file": "next/plugins/vsdd-factory/workflows/spec.js",
+  "old": "advisoryWords(specAdvice.concat(sv.advisory), Array.isArray(s.waived) ? s.waived : [])",
+  "new": "advisoryWords(specAdvice.concat(sv.advisory))",
+  "tests": [
+   "tests/workflows/spec.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The specification's close counts a finding the survey waived: the reviewed summary and the packet disagree again (co-final-product-460-C1-1)."
+ },
+ {
+  "id": "orch2298-r2-spec-drops-the-scenario-loops-list",
+  "file": "next/plugins/vsdd-factory/workflows/spec.js",
+  "old": "specAdvice.concat(sv.advisory)",
+  "new": "specAdvice",
+  "tests": [
+   "tests/workflows/spec.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The scenario loop's advisory findings leave the clause again: a holdout finding the scenario review took as advisory is invisible to the reader (ORCH-2298, part 2 of the pass)."
+ },
+ {
+  "id": "orch2298-r2-spec-takes-the-every-loop-condition-out",
+  "file": "next/plugins/vsdd-factory/workflows/spec.js",
+  "old": "advice = specConverged && sv.outcome === 'converged'",
+  "new": "advice = specConverged",
+  "tests": [
+   "tests/workflows/spec.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The close words the clause over a scenario loop stopped at its cap: 'nothing blocking' over a blocking finding open (ORCH-2429, ruled as (W1) of the pass)."
+ },
+ {
+  "id": "orch2298-r2-feature-hands-no-waivers",
+  "file": "next/plugins/vsdd-factory/workflows/feature.js",
+  "old": "advisoryWords(specAdvice.concat(sv.advisory), Array.isArray(s.waived) ? s.waived : [])",
+  "new": "advisoryWords(specAdvice.concat(sv.advisory))",
+  "tests": [
+   "tests/workflows/feature.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The feature's close counts a finding the survey waived: the amended summary counts what the person waived (co-final-product-460-C1-1)."
+ },
+ {
+  "id": "orch2298-r2-feature-drops-the-scenario-loops-list",
+  "file": "next/plugins/vsdd-factory/workflows/feature.js",
+  "old": "specAdvice.concat(sv.advisory)",
+  "new": "specAdvice",
+  "tests": [
+   "tests/workflows/feature.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The scenario loop's advisory findings leave the amended clause again: the hidden-scenario review's finding is invisible to the reader (ORCH-2298, part 2 of the pass)."
+ },
+ {
+  "id": "orch2298-r2-story-repair-site-hands-no-waivers",
+  "file": "next/plugins/vsdd-factory/workflows/story.js",
+  "old": "advised.push(...v.advisory); advice = advisoryWords(advised, u.waived || []) // ORCH-2298, the repair's loop joins the first's",
+  "new": "advised.push(...v.advisory); advice = advisoryWords(advised) // ORCH-2298, the repair's loop joins the first's",
+  "tests": [
+   "tests/workflows/story.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The delivery round's site counts a finding the unit waived: behind a repair loop the merged summary counts what the person waived (co-final-product-460-C1-1, the story's second call site)."
+ },
+ {
+  "id": "orch2298-r2-spec-takes-the-specification-half-of-the-every-loop-condition-out",
+  "file": "next/plugins/vsdd-factory/workflows/spec.js",
+  "old": "advice = specConverged && sv.outcome === 'converged' ?",
+  "new": "advice = sv.outcome === 'converged' ?",
+  "tests": [
+   "tests/workflows/spec.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The close words the clause over a specification loop stopped at its cap: 'nothing blocking' over a blocking finding open, the other way round of the row above (ORCH-2298, ORCH-2429)."
+ },
+ {
+  "id": "orch2298-r2-feature-takes-the-specification-half-of-the-every-loop-condition-out",
+  "file": "next/plugins/vsdd-factory/workflows/feature.js",
+  "old": "advice = specConverged && sv.outcome === 'converged' ?",
+  "new": "advice = sv.outcome === 'converged' ?",
+  "tests": [
+   "tests/workflows/feature.test.mjs"
+  ],
+  "runner": "node",
+  "why": "The amended close words the clause over a specification loop stopped at its cap: 'nothing blocking' over a blocking finding open (ORCH-2298, ORCH-2429). The scenario half of the same condition has no row: the feature harness's run with a scenario loop at its cap ends at the spec gate's refusal before the close, so no test holds it."
+ },
+ {
+  "id": "orch2298-r2-feature-drops-the-specification-loops-words",
+  "file": "next/plugins/vsdd-factory/workflows/feature.js",
+  "old": "specConverged = true; advice = advisoryWords(specAdvice, Array.isArray(s.waived) ? s.waived : []) }",
+  "new": "specConverged = true }",
+  "tests": [
+   "tests/workflows/feature.test.mjs"
+  ],
+  "runner": "node",
+  "why": "Where no scenario file stands the specification loop is the run's one loop and its advisory findings leave the close: the evolved summary reads as clean over them (co-final-product-460-r2-C1-1)."
+ },
+ {
+  "id": "orch2298-r2-feature-specification-site-hands-no-waivers",
+  "file": "next/plugins/vsdd-factory/workflows/feature.js",
+  "old": "advice = advisoryWords(specAdvice, Array.isArray(s.waived) ? s.waived : [])",
+  "new": "advice = advisoryWords(specAdvice)",
+  "tests": [
+   "tests/workflows/feature.test.mjs"
+  ],
+  "runner": "node",
+  "why": "Where no scenario file stands the feature's close counts a finding the survey waived: the evolved summary counts what the person waived (co-final-product-460-r2-C1-1, co-final-product-460-C1-1)."
+ }
+]
