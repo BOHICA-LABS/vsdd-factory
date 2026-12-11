@@ -1,0 +1,22 @@
+[
+ {
+  "id": "cofp450-the-added-run-seats-on-the-reading",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        grown: list[dict] = [dict(reading)]\n        for name in order:\n",
+  "new": "        grown: list[dict] = [{}]\n        for name in order:\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_added_run_starts_from_the_reading_itself"
+  ],
+  "why": "The round's entry co-final-product-440-r3-C1-1 (1a) on the kept text C6's own cell: with the tables grown from an empty table the word that types both names reads in no table, and the 32 crossed targets C6 judges are lost."
+ },
+ {
+  "id": "cofp450-the-first-reading-bounded-with-the-rest",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        spelled = match.group(1) or match.group(2)\n        if names.get(spelled) is None:\n            whole = False  # the first reading is a shorter spelling's: bounded with the rest\n",
+  "new": "        spelled = match.group(1) or match.group(2)\n",
+  "tests": [
+   "tests/unit/test_co_final_product_450_round.py::test_a_shorter_spellings_first_reading_is_bounded"
+  ],
+  "why": "The round's entry co-final-product-440-r3-C1-3 (3b) on the round's own cell: the flag gone, the first reading stands unbounded also where a reference's whole spelling had no value, and the ruled text V2 answers a reading longer than the path bound instead of nothing."
+ }
+]

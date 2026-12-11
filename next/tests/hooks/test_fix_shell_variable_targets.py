@@ -22,6 +22,8 @@ Three layers, as the entry orders them:
 from __future__ import annotations
 
 import ast
+import dataclasses
+import inspect
 import json
 import os
 import random
@@ -35,17 +37,22 @@ import pytest
 
 import vsdd
 
+from vsdd.hooks import writes
+
 from tests.hooks import rule_projects
 from tests.hooks import runner_helpers as helpers
 from tests.hooks.test_runner import base_env
+from vsdd.hooks.reads import _variants
 from vsdd.hooks.shell import parse, walk
 from vsdd.hooks.writes import (
     _expand,
     _hand_down,
     _held,
+    _readings,
     _scan,
     _scan_readings,
     _shell_command_targets,
+    _shorter_tables,
     _values,
     inner_targets,
     shell_command_targets,
@@ -2705,3 +2712,249 @@ def test_a_shorter_spelling_adds_a_judged_target():
     assert sorted(write_targets(_threaded(command).segments[1])) == ['/vout']
     command = 'D=/nowhere-n/a; echo hi > $Dx/out.txt'
     assert sorted(write_targets(_threaded(command).segments[1])) == ['/nowhere-n/ax/out.txt']
+
+
+# --------------------------------------------------------------------------
+# Round co-final-product-450: the write side's added run made whole
+# (co-final-product-440-C1-4; co-final-product-440-r3-C1-1, -C1-2, -C1-3).
+# The texts are the kept ones of the ruling r3, (T4), and the texts the
+# orchestrating session ruled in on 2026-12-10 (P1..P5, Q2..Q5, V1, V2),
+# each called on the threading's functions in process and handed to no hook
+# and no rule; nothing is run by a shell. The glued names of
+# ::_shorter_tables come from the words the reader can read a write target
+# of: the arguments of a program whose own name ::_read reads arguments of,
+# by the program's name alone and never by an argument, and the targets of
+# the redirects ::_redirect_target counts as writes (the narrow last pass's
+# ruling, 2026-12-10).
+
+
+def _many(name: str, count: int, start: int = 0) -> str:
+    """neutral_bound2.py's kept builder: ``count`` literals of one name."""
+    return '; '.join(
+        ['%s=/nowhere-n/%s%d' % (name, name.lower(), start)]
+        + ['true && %s=/nowhere-n/%s%d' % (name, name.lower(), i)
+           for i in range(start + 1, start + count)])
+
+
+def test_the_added_run_starts_from_the_reading_itself():
+    """C1-1 (1a): the glued tables start from the reading itself, so a write
+    word that holds a glued name beside any other reference resolves still.
+    The kept text C6, sixteen literals of A, two of B, one word that types
+    both, reads the 32 crossed targets the tree the pass began from read
+    (measured there 2026-12-10); with the tables grown from an empty table
+    the word resolves in no table and the crossed targets are lost."""
+    command = _many('A', 16) + '; ' + _many('B', 2) + '; tee $A/$Bx'
+    targets = sorted(write_targets(_threaded(command).segments[-1]))
+    expected = sorted('/nowhere-n/a%d//nowhere-n/b%dx' % (i, j)
+                      for i in range(16) for j in range(2))
+    assert targets == expected
+
+
+def test_the_glued_names_come_from_every_word_the_reader_expands():
+    """C1-1 (1b): the glued names come from the words the reader can read a
+    write target of — the arguments of the programs whose own name ::_read
+    reads arguments of, beside the targets of the write redirects — not from
+    the write words alone: git's operands, tar's -C, the start points of
+    find -delete, the operands behind xargs and mv's sources read the
+    shorter spelling's target beside what the base reads (the ruled texts
+    P1 to P5, one a program family)."""
+    for command, judged in (
+        ('D=/nowhere-n/a; git rm $Dx/f.txt', '/nowhere-n/ax/f.txt'),
+        ('D=/nowhere-n/a; tar -C $Dx -xf /nowhere-n/t.tar', '/nowhere-n/ax'),
+        ('D=/nowhere-n/a; find $Dx -delete', '/nowhere-n/ax'),
+        ('D=/nowhere-n/a; true | xargs touch $Dx/f.txt', '/nowhere-n/ax/f.txt'),
+        ('D=/nowhere-n/a; mv $Dx/f.txt /nowhere-n/g.txt', '/nowhere-n/ax/f.txt'),
+    ):
+        targets = write_targets(_threaded(command).segments[-1])
+        assert judged in targets, (command, judged, sorted(targets))
+
+
+def test_the_tables_of_every_reading_are_judged():
+    """C1-2 (2a): every reading gets its tables — the kept text C2's second
+    literal of B reads its shorter spelling's target too, beside the
+    first's."""
+    command = _many('A', 16) + '; ' + _many('B', 2) + '; tee $A/f $Bx'
+    targets = sorted(write_targets(_threaded(command).segments[-1]))
+    assert '/nowhere-n/b0x' in targets
+    assert '/nowhere-n/b1x' in targets
+
+
+def test_every_shorter_spelling_the_reading_holds_is_read():
+    """C1-2 (2b): every shorter spelling the reading holds is read — the
+    ruled text Q2's whole name takes both its shorter spellings, the
+    longest first."""
+    command = 'D=/nowhere-n/a; DX=/nowhere-n/b; tee $DXy'
+    targets = sorted(write_targets(_threaded(command).segments[-1]))
+    assert '/nowhere-n/by' in targets
+    assert '/nowhere-n/aXy' in targets
+
+
+def test_a_braced_name_takes_no_shorter_spelling():
+    """C1-2 (2c): a braced name ends at its brace and takes no shorter
+    spelling — the ruled text Q3, the control of P1: no target under the
+    shorter spelling's value is judged. The test reads the whole path, on
+    which the names' threading carries no name into Q3's segment; the
+    helper's own reading is held by
+    test_a_braced_name_takes_no_table_from_the_helper."""
+    command = 'D=/nowhere-n/a; tee ${Dx}/f'
+    targets = write_targets(_threaded(command).segments[-1])
+    assert '/nowhere-n/ax/f' not in targets
+
+
+def test_a_valued_name_takes_the_shorter_tables_too():
+    """C1-4, on the seat the third pass's rider keeps (C1-2's (2d)): a whole
+    name that has a value of its own takes the shorter spellings' tables as
+    well — the ruled text Q4: the target under the short name's value and
+    the letters is judged beside the long name's, which stands first as the
+    typed reading."""
+    command = 'D=/nowhere-n/a; Dx=/nowhere-n/b; tee $Dx/f'
+    targets = sorted(write_targets(_threaded(command).segments[-1]))
+    assert targets == ['/nowhere-n/ax/f', '/nowhere-n/b/f']
+
+
+def test_the_crossings_stay_at_the_bound():
+    """C1-2 (2e): what the test measures is the bound of the names'
+    readings: the ruled text Q5 in the kept helper's own form, sixteen
+    literals of A and of B and one word that types both glued, answers 31
+    targets (every literal of each name once, the other at its first). It
+    passes under both breaks of the crossing; the crossing's own count of
+    tables is held by test_the_crossing_word_answers_the_bounded_count."""
+    command = _many('A', 16) + '; ' + _many('B', 16) + '; tee $Ax/$Bx'
+    targets = write_targets(_threaded(command).segments[-1])
+    assert len(targets) == 31
+
+
+def test_the_conditional_ending_append_is_taken_out():
+    """C1-2 (2f): the dead arm of the ending's append is taken out —
+    ``end`` is always below the name's length, so the remainder is never
+    empty and the ``else value`` arm is reached by no input."""
+    source = inspect.getsource(writes._shorter_tables)
+    assert 'endings.append(value + remainder)' in source
+    assert 'value + remainder if remainder else value' not in source
+
+
+def test_an_unknown_name_reads_alone_on_the_read_side():
+    """C1-3 (3a): the read side's rule for an unknown name, kept as the row
+    fsvt-unknown-empty-text had it on the tree the pass began from —
+    hooks/reads.py::_variants on the kept word of C4, no name of it given,
+    answers the typed text alone."""
+    command = _many('A', 16) + '; tee $A/f $Zq'
+    seg = _threaded(command).segments[-1]
+    assert _variants('$Zq', _readings(seg, _held(seg))) == ['$Zq']
+
+
+def test_a_shorter_spellings_first_reading_is_bounded():
+    """C1-3 (3b): where a reference's whole spelling had no value the first
+    reading is a shorter spelling's, and it is bounded like the rest — the
+    ruled text V2, the kept text S1's twin through a shorter spelling: a
+    word of more than 4,096 characters read through a shorter spelling
+    answers nothing."""
+    word = '$Dx/' + 'a' * 5000
+    assert _scan_readings(word, {'D': '/nowhere-n/a'}) == []
+
+
+def test_the_ladders_test_bracket_segments_get_no_table():
+    """C1-1 (1b), the reading (R1) of the narrow last pass: the landed time
+    test's own first form, threaded at /nowhere as its child threads it —
+    the first segment whose program is the test bracket, whose words can
+    name no write target, is given no table by ::_shorter_tables. On the
+    unrestricted word list of the round's mark it answers the 300 tables of
+    the readings (measured there 2026-12-10), the cost the landed bound
+    test reads."""
+    segments = _threaded(_copy_ladder(300, 30), "/nowhere").segments
+    seg = next(s for s in segments if s.program == "[")
+    readings = _readings(seg, _held(seg))
+    assert _shorter_tables(seg, readings) == []
+
+
+def test_the_readable_programs_are_those__read_reads():
+    """C1-1 (1b,c): the names of the narrowing stand once and are exactly
+    those ::_read reads arguments of, read off ::_read's own syntax tree —
+    every text the function compares the name ``program`` with, by ``==``
+    and by ``in``, the table _WHOLE_ARG_WRITERS by its value — and
+    ``busybox``, which names the real program by its first argument: a name
+    added to ::_read and not to the narrowing turns this test red, and a
+    name taken out of the narrowing does too."""
+    module = ast.parse(inspect.getsource(writes))
+    funcs = {n.name: n for n in module.body if isinstance(n, ast.FunctionDef)}
+    tables = {}
+    for node in module.body:
+        if (isinstance(node, ast.Assign)
+                and isinstance(node.targets[0], ast.Name)
+                and isinstance(node.value, (ast.Tuple, ast.List))
+                and all(isinstance(e, ast.Constant) and isinstance(e.value, str)
+                        for e in node.value.elts)):
+            tables[node.targets[0].id] = [e.value for e in node.value.elts]
+    read = set()
+    for node in ast.walk(funcs["_read"]):
+        if not (isinstance(node, ast.Compare)
+                and isinstance(node.left, ast.Name)
+                and node.left.id == "program"):
+            continue
+        for op, right in zip(node.ops, node.comparators):
+            if not isinstance(op, (ast.Eq, ast.In)):
+                continue
+            if isinstance(right, ast.Constant) and isinstance(right.value, str):
+                read.add(right.value)
+            elif isinstance(right, (ast.Tuple, ast.List, ast.Set)):
+                read.update(e.value for e in right.elts
+                            if isinstance(e, ast.Constant)
+                            and isinstance(e.value, str))
+            elif isinstance(right, ast.Name) and right.id in tables:
+                read.update(tables[right.id])
+    narrowed = None
+    for node in module.body:
+        if (isinstance(node, ast.Assign)
+                and getattr(node.targets[0], "id", "") == "_PROGRAMS_WITH_READ_ARGS"):
+            narrowed = {e.value for e in node.value.args[0].elts}
+    assert narrowed is not None, "the narrowing's names are not in the file"
+    assert "_PROGRAMS_WITH_READ_ARGS" in inspect.getsource(writes._shorter_tables)
+    assert narrowed == read | {"busybox"}, (sorted(narrowed), sorted(read))
+
+
+def test_a_braced_name_takes_no_table_from_the_helper():
+    """C1-2 (2c), the reading (R2) of the narrow last pass, the helper
+    alone: the ruled text P1's own reading — the one table in which the
+    short name has its value — handed to ::_shorter_tables with the ruled
+    text Q3's own segment, whose name is braced, answers no table; the
+    control, P1's own segment, answers the one table in which the whole
+    name reads the short name's value and the letter."""
+    p1 = _threaded("D=/nowhere-n/a; git rm $Dx/f.txt").segments[-1]
+    q3 = _threaded("D=/nowhere-n/a; tee ${Dx}/f").segments[-1]
+    reading = _readings(p1, _held(p1))
+    assert _shorter_tables(q3, reading) == []
+    assert _shorter_tables(p1, reading) == [
+        {"D": "/nowhere-n/a", "Dx": "/nowhere-n/ax"}]
+
+
+def test_the_crossing_word_answers_the_bounded_count():
+    """C1-2 (2e): the one word the orchestrating session's ruling gives, laid
+    in process on the ruled text Q2's own segment as the readings file's
+    part 3 says — the segment's one argument replaced by the word, handed to
+    ::_shorter_tables with Q2's own reading, never parsed, no hook and no
+    rule, nothing run by a shell — answers the bounded count of tables (17:
+    five glued names of two endings each cross to 16 by the bound, the last
+    step past it keeping its sides). Under the full cross the same word
+    answers 32 and past the bound 6 (measured on the mark, 2026-12-10)."""
+    seg = _threaded("D=/nowhere-n/a; DX=/nowhere-n/b; tee $DXy").segments[-1]
+    word = "$DXa/$DXb/$DXc/$DXd/$DXe"
+    word_seg = dataclasses.replace(seg, args=(word,))
+    readings = _readings(seg, _held(seg))
+    assert len(_shorter_tables(word_seg, readings)) == 17
+
+
+def test_the_narrowing_reads_the_programs_base_name():
+    """co-final-product-450-r2-C1-2, the one reading the orchestrating
+    session gave at the levelling of the narrow last pass: the ruled text
+    P1's own last segment with its program written as a path, laid in
+    process by dataclasses.replace — never parsed, handed to no hook and no
+    rule, nothing run by a shell — and handed to ::_shorter_tables with P1's
+    own reading answers the one table P1's own segment answers. The
+    narrowing reads the program's base name, as ::_busybox_call reads it;
+    with the name read as typed the segment is left out and answers no
+    table."""
+    p1 = _threaded("D=/nowhere-n/a; git rm $Dx/f.txt").segments[-1]
+    by_path = dataclasses.replace(p1, program="/usr/bin/git")
+    reading = _readings(p1, _held(p1))
+    assert _shorter_tables(by_path, reading) == [
+        {"D": "/nowhere-n/a", "Dx": "/nowhere-n/ax"}]

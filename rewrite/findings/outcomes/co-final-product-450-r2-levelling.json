@@ -1,0 +1,26 @@
+[
+ {
+  "id": "co-final-product-450-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "At the levelling of the narrow last pass (one mark of tests and layout alone, by the orchestrating session's word of 2026-12-10; no statement of the product moves): the `new` of the row fsvt-the-glued-names-not-from-the-write-redirects keeps the line that names the program, as the confirmer's entry words it (`    program = os.path.basename(seg.program or \"\")\\n    words = ([*seg.args] if program in _PROGRAMS_WITH_READ_ARGS else [])\\n`); its id, its `old` and its tests stay. The earlier `new` dropped that line, so every call of ::_shorter_tables raised a NameError that ::write_targets swallows and the row was held by a raise. Measured on the worktree before the levelling's mark: the breaks tool reads the row held (the table whole: 143 breaks, 143 held, none that failed its control, none that does not parse), and the broken text of the row reads clean under ruff --no-cache --select F821,F822 (the broken text of every one of the 145 rows of the unit's two tables does: none names an undefined name), so tests/hooks/test_fix_shell_variable_targets.py::test_a_shorter_spelling_adds_a_judged_target turns red under the row by its assertion.",
+  "where": "row fsvt-the-glued-names-not-from-the-write-redirects of next/tests/hooks/fix_shell_variable_targets_breaks.json (its `new` alone)"
+ },
+ {
+  "id": "co-final-product-450-r2-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The condition that the narrowing reads the program's base name, as ::_busybox_call reads it, is held by one test and one row, by the one reading the orchestrating session gave at the levelling, in process only. tests/hooks/test_fix_shell_variable_targets.py::test_the_narrowing_reads_the_programs_base_name takes the ruled text P1's own last segment, writes its program as a path by dataclasses.replace (the value the confirmer's entry names, /usr/bin/git: a text in a segment, run by nobody), and hands it to ::_shorter_tables with P1's own reading (::_readings over ::_held of P1's own segment); it asserts the one table the entry names, [{'D': '/nowhere-n/a', 'Dx': '/nowhere-n/ax'}]. No command text is typed, nothing is parsed, no hook and no rule is asked, nothing is run by a shell. The row fsvt-the-narrowing-reads-the-programs-base-name takes the base name away: its `old` is the program line of ::_shorter_tables (it stands once in the file), its `new` reads the program as typed (`    program = seg.program or \"\"\\n`); the breaks tool reads it held on the worktree, and its broken text reads clean under ruff --no-cache --select F821,F822.",
+  "where": "tests/hooks/test_fix_shell_variable_targets.py::test_the_narrowing_reads_the_programs_base_name (new, at the file's end); row fsvt-the-narrowing-reads-the-programs-base-name of next/tests/hooks/fix_shell_variable_targets_breaks.json (new, the table's last row)"
+ },
+ {
+  "id": "co-final-product-450-r2-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not built, by the orchestrating session's word at the levelling: the redirect clause of the narrowing in ::_shorter_tables (`if _redirect_target(redirect.op, redirect.target)`) is held by no test and no row, for want of a ruled text. No ruled text and no form of the landed time test holds a redirect that does not write, and no reading was given for it. The clause only saves cost: ::_read takes nothing from such a redirect under any table, so no judged target moves with it or without it. It is left for after 1.0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py::_shorter_tables (the redirect clause; no line of it changed)"
+ },
+ {
+  "id": "co-final-product-450-r2-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "Layout alone. The four rows fsvt-the-glued-names-from-every-expanded-word, fsvt-the-crossings-bound-is-kept-full-cross, fsvt-the-crossings-bound-is-kept-past-bound and fsvt-scan-readings-unknown-name open with ` {` as the table's other rows do, and the table ends with its newline, as on the base. Two blank lines stand above `def _shorter_tables` and above test_the_ladders_test_bracket_segments_get_no_table, as both files keep them elsewhere: in next/plugins/vsdd-factory/py/vsdd/hooks/writes.py one blank line is added and no other byte moves. No row's id, old, new or tests changes by it. The unit's line on the worktree with the levelling laid: 2772 passed, 13 skipped (tests/unit/test_co_final_product_450_round.py, tests/hooks/test_fix_shell_variable_targets.py, tests/hooks/test_read_side_names.py, tests/hooks/test_walls_read_reads.py, tests/hooks/test_walls_write_shell.py, tests/hooks/test_writes.py, tests/unit/test_co_final_product_440_round.py and tests/lint, one line through the queue, 2026-12-10).",
+  "where": "next/tests/hooks/fix_shell_variable_targets_breaks.json (four row openings, the final newline); next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (one blank line above the def of ::_shorter_tables); next/tests/hooks/test_fix_shell_variable_targets.py (one blank line above test_the_ladders_test_bracket_segments_get_no_table)"
+ }
+]

@@ -2161,6 +2161,7 @@ def _scan_readings(text, names):
     if "$" not in text and "`" not in text:
         return [text]
     outs = [""]
+    whole = True  # every reference's whole spelling had a value
     cursor = 0
     size = len(text)
     while cursor < size:
@@ -2175,6 +2176,8 @@ def _scan_readings(text, names):
         if match is None:
             return []  # a substitution, an arithmetic, an operator, a special
         spelled = match.group(1) or match.group(2)
+        if names.get(spelled) is None:
+            whole = False  # the first reading is a shorter spelling's: bounded with the rest
         # the spellings a shell may read: the whole name, then — a bare name
         # only — the shorter ones the quote's end may have left
         if match.group(1):
@@ -2202,53 +2205,94 @@ def _scan_readings(text, names):
         outs = list(dict.fromkeys(outs))
         cursor = match.end()
     # the whole spelling's reading stands first and is never dropped: only a
-    # reading a shorter spelling made is bounded (ORCH-2282)
-    return [outs[0]] + [out for out in outs[1:] if len(out) <= _PATH_MAX]
+    # reading a shorter spelling made is bounded (ORCH-2282). Where a whole
+    # spelling had no value the first reading is a shorter spelling's, and it
+    # is bounded like the rest (co-final-product-440-r3-C1-3).
+    if whole:
+        return [outs[0]] + [out for out in outs[1:] if len(out) <= _PATH_MAX]
+    return [out for out in outs if len(out) <= _PATH_MAX]
+
+
+# The programs whose arguments ::_read reads a write target of, read off
+# ::_read's own comparisons — every text it compares the name ``program``
+# with, and the table _WHOLE_ARG_WRITERS — and held to them by the test
+# test_the_readable_programs_are_those__read_reads of
+# tests/hooks/test_fix_shell_variable_targets.py; the name is the program's
+# alone, never an argument's, and a call made through ``busybox`` names the
+# real program its first argument (co-final-product-440-r3-C1-1).
+_PROGRAMS_WITH_READ_ARGS = frozenset((
+    "busybox", "cp", "curl", "dd", "find", "git", "install", "ln", "mv",
+    "patch", "perl", "rm", "rsync", "sed", "shred", "tar", "tee", "touch",
+    "truncate", "unlink", "wget", "xargs",
+))
 
 
 def _shorter_tables(seg, readings):
     """The tables that judge a write spelled through a shorter spelling of a
-    name the reading knows only shorter (ORCH-2281): for every bare ``$NAME``
-    among the segment's write words — :func:`_write_words`, the words the
-    write reader judges — whose whole name has no value in the reading while
-    a shorter spelling of it has, the whole name read as that spelling's
-    value and the letters behind it — every shorter spelling the reading
-    holds, the longest first, the crossings bounded the way
-    ``_scan_readings`` bounds its readings; a braced name takes none. A
-    shorter spelling only ever adds a judged target: the word itself is read
-    by its whole spelling in :func:`_scan`."""
-    words = _write_words(seg)
+    name (ORCH-2281): for every bare ``$NAME`` among the words from which the
+    reader can read a write target of the segment — the arguments of a
+    program whose own name is one :func:`_read` reads arguments of, by the
+    program's name alone and never by an argument, and the targets of the
+    redirects :func:`_redirect_target` counts as writes — whose shorter
+    spelling has a value in the reading,
+    the whole name read as that spelling's value and the letters behind it —
+    every shorter spelling the reading holds, the longest first, the
+    crossings bounded the way ``_scan_readings`` bounds its readings; a
+    braced name takes none. The tables start from the reading itself, so a
+    word that holds a glued name beside any other reference still resolves,
+    and a whole name that has a value of its own takes the shorter spellings'
+    tables too (co-final-product-440-C1-4). A shorter spelling only ever adds
+    a judged target: the word itself is read by its whole spelling in
+    :func:`_scan`."""
+    # the words the reader can read a write target of: the arguments of a
+    # program whose own name ::_read reads arguments of — by the name alone,
+    # never by an argument — and the targets of the redirects
+    # ::_redirect_target counts as writes; a segment whose words are left out
+    # answers no write target under any table, so none is dropped
+    # (co-final-product-440-r3-C1-1)
+    program = os.path.basename(seg.program or "")
+    words = ([*seg.args] if program in _PROGRAMS_WITH_READ_ARGS else [])
+    words += [redirect.target for redirect in seg.redirects
+              if _redirect_target(redirect.op, redirect.target)]
     tables: list[dict] = []
     if not words or not any("$" in word for word in words):
         return tables
+    # every bare $-reference of every word, read once — the spellings are the
+    # same for every reading, and the widening of the words (the entries
+    # co-final-product-440-C1-4 and -r3-C1-1) is not to cost a reading's
+    # worth of matching per reading
+    scanned: list[str] = []
+    for word in words:
+        cursor = word.find("$")
+        while cursor >= 0:
+            match = _REFERENCE.match(word, cursor)
+            if match is None:
+                cursor = word.find("$", cursor + 1)
+                continue
+            cursor = match.end()
+            name = match.group(2)  # a braced ${NAME} ends at its brace
+            if name and name not in scanned:
+                scanned.append(name)
     for reading in readings:
         glued: dict[str, list[str]] = {}
         order: list[str] = []
-        for word in words:
-            cursor = word.find("$")
-            while cursor >= 0:
-                match = _REFERENCE.match(word, cursor)
-                if match is None:
-                    cursor = word.find("$", cursor + 1)
+        for name in scanned:
+            if name in glued:
+                continue
+            endings = []
+            for end in range(len(name) - 1, 0, -1):
+                value = reading.get(name[:end])
+                if value is None:
                     continue
-                cursor = match.end()
-                name = match.group(2)  # a braced ${NAME} ends at its brace
-                if not name or name in glued or reading.get(name) is not None:
-                    continue
-                endings = []
-                for end in range(len(name) - 1, 0, -1):
-                    value = reading.get(name[:end])
-                    if value is None:
-                        continue
-                    remainder = name[end:]
-                    endings.append(value + remainder if remainder else value)
-                endings = list(dict.fromkeys(endings))
-                if endings:
-                    glued[name] = endings
-                    order.append(name)
+                remainder = name[end:]
+                endings.append(value + remainder)
+            endings = list(dict.fromkeys(endings))
+            if endings:
+                glued[name] = endings
+                order.append(name)
         if not order:
             continue
-        grown: list[dict] = [{}]
+        grown: list[dict] = [dict(reading)]
         for name in order:
             mine = glued[name]
             if len(grown) * len(mine) <= _MAX_VALUES:

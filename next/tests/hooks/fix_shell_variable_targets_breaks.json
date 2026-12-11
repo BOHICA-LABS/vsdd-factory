@@ -1323,37 +1323,199 @@
   ],
   "why": "cd - and a bare cd end the record outright: the write behind them after an earlier unread move passes where the cure refuses it (ORCH-2030 broken)"
  },
-{
- "id": "fsvt-scan-whole-spellings-alone",
- "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
- "old": "        name = match.group(1) or match.group(2)\n        value = names.get(name)\n        if value is None:\n            return None  # a name the reader cannot know: nothing resolves\n        out.append(value)\n",
- "new": "        name = match.group(1) or match.group(2)\n        value = names.get(name)\n        if value is None:\n            for end in range(len(name) - 1, 0, -1):\n                if name[:end] in names:\n                    value = names[name[:end]] + name[end:]\n                    break\n            if value is None:\n                return None  # a name the reader cannot know: nothing resolves\n        out.append(value)\n",
- "tests": [
-  "tests/hooks/test_fix_shell_variable_targets.py::test_a_link_maker_records_the_gap_behind_a_shorter_spelling",
-  "tests/hooks/test_fix_shell_variable_targets.py::test_the_folder_maker_records_no_folder_behind_a_shorter_spelling",
-  "tests/hooks/test_fix_shell_variable_targets.py::test_a_move_behind_a_shorter_spelling_stays_unread"
- ],
- "why": "::_scan answers through a shorter spelling again (the mark's reading of ORCH-2115): a word whose whole name the command gave no value resolves, and the link maker's gap, the folder maker's record and the unread move are lost, as ORCH-2281 found."
-},
-{
- "id": "fsvt-scan-readings-first-reading-kept",
- "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
- "old": "    # the whole spelling's reading stands first and is never dropped: only a\n    # reading a shorter spelling made is bounded (ORCH-2282)\n    return [outs[0]] + [out for out in outs[1:] if len(out) <= _PATH_MAX]\n",
- "new": "    return [out for out in outs if len(out) <= _PATH_MAX]\n",
- "tests": [
-  "tests/hooks/test_fix_shell_variable_targets.py::test_the_whole_spellings_reading_stands_beyond_the_path_bound"
- ],
- "why": "The length filter drops every reading longer than _PATH_MAX, the whole spelling's among them: a word the base judged answers nothing and ::_scan_readings returns nothing for it (ORCH-2282)."
-},
-{
- "id": "fsvt-targets-shorter-spelling-added-run",
- "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
- "old": "        for reading in readings:\n            found.extend(_read(seg, reading, at, plain, empty))\n        for table in glued:\n            found.extend(_read(seg, table, at, plain, empty))\n",
- "new": "        for reading in readings:\n            found.extend(_read(seg, reading, at, plain, empty))\n",
- "tests": [
-  "tests/unit/test_co_final_product_440_round.py::test_a_write_through_a_bare_name_is_refused_like_its_typed_twin",
-  "tests/hooks/test_fix_shell_variable_targets.py::test_a_shorter_spelling_adds_a_judged_target"
- ],
- "why": "The added run taken out of ::_targets, a write spelled through a shorter spelling is judged nowhere: the word itself reads as typed and no target is read, so the round's own refusal test turns red (ORCH-2281, the ruling's (T3))."
-}
+ {
+  "id": "fsvt-scan-whole-spellings-alone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        name = match.group(1) or match.group(2)\n        value = names.get(name)\n        if value is None:\n            return None  # a name the reader cannot know: nothing resolves\n        out.append(value)\n",
+  "new": "        name = match.group(1) or match.group(2)\n        value = names.get(name)\n        if value is None:\n            for end in range(len(name) - 1, 0, -1):\n                if name[:end] in names:\n                    value = names[name[:end]] + name[end:]\n                    break\n            if value is None:\n                return None  # a name the reader cannot know: nothing resolves\n        out.append(value)\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_a_link_maker_records_the_gap_behind_a_shorter_spelling",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_folder_maker_records_no_folder_behind_a_shorter_spelling",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_a_move_behind_a_shorter_spelling_stays_unread"
+  ],
+  "why": "::_scan answers through a shorter spelling again (the mark's reading of ORCH-2115): a word whose whole name the command gave no value resolves, and the link maker's gap, the folder maker's record and the unread move are lost, as ORCH-2281 found."
+ },
+ {
+  "id": "fsvt-scan-readings-first-reading-kept",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    if whole:\n        return [outs[0]] + [out for out in outs[1:] if len(out) <= _PATH_MAX]\n    return [out for out in outs if len(out) <= _PATH_MAX]\n",
+  "new": "    return [out for out in outs if len(out) <= _PATH_MAX]\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_whole_spellings_reading_stands_beyond_the_path_bound"
+  ],
+  "why": "The length filter drops every reading longer than _PATH_MAX, the whole spelling's among them: a word the base judged answers nothing and ::_scan_readings returns nothing for it (ORCH-2282)."
+ },
+ {
+  "id": "fsvt-targets-shorter-spelling-added-run",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        for reading in readings:\n            found.extend(_read(seg, reading, at, plain, empty))\n        for table in glued:\n            found.extend(_read(seg, table, at, plain, empty))\n",
+  "new": "        for reading in readings:\n            found.extend(_read(seg, reading, at, plain, empty))\n",
+  "tests": [
+   "tests/unit/test_co_final_product_440_round.py::test_a_write_through_a_bare_name_is_refused_like_its_typed_twin",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_a_shorter_spelling_adds_a_judged_target"
+  ],
+  "why": "The added run taken out of ::_targets, a write spelled through a shorter spelling is judged nowhere: the word itself reads as typed and no target is read, so the round's own refusal test turns red (ORCH-2281, the ruling's (T3))."
+ },
+ {
+  "id": "fsvt-the-added-run-starts-from-the-reading",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        grown: list[dict] = [dict(reading)]\n",
+  "new": "        grown: list[dict] = [{}]\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_added_run_starts_from_the_reading_itself"
+  ],
+  "why": "The glued tables grown from an empty table hold only the glued whole names, never the reading's own: a write word that holds a glued name beside any other reference resolves in no table, and the kept text C6's crossed targets are lost (co-final-product-440-r3-C1-1, 1a)."
+ },
+ {
+  "id": "fsvt-the-glued-names-from-every-expanded-word",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    program = os.path.basename(seg.program or \"\")\n    words = ([*seg.args] if program in _PROGRAMS_WITH_READ_ARGS else [])\n    words += [redirect.target for redirect in seg.redirects\n              if _redirect_target(redirect.op, redirect.target)]\n",
+  "new": "    words = _write_words(seg)\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_glued_names_come_from_every_word_the_reader_expands"
+  ],
+  "why": "The glued names taken from the write words alone leaves out words the reader judges by the program's name: git's operands, tar's -C, the start points of find -delete, the operands behind xargs and mv's sources lose the shorter spelling's target (co-final-product-440-r3-C1-1, 1b)."
+ },
+ {
+  "id": "fsvt-every-reading-gets-its-tables",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    for reading in readings:\n        glued: dict[str, list[str]] = {}\n",
+  "new": "    for reading in readings[:1]:\n        glued: dict[str, list[str]] = {}\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_tables_of_every_reading_are_judged"
+  ],
+  "why": "Tables built from the first reading alone judge the shorter spelling of one literal only: the kept text C2's second literal of B loses its target /nowhere-n/b1x (co-final-product-440-r3-C1-2, 2a)."
+ },
+ {
+  "id": "fsvt-every-shorter-spelling-read",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "            if endings:\n                glued[name] = endings\n",
+  "new": "            if endings:\n                glued[name] = endings[:1]\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_every_shorter_spelling_the_reading_holds_is_read"
+  ],
+  "why": "Only the longest shorter spelling read: the ruled text Q2's shorter name D loses its target /nowhere-n/aXy beside DX's (co-final-product-440-r3-C1-2, 2b)."
+ },
+ {
+  "id": "fsvt-a-valued-name-takes-the-shorter-tables-too",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        for name in scanned:\n            if name in glued:\n",
+  "new": "        for name in scanned:\n            if name in glued or reading.get(name) is not None:\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_a_valued_name_takes_the_shorter_tables_too"
+  ],
+  "why": "A whole name that has a value of its own barred from the shorter spellings' tables: the ruled text Q4 judges /nowhere-n/b/f alone and the added run beside it is lost, the whole spelling alone read where a command gives both names a value (co-final-product-440-C1-4, the seat C1-2's 2d keeps)."
+ },
+ {
+  "id": "fsvt-the-crossings-bound-is-kept-full-cross",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "            if len(grown) * len(mine) <= _MAX_VALUES:\n",
+  "new": "            if True:\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_crossing_word_answers_the_bounded_count"
+  ],
+  "why": "The crossings bound taken off the full-cross side: the ruling's own crossing word, laid in process on the ruled text Q2's segment, answers 32 tables where the bound keeps 17 (test_the_crossing_word_answers_the_bounded_count; co-final-product-440-r3-C1-2, 2e)."
+ },
+ {
+  "id": "fsvt-the-crossings-bound-is-kept-past-bound",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "            if len(grown) * len(mine) <= _MAX_VALUES:\n",
+  "new": "            if False:\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_crossing_word_answers_the_bounded_count"
+  ],
+  "why": "The crossings bound taken off the past-bound side, every crossing read in the sparser shape: the ruling's own crossing word answers 6 tables where the bound keeps 17 (test_the_crossing_word_answers_the_bounded_count; co-final-product-440-r3-C1-2, 2e)."
+ },
+ {
+  "id": "fsvt-the-dead-ending-arm-is-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "                endings.append(value + remainder)\n",
+  "new": "                endings.append(value + remainder if remainder else value)\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_conditional_ending_append_is_taken_out"
+  ],
+  "why": "The conditional's else arm is reached by no input, end always below the name's length: the dead arm is out of the helper (co-final-product-440-r3-C1-2, 2f)."
+ },
+ {
+  "id": "fsvt-scan-readings-unknown-name",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        if not values:\n            return []  # a name the reader cannot know: nothing resolves\n",
+  "new": "        if not values:\n            values = [\"\"]\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_an_unknown_name_reads_alone_on_the_read_side"
+  ],
+  "why": "The unknown name resolved to an empty text on the read side: ::_variants answers a word the reader cannot read beside the typed text instead of the typed text alone — the answer where no spelling has a value, the statement of ::_scan_readings (co-final-product-440-r3-C1-3, 3a; not the anchor's own row: that anchor is kept word for word by fsvt-the-unknown-empty-text-anchor-kept)."
+ },
+ {
+  "id": "fsvt-the-first-reading-bounded-where-unknown",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    if whole:\n        return [outs[0]] + [out for out in outs[1:] if len(out) <= _PATH_MAX]\n    return [out for out in outs if len(out) <= _PATH_MAX]\n",
+  "new": "    return [outs[0]] + [out for out in outs[1:] if len(out) <= _PATH_MAX]\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_a_shorter_spellings_first_reading_is_bounded"
+  ],
+  "why": "The first reading kept unbounded also where a reference's whole spelling had no value: a shorter spelling's reading longer than _PATH_MAX stands where the reader dropped it, the ruled text V2 answering a reading instead of nothing (co-final-product-440-r3-C1-3, 3b)."
+ },
+ {
+  "id": "fsvt-the-readable-words-hold-the-glued-names",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    program = os.path.basename(seg.program or \"\")\n    words = ([*seg.args] if program in _PROGRAMS_WITH_READ_ARGS else [])\n    words += [redirect.target for redirect in seg.redirects\n              if _redirect_target(redirect.op, redirect.target)]\n",
+  "new": "    words = [*seg.args, *(redirect.target for redirect in seg.redirects)]\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_ladders_test_bracket_segments_get_no_table",
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_ladder_and_the_cross_chain_stay_bounded"
+  ],
+  "why": "The glued names taken from every argument and every redirect target of every segment: the ladder's test-bracket segments, whose words can name no write target, get the 9,928 tables that read the landed bound test red at its 0.2 s, where the narrowing leaves them without a table (co-final-product-440-r3-C1-1, 1b; the reading R1)."
+ },
+ {
+  "id": "fsvt-the-glued-names-not-from-the-write-redirects",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    program = os.path.basename(seg.program or \"\")\n    words = ([*seg.args] if program in _PROGRAMS_WITH_READ_ARGS else [])\n    words += [redirect.target for redirect in seg.redirects\n              if _redirect_target(redirect.op, redirect.target)]\n",
+  "new": "    program = os.path.basename(seg.program or \"\")\n    words = ([*seg.args] if program in _PROGRAMS_WITH_READ_ARGS else [])\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_a_shorter_spelling_adds_a_judged_target"
+  ],
+  "why": "No glued name taken from a write redirect's target: the target of `> \"$Xout\"` and of `> $Dx/out.txt` reads by its whole spelling alone and the shorter spelling's judged targets are lost (test_a_shorter_spelling_adds_a_judged_target, co-final-product-440-r3-C1-1, 1b)."
+ },
+ {
+  "id": "fsvt-the-narrowings-names-those-read-reads",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "_PROGRAMS_WITH_READ_ARGS = frozenset((\n    \"busybox\", \"cp\", \"curl\", \"dd\", \"find\", \"git\", \"install\", \"ln\", \"mv\",\n    \"patch\", \"perl\", \"rm\", \"rsync\", \"sed\", \"shred\", \"tar\", \"tee\", \"touch\",\n    \"truncate\", \"unlink\", \"wget\", \"xargs\",\n))\n",
+  "new": "_PROGRAMS_WITH_READ_ARGS = frozenset((\n    \"busybox\", \"cp\", \"curl\", \"dd\", \"find\", \"git\", \"install\", \"ln\", \"mv\",\n    \"patch\", \"perl\", \"rm\", \"rsync\", \"sed\", \"shred\", \"tee\", \"touch\",\n    \"truncate\", \"unlink\", \"wget\", \"xargs\",\n))\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_readable_programs_are_those__read_reads"
+  ],
+  "why": "One program's name taken out of the narrowing while ::_read still reads its arguments: the syntax-tree test that holds the narrowing to ::_read's own names turns red (co-final-product-440-r3-C1-1, 1c)."
+ },
+ {
+  "id": "fsvt-a-braced-name-takes-no-table",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "            name = match.group(2)  # a braced ${NAME} ends at its brace\n",
+  "new": "            name = match.group(1) or match.group(2)  # a braced ${NAME} ends at its brace\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_a_braced_name_takes_no_table_from_the_helper"
+  ],
+  "why": "The braced name read as a bare one in the helper's scan: the ruled text Q3's segment takes the shorter spellings' table where a braced name takes none, and ::_shorter_tables answers the control's table for it (the reading R2, measured on the mark, 2026-12-10; co-final-product-440-r3-C1-2, 2c)."
+ },
+ {
+  "id": "fsvt-the-unknown-empty-text-anchor-kept",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "        if match.group(1):\n            spellings = (spelled,)\n        else:\n            spellings = tuple(\n                spelled[:end] for end in range(len(spelled), 0, -1)\n                if spelled[:end] in names)\n        values = []\n        for spelling in spellings:\n            value = names.get(spelling)\n            if value is None:\n                continue  # a name the reader cannot know: this spelling is out\n            remainder = spelled[len(spelling):]\n            values.append(value + remainder if remainder else value)\n",
+  "new": "        if match.group(1):\n            spellings = (spelled,)\n        else:\n            spellings = tuple(\n                spelled[:end] for end in range(len(spelled), 0, -1))\n        values = []\n        for spelling in spellings:\n            value = names.get(spelling) or \"\"\n            if value is None:\n                continue  # a name the reader cannot know: this spelling is out\n            remainder = spelled[len(spelling):]\n            values.append(value + remainder if remainder else value)\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_an_unknown_name_reads_alone_on_the_read_side",
+   "tests/unit/test_co_final_product_450_round.py::test_an_unknown_name_reads_alone_on_the_read_side"
+  ],
+  "why": "The anchor of the row fsvt-unknown-empty-text kept word for word, as it read on the tree the third pass of co-final-product-440 began from (4511f3de): the read side's spellings bounded to the names the reader knows and the value read as `names.get(spelling) or \"\"`, so a name the reader cannot know resolves to an empty text instead of leaving the word alone; the two read-side twins turn red (co-final-product-440-r3-C1-3, 3a)."
+ },
+ {
+  "id": "fsvt-the-narrowing-reads-the-programs-base-name",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "    program = os.path.basename(seg.program or \"\")\n",
+  "new": "    program = seg.program or \"\"\n",
+  "tests": [
+   "tests/hooks/test_fix_shell_variable_targets.py::test_the_narrowing_reads_the_programs_base_name"
+  ],
+  "why": "The program's name read as typed and not by its base name: a segment whose program is written as a path is left out of the narrowing though ::_read reads its arguments by the base name, so the ruled text P1's own segment with its program laid as a path in process answers no table where the narrowing answers the one table of the shorter spelling (co-final-product-450-r2-C1-2)."
+ }
 ]

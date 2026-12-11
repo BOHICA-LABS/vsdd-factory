@@ -1,0 +1,42 @@
+[
+ {
+  "id": "co-final-product-450-r2-C1-1",
+  "origin": "co-final-product-450-r2, confirmation",
+  "severity": "major",
+  "where": "next/tests/hooks/fix_shell_variable_targets_breaks.json (row fsvt-the-glued-names-not-from-the-write-redirects)",
+  "problem": "Caused by this pass; a row of part (P1)(d) of co-final-product-440-r3-C1-1. The row's `new` replaces the narrowing's four lines with `    words = [*seg.args] if program in _PROGRAMS_WITH_READ_ARGS else []\\n`, so the line `    program = os.path.basename(seg.program or \"\")` goes as well as the redirects. The broken text uses a name that is never bound: `uv run --no-sync ruff check --no-cache --select F821` on it reads `F821 Undefined name `program`` at that line. Every call of ::_shorter_tables then raises NameError. ::write_targets swallows it (`except Exception: return ()`), so every segment answers no target. test_a_shorter_spelling_adds_a_judged_target therefore fails (`assert [] == ['/vout']`), and the breaks tool counts the row as held (1 failed) by a raise, not by the condition it names. The bound (B)(6) forbids that: no row held by a raise. The condition itself is held: with the program line kept (`new` = the program line and the args line only), the same test fails by assertion (`assert [] == ['/vout']`) and the broken text is F821-clean (measured in a scratch export of the last mark 31c3e892).",
+  "proposed_resolution": "In next/tests/hooks/fix_shell_variable_targets_breaks.json, row fsvt-the-glued-names-not-from-the-write-redirects: set `new` to `    program = os.path.basename(seg.program or \"\")\\n    words = ([*seg.args] if program in _PROGRAMS_WITH_READ_ARGS else [])\\n`. Keep its id, `old` and `tests`. Measure it red with run_breaks.py (test_a_shorter_spelling_adds_a_judged_target fails by assertion) and check that ruff --select F821 on the broken text is clean. No product line changes.",
+  "packages": ["hooks"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-450-r2-C1-2",
+  "origin": "co-final-product-450-r2, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py::_shorter_tables (the line `program = os.path.basename(seg.program or \"\")`); next/tests/hooks/test_fix_shell_variable_targets.py",
+  "problem": "A condition of this pass held by no test. (P1)(b)(ii) says the narrowing reads the program's name as its basename, the way ::_busybox_call reads it. Break: `    program = os.path.basename(seg.program or \"\")` -> `    program = seg.program or \"\"`, in a scratch export of the mark. Under it, tests/hooks/test_fix_shell_variable_targets.py, tests/unit/test_co_final_product_450_round.py, tests/hooks/test_writes.py, tests/hooks/test_walls_write_shell.py and tests/unit/test_co_final_product_440_round.py turn only test_every_break_rows_python_compiles red, and only because the rows' anchored text moved, not because of behaviour (measured through the queue). ::_read reads a program typed by its path as the program itself (/usr/bin/git as git). Under the break such a segment gets no glued names, so a shorter spelling's write target that `since` judges would be lost. That is the loss (N1)(2) names, and no test would notice.",
+  "proposed_resolution": "Needs the orchestrating session's word, because (H3) does not name this reading; no command text is involved. Add one test to tests/hooks/test_fix_shell_variable_targets.py. It takes the ruled text P1's own last segment, gives it a program written as a path in process (dataclasses.replace(p1, program='/usr/bin/git')), hands it to ::_shorter_tables with P1's own reading (_readings(p1, _held(p1))), and asserts the one table [{'D': '/nowhere-n/a', 'Dx': '/nowhere-n/ax'}]. Add one row to next/tests/hooks/fix_shell_variable_targets_breaks.json whose `old` is the program line and whose `new` is `    program = seg.program or \"\"\\n`, and measure it red. If the word is not given, the record says the condition is held by no test and it comes back in a row.",
+  "packages": ["hooks"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-450-r2-C1-3",
+  "origin": "co-final-product-450-r2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py::_shorter_tables (the clause `if _redirect_target(redirect.op, redirect.target)`)",
+  "problem": "The redirect clause of the narrowing, (P1)(b)(i), is held by no test and no row. With it taken out (`    words += [redirect.target for redirect in seg.redirects]\\n`), the same five test files turn only test_every_break_rows_python_compiles red, and only because the anchored text moved (measured through the queue). The clause only saves cost: under any table, ::_read takes no target from a redirect that ::_redirect_target leaves out, so no judged target moves. Without it, a reading or duplicating redirect whose target holds a glued name gets tables again, and no form of the landed time test has such a redirect.",
+  "proposed_resolution": "No ruled text has a redirect that does not write, so holding the clause needs the orchestrating session's word on an in-process reading. With that word: a test in tests/hooks/test_fix_shell_variable_targets.py hands ::_shorter_tables a ruled text's own segment with one non-writing redirect laid in process and asserts no table, and a row whose `new` drops the clause is measured red. Without the word, the unit's record names the clause as held by no test for want of a text.",
+  "packages": ["hooks"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-450-r2-C1-4",
+  "origin": "co-final-product-450-r2, confirmation",
+  "severity": "minor",
+  "where": "next/tests/hooks/fix_shell_variable_targets_breaks.json; next/plugins/vsdd-factory/py/vsdd/hooks/writes.py; next/tests/hooks/test_fix_shell_variable_targets.py",
+  "problem": "Layout bytes this pass moved without cause. In the table, four of the round's rows now open with `  {` instead of ` {` (fsvt-the-glued-names-from-every-expanded-word, fsvt-the-crossings-bound-is-kept-full-cross, fsvt-the-crossings-bound-is-kept-past-bound, fsvt-scan-readings-unknown-name). The file has also lost its final newline: the base and `since` end with `]\\n`, the mark with `]`. In writes.py only one blank line stands between _PROGRAMS_WITH_READ_ARGS and `def _shorter_tables`. In the test file only one blank line stands between test_a_shorter_spellings_first_reading_is_bounded and the new test_the_ladders_test_bracket_segments_get_no_table. Both files otherwise keep two blank lines between top-level definitions. The JSON parses and tools/check.py static passes: this is layout only.",
+  "proposed_resolution": "Restore ` {` on the four rows and the table's final newline. Put a second blank line directly above `def _shorter_tables` (within the pass's lines) and above def test_the_ladders_test_bracket_segments_get_no_table. No row's id, old, new or tests changes, and no line of any other function.",
+  "packages": ["hooks"],
+  "on_slice_path": false
+ }
+]
