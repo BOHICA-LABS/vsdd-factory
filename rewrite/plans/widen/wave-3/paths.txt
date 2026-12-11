@@ -11062,3 +11062,6 @@ co-final-product-472  own  rewrite/findings/outcomes/co-final-product-472*.json
 co-final-product-472  own  next/tests/unit/test_co_final_product_472_round.py
 co-final-product-472  own  next/tests/unit/co_final_product_472_breaks.json
 co-final-product-472  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py
+
+# co-final-product-468: the two sources files its confirmers wrote stood on no line of the unit (read by the one independent look on the levelled mark; added by the orchestrating session's hand before the seal, by the director's answer on USER row 209).
+co-final-product-468  own  rewrite/findings/sources/extra-co-final-product-468*.json
