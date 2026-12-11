@@ -1,0 +1,57 @@
+[
+ {
+  "id": "C480-s43-lock-take",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "    with locked(root_of(root), \"sync.lock\", wait=wait):\n        yield",
+  "new": "    yield  # the sync takes no lock: s43's lock clause\n",
+  "tests": [
+   "tests/team/test_proof_team_refs.py::test_s43_an_old_sync_result"
+  ],
+  "runner": "pytest",
+  "why": "the sync's take of local/sync.lock is taken out of hold(): no sync job of the clone holds the lock, and the base's own assertion `the sync job holds local/sync.lock for the decide` (the assert on W.sync_lock_held before the decide is typed) goes red after its 30 s wait. The row holds that assertion, which stood on the base, and no clause of the page; which clause each of the round's rows holds is said in each row's own why and in the pass's record (the judge's row PT2-s43-sync-command stands as it stood)"
+ },
+ {
+  "id": "C480-s43-clause-break",
+  "file": "next/tests/team/walk.py",
+  "old": "    armed = clone.team.remote.arm_fetch(clone.name, seconds=seconds)",
+  "new": "    armed = clone.team.remote.arm_fetch(clone.name, seconds=0)",
+  "tests": [
+   "tests/team/test_proof_team_refs.py::test_s43_an_old_sync_result"
+  ],
+  "runner": "pytest",
+  "why": "the clause's own break: the builder's rule armed with 0 seconds, the sync job's hold holds nothing, and the reads made with the decide in flight turn red -- no live marker of the hold (hold.waiting() is 0), the lock not held, the decide returned. The reads meet the owner's list's clause (PT 14 and PT 43: the lock shown held before the case and not after it), its held half"
+ },
+ {
+  "id": "C480-s43-lock-free",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_decide.py",
+  "old": "    closed = run_sync(inv.root, \"decide\", paths=(path,) if path else ())\n",
+  "new": "    closed = run_sync(inv.root, \"decide\", paths=(path,) if path else ())\n    import fcntl as _fcntl\n    import os as _os\n    import subprocess as _sp\n    import sys as _sys\n    import time as _time\n\n    _lock_path = _os.path.join(\n        _os.fspath(inv.root), \".factory\", \"local\", \"sync.lock\")\n    _os.makedirs(_os.path.dirname(_lock_path), exist_ok=True)\n    _sp.Popen(\n        [_sys.executable, \"-B\", \"-c\",\n         \"import errno, fcntl, os, time\\n\"\n         \"fd = os.open(%s, os.O_RDWR | os.O_CREAT, 0o644)\\n\"\n         \"while True:\\n\"\n         \"    try:\\n\"\n         \"        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)\\n\"\n         \"        break\\n\"\n         \"    except OSError as exc:\\n\"\n         \"        if exc.errno not in (errno.EACCES, errno.EAGAIN):\\n\"\n         \"            raise\\n\"\n         \"        time.sleep(0.05)\\n\"\n         \"time.sleep(150.0)\\n\"\n         % (_lock_path.__repr__(),)],\n        cwd=str(inv.root),\n        env={\"PATH\": \"/usr/bin:/bin\", \"PYTHONDONTWRITEBYTECODE\": \"1\"},\n        stdout=_sp.DEVNULL, stderr=_sp.DEVNULL,  # the child sheds the\n        # decide's own pipes: its outliving the command must not hold\n        # the command's answer\n    )\n    # the decide leaves the lock demonstrably held: it waits until the\n    # child's take of sync.lock is seen busy, so the child that\n    # outlasts the command is no boot-time race\n    _probe_fd = _os.open(_lock_path, _os.O_RDWR | _os.O_CREAT, 0o644)\n    _probe_until = _time.monotonic() + 30.0\n    while _time.monotonic() < _probe_until:\n        try:\n            _fcntl.flock(_probe_fd, _fcntl.LOCK_EX | _fcntl.LOCK_NB)\n            _fcntl.flock(_probe_fd, _fcntl.LOCK_UN)\n        except OSError:\n            break\n        _time.sleep(0.1)\n    _os.close(_probe_fd)\n",
+  "tests": [
+   "tests/team/test_proof_team_refs.py::test_s43_an_old_sync_result"
+  ],
+  "runner": "pytest",
+  "why": "the assertion `not held after`: behind the closing sync, _publish leaves a child that holds local/sync.lock for 150 seconds, and the test's assert on W.sync_lock_free goes red with `local/sync.lock still held after 120 s`. The assertion meets the owner's list's clause (PT 14 and PT 43: the lock shown held before the case and not after it), its second half"
+ },
+ {
+  "id": "C480-s43-publication",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_decide.py",
+  "old": "    closed = run_sync(inv.root, \"decide\", paths=(path,) if path else ())\n    sync_state = str(closed.get(\"state\", \"\"))\n    if closed.get(\"ok\") and qualified and qualified not in unpublished_ids(root_of(inv.root)):\n",
+  "new": "    sync_state = \"the closing sync is not run: the publication clause's row\"\n    if qualified:\n",
+  "tests": [
+   "tests/team/test_proof_team_refs.py::test_s43_an_old_sync_result"
+  ],
+  "runner": "pytest",
+  "why": "the closing sync AND the decide's own reading of what is still listed are taken out in one old of lines that stand together: the decide answers exit 0, published, and the record reaches no remote, so scenario 43's published-on-the-remote assertion (the assert on remote_record behind the bounded wait) goes red and no assertion in front of it does. The assertion meets the page's own sentence: a settlement typed through `vsdd decide` while a sync job holds the lock is on the remote when the command has returned (T-SETTLE)"
+ },
+ {
+  "id": "C480-s44-put-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py",
+  "old": "    if pushed and _contains(git_at, pushed, fetched) \\\n            and not _contains(git_at, pushed, head):\n",
+  "new": "    if False and pushed and _contains(git_at, pushed, fetched) \\\n            and not _contains(git_at, pushed, head):\n",
+  "tests": [
+   "tests/team/test_proof_team_refs.py::test_the_put_back_in_the_control_world"
+  ],
+  "runner": "pytest",
+  "why": "row 9's condition is taken out of the delivery's table, so the put-back (::_put_back_or_drop) is never reached: the delivery answers `replaced`, never `conflict`, and the control-world test's assert on the answer's state goes red, by an assertion and never by a raise. The assertion meets the page's scenario 44 last sentence (the branch put back, each of A's commits once) [T-BRANCH, T-NEVER]"
+ }
+]

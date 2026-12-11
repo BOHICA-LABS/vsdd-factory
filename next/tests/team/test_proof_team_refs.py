@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import pytest
 import time
 
 from tests.team import gitread as GR
@@ -264,11 +265,34 @@ def test_companion_s42_the_busy_refusal(tmp_path: Path):
 def test_s43_an_old_sync_result(tmp_path: Path):
     """A sync the `decisions` rule started ends and nobody collects it; C
     pushes a state commit; the next `vsdd sync` runs a sync of its own, and
-    the commit is in the mount. A settlement typed while a `vsdd sync` job
-    runs is published by a job of its own [[topic:long-commands]]
+    the commit is in the mount. A settlement typed through `vsdd decide`
+    while a `vsdd sync` job holds the lock is published by the decide's
+    own foreground closing sync (state/cmd_decide.py::_publish calls
+    state/sync.py::sync) and is on the remote when the command has
+    returned (T-SETTLE): that is what this test plays and asserts. The
+    page's `by a job of its own` [[topic:long-commands]] names the sync
+    job that the `decisions` rule starts (rules/decisions.py::_publish);
+    no test of this module starts that job, and those words are held by
+    no test and no row of it
     (WR-proof-team-2-2: the `decide <id> <choice> -- <note>` form, the
-    clauses asserted, no `if` on the command's answer)."""
+    clauses asserted, no `if` on the command's answer). The world's lock
+    clause holds at both ends: the sync lock shown held before the case
+    and not held after it -- the owner's list's wording (PT 14 and PT 43),
+    left for the rounds beside by ruling-r6.txt (M9). Which row of the
+    round's own table co_final_product_480_breaks.json holds what:
+    C480-s43-clause-break and C480-s43-lock-free are the clause's own two
+    rows, the first red at the reads made while the decide is in flight,
+    the second at the assertion `not held after`; C480-s43-lock-take holds
+    the base's own assertion `the sync job holds local/sync.lock for the
+    decide`, not the clause; C480-s43-publication holds the publication
+    clause -- the settlement on the remote while a sync job holds the lock
+    -- red at the published-on-the-remote assertion. The judge's row
+    PT2-s43-sync-command, whose row in proof_team_2_breaks.json stays
+    unedited, is superseded for the publication clause by
+    C480-s43-publication."""
     from tests.team.test_proof_team_claims import _hand_state_edit
+
+    import threading
 
     team = _team(tmp_path)
     try:
@@ -306,11 +330,15 @@ def test_s43_an_old_sync_result(tmp_path: Path):
         assert opened.get("id") == "finding.S-1.01", opened
         flushed = flush(team.a.root, "s43: the finding decision")
         assert flushed.get("ok"), flushed
-        # a settlement typed while a vsdd sync job runs is published by a
-        # job of its own: the decide goes through while the sync job holds
-        # the lock, and its record reaches the remote
-        hold = team.a.hold_fetches(seconds=8.0)
-        held = team.a.start_vsdd("sync", "--json", who="none", timeout=120)
+        # a settlement typed through `vsdd decide` while a vsdd sync job
+        # holds the lock: the decide publishes by its own foreground
+        # closing sync, which waits for that lock, and the settlement is
+        # on the remote when the command has returned (T-SETTLE); the
+        # page's `by a job of its own` -- the sync job the decisions rule
+        # starts -- is started by no test of this module
+        hold, job_env = W.hold_job_fetch(team.a)
+        held = team.a.start_vsdd("sync", "--json", who="none", timeout=300,
+                                 extra=job_env)
         deadline = time.monotonic() + 30.0
         while not W.sync_lock_held(team.a) and time.monotonic() < deadline:
             time.sleep(0.5)
@@ -320,23 +348,59 @@ def test_s43_an_old_sync_result(tmp_path: Path):
         # widen-proof-team-2-r3-C1-3)
         assert W.sync_lock_held(team.a), \
             "the sync job holds local/sync.lock for the decide"
-        settled = team.a.vsdd("decide", "finding.S-1.01", "direct", "--", "s43",
-                              "--json", who="person", timeout=600)
-        assert settled.code == 0, settled.err or json.dumps(settled.data or {})
+        box = {}
+
+        def _typed():
+            box["began"] = time.monotonic()
+            box["settled"] = team.a.vsdd(
+                "decide", "finding.S-1.01", "direct", "--", "s43",
+                "--json", who="person", timeout=600)
+            box["ended"] = time.monotonic()
+
+        typed = threading.Thread(target=_typed, daemon=True)
+        typed.start()
+        time.sleep(6.0)  # the settlement in flight, the hold not released
+        # THE CLAUSE, shown held for the case by three reads made with the
+        # decide in flight and the hold not released: a marker of the hold
+        # is live (the job is inside its held fetch), the product's own
+        # `locked` is refused, and the decide has not returned
+        assert hold.waiting() >= 1, hold.waiting()
+        assert W.sync_lock_held(team.a), \
+            "the sync job holds local/sync.lock for the decide"
+        assert "settled" not in box, box.get("settled")
+        # the release: the job's fetch lets go and the case runs through
         hold.release()
+        typed.join(timeout=400.0)
+        settled = box.get("settled")
+        assert settled is not None, box
+        assert settled.code == 0, settled.err or json.dumps(settled.data or {})
         assert held.finish(timeout=180.0).code == 0
-        # published by a job of the decide's own: the record is on the
-        # remote before any further sync of this scenario runs
-        # (WR-proof-team-2-2; bounded, D5)
+        # published by the decide's own foreground closing sync, not by a
+        # job: the settlement is on the remote when the command has
+        # returned, before any further sync of this scenario runs
+        # (T-SETTLE; WR-proof-team-2-2; bounded, D5)
         deadline = time.monotonic() + 120.0
         remote_record = W.tracked(
             team.bare, f"cycles/{CYCLE}/decisions/finding.S-1.01.json")
-        while (not remote_record or "s43" not in json.dumps(remote_record)) \
+        while (not remote_record or "s43" not in json.dumps(remote_record)
+               or not remote_record.get("settled")) \
                 and time.monotonic() < deadline:
             time.sleep(0.5)
             remote_record = W.tracked(
                 team.bare, f"cycles/{CYCLE}/decisions/finding.S-1.01.json")
         assert remote_record and "s43" in json.dumps(remote_record), remote_record
+        # the SETTLEMENT is on the remote, not merely the opened record the
+        # test's own flush could have carried (T-SETTLE: a settlement typed
+        # through `vsdd decide` while a sync job holds the lock is on the
+        # remote when the command has returned)
+        assert remote_record.get("settled"), remote_record
+        # the case is over: the lock is not held after it -- the sync
+        # job's own hold fell with the job, and the decide's foreground
+        # closing sync is done with the lock it took (the clause's second
+        # half: the sync lock shown held before the case and not held
+        # after it)
+        freed = W.sync_lock_free(team.a, bound=120.0)
+        assert freed is None, freed
         published = W.synced(team.a, bound=300.0)
         assert published.get("state") == "synced", published
         record = W.tracked(team.a, f"cycles/{CYCLE}/decisions/"
@@ -399,14 +463,22 @@ def test_s44_a_lost_answer_on_a_story_branch(tmp_path: Path):
 
 
 def test_the_branch_recovery(tmp_path: Path):
-    """With a rebase the remote never took and a commit of C on the old
-    head, A's branch is put back, takes C's commit in, and holds each of
-    A's commits once (PT 44's third clause, the page's own sentence the
-    plain asserts below meet): the delivery answers `conflict`, names the
+    """What this test holds is the recovery after a hand reshaping, not
+    scenario 44's last clause: a hand amend of the branch's last commit
+    with a hand forced push before it are no rebase of the tool (the
+    closure holds no delivery.rebased record), and with C's commit on the
+    old head the delivery brings the two arrived commits in BY A MERGE and
+    books both as hand commits, A's own pushed commit among them; the
+    branch then holds A's amended commit and its pushed original side by
+    side, and the three counts of subjects below pass because the helper
+    renames the amended copy. The clause as the page words it -- the
+    branch put back, each of A's commits once, on the tool's own rebase
+    that the remote never took -- is another test's (and NOT PROVED while
+    ORCH-2444 stands); the delivery here answers `conflict`, names the
     commit brought in and never reverted, lists its hand item, and the
-    closure's delivery records the hand commit. The answer is the one the
-    r4 report's play measured (this round's own play beside it): the walk
-    reads no merged_sha because none is owed yet."""
+    closure's delivery records the hand commit: the answer the r4 report's
+    play measured, the walk reading no merged_sha because none is owed
+    yet."""
     team = _team(tmp_path)
     try:
         started = W.survey(team.a, "story", "S-1.01")
@@ -485,6 +557,121 @@ def test_the_branch_recovery(tmp_path: Path):
         assert subjects.count("s44: the rebase's head") == 1, subjects
     finally:
         team.close()
+
+
+@pytest.mark.xfail(
+    strict=True,
+    reason=(
+        "ORCH-2444: where the target moved on the remote alone the product "
+        "answers `drop` -- `git cherry shows a commit whose patch the pushed "
+        "head lacks` -- and does not put the branch back"))
+def test_the_put_back_where_the_target_moved_on_the_remote_alone(
+        tmp_path: Path):
+    """Scenario 44's last clause as the page words it, in the team's world
+    (the target moved on the remote alone): with the tool's own rebase that
+    the remote never took and a commit of C on the old head, the delivery
+    answers `conflict` with the hand item of C's commit, A's branch is put
+    back at the remote's head, takes C's commit in, and holds each of A's
+    commits once, counted by commit and by patch and never by a subject.
+    NOT PROVED: a strict expected failure that names the product's answer
+    (ORCH-2444). The builder's own assertions of its world stand in front
+    of the first failing assertion, which is the answer's state: the
+    failure is the product's answer and never the world's."""
+    world = W.own_rebase(tmp_path, local_target_forward=False)
+    team = world["team"]
+    try:
+        answer = world["answer"]
+        # the clause's first word: the delivery answers `conflict` -- the
+        # first failing assertion, the state of the product's answer
+        assert answer.get("state") == "conflict", answer
+        assert answer.get("ok") is True, answer
+        assert "hand:" + world["c_commit"][:12] \
+            in (answer.get("hand_items") or []), answer
+        _put_back_assertions(world)
+    finally:
+        team.close()
+
+
+def test_the_put_back_in_the_control_world(tmp_path: Path):
+    """The put-back itself, in the control world: the same order with the
+    person's own fast-forward of A's local integration branch before the
+    last delivery -- the clone's local target then holds the rebase's
+    base, and the product puts the branch back and brings what arrived in
+    (each of A's commits once, C's taken in, the hand commits holding
+    C's alone). This holds the put-back where the clone's local target
+    holds the rebase's base; it does NOT prove the page's clause for a
+    team, where the target moves on the remote alone -- there the
+    delivery is refused with `drop` (ORCH-2444, the strict expected
+    failure beside this test)."""
+    world = W.own_rebase(tmp_path, local_target_forward=True)
+    team = world["team"]
+    try:
+        answer = world["answer"]
+        assert answer.get("state") == "conflict", answer
+        assert answer.get("ok") is True, answer
+        detail = str(answer.get("detail") or "")
+        assert "was put back at" in detail, answer
+        assert world["pushed"][:12] in detail, answer
+        assert "what arrived was brought in" in detail, answer
+        assert "never revert" in detail, answer
+        assert "hand:" + world["c_commit"][:12] \
+            in (answer.get("hand_items") or []), answer
+        _put_back_assertions(world)
+    finally:
+        team.close()
+
+
+def _put_back_assertions(world) -> None:
+    """The put-back as the page's sentence words it [T-BRANCH, T-NEVER]:
+    the branch put back at the remote's head, C's commit riding on the
+    pushed head, each of A's own commits standing once by id and no patch
+    id standing twice above the recorded base, C's commit standing once,
+    and the closure agreeing -- the rebase record gone and the hand
+    commits holding C's and no commit of A."""
+    team = world["team"]
+    branch = world["branch"]
+    remote_head = W.bare_git(team.bare, "rev-parse", branch).strip()
+    # the branch is put back: its head is the remote's head, C's commit
+    assert remote_head == world["c_commit"], (remote_head, world["c_commit"])
+    head = team.a.git("rev-parse", branch).strip()
+    assert head == remote_head, (head, remote_head)
+    parents = team.a.git("rev-list", "--parents", "-n", "1", head).split()
+    assert world["pushed"] in parents[1:], (head, parents)
+    # each of A's own commits once, counted by commit and by patch, and
+    # C's commit once
+    listed = team.a.git("rev-list", branch).split()
+    for ident in world["own_ids"]:
+        assert listed.count(ident) == 1, (ident, listed.count(ident))
+    assert listed.count(world["c_commit"]) == 1, world["c_commit"]
+    base = str(world["delivery"].get("base") or "")
+    assert base, world["delivery"]
+    patches = _patch_ids_above(team, branch, base)
+    doubled = sorted({one for one in patches if patches.count(one) > 1})
+    assert not doubled, (base, doubled)
+    # the closure agrees: the rebase record gone, the hand commit C's alone
+    assert not (world["delivery"].get("rebased") or {}), world["delivery"]
+    recorded = [(one.get("commit"), one.get("author"))
+                for one in (world["delivery"].get("hand_commits") or [])
+                if isinstance(one, dict)]
+    assert recorded == [(world["c_commit"], "C <c@example.test>")], recorded
+
+
+def _patch_ids_above(team, branch: str, base: str) -> list:
+    """The patch ids of the branch's commits above ``base``, in rev-list
+    order; ``(none)`` for a commit that carries no patch (a merge)."""
+    import subprocess
+
+    patches = []
+    for ident in team.a.git("rev-list", branch, f"^{base}").split():
+        shown = subprocess.run(
+            ["git", "show", ident], cwd=str(team.a.root), env=team.a.env(),
+            capture_output=True, text=True).stdout
+        done = subprocess.run(
+            ["git", "patch-id", "--stable"], cwd=str(team.a.root),
+            env=team.a.env(), input=shown, capture_output=True, text=True)
+        fields = done.stdout.split()
+        patches.append(fields[0] if fields else "(none)")
+    return patches
 
 
 def subprocess_amend(tree, clone, message: str = "s44: the rebase's head anew"):

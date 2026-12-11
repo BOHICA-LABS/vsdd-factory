@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-480-C1-1",
+  "origin": "co-final-product-480, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_480_round.py::test_the_judges_s43_row_stands_as_it_did",
+  "problem": "Caused by the fix. The round's test pins a row of another table. It asserts that the judge's row PT2-s43-sync-command stands exactly once in next/tests/unit/proof_team_2_breaks.json, and that the row's `old` (`def run(inv, args) -> Reply:`) stands once in next/plugins/vsdd-factory/py/vsdd/state/cmd_sync.py. The rider says the old rows are retired together in one tests step behind the five rounds. That step turns this round's test red, and so does any rewording of cmd_sync.run. That the round edits no row of the judge's table is a property of the round's diff, not of the tree.",
+  "proposed_resolution": "Remove test_the_judges_s43_row_stands_as_it_did. Keep test_the_rounds_row_stands_in_its_file, which is about the round's own row. State in the round's record that the judge's table is unedited, citing `git diff --stat 3644f21d -- next/tests/unit/proof_team_2_breaks.json` (empty). No row and no other test moves.",
+  "packages": ["M5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-480-C1-2",
+  "origin": "co-final-product-480, confirmation",
+  "severity": "minor",
+  "where": "next/tests/team/walk.py::sync_lock_free (docstring); next/tests/team/test_proof_team_refs.py::test_s43_an_old_sync_result (docstring and the new comment above `freed`)",
+  "problem": "Caused by the fix. Three of the round's new texts misname what they hold. (a) walk.sync_lock_free's docstring cites '(the page's PT 14 and PT 43: the lock shown held before the case and not held after it)'. rewrite/spec/packaging/proof-team.md PT 14 and PT 43 hold no such sentence; it is the wording of the owner's list (OWNER-not-proved-clauses in widen-proof-team-2-r6.json). (b) s43's new comment says 'the decide's publishing job is done with the lock it took'. `vsdd decide` publishes by a foreground closing sync (cmd_decide._publish calls sync.sync), not by a job. A break that makes the settle job (sync.work's settle branch) keep the lock for 150 s leaves s43 green (1 passed in 98.30 s). (c) s43's docstring says the round's row 'supersedes the judge's row PT2-s43-sync-command for it' (the lock clause). That row never held the lock clause: it holds by an import failure of cmd_sync, and its clause is the publication.",
+  "proposed_resolution": "In the pass that settles ORCH-2406, correct the three texts. (a) Cite the owner's list, not the page, for the lock clause. (b) Name the decide's foreground closing sync. (c) Say which clause the round's row holds and which clause the judge's row stands for. Term (2) of row 168 asks the record to say which sentence of the page an answer meets. No assertion moves.",
+  "packages": ["M5"],
+  "on_slice_path": false
+ }
+]

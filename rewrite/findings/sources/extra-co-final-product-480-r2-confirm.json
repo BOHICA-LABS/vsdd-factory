@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-480-r2-C1-1",
+  "origin": "co-final-product-480-r2, confirmation",
+  "severity": "minor",
+  "where": "next/tests/team/test_proof_team_refs.py::test_s43_an_old_sync_result (the comment above the bounded wait on remote_record, `# published by a job of the decide's own: the record is on the remote before any further sync of this scenario runs`; the comment above W.hold_job_fetch, `# a settlement typed while a vsdd sync job runs is published by a job of its own: ...`; the docstring's sentence `A settlement typed while a vsdd sync job runs is published by a job of its own [[topic:long-commands]]`)",
+  "problem": "Class not closed for co-final-product-480-C1-2 (b), not caused by this pass: these three texts stood on the base 3644f21d and the pass did not touch them. The pass corrected the comment above `freed` to name the decide's foreground closing sync, because `vsdd decide` publishes by state/cmd_decide.py::_publish calling state/sync.py::sync, not by a job. Two sibling texts in the same function still say a job publishes the settlement. The one above the bounded wait sits directly over the assertion that row C480-s43-publication holds, `assert remote_record.get('settled')`. Ruling (P4) says the page's words `by a job of its own` name the sync the decisions rule starts, which no test of the refs module starts. A reader of the test therefore takes C480-s43-publication and the bounded wait for a proof of `by a job of its own`. This confirmation measured the row red at that assertion: 1 failed in 137.23 s, line 384, `assert None` where None = remote_record.get('settled').",
+  "proposed_resolution": "Change the words only, inside test_s43_an_old_sync_result. The session has to rule this first, because the pass's lines bound edits there to what (P3) and (P5) say. Change the two comments to say what the test does: the decide publishes by its own foreground closing sync while the sync job holds the lock, and its settlement is on the remote when the command has returned (T-SETTLE). Make the docstring's sentence say that the page's `by a job of its own` (the decisions rule's sync job, rules/decisions.py::_publish) is held by no test of this module. Move no assertion or statement. The check is a read of the diff (docstring and comment lines only) plus the round's table run whole with every row still held.",
+  "packages": ["M5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-480-r2-C1-2",
+  "origin": "co-final-product-480-r2, confirmation",
+  "severity": "minor",
+  "where": "next/tests/team/test_proof_team_refs.py::test_s43_an_old_sync_result (the docstring's last sentence) and rewrite/findings/outcomes/co-final-product-480-r2.json (entries ORCH-2406 and co-final-product-480-C1-2)",
+  "problem": "Caused by the fix. Ruling (P4), for ORCH-2406 and co-final-product-480-C1-2, says: until the publication row is held nothing calls the judge's row PT2-s43-sync-command superseded; behind it the record says that the judge's row is superseded for the publication clause by the new row, by its id, and nothing more. The publication row C480-s43-publication is held: run_breaks.py held 5 of 5 rows, and by hand it is red at the settled-on-remote assertion with no assertion in front of it red. Even so, the pass's record says only `the judge's row PT2-s43-sync-command stands as it stood`. The test's docstring now says the opposite of what was ruled: `The judge's row PT2-s43-sync-command stands as it stood; no row of another table is superseded by a row of this one.` The later tests step that retires the judge's old rows (PT2-s43-sync-command holds by an import failure of cmd_sync.py, not by its clause) gets no statement of which row replaces it for the publication clause.",
+  "proposed_resolution": "Change the words only. In the docstring of test_s43_an_old_sync_result, replace `no row of another table is superseded by a row of this one` with the ruled sentence: the judge's row PT2-s43-sync-command, whose row in next/tests/unit/proof_team_2_breaks.json stays unedited, is superseded for the publication clause by C480-s43-publication. Give the same sentence, by both ids, in the pass's next record. The earlier records stay unedited. No row of the judge's table moves: git diff --stat of the base against the mark over next/tests/unit/proof_team_2_breaks.json stays empty. The check is a read of the diff (docstring lines only).",
+  "packages": ["M5"],
+  "on_slice_path": false
+ }
+]

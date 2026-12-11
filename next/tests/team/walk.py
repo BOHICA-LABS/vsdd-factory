@@ -177,6 +177,205 @@ def sync_lock_held(clone) -> bool:
         return True
 
 
+def sync_lock_free(clone, *, bound: float = 120.0) -> "str | None":
+    """Whether the clone's ``local/sync.lock`` is left unheld within
+    ``bound`` seconds: the second half of the world whose first half
+    :func:`sync_lock_held` shows (the owner's list of not-proved clauses,
+    PT 14 and PT 43: the lock shown held before the case and not after
+    it). ``None`` when the product's own ``locked`` takes the lock free
+    inside the bound; the wait's own words when the bound runs out -- a
+    job of the case still holds the lock (widen-proof-team-2-r3-C1-3,
+    left for the rounds beside by ruling-r6.txt (M9))."""
+    deadline = time.monotonic() + bound
+    while sync_lock_held(clone) and time.monotonic() < deadline:
+        time.sleep(0.5)
+    if sync_lock_held(clone):
+        return (
+            f"local/sync.lock still held after {bound:g} s: "
+            "a job of the case holds it"
+        )
+    return None
+
+
+def hold_job_fetch(clone, *, seconds=None):
+    """The hold of the sync job's fetch alone (the narrow second pass of
+    co-final-product-480, ORCH-2406's builder two): the clone's fetch rule
+    is armed and its upload-pack wrapper is set, the way
+    ``Clone.hold_fetches`` does both, and the pair is answered -- the
+    hold's handle (a :class:`~tests.team.remote.Hold`, whose ``waiting``
+    counts the live markers of the hold) and the one environment entry
+    that carries the control. The clone's own environment is NOT given the
+    control: the test hands the entry to the one child whose fetch is to
+    be held (``Clone.start_vsdd`` with ``extra``), the job worker that
+    child spawns inherits it, and every other child of the clone runs the
+    real upload-pack at once (the wrapper holds only where the entry names
+    a rule). No private attribute of the clone is read or set, no line of
+    the harness or the remote moves, and ``Clone.hold_fetches`` is not
+    called beside it on the same clone."""
+    from .harness import BINS
+    from .remote import Hold
+
+    armed = clone.team.remote.arm_fetch(clone.name, seconds=seconds)
+    clone.git(
+        "config", f"remote.{clone.remote_name}.uploadpack",
+        str(BINS / "upload-pack"))
+    return Hold(armed), {"TEAM_FETCH_CTL": str(armed)}
+
+
+def own_rebase(tmp_path, *, local_target_forward: bool = False) -> dict:
+    """The tool's own rebase that the remote never takes, and what the
+    product answers behind it (the narrow second pass of
+    co-final-product-480, WR-proof-team-2-F2-9's builder one; the play of
+    the preparing agent on the base, on the landed builders alone).
+
+    In order: a first ``vsdd story deliver`` under the pull request's
+    checks at ``fail`` through the double's control -- the plain push is
+    taken, ``delivery.pushed`` is the head ``P``, the pull request opens
+    and the delivery answers ``ci_failed``; the integration branch moves
+    on the remote alone, one commit of the outsider on a file of no story;
+    the host's word for the pull request is pinned CONFLICTING (nothing of
+    the overlay conflicts with such a commit: the conflict is the host's
+    word) and its checks pass; the remote declines every push of the story
+    branch; a second ``vsdd story deliver`` brings the product to its own
+    rebase form -- the closure's ``delivery.rebased`` record and the lease
+    push -- which the remote does not take; then C commits on the old head
+    ``P``, by the refs module's own plumbing, and the decline is lifted.
+    When ``local_target_forward`` is on, the person's own fast-forward of
+    the local integration branch in A's checkout happens before the last
+    delivery (the control world, where the clone's local target holds the
+    rebase's base).
+
+    The builder asserts its own world before it answers, and answers a
+    dict for the test: the run, ``P`` and the first recorded base, A's own
+    commits between that base and ``P`` by their ids, the rebased head,
+    C's commit, the last delivery's answer and code, and the closure's
+    delivery record -- with the team answered open, for the test to close
+    (its own ``try``/``finally``)."""
+    from tests.doubles.gh import control
+
+    story_id = "S-1.01"
+    branch = f"story/{story_id}"
+    built = team(tmp_path)
+    try:
+        started = survey(built.a, "story", story_id)
+        run = str(started.data["run_id"])
+        to(built.a, story_id, "converged", run=run)
+
+        # delivery 1: the pull request's checks at fail -- the plain
+        # push is taken, the pull request opens, ci_failed
+        failing = [{
+            "name": "ci", "bucket": "fail",
+            "link": "https://ci.example.test/1"}]
+        for number in ("1", "2", "3", "4"):
+            control.set_checks(built.store, {number: failing})
+        first = built.a.vsdd(
+            "story", "deliver", "--story", story_id, "--run", run,
+            "--wait", "540", "--json", who="none", timeout=600.0,
+            extra=_caller(built.a))
+        first_data = first.data if isinstance(first.data, dict) else {}
+        assert first_data.get("state") == "ci_failed", first_data
+        delivery = _closure_delivery(built.a, story_id)
+        pushed = str(delivery.get("pushed") or "")
+        base = str(delivery.get("base") or "")
+        assert pushed and base, delivery
+        own_ids = built.a.git("rev-list", f"{base}..{pushed}").split()
+        assert own_ids, (base, pushed)
+
+        # the target moves on the remote alone: one commit of the
+        # outsider on the integration branch, on a file of no story
+        built.c.git("fetch", "origin")
+        built.c.git("checkout", "-q", "-B", "main", "origin/main")
+        built.c.commit(
+            "main", {"docs/c-target-note.md": "the target moved\n"},
+            "s44: the target moves (C)")
+        landed = built.c.push("main")
+        assert landed.code == 0, landed.err
+
+        # the host's word pinned CONFLICTING, its checks pass, the
+        # remote declines every push of the story branch
+        control.force(built.store, number=1, mergeable="CONFLICTING")
+        _seed_checks(built.a)
+        built.remote.decline(f"refs/heads/{branch}")
+
+        # delivery 2: the product's own rebase, which the remote
+        # does not take
+        second = built.a.vsdd(
+            "story", "deliver", "--story", story_id, "--run", run,
+            "--wait", "540", "--json", who="none", timeout=600.0,
+            extra=_caller(built.a))
+        second_data = (
+            second.data if isinstance(second.data, dict) else {})
+        assert second.code == 1, second_data
+        assert second_data.get("state") == "refused", second_data
+        assert "the push of story/S-1.01 was not taken" \
+            in str(second_data.get("error")), second_data
+        delivery = _closure_delivery(built.a, story_id)
+        rebased = dict(delivery.get("rebased") or {})
+        tree = built.a.root / ".worktrees" / story_id
+        made = subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=str(tree),
+            env=built.a.env(), capture_output=True, text=True)
+        assert made.returncode == 0, made.stderr
+        rebased_head = made.stdout.strip()
+        assert rebased.get("from") == pushed, (rebased, pushed)
+        assert rebased.get("to") == rebased_head, (rebased, rebased_head)
+        assert rebased.get("built") is True, rebased
+        assert delivery.get("pushed") == pushed, delivery
+
+        # C's commit on the old head P, by the refs module's own
+        # plumbing; the decline is lifted
+        from .test_proof_team_refs import _c_commit_on
+
+        remote_side = bare_git(built.bare, "rev-parse", branch).strip()
+        c_sha = _c_commit_on(
+            built, branch, remote_side, "s44: C's commit on the old head")
+        built.remote.clear()
+        assert bare_git(built.bare, "rev-parse", branch).strip() == c_sha
+        parents = bare_git(
+            built.bare, "rev-list", "--parents", "-n", "1", c_sha).split()
+        assert pushed in parents[1:], (c_sha, parents)
+
+        # the control world's one command more: the person's own
+        # fast-forward of the local integration branch in A's checkout
+        if local_target_forward:
+            built.a.git("merge", "--ff-only", "refs/remotes/shared/main")
+
+        # the last delivery: what the product answers is what the
+        # test reads
+        _seed_checks(built.a)
+        last = built.a.vsdd(
+            "story", "deliver", "--story", story_id, "--run", run,
+            "--wait", "540", "--json", who="none", timeout=600.0,
+            extra=_caller(built.a))
+        last_data = last.data if isinstance(last.data, dict) else {}
+    except BaseException:
+        built.close()
+        raise
+    return {
+        "run": run,
+        "story": story_id,
+        "branch": branch,
+        "pushed": pushed,
+        "base": base,
+        "own_ids": own_ids,
+        "rebased_head": rebased_head,
+        "c_commit": c_sha,
+        "code": last.code,
+        "answer": last_data,
+        "delivery": _closure_delivery(built.a, story_id),
+        "team": built,
+    }
+
+
+def _closure_delivery(clone, story_id: str) -> dict:
+    """The delivery record of the story's closure, read from the clone
+    (the reads the landed delivery tests make; nothing is laid)."""
+    from vsdd.state.cycles import closure_find
+
+    return dict((closure_find(clone.root, "story", story_id) or {})
+                .get("delivery") or {})
+
+
 def tracked(repo, rel: str, ref: str = F) -> "dict | None":
     """One JSON record at ``<ref>:<rel>`` in ``repo`` — a clone read through
     its own :meth:`Clone.env`, the bare repository through the harness's
