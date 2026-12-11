@@ -88,7 +88,12 @@ cannot be listed or entered, every caller that carries a key, the main session a
 among them, reads for that file a count: the words `the walls cannot read their classes` in
 `vsdd validate` and in the `validate_failed`, `unreadable` and `check_failed` lines, and `N path(s)
 hold uncommitted changes; a call with no caller key runs: vsdd status` in the `uncommitted_state`
-line, which counts the folder's own entry among its paths; the folder itself stays named in the
+line, which counts the folder's own entry among its paths; in the status's three lines, where the
+root's spelling folds case, a file below a folder that the walls read as the tool's own store, and as
+no further class the caller's row denies, keeps its full form — the nearest folder on the file's way
+whose classes the walls can read is asked; a runs folder that cannot be listed at all there (mode
+`0o000` or `0o300`) stays the classless count, a limit of this reading, the nearest folder the walls
+can read being the runs folder itself, of `local` alone; the folder itself stays named in the
 `unreadable` line of `vsdd validate`, and a call with no caller key reads the full forms
 (ORCH-2247, ORCH-2236; ORCH-2288, ORCH-2289, ORCH-2352, ORCH-2353, ORCH-2390). A check that cannot measure because an
 error's text names a holdout place answers `check_failed` with `the <id> check could not run: `

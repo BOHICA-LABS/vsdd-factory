@@ -1,0 +1,53 @@
+[
+  {
+    "id": "orch-2408-keep-lines-taken-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+    "old": "                continue\n            if universal and _below_own_store(root, rel, project, deny, allow,\n                                              class_table, universal):\n                # ORCH-2408: the file's own classes cannot be read, and the\n                # nearest folder on its way that the walls can read is the\n                # tool's own store and nothing else the row denies: the\n                # line keeps the base's text, as where the classes are read\n                kept.append(problem)\n                continue\n            if deny or closed:",
+    "new": "                continue\n            if deny or closed:",
+    "tests": [
+      "tests/unit/test_co_final_product_469_round.py::test_a_folding_root_keeps_the_records_of_an_unsearchable_runs_folder_loud"
+    ],
+    "why": "the status's fold folds the unreadable records of a runs folder that can be listed and not searched to the classless count again on a root whose spelling folds case: the real `bin/vsdd status --json` with a caller's marker answers `1 file(s) or folder(s) fail their checks; the walls cannot read their classes` where it must name each record, the red of the hosted leg unit (macos-latest, py3.11, unit-9) of check/29, shown on Linux by the stand-in link (ORCH-2408)"
+  },
+  {
+    "id": "orch-2408-any-hit-keeps",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+    "old": "        hits = hooks_reads.denied(\n            names, deny, allow, class_table)\n        return bool(hits) and all(cls in universal for cls in hits)\n",
+    "new": "        hits = hooks_reads.denied(\n            names, deny, allow, class_table)\n        return bool(hits)\n",
+    "tests": [
+      "tests/unit/test_co_final_product_469_round.py::test_the_tools_own_store_stays_loud_on_a_folding_root_for_each_row",
+      "tests/unit/test_co_final_product_469_round.py::test_the_bound_on_a_folding_root"
+    ],
+    "why": "every class of the nearest readable folder's hits keeps the line: the code-reviewer, whose row denies a further class of the record that some row admits (`local`), reads the record named where it must read a count, and a key that names no marker keeps lines where the closed fold folds every one, every class being denied there (ORCH-2408)"
+  },
+  {
+    "id": "orch-2408-empty-hits-keep",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+    "old": "        return bool(hits) and all(cls in universal for cls in hits)\n",
+    "new": "        return all(cls in universal for cls in hits)\n",
+    "tests": [
+      "tests/unit/test_co_final_product_469_round.py::test_the_bound_on_a_folding_root"
+    ],
+    "why": "a folder the row denies nothing of keeps the file: the product-owner reads the failing file of the page's own holdout world named where the walls cannot read its classes and the nearest readable folder (`holdout`, of a class the row admits) decides — the classless count is due, byte for byte as on the base (ORCH-2408)"
+  },
+  {
+    "id": "orch-2408-walk-cut-to-first-parent",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+    "old": "            names = hooks_paths.classes_of(str(Path(root) / folder), project)\n        except (OSError, PolicyInvalid):\n            continue\n",
+    "new": "            names = hooks_paths.classes_of(str(Path(root) / folder), project)\n        except (OSError, PolicyInvalid):\n            return False\n",
+    "tests": [
+      "tests/unit/test_co_final_product_469_round.py::test_a_record_one_folder_deeper_keeps_its_full_line"
+    ],
+    "why": "the walk stops at the first parent: a step file of a run, one folder deeper than the record the readers read, folds to the classless count on a root whose spelling folds case, where the next folder on its way (`runs/<run>`) is the tool's own store and the main session's line keeps the base's text (ORCH-2408)"
+  },
+  {
+    "id": "orch-2408-walk-asks-the-rows-own-list",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+    "old": "            if universal and _below_own_store(root, rel, project, deny, allow,\n                                              class_table, universal):\n",
+    "new": "            if universal and _below_own_store(\n                    root, rel, project,\n                    list(row.get(\"read_deny\", []) or []), allow,\n                    class_table, universal):\n",
+    "tests": [
+      "tests/unit/test_co_final_product_469_round.py::test_a_spike_runner_reads_a_count_where_its_asker_is_denied_more"
+    ],
+    "why": "the walk is handed the row's own deny list in the place of the fold's joined one: a spike runner whose asker, recorded in its open ledger entry, is denied a further class of the record's folder that some row admits (the code-reviewer: `local`) reads the damaged run record named on a root whose spelling folds case, where the joined list folds it to the classless count — the asker's walls are not counted (co-final-product-469-C1-1, the confirmer's own break, which the round's four rows left green)"
+  }
+]

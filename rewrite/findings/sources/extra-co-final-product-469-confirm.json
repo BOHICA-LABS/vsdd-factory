@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-469-C1-1",
+    "origin": "co-final-product-469, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_469_round.py (the guard in next/plugins/vsdd-factory/py/vsdd/state/artifacts.py::fold_denied, the call of _below_own_store)",
+    "problem": "No test pins that the new judgment of ORCH-2408 asks the walls' JOINED deny list (fold_denied's `deny`, from _joined_deny: for the spike row, the row's list joined with the read_deny of the asker recorded in its ledger entry) and not the spike row's own list. The confirmer's own break, in a scratch export of refs/widen/co-final-product-469/last: the call `_below_own_store(root, rel, project, deny, allow, ...)` given `list(row.get(\"read_deny\", []) or [])` in place of `deny` leaves tests/unit/test_co_final_product_469_round.py whole green (5 passed in 12.30s). With the shipped tables that break would name a damaged run record for a spike runner dispatched by the code-reviewer (policy/walls.toml: the code-reviewer's row denies `local` and dispatches vsdd-factory:spike-runner; the spike row alone denies holdout, reviews, runs, cache, outside), on a root that folds case with the runs folder at 0o600, where the cure as built gives the classless count. The fixer's code is right today; the closed side for the spike row is held by nothing. Not on the path of ordinary use.",
+    "proposed_resolution": "In next/tests/unit/test_co_final_product_469_round.py add a test in the form of the landed spike-row tests of the fold (the co-final-product-443 round's; a spike runner's marker whose open ledger entry records the code-reviewer as its asker): under the stand-in link laid by _lay_fold_stand_in, runs folder at 0o600, artifacts.fold_denied(root, [the damaged record], inv with that marker's key, keep_own_store=True) answers kept == [] and the one classless bucket; add the row to next/tests/unit/co_final_product_469_breaks.json whose `new` passes the row's own `list(row.get(\"read_deny\", []) or [])` to _below_own_store in place of `deny`, measured red before it is kept.",
+    "packages": ["M2"],
+    "on_slice_path": false
+  }
+]

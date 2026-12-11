@@ -2694,6 +2694,36 @@ def _every_row_denies():
     return frozenset(denied_everywhere)
 
 
+def _below_own_store(root, rel, project, deny, allow, class_table,
+                     universal) -> bool:
+    """Whether a file whose own classes cannot be read lies below a folder
+    of the tool's own store (ORCH-2408): the nearest folder on its way
+    whose classes the walls can read (:func:`hooks.paths.classes_of`, the
+    walls' own reading, respelled on disk where the file system folds
+    case) is asked, and it answers yes where the caller's row denies a
+    class of that folder and denies none of them but the classes every
+    row denies. A folder whose classes cannot be read either is passed
+    upward; a folder the row denies nothing of, or denies another class
+    of, answers no — the fold stays closed there, as the walls do."""
+    from pathlib import PurePosixPath
+
+    from ..hooks import paths as hooks_paths
+    from ..hooks import reads as hooks_reads
+    from ..hooks.policy import PolicyInvalid
+
+    for folder in PurePosixPath(rel).parents:
+        if str(folder) in (".", "/"):
+            break
+        try:
+            names = hooks_paths.classes_of(str(Path(root) / folder), project)
+        except (OSError, PolicyInvalid):
+            continue
+        hits = hooks_reads.denied(
+            names, deny, allow, class_table)
+        return bool(hits) and all(cls in universal for cls in hits)
+    return False
+
+
 def fold_denied(root, problems, inv, keep_own_store=False) -> tuple[list, list]:
     """The walls' fold widened (ORCH-2247, ORCH-2236): of ``problems`` —
     the list the holdout's own fold has answered already, its judgment
@@ -2731,6 +2761,11 @@ def fold_denied(root, problems, inv, keep_own_store=False) -> tuple[list, list]:
     is left the file is kept, its line the base's byte for byte; where one
     is left the file folds under the first such class, in the row's own
     deny order, with the word and the fix the fold prints for that class.
+    Where the nearest folder on a failing file's way whose classes the
+    walls can read is denied nothing of but the classes every row denies,
+    the file is kept the same way (ORCH-2408: on a root whose spelling
+    folds case, a record's own folder below the store's runs folder cannot
+    be spelled).
     The two askers of the status's own three lines give the parameter; the
     fold of ``vsdd validate`` and of the status's ``validate_failed`` line
     answers as before it."""
@@ -2791,6 +2826,14 @@ def fold_denied(root, problems, inv, keep_own_store=False) -> tuple[list, list]:
             # (the landed 384 pin, the page's own sentence), for every
             # caller.
             if getattr(problem, "code", "") == "unreadable":
+                kept.append(problem)
+                continue
+            if universal and _below_own_store(root, rel, project, deny, allow,
+                                              class_table, universal):
+                # ORCH-2408: the file's own classes cannot be read, and the
+                # nearest folder on its way that the walls can read is the
+                # tool's own store and nothing else the row denies: the
+                # line keeps the base's text, as where the classes are read
                 kept.append(problem)
                 continue
             if deny or closed:
