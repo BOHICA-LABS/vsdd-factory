@@ -2501,41 +2501,108 @@ def class_wall_word(cls: str, count: int) -> str:
     themselves name a denied class in every refusal of their own — and who
     may read them, a caller whose row admits the class, and no name, no
     word of a problem's text, no value, no absolute place. The holdout's
-    own word is :func:`holdout_wall_word`, byte for byte as it landed."""
+    own word is :func:`holdout_wall_word`, byte for byte as it landed.
+    Where no class can be named — the fold holds a caller's key and closed
+    over a file whose classes the walls cannot read (ORCH-2289) — the word
+    names the count and says so, no class invented, and its reader is the
+    call with no caller key, the person at a terminal, the only call whose
+    answer keeps the full form: no row is known to admit the reading, and
+    the product-owner's own row denies a class, so its call folds the same
+    file (C1-1)."""
+    if not cls:
+        return (f"{count} file(s) or folder(s) fail their checks; the walls "
+                "cannot read their classes; a call with no caller key runs: "
+                "vsdd validate")
     return (f"{count} file(s) or folder(s) of the {cls} class fail "
             "their checks; a caller whose row admits the class runs: "
             "vsdd validate")
 
 
+def uncommitted_class_word(cls: str, count: int) -> str:
+    """The walls' word for a folded count of the uncommitted listing's
+    entries of one denied class (ORCH-2288), the holdout's own word for that
+    line as its shape (``_check_uncommitted``): the count of entries and the
+    class, and who may read them, no path, no porcelain flag, no name.
+    Where no class can be named (the classless bucket of ORCH-2289) the word
+    says so, no class invented, and its reader is the call with no caller
+    key, the person at a terminal, the only call whose answer keeps the full
+    form (C1-1)."""
+    if not cls:
+        return (f"{count} path(s) hold uncommitted changes; a call with no "
+                "caller key runs: vsdd status")
+    return (f"{count} path(s) of the {cls} class hold uncommitted changes; "
+            "a caller whose row admits the class runs: vsdd status")
+
+
+class _CannotJudge:
+    """The row of a caller whose key the fold holds and cannot judge
+    (ORCH-2289): every class of the classes table denied, nothing allowed —
+    the closed answer the holdout's own judgment gives there. The shape the
+    fold reads (``get`` of a row, ``spike``), no wall table row: no
+    refusal moves by it."""
+
+    spike = False
+
+    def __init__(self, names):
+        self._names = list(names)
+
+    def get(self, key, default=None):
+        if key == "read_deny":
+            return self._names
+        if key == "read_allow":
+            return []
+        return default
+
+
+def _every_class_row():
+    """The closed row: every class of the classes table in the place of the
+    deny list, nothing allowed (ORCH-2289), so that every failing file is
+    folded to the walls' word and nothing the row's read_allow does not lift
+    is named. A table that cannot be read leaves the list empty — the fold
+    closes with no class nameable (:func:`class_wall_word`'s classless
+    word)."""
+    from ..hooks.policy import PolicyInvalid, tables
+
+    try:
+        names = [str(name) for name in tables().classes
+                 if not str(name).startswith("_")]
+    except PolicyInvalid:
+        names = []
+    return _CannotJudge(names)
+
+
 def _walled_row(root, inv):
     """The caller's wall row for the widened fold, with the marker it was
     read from: the marker read as :func:`gates.planlib.reads_holdout` reads
-    it — a marker that cannot be read, an unknown caller and a policy table
-    that does not parse are denied, and a call with no caller key is the
-    terminal's own — the agent type asked of the shipped wall table
-    (:func:`hooks.policy.tables`, one home; ``main`` for an empty type,
-    ``other`` for a type not listed). ``(None, None)`` when no row can be
-    asked: the widened judgment is then asked nothing, and the holdout's
-    own judgment alone answers, as the base answers."""
+    it — a call with no caller key at hand is the terminal's own,
+    ``(None, None)``, the base's answer byte for byte. A key the fold holds
+    but cannot judge — a marker that cannot be read (``StoreCorrupt``), a
+    key that names no marker, a policy table that does not parse — answers
+    the closed row (:func:`_every_class_row`, ORCH-2289): every failing
+    file folds, as the holdout's own judgment denies in each of the three
+    (:func:`gates.planlib.reads_holdout`). The agent type is asked of the
+    shipped wall table (:func:`hooks.policy.tables`, one home; ``main`` for
+    an empty type, ``other`` for a type not listed)."""
     if inv is None:
         return None, None
     key = getattr(inv, "caller_key", "")
     if not key:
         return None, None
-    from ..hooks.policy import PolicyInvalid, tables
     from ..state.callers import caller
     from ..state.store import StoreCorrupt
 
     try:
         marker = caller(key, project=getattr(inv, "root", root))
     except StoreCorrupt:
-        return None, None
+        return _every_class_row(), None
     if not marker:
-        return None, None
+        return _every_class_row(), None
+    from ..hooks.policy import PolicyInvalid, tables
+
     try:
         return tables().row(str(marker.get("agent_type", ""))), marker
     except PolicyInvalid:
-        return None, None
+        return _every_class_row(), None
 
 
 def _fold_project(root):
@@ -2574,8 +2641,11 @@ def _joined_deny(root, row, marker):
     (:func:`hooks.admissions.read_deny` over a context built from the
     marker's ``agent_id`` and the fold's project), never a list typed in
     the tool. A ledger that cannot be read or a store that answers nothing
-    leaves the row's own list: the answer the walls gave before the entry
-    could be read."""
+    answers closed (ORCH-2289): every class of the classes table stands in
+    the place of the row's own list, so that nothing the row's read_allow
+    does not lift is named — the asker's walls counted, as the walls
+    themselves refuse every call of such a runner. A table that cannot be
+    read either leaves the row's own list, the one answer left."""
     deny = list(row.get("read_deny", []) or [])
     if not row.spike:
         return deny
@@ -2586,10 +2656,45 @@ def _joined_deny(root, row, marker):
         return list(walls_deny_list(_FoldCaller(_fold_project(root), marker),
                                     row))
     except (StoreBusy, StoreCorrupt, StoreRefused):
-        return deny
+        from ..hooks.policy import PolicyInvalid, tables
+
+        try:
+            return [str(name) for name in tables().classes
+                    if not str(name).startswith("_")]
+        except PolicyInvalid:
+            return deny
 
 
-def fold_denied(root, problems, inv) -> tuple[list, list]:
+def _every_row_denies():
+    """The classes every row of the shipped walls table denies (ORCH-2353),
+    read from the table at the call and never typed here: such a class is
+    the tool's own store — no caller's row is the reader of its records —
+    so the walls' word for it names a reader that no row is. A ROW is a
+    table of the walls file that holds a ``read_deny`` key, the read wall's
+    own test of a row (a table without one is refused there); the tables
+    that are no rows hold none, and no table name stands here. A table that
+    cannot be read, and a table no row is read from, answer empty — nothing
+    is set aside, and the fold that asks answers as without the setting
+    aside (the closed side)."""
+    from ..hooks.policy import PolicyInvalid, tables
+
+    try:
+        walls = tables().walls
+    except PolicyInvalid:
+        return frozenset()
+    rows = [row for row in walls.values()
+            if isinstance(row, dict) and "read_deny" in row]
+    denied_everywhere = None
+    for row in rows:
+        denied = {str(name) for name in (row.get("read_deny") or [])}
+        denied_everywhere = (denied if denied_everywhere is None
+                             else denied_everywhere & denied)
+    if not denied_everywhere:
+        return frozenset()
+    return frozenset(denied_everywhere)
+
+
+def fold_denied(root, problems, inv, keep_own_store=False) -> tuple[list, list]:
     """The walls' fold widened (ORCH-2247, ORCH-2236): of ``problems`` —
     the list the holdout's own fold has answered already, its judgment
     asked first — the problems of a file whose class the caller's row
@@ -2602,10 +2707,33 @@ def fold_denied(root, problems, inv) -> tuple[list, list]:
     the walls' own joined deny list for it (:func:`_joined_deny`; the
     spike row's asker joined by the read wall's own home). The answer is
     the problems kept, in order, and the buckets. A caller no row denies
-    anything of, and a call with no row at hand, answers with nothing
-    folded — byte for byte the base's answer — and the fold's own
-    boundary lines (``holdout_walled``, ``holdout_link``) keep their place
-    for every caller."""
+    anything of, and a call with no row at hand — no caller key at all —
+    answers with nothing folded — byte for byte the base's answer — and
+    the fold's own boundary lines (``holdout_walled``, ``holdout_link``)
+    keep their place for every caller.
+
+    Where the fold holds a caller's key and cannot judge, it answers
+    closed (ORCH-2289): the key's marker unreadable or unknown, a policy
+    table that does not parse, a spike row whose ledger cannot be read —
+    every failing file folds to the walls' word, as the holdout's own
+    judgment denies there, and where no class can be named the bucket's
+    key is the empty string, whose word :func:`class_wall_word` gives
+    classless. A file whose classes cannot be read folds the same way
+    where the row denies a class, and is kept for a caller whose row
+    denies none.
+
+    With ``keep_own_store`` the fold sets the tool's own store aside
+    (ORCH-2353): of the classes of a file that the caller's row denies,
+    the classes that every row of the shipped wall table denies
+    (:func:`_every_row_denies`) leave the judgment — a class no row admits
+    is the tool's own store, and the tool's lines about its own records
+    are what a person and an agent repair them by. Where no denied class
+    is left the file is kept, its line the base's byte for byte; where one
+    is left the file folds under the first such class, in the row's own
+    deny order, with the word and the fix the fold prints for that class.
+    The two askers of the status's own three lines give the parameter; the
+    fold of ``vsdd validate`` and of the status's ``validate_failed`` line
+    answers as before it."""
     row, marker = _walled_row(root, inv)
     if row is None:
         return list(problems), []
@@ -2613,10 +2741,21 @@ def fold_denied(root, problems, inv) -> tuple[list, list]:
     from ..hooks import reads as hooks_reads
     from ..hooks.policy import PolicyInvalid, tables
 
+    closed = isinstance(row, _CannotJudge)
+
+    def into(cls, problem):
+        bucket = by_class.get(cls)
+        if bucket is None:
+            bucket = []
+            by_class[cls] = bucket
+            buckets.append((cls, bucket))
+        bucket.append(problem)
+
     try:
         class_table = tables().classes
     except PolicyInvalid:
-        return list(problems), []
+        class_table = None
+    universal = _every_row_denies() if keep_own_store else frozenset()
     deny = _joined_deny(root, row, marker)
     allow = row.get("read_allow", []) or []
     project = _fold_project(root)
@@ -2627,21 +2766,43 @@ def fold_denied(root, problems, inv) -> tuple[list, list]:
         if getattr(problem, "code", "") in _FOLD_OWN_CODES:
             kept.append(problem)
             continue
+        if class_table is None:
+            # the walls' own table cannot be read: for a caller the fold
+            # cannot judge the fold closes with no class nameable; a row
+            # it can judge keeps the base's answer. The reader's own
+            # `unreadable` line keeps its place for every caller (the
+            # boundary's own answer, the landed 384 pin).
+            if closed and getattr(problem, "code", "") != "unreadable":
+                into("", problem)
+            else:
+                kept.append(problem)
+            continue
         rel = str(getattr(problem, "rel", ""))
         try:
             names = (hooks_paths.classes_of(str(Path(root) / rel), project)
                      if project is not None else ())
         except (OSError, PolicyInvalid):
-            kept.append(problem)
+            # ORCH-2289, place 3: the file's classes cannot be read — the
+            # fold fails closed for a caller a class is denied to, the
+            # walls' word that names no class; a caller whose row denies
+            # no class reads the base's answer. The reader's own
+            # `unreadable` line is the boundary's own answer for a path it
+            # cannot read: it keeps the ordinary line, the place naming it
+            # (the landed 384 pin, the page's own sentence), for every
+            # caller.
+            if getattr(problem, "code", "") == "unreadable":
+                kept.append(problem)
+                continue
+            if deny or closed:
+                into("", problem)
+            else:
+                kept.append(problem)
             continue
         hits = hooks_reads.denied(names, deny, allow, class_table)
+        if universal:
+            hits = tuple(cls for cls in hits if cls not in universal)
         if not hits:
             kept.append(problem)
             continue
-        bucket = by_class.get(hits[0])
-        if bucket is None:
-            bucket = []
-            by_class[hits[0]] = bucket
-            buckets.append((hits[0], bucket))
-        bucket.append(problem)
+        into(hits[0], problem)
     return kept, buckets

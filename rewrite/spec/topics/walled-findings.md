@@ -71,11 +71,26 @@ runs: vsdd validate`, the holdout class answered by its own judgment and `holdou
 above — and `vsdd status` folds the same files into its `validate_failed` line, its fix naming the
 reader the walls admit. Within those two places no answer to a caller whose row denies a class
 carries a file's name, a word of a problem's text, a value or an absolute place; a caller whose row
-denies none of the failing files' classes and a call with no caller key read the full forms in both
-commands, and nobody is refused a command by it. A limit of 1.0: status lines outside the fold still
-name a file of a class the caller's row denies — the `uncommitted_state` entries outside the
-holdout's, the records reader's unreadable lines and the spikes check's `check_failed` — as the
-holdout's fold left them (ORCH-2247, ORCH-2236). A check that cannot measure because an
+denies none of the failing files' classes reads the full forms in both commands where the walls can
+read those classes, and a call with no
+caller key reads the full forms of every class but the holdout's, which stays folded for a keyless
+call that is not on a terminal, as before the unit; nobody is refused a command by it. The status's
+other problem lines fold by the same judgment: an `uncommitted_state` entry, the records reader's
+`unreadable` lines and a check's `check_failed` line say of a file whose class the caller's row
+denies a count and the walls' word, but for a class that every row of the wall table denies: that is
+the tool's own store (read from the table at the call; as shipped, `runs` and `cache`), no row is
+its reader, and its lines keep the full form, except to a caller whose row denies a further class of
+the file that some row admits. Where the fold holds a caller's key and cannot judge — a marker that
+cannot be read, a key that names no marker, a policy table that does not parse, a spike row whose
+ledger cannot be read — they fold every failing file, as the holdout's own judgment denies there;
+and where the walls cannot read a failing file's classes, as in a project whose `holdout` folder
+cannot be listed or entered, every caller that carries a key, the main session and the product-owner
+among them, reads for that file a count: the words `the walls cannot read their classes` in
+`vsdd validate` and in the `validate_failed`, `unreadable` and `check_failed` lines, and `N path(s)
+hold uncommitted changes; a call with no caller key runs: vsdd status` in the `uncommitted_state`
+line, which counts the folder's own entry among its paths; the folder itself stays named in the
+`unreadable` line of `vsdd validate`, and a call with no caller key reads the full forms
+(ORCH-2247, ORCH-2236; ORCH-2288, ORCH-2289, ORCH-2352, ORCH-2353, ORCH-2390). A check that cannot measure because an
 error's text names a holdout place answers `check_failed` with `the <id> check could not run: `
 and the gate's refusal line, the error's class and the folder alone, and the remedy that gives the
 folder its read and search permission again; where the status's route cannot be computed over such
@@ -85,7 +100,8 @@ Where the walled spikes' place cannot be read, `status` answers one `spikes_unre
 every Python: the wall's word for a caller the wall does not admit and, for one it admits, the
 folder named alone project-relative with a remedy that works. No answer to a caller the wall does
 not admit carries a path, a word of a problem's text or an absolute place of what lies behind the
-wall, and a caller the wall admits reads the full forms. Where `holdout` is itself a symbolic link, whole-tree `vsdd validate` adds one `holdout_link` warning
+wall, and a caller the wall admits reads the full forms, but for a file whose classes the walls
+cannot read, where it reads the count as every keyed caller does. Where `holdout` is itself a symbolic link, whole-tree `vsdd validate` adds one `holdout_link` warning
 naming the path alone in every link world — `.factory/holdout is a link to a folder; the files under it
 are not checked` where the link's target can be read as a folder, `.factory/holdout is a link whose
 target cannot be read; the files under it are not checked` where it cannot — and nothing else, and the

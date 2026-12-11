@@ -1,0 +1,213 @@
+[
+ {
+  "id": "B1",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "    denied: set[int] = set()\n    class_words: list[str] = []\n    if candidates:",
+  "new": "    denied: set[int] = set()\n    class_words: list[str] = []\n    if False:",
+  "tests": [
+   "tests/unit/test_co_final_product_459_round.py::test_the_uncommitted_line_folds_a_denied_class"
+  ],
+  "why": "ORCH-2288, line (1), the uncommitted listing's class fold taken out: the entry of a class the caller's row denies is named with its porcelain flag and path again (the base's `M analysis/codebase/auth.md`), where the cure answers a count and the walls' word and no name"
+ },
+ {
+  "id": "B2",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "    for one in spoken or []:\n        if (one.get(\"code\") == \"unreadable\"\n                and \"a file inside the holdout cannot be read\"\n                not in one.get(\"text\", \"\")):\n            _fold_problem_text(root, one, None, inv)",
+  "new": "    for one in spoken or []:\n        if False:\n            _fold_problem_text(root, one, None, inv)",
+  "tests": [
+   "tests/unit/test_co_final_product_459_round.py::test_the_records_unreadable_lines_fold_a_denied_class"
+  ],
+  "why": "ORCH-2288, line (2), the records reader's fold taken out of the status's problem lines: the `unreadable` lines name the record and carry the offending frontmatter line's text again, where the cure answers a count and the walls' word"
+ },
+ {
+  "id": "B3",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "                _fold_problem_text(root, problem, exc, inv)\n                found = [problem]",
+  "new": "                found = [problem]",
+  "tests": [
+   "tests/unit/test_co_final_product_459_round.py::test_the_check_failed_line_folds_a_denied_class"
+  ],
+  "why": "ORCH-2288, line (3), the check_failed fold taken out: the check that cannot run names the record and its interpreter's text again, where the cure answers the check's own name and the walls' word"
+ },
+ {
+  "id": "B4",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "    except (StoreBusy, StoreCorrupt, StoreRefused):\n        from ..hooks.policy import PolicyInvalid, tables\n\n        try:\n            return [str(name) for name in tables().classes\n                    if not str(name).startswith(\"_\")]\n        except PolicyInvalid:\n            return deny",
+  "new": "    except (StoreBusy, StoreCorrupt, StoreRefused):\n        return deny",
+  "tests": [
+   "tests/unit/test_co_final_product_459_round.py::test_the_spike_ledgers_unparsed_entry_folds"
+  ],
+  "why": "ORCH-2289, place (1), the spike row's ledger fault answered open again: every class of the classes table leaves the place of the row's own list, so the asker's walls are dropped from the fold and the failing file is named with its value, byte for byte the base's answer"
+ },
+ {
+  "id": "B5",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "    except StoreCorrupt:\n        return _every_class_row(), None\n    if not marker:\n        return _every_class_row(), None",
+  "new": "    except StoreCorrupt:\n        return None, None\n    if not marker:\n        return None, None",
+  "tests": [
+   "tests/unit/test_co_final_product_459_round.py::test_a_key_that_names_no_marker_folds_closed",
+   "tests/unit/test_co_final_product_459_round.py::test_a_marker_that_cannot_be_read_folds_closed"
+  ],
+  "why": "ORCH-2289, place (2), the closed row taken out of the fold's two store faults: a marker that cannot be read and a key that names no marker answer as the base did, every failing file named, where the holdout's own judgment denies in both places"
+ },
+ {
+  "id": "B6",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "        except (OSError, PolicyInvalid):\n            # ORCH-2289, place 3: the file's classes cannot be read — the\n            # fold fails closed for a caller a class is denied to, the\n            # walls' word that names no class; a caller whose row denies\n            # no class reads the base's answer. The reader's own\n            # `unreadable` line is the boundary's own answer for a path it\n            # cannot read: it keeps the ordinary line, the place naming it\n            # (the landed 384 pin, the page's own sentence), for every\n            # caller.\n            if getattr(problem, \"code\", \"\") == \"unreadable\":\n                kept.append(problem)\n                continue\n            if deny or closed:\n                into(\"\", problem)\n            else:\n                kept.append(problem)\n            continue",
+  "new": "        except (OSError, PolicyInvalid):\n            kept.append(problem)\n            continue",
+  "tests": [
+   "tests/unit/test_co_final_product_459_round.py::test_a_file_whose_classes_cannot_be_read_folds"
+  ],
+  "why": "ORCH-2289, place (3), the fold's fail-closed answer for a file whose classes cannot be read taken out: the problem is kept shown to a caller a class is denied to, where the cure folds it to the walls' word that names no class"
+ },
+ {
+  "id": "B7",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "    if not cls:\n        return (f\"{count} file(s) or folder(s) fail their checks; the walls \"\n                \"cannot read their classes; a call with no caller key runs: \"\n                \"vsdd validate\")",
+  "new": "    if False:\n        return \"\"",
+  "tests": [
+   "tests/unit/test_co_final_product_459_round.py::test_a_file_whose_classes_cannot_be_read_folds"
+  ],
+  "why": "the classless walls' word taken out: a bucket whose class cannot be named is worded as if a class stood in it (`of the  class`, a double space), where the cure says the count and that the walls cannot read the classes"
+ },
+ {
+  "id": "B8",
+  "file": "rewrite/spec/topics/walled-findings.md",
+  "old": "and a call with no\ncaller key reads the full forms of every class but the holdout's, which stays folded for a keyless\ncall that is not on a terminal, as before the unit;",
+  "new": "and a call with no\ncaller key reads the full forms in both commands;",
+  "tests": [
+   "tests/unit/test_co_final_product_459_round.py::test_the_page_says_the_keylesss_exception"
+  ],
+  "why": "ORCH-2292, the page's sentence returned to the widened fold's claim: the holdout's exception on a keyless call that is not on a terminal leaves the page, which the base's own fold still answers and the test holds"
+ },
+ {
+  "id": "B9",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "    candidates: list[_FoldRecord] = []\n    if aligned and getattr(inv, \"caller_key\", \"\"):",
+  "new": "    candidates: list[_FoldRecord] = []\n    if fold and aligned:",
+  "tests": [
+   "tests/unit/test_co_final_product_459_round.py::test_the_uncommitted_line_folds_for_a_row_the_holdout_admits"
+  ],
+  "why": "ORCH-2288, line (1), the confirming check's first part: the fold's candidates are asked of the holdout's fold flag alone again, so a caller whose row admits the holdout and denies another class reads the entry named with its porcelain flag and path (`M analysis/codebase/auth.md`), where the cure reads the records for every keyed call and judges every aligned entry the holdout's own fold has not walled"
+ },
+ {
+  "id": "B10",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "    try:\n        return tables().row(str(marker.get(\"agent_type\", \"\"))), marker\n    except PolicyInvalid:\n        return _every_class_row(), None",
+  "new": "    try:\n        return tables().row(str(marker.get(\"agent_type\", \"\"))), marker\n    except PolicyInvalid:\n        return None, None",
+  "tests": [
+   "tests/unit/test_co_final_product_459_round.py::test_an_unparseable_policy_table_folds_closed"
+  ],
+  "why": "ORCH-2289, place (2), the policy sub-case's closed row taken out of the fold: a policy table that does not parse answers as the base did, every failing file named, where the holdout's own judgment denies (reads_holdout answers False for the same fault)"
+ },
+ {
+  "id": "B11",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "            if closed and getattr(problem, \"code\", \"\") != \"unreadable\":\n                into(\"\", problem)",
+  "new": "            if False:\n                into(\"\", problem)",
+  "tests": [
+   "tests/unit/test_co_final_product_459_round.py::test_an_unparseable_policy_table_folds_closed"
+  ],
+  "why": "ORCH-2289, place (2), the fold's classless closing taken out where the walls' own table cannot be read: the failing files stand named beside a row that denies every class, where the cure folds them into the empty-class bucket and the walls' word that names no class"
+ },
+ {
+  "id": "B12",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "    if not cls:\n        return (f\"{count} path(s) hold uncommitted changes; a call with no \"\n                \"caller key runs: vsdd status\")",
+  "new": "    if False:\n        return \"\"",
+  "tests": [
+   "tests/unit/test_co_final_product_459_round.py::test_the_classless_uncommitted_line_names_the_keyless_reader"
+  ],
+  "why": "C1-1, part 1, the classless form of the uncommitted line's word taken out: a bucket whose class cannot be named is worded as if a class stood in it (`of the  class`, an empty class and a double space, measured on the mark 0c0ff7d), where the cure says the count and names the reader"
+ },
+ {
+  "id": "B13",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "        return (f\"{count} path(s) hold uncommitted changes; a call with no \"\n                \"caller key runs: vsdd status\")",
+  "new": "        return (f\"{count} path(s) hold uncommitted changes; the \"\n                \"product-owner runs: vsdd status\")",
+  "tests": [
+   "tests/unit/test_co_final_product_459_round.py::test_the_classless_uncommitted_line_names_the_keyless_reader"
+  ],
+  "why": "C1-1, part 1, the classless word's reader named the product-owner again: the product-owner's own row denies a class, so its call folds the same file and reads no full form, where the cure names the call with no caller key, the person at a terminal"
+ },
+ {
+  "id": "B14",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "        return (f\"{count} file(s) or folder(s) fail their checks; the walls \"\n                \"cannot read their classes; a call with no caller key runs: \"\n                \"vsdd validate\")",
+  "new": "        return (f\"{count} file(s) or folder(s) fail their checks; the walls \"\n                \"cannot read their classes; the product-owner runs: \"\n                \"vsdd validate\")",
+  "tests": [
+   "tests/unit/test_co_final_product_459_round.py::test_the_classless_word_names_the_keyless_reader"
+  ],
+  "why": "C1-1, part 2, the classless walls' word's reader named the product-owner again, the word the mark 0c0ff7d answered: the product-owner's own row denies runs, cache and outside, so the product-owner's call folds the same file, where the cure names the call with no caller key"
+ },
+ {
+  "id": "B15",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "    if all(cls == \"\" for cls, _word in judged):\n        problem[\"fix\"] = (\"a call with no caller key runs vsdd \"\n                          \"validate, which names each one\")\n    else:\n        problem[\"fix\"] = (\"a caller whose row admits the class runs vsdd \"\n                          \"validate, which names each one\")",
+  "new": "    problem[\"fix\"] = (\"a caller whose row admits the class runs vsdd \"\n                      \"validate, which names each one\")",
+  "tests": [
+   "tests/unit/test_co_final_product_459_round.py::test_the_classless_fix_names_the_keyless_reader"
+  ],
+  "why": "C1-1, part 3, the folded line's fix naming a reader by a class again where no class can be named: no row is known to admit the reading and the named caller's own fold hides the file, where the cure names the call with no caller key"
+ },
+ {
+  "id": "B16",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "            reader = (\"a call with no caller key\"\n                      if all(cls == \"\" for cls, _i in class_buckets)\n                      else \"a caller whose row admits the class\")",
+  "new": "            reader = \"a caller whose row admits the class\"",
+  "tests": [
+   "tests/unit/test_co_final_product_459_round.py::test_the_classless_fix_names_the_keyless_reader"
+  ],
+  "why": "C1-1, part 3, the validate_failed line's fix naming a reader by a class again where no class can be named, where the cure names the call with no caller key, the only reader whose answer keeps the file's name"
+ },
+ {
+  "id": "B17",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "        hits = hooks_reads.denied(names, deny, allow, class_table)\n        if universal:\n            hits = tuple(cls for cls in hits if cls not in universal)",
+  "new": "        hits = hooks_reads.denied(names, deny, allow, class_table)\n        if False:\n            hits = tuple(cls for cls in hits if cls not in universal)",
+  "tests": [
+   "tests/unit/test_co_final_product_459_round.py::test_the_tools_own_store_stays_loud_for_every_row"
+  ],
+  "why": "ORCH-2353, the setting aside of the tool's own store taken out: a class that every row of the shipped wall table denies folds again, so the records reader's `unreadable` line loses the damaged record's name for every caller that carries a key, the main session among them, where the cure keeps the base's line byte for byte for the tool's own store"
+ },
+ {
+  "id": "B18",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "        _kept, buckets = fold_denied(root, candidates, inv, keep_own_store=True)",
+  "new": "        _kept, buckets = fold_denied(root, candidates, inv)",
+  "tests": [
+   "tests/unit/test_co_final_product_459_round.py::test_the_three_lines_ask_the_fold_with_the_store_kept"
+  ],
+  "why": "co-final-product-459-r2-C1-1, part (1), the parameter dropped where the uncommitted listing asks the fold: the listing's entries are judged as `vsdd validate` judges a file, the tool's own store folded with the rest, where the cure has the two askers of the status's three lines ask with the store kept and the validate check alone ask without it"
+ },
+ {
+  "id": "B19",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "        walls = tables().walls\n    except PolicyInvalid:\n        return frozenset()",
+  "new": "        walls = tables().walls\n    except PolicyInvalid:\n        raise",
+  "tests": [
+   "tests/unit/test_co_final_product_459_round.py::test_an_unparseable_policy_table_sets_no_store_aside"
+  ],
+  "why": "co-final-product-459-r2-C1-1, part (2), the closed answer for a walls table that cannot be read taken out of the reading of the classes every row denies: the fault leaves the reading and the fold that asks with the store kept, where the cure answers that no class is the tool's own store and the fold closes as without the parameter"
+ },
+ {
+  "id": "B20",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "    if not denied_everywhere:\n        return frozenset()\n    return frozenset(denied_everywhere)",
+  "new": "    return frozenset(denied_everywhere)",
+  "tests": [
+   "tests/unit/test_co_final_product_459_round.py::test_a_wall_table_with_no_row_sets_no_store_aside"
+  ],
+  "why": "co-final-product-459-r2-C1-1, part (3), the guard for a walls table no row is read from taken out: the reading of the classes every row denies has no answer there, where the cure answers that no class is the tool's own store"
+ },
+ {
+  "id": "B21",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "    universal = _every_row_denies() if keep_own_store else frozenset()",
+  "new": "    universal = _every_row_denies()",
+  "tests": [
+   "tests/unit/test_co_final_product_459_round.py::test_the_fold_of_validate_sets_no_store_aside"
+  ],
+  "why": "co-final-product-459-r2-C1-1, part (4), the tool's own store set aside for every asker of the fold: the fold of `vsdd validate` and of the status's `validate_failed` line keeps a file of a class every row denies, where the cure sets it aside for the two askers of the status's three lines alone and the validate fold answers as before the pass"
+ }
+]

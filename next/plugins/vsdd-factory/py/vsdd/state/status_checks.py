@@ -47,7 +47,9 @@ def checks(root, obj: dict, inv) -> list[dict]:
     the wall's word for a caller the wall does not admit — ``check_failed``
     with the gate's refusal line, the one home of (G3)(a) for every check
     (the pass's sentence B); every other error, and every error of a
-    caller the wall admits, reads the base's line."""
+    caller the wall admits, reads the base's line, folded where it names a
+    file of a class the caller's row denies (ORCH-2288, line 3, the one
+    judgment asked over each path the error names)."""
     problems: list[dict] = []
     for check_id in _CHECK_IDS:
         runner = globals()[f"_check_{check_id}"]
@@ -56,13 +58,13 @@ def checks(root, obj: dict, inv) -> list[dict]:
         except Exception as exc:
             line = _walled_error_line(exc, inv)
             if line is None:
-                found = [
-                    {
-                        "code": "check_failed",
-                        "text": f"the {check_id} check could not run: {exc}",
-                        "fix": "fix what it names, then run vsdd status again",
-                    }
-                ]
+                problem = {
+                    "code": "check_failed",
+                    "text": f"the {check_id} check could not run: {exc}",
+                    "fix": "fix what it names, then run vsdd status again",
+                }
+                _fold_problem_text(root, problem, exc, inv)
+                found = [problem]
             else:
                 found = [
                     {
@@ -72,6 +74,18 @@ def checks(root, obj: dict, inv) -> list[dict]:
                     }
                 ]
         problems.extend(found)
+    # ORCH-2288, line 2: the records reader's ``unreadable`` lines fold by
+    # the same judgment, on the problem as the report hands it — a file
+    # whose class the caller's row denies is a count and the walls' word,
+    # no place, no offending line's text. The holdout's own word in these
+    # lines stays as it landed: the block beside removes it where it is the
+    # double, and the fold reads the others.
+    spoken = obj.get("problems") if isinstance(obj, dict) else None
+    for one in spoken or []:
+        if (one.get("code") == "unreadable"
+                and "a file inside the holdout cannot be read"
+                not in one.get("text", "")):
+            _fold_problem_text(root, one, None, inv)
     # ORCH-1844: the object's part judged the spikes reading by the one
     # home; beside the check's own line that word is the double — the
     # status says the folder once, by the check's line, to every caller.
@@ -89,6 +103,104 @@ def checks(root, obj: dict, inv) -> list[dict]:
 
 def _problem(code: str, text: str, fix: str) -> dict:
     return {"code": code, "text": text, "fix": fix}
+
+
+class _FoldRecord:
+    """One record path a problem's text names, as the one judgment reads it
+    (:func:`artifacts.fold_denied`): the project-relative path under
+    ``rel``, the empty code — the fold's own boundary lines never stand
+    here. ``entry`` carries the listing entry the path belongs to, for a
+    count of entries."""
+
+    __slots__ = ("rel", "code", "entry")
+
+    def __init__(self, rel: str, entry: int = -1):
+        self.rel = rel
+        self.code = ""
+        self.entry = entry
+
+
+#: The characters a named path may run on: the record paths the store's
+#: errors name, absolute or ``.factory``-relative, end at the colon, blank
+#: or quote that follows them. A path whose name holds a blank is read up
+#: to the blank — a bounded reading of a text, not a parse of a listing.
+_PATH_RUN = frozenset(
+    "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-+/"
+)
+_FACTORY_REL = ".factory/"
+
+
+def _named_paths(text: str, root) -> list[str]:
+    """The project-relative paths a problem's text names: spellings that
+    begin at ``.factory/`` — with the caller's own absolute spelling of the
+    root taken back — read once each, in order. Only paths under the
+    project's state tree are judged; the values an error may quote are read
+    as paths only where they begin so."""
+    base = str(root).rstrip("/") + "/"
+    out: list[str] = []
+    index = text.find(_FACTORY_REL)
+    while index >= 0:
+        start = index
+        if start >= len(base) and text[start - len(base):start] == base:
+            start -= len(base)
+        end = index + len(_FACTORY_REL)
+        while end < len(text) and text[end] in _PATH_RUN:
+            end += 1
+        token = text[start:end].rstrip(".")
+        rel = token[len(base):] if token.startswith(base) else token
+        if rel.startswith(_FACTORY_REL) and rel not in out:
+            out.append(rel)
+        index = text.find(_FACTORY_REL, max(end, index + 1))
+    return out
+
+
+def _denied_words(root, text: str, inv) -> list[tuple[str, str]]:
+    """The walls' words for the files of a class the caller's row denies
+    that a problem's text names, in the fold's own order, a count of the
+    distinct paths a bucket holds, each with the class it folds under
+    (ORCH-2288): the one judgment the unit built
+    (:func:`artifacts.fold_denied`), asked over each path the text names.
+    Empty for a caller whose row denies none of them, and for a call with
+    no caller key — the base's line, byte for byte. A classless bucket's
+    class is the empty string (ORCH-2289). Of the classes a caller's row
+    denies, the classes that every row of the shipped wall table denies
+    are set aside (ORCH-2353): the tool's own store, whose lines keep the
+    base's text and fix."""
+    paths = _named_paths(text, root)
+    if not paths:
+        return []
+    from .artifacts import class_wall_word, fold_denied
+
+    records = [_FoldRecord(rel) for rel in paths]
+    _kept, buckets = fold_denied(root, records, inv, keep_own_store=True)
+    return [(cls, class_wall_word(cls, len({rec.rel for rec in items})))
+            for cls, items in buckets]
+
+
+def _fold_problem_text(root, problem: dict, exc, inv) -> None:
+    """The fold of one printed line (ORCH-2288): where the error's text —
+    the problem's own, or the exception's when the problem wraps one —
+    names a file of a class the caller's row denies, the line says a count
+    and the walls' word and no name, no word of its text, no value and no
+    absolute place, and its fix names who runs the reader. A line nothing
+    is denied of stands byte for byte. Where no class can be named the fix
+    names the reader that does read the full form, a call with no caller
+    key (C1-1) — no row is known to admit the reading, and the
+    product-owner's own row denies a class, so its call folds the same
+    file."""
+    judged = _denied_words(root, str(exc) if exc is not None
+                           else str(problem.get("text", "")), inv)
+    if not judged:
+        return
+    if all(cls == "" for cls, _word in judged):
+        problem["fix"] = ("a call with no caller key runs vsdd "
+                          "validate, which names each one")
+    else:
+        problem["fix"] = ("a caller whose row admits the class runs vsdd "
+                          "validate, which names each one")
+    words = [word for _cls, word in judged]
+    problem["text"] = f"{problem['text'].split(': ', 1)[0]}: {'. '.join(words)}" \
+        if exc is not None else ". ".join(words)
 
 
 # ---------------------------------------------------------------- the checks ---
@@ -299,12 +411,19 @@ def _check_validate(root, obj, inv) -> list[dict]:
             standing = all(
                 (Path(root) / item.rel).is_file()
                 for _cls, items in class_buckets for item in items)
+            # C1-1: where no class can be named the reader of the full form
+            # is the call with no caller key — no row is known to admit the
+            # reading, and the product-owner's own row denies a class, so
+            # its call folds the same file. A class stands in the other
+            # buckets: the classed word's reader is true there.
+            reader = ("a call with no caller key"
+                      if all(cls == "" for cls, _i in class_buckets)
+                      else "a caller whose row admits the class")
             answer[0]["fix"] = (
-                "a caller whose row admits the class runs vsdd validate, "
-                "which names each one; fix or waive the files, then flush"
-                if standing else
-                "a caller whose row admits the class runs vsdd validate and "
-                "reads them; fix or waive the files, then flush")
+                f"{reader} runs vsdd validate, which names each one; "
+                "fix or waive the files, then flush" if standing else
+                f"{reader} runs vsdd validate and reads them; "
+                "fix or waive the files, then flush")
     return answer
 
 
@@ -392,24 +511,63 @@ def _check_uncommitted(root, obj, inv) -> list[dict]:
     # and a copy are judged by the true name. What is printed for an entry
     # shown is today's text (the printed v1 line), so a caller the wall
     # admits — and every caller in a state with no holdout entry — reads
-    # the base's line byte for byte: the records are asked for a walled
-    # caller only, paired with the printed lines by order (one entry is
-    # one record in both listings). The count is of entries.
+    # the base's line byte for byte: the records are asked for every call
+    # that carries a caller key, paired with the printed lines by order
+    # (one entry is one record in both listings). The count is of entries.
     fold = not reads_holdout(inv)
     records = _porcelain_records(root) if fold else None
+    # ORCH-2288, line 1 (the confirming check's first part): a row may admit
+    # the holdout and deny another class, and its entries are judged all the
+    # same — the records are read for every call that carries a caller key.
+    # A call with no caller key reads none, byte for byte the base's answer.
+    if records is None and getattr(inv, "caller_key", ""):
+        records = _porcelain_records(root)
     # Fail closed (the pass's (G2), the residual check's part 1): the
     # printed listing and the -z stream answer one record a line, in one
     # order; where their numbers ever disagree, no entry is judged by the
-    # wrong record — every entry folds, and the count is of entries.
+    # wrong record — a keyed caller the holdout admits is shown every
+    # entry there, as on the base, and the count is of entries.
     aligned = records is not None and len(records) == len(lines)
     shown: list[str] = []
     walled: list[str] = []
+    # ORCH-2288, line 1: beside the holdout's own fold (which answers as it
+    # landed), each ENTRY whose record names a file of a class the caller's
+    # row denies is folded — the one judgment asked
+    # (:func:`artifacts.fold_denied` over each record's path), the count of
+    # entries, the walls' word. Every aligned entry the holdout's own fold
+    # has not walled is a candidate: for a caller whose row admits the
+    # holdout that is every aligned entry, holdout ones included, which the
+    # judgment keeps where their class is not denied. A caller whose row
+    # denies none of the records' classes, and a call with no caller key,
+    # reads the base's line byte for byte. Of a record's classes the tool's
+    # own store is set aside (ORCH-2353): where every class of the record
+    # the caller's row denies is one every row of the shipped wall table
+    # denies, the entry is shown as the base shows it.
+    candidates: list[_FoldRecord] = []
+    if aligned and getattr(inv, "caller_key", ""):
+        for index, line in enumerate(lines):
+            if fold and any(resolves_behind_holdout(root, path)
+                            for path in records[index]):
+                continue
+            for path in records[index]:
+                candidates.append(_FoldRecord(path, index))
+    denied: set[int] = set()
+    class_words: list[str] = []
+    if candidates:
+        from .artifacts import fold_denied, uncommitted_class_word
+
+        _kept, buckets = fold_denied(root, candidates, inv, keep_own_store=True)
+        denied = {rec.entry for _cls, items in buckets for rec in items}
+        class_words = [
+            uncommitted_class_word(cls, len({rec.entry for rec in items}))
+            for cls, items in buckets
+        ]
     for index, line in enumerate(lines):
         entry = line.strip()
         if fold and (not aligned or any(resolves_behind_holdout(root, path)
                                         for path in records[index])):
             walled.append(entry)
-        else:
+        elif index not in denied:
             shown.append(entry)
     detail = ", ".join(shown[:5])
     # ORCH-184: a typed settlement commits its own record, so where the
@@ -427,6 +585,13 @@ def _check_uncommitted(root, obj, inv) -> list[dict]:
         word = (f"{len(walled)} path(s) inside the holdout wall hold "
                 "uncommitted changes; the product-owner runs: vsdd status")
         text = f"{text}. {word}" if shown else word
+    # ORCH-2288, line 1: the walls' words for the entries of a denied class
+    # stand beside the base's line and the holdout's own word, whose shape
+    # this line keeps byte for byte; where every entry is folded the class
+    # word stands alone.
+    if class_words:
+        word = ". ".join(class_words)
+        text = f"{text}. {word}" if (shown or walled) else word
     return [
         _problem(
             "uncommitted_state",
