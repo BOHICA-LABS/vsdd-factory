@@ -992,8 +992,10 @@ def test_the_bare_upstream_is_read_from_the_config_file(tmp_path):
     (root / "f.txt").write_text("x\n", encoding="utf-8")
     _git_at(root, "add", "-A")
     _git_at(root, "commit", "-q", "-m", "first")
+    made = []  # the clones in the order made: a clone's folder is named by its place (ORCH-2365)
     def with_config(lines):
-        piece = tmp_path / f"w{len(lines)}-{abs(hash(tuple(lines))) % 9999}"
+        piece = tmp_path / f"w{len(made)}"
+        made.append(piece)
         piece.mkdir()
         done = subprocess.run(GIT + ["clone", "-q", str(root), str(piece)], capture_output=True, text=True,
                               env=dict(os.environ, **PLAIN_GIT), stdin=subprocess.DEVNULL, timeout=120)
@@ -1052,8 +1054,11 @@ def test_the_upstream_reader_answers_the_call_s_keys_the_multi_merge_and_the_spe
     _git_at(root, "add", "-A")
     _git_at(root, "commit", "-q", "-m", "first")
 
+    made = []  # the clones in the order made: a clone's folder is named by its place (ORCH-2365)
+
     def with_config(lines):
-        piece = tmp_path / f"c{abs(hash(tuple(lines))) % 9999}"
+        piece = tmp_path / f"c{len(made)}"
+        made.append(piece)
         done = subprocess.run(GIT + ["clone", "-q", str(root), str(piece)], capture_output=True,
                               text=True, env=dict(os.environ, **PLAIN_GIT),
                               stdin=subprocess.DEVNULL, timeout=120)
@@ -1110,8 +1115,11 @@ def test_the_config_reading_s_guards_turn_their_cases(tmp_path):
     _git_at(root, "add", "-A")
     _git_at(root, "commit", "-q", "-m", "first")
 
+    made = []  # the clones in the order made: a clone's folder is named by its place (ORCH-2365)
+
     def with_config(lines):
-        piece = tmp_path / f"g{abs(hash(tuple(lines))) % 9999}"
+        piece = tmp_path / f"g{len(made)}"
+        made.append(piece)
         done = subprocess.run(GIT + ["clone", "-q", str(root), str(piece)], capture_output=True,
                               text=True, env=dict(os.environ, **PLAIN_GIT),
                               stdin=subprocess.DEVNULL, timeout=120)
@@ -1629,3 +1637,22 @@ def test_a_double_quoted_operands_cut_is_joined():
 
     segment = parse('git show "HEAD:.factory/ho\\\nldout/HS-001.md"', "/proj").segments[0]
     assert segment.args[1] == "HEAD:.factory/holdout/HS-001.md"
+
+
+def test_no_clone_folder_is_named_by_a_hash_of_the_process():
+    """ORCH-2365: no name in this file is built from the builtin hash.
+    Python draws a string's hash anew for every process, so two
+    configurations of one test could take one folder name where the name was
+    that hash reduced by a modulus: the second clone then failed by chance
+    (a FileExistsError in the first of three tests, git's `destination path
+    ... already exists` in the other two). The three helpers named
+    with_config now count their clones. Read from the file's own source, so
+    that a call of the builtin by its name turns this test red in every run
+    and not by chance."""
+    import ast
+
+    tree = ast.parse(Path(__file__).read_text(encoding="utf-8"))
+    called = [node.lineno for node in ast.walk(tree)
+              if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+              and node.func.id == "hash"]
+    assert called == [], called

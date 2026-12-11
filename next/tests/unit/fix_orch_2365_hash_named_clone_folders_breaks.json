@@ -1,0 +1,32 @@
+[
+ {
+  "id": "orch-2365-the-w-clones-folder-named-by-the-hash-again",
+  "file": "next/tests/hooks/test_fix_holdout_git_wall.py",
+  "old": "        piece = tmp_path / f\"w{len(made)}\"\n",
+  "new": "        piece = tmp_path / f\"w{len(lines)}-{abs(hash(tuple(lines))) % 9999}\"\n",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_no_clone_folder_is_named_by_a_hash_of_the_process"
+  ],
+  "why": "The repair taken out in the helper with_config of test_the_bare_upstream_is_read_from_the_config_file: each clone's folder is named again by the string hash of the configuration's lines modulo 9,999, which Python draws anew for every process, so that two configurations of the one test can take one name (ORCH-2365: a failure by chance; shown without chance under PYTHONHASHSEED=818, where the folder's making fails with FileExistsError). The test reads the file's own source and names the line of every call of the builtin: it fails in every run, not by chance."
+ },
+ {
+  "id": "orch-2365-the-c-clones-folder-named-by-the-hash-again",
+  "file": "next/tests/hooks/test_fix_holdout_git_wall.py",
+  "old": "        piece = tmp_path / f\"c{len(made)}\"\n",
+  "new": "        piece = tmp_path / f\"c{abs(hash(tuple(lines))) % 9999}\"\n",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_no_clone_folder_is_named_by_a_hash_of_the_process"
+  ],
+  "why": "The repair taken out in the helper with_config of test_the_upstream_reader_answers_the_call_s_keys_the_multi_merge_and_the_spellings: each clone's folder is named again by the string hash of the configuration's lines modulo 9,999, which Python draws anew for every process, so that two configurations of the one test can take one name (ORCH-2365: a failure by chance; shown without chance under PYTHONHASHSEED=332, where git clone answers 128, `destination path ... already exists`). The test reads the file's own source and names the line of every call of the builtin: it fails in every run, not by chance."
+ },
+ {
+  "id": "orch-2365-the-g-clones-folder-named-by-the-hash-again",
+  "file": "next/tests/hooks/test_fix_holdout_git_wall.py",
+  "old": "        piece = tmp_path / f\"g{len(made)}\"\n",
+  "new": "        piece = tmp_path / f\"g{abs(hash(tuple(lines))) % 9999}\"\n",
+  "tests": [
+   "tests/hooks/test_fix_holdout_git_wall.py::test_no_clone_folder_is_named_by_a_hash_of_the_process"
+  ],
+  "why": "The repair taken out in the helper with_config of test_the_config_reading_s_guards_turn_their_cases: each clone's folder is named again by the string hash of the configuration's lines modulo 9,999, which Python draws anew for every process, so that two configurations of the one test can take one name (ORCH-2365: a failure by chance; shown without chance under PYTHONHASHSEED=896, where git clone answers 128, `destination path ... already exists`). The test reads the file's own source and names the line of every call of the builtin: it fails in every run, not by chance."
+ }
+]
