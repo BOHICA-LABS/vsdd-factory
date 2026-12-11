@@ -1,0 +1,32 @@
+[
+ {
+  "id": "co-final-product-478-C1-1",
+  "origin": "co-final-product-478, confirmation",
+  "severity": "major",
+  "where": "next/tests/unit/co_final_product_478_breaks.json (row c478-s14-lock-leaked); next/tests/team/test_proof_team_claims.py::test_s14_a_slow_remote (line 1263)",
+  "problem": "Caused by the fix. The row c478-s14-lock-leaked says that the not-held-after assert of test_s14_a_slow_remote, the clause's own line, fails under its break; it does not. The break puts a Popen of a 180 s lock holder into vsdd.state.sync.hold(), which every sync and every take of every clone enters, so the team's own setup sync (walk.team -> synced(built.a)) leaves a holder of A's sync.lock and A's next sync never ends. Measured in a scratch export of the mark through the queue: the test fails at line 1150 (`team = _team(tmp_path)`) with HarnessError sync_pending, `a: vsdd sync stayed pending for 120 s`, after 204.8 s; the breaks tool's HELD for the row (1 failed in 204.96 s) is the same failure. So the free half of the s14 clause (`not held after the case`) is held red by no row at its line, the rider's term (a row that holds by the clause, the judge's s14 row superseded by it) is not met for that half, and the round's record tells it as measured. A narrower break of mine (a holder started only after a hold of more than 6 s) turned the test red at line 1187 (the decide answered `sync: busy`), also before the clause.",
+  "proposed_resolution": "In next/tests/unit/co_final_product_478_breaks.json only (the judge's table untouched): replace c478-s14-lock-leaked with a break that leaves the team's setup and the case whole and keeps local/sync.lock held only after the sync job has ended (for example a holder started by the sync job's own worker at its end, in vsdd.gates.jobs.worker_main, and only for a job whose hold lasted past the fetch hold), measured by the breaks tool and read in the test's output as failing at the not-held assert (line 1263), the row's why naming that line. If no break reaches that line without failing the case first, the record names the free half NOT PROVED (why: the only holder after the job's end is a process that outlives the job, which no landed builder places without breaking the case) and stops calling it held by c478-s14-lock-leaked.",
+  "packages": ["M5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-478-C1-2",
+  "origin": "co-final-product-478, confirmation",
+  "severity": "minor",
+  "where": "next/tests/team/test_proof_team_claims.py::test_s07_the_state_branch_rewound (the second world, refused_while, lines 974-1011)",
+  "problem": "Caused by the fix. The second world calls vsdd.state.claims.take twice in the pytest process (refused_while at lines 1009 and 1011) without zeroing claims._budget_until between the two calls. The take budget is process-wide and never renewed (claims.py 992-1007), so the second take, the person's second command, runs on what is left of the first take's 30 s. Measured on the mark in a scratch export (a test-only print): first take at 760064.05 (budget unset), second at 760073.24 with the deadline at 760094.06, about 20.8 s left for the second take's opening sync. If the steps between the takes (a `vsdd sync` subprocess, a reset, the asserts) take about 21 s more under load, the second take answers `busy` and the test is red for a reason that is not the clause. The landed precedent zeroes the budget before each take (tests/team/test_proof_team_handoff.py's docstring; tests/unit/test_team_claims_hold.py lines 58 and 84: `a person's command on B: a fresh process`); tests/conftest.py zeroes it only at each test's edge.",
+  "proposed_resolution": "In refused_while, before the take, zero the budget as the precedent does (`from vsdd.state import claims as _claims; _claims._budget_until = 0.0`, a comment saying that each of A's claims is a command of its own), no assertion moved; measured green, and the rows c478-pt7-claim-rewritten-word and a break of the take's rewritten answer still red at line 993.",
+  "packages": ["M5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-478-C1-3",
+  "origin": "co-final-product-478, confirmation",
+  "severity": "minor",
+  "where": "rewrite/findings/outcomes/co-final-product-478.json",
+  "problem": "The round's record says three things that are not so: (a) that row c478-pt2-race-retry-gone takes the lost_race retry `out of sync.py`; the row's file is next/plugins/vsdd-factory/py/vsdd/state/claims.py (the take's Step 4); (b) that the claims module's change is `a pure hunk of additions; no landed line moved`; landed comment lines of s02 (185-191) and s07's docstring and two comments (806-811, 844-848, 887-891) were rewritten (comments only, no assertion); (c) that the strict xfail test_the_lost_answer_listed turns XPASS when the product grows the behaviour; it cannot (WR-proof-team-2-F2-5).",
+  "proposed_resolution": "Correct the three sentences of the record when the round's record is next written: name claims.py for the row, list the rewritten comment and docstring lines as such, and withdraw the XPASS sentence with the xfail's own ruling.",
+  "packages": ["M5"],
+  "on_slice_path": false
+ }
+]

@@ -12,6 +12,8 @@ import json
 import threading
 import time
 
+import pytest
+
 from pathlib import Path
 
 
@@ -24,6 +26,8 @@ F = W.F
 CYCLE = "c-1"
 STORY = "S-1.01"
 STORY2 = "S-1.02"
+CLOSURE_PATH = f"cycles/{CYCLE}/units/plan.json"
+OPEN_CLAIM = "cycles/_standing/claims/open.json"
 
 
 def _team(tmp_path: Path, **kwargs):
@@ -182,9 +186,11 @@ def test_s02_two_stories_at_once(tmp_path: Path):
         assert two.data.get("run_id"), two.data
         # a hold is laid on the state branch and both clones sync at once:
         # both syncs answer synced, which is all that is asserted here.
-        # The race of PT 2's first clause (WR-proof-team-2-3(C)) is NOT
-        # PROVED: both race syncs push nothing and no race happens in this
-        # world (the count and its comment below)
+        # In this world both race syncs push nothing and no race happens
+        # (the count and its comment below); the race of PT 2's first
+        # clause (WR-proof-team-2-3(C)) is forced in the second world at
+        # the end of this test, where the two openings' own claim pushes
+        # race
         hold = team.remote.hold(f"refs/heads/{F}", seconds=4.0)
         raced = W.at_once(lambda: W.synced(team.a, bound=600.0),
                           lambda: W.synced(team.b, bound=600.0),
@@ -197,14 +203,17 @@ def test_s02_two_stories_at_once(tmp_path: Path):
         # clone's own opening made -- and both race syncs push nothing
         # (the fifth round's second confirmer's play: before the race the pair
         # is (2, 2), both race syncs answer synced with pushed 0, after the
-        # race it is (2, 2) again). Scenario 2's race stays NOT PROVED: no
-        # race happens in this world; the clause goes to a round beside
+        # race it is (2, 2) again). Scenario 2's race is not left NOT
+        # PROVED here: the clause is proved by the second world at this
+        # test's end, which forces it, and the record names it there
         a_pushes = [one for one in GR.network(team.a.git_calls())
                     if one.verb == "push"]
         b_pushes = [one for one in GR.network(team.b.git_calls())
                     if one.verb == "push"]
         assert (len(a_pushes), len(b_pushes)) == (2, 2), (len(a_pushes),
                                                           len(b_pushes))
+        # the race's clause itself is proved in the second world at this
+        # test's end, where the two openings' own claim pushes race
 
         # C pushes a commit that breaks the closure of a third record
         closure = f"cycles/{CYCLE}/units/plan.json"
@@ -288,6 +297,214 @@ def test_s02_two_stories_at_once(tmp_path: Path):
         assert mine["sync"]["remote_head"] == pushed_head, mine["sync"]
     finally:
         team.close()
+    # PT 2's first sentence, forced (`Both clones end holding their
+    # story: the loser of the push retried and was not reported as
+    # refused`): the race the fifth round's second confirmer measured as
+    # never happening in the world above -- both racing syncs push
+    # nothing there -- happens in a second world, where the two openings'
+    # own claim pushes race: A surveys STORY and B surveys STORY2 at
+    # once, both claim pushes in the remote's hook together (the round
+    # co-final-product-478's fold; it was a test of its own and the
+    # page's lint holds one test per scenario)
+    team = _team(tmp_path / "race")
+    try:
+        pushes_before = {
+            clone.name: len([one for one in GR.network(clone.git_calls())
+                             if one.verb == "push"])
+            for clone in (team.a, team.b)
+        }
+        hold = team.remote.hold(f"refs/heads/{F}", seconds=6.0)
+        try:
+            raced = W.at_once(
+                lambda: _survey(team.a),
+                lambda: _survey(team.b, STORY2),
+                lambda: hold.wait_for(2, bound=120.0),
+                bound=600.0,
+            )
+        finally:
+            hold.release()
+        started_a, started_b = raced[0], raced[1]
+        # the loser retried and was not reported as refused: both surveys
+        # answer a run of their own (PT 2)
+        assert (started_a.data or {}).get("run_id"), started_a.data
+        assert (started_b.data or {}).get("run_id"), started_b.data
+        # the race happened at all: one claim push was beaten and retried --
+        # the winner's count rose by one, the loser's by at least two
+        counts = {}
+        for clone in (team.a, team.b):
+            pushes = len([one for one in GR.network(clone.git_calls())
+                          if one.verb == "push"])
+            counts[clone.name] = pushes - pushes_before[clone.name]
+        ordered = sorted(counts.values())
+        assert ordered[-1] >= 2 and ordered[0] >= 1, counts
+        # both clones end holding their story (PT 2)
+        held = W.claims(team, CYCLE)
+        assert (held.get(f"story.{STORY}") or {}).get("holder", {}).get(
+            "label") == "clone-a", held
+        assert (held.get(f"story.{STORY2}") or {}).get("holder", {}).get(
+            "label") == "clone-b", held
+    finally:
+        team.close()
+
+
+def _holding_story_world(tmp_path: Path, *, top: bool):
+    """The two races of scenario 2 as the page orders them (the round's
+    ruling, worlds four and five), B's push a sync's push of a state
+    commit of its own: B holds its story with a live run (its survey of
+    S-1.02 answered a run) and holds one state commit of its own to push
+    (a finding decision opened by the product's own packet opener and
+    flushed in this process, as test_s14_a_slow_remote does it for A).
+    World four, ``top=False``: the remote's pre hook holds B's `vsdd
+    sync` push (team.remote.hold, six seconds) and, inside one W.at_once
+    behind the hook's first marker, C's commit that breaks a closure
+    lands. World five, ``top=True``: the remote takes B's push while its
+    post hook outlasts it (team.remote.outlast) and, behind the hook's
+    first marker, C's such commit lands on top. The builder asserts its
+    own world: the record on the remote is the product's own (no plant),
+    and the sync answers synced."""
+    team = _team(tmp_path)
+    started = _survey(team.b, STORY2)
+    run = str((started.data or {}).get("run_id") or "")
+    assert run, started.data
+    from vsdd.state.commits import flush
+    from vsdd.state.packets import open_decision
+
+    opened = open_decision(
+        team.b.root, cycle=CYCLE, story=STORY2,
+        decision={"kind": "finding", "reason": "s02",
+                  "detail": {"summary": "s02: a finding", "detail": "s02"}},
+        run=run,
+    )
+    assert opened.get("id") == f"finding.{STORY2}", opened
+    flushed = flush(team.b.root, "s02: the finding decision")
+    assert flushed.get("ok"), flushed
+    own = str(flushed.get("commit") or "")
+    assert own, flushed
+    held = W.claims(team, CYCLE).get(f"story.{STORY2}") or {}
+    assert (held.get("holder") or {}).get("label") == "clone-b", held
+    pushes_before = len([one for one in GR.network(team.b.git_calls())
+                         if one.verb == "push"])
+    if top:
+        rule = team.remote.outlast(f"refs/heads/{F}")
+    else:
+        rule = team.remote.hold(f"refs/heads/{F}", seconds=6.0)
+
+    def c_lands():
+        rule.wait_for(1, bound=120.0)
+        return _hand_state_edit(
+            team, add={CLOSURE_PATH: json.dumps({"stage": 123,
+                                                 "state": "closed"})},
+            message="hand: a broken closure")
+
+    try:
+        answer, c_commit = W.at_once(
+            lambda: W.synced(team.b, bound=300.0), c_lands, bound=600.0)
+    finally:
+        rule.release()
+    team.remote.clear()
+    assert answer.get("state") == "synced", answer
+    pushes_of_the_sync = len([one for one in GR.network(team.b.git_calls())
+                              if one.verb == "push"]) - pushes_before
+    return team, answer, c_commit, own, pushes_of_the_sync
+
+
+def test_pt02_c_beats_b_the_syncs_push(tmp_path: Path):
+    """Scenario 2's first clause on a sync's push: `Then the push that
+    beats B's is C's, a commit that breaks the closure of a third story:
+    B's vsdd status names that record with C's commit and author, and B
+    holds its story.` The push that C beats is B's sync's push of B's own
+    state commit. Rows: c478-pt2-push-retried (the sync's repeat from its
+    listing) and c478-pt2-hand-names-commit (the sync's naming, shared
+    with the second clause's test). The status's half of the sentence is
+    held by test_pt02_the_status_names_the_commit_and_author below, NOT
+    PROVED while ORCH-2461 stands."""
+    team, answer, c_commit, own, pushes = _holding_story_world(tmp_path,
+                                                               top=False)
+    try:
+        # the beaten push was retried and not refused: two pushes of B in
+        # that sync, and C's commit lies under B's on the remote
+        assert pushes == 2, pushes
+        lineage = W.bare_git(team.bare, "rev-list", F).strip().split()
+        assert c_commit in lineage and own in lineage, (c_commit, own)
+        # B's sync names the record with C's commit and its author (the
+        # path, C's commit by its full id, `Hand`)
+        edits = json.dumps(answer.get("hand_edits") or [])
+        assert CLOSURE_PATH in edits, edits[:400]
+        assert c_commit in edits, edits[:400]
+        assert "Hand" in edits, edits[:400]
+        # B holds its story, behind the sync and behind the next one
+        held = W.claims(team, CYCLE).get(f"story.{STORY2}") or {}
+        assert (held.get("holder") or {}).get("label") == "clone-b", held
+        nxt = W.synced(team.b, bound=300.0)
+        assert nxt.get("state") == "synced", nxt
+        held = W.claims(team, CYCLE).get(f"story.{STORY2}") or {}
+        assert (held.get("holder") or {}).get("label") == "clone-b", held
+    finally:
+        team.close()
+
+
+@pytest.mark.xfail(strict=True, reason=(
+    "ORCH-2461: B's `vsdd status --json` names the record's path and its "
+    "failed check and neither C's commit nor its author, which B's sync "
+    "names; the table's T-INCOMING promises both of every command that "
+    "reads the record -- not true of the product today"))
+def test_pt02_the_status_names_the_commit_and_author(tmp_path: Path):
+    """Scenario 2's status half, held by a strict expected failure that
+    names ORCH-2461: the clause is NOT PROVED -- not true of the product
+    today -- and no seat cures it. The world's own assertions and the
+    record's path in the status stand in front of the first failing
+    assertion, so the failure is the product's answer and never the
+    world's."""
+    team, _answer, c_commit, _own, _pushes = _holding_story_world(tmp_path,
+                                                                  top=False)
+    try:
+        seen = team.b.vsdd("status", "--json", who="person", timeout=120)
+        assert seen.code == 0, seen.err or seen.out
+        body = json.dumps(seen.data or {})
+        # the record's path in the status, its failed check named
+        assert CLOSURE_PATH in body, body[:400]
+        assert "section_failed" in body, body[:400]
+        # the FIRST FAILING ASSERTION: C's commit in the status's answer
+        assert c_commit in body, body[:400]
+        # and the author
+        assert "Hand" in body, body[:400]
+    finally:
+        team.close()
+
+
+def test_pt02_c_on_top(tmp_path: Path):
+    """Scenario 2's second clause on a sync's push: `Then B's push is
+    taken while a hook outlasts its limit, and C pushes such a commit on
+    top before B can ask: B holds its claim, its sync.remote_head is its
+    own commit, and its next sync names the record.` Rows:
+    c478-pt2-remote-head-kept (the record's remote head behind a push
+    whose answer was lost) and c478-pt2-hand-names-commit (the sync's
+    naming)."""
+    team, answer, c_commit, own, _pushes = _holding_story_world(tmp_path,
+                                                                top=True)
+    try:
+        # the remote took B's push and C's commit stands on top of it
+        assert answer.get("pushed") == 1, answer
+        head_now = W.bare_git(team.bare, "rev-parse", F).strip()
+        assert head_now == c_commit, (head_now, c_commit)
+        parent = W.bare_git(team.bare, "rev-parse", F + "^").strip()
+        assert parent == own, (parent, own)
+        # B holds its claim
+        held = W.claims(team, CYCLE).get(f"story.{STORY2}") or {}
+        assert (held.get("holder") or {}).get("label") == "clone-b", held
+        # B's `sync.remote_head` is its own commit and not C's
+        mine = _clone_record(team.b)
+        assert mine is not None, mine
+        assert mine["sync"]["remote_head"] == own, mine["sync"]
+        assert mine["sync"]["remote_head"] != c_commit, mine["sync"]
+        # the next sync names the record with C's commit and its author
+        nxt = W.synced(team.b, bound=300.0)
+        assert nxt.get("state") == "synced", nxt
+        edits = json.dumps(nxt.get("hand_edits") or [])
+        assert CLOSURE_PATH in edits and c_commit in edits and "Hand" in edits, \
+            edits[:400]
+    finally:
+        team.close()
 
 
 # ---------------------------------------------------------------------- s03
@@ -336,11 +553,14 @@ def test_s04_a_lost_answer(tmp_path: Path):
     outlasts the take budget, the tool alive; where the aborted push took
     the accept with it, the standing claim is the plant's, named planted
     in the world's own docstring; what the first full sync answers is
-    co-final-product-353's measure, ORCH-1764's round). The removal at
-    the next full sync is named NOT PROVED: the
-    claim stands after two full syncs of the holder (F6 withdrawn as a
-    finding of the product; the record carries the clause for a round
-    beside)."""
+    co-final-product-353's measure, ORCH-1764's round). On the plant's
+    record the claim stands after two full syncs of the holder, as the
+    release rules it for a claim that names no run -- the plant's run and
+    at fields are empty, and a claim that names no run stays until a run
+    enters it. The removal is proved on the product's own record by
+    test_the_lost_answer_and_the_tool_alive and
+    test_the_lost_answer_listed_on_the_products_own_record, by their
+    names."""
     team, _pushed_head, _record = _lost_answer_world(tmp_path)
     try:
         # with the remote back, the first full sync settles nothing (the
@@ -512,10 +732,12 @@ def _open_claim_world(tmp_path: Path):
     opening whose command was killed stands on the remote's state branch.
     The record is planted by the plumbing the run's own claim planter
     uses, in the layout the claims code reads
-    (``cycles/_standing/claims/open.json``), held by B -- the brief
-    checkpoint's opening itself is red on this tree (ORCH-133, recorded
-    by s31's sanctioned skip), so the plant stands in for the opening's
-    push. The preconditions are asserted plainly: the record is on the
+    (``cycles/_standing/claims/open.json``), held by B. The brief
+    checkpoint's opening answers on this base (measured): the killed
+    opening behind its own claim is played on the product's own record by
+    test_the_open_claim_released_and_the_opening_opens, and the plant
+    stands in for the opening's push in this builder's world alone. The
+    preconditions are asserted plainly: the record is on the
     remote's state branch and B's next sync reads the remote."""
     import json as _json
     import subprocess as _subprocess
@@ -576,6 +798,234 @@ def test_the_open_claim_of_a_killed_opening_stands(tmp_path: Path):
     team, standing = _open_claim_world(tmp_path)
     try:
         assert isinstance(standing, dict), standing
+    finally:
+        team.close()
+
+
+# ---- scenario 4 on the product's own record (the narrow second pass,
+# (P1) and (P2): the landed builders' worlds keep their plants; the worlds
+# below hold no plant -- the record on the remote is the product's own)
+
+
+def _product_lost_answer_world(tmp_path: Path, *, cut_off: bool):
+    """The lost answer's worlds on the product's own record (the round's
+    ruling, worlds one and two): the remote's post hook outlasts the take
+    (team.remote.outlast on the state branch's ref) -- never a pre hook,
+    never a plant. World one, ``cut_off=False``: the remote stays
+    reachable and the take's budget runs out after the push. World two,
+    ``cut_off=True``: inside one W.at_once, behind the hook's first live
+    marker, B is cut off (Clone.offline) and the product ends its own push
+    at the push's limit and cannot ask the remote. The builder asserts its
+    own world before it answers: the claim on the remote is the product's
+    own -- B's clone, a run, an ``at``. In world two it answers while B
+    is still cut off: the world-two test reads B's record there, asserts
+    the clause's own listing under ``unknown``, plays the cut-off survey
+    and brings B online itself, so that no assertion stands under an
+    ``if`` (the clause lint of test_proof_team_leg.py)."""
+    team = _team(tmp_path)
+    rule = team.remote.outlast(f"refs/heads/{F}")
+    if cut_off:
+        def sever():
+            rule.wait_for(1, bound=120.0)
+            team.b.offline()
+            return "B cut off behind the hook's first marker"
+
+        started, _word = W.at_once(
+            lambda: _survey(team.b, STORY, bound=300.0), sever, bound=600.0)
+    else:
+        started = _survey(team.b, STORY, bound=300.0)
+    body = json.dumps(started.data or {}) + started.out + started.err
+    assert not (started.data or {}).get("run_id"), body[:400]
+    assert started.code == 1, body[:400]
+    rule.release()
+    team.remote.clear()
+    # the claim on the remote is the product's own: B's clone, a run, an
+    # `at` -- where it is not, the test fails in the builder and the
+    # clause is not counted
+    claim = W.claims(team, CYCLE).get(f"story.{STORY}") or {}
+    assert claim, claim
+    assert (claim.get("holder") or {}).get("label") == "clone-b", claim
+    assert claim.get("run"), claim
+    assert claim.get("at"), claim
+    pushed_head = W.bare_git(team.bare, "rev-parse", F).strip()
+    return team, started, pushed_head
+
+
+def test_the_lost_answer_and_the_tool_alive(tmp_path: Path):
+    """Scenario 4's tool-alive sentence on the product's own record (the
+    ruling's world one): `Where the remote stays reachable and the budget
+    runs out after the push, the take ends at the spent-budget sentence,
+    nothing listed and settled empty, the removal the same.` Every assert
+    below is the sentence's own clause; the row c478-s04-spent-budget-word
+    holds the spent-budget sentence and the row c478-s04-claim-released
+    the removal."""
+    team, _started, _pushed = _product_lost_answer_world(tmp_path,
+                                                         cut_off=False)
+    try:
+        body = json.dumps(_started.data or {}) + _started.out + _started.err
+        # "the take ends at the spent-budget sentence"
+        assert "the take budget of 30 s is spent" in body, body[:400]
+        # "nothing listed": B's record lists nothing under `unknown`
+        record = _clone_record(team.b)
+        assert record is not None, record
+        assert not (record["sync"].get("unknown") or []), record["sync"]
+        # "settled empty": the next full sync answers synced with
+        # `settled` empty, and the claim stands on the remote and in the
+        # mount
+        first = W.synced(team.b, bound=300.0)
+        assert first.get("state") == "synced", first
+        assert not (first.get("settled") or []), first
+        assert f"story.{STORY}" in W.claims(team, CYCLE), W.claims(team, CYCLE)
+        assert (team.b.root / ".factory" / _claim_path()).is_file(), first
+        # "the removal the same": the full sync after it has pushed and
+        # the claim is gone from the remote and the mount
+        second = W.synced(team.b, bound=300.0)
+        assert second.get("state") == "synced", second
+        assert f"story.{STORY}" not in W.claims(team, CYCLE), W.claims(team, CYCLE)
+        assert not (team.b.root / ".factory" / _claim_path()).is_file(), second
+        # the story is free again: B's survey starts a run
+        back = _survey(team.b)
+        assert (back.data or {}).get("run_id"), back.data
+    finally:
+        team.close()
+
+
+def test_the_lost_answer_listed_on_the_products_own_record(tmp_path: Path):
+    """Scenario 4's killed-client sentences on the product's own record
+    (the ruling's world two): `The remote accepts a claim, the client is
+    killed at its limit and the remote then cannot be reached. No run
+    starts: the take answers unpushed and the commit is listed as
+    unknown; with the remote back, the next full sync lists it under
+    settled, pulls the claim in and leaves it standing, and the full sync
+    after it removes the claim, since nothing was begun under it, and
+    publishes the removal.` The take's own word `unpushed` is asserted
+    where a landed surface carries it: the survey's error carries the
+    take's error and not its state's word (measured; no command prints
+    the word), and the commit under `unknown` is written by the one
+    branch of the take that answers unpushed (state/claims.py, the
+    verdict `unknown`). Rows: c478-s04-unknown-listed,
+    c478-s04-settled-listed, c478-s04-claim-released."""
+    team, started, pushed_head = _product_lost_answer_world(tmp_path,
+                                                            cut_off=True)
+    try:
+        # "the commit is listed as unknown": the clause's own listing,
+        # read here while B is still cut off (the builder answers there)
+        record = _clone_record(team.b)
+        assert record is not None, record
+        unknown = [one.get("commit") for one in
+                   (record["sync"].get("unknown") or [])]
+        assert pushed_head in unknown, (pushed_head, record["sync"])
+        # the remote then cannot be reached: no run starts (the page's
+        # own sentence, read on the cut-off clone)
+        again = _survey(team.b)
+        again_body = json.dumps(again.data or {}) + again.out + again.err
+        assert not (again.data or {}).get("run_id"), again_body[:400]
+        assert ("no run starts: the opening sync ended unreachable"
+                in again_body), again_body[:400]
+        team.b.online()
+        body = json.dumps(started.data or {}) + started.out + started.err
+        # "the take answers unpushed": the survey's error carries the
+        # take's error -- git's own line of the listing that failed
+        assert "the story could not be admitted" in body, body[:400]
+        assert "Could not read from remote repository" in body, body[:400]
+        # "with the remote back, the next full sync lists it under
+        # settled, pulls the claim in and leaves it standing"
+        first = W.synced(team.b, bound=300.0)
+        assert first.get("state") == "synced", first
+        settled = first.get("settled") or []
+        assert any(one.get("commit") == pushed_head and one.get("accepted")
+                   for one in settled), first
+        assert f"story.{STORY}" in W.claims(team, CYCLE), W.claims(team, CYCLE)
+        assert (team.b.root / ".factory" / _claim_path()).is_file(), first
+        # "the full sync after it removes the claim, since nothing was
+        # begun under it, and publishes the removal"
+        second = W.synced(team.b, bound=300.0)
+        assert second.get("state") == "synced", second
+        assert f"story.{STORY}" not in W.claims(team, CYCLE), W.claims(team, CYCLE)
+        assert not (team.b.root / ".factory" / _claim_path()).is_file(), second
+    finally:
+        team.close()
+
+
+def _no_cycle_brief_project(directory, *, root_name: str = "project"):
+    """The hand-off module's scenario 31 world, laid here (no name of
+    next/tests/team/test_proof_team_handoff.py is imported): the project
+    holds no cycle -- the loaders' recipe's own cycle removed -- and the
+    brief draft the brief opening reads, in the product's own template
+    shape (the artifacts rule: status is required)."""
+    import shutil
+
+    root = W.two_stories(directory, root_name=root_name)
+    shutil.rmtree(root / ".factory" / "cycles" / "c-1")
+    brief = root / ".factory" / "specs" / "product" / "brief.md"
+    brief.parent.mkdir(parents=True, exist_ok=True)
+    brief.write_text(
+        "---\ntitle: \nstatus: draft\n---\n"
+        "## What it is\n\n## Who it is for\n\n## Why it matters\n\n"
+        "## What makes it different\n\n## Scope\n\nIn:\n\nOut:\n\n"
+        "## Success\n\n## Constraints\n\n## Notes\n",
+        encoding="utf-8",
+    )
+    return root
+
+
+def _killed_opening_world(tmp_path: Path):
+    """The opening killed behind its claim, on the product's own record
+    (the round's ruling, world three): B's `vsdd checkpoint brief`
+    started through Clone.start_vsdd under the post hook and ended by the
+    harness (Running.finish at a limit of 0 seconds) once the hook's
+    first marker is live. The builder asserts its own world before it
+    answers: the remote's `open` claim is the product's own -- scope
+    `open`, the standing cycle, B's clone, an empty run, an `at`."""
+    team = _team(tmp_path, project=_no_cycle_brief_project)
+    rule = team.remote.outlast(f"refs/heads/{F}")
+    job = team.b.start_vsdd("checkpoint", "brief", "--json", who="none",
+                            timeout=600, extra=SC.caller(team.b))
+    rule.wait_for(1, bound=120.0)
+    job.finish(timeout=0.0)
+    rule.release()
+    team.remote.clear()
+    standing = W.tracked(team.bare, OPEN_CLAIM)
+    assert isinstance(standing, dict), standing
+    assert standing.get("scope") == "open", standing
+    assert standing.get("cycle") == "_standing", standing
+    assert (standing.get("holder") or {}).get("label") == "clone-b", standing
+    assert not standing.get("run"), standing
+    assert standing.get("at"), standing
+    return team
+
+
+def test_the_open_claim_released_and_the_opening_opens(tmp_path: Path):
+    """Scenario 4's open claim of a killed opening on the product's own
+    record: `With an open claim whose command was killed before it wrote
+    the cycle record, the full sync after the one that pulls it in removes
+    it, and B then opens a cycle.` The row c478-s04-open-claim-released
+    holds the release of the `open` claim (state/claims_sync.py, the
+    reason of an opening whose cycle record was never written): red at
+    the removal."""
+    team = _killed_opening_world(tmp_path)
+    try:
+        # the next full sync pulls the open claim in and leaves it standing
+        first = W.synced(team.b, bound=300.0)
+        assert first.get("state") == "synced", first
+        standing = W.tracked(team.bare, OPEN_CLAIM)
+        assert isinstance(standing, dict), standing
+        mount = (team.b.root / ".factory" / "cycles" / "_standing" /
+                 "claims" / "open.json")
+        assert mount.is_file(), first
+        # the full sync after it removes it, and the remote no longer
+        # holds it
+        second = W.synced(team.b, bound=300.0)
+        assert second.get("state") == "synced", second
+        assert W.tracked(team.bare, OPEN_CLAIM) is None, second
+        assert not mount.is_file(), second
+        # B then opens a cycle
+        again = team.b.vsdd("checkpoint", "brief", "--json", who="none",
+                            timeout=600, extra=SC.caller(team.b))
+        assert again.code == 0, again.err or again.out
+        cycle = str((again.data or {}).get("cycle") or "")
+        assert cycle, again.data
+        assert (team.b.root / ".factory" / "cycles" / cycle).is_dir(), cycle
     finally:
         team.close()
 
@@ -715,10 +1165,10 @@ def test_pt06_the_stale_clone_starts_nothing(tmp_path: Path):
 def test_s07_the_state_branch_rewound(tmp_path: Path):
     """`rewritten` names the heads and the vanished commit; both syncs end
     `rewritten` and `sync.remote_head` is unchanged; A's take answers the
-    own-claim refusal (PT 7, the clauses asserted). The claim push
-    refused `rewritten` under the hold is named NOT PROVED: it is
-    asserted neither time (the record carries the clause for a round
-    beside) [T-HISTORY, T-PUSH]."""
+    own-claim refusal (PT 7, the clauses asserted). The claim push's own
+    `rewritten` refusal under the hold is forced in the second world at
+    this test's end, where the take runs in this process and C rewinds
+    under the held push, both times [T-HISTORY, T-PUSH]."""
     team = _team(tmp_path)
     try:
         started = _survey(team.a, STORY)
@@ -754,8 +1204,8 @@ def test_s07_the_state_branch_rewound(tmp_path: Path):
         # the rewind again, between A's opening sync and A's claim push:
         # the sync ends `rewritten`, the removed commit is not back on
         # the remote, and A's `sync.remote_head` is unchanged (the claim
-        # push's own `rewritten` refusal is asserted neither time -- PT
-        # 7's clause is named NOT PROVED, the record carries it)
+        # push's own `rewritten` refusal is forced in the second world at
+        # this test's end)
         record = _clone_record(team.a)
         assert record is not None and record["sync"]["remote_head"], record["sync"]
         mine = record["sync"]["remote_head"]
@@ -797,8 +1247,8 @@ def test_s07_the_state_branch_rewound(tmp_path: Path):
         # rewind lands while it is held, and the released push's sync
         # answers `rewritten` -- the remote_head of A's record unchanged,
         # the record's sync error naming the rewrite (the claim push's
-        # own `rewritten` refusal is named NOT PROVED, PT 7's second
-        # block, WR-proof-team-2-3(C))
+        # own refusal rides the second world at this test's end, PT 7's
+        # second block, WR-proof-team-2-3(C))
         started_c = _survey(team.a, STORY)
         assert (started_c.data or {}).get("run_id"), started_c.data
         hold = team.remote.hold(f"refs/heads/{F}", seconds=8.0)
@@ -837,6 +1287,95 @@ def test_s07_the_state_branch_rewound(tmp_path: Path):
         # the old head pushed back, A's sync goes through again
         W.bare_git(team.bare, "update-ref", f"refs/heads/{F}", head_now)
         assert W.synced(team.a, bound=600.0).get("state") == "synced"
+    finally:
+        team.close()
+    # the second block's own refusal, forced (the round
+    # co-final-product-478's fold; it was a test of its own and the
+    # page's lint holds one test per scenario): `both times A's claim is
+    # refused `rewritten`` -- the claim push's own answer, which the
+    # worlds above name NOT PROVED. The claim push is A's survey's take
+    # in flight; the hold is shorter than the push's own 30 s bound, so
+    # the released push still carries its verdict (the landed races'
+    # measure: a hook that outlasts the client kills the push instead of
+    # answering it). The take runs in this process, as the companion
+    # s14's sync does: its answer dict is the claim push's own verdict
+    # surface (the command's answer is the same dict over the CLI, and
+    # the survey's admission error carries the take's error without the
+    # state's word).
+    from vsdd.state.claims import take as claims_take
+
+    team = _team(tmp_path / "claim-race")
+    try:
+        assert W.synced(team.a, bound=600.0).get("state") == "synced"
+        head = W.bare_git(team.bare, "rev-parse", F).strip()
+
+        def sibling_of(the_head: str) -> str:
+            """A commit no ancestor of the head, on the head's own
+            parent, made by plumbing (this test's second block)."""
+            import subprocess
+
+            env = W.bare_env(team.bare)
+            env["GIT_AUTHOR_NAME"] = "C"
+            env["GIT_AUTHOR_EMAIL"] = "c@example.invalid"
+            env["GIT_COMMITTER_NAME"] = "C"
+            env["GIT_COMMITTER_EMAIL"] = "c@example.invalid"
+            tree = subprocess.run(
+                ["git", "rev-parse", f"{the_head}^{{tree}}"],
+                cwd=str(team.bare), env=env, capture_output=True, text=True)
+            assert tree.returncode == 0, tree.stderr
+            made = subprocess.run(
+                ["git", "commit-tree", tree.stdout.strip(),
+                 "-p", _parent_of(team.bare, the_head),
+                 "-m", "s07: a sibling no ancestor of the head"],
+                cwd=str(team.bare), env=env, capture_output=True, text=True)
+            assert made.returncode == 0, made.stderr
+            return made.stdout.strip()
+
+        def refused_while(rewound: str, label: str) -> None:
+            from vsdd.state import claims as claims_module
+
+            # each of A's claims is a command of its own: the take's
+            # process-wide budget is spent fresh every time, as a person's
+            # command is a fresh process (the landed precedent
+            # test_team_claims_hold.py)
+            claims_module._budget_until = 0.0
+            before = _clone_record(team.a)["sync"]["remote_head"]
+            hold = team.remote.hold(f"refs/heads/{F}", seconds=8.0)
+            try:
+                played = W.at_once(
+                    lambda: claims_take(
+                        team.a.root, [(f"story.{STORY}", CYCLE)],
+                        run="", workflow="story", subject=STORY),
+                    # the claim push is in the hook: C rewinds between
+                    # A's opening sync and its claim push
+                    lambda: (hold.wait_for(1, bound=120.0),
+                             W.bare_git(team.bare, "update-ref",
+                                        f"refs/heads/{F}", rewound)),
+                    bound=600.0,
+                )
+            finally:
+                hold.release()
+            answer = played[0]
+            # A's claim is refused `rewritten`
+            assert answer.get("state") == "rewritten", answer
+            # the removed commit is not back on the remote: the refused
+            # push moved nothing
+            assert W.bare_git(team.bare, "rev-parse", F).strip() == rewound, \
+                label
+            # no claim of the story stands: the push was not taken
+            assert f"story.{STORY}" not in W.claims(team, CYCLE), label
+            # A's `sync.remote_head` is unchanged
+            record = _clone_record(team.a)
+            assert record["sync"]["remote_head"] == before, record["sync"]
+            # the old head pushed back, A level again for the next round
+            W.bare_git(team.bare, "update-ref", f"refs/heads/{F}", head)
+            _remedy_reset(team.a)
+            assert W.synced(team.a, bound=600.0).get("state") == "synced"
+
+        # once to a commit that is no ancestor
+        refused_while(sibling_of(head), "sibling")
+        # and once to a bare ancestor
+        refused_while(_parent_of(team.bare, head), "ancestor")
     finally:
         team.close()
 
@@ -1084,6 +1623,12 @@ def test_s14_a_slow_remote(tmp_path: Path):
         # (PT 14's case ended; the job is collected before the next sync)
         ended = job.finish(timeout=180.0)
         assert ended.code == 0, ended.err or ended.out
+        # the case is over: the sync lock is not held after it (PT 14's
+        # clause, the s14 side of widen-proof-team-2-r3-C1-3: the lock
+        # shown held before the case -- the assert above the try -- and
+        # not held after it)
+        assert not W.sync_lock_held(team.a), \
+            "local/sync.lock is still held after the case"
         # the settlement reached the remote: A's next sync carries the
         # decision record into its mount
         answer = W.synced(team.a, bound=300.0)
@@ -1145,10 +1690,25 @@ def test_s15_a_long_history(tmp_path: Path, record_property):
     reported, and inside the survey's budget; B's survey starts the run
     [T-FRESH, T-INCOMING] (D5: inside the budget is the sync ending
     `synced` and the survey starting the run; the seconds are measured
-    and reported by this record property, plan D5's own surface)."""
+    and reported by this record property, plan D5's own surface). The
+    long history is played spread over folders, 250 files a folder, and
+    no longer in one growing folder: one import into one growing folder
+    took thirteen of the test's seventeen minutes. The history's length
+    is the call's own 50,000 commits and stands; the seconds the record
+    reports are those of the spread tree (measured on the round's mark:
+    about 65 s in one folder, about 30 s spread)."""
     team = _team(tmp_path)
     try:
-        long_history(team.bare, F, 50000, base=F)
+        # The long history is laid spread over folders, 250 files a
+        # folder, in place of one growing folder: git rewrites the grown
+        # folder's whole tree at every commit, so the import's seconds
+        # grow with the square of the count, and one import into one
+        # growing folder took thirteen of the test's seventeen minutes.
+        # No assertion of this test reads the history's shape.
+        def spread(i: int):
+            return (f"history/{i // 250:03d}/file-{i}.txt", f"commit {i}\n")
+
+        long_history(team.bare, F, 50000, base=F, file=spread)
         # the 50,000-commit pack transfer happens once, in a plain bounded
         # git of the harness, before the measured syncs: the product's
         # sync bounds ONE network call at CALL_SECONDS and the pack of a

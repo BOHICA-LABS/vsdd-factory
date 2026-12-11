@@ -1,0 +1,144 @@
+[
+ {
+  "id": "c478-pt2-race-retry-gone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+  "old": "            if verdict == \"lost_race\":\n                continue  # the next round's sync brings the winner's claim in",
+  "new": "            if verdict == \"lost_race\":\n                pass  # c478: the take's retry taken out",
+  "tests": [
+   "tests/team/test_proof_team_claims.py::test_s02_two_stories_at_once"
+  ],
+  "why": "PT 2's first sentence: the loser of the racing claim push retried and was not reported as refused. The take's retry taken out, the beaten take answers refused and its survey admits no run, so the race world's run-id asserts fail at their own lines."
+ },
+ {
+  "id": "c478-pt7-claim-rewritten-word",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+  "old": "                return _result({\"missing\": \"missing\", \"rewritten\": \"rewritten\"}.get(",
+  "new": "                return _result({\"missing\": \"missing\"}.get(  # c478: the rewritten word out",
+  "tests": [
+   "tests/team/test_proof_team_claims.py::test_s07_the_state_branch_rewound"
+  ],
+  "why": "PT 7's second block: the claim push itself is refused `rewritten`. The take's mapping answers the verdict `refused` instead, the refusal no longer carries the page's word, and the take's exact assert fails."
+ },
+ {
+  "id": "c478-s14-lock-renamed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "    with locked(root_of(root), \"sync.lock\", wait=wait):",
+  "new": "    with locked(root_of(root), \"sync.lock.held\", wait=wait):",
+  "tests": [
+   "tests/team/test_proof_team_claims.py::test_s14_a_slow_remote"
+  ],
+  "why": "PT 14's clause, its held half: the sync lock shown held before the case. The sync takes its hold under another name, the case's checker reads `sync.lock` free, the wait runs out and the held assert fails."
+ },
+ {
+  "id": "c478-s14-lock-held-behind-checkpoint",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "        answer = run_sync(root, \"checkpoint\", budget=budget)",
+  "new": "        answer = run_sync(root, \"checkpoint\", budget=budget)\n        import subprocess as _c478_subprocess, sys as _c478_sys, os as _c478_os\n        _c478_subprocess.Popen(\n            [_c478_sys.executable, \"-c\",\n             \"import fcntl, sys, time; f = open(sys.argv[1], 'a+'); \"\n             \"fcntl.flock(f, fcntl.LOCK_EX); time.sleep(45)\",\n             _c478_os.path.join(str(root), \".factory\", \"local\", \"sync.lock\")],\n            stdin=_c478_subprocess.DEVNULL, stdout=_c478_subprocess.DEVNULL,\n            stderr=_c478_subprocess.DEVNULL, start_new_session=True)\n        import time as _c478_time\n        _c478_time.sleep(2.0)",
+  "tests": [
+   "tests/team/test_proof_team_claims.py::test_s14_a_slow_remote"
+  ],
+  "why": "PT 14's clause, its free half: the lock shown held before the case and not after it. The sync of a checkpoint -- state/commits.py, the one call with the reason `checkpoint`, the last sync of the case (the team's setup holds no checkpoint) -- leaves a holder of local/sync.lock behind its end, with the team's setup and the case whole, and the not-held assert -- the clause's own line, `local/sync.lock is still held after the case` -- fails."
+ },
+ {
+  "id": "c478-pt6-guarded-end",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py",
+  "old": "    raise Stop(\n        f\"story {ctx.subject} is delivered: nothing is started for it\",",
+  "new": "    return  # c478: the guarded end taken out\n    raise Stop(\n        f\"story {ctx.subject} is delivered: nothing is started for it\",",
+  "tests": [
+   "tests/team/test_proof_team_claims.py::test_pt06_the_stale_clone_starts_nothing"
+  ],
+  "why": "PT 6's clause: B, which has not fetched since, surveys and starts nothing for it. The guarded end taken out, B's survey of the delivered story goes the base's road, starts a run and takes the claim, and the clause's own assert -- no claim of the story behind the survey -- fails."
+ },
+ {
+  "id": "c478-pt9-flush-exclusion",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "        lost_paths, lost_fault = _lost_claim_paths(root, base, changed)\n        if lost_fault and not fault:\n            fault = lost_fault\n        if lost_paths:\n            changed = [\n                rel for rel in changed\n                if rel[len(\".factory/\"):] not in lost_paths\n            ]",
+  "new": "        lost_paths, lost_fault = (), \"\"\n        if lost_fault and not fault:\n            fault = lost_fault",
+  "tests": [
+   "tests/team/test_proof_team_claims.py::test_pt09_the_run_writes_nothing_more_to_the_unit"
+  ],
+  "why": "PT 9's clause: A's run writes nothing more to the unit. The lost-claim flush exclusion taken out -- the anchor of the landed row 451-lost-claim-flush-exclusion-gone, borrowed here for the claims module's own test, whose red the papers' report measured by reading only -- the checkpoint's whole flush commits the story closure behind the reported loss, and the clause's assert (the unit's record as the loss left it) fails."
+ },
+ {
+  "id": "c478-s04-spent-budget-word",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+  "old": "                return _result(\"busy\", commit=commit,\n                               error=\"the take budget of 30 s is spent\",",
+  "new": "                return _result(\"busy\", commit=commit,  # c478: the sentence out\n                               error=\"the take is busy\",",
+  "tests": [
+   "tests/team/test_proof_team_claims.py::test_the_lost_answer_and_the_tool_alive"
+  ],
+  "why": "Scenario 4's tool-alive sentence: `the take ends at the spent-budget sentence`. The spent take's answer, measured in the world where the remote stays reachable and the push lands before the budget ends (the take's step-5 check, state/claims.py, the take's fourth step's after-push guard), names the spent budget no more, and the test's spent-budget assert -- the sentence's own clause -- fails."
+ },
+ {
+  "id": "c478-s04-unknown-listed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+  "old": "            if verdict == \"unknown\":\n                from .sync import record_unknown\n\n                record_unknown(root, commit)",
+  "new": "            if verdict == \"unknown\":\n                from .sync import record_unknown\n\n                pass  # c478: the unknown listing taken out",
+  "tests": [
+   "tests/team/test_proof_team_claims.py::test_the_lost_answer_listed_on_the_products_own_record"
+  ],
+  "why": "Scenario 4's killed-client sentence: `the take answers unpushed and the commit is listed as unknown`. The listing is written by the one branch of the take that answers unpushed (state/claims.py, the verdict `unknown`, the take's fourth step); it taken out, B's record lists nothing under `unknown`, and the test's own listing assert -- the clause's own listing, read while B is cut off -- fails."
+ },
+ {
+  "id": "c478-s04-settled-listed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "        if _contains(git, root, commit, listed):\n            settled.append(",
+  "new": "        if False and _contains(git, root, commit, listed):\n            settled.append(  # c478: the settled listing taken out",
+  "tests": [
+   "tests/team/test_proof_team_claims.py::test_the_lost_answer_listed_on_the_products_own_record"
+  ],
+  "why": "Scenario 4's killed-client sentence: `with the remote back, the next full sync lists it under settled`. The settlement of a push whose answer was lost (state/sync.py::_settle_unknown, the containment measure) lists nothing, and the test's settled assert -- the sentence's own clause, the commit under `settled`, accepted -- fails."
+ },
+ {
+  "id": "c478-s04-claim-released",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py",
+  "old": "            if _unbegun_or_none(root, claim) is False and run and not _run_live(root, run):\n                return \"the claim names a run that is not live and the story is not begun\"",
+  "new": "            if False and _unbegun_or_none(root, claim) is False and run and not _run_live(root, run):\n                return \"the claim names a run that is not live and the story is not begun\"  # c478: the removal out",
+  "tests": [
+   "tests/team/test_proof_team_claims.py::test_the_lost_answer_and_the_tool_alive",
+   "tests/team/test_proof_team_claims.py::test_the_lost_answer_listed_on_the_products_own_record"
+  ],
+  "why": "Scenario 4's removal clause: `the full sync after it removes the claim, since nothing was begun under it, and publishes the removal` -- on the product's own record the claim names a run that is not live and the story is not begun (the release's own reason, state/claims_sync.py::releasable, the story branch). The branch taken out, both world tests' removal asserts -- the claim gone from the remote and the mount after the second full sync -- fail at their own lines."
+ },
+ {
+  "id": "c478-s04-open-claim-released",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py",
+  "old": "        if held == \"act\":\n            if root is None:\n                return \"\"\n            return _open_unwritten(root, scope)",
+  "new": "        if held == \"act\":\n            return \"\"  # c478: the open claim's release taken out",
+  "tests": [
+   "tests/team/test_proof_team_claims.py::test_the_open_claim_released_and_the_opening_opens"
+  ],
+  "why": "Scenario 4's open-claim clause: `With an open claim whose command was killed before it wrote the cycle record, the full sync after the one that pulls it in removes it`. The release of the `open` claim (state/claims_sync.py::releasable, the reason of an opening whose cycle record was never written, read by _open_unwritten) taken out, the claim stands, and the test's removal assert -- the open claim gone from the remote and the mount -- fails at its own line."
+ },
+ {
+  "id": "c478-pt2-push-retried",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "            if verdict == \"lost_race\" and rounds < MAX_ROUNDS:\n                continue  # back to the listing, with R0 as it was (fact 20)",
+  "new": "            if verdict == \"lost_race\" and rounds < MAX_ROUNDS:\n                pass  # c478: the sync's repeat from its listing taken out",
+  "tests": [
+   "tests/team/test_proof_team_claims.py::test_pt02_c_beats_b_the_syncs_push"
+  ],
+  "why": "Scenario 2's first clause, its push half: the beaten push was retried and not refused. The sync's repeat from its listing (state/sync.py, the lost_race round) taken out, the beaten sync answers busy instead of synced, and the red stands at the world's own synced assert -- the clause's first sentence, B's sync answers synced."
+ },
+ {
+  "id": "c478-pt2-hand-names-commit",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py",
+  "old": "                outside = {\n                    \"kind\": \"outside_factory\",\n                    \"path\": code_changed[0],\n                    \"commit\": record[\"commit\"],\n                    \"author\": record[\"author\"],",
+  "new": "                outside = {  # c478: the commit and the author out of the report\n                    \"kind\": \"outside_factory\",\n                    \"path\": code_changed[0],",
+  "tests": [
+   "tests/team/test_proof_team_claims.py::test_pt02_c_beats_b_the_syncs_push",
+   "tests/team/test_proof_team_claims.py::test_pt02_c_on_top"
+  ],
+  "why": "Scenario 2's naming clause: B's `sync names that record with C's commit and author` (the sync's hand report, state/sync_combine.py, the outside_factory entry). The entry's commit and author taken out, the hand report names the path alone, and the naming asserts -- C's commit by its full id and `Hand` in the sync's hand_edits, in both clause tests -- fail at their own lines."
+ },
+ {
+  "id": "c478-pt2-remote-head-kept",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "                _record_outcome(root, None, \"\", head, \"\", only_head=True)",
+  "new": "                from .commits import remote_head as _c478_listed\n\n                _record_outcome(root, None, \"\",\n                                _c478_listed(root, remote, STATE_BRANCH,\n                                             timeout=call_limit()) or head,\n                                \"\", only_head=True)  # c478: the record re-lists the remote",
+  "tests": [
+   "tests/team/test_proof_team_claims.py::test_pt02_c_on_top"
+  ],
+  "why": "Scenario 2's second clause: `its sync.remote_head is its own commit`. Behind a push the remote took while its answer was lost on the hook, the accepted push records the head the sync itself pushed (state/sync.py, the accepted branch's _record_outcome, the record's remote_head). It made to re-list the remote instead, the record names the commit that landed on top, and the test's remote-head assert -- the record's remote head behind a push whose answer was lost, red at B's own commit -- fails at its own line."
+ }
+]
