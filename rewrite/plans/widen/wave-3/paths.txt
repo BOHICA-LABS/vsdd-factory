@@ -11106,3 +11106,15 @@ co-final-product-471  hunk next/plugins/vsdd-factory/py/vsdd/state/verdicts.py
 co-final-product-471  hunk next/plugins/vsdd-factory/py/vsdd/state/handcommits.py
 # (P6), way A alone (not added where the fourth read is left out): a table whose rows are anchored again: hc3-no-hand-kwarg, hc3-row-kwarg-gone (state/verdicts.py, the line `hand=_hand_source(...)`) and hc-edge-of-review-items (state/handcommits.py, the call of ::_review_items_of), their id, why and tests as landed; 130 rows, the others untouched. Changed in the worktree of co-final-product-457 (stacked, level 8), which holds a path line on it.
 co-final-product-471  hunk next/tests/unit/hand_commits_breaks.json
+
+# The round co-final-product-475 (2026-12-11; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+# BUT, RULED BESIDE A UNIT AT WORK (CLL_BESIDE): lint-close: this round changes next/tests/lint/shipped_lint.py, rewrite/spec/tables/lint-checks.toml in the lines its notes name and no other; whichever is joined second is replayed over the other.
+co-final-product-475  own  rewrite/findings/outcomes/co-final-product-475*.json
+co-final-product-475  own  next/tests/unit/test_co_final_product_475_round.py
+co-final-product-475  own  next/tests/unit/co_final_product_475_breaks.json
+co-final-product-475  hunk next/tests/lint/shipped_lint.py
+co-final-product-475  hunk next/tests/lint/test_lint_tree.py
+co-final-product-475  hunk rewrite/spec/tables/lint-checks.toml
+co-final-product-475  hunk rewrite/spec/packaging/repo-layout.md
+co-final-product-475  hunk rewrite/spec/decisions-later-2.md
