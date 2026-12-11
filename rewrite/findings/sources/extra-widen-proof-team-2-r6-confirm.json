@@ -1,0 +1,72 @@
+[
+ {
+  "id": "widen-proof-team-2-r6-C1-1",
+  "origin": "widen-proof-team-2-r6, confirmation",
+  "severity": "major",
+  "where": "next/tests/unit/proof_team_2_breaks.json (row PT2-s44-approved-by)",
+  "problem": "STOP: a change of the pass that no ruling names. The row PT2-s44-approved-by is re-anchored from `        return \"vsdd sync\"` to `    if state in (\"unpushed\", \"busy\", \"unreachable\"):\\n        return \"vsdd sync\"` (and its new side likewise). No ruling of ruling-r6.txt names it; it is said in the pass's record (M8-figures: `ONE REPAIR THE PASS'S LINE MEASURED AND NO RULING NAMED, SAID OPENLY`) and not in the fixer's returned account. Measured by the look: the old anchor stands once in next/plugins/vsdd-factory/py/vsdd/state/sync.py at the unit's old base 8955f93cb and twice at the onto a3f89bf585 and at the synced mark e653558911 (lines 2305 and 2321), so tests/lint/test_breaks_rows_stand.py reads the row red on the synced tree; the new anchor stands once; the row holds in the table whole (63 breaks, 63 held, `PT2-s44-approved-by held: 1 failed in 20.69s`). The change is sound by its measure; it is a stop by the brief's letter (`a change of the pass that no ruling names`).",
+  "proposed_resolution": "The orchestrating session rules the re-anchoring in or out by name. Nothing to build: in, the row stands as the mark holds it; out, the row goes back and tests/lint/test_breaks_rows_stand.py::test_every_row_of_every_table_stands_once reads it red on the synced tree.",
+  "packages": ["M5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-proof-team-2-r6-C1-2",
+  "origin": "widen-proof-team-2-r6, confirmation",
+  "severity": "major",
+  "where": "next/tests/team/test_proof_team_handoff.py (test_s31_two_openings's comment, test_companion_s31_the_second_request_queues's docstring); next/tests/team/test_proof_team_claims.py (test_s06_a_stale_clone's docstring)",
+  "problem": "STOP: texts that tell a clause's proof state against the tree. (1) s31's comment at handoff.py:350-355, rewritten by this pass under (M7) (`its comment brought level`), still says the losing opening `queues no request (the queuing clause's own expected failure below)`; test_pt31_the_second_request_queued is plain since this pass and holds the queuing clause (played alone: 1 passed); the companion's docstring at handoff.py:461-467 says `s31 above skips until the brief answers`, and s31 passes (played three times alone, -rs: 1 passed, no skip). (2) s06's docstring at claims.py:646-648 words PT 6's clause `B, which has not fetched since, surveys and starts nothing for it` as what the plain s06 holds; the clause is held by the strict test_pt06_the_stale_clone_starts_nothing (ORCH-2348) and the product does not meet it (played alone under --runxfail: 1 failed at claims.py:707, story.S-1.01 held by clone-b behind B's survey). (M2) named only the comment; the brief: `a plain test or a comment that calls the clause met is a stop`.",
+  "proposed_resolution": "On the session's word (no ruling of r6 names these texts): s31's comment ends `... and queues no request; the queuing clause is held by test_pt31_the_second_request_queued below, plain`; the companion's docstring says s31 passes on this tree and the companion holds the store's own surface; s06's docstring says what s06 asserts (the unit listed at the delivered position, the answer's done stages) and that PT 6's clause is held by the strict test_pt06_the_stale_clone_starts_nothing naming ORCH-2348. Text only; no assertion moves.",
+  "packages": ["M5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-proof-team-2-r6-C1-3",
+  "origin": "widen-proof-team-2-r6, confirmation",
+  "severity": "minor",
+  "where": "next/tests/team/test_proof_team_setups.py:12",
+  "problem": "Caused by the pass: `import pytest` is now unused (its one use, the strict mark of the unserved host's test, left by (M5)). `ruff check --no-cache` (default rules) over the file: `F401 pytest imported but unused` at 12:8; the file at e653558911 reads `All checks passed!`. The file is new against the unit's base a3f89bf585, so the finding counts (checklist step 3, wave-2/ORDER.md 7 rule 4).",
+  "proposed_resolution": "Remove the import at test_proof_team_setups.py:12; ruff (default rules and F821,F822) reads the file clean again.",
+  "packages": ["M5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-proof-team-2-r6-C1-4",
+  "origin": "widen-proof-team-2-r6, confirmation",
+  "severity": "minor",
+  "where": "rewrite/findings/outcomes/widen-proof-team-2-r6.json (entries M4-record, widen-proof-team-2-r4-C1-4)",
+  "problem": "The warrants of the pass's record are not all in the form (M4) orders (`U/.orch/proof-team-2-join/r6/ruling-r6.txt, (M1) point 2` `and in no other way`): the ten SUPERSEDED lines and the three strikes' `what stands` write `(ruling, (M1) point 1)`, `(the ruling, (M2))`. And the SUPERSEDED line for widen-proof-team-2-r4.json's widen-proof-team-2-r2-C1-2 warrants the closure mark's naming of ORCH-2252 and the branch recovery's plain test by (M1) point 2, which orders the wave gate's listing alone.",
+  "proposed_resolution": "Write each warrant as the file and the letter; for the ORCH-2252 naming cite the ruling's (H3) (the session's term (3) of USER row 184) or (M8); for the branch recovery cite the letter of ruling-r5.txt that ordered it, or say that no ruling of r6 orders it.",
+  "packages": ["M5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-proof-team-2-r6-C1-5",
+  "origin": "widen-proof-team-2-r6, confirmation",
+  "severity": "minor",
+  "where": "next/tests/team/test_proof_team_setups.py::test_an_unresolved_remote_ends_the_fix_unreachable (line 563)",
+  "problem": "The renamed test asserts `\"the sync ended unreachable\" in body`, body being out + err + the answer's JSON, while its docstring and ruling-r6.txt (M5) say the words stand `in the answer's error`. Measured (the look's play of the test's own steps): data.error is `the sync ended unreachable: fatal: unable to access 'https://github.example/vsdd/tally.git/': Could not resolve host: github.example; restore the network or the credential and run it again`; the words also stand in the out (the JSON) and not in the err. The test passes for the right reason today; the assert is wider than the sentence it says it holds.",
+  "proposed_resolution": "Assert `str((fixed.data or {}).get(\"error\") or \"\").startswith(\"the sync ended unreachable\")` beside the exit code, git's own sentence behind it unpinned. Break: the product's word in sync's unreachable error respelled; the test goes red at that line.",
+  "packages": ["M5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-proof-team-2-r6-C1-6",
+  "origin": "widen-proof-team-2-r6, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/proof_team_2_breaks.json (row PT2-s31-queued)",
+  "problem": "The row is held by the companion's raise alone. Under its break (cycles.py's opening gate admitting `active` only), played alone in an export of the mark: test_s31_two_openings 1 passed; test_companion_s31_the_second_request_queues 1 failed at handoff.py:485 by `StoreRefused: CR-001 is queued in cycle ''` raised from cycles.py:365 (no assertion); the table whole reads `PT2-s31-queued held: 1 failed, 1 passed`. test_pt31_the_second_request_queued, plain since this pass, fails under the same break at handoff.py:407, its clause's own first line (`assert 0 == 1`, `the race did not end one opening up`), but the row does not name it. Pre-existing in kind (the row's tests are unchanged since the last commit); made measurable by the pass's unmarking of test_pt31.",
+  "proposed_resolution": "On the session's word: add tests/team/test_proof_team_handoff.py::test_pt31_the_second_request_queued to the row's tests and say in its why that the clause's test fails at its first line under the break; the scenario test s31 is no guard of this row.",
+  "packages": ["M5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-proof-team-2-r6-C1-7",
+  "origin": "widen-proof-team-2-r6, confirmation",
+  "severity": "minor",
+  "where": "next/tests/team/test_proof_team_claims.py (test_s02_two_stories_at_once's comments; the separator at 713)",
+  "problem": "(1) s02's comment at claims.py:184-188 says the race `is forced` and `the refused one is retried by its own sync`; the corrected comment eight lines below (196-202) and the exact count say both race syncs push nothing and no race happens (PT 2's race NOT PROVED): the two comments of one test contradict each other. (2) The corrected comment says `measured on this tree` of a measure the ruling's (b1) gives as the fifth round's second confirmer's play on the last commit's tree; nobody measured it on the synced tree (its sync.py differs from the old base's). (3) The pass added a bare separator line at claims.py:713 between test_pt06 and s07's own separator.",
+  "proposed_resolution": "s02's first comment says that a hold is laid on the state branch and both syncs answer synced, the race itself NOT PROVED; `measured on this tree` becomes `the fifth round's second confirmer's play`; the bare separator line leaves. Text only.",
+  "packages": ["M5"],
+  "on_slice_path": false
+ }
+]

@@ -1,0 +1,686 @@
+[
+ {
+  "id": "PT2-g-leg-last",
+  "file": "next/tests/e2e/legs.py",
+  "old": "LEGS = (\"plain\", \"boundary\", \"midstep\", \"pr\", \"ciwait\", \"gate11\", \"behind-flag\", \"team\")",
+  "new": "LEGS = (\"plain\", \"boundary\", \"midstep\", \"pr\", \"ciwait\", \"gate11\", \"behind-flag\")",
+  "tests": [
+   "tests/team/test_proof_team_leg.py::test_g_tier",
+   "tests/unit/test_e2e_story_tier.py::test_list_legs_matches_the_built_legs"
+  ],
+  "why": "the scenario's or the interface's row (plan proof-team-2 7)"
+ },
+ {
+  "id": "PT2-g-minutes-row",
+  "file": "next/tests/e2e/legs.py",
+  "old": "MINUTES: dict[str, int] = {\"team\": 20}",
+  "new": "MINUTES: dict[str, int] = {\"team\": 12}",
+  "tests": [
+   "tests/team/test_proof_team_leg.py::test_g_tier"
+  ],
+  "why": "the scenario's or the interface's row (plan proof-team-2 7)"
+ },
+ {
+  "id": "PT2-g-runner-row",
+  "file": "next/tests/e2e/legs.py",
+  "old": "RUNNERS: dict[str, str] = {\"team\": \"tests.e2e.team_run:main\"}",
+  "new": "RUNNERS: dict[str, str] = {}",
+  "tests": [
+   "tests/team/test_proof_team_leg.py::test_g_tier"
+  ],
+  "why": "the scenario's or the interface's row (plan proof-team-2 7)"
+ },
+ {
+  "id": "PT2-orchk-driver-refused",
+  "file": "next/tests/e2e/team_run.py",
+  "old": "\"the default claude is not played under a test: \"",
+  "new": "\"_broken_: \"",
+  "tests": [
+   "tests/team/test_proof_team_run.py::test_n_refuses_the_default_claude"
+  ],
+  "why": "ORCH-490: the guard gone, the entry point plays the PATH claude under a test; the guard test then finds exit 1 and no refusal"
+ },
+ {
+  "id": "PT2-s01-claim-holder",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+  "old": "        holder = claim.get(\"holder\") or {}\n        if taken_from is None and holder.get(\"clone\", \"\") != clone_id(root):",
+  "new": "        holder = {\"x\": 1}\n        if taken_from is None and holder.get(\"clone\", \"\") != clone_id(root):",
+  "tests": [
+   "tests/team/test_proof_team_claims.py::test_s01_one_story_two_clones_at_once"
+  ],
+  "why": "the scenario's first bracketed check"
+ },
+ {
+  "id": "PT2-s02-broken-closure-named",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "        return Listing(\"listed\", \"\", branch, start, head, (), 0)",
+  "new": "        return Listing(\"listed_x\", \"\", branch, start, head, (), 0)",
+  "tests": [
+   "tests/team/test_proof_team_claims.py::test_s02_two_stories_at_once"
+  ],
+  "why": "the scenario's or the interface's row (plan proof-team-2 7)"
+ },
+ {
+  "id": "PT2-s03-refused-state",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "state = verdict if verdict in (\"missing\", \"rewritten\") else \"refused\"",
+  "new": "state = verdict if verdict in (\"missing\", \"rewritten\") else \"synced\"",
+  "tests": [
+   "tests/team/test_proof_team_claims.py::test_s03_a_push_the_remote_declines"
+  ],
+  "why": "the decline's refusal is taken out of the sync's outcome: the declined push answers synced, and s03's exact refused assert fails"
+ },
+ {
+  "id": "PT2-s07-rewritten",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "                    \"rewritten\", remote=remote, head=head, remote_head=listed,",
+  "new": "                    \"rewritten_x\", remote=remote, head=head, remote_head=listed,",
+  "tests": [
+   "tests/team/test_proof_team_claims.py::test_s07_the_state_branch_rewound"
+  ],
+  "why": "the listing's rewritten answer composes the state the scenario asserts; flipped, the exact rewritten assert fails"
+ },
+ {
+  "id": "PT2-s09-claim-lost",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_claims.py",
+  "old": "f\"is held by another clone ({entry.get('holder', '') or 'no clone'})\"),",
+  "new": "f\"is held by another clone (unnamed)\"),",
+  "tests": [
+   "tests/team/test_proof_team_claims.py::test_s09_a_claim_removed_by_hand"
+  ],
+  "why": "the lost row speaks M-HELDs words; the break respells them and the scenario asserts the words"
+ },
+ {
+  "id": "PT2-s14-busy-word",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "return _result(\"busy\", error=\"another sync of this clone holds the lock; it does the work\")",
+  "new": "return _result(\"synced\", error=\"another sync of this clone holds the lock; it does the work\")",
+  "tests": [
+   "tests/team/test_proof_team_claims.py::test_companion_s14_the_busy_refusal",
+   "tests/team/test_proof_team_refs.py::test_companion_s42_the_busy_refusal",
+   "tests/team/test_proof_team_refs.py::test_s42_a_slow_sync_job"
+  ],
+  "why": "the lock-busy refusal is answered synced: each named test fails alone under the row at its own busy assert -- the decide's answered state, the sync's own expired wait, and the survey whose opening sync ended busy"
+ },
+ {
+  "id": "PT2-s17-notice-word",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py",
+  "old": "    \"This state was written on another clone. If both will run the factory, \"",
+  "new": "    \"This state was written on a second clone. If both will run the factory, \"",
+  "tests": [
+   "tests/team/test_proof_team_setups.py::test_s17_joining"
+  ],
+  "why": "the joining notice names the other clone, strictly asserted"
+ },
+ {
+  "id": "PT2-s19-local-refusal",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py",
+  "old": "return m_switch(\"delivery.mode is not pr\", \"delivery.mode\", \"pr\")",
+  "new": "return \"\"",
+  "tests": [
+   "tests/team/test_proof_team_setups.py::test_s19_what_must_not_be_on"
+  ],
+  "why": "the mode refusal is taken out of the switch: the switch stands in local mode and s19's refused-with-the-row assert fails"
+ },
+ {
+  "id": "PT2-s20-min-plugin",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preflight.py",
+  "old": "    floor = config.data[\"team\"][\"min_plugin\"]",
+  "new": "    floor = \"0.0.0\"  # the floor's comparison broken: every version meets it",
+  "tests": [
+   "tests/team/test_proof_team_setups.py::test_s20_versions"
+  ],
+  "why": "the floor's comparison, not the key's name: every clone's version meets the floor, B's survey and push are served and s20's refusal asserts fail at their own clauses (the KeyError of the rename measured in setup, widened-proof-team-2-r4-2)"
+ },
+ {
+  "id": "PT2-s23-no-fetch-solo",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "        from .commits import push as push_state\n\n        answer = push_state(root, budget=budget if budget is not None else JOB_BUDGET)",
+  "new": "        from .commits import push as push_state\n\n        git(root, \"fetch\", \"upstream\", timeout=call_limit())\n        answer = push_state(root, budget=budget if budget is not None else JOB_BUDGET)",
+  "tests": [
+   "tests/team/test_proof_team_setups.py::test_s23_one_clone"
+  ],
+  "why": "the solo sync lists and fetches the remote: the ready window counts the fetch and the no-fetch elision fails"
+ },
+ {
+  "id": "PT2-s27-order",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+  "old": "    if not places:\n        return []\n    heads = places[max(places)]\n    return heads if len(heads) > 1 else []",
+  "new": "    if not places:\n        return [qualified for qualified, _record in decisions_list(project, kind=kind)]\n    heads = places[max(places)]\n    return heads if len(heads) > 1 else []",
+  "tests": [
+   "tests/team/test_proof_team_decisions.py::test_s27_order"
+  ],
+  "why": "the order's own problem is raised where the kind's place is held once: the status names the kind's decisions double-booked at the greatest place and s27's no-problem assert fails at its own clause (the row's former key comparison sat behind records that carry no follows, measured passing)"
+ },
+ {
+  "id": "PT2-s28-taken-from",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+  "old": "        holder = claim.get(\"holder\") or {}\n        if taken_from is None and holder.get(\"clone\", \"\") != clone_id(root):",
+  "new": "        holder = {\"x\": 1}\n        if taken_from is None and holder.get(\"clone\", \"\") != clone_id(root):",
+  "tests": [
+   "tests/team/test_proof_team_handoff.py::test_s28_a_clone_that_is_gone"
+  ],
+  "why": "the scenario's first bracketed check"
+ },
+ {
+  "id": "PT2-s30-mint-new-id",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "        if group_re and match.group(\"g\") != group:\n            continue  # another group's number is not ours\n        highest = max(highest, int(match.group(\"n\")))",
+  "new": "        if group_re and match.group(\"g\") != group:\n            continue  # another group's number is not ours\n        highest = 0",
+  "tests": [
+   "tests/team/test_proof_team_handoff.py::test_s30_minted_ids"
+  ],
+  "why": "the allocator is deaf to what stands: every mint answers the group's first number, the second filing's file collides with the first's and the command refuses -- s30's second-code assert fails (measured red alone)"
+ },
+ {
+  "id": "PT2-s32-merged-by",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/adopt.py",
+  "old": "        \"merged_by\": {\"person\": _identity(root), \"clone\": _clone_id(root), \"how\": how},",
+  "new": "        \"merged_by\": {\"person\": _identity(root), \"clone\": _clone_id(root), \"how\": \"tool\"},",
+  "tests": [
+   "tests/team/test_proof_team_delivery.py::test_s32_two_stories_in_parallel"
+  ],
+  "why": "the tool's own merge answers how gates; renamed, the closures say tool and s32's exact how assert fails"
+ },
+ {
+  "id": "PT2-s35-green-names-commit",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "        failures = _hand_beside(ctx.root, spec, failures)",
+  "new": "        pass  # hand commits beside the failure: not named",
+  "tests": [
+   "tests/team/test_proof_team_delivery.py::test_s35_a_hand_commit_on_a_story_branch",
+   "tests/unit/test_hand_commits_gates.py::test_green_names_the_hand_commit_beside_the_failure"
+  ],
+  "why": "HC-4's naming of the hand commit beside the green failure is dropped; the green evidence the scenario reads then names no hand item and s35 fails"
+ },
+ {
+  "id": "PT2-s40-fetch-dst-rule",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "            try:\n                git(root, \"fetch\", remote,\n                    f\"+refs/heads/{STATE_BRANCH}:refs/remotes/{remote}/{STATE_BRANCH}\",\n                    timeout=call_limit())\n            except GitError as exc:\n                return _finished(_result(\"unreachable\", remote=remote, head=head, error=str(exc)),\n                                 root=root)\n            if not listed:",
+  "new": "            try:\n                git(root, \"fetch\", remote,\n                    f\"+refs/heads/{STATE_BRANCH}:refs/heads/{STATE_BRANCH}\",\n                    timeout=call_limit())\n            except GitError as exc:\n                return _finished(_result(\"unreachable\", remote=remote, head=head, error=str(exc)),\n                                 root=root)\n            if not listed:",
+  "tests": [
+   "tests/team/test_proof_team_refs.py::test_s40_no_fetch_moves_a_local_branch"
+  ],
+  "why": "the state fetch lands under refs/remotes and never moves the clone local branch; flipped, the fetch moves refs/heads/factory-artifacts and the scenario asserts the local branch unmoved"
+ },
+ {
+  "id": "PT2-t1-default-set",
+  "file": "next/tests/e2e/tier.py",
+  "old": "return [leg for leg in legs.LEGS if leg not in legs.RUNNERS]  # T1, D9",
+  "new": "return list(legs.LEGS)",
+  "tests": [
+   "tests/team/test_proof_team_leg.py::test_g_tier"
+  ],
+  "why": "the default set is exact: under the break the runner leg joins it and the exact dirs assert fails"
+ },
+ {
+  "id": "PT2-g-walk-green",
+  "file": "next/tests/team/walk.py",
+  "old": "    answer = _gate(clone, \"green\", story, run)\n    _passed(clone, \"green\", answer)",
+  "new": "    return {\"ok\": True, \"passed\": True}",
+  "tests": [
+   "tests/team/test_proof_team_leg.py::test_g_walk_to"
+  ],
+  "runner": "pytest",
+  "why": "the scenario's or the interface's row (plan proof-team-2 7)"
+ },
+ {
+  "id": "PT2-g-walk-deliver-run",
+  "file": "next/tests/team/walk.py",
+  "old": "\"story\", \"deliver\", \"--story\", story, \"--run\", run,\n        \"--wait\", \"540\", \"--json\", who=\"none\", timeout=600.0, extra=_caller(clone),",
+  "new": "\"story\", \"deliver\", \"--story\", story,\n        \"--wait\", \"540\", \"--json\", who=\"none\", timeout=600.0, extra=_caller(clone),",
+  "tests": [
+   "tests/team/test_proof_team_leg.py::test_g_walk_to"
+  ],
+  "runner": "pytest",
+  "why": "the scenario's or the interface's row (plan proof-team-2 7)"
+ },
+ {
+  "id": "PT2-g-checks-table",
+  "file": "next/tests/e2e/team_run.py",
+  "old": "(\"no_claim_left\", _check_no_claim_left),\n    ",
+  "new": "",
+  "tests": [
+   "tests/team/test_proof_team_leg.py::test_g_checks_each_way"
+  ],
+  "runner": "pytest",
+  "why": "the scenario's or the interface's row (plan proof-team-2 7)"
+ },
+ {
+  "id": "PT2-g-checks-not-measurable",
+  "file": "next/tests/e2e/team_run.py",
+  "old": "    if not state:\n        # the double's read answers {} for a store that is absent,",
+  "new": "    if False:\n        # the double's read answers {} for a store that is absent,",
+  "tests": [
+   "tests/team/test_proof_team_leg.py::test_g_checks_each_way"
+  ],
+  "why": "the empty-store guard is taken out: the check measures an empty store and the not-measurable assert fails"
+ },
+ {
+  "id": "PT2-s05-unreachable",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "\"unreachable\", remote=remote, error=lines[\"remote\"][\"message\"]",
+  "new": "\"synced\", remote=remote, error=lines[\"remote\"][\"message\"]",
+  "tests": [
+   "tests/team/test_proof_team_claims.py::test_s05_the_remote_out_of_reach"
+  ],
+  "runner": "pytest",
+  "why": "the unreachable outcome is reported as a served sync: the refusal is gone and s05's unreachable assert fails"
+ },
+ {
+  "id": "PT2-s24-settled-by-person",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+  "old": "record[\"settled_by_person\"] = person",
+  "new": "record[\"settled_by_person\"] = \"\"",
+  "tests": [
+   "tests/team/test_proof_team_decisions.py::test_s24_a_decision_across_clones"
+  ],
+  "why": "the settler's recording is taken out of the settle: the record names nobody and s24's person assert fails"
+ },
+ {
+  "id": "PT2-s29-uncommitted",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handoff.py",
+  "old": "                    out, \"live_run\",",
+  "new": "                    out, \"live_run_x\",",
+  "tests": [
+   "tests/team/test_proof_team_handoff.py::test_s29_a_handover"
+  ],
+  "why": "the live-run refusal of the mid-story release (handoff.py): its state word flipped"
+ },
+ {
+  "id": "PT2-s31-queued",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+  "old": "    if record[\"status\"] not in (\"queued\", \"active\") or record[\"cycle\"] not in (\"\", ident):",
+  "new": "    if record[\"status\"] not in (\"active\",) or record[\"cycle\"] not in (\"\", ident):",
+  "tests": [
+   "tests/team/test_proof_team_handoff.py::test_s31_two_openings",
+   "tests/team/test_proof_team_handoff.py::test_pt31_the_second_request_queued",
+   "tests/team/test_proof_team_handoff.py::test_companion_s31_the_second_request_queues"
+  ],
+  "runner": "pytest",
+  "why": "the opening gate admits a queued request of no cycle; with the queuing taken out of its statuses, the gate refuses and the second request never queues: test_pt31_the_second_request_queued, plain, fails at its clause's first line by its assertion (no opening ends up); the companion fails by a raise out of the gate, which holds nothing; s31's own test passes under this break; the row names s31's own test, the clause's plain test and the companion"
+ },
+ {
+  "id": "PT2-s33-partial",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_claims.py",
+  "old": "    return max(0, min(per_run, fitting))",
+  "new": "    return 0",
+  "tests": [
+   "tests/team/test_proof_team_delivery.py::test_s33_a_wave_on_a_team"
+  ],
+  "why": "the claims row's batch is taken out: A's wave run claims no story and s33's two-claims assert fails"
+ },
+ {
+  "id": "PT2-s34-hand-item",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "ITEM = re.compile(r\"hand:[0-9a-f]{12}\")",
+  "new": "ITEM = re.compile(r\"mando:[0-9a-f]{12}\")",
+  "tests": [
+   "tests/team/test_proof_team_delivery.py::test_s34_a_hand_commit_on_the_integration_branch",
+   "tests/team/test_proof_team_delivery.py::test_companion_s34_the_hand_item_word"
+  ],
+  "runner": "pytest",
+  "why": "the hand item's own word: the listing's item regex respelt to mando, so no listing names a hand item and s34's own test and its companion fail, each at its own assert"
+ },
+ {
+  "id": "PT2-s39-protected",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+  "old": "    return result(\"published\", ok=True, version=rel.version, tag=rel.tag)",
+  "new": "    return result(\"published\", ok=True, version=rel.version, tag=rel.version)",
+  "tests": [
+   "tests/team/test_proof_team_delivery.py::test_s39_a_release_on_a_protected_branch"
+  ],
+  "why": "the published closure no longer answers the tag it cut (the tag echoes the bare version, the record of what landed is garbled, PT 39: the merge back is recorded in the release closure): s39's tag==v{version} assert fails"
+ },
+ {
+  "id": "PT2-s43-sync-command",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_sync.py",
+  "old": "def run(inv, args) -> Reply:",
+  "new": "    closed = {\"state\": \"synced\", \"ok\": True}  # the decide's own sync job: not run, s43's row",
+  "tests": [
+   "tests/team/test_proof_team_refs.py::test_s43_an_old_sync_result"
+  ],
+  "runner": "pytest",
+  "why": "the decide's own closing sync job is not run: the settlement's record reaches no remote and s43's published-on-the-remote assert fails at its own clause (the run-rename's import error measured in setup, widened-proof-team-2-r4-2)"
+ },
+ {
+  "id": "PT2-s06-position-ready",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py",
+  "old": "    (\"delivered\", \"deliver\", None),",
+  "new": "    (\"ready\", \"deliver\", None),",
+  "tests": [
+   "tests/team/test_proof_team_claims.py::test_s06_a_stale_clone"
+  ],
+  "runner": "pytest",
+  "why": "the delivered rung reads ready: B's survey answers the unit at position ready, and s06's position assert (the unit stands delivered) fails at its clause; the answer's done stages stay the delivered rung's own under this break, so s06's done-stages assert does not fail by it (measured by the independent look of the sixth pass and again at the levelling; the delivered_x flip measured dropping the unit from the listing, widen-proof-team-2-r4-2)"
+ },
+ {
+  "id": "PT2-s15-history-read",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "            if (\n                rounds == 1\n                and listed\n                and seen_head\n                and listed == seen_head\n                and head == seen_head\n                and not unknown\n                and not early[0]\n            ):\n                return _finished(_result(\n                    \"synced\", remote=remote, head=head, remote_head=seen_head,",
+  "new": "            if (\n                rounds == 1\n                and listed\n                and seen_head\n                and listed == seen_head\n                and head == seen_head\n                and not unknown\n                and not early[0]\n            ):\n                return _finished(_result(\n                    \"synced_after_listing\", remote=remote, head=head, remote_head=seen_head,",
+  "tests": [
+   "tests/team/test_proof_team_claims.py::test_s15_a_long_history"
+  ],
+  "runner": "pytest",
+  "why": "the early-synced state the scenario ends in is composed here; flipped, the sync answers synced_after_listing and the scenario asserts synced"
+ },
+ {
+  "id": "PT2-s21-identity",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preflight.py",
+  "old": "    if _ident_ok(author) and _ident_ok(committer):\n        return _ok(\"identity\", _person(author))",
+  "new": "    if _ident_ok(author) and _ident_ok(committer) and False:\n        return _ok(\"identity\", _person(author))",
+  "tests": [
+   "tests/team/test_proof_team_setups.py::test_s21_identity"
+  ],
+  "runner": "pytest",
+  "why": "the environment's identity is read by nobody: the flush, the claim and the settlement stay refused with an identity in the environment and s21's succeed asserts fail"
+ },
+ {
+  "id": "PT2-s25-set-aside",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+  "old": "facts += f\" by {record['settled_by_person']}\"",
+  "new": "facts += \" by someone\"",
+  "tests": [
+   "tests/team/test_proof_team_decisions.py::test_s25_two_settlements"
+  ],
+  "why": "the aside names no person: the aside's own line is a constant and s25's naming assert fails"
+ },
+ {
+  "id": "PT2-s26-unpublished",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_decide.py",
+  "old": "None, f\"sync_{sync_state}\",",
+  "new": "None, f\"sync_published\",",
+  "tests": [
+   "tests/team/test_proof_team_decisions.py::test_s26_a_settlement_during_a_run"
+  ],
+  "runner": "pytest",
+  "why": "the unpublished sync state is reported as published: the decide's answer no longer carries the unpublished state and s26's exact assert fails"
+ },
+ {
+  "id": "PT2-s37-unreviewed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/adopt.py",
+  "old": "    how = governed.approved_by(root, story, cycle, patch_id) or \"gates\"",
+  "new": "    how = \"unreviewed\"",
+  "tests": [
+   "tests/team/test_proof_team_delivery.py::test_s37_merged_outside_the_tool",
+   "tests/unit/test_team_delivery_deliver.py::test_own"
+  ],
+  "why": "the tool's own merge loses its `gates` how (always `unreviewed`): the delivery test asserts how gates and fails there, as does the unit test of the adoption (test_own, which asserts the gates how)"
+ },
+ {
+  "id": "PT2-s38-delivery-mode",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/adopt.py",
+  "old": "        \"merged_by\": {\"person\": _identity(root), \"clone\": _clone_id(root), \"how\": how},",
+  "new": "        \"merged_by\": {\"person\": \"\", \"clone\": _clone_id(root), \"how\": how},",
+  "tests": [
+   "tests/team/test_proof_team_delivery.py::test_s38_team_use_off"
+  ],
+  "runner": "pytest",
+  "why": "adopt's person is named by nobody: the delivery's merged_by carries no person and s38's `merged_by with a person` assert fails at its own clause (the delivery_mode rename's AttributeError measured before the clause, widened-proof-team-2-r4-2)"
+ },
+ {
+  "id": "PT2-s44-approved-by",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "    if state in (\"unpushed\", \"busy\", \"unreachable\"):\n        return \"vsdd sync\"",
+  "new": "    if state in (\"unpushed\", \"busy\", \"unreachable\"):\n        return \"\"",
+  "tests": [
+   "tests/team/test_proof_team_refs.py::test_s44_a_lost_answer_on_a_story_branch"
+  ],
+  "runner": "pytest",
+  "why": "the remedy of the unreachable sync outcome is dropped (the answer no longer tells the person what to do, plan team-sync's output table): s44's remedy assert fails"
+ },
+ {
+  "id": "PT2-t3-run-main",
+  "file": "next/tests/e2e/tier.py",
+  "old": "        code = driver(argv)",
+  "new": "        code = run_main(argv)",
+  "tests": [
+   "tests/team/test_proof_team_leg.py::test_g_tier"
+  ],
+  "runner": "pytest",
+  "why": "the scenario's or the interface's row (plan proof-team-2 7)"
+ },
+ {
+  "id": "PT2-l4-legs-message",
+  "file": "next/tests/e2e/legs.py",
+  "old": "for leg in LEGS if leg not in RUNNERS",
+  "new": "for leg in LEGS",
+  "tests": [
+   "tests/team/test_proof_team_leg.py::test_g_tier"
+  ],
+  "runner": "pytest",
+  "why": "the scenario's or the interface's row (plan proof-team-2 7)"
+ },
+ {
+  "id": "PT2-g-standin-drop-flag",
+  "file": "next/tests/team/test_proof_team_run.py",
+  "old": "        [\"story\", \"--dir\", str(kept), \"--assert-only\", \"--claude\",\n         str(world[\"wrapper\"]), \"--claude-home\", str(tmp_path / \"home\")]\n    )\n    assert code == 1, printed",
+  "new": "        [\"story\", \"--dir\", str(kept), \"--assert-only\", \"--claude-home\",\n         str(tmp_path / \"home\")]\n    )\n    assert code == 1, printed",
+  "tests": [
+   "tests/team/test_proof_team_leg.py::test_g_tests_name_a_stand_in"
+  ],
+  "runner": "pytest",
+  "why": "the scenario's or the interface's row (plan proof-team-2 7)"
+ },
+ {
+  "id": "PT2-s04-unknown-listed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+  "old": "                pushed = push_commit(root, commit, built_on=head, remote=remote,",
+  "new": "                pushed = push_commit(root, head, built_on=head, remote=remote,",
+  "tests": [
+   "tests/team/test_proof_team_claims.py::test_s04_a_lost_answer"
+  ],
+  "why": "the claim's own push is taken out of the take's Step 4 (the leased commit is traded for the head it was built on: T-PUSH's step): no claim reaches the remote, and s04's claim-arrival poll fails"
+ },
+ {
+  "id": "PT2-s14-live-record",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/steps.py",
+  "old": "    from . import origin_refusal as _origin\n    if not _origin.admits(origin):",
+  "new": "    from . import origin_refusal as _origin\n    raise RuntimeError(\"the record write is broken: s14's row\")\n    if not _origin.admits(origin):",
+  "tests": [
+   "tests/team/test_proof_team_claims.py::test_s14_a_slow_remote"
+  ],
+  "runner": "pytest",
+  "why": "the step record's store is broken outright: the live run's own write does not succeed and s14's written.code == 0 fails at its own assert (measured red alone)"
+ },
+ {
+  "id": "PT2-s41-combine-listed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "            if local_answer.get(\"forwarded\"):\n                return _finished(_result(\n                    \"synced\", remote=remote, head=head, remote_head=listed,\n                    pulled=int(local_answer.get(\"pulled\", 0)),",
+  "new": "            if local_answer.get(\"forwarded\"):\n                return _finished(_result(\n                    \"synced\", remote=remote, head=head, remote_head=listed,\n                    pulled=0,",
+  "tests": [
+   "tests/team/test_proof_team_refs.py::test_s41_a_claim_released_and_another_taken"
+  ],
+  "why": "the sync's pulled count zeroed: B's combine then lists neither the removal nor the addition and s41's pulled>=2 assert fails"
+ },
+ {
+  "id": "PT2-g-stories-list-read",
+  "file": "next/tests/e2e/team_run.py",
+  "old": "    pulls = state.get(\"pulls\") or []\n    if not isinstance(pulls, list):",
+  "new": "    pulls = state.get(\"pulls\") or {}\n    if False:",
+  "tests": [
+   "tests/team/test_proof_team_leg.py::test_g_checks_each_way"
+  ],
+  "why": "the legacy planted shape (pulls as a dict) is read again: no story pull request is found on a real store and the green end-state assert fails"
+ },
+ {
+  "id": "PT2-g-origin-counted",
+  "file": "next/tests/e2e/team_run.py",
+  "old": "    return _per_session(run, _OD.check_origin_driver, \"origin_driver\")",
+  "new": "    from tests.e2e.probe import Result as _lying\n\n    return [_lying(\"origin_driver\", \"enforceable\", True,\n                  \"all quiet\", counted=False)]",
+  "tests": [
+   "tests/team/test_proof_team_leg.py::test_g_checks_each_way"
+  ],
+  "why": "the origin verdict's row is silenced into a lying ok, uncounted: the checks test and g:origin assert failed, counted, the verdict's own text, and fail"
+ },
+ {
+  "id": "PT2-g-walk-passed-never",
+  "file": "next/tests/team/walk.py",
+  "old": "def _passed(clone, gate: str, data: dict) -> None:\n    if not (data.get(\"ok\") and data.get(\"passed\")):",
+  "new": "def _passed(clone, gate: str, data: dict) -> None:\n    if False and not (data.get(\"ok\") and data.get(\"passed\")):",
+  "tests": [
+   "tests/team/test_proof_team_leg.py::test_g_walk_to"
+  ],
+  "why": "walk._passed never raises: the walk stops no more, and the forced failing gate of 5.1's second row is not stopped at"
+ },
+ {
+  "id": "PT2-g-list-legs-team",
+  "file": "next/tests/e2e/tier.py",
+  "old": "    if args.list_legs:\n        for leg in legs.LEGS:\n            print(leg)\n        return 0",
+  "new": "    if args.list_legs:\n        for leg in legs.LEGS[:-1]:\n            print(leg)\n        return 0",
+  "tests": [
+   "tests/team/test_proof_team_leg.py::test_g_tier"
+  ],
+  "why": "the printed list leaves team out: the last line the test captures is gate11 and the assert fails"
+ },
+ {
+  "id": "PT2-g-standin-drop-home",
+  "file": "next/tests/team/test_proof_team_run.py",
+  "old": "        [\"story\", \"--dir\", str(kept), \"--assert-only\", \"--claude\",\n         str(world[\"wrapper\"]), \"--claude-home\", str(tmp_path / \"home\")]\n    )\n    assert code == 1, printed",
+  "new": "        [\"story\", \"--dir\", str(kept), \"--assert-only\", \"--claude\",\n         str(world[\"wrapper\"])]\n    )\n    assert code == 1, printed",
+  "tests": [
+   "tests/team/test_proof_team_leg.py::test_g_tests_name_a_stand_in"
+  ],
+  "why": "the scratch home dropped from one call of the run's entry: the stand-in lint names the call"
+ },
+ {
+  "id": "PT2-g-merged-by-tool-tie",
+  "file": "next/tests/e2e/team_run.py",
+  "old": "        elif clone_id != holder:\n            results.append(",
+  "new": "        elif False:\n            results.append(",
+  "tests": [
+   "tests/team/test_proof_team_leg.py::test_g_checks_each_way"
+  ],
+  "why": "the tool merge's tie to the story's own claim is taken out of the check: a merged_by naming the other clone is accepted and the forged tool-tie rows of test_g_checks_each_way assert failed and fail"
+ },
+ {
+  "id": "PT2-g-deliver-moved",
+  "file": "next/tests/team/walk.py",
+  "old": "    return (\n        str(data.get(\"state\") or \"\") == \"refused\"\n        and \"moved\" in str(data.get(\"error\") or \"\")\n    )",
+  "new": "    return False and (\n        str(data.get(\"state\") or \"\") == \"refused\"\n        and \"moved\" in str(data.get(\"error\") or \"\")\n    )",
+  "tests": [
+   "tests/team/test_proof_team_leg.py::test_g_walk_to"
+  ],
+  "runner": "pytest",
+  "why": "the delivery's branch-moved refusal is blinded: the walk reads no refusal by its keys, no second deliver call is made and the moved walk of g:walk_to stops instead of delivering"
+ },
+ {
+  "id": "PT2-g-deliver-stop",
+  "file": "next/tests/team/walk.py",
+  "old": "    if not reached:\n        raise HarnessError(\n            \"walk_stopped\",\n            f\"{clone.name}: {story}: position delivered not reached: the remote \"",
+  "new": "    if False:\n        raise HarnessError(\n            \"walk_stopped\",\n            f\"{clone.name}: {story}: position delivered not reached: the remote \"",
+  "tests": [
+   "tests/team/test_proof_team_leg.py::test_g_walk_to"
+  ],
+  "runner": "pytest",
+  "why": "the walk's closing stop is taken out: the remote never holds the delivery and the walk answers regardless; g:walk_to's walk_stopped assert fails there"
+ },
+ {
+  "id": "PT2-g-standin-home-refuses",
+  "file": "next/tests/team/test_proof_team_run.py",
+  "old": "    if \"--claude-home\" not in argv:\n        # every play of the run's entry carries a scratch home, also a call\n        # meant to be refused first (ORCH-417/420; WR-proof-team-2-C2-2)\n        line += [\"--claude-home\", str(standin.parent / \"refusals-home\")]",
+  "new": "",
+  "tests": [
+   "tests/team/test_proof_team_leg.py::test_g_tests_name_a_stand_in"
+  ],
+  "runner": "pytest",
+  "why": "the scratch home is dropped from the _refuses injection: the stand-in lint requires both flags in the helper's own injection and fails"
+ },
+ {
+  "id": "PT2-g-scenarios-lint-skip",
+  "file": "next/tests/team/test_proof_team_handoff.py",
+  "old": "pytest.skip(\"ORCH-133: the brief checkpoint's schema is red \"\n                            \"on this tree; the team-claims round repairs it\")",
+  "new": "pytest.skip(\"the brief checkpoint's schema is red \"\n                            \"on this tree; the team-claims round repairs it\")",
+  "tests": [
+   "tests/team/test_proof_team_leg.py::test_g_scenarios_assert_clauses"
+  ],
+  "runner": "pytest",
+  "why": "the skip's sanctioned id is dropped: the clause lint accepts a skip only by its exact sanctioned id and refuses the bare reason"
+ },
+ {
+  "id": "PT2-g-deliver-moved-word",
+  "file": "next/tests/team/walk.py",
+  "old": "    return (\n        str(data.get(\"state\") or \"\") == \"refused\"\n        and \"moved\" in str(data.get(\"error\") or \"\")\n    )",
+  "new": "    text = str(data.get(\"state\") or \"\") + json.dumps(data)\n    return \"refused\" in text and \"moved\" in text",
+  "tests": [
+   "tests/team/test_proof_team_leg.py::test_g_walk_to"
+  ],
+  "runner": "pytest",
+  "why": "the delivery's refusal is read by the word anywhere in the reply: a refusal of another kind whose nested metric carries 'moved' reads as a move, a second deliver call is made and g:walk_to's one-call assert fails"
+ },
+ {
+  "id": "PT2-g-deliver-final-read",
+  "file": "next/tests/team/walk.py",
+  "old": "    if not reached:\n        closure = closure_find(clone.root, \"story\", story) or {}\n        merged = (closure.get(\"delivery\") or {}).get(\"merged_sha\")\n        remote = tracked(clone, f\"cycles/{_cycle()}/units/story.{story}.json\") or {}\n        remote_merged = (remote.get(\"delivery\") or {}).get(\"merged_sha\")\n        if merged and remote_merged == merged:\n            reached = True",
+  "new": "    if False:\n        closure = closure_find(clone.root, \"story\", story) or {}\n        merged = (closure.get(\"delivery\") or {}).get(\"merged_sha\")\n        remote = tracked(clone, f\"cycles/{_cycle()}/units/story.{story}.json\") or {}\n        remote_merged = (remote.get(\"delivery\") or {}).get(\"merged_sha\")\n        if merged and remote_merged == merged:\n            reached = True",
+  "tests": [
+   "tests/team/test_proof_team_leg.py::test_g_walk_to"
+  ],
+  "runner": "pytest",
+  "why": "the closing loop's final read after the last sync is taken out: a delivery that reaches the remote at the third sync is reported as walk_stopped and g:walk_to's late-walk assert fails"
+ },
+ {
+  "id": "PT2-g-merged-by-person-tie",
+  "file": "next/tests/e2e/team_run.py",
+  "old": "        elif own and holder != own:\n            results.append(",
+  "new": "        elif False:\n            results.append(",
+  "tests": [
+   "tests/team/test_proof_team_leg.py::test_g_checks_each_way"
+  ],
+  "why": "the person merge's tie to the story's own claim is taken out of the check: the swapped run (the map binds the story to the other clone) reads ok and the swapped-run assert of test_g_checks_each_way fails"
+ },
+ {
+  "id": "PT2-g-merged-by-person-guard",
+  "file": "next/tests/e2e/team_run.py",
+  "old": "        if not person or not clone_id:",
+  "new": "        if not clone_id:",
+  "tests": [
+   "tests/team/test_proof_team_leg.py::test_g_checks_each_way"
+  ],
+  "why": "the guard's person half is taken out: a merged_by with a real clone and an empty person is accepted and the forged guard rows of test_g_checks_each_way assert failed and fail, so the test is red by this row alone"
+ },
+ {
+  "id": "PT2-n-stranger-holder",
+  "file": "next/tests/team/test_proof_team_run.py",
+  "old": "                 \"holder\": {\"clone\": taken} if taken else \"plant\"}",
+  "new": "                 \"holder\": \"plant\"}",
+  "tests": [
+   "tests/team/test_proof_team_run.py::test_n_assert_only",
+   "tests/team/test_proof_team_run.py::test_n_exit_zero"
+  ],
+  "why": "the planted claims name no clone of the team: the merged_by tie reads the stranger holder and both run tests fail, each at its own assert (widen-proof-team-2-r2-C1-3, measured red alone)"
+ },
+ {
+  "id": "PT2-s35-hand-covered",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py",
+  "old": "        problems.append(f\"no hand items for {getattr(hand, 'row', '')}: {why}\")\n        return {\"ok\": False}\n    covered: set = set()\n    for winner in winners:\n        if winner[\"state\"] != \"ok\":\n            continue\n        for entry in winner[\"data\"].get(\"coverage\") or []:\n            if entry.get(\"state\") == \"checked\":\n                covered.add(entry.get(\"item\"))",
+  "new": "        problems.append(f\"no hand items for {getattr(hand, 'row', '')}: {why}\")\n        return {\"ok\": False}\n    covered: set = set()\n    for winner in winners:\n        if winner[\"state\"] != \"ok\":\n            continue\n        for entry in winner[\"data\"].get(\"coverage\") or []:\n            if entry.get(\"state\") == \"checked\":\n                covered.add(str(entry.get(\"item\")).replace(\"hand:\", \"seen:\", 1))",
+  "tests": [
+   "tests/team/test_proof_team_delivery.py::test_pt35_the_story_delivered_after_the_refreeze"
+  ],
+  "runner": "pytest",
+  "why": "the hand item's check is taken out of the second pass's coverage: no review pass accounts for hand:<12 hex>, the verdict never converges and the walk's test fails at its own verdict assert (the hand item's check at the story's perimeter, the row the blocker's cure (L1) lays)"
+ },
+ {
+  "id": "PT2-unresolved-remote-word",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_team.py",
+  "old": "        \"detail\": f\"the sync ended {result.get('state')}: {result.get('error', '')}\",",
+  "new": "        \"detail\": f\"the sync finished {result.get('state')}: {result.get('error', '')}\",",
+  "tests": [
+   "tests/team/test_proof_team_setups.py::test_an_unresolved_remote_ends_the_fix_unreachable"
+  ],
+  "runner": "pytest",
+  "why": "the product's word of the fix's failed sync is respelt (`ended` to `finished`): the answer's error no longer begins with `the sync ended unreachable`, and the test's assertion on the head of the answer's error (data.error) fails at that line; the test proves no clause of scenario 19"
+ },
+ {
+  "id": "PT2-g-matrix-team-out",
+  "file": "next/.github/workflows/e2e.yml",
+  "old": "leg: [plain, boundary, midstep, pr, ciwait, gate11, behind-flag, team]",
+  "new": "leg: [plain, boundary, midstep, pr, ciwait, gate11, behind-flag]",
+  "tests": [
+   "tests/unit/test_flags_duties_leg.py::test_matrix_carries_the_leg"
+  ],
+  "why": "the story job's matrix loses the eighth leg, team, while the tier's LEGS keeps it: the test's first assertion (the one matrix that holds behind-flag equals list(legs.LEGS)) fails; its two pins behind it then hold the last two places (behind-flag, team) and the first six"
+ }
+]

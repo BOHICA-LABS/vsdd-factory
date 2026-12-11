@@ -1,0 +1,82 @@
+[
+  {
+    "id": "widen-proof-team-2-r2-C1-1",
+    "origin": "widen-proof-team-2-r2, confirmation",
+    "severity": "major",
+    "where": "next/tests/team/test_proof_team_delivery.py::test_s35_a_hand_commit_on_a_story_branch, ::test_green_fails_naming_the_test",
+    "problem": "s35 and its strict xfail push C's commit to a new remote branch `S-1.01` (`_hand_on(..., branch=\"S-1.01\")` starts it from origin/main), not to A's story branch. That branch is `story/S-1.01`: worktrees.branch_name defaults to it, and the overlay sets no [branches]. As a result, s35's 'A's survey merges it in under its own id' assertion (`hand in rev-list S-1.01` on the bare) reads C's own branch and cannot fail. With the branch changed to `story/S-1.01`, `rev-list S-1.01` fails ('unknown revision'). Play on the xfail with the real branch: C's commit is on the bare's story/S-1.01 but not on A's local story/S-1.01 after A's next survey (in_a false). That survey answers hand_commits []. The red record freezes tests/test_median.py by its sha, and green still passes. So F2-8's stated cause ('green measures the frozen set as recorded') is not what the play shows: the commit never reaches A's tree. s35's main test also asserts that green passes (W.to green), the opposite of PT 35.",
+    "proposed_resolution": "Push C's commit to the story branch that worktrees.branch_name gives. Assert the merge-in on A's own branch, and stand it as a strict xfail on that clause alone naming widen-proof-team-2-r2-C1-8 with this play. Take the passing green out of the main test, re-word or withdraw F2-8, and give s35 a break row that fails the scenario alone.",
+    "packages": ["M5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-proof-team-2-r2-C1-2",
+    "origin": "widen-proof-team-2-r2, confirmation",
+    "severity": "major",
+    "where": "next/tests/team/test_proof_team_{claims,setups,delivery}.py (the strict xfails)",
+    "problem": "Five strict xfails either cover more than the one clause that X3 allows, or never reach their clause. Played with --runxfail on 3eed88af: (a) test_the_teams_release_closure_records_the_merge_back fails at its builder (delivery.py:656, release_cmd_project.approve -> StoreRefused stale) before the release runs. (b) test_the_open_claim_healed plays a story survey's claim, not an `open` claim of a cycle opening, so PT 4's second case is not played. (c) test_the_lost_answer_listed holds three clauses (unknown, settled, the removal); it fails at the first (claims.py:363) and the other two never run. (d) test_the_agent_budget_and_the_others holds three clauses, one of them 'partial names the holder', which the main test is said to hold. It sets limits.agents_per_run 2 without showing that one story then fits, and fails at the first (delivery.py:704, 0 claims). (e) test_the_unserved_host_is_refused: `vsdd status --fix` refuses with a body that names no host row, so the play cannot tell the product from the page. Each of these would stay xfailed if the product did what the page says.",
+    "proposed_resolution": "Give each strict xfail one clause, with `raises=AssertionError`, after preconditions that a plain passing test asserts in the same world: the release approved on the team's own clone, an `open` claim of a killed cycle opening, the agent budget that fits one story read from the product. Write each one's play (command, exit, answer) into the round's sources file again.",
+    "packages": ["M5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-proof-team-2-r2-C1-3",
+    "origin": "widen-proof-team-2-r2, confirmation",
+    "severity": "major",
+    "where": "next/tests/team/test_proof_team_run.py::test_n_exit_zero, ::test_n_assert_only, ::_plant_history",
+    "problem": "This round changed test_n_exit_zero ('the exit-0 path of 3.5') and test_n_assert_only to assert exit 1, with exactly ['merged_by', 'origin_driver'] failed, and calls both 'debt rows of this tree'. merged_by is not a debt of another unit. It fails because the unit's own planted claim history writes `\"holder\": \"plant\"` (test_proof_team_run.py:826), which the new tool-merge tie reads as no holder. The exit-0 path of the run has lost its only test, and it will stay lost after origin-proof lands.",
+    "proposed_resolution": "Plant holders as the claims code writes them ({clone: <the world's clone record id>, ...}), so the only failed row is origin_driver, owed by origin-proof 3.1. Assert exactly ['origin_driver'] for now, with exit 0 once that file stands. Add a break row that plants the stranger holder.",
+    "packages": ["M5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-proof-team-2-r2-C1-4",
+    "origin": "widen-proof-team-2-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/team/test_proof_team_leg.py:17, :22",
+    "problem": "`uv run --no-sync ruff check --no-cache` (default rules) reports two F401 that this round added: `import time` (line 17) and `from tests.team import gitread as GR` (line 22), both unused. The file was clean at bcea2edd.",
+    "proposed_resolution": "Remove the two imports, or use them in the decline-based tests that the outcome record describes.",
+    "packages": ["M5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-proof-team-2-r2-C1-5",
+    "origin": "widen-proof-team-2-r2, confirmation",
+    "severity": "minor",
+    "where": ".r2-temp-root.txt (worktree root)",
+    "problem": "The fixer's mark 3eed88af commits `.r2-temp-root.txt`, a file at the repository root that holds the fixer's temp root path (/tmp/proof-team-2.cp3K3H). It is not on the unit's lines, so check (9) (git diff --stat bcea2edd <mark>: files of the unit's lines and records only) fails.",
+    "proposed_resolution": "Take the file out of the worktree before the next mark and the seal, and keep play notes under the temp root.",
+    "packages": ["M5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-proof-team-2-r2-C1-6",
+    "origin": "widen-proof-team-2-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/team/test_proof_team_{delivery,refs,leg,claims}.py",
+    "problem": "The fix left duplicated blocks and stale text. s33's gate assertion block stands twice (delivery.py ~184-200). s35 runs the test-writer's re-freeze twice, which is an extra action on the world (delivery.py ~372-394). s44's last survey stands twice (refs.py ~317-321). g:walk_to's opening comment stands twice, and its first copy describes a decline that the test does not make (leg.py ~88-104). test_g_checks_each_way's docstring still says that origin_driver 'reports no row'. s04's docstring names test_s04_the_lost_answer_is_listed, which does not exist.",
+    "proposed_resolution": "Remove the duplicates and correct the docstrings to what the code asserts.",
+    "packages": ["M5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-proof-team-2-r2-C1-7",
+    "origin": "widen-proof-team-2-r2, confirmation",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/widen-proof-team-2-r2.json",
+    "problem": "The round's outcome entries describe tests that do not exist. WR-1 claims a declined story-branch push, two pushes asserted and the state pushes declined; the test fakes the first reply and starves W.tracked. WR-3 names test_s04_the_lost_answer_is_listed and test_s04_an_open_claim_is_healed ('the product's next full sync removes it'); the real tests are test_the_lost_answer_listed and test_the_open_claim_healed, and both are strict xfails. The same entry cites test_s19_/test_s33_/test_s35_/test_s44_/test_s39_ names that differ from the code. C2-1 says that PT2-g-deliver-stop removes the final read; it removes the closing raise.",
+    "proposed_resolution": "Rewrite the entries to what the code and the table do, naming the tests as they are spelled.",
+    "packages": ["M5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-proof-team-2-r2-C1-8",
+    "origin": "widen-proof-team-2-r2, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys (the story survey's intake of a hand commit on the story branch), against spec proof-team.md PT 35 and team-delivery-checks.toml (T-BRANCH)",
+    "problem": "PT 35 says A's survey merges C's commit on A's story branch in under its own id and records it. Play (test_green_fails_naming_the_test in a scratch tree of 3eed88af, with C's commit pushed to story/S-1.01): A ends the run (checkpoint story), syncs, and surveys S-1.01 again. The survey answers a run id with hand_commits [], and C's commit is on the bare's story/S-1.01 but not on A's local story/S-1.01. The red record freezes tests/test_median.py by sha (f525c486...), and green then passes because the changed file never reached A's tree. The product does not take the hand commit in. This is a foreign product file, which this unit leaves as it is.",
+    "proposed_resolution": "The package that builds T-BRANCH on the story survey takes the remote story branch's hand commits into A's branch by a merge under their own ids and records them. Its own test: a hand commit on the story branch is in A's branch after the next survey and listed in hand_commits. Break: the intake skipped.",
+    "packages": ["M4"],
+    "on_slice_path": false
+  }
+]

@@ -1,0 +1,98 @@
+[
+ {
+  "id": "WR-proof-team-2-1",
+  "outcome": "fixed",
+  "what_was_done": "Both remaining parts stand in g:walk_to (tests/team/test_proof_team_leg.py), read against the file of the r4 tree. (J4's key reading) A block feeds the delivery a refusal of ANOTHER KIND whose error names no move while a nested metric does ('detail': {'metrics': {'moved_under': 1}}); _deliver reads the reply's state and error keys only, makes exactly one deliver call (asserted len(calls) == 1), and the walk stops naming 'delivered'. The break row PT2-g-deliver-moved-word flips the reader to the word anywhere in the reply (json.dumps(data)), the nested metric reads as a move and the one-call assert fails. (The closing loop's last read) The test makes no decline: it swaps W.tracked for a stand-in (starved_tracked) that answers starved for its first three reads, and asserts len(reads) == 4 -- the fourth read is the final read after the last sync, which brings W.to(delivered) home. The break row PT2-g-deliver-final-read removes the final read (if False:) and the walk stops although the remote holds the delivery.",
+  "where": "next/tests/team/test_proof_team_leg.py::test_g_walk_to; next/tests/unit/proof_team_2_breaks.json rows PT2-g-deliver-moved-word, PT2-g-deliver-final-read (beside PT2-g-deliver-moved, PT2-g-deliver-stop)"
+ },
+ {
+  "id": "WR-proof-team-2-2",
+  "outcome": "fixed",
+  "what_was_done": "Every numbered part, as the tree now holds it (written after the r5 levelling's last code change, each sentence read against its file; corrected by the r5-2 levelling). (2) The wave survey's hand_commits row is read plainly on test_the_wave_surveys_hand_commits_row over _primed_hand_world; the release packet's own listing of the items, the `hand:` item word in the gate's own answer, and the gate's failing on the new failure and offering a fix unit, are named NOT PROVED (the r5-2 correction: the gate's answer DOES list the pushed commits -- both in its metrics' hand_commits row, asserted plainly on test_the_wave_gate_lists_the_hand_items, the page's `the wave gate lists it`; the `hand:` item word stands nowhere in the answer. Measured on the r5 tree: the gate answers 0; F2-4 is withdrawn -- the gate answers ok, its recorded TypeError is no answer of this tree). The verdict-open clause is held at the story's perimeter by test_pt35_the_story_delivered_after_the_refreeze's own verdict asserts (failed, the hand item under coverage_missing; one review pass more, converged). spec-gap is named NOT PROVED (the world puts no file into the gate's range). (3) s39: the release's closure clause keeps its strict expected failure naming ORCH-2252 (a team's release does not finish; the measured answer stands in the mark's reason); the not-counted clause of the merge back is named NOT PROVED (F1 withdrawn: the product lists the merge back beside the plain commit where no release closure records it); the plain commit's listing stands on test_the_plain_hand_commit_listed.",
+  "where": "next/tests/team/test_proof_team_delivery.py"
+ },
+ {
+  "id": "WR-proof-team-2-3",
+  "outcome": "fixed",
+  "what_was_done": "(A) All ten refusal sites assert == 1 with their row's word (the r4 pass narrowed them from != 0: claims.py, setups.py x3, decisions.py x2, handoff.py, delivery.py; setups.py's hub config-set refusal is measured at 2, the command's own value, and pinned there), and the lint's exemption of the bare != 0 is dropped from test_g_scenarios_assert_clauses. (B) the no-identity claim is B's survey of story.S-1.02 (a story B does not hold), refused exit 1 naming `identity`, no claim of S-1.02 written (the take's `no claim stands for` answer was another cause -- corrected by widen-proof-team-2-r4-2); with the environment's identity the flush, the take and the settle succeed and the record names that person. (C) asserted on this tree, each sentence read against its file after the r5 levelling: s01's loser has written nothing; s03's one push attempt; s15's seconds measured and reported by the scenario's own record_property; s21's record under the environment's identity; s09's post-loss claim_lost with the holder rendered `no clone` (the checkpoint's write to the unit is the product's own fault, the strict expected failure test_pt09_the_run_writes_nothing_more_to_the_unit naming ORCH-2251). The race, rewind and hand-off clauses named NOT PROVED by the r5 record, by the tree as it stands: s02's race of two pushes with C's commit and author in B's status, s07's claim push refused `rewritten` (asserted neither time), s28's taken_from standing behind B's survey.",
+  "where": "next/tests/team/test_proof_team_{claims,setups,handoff,delivery,refs}.py, next/tests/team/test_proof_team_leg.py"
+ },
+ {
+  "id": "WR-proof-team-2-5",
+  "outcome": "fixed",
+  "what_was_done": "Part (2) closed whole. _check_merged_by builds the story-to-session map from the overlay's wave and _STORY_RUNS (_session_of) and ties BOTH kinds of merge to the story's own clone: a tool merge whose claim holder names the run's other clone is failed, counted, naming the taker and the runner ('but a runs the story'); a person merge whose claim holder is not the story's own clone is failed the same way. g:checks tests the swapped-holders way directly (monkeypatched _STORY_RUNS ('b','a'): both rows failed, counted, 'runs the story' in the text), beside the stranger-clone test; the break row PT2-g-merged-by-tool-tie blinds the tie and the checks test fails on it. Part (1)'s counted origin row keeps its tests (g:origin, g:checks) and its row.",
+  "where": "next/tests/e2e/team_run.py::_check_merged_by,_session_of; next/tests/team/test_proof_team_leg.py::test_g_checks_each_way"
+ },
+ {
+  "id": "WR-proof-team-2-8",
+  "outcome": "fixed",
+  "what_was_done": "(1) The r4 table: the two tie rows point at their own branches (PT2-g-merged-by-tool-tie at the tool branch team_run.py's 'elif clone_id != holder:', PT2-g-merged-by-person-tie at 'elif own and holder != own:'), and PT2-g-merged-by-person-guard takes the guard's person half out ('if not person or not clone_id:' made 'if not clone_id:'), each red by test_g_checks_each_way's forged worlds alone. PT2-n-stranger-holder plants the stranger holder and the two run tests fail. (4) PT2-s14-live-record raises outright in steps.py's store (store_step raises after the origin line: 'the record write is broken: s14's row'), so the live run's own write does not succeed and s14's written.code == 0 fails at its own assert -- no flush-wait row in commits.py (the r2 wording was stale; corrected by widen-proof-team-2-r4-2); s36 asserts its own no-hand clause plainly (the survey's answer names no hand item for the holder's own rebase); its row PT2-s36-no-hand-on-own-rebase left the table in r5, named: neither anchor of record -- the wave gate's metrics, then the rebase guard of handcommits -- turns s36 red, and the row goes to the table's round beside; PT2-s21-identity blinds the identity's _ok return. (3) s30's row is the artifacts allocator (artifacts.py: 'highest = 0' in the kinds loop -- not a requests._next_id constant; corrected by widen-proof-team-2-r4-2) and s30 fails at its distinct-ids assert; s35's row bites s35's main test at the green answer's own naming assert in the ORCH-1762 world, and the unit test test_green_names_the_hand_commit_beside_the_failure beside it; s34's and s37's rows hold by the clause asserts their scenarios now carry (s34: the item word and the listing; s37: the adoption's how == gates) -- the r2 wording that they held while both scenarios passed under their rows was stale and is corrected here. The whole table is re-run by run_breaks.py after the round's edits.",
+  "where": "next/tests/unit/proof_team_2_breaks.json; next/tests/team/test_proof_team_delivery.py"
+ },
+ {
+  "id": "WR-proof-team-2-9",
+  "outcome": "fixed",
+  "what_was_done": "The caller-marker helper moved into the unit's own files: scenarios.py gained caller(clone) as its one home (the proof's own file, docstring naming WR-proof-team-2-9), walk._caller is a two-line delegator to it, and all 18 scenario call sites across the five other files spell SC.caller(...) with 'from tests.team import scenarios as SC' beside part 1's walk import. No scenario imports an underscore name of walk.py any more; walk.py's public surface is W.to alone, as the plan's hunk line says. W.POSITIONS stays private as _POSITIONS inside walk.py, used by walk.to alone.",
+  "where": "next/tests/team/scenarios.py; next/tests/team/walk.py; next/tests/team/test_proof_team_{claims,setups,decisions,handoff,delivery,refs}.py"
+ },
+ {
+  "id": "WR-proof-team-2-13",
+  "outcome": "fixed",
+  "what_was_done": "Recorded in this round's outcome (the entry d33-fix-2-C2-1 in rewrite/findings/outcomes/widen-proof-team-2.json stands as the build run's record): s23 as it now measures is described by this round's WR-proof-team-2-2 lineage -- the T-NEVER window sliced before the reader reads it, the delivery a local delivery set by a person's vsdd config set answering code 0 ok true. No scenario reads a hand listing in s23's file that is not named here; the scenarios reading the hand listing for the sync's meeting with hand-commits are s34 (the packet and the wave gate's items) and s39 (the wave survey's hand_commits), named in this file's entries.",
+  "where": "rewrite/findings/outcomes/widen-proof-team-2-r2-2.json"
+ },
+ {
+  "id": "WR-proof-team-2-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "The closing loop's final read has its own test and its own break row, separated from PT2-g-deliver-stop's raise row: g:walk_to's late walk is the W.tracked stand-in world (starved_tracked, three starved reads, the fourth the final read after the last sync -- no decline block stands in the test); W.to(delivered) returns and the closure is asserted on the remote. The break row PT2-g-deliver-final-read turns the final read off (if False:) and the walk_stopped assert fails there (measured by the breaks tool). PT2-g-deliver-stop stays the row of the closing raise.",
+  "where": "next/tests/team/test_proof_team_leg.py::test_g_walk_to; next/tests/unit/proof_team_2_breaks.json row PT2-g-deliver-final-read"
+ },
+ {
+  "id": "WR-proof-team-2-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "Kept as the build round left it: _refuses appends --claude-home <a temp folder>/refusals-home when its argv lacks it, the stand-in lint (test_g_tests_name_a_stand_in) requires both flags in the helper's injection (injected and injected_home), and the break row PT2-g-standin-home-refuses drops the injection and the lint test fails on it. No change was needed this round; the row, the lint and the helper were read and stand.",
+  "where": "next/tests/team/test_proof_team_run.py; next/tests/team/test_proof_team_leg.py"
+ },
+ {
+  "id": "widen-proof-team-2-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "s35 pushes C's frozen-test change to worktrees.branch_name's story branch (the product's own naming, via the _story_branch helper), not to a remote branch of the test's invention, and asserts the commit in the bare's story branch history. The merge-in clause stands plain on test_the_survey_merges_the_hand_commit_in: A's own story branch carries C's commit under its own id. The green naming stands in s35's main test (test_s35_a_hand_commit_on_a_story_branch: the green gate's own answer, `frozen test changed` in its error and the hand commit's first twelve hex in its failures -- and, since the r5-2 levelling, the error's naming of tests/test_median.py; the row PT2-s35-green-names-commit). The re-freeze and the delivery stand plain in test_pt35_the_story_delivered_after_the_refreeze: the walk to green, the 'gate red --refreeze' call, the verdict `failed` with the hand item under coverage_missing, one review pass more stored by the module's own helper, the verdict converged, and the delivery merged; the table's row PT2-s35-hand-covered turns the test red at the verdict's line (the r5 levelling).",
+  "where": "next/tests/team/test_proof_team_delivery.py"
+ },
+ {
+  "id": "widen-proof-team-2-r2-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Every strict xfail named stands on one clause with raises=AssertionError after preconditions a plain test asserts in the same world. (a) The release closure xfail's world is _teams_release_setup: the release files committed and pushed on the team's clone, config_release set, approve settled at the target's head (digest asserted), the run opened -- asserted plainly by test_the_teams_release_setup; the xfail then plays vsdd release and asserts only the merge-back record (F2-6). (b) test_the_open_claim_healed's world is _open_claim_world: the open claim's PRESENCE on the remote after the killed opening is asserted by the plain test test_the_open_claim_of_a_killed_opening_stands (the standing record read on the state branch); the xfail asserts only the removal. (c) test_the_lost_answer_listed's three clauses are three tests: unknown-listed, settled-listed, claim-removed, each a strict xfail on one clause, over the shared world _lost_answer_world whose preconditions (the accepted claim push, the kill, the offline record) are read plainly in the world builder. (d) The agent budget's world reads the budget from the product (_agents_per_run_fitting_one: attempts + CLOSE_RESERVE + agents_per_story) and shows the survey after the set reporting stories_per_run 1 before the claim clause is read; the three clauses are three tests (budget-claims-one, the-others-taken, partial-names-the-holder -- the last measured XPASSING, so it stands as a plain passing test). (e) test_the_unserved_host_is_refused first asserts, in a plain block, that the double refuses the host with 'does not serve' before team use is turned on, then asserts the refusal code 1 with the row's own words.",
+  "where": "next/tests/team/test_proof_team_delivery.py; next/tests/team/test_proof_team_claims.py; next/tests/team/test_proof_team_setups.py"
+ },
+ {
+  "id": "widen-proof-team-2-r2-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "_plant_history takes holders and writes the claims code's record form ({'holder': {'clone': <the clone record id>}}) where the caller names them; the two run tests plant S-1.01 with A's clone record id and S-1.02 with B's, read from the product's own clone records of the world (_clone_identity), each asserted non-empty. test_n_assert_only then asserts exactly ['origin_driver'] failed, counted, while E/origin_driver.py is absent, and exit 0 whole once it stands; test_n_exit_zero likewise. The stranger holder has a row of its own now (PT2-n-stranger-holder, the r4 table): the planted claims name no clone of the team and both run tests fail, each at its own assert; the row no longer rides a tie row that plants nothing.",
+  "where": "next/tests/team/test_proof_team_run.py; next/tests/e2e/team_run.py"
+ },
+ {
+  "id": "widen-proof-team-2-r2-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "Both unused imports removed from tests/team/test_proof_team_leg.py: 'import time' (the new walk blocks wait on joins and polls, not sleeps) and 'from tests.team import gitread as GR' (the window reads moved to the scenario files where they belong). ruff check over the file is clean.",
+  "where": "next/tests/team/test_proof_team_leg.py"
+ },
+ {
+  "id": "widen-proof-team-2-r2-C1-5",
+  "outcome": "fixed",
+  "what_was_done": "The stray pointer file left with the sync round (r3's first act, (K0) of the ruling): .r2-temp-root.txt is gone from the worktree and from every mark since widen-proof-team-2-r3-1 -- this pass's own claim of removal was false at its mark (the file stood in 74d9d546); the r4 mark's tree holds no such path (git ls-tree prints nothing).",
+  "where": ".r2-temp-root.txt (removed)"
+ },
+ {
+  "id": "widen-proof-team-2-r2-C1-6",
+  "outcome": "fixed",
+  "what_was_done": "Every named duplicate and stale text: s33's gate assertion block stands once; s44's last survey stands once; g:walk_to's opening comment stands once and describes what the block does; test_g_checks_each_way's docstring says what the test does (the one arm: the collected sessions carry no attempt record, so the origin_driver row is the real verdict's own refusal). s35's green walk, re-freeze and delivery: the green walk and the re-freeze are plain assertions in s35's main test and the delivery stands on test_pt35_the_story_delivered_after_the_refreeze (a plain test of its own since widen-proof-team-2-r4-2 built ORCH-1762's world -- not a mark of that test, and no longer deleted from s35's main test).",
+  "where": "next/tests/team/test_proof_team_{delivery,leg,claims}.py"
+ },
+ {
+  "id": "widen-proof-team-2-r2-C1-7",
+  "outcome": "fixed",
+  "what_was_done": "The round's outcome file for this round (this file, widen-proof-team-2-r2-2.json) carries the descriptions the code stands behind, each sentence read against the file and the table row it names (rewritten again by widen-proof-team-2-r4-2): WR-1's entry names the refusal-of-another-kind block fed to the delivery with exactly one deliver call asserted, and the late-landing W.tracked stand-in world (starved_tracked: three starved reads, the fourth the final read) -- no decline-and-lift block stands in the test; C2-1's entry names PT2-g-deliver-final-read as removing the final read and PT2-g-deliver-stop as removing the raise. The earlier file widen-proof-team-2-r2.json is the last round's own record and stands as written; this file supersedes its wording where the two differ.",
+  "where": "rewrite/findings/outcomes/widen-proof-team-2-r2-2.json"
+ }
+]

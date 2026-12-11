@@ -1,0 +1,26 @@
+[
+ {
+  "id": "widen-proof-team-2-r3-K1e",
+  "outcome": "not-fixed",
+  "what_was_done": "Most of it holds. The TD A5 allowance and its docstring sentence are gone from tests/e2e/team_run.py::_check_merged_by. test_g_checks_each_way asserts 'TD A5' not in the row and checks each closure's person and clone (clone == RN._clone_identity(run, RN._session_of(story))). s32 asserts person, clone and the delivering clone's clone.json id. I measured the fixer's break in an export of refs/widen/proof-team-2/last, with adopt.py::by_tool writing {\"person\": \"\", \"clone\": \"\", \"how\": how}: s32 failed at test_proof_team_delivery.py:124 (`assert by.get(\"person\")`), and test_g_checks_each_way failed at test_proof_team_leg.py:315, where the merged_by row is now failed and counted (\"S-1.01's merged_by holds person '' and clone ''\"). 2 failed. STILL WRONG: (1) No test reaches the person half of the new guard. My break `if not person or not clone_id:` -> `if not clone_id:` in team_run.py, then tests/team/test_proof_team_leg.py and tests/team/test_proof_team_run.py through the queue: 23 passed, exit 0. No forged closure plants an empty person with a real clone, and no break row stands on the guard (1.4 row 4: each check with its cause absent). (2) The TD A5 class stays in the unit's tests beside the fix. s38 (test_proof_team_delivery.py:688-692) still says `the tool's own merge names no person and no clone, and the how is gates (TD A5, as s32 asserts)`. That is false on the top, and s32 now asserts the opposite. s38 asserts `not by.get(\"clone\")` but never PT 38's `merged_by with a person`. With `assert by.get(\"person\")` added in the export, s38 1 passed, so the clause holds plain on the top. The comment of _plant_delivery (test_proof_team_run.py:956) still reads `the adoption's by-tool answer (TD A5)`.",
+  "where": "next/tests/e2e/team_run.py; next/tests/team/test_proof_team_leg.py; next/tests/team/test_proof_team_delivery.py; next/tests/team/test_proof_team_run.py"
+ },
+ {
+  "id": "widen-proof-team-2-r3-C1-1",
+  "outcome": "not-fixed",
+  "what_was_done": "The clause's world is built as asked: two feature surveys, each naming its own request, run at the barrier. The product finding widen-proof-team-2-r3-2-M2 carries its play. But the clause's test cannot pass, whatever the product does. test_proof_team_handoff.py:400 `any(status == \"active\" for _, status in winner_reqs)` unpacks the (id, status, cycle) triples that _requests_with_status returns into two names. That raises a ValueError, not the AssertionError the strict mark names, whenever the winner holds a request. So where the product honours PT 31 the test reports FAILED, never XPASS (`for _, status in [(\"CR-001\", \"active\", \"feature-1\")]` -> ValueError: too many values to unpack (expected 2)). The comment at handoff.py:390 (`the clause's world ran: each survey filed its own change request ... both on the state`) asserts nothing. No plain passing test over _race_project(feature=True) asserts the world's preconditions (K3). I played it with --runxfail in the export: it failed at handoff.py:396 `assert len(opened) == 1` (0 == 1). That is PT 31's first clause, and by the fixer's own solo measure it fails in this world even without a race (`cycles/feature-1/cycle.json belongs to cycle, held by no clone`). So `the second request is queued` is still unmeasured. The M2 record names package M5 for product files; surveys/feature.py belongs to survey-plan, package S3.",
+  "where": "next/tests/team/test_proof_team_handoff.py; rewrite/findings/sources/extra-widen-proof-team-2-r3-2.json"
+ },
+ {
+  "id": "widen-proof-team-2-r3-C1-3",
+  "outcome": "not-fixed",
+  "what_was_done": "(1) and (3) hold: the timed_out and no-output pins are gone, and the comment and the docstrings are corrected. (2) does not: the new `assert lock.exists()` in s42 and test_pt42 measures nothing. I measured it in an export of the last mark, with a probe over test_proof_team_refs._team run through the queue. local/sync.lock exists before the sync job is started (exists_before_job=True), because the lock file is never removed once a sync has made it. Right after the wait loop the flock is FREE. The job first holds the lock 0.75 s after it starts (97 of 100 samples held over 25 s). So the wait loop ends at once, and the assertion holds whether or not the job holds the lock.",
+  "where": "next/tests/team/test_proof_team_refs.py"
+ },
+ {
+  "id": "widen-proof-team-2-r3-C1-5",
+  "outcome": "not-fixed",
+  "what_was_done": "(1), (2) and (3) hold: the repeated sync line is gone, both s31 tests read _race_project, and test_n_exit_zero's docstring explains its name. (4) is half done. The Q1 test name is corrected. But the correction of the K1d sentence in outcomes/widen-proof-team-2-r3-2.json gives a false reason: `(the seventh is the dropped duplicated sync assert's twin, handoff.py:319, this round's edit (1))`. All seven K1d assertions (git diff 17f58b3b e0ff9526) test the hand pattern. In test_proof_team_delivery.py: the release packet `in`, the wave gate `in` and `not in`, and s36 `count == 0` and `not in`. In test_proof_team_refs.py: s44 and the branch recovery. The sync line is none of them.",
+  "where": "rewrite/findings/outcomes/widen-proof-team-2-r3-2.json"
+ }
+]

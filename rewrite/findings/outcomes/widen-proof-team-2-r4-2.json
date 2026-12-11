@@ -1,0 +1,104 @@
+[
+  {
+    "id": "ORCH-1761",
+    "outcome": "fixed",
+    "what_was_done": "The lost answer's family rebuilt with the tool alive: the remote's hook holds the claim's push past the take budget, the survey answers the measured `the story could not be admitted: ... timed out after 30 s` (pinned), the claim the remote accepted stands (landed by the hook and, where the aborted push took the accept with it under load, by the plant in the claims code's own shape -- said in the world's own text), nothing under unknown, the first full sync settles nothing and the claim stands (test_s04_a_lost_answer, test_the_lost_answer_world, plain); the removal at the next full sync measured NOT honoured and stands as the strict mark test_the_lost_answer_claim_removed naming widen-proof-team-2-r4-2-F6, with B's cycle opening behind the clause line; the F2-5 marks are gone. The open claim's healed removal stands as the strict mark widen-proof-team-2-r4-2-F2 (the planted standing claim measured standing after two full syncs). The kept marks re-verified at their clauses: the green test, pt31, spec-gap, the wave gate's listing, the unserved host, the branch recovery, the budget, the merge back (F1). Every remaining mark carries raises=AssertionError.",
+    "where": "next/tests/team/test_proof_team_claims.py (_lost_answer_world, _plant_claim, test_s04_a_lost_answer, test_the_lost_answer_world, test_the_lost_answer_claim_removed, test_the_open_claim_healed_record_planted); next/tests/team/test_proof_team_delivery.py; next/tests/team/test_proof_team_setups.py; next/tests/team/test_proof_team_refs.py"
+  },
+  {
+    "id": "WR-proof-team-2-2",
+    "outcome": "fixed",
+    "what_was_done": "(2) the packet read through the command that builds it (the wave survey's own row) in the primed world _primed_hand_world, plain; the verdict read from the gate's own answer's metrics after the world advanced A's integration branch (the fetch a run's driver makes -- the sync moves only the state branch, measured); test_the_clean_gate_answers_zero plain over _delivered_wave (measured code 0, no JUnit error); every direct gate call carries the walk's PATH (_gate_env); spec-gap keeps its mark at its clause. (3) the release's run opened through the product's own release survey on clone-a (the cycle claim held, asserted in test_the_teams_release_setup); the closure clause measured refused (`part baseline: ... claim_not_held`) and stands as the strict mark widen-proof-team-2-r4-2-F3. (3)(b) under widen-proof-team-2-r4-C1-3.",
+    "where": "next/tests/team/test_proof_team_delivery.py; rewrite/findings/sources/extra-widen-proof-team-2-r4-2.json"
+  },
+  {
+    "id": "WR-proof-team-2-3",
+    "outcome": "fixed",
+    "what_was_done": "(A) holds as the r4 pass left it. (B) s21 rebuilt: the team built with sync=False, the opening syncs asserted plainly (the row's first failure is the opening flush's succeed assert), B's survey of S-1.02 the refused claim (`identity`, exit 1), no claim written, the environment's identity granting flush, take (`own`, Grace) and settle. (C) each measured: s02's race forced under a hold (the loser's two pushes in the wrappers' windows), the status's measured hand shape, the next sync's hand_edits naming C's commit and author, the record's remote_head moving at that sync; s07's forced race with the claim push refused `rewritten`, A's take answering the measured own-claim refusal, the restored-head syncs after the record's own remedy reset; s09's attempted run write with no claim resurrected and the loss still named; s17's surveys read the answer's own elsewhere entries (S-1.02 held by B's clone, STORY by A's) and the claim names its person; s20's refused push with both versions and the git-floor row; s28's claim held by B after the opening sync (measured: the run's own claim record follows, the takeover's taken_from bookkeeping is the take's own answer); s36 rebuilt (the real unpushed rebase, C's push wedged, the gate attempted before the no-hand asserts; the delivered-recovery clause the strict mark widen-proof-team-2-r4-2-F5).",
+    "where": "next/tests/team/test_proof_team_{claims,setups,handoff,delivery}.py"
+  },
+  {
+    "id": "WR-proof-team-2-8",
+    "outcome": "fixed",
+    "what_was_done": "The named rows re-made so each scenario fails alone at the row's clause, and the whole table's rows verified to compile (tests/lint/test_breaks_rows_stand.py green: every row's old stands exactly once and its broken file parses): PT2-s20 the floor's comparison (`floor = \"0.0.0\"`), PT2-s27 the order key's comparison (the place no longer orders), PT2-s43 the decide's own closing sync job not run, PT2-s38 adopt's person emptied (the row's file corrected to adopt.py), PT2-s06 the delivered rung reading ready (a delivered unit offered again; s06's position and no-run asserts), PT2-s21 with s21 rebuilt at its own clauses, PT2-s35 biting s35's failing green's naming assert.",
+    "where": "next/tests/unit/proof_team_2_breaks.json; next/tests/team/test_proof_team_setups.py::test_s21_identity; next/tests/team/test_proof_team_delivery.py::test_s35_a_hand_commit_on_a_story_branch"
+  },
+  {
+    "id": "widen-proof-team-2-r2-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "ORCH-1762's world in _pt35_world (the holder's branch pushed first and asserted, C's commit on top, the survey's merge-in asserted plain: A's branch carries the commit); s35's main test asserts the failing green's failures naming the hand commit (HC-4; the row bites there); the delivery after the re-freeze measured refused (`no converged review verdict for S-1.01: failed, no_result`) and stands as the strict mark test_pt35_the_story_delivered_after_the_refreeze naming widen-proof-team-2-r4-2-F4; test_the_survey_merges_the_hand_commit_in plain; s35 passes alone under the row (measured).",
+    "where": "next/tests/team/test_proof_team_delivery.py"
+  },
+  {
+    "id": "widen-proof-team-2-r2-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "(a) the release world's run opened through the product's own release survey on clone-a (the cycle claim held, asserted); the closure clause the strict mark widen-proof-team-2-r4-2-F3 (the measured part-baseline refusal). (d) test_the_budget_world plain: `limits.stories_per_wave_run = 1` in the project's own factory.toml (the config-set form refused: `not a key that can be set`, measured), the survey answering stories_per_run 1 under `limits`, A holding one story; test_the_agent_budget_and_the_others plain beside it (B's wave survey answering the measured partial form naming clone-a); the F2-7 marks withdrawn for the plain tests the corrected read made true. (e) the unserved host's precondition in the plain test_the_unserved_host_world; the mark with raises=AssertionError.",
+    "where": "next/tests/team/test_proof_team_delivery.py; next/tests/team/test_proof_team_setups.py"
+  },
+  {
+    "id": "widen-proof-team-2-r2-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "Rewritten in the sources schema and restated by the two rounds' measures: withdrawn as product findings, naming the world each test builds (the sources file's C1-8 and C1-9 entries).",
+    "where": "rewrite/findings/sources/extra-widen-proof-team-2-r2-2.json"
+  },
+  {
+    "id": "widen-proof-team-2-r4-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The verdict read from the gate's own answer (metrics' hand_commits entries, the entry's commit) in the world where A's integration branch was advanced by the fetch a run's driver makes -- the gate measures the worktree's own head, and an unadvanced world names no hand item (measured twice, the second with `shared` as the branch remote's name); test_the_clean_gate_answers_zero plain; the direct gate calls on _gate_env; the lint's disjunction and if-hidden-assert findings of the first cut cleaned.",
+    "where": "next/tests/team/test_proof_team_delivery.py"
+  },
+  {
+    "id": "widen-proof-team-2-r4-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "s15 measures the measured sync (time.monotonic) and reports record_property('sync_seconds', ...), no bound asserted (plan D5's surface); the mark removed and the id withdrawn (no sources file held it).",
+    "where": "next/tests/team/test_proof_team_claims.py::test_s15_a_long_history"
+  },
+  {
+    "id": "widen-proof-team-2-r4-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "_primed_hand_world: the perimeter primed with a wave survey, the plain commit pushed, the hotfix's merge back landed as a two-parent merge through a pull request on the double (the helper _land_merge_back_via_pr, as s39 does), A synced, the second survey's packet read. The plain commit's listing plain (test_the_plain_hand_commit_listed, measured); the merge back's absence measured false and stands as the strict mark test_the_merge_back_is_not_counted naming widen-proof-team-2-r4-2-F1 with the play.",
+    "where": "next/tests/team/test_proof_team_delivery.py; rewrite/findings/sources/extra-widen-proof-team-2-r4-2.json"
+  },
+  {
+    "id": "widen-proof-team-2-r2-C1-7",
+    "outcome": "fixed",
+    "what_was_done": "The named entries of widen-proof-team-2-r2-2.json rewritten after this pass's last code change, each sentence read against the file and the table row it names (C1-7's own, WR-8's, C1-1's, C1-6's, WR-3's).",
+    "where": "rewrite/findings/outcomes/widen-proof-team-2-r2-2.json"
+  },
+  {
+    "id": "widen-proof-team-2-r2-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "C1-8 and C1-9 rewritten in the sources schema (severity, where, problem, proposed_resolution, packages, on_slice_path), withdrawn as product findings and naming the world each test builds.",
+    "where": "rewrite/findings/sources/extra-widen-proof-team-2-r2-2.json"
+  },
+  {
+    "id": "widen-proof-team-2-r3-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "walk.sync_lock_held added (vsdd.state.store.locked(root, 'sync.lock', wait=0.0), held on StoreBusy); s14, s42 and s43 assert it before their case -- never the file's presence; s42's inline probe is the same helper. The lint-clean form measured.",
+    "where": "next/tests/team/walk.py; next/tests/team/test_proof_team_claims.py::test_s14_a_slow_remote; next/tests/team/test_proof_team_refs.py::test_s42_a_slow_sync_job, test_s43_an_old_sync_result"
+  },
+  {
+    "id": "widen-proof-team-2-r3-C1-5",
+    "outcome": "fixed",
+    "what_was_done": "Named in the pass's record (widen-proof-team-2-r4.json, entry widen-proof-team-2-r3-C1-5): the second confirmer confirmed the r3-2 entries K1e, K1g and C1-4 and did not confirm C1-1, C1-2, C1-3 and C1-5 (read from the confirm's own findings, which re-play the worlds of C1-1's and C1-2's marks, the remaining probes of C1-3, and correct the sentence of C1-5, while no confirm finding touches K1e, K1g or C1-4). The parenthesis stands in widen-proof-team-2-r3-2.json by ruling I's `changes no other byte`; the true K1d sentence is kept in the same entry.",
+    "where": "rewrite/findings/outcomes/widen-proof-team-2-r4.json; rewrite/findings/outcomes/widen-proof-team-2-r3-2.json"
+  },
+  {
+    "id": "widen-proof-team-2-r3-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "test_g_checks_each_way's docstring reworded to the one arm the test plays: a collected run with no attempt record gets the real verdict's refusal, failed and counted, in its own text (the r4 first pass's record claimed it; this pass made the sentence true).",
+    "where": "next/tests/team/test_proof_team_leg.py::test_g_checks_each_way"
+  },
+  {
+    "id": "widen-proof-team-2-r4-C1-4",
+    "outcome": "fixed",
+    "what_was_done": "The pass's record (widen-proof-team-2-r4.json) rewritten after this pass's last code change, each sentence read against the file it names: the reworded docstring and the walk helper stand, every kept mark carries raises=AssertionError, the budget is read and set at the measured keys, the rows' files and behaviours are the rows' own, the pt35 and s39 test names are the files' own, the companion's and g:checks' docstrings stand reworded, the marks F1 to F6 stand in the pass's sources file with their plays, and the r3-2 parenthesis stands by ruling I.",
+    "where": "rewrite/findings/outcomes/widen-proof-team-2-r4.json"
+  },
+  {
+    "id": "widen-proof-team-2-r4-C1-5",
+    "outcome": "fixed",
+    "what_was_done": "Each stale text corrected: test_companion_s42's docstring (the lock HELD by the product's own `locked`), s05's comment (the take syncs before it reads, cmd_claim.py:76), s09's comment (the measured checkpoint answer with the claim staying removed), the always-true conjunct gone, the dead _gate_internal_error removed and the direct gate calls on _gate_env, the green test's except asserting that the walk's stop names green.",
+    "where": "next/tests/team/test_proof_team_{refs,claims,delivery}.py"
+  }
+]

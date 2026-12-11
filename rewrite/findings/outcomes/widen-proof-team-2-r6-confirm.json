@@ -1,0 +1,26 @@
+[
+ {
+  "id": "widen-proof-team-2-r5-C2-1",
+  "outcome": "not-fixed",
+  "what_was_done": "STOP: rewrite/findings/outcomes/widen-proof-team-2-r5-2.json is not changed by exactly the three replacements of the head's word (W5). Measured with a character diff of the file at e653558911 against the mark dfa810c67: WR-proof-team-2-2's entry holds the one replacement; ORCH-1761's entry also loses ` (measured twice: the r5 stop's play and the r5-2 play)`; WR-proof-team-2-3's entry also loses `(L7)` from the replaced head, has `the confirmer's own play measured the unit standing ..., so s06 asserts that plainly` rewritten to `s06 asserts the unit standing ... plainly`, and loses the parenthetical `(data.get('done') == the four delivered stages beside the standing position assert; the page's sentence PT 6's ... named in the comment)` and `, measured`. The pass's record (widen-proof-team-2-r6.json, entries widen-proof-team-2-r5-C2-1 and M4-record) says the file `is changed by exactly those three replacements` and that `the sentence's own factual remainder stands`: both false. BESIDE IT, part (4) of this finding: the SUPERSEDED line for widen-proof-team-2-r5.json's entry widen-proof-team-2-r4-C2-2 speaks of the unserved host's mark, while that entry's stale words are s17's `(the strict mark kept)` (test_pt17_elsewhere_listed is plain); and the r5.json entry widen-proof-team-2-r4-C1-4's `every kept mark carries raises=AssertionError (the unserved host's, ORCH-2044's, ...)`, made false by this pass (both marks left), has no superseding line.",
+  "where": "rewrite/findings/outcomes/widen-proof-team-2-r5-2.json; rewrite/findings/outcomes/widen-proof-team-2-r6.json (entries widen-proof-team-2-r5-C2-1, M4-record)"
+ },
+ {
+  "id": "widen-proof-team-2-r4-C2-2",
+  "outcome": "not-fixed",
+  "what_was_done": "Part (4) is not true of the tree: the why of the row PT2-s06-position-ready now says the break makes `the answer's done stages ... no longer the delivered rung's own` and that `its done-stages assert fail[s] at [its] own clause`. Measured in an export of the mark, s06 alone under the row's break (through the queue): 1 failed at claims.py:668, `assert 'ready' == 'delivered'`, and the failing answer's done is ['deliver', 'implement', 'review', 'tests'], the delivered rung's own: the done-stages assert would pass; the row holds by the position assert alone, as (W1) form (ii) words it. Parts (1) to (3) and the guard's removal hold. Beside it, the pass's record cites the lost answer builder's asserts at claims.py:377-378; they stand at 380-381.",
+  "where": "next/tests/unit/proof_team_2_breaks.json (PT2-s06-position-ready); rewrite/findings/outcomes/widen-proof-team-2-r6.json (entry widen-proof-team-2-r4-C2-2)"
+ },
+ {
+  "id": "WR-proof-team-2-2",
+  "outcome": "not-fixed",
+  "what_was_done": "The test stands as ruled in by ruling-r6.txt (M1) point 2 (green in the line; both commits by full id in metrics.hand_commits), and the r5-2 head is struck. But the pass's owner's entry (widen-proof-team-2-r6.json, OWNER-not-proved-clauses) lists under PT 34 `the hand:<12 hex> item word in the gate's answer` as a clause NOT PROVED, which (M1) point 2 rules is no clause of its own (an item of the verdict, T-ITEMS, that the gate's answer does not carry by the tables) and which the-ways-r5.txt's list for way (ii-a) does not hold; and widen-proof-team-2-r5-2.json's WR-proof-team-2-2 remainder still says `that clause is named NOT PROVED in the record` with no superseding line.",
+  "where": "rewrite/findings/outcomes/widen-proof-team-2-r6.json (OWNER-not-proved-clauses); rewrite/findings/outcomes/widen-proof-team-2-r5-2.json (WR-proof-team-2-2)"
+ },
+ {
+  "id": "widen-proof-team-2-r3-C1-3",
+  "outcome": "not-fixed",
+  "what_was_done": "Left for the rounds beside by ruling-r6.txt (M9), as the fixer says; the reason holds: s14, s43 and tests/team/walk.py are untouched by the pass (git diff e653558911 dfa810c67 names none of them). Nothing was to be built in this unit's pass; the entry keeps its owner.",
+  "where": "next/tests/team/test_proof_team_claims.py::test_s14_a_slow_remote; next/tests/team/test_proof_team_refs.py (s43); next/tests/team/walk.py"
+ }
+]

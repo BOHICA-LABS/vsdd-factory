@@ -21,7 +21,7 @@ NEXT = Path(__file__).resolve().parents[2]
 
 #: The leg a flagged driver call runs. ``plain`` is the base plus the sample's
 #: spike limits and the holdout fragment (D7).
-LEGS = ("plain", "boundary", "midstep", "pr", "ciwait", "gate11", "behind-flag")
+LEGS = ("plain", "boundary", "midstep", "pr", "ciwait", "gate11", "behind-flag", "team")
 
 #: The overlays the story tier's legs serve, in :func:`leg_of`'s order: the
 #: default leg runs ``story-ready``; ``behind-flag`` runs the named one
@@ -36,9 +36,30 @@ FLAGS: dict[str, tuple[str, ...]] = {
     "ciwait": ("--mode", "pr", "--kill", "ciwait"),
     "gate11": ("--slow-gate", "660"),
     "behind-flag": ("--overlay", "story-behind-flag"),
+    "team": (),
 }
 
 REMOTELY_RUN = ("pr", "ciwait")  # the legs that run against the double
+
+#: The legs whose driver is its own (proof-team-2, D9): ``tier.py`` calls the
+#: function the row names, imported at the call, and a leg with a runner is
+#: out of the default set. The value is ``module.function`` under next/.
+RUNNERS: dict[str, str] = {"team": "tests.e2e.team_run:main"}
+
+#: Minutes an attempt of a runner leg, with ``--within`` (RT 2.3 "Time"):
+#: the team run ends inside twice its session limit.
+MINUTES: dict[str, int] = {"team": 20}
+
+
+def runner(leg: str, default):
+    """The driver of one leg: the function ``RUNNERS[leg]`` names, imported
+    at the call, else the story driver the tier always ran."""
+    if leg not in RUNNERS:
+        return default
+    import importlib
+
+    module, _, name = RUNNERS[leg].partition(":")
+    return getattr(importlib.import_module(module), name)
 
 
 def leg_of(
@@ -134,7 +155,10 @@ def refusals(args, run_dir: Path) -> list[str]:
             problems.append(
                 f"these flags are no built leg: {_leg_sentence(values_of(args))}; "
                 "the built legs are "
-                + "; ".join(f"{leg} ({' '.join(FLAGS[leg])})" for leg in LEGS)
+                + "; ".join(
+                    f"{leg} ({' '.join(FLAGS[leg])})"
+                    for leg in LEGS if leg not in RUNNERS
+                )
                 + ": pass one leg's flags, or none for the default leg"
             )
     if not problems and _resumed(run_dir):

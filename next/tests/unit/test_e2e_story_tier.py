@@ -216,6 +216,8 @@ def test_flags_and_leg_of_round_trip():
     from tests.e2e import legs as legs_module
 
     for leg in legs_module.LEGS:
+        if leg in legs_module.RUNNERS:
+            continue  # U1: a runner leg rides no flag set; the tier names it
         values = legs_module._flags_values(leg)
         assert legs_module.leg_of(**legs_module.values_of(SimpleNamespace(**values))) == leg, leg
     assert legs_module.leg_of() == ""

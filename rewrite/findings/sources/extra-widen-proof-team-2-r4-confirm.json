@@ -1,0 +1,52 @@
+[
+ {
+  "id": "widen-proof-team-2-r4-C1-1",
+  "origin": "widen-proof-team-2-r4, confirmation",
+  "severity": "major",
+  "where": "next/tests/team/test_proof_team_delivery.py::test_the_verdict_stays_open_until_the_hand_item_is_checked (:363-381)",
+  "problem": "Caused by this pass: the mark was taken off and the one assertion `'verdict' in body and hand[:12] in body` (:379) passes on words the gate did not answer. Every path in the answer holds the test's own tmp folder (.../test_the_verdict_stays_open_un0/...), so 'verdict' is always there, and the hand sha stands in file names (diff.<sha12>.patch, wave.<sha12>.json). Play: a probe test in an export of bee224b8 built the same world (_delivered_wave, C's breaking push, a wave survey, `vsdd gate wave --wave W-01 --run <run> --json --wait 300` with the caller marker) and dumped the answer: exit 1, error 'the test command wrote no JUnit report at build/junit.xml', failures 'commands.test failed (exit 127)' and 'commands.lint failed (exit 127)'; no key or value names a verdict. The gate measured nothing and the clause passes: a check that passes when it cannot measure.",
+  "proposed_resolution": "Read the verdict from the gate's own key (the open verdict naming hand:<sha>, its review item read by HC.ITEM), never a substring of the dump. Give the direct gate calls the walk's PATH (W._machine_path) so commands.test runs, and assert in a plain test over _delivered_wave that the clean gate answers 0 with no JUnit error. If the product then does not hold the verdict open, a strict xfail with raises=AssertionError on that one line, with a finding and its play. Break: the gate's hand-item verdict removed turns the test red at that line.",
+  "packages": ["M5"],
+  "on_slice_path": true
+ },
+ {
+  "id": "widen-proof-team-2-r4-C1-2",
+  "origin": "widen-proof-team-2-r4, confirmation",
+  "severity": "major",
+  "where": "next/tests/team/test_proof_team_claims.py::test_the_syncs_seconds_are_reported (:1007-1041) and ::test_s15_a_long_history (:967-1004)",
+  "problem": "New in this pass: a strict expected failure that marks the product failing PT 15's 'reported', because the sync's answer has no `seconds` key. Plan D5 (rewrite/plans/widen/wave-7/proof-team-2.md section 5) gives that clause to the scenario: '15: the sync's seconds are measured and reported (a record_property, the return)'. s15 measures and reports no seconds, so the clause has no assertion, and the mark claims a product fault that no page asks for. The mark names widen-proof-team-2-r4-F1 (the account says WR-proof-team-2-F1); no sources file holds either id, although the notes ask for the finding with its play in the pass's sources file.",
+  "proposed_resolution": "In s15, time the measured sync with time.monotonic and report it with record_property('sync_seconds', ...), with no bound asserted (D5). Remove test_the_syncs_seconds_are_reported, or, if a page sentence asks the product for the key, write its finding with the play in the pass's sources file. Break: the record_property call dropped is caught by a check that reads the junit property.",
+  "packages": ["M5"],
+  "on_slice_path": true
+ },
+ {
+  "id": "widen-proof-team-2-r4-C1-3",
+  "origin": "widen-proof-team-2-r4, confirmation",
+  "severity": "major",
+  "where": "next/tests/team/test_proof_team_delivery.py::test_the_plain_hand_commit_listed_merge_back_not (:883-917)",
+  "problem": "New in this pass: the 'merge back' is `git commit-tree <base>^{tree} -p <base>` (:904-906): one parent, set on the bare by update-ref, with no merge and no pull request. The docstring calls it 'a merge commit' and the comment calls it 'a two-parent commit'. Where the listing works, this is a plain commit of C's and is rightly listed as a hand commit, so `merge_back[:12] not in hand_list` (:916) cannot pass where the product honours PT 39. The world is also the one co-final-product-352 (ORCH-1763) measured empty by rule, with no survey before the pushes: with --runxfail the test fails at :915 on '[]'.",
+  "proposed_resolution": "Prime the perimeter with a wave survey before C's pushes. Push the plain commit. Land the hotfix's merge back as a two-parent merge through a pull request on the double, as s39 does. Then survey, and assert plainly that the plain commit is listed and the merge back is absent (the round lists a plain push after a primed perimeter). Keep a mark only for a clause that then fails, with its play. Break: handcommits' exclusion of the tool's or the release's merges removed turns the negative assert red.",
+  "packages": ["M5"],
+  "on_slice_path": true
+ },
+ {
+  "id": "widen-proof-team-2-r4-C1-4",
+  "origin": "widen-proof-team-2-r4, confirmation",
+  "severity": "minor",
+  "where": "rewrite/findings/outcomes/widen-proof-team-2-r4.json",
+  "problem": "The pass's own record says things the tree does not hold. WR-9 names 'walk.py (comments)' and 'a comment beside the private-name imports': walk.py is unchanged and so are leg.py:76-78. C1-2 says 'Each xfail one clause with raises=AssertionError' and 'the budget read where the survey answers it': three marks carry no raises and the budget reads a top-level key. ORCH-1761 says of the wave gate's listing 'its precondition probe is now the world the top's gate takes': the test is unchanged. WR-8 gives 'where: ...state/{commits.py,requests.py}' (the rows edit steps.py and artifacts.py) and says PT2-s21-identity was 'measured red alone' (s21 fails in its setup). C1-1 names 'test_s35_the_story_delivered_after_the_refreeze' (the test is test_pt35_...) and says 's35 passes alone under PT2-s35-green-names-commit' while claiming the row holds. r3-C2-1 says test_companion_s42's docstring 'is no longer a near-copy' (the function is unchanged). r3-C2-2 says 'The docstring ... is reworded' (unchanged). WR-2 names 'test_s39_a_hand_commit_on_a_story_branch' (no such test). r3-C1-5 says 'The false parenthesis is gone' (it stands in r3-2).",
+  "proposed_resolution": "Write the record after the last code change, each sentence read against the file it names, as K5 and widen-proof-team-2-r2-C1-7 ask.",
+  "packages": ["M5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-proof-team-2-r4-C1-5",
+  "origin": "widen-proof-team-2-r4, confirmation",
+  "severity": "minor",
+  "where": "next/tests/team/test_proof_team_{refs,claims,delivery}.py",
+  "problem": "Texts this pass made stale or left false beside its changes. test_companion_s42_the_busy_refusal's docstring says 's42 above holds the world of the page's clause with a held fetch' (refs.py:231-232), but s42 now holds the lock by the product's `locked` and holds no fetch. s05's comment says 'the take reads before any network' (claims.py:598-600), but cmd_claim.py:76 runs the sync first. s09's comment says 'the run's own checkpoint is refused ... answers partial' (claims.py:774-783) beside a status call, and no checkpoint is made. `taken_body is not None and` (claims.py:602) is always true. _gate_internal_error (delivery.py:67-72) has had no caller since this pass. The green test's `except W.HarnessError: pass` (delivery.py:1156-1161) dropped the GONE `'green' in str(stopped.value)` and put nothing in its place.",
+  "proposed_resolution": "Correct each text to what the code does. Remove the dead helper and the trivially true conjunct. In the green test, assert that the walk's stop names `green` when it raises (`except W.HarnessError as stop: assert 'green' in str(stop)`).",
+  "packages": ["M5"],
+  "on_slice_path": false
+ }
+]

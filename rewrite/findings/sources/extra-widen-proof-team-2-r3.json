@@ -1,0 +1,18 @@
+[
+ {
+  "id": "widen-proof-team-2-r3-Q1",
+  "severity": "minor",
+  "file": "next/tests/team/test_proof_team_handoff.py",
+  "packages": ["M5"],
+  "problem": "PT 31's third clause -- the losing opening's request stands `queued` in the requests' store -- is not honoured by the top's product. Measured on the synced tree of widen-proof-team-2-r3 (the settled replay over 8955f93cbd), the losing opening of the two `vsdd checkpoint brief` calls answers exit 1, `the cycle could not open: claim_held`, and no request record stands in either clone's requests store (`.factory/requests/` holds no file on either side). The plain s31 keeps the page's first two clauses (one cycle exists, no state problem) as plain assertions; the queuing clause stands as the strict expected failure test_s31_the_second_request_queued, which fails at its own clause line.",
+  "play": "cd /Users/jmagady/dev2/vsdd-factory-units/proof-team-2/next && python3 -B /Users/jmagady/dev2/vsdd-factory/rewrite/tools/test_slot.py -- uv run --no-sync python -B -m pytest -q -p no:cacheprovider -rfX tests/team/test_proof_team_handoff.py::test_s31_two_openings (with a temporary probe raising AssertionError over both answers and both clones' requests stores, 2026-12-08): exit 1; the tool's own answers -- winner code=0 cycle=product-1 status=needs_human, loser code=1 {\"ok\": false, \"error\": \"the cycle could not open: claim_held\"}; requests a: {}; requests b: {}; cycles on the remote: product-1. Kept: the probe's output in the round's temp root (/tmp/proof-team-2.BBVXT8/probe-K1b-s31.txt)."
+ },
+ {
+  "id": "widen-proof-team-2-r3-Q2",
+  "severity": "minor",
+  "file": "next/tests/team/test_proof_team_refs.py",
+  "packages": ["M5"],
+  "problem": "PT 42's busy clause -- a survey on the clone whose own sync job holds `local/sync.lock` answers `busy` inside its 60 seconds -- is not honoured by the top's product. Measured on the synced tree of widen-proof-team-2-r3, with the hold waiting (`hold_fetches(seconds=30.0)`) and the lock present: the survey's call runs to its whole 60 s bound and is killed with no output at all (no JSON, no stdout, no stderr); past the hold, at 179.9 s, the survey answers the take budget's typed refusal (`the story could not be admitted: the take budget of 30 s is spent -- run the command again: it syncs first, and any claim the spent take pushed arrives whole with that sync`), never `busy`. The plain s42 keeps the page's other clauses as plain assertions (the survey answers nothing while the hold waits, has written nothing -- no claim of the cycle on the remote -- and afterwards the same survey starts the run); the busy clause stands as the strict expected failure test_s42_busy_inside_the_bound, which fails at its own clause line.",
+  "play": "cd /Users/jmagady/dev2/vsdd-factory-units/proof-team-2/next && python3 -B /Users/jmagady/dev2/vsdd-factory/rewrite/tools/test_slot.py -- uv run --no-sync python -B -m pytest -q -p no:cacheprovider -rfX tests/team/test_proof_team_refs.py::test_s42_a_slow_sync_job (with a temporary probe raising AssertionError over the survey's answer, taken with bound=300.0, 2026-12-08): exit 1; the tool's own answer -- S42-MEASURE took=179.9s code=1 timed_out=False data={\"ok\": false, \"error\": \"the story could not be admitted: the take budget of 30 s is spent \\u2014 run the command again: it syncs first, and any claim the spent take pushed arrives whole with that sync\", \"run_id\": \"\", ...}. With the scenario's own bound of 60 s the call is killed at the bound: timed_out=True, data={}, out='', err=''. Kept: the probe's output in the round's temp root (/tmp/proof-team-2.BBVXT8/probe-K1c-s42.txt)."
+ }
+]

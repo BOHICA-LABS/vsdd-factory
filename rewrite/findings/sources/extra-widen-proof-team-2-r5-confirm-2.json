@@ -1,0 +1,26 @@
+[
+ {
+  "id": "widen-proof-team-2-r5-C2-1",
+  "origin": "widen-proof-team-2-r5, confirmation",
+  "severity": "minor",
+  "where": "rewrite/findings/outcomes/widen-proof-team-2-r5.json; rewrite/findings/outcomes/widen-proof-team-2-r5-2.json",
+  "problem": "Caused by this pass. CLASS NOT CLOSED, ON THE RECORDS: the third confirmation in a row finds the unit's records saying what the tree does not hold. The cause is that a later pass changes the tree and patches some sentences, and the entries of the round's earlier record that it contradicts stay as written. The r5-2 pass changed pt17, s06, the scenarios' lint and s02 and left these entries of widen-proof-team-2-r5.json standing. (1) ORCH-1761: `the test is restored to its former strict mark (widen-proof-team-2-r4-2-F7) ... the (L5) change is not made`, where `... (the (L5) form restored)`; the test is plain and the mark is gone. (2) WR-proof-team-2-3: `the assertion is taken back out and the test stands as the r4 pass left it`, where `s06 restored`; s06 gained the done assert. (3) widen-proof-team-2-r4-C1-4: `s17's clause stands on the restored strict mark test_pt17_elsewhere_listed`. (4) widen-proof-team-2-r4-C2-2 (1): `(the strict mark kept)`. (5) widen-proof-team-2-r4-C2-3: `not-fixed ... nothing built for it in this round: the class stays open`, where `(untouched)`; the rule is widened and s02 is rewritten. (6) widen-proof-team-2-r4-C1-3: `the removed test was its only user`. (7) Three entries of widen-proof-team-2-r5-2.json claim rulings that do not stand: WR-proof-team-2-2 (`cured by the r5-2 levelling's own ruling (the (A1) terms and the confirmer's measurement)`), ORCH-1761 (`The ruling's question is answered by the measurement`) and WR-proof-team-2-3 (`ruled by the measurement`). The join folder holds no ruling on the three stops after ruling-r5.txt.",
+  "proposed_resolution": "Change of approach: supersede, do not patch. When a pass changes what an earlier entry of the same round says, that entry's what_was_done is replaced by one line, `superseded by <file>, entry <id>`. The new entry then says the whole current state. Apply it now to the six entries above and to the stale entries of widen-proof-team-2-r4.json (widen-proof-team-2-r4-C1-4). Strike the three ruling claims of widen-proof-team-2-r5-2.json, or replace them with the session's ruling once it is given. Before the mark, every record of the unit names only tests that exist and marks that stand. The check: list each test name and each `strict mark` sentence of the record files, and read it against the tree (`grep -n 'def <name>'` and the decorator above it).",
+  "packages": [
+   "M5"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-proof-team-2-r5-C2-2",
+  "origin": "widen-proof-team-2-r5, confirmation",
+  "severity": "minor",
+  "where": "next/tests/team/test_proof_team_leg.py",
+  "problem": "Caused by this pass (the guard built for widen-proof-team-2-r4-C2-2). test_g_docstrings_name_standing_tests measures less than its docstring says and refuses true texts. Measured in a linked copy of the mark, where one planted test function's docstring carries four texts: the guard flags (a) `test_s99_a_removed_test` (right) and (b) `test_green_names_the_hand_commit_beside_the_failure`, written as tests/unit/test_hand_commits_gates.py::test_green_names_the_hand_commit_beside_the_failure. That function exists, so a true reference to any test outside tests/team is refused. It passes (c) the stale name in possessive form, `test_the_release_packet_lists_the_hand_items's docstring` (the `'s` exemption lets any name through), and (d) a stale name in a string that is not a docstring, an xfail reason naming `test_s98_gone_in_a_reason` (only Module, ClassDef and FunctionDef docstrings and `#` comments are walked). It also walks test_proof_team_base.py and test_proof_team_tools.py, which wave-7/paths.txt:62-63 gives to proof-team-1 (co-final-product-71 holds a hunk of the first, wave-3/paths.txt:6270). An edit there by another unit can turn this unit's guard red.",
+  "proposed_resolution": "In test_g_docstrings_name_standing_tests: take `known` from every function under next/tests (tests/**/*.py), and resolve a name written after `<path>.py::` against that file. Replace the possessive exemption with a short-form rule: a word followed by `'s` must be a known name or the prefix of exactly one known name (test_pt35 -> test_pt35_the_story_delivered_after_the_refreeze). Walk every string constant of the module, the reasons of marks included. Walk the unit's own files alone (the scenario files of _SCENARIO_FILES with the leg and run modules), or name proof-team-1's two files in the plan as read by this guard. Break: the four plants above. (a) and (d) red, (b) green, and (c) red unless its name is a known prefix.",
+  "packages": [
+   "M5"
+  ],
+  "on_slice_path": false
+ }
+]

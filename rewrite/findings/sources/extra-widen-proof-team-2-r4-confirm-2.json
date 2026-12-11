@@ -1,0 +1,52 @@
+[
+ {
+  "id": "widen-proof-team-2-r4-C2-1",
+  "origin": "widen-proof-team-2-r4, confirmation",
+  "severity": "blocker",
+  "where": "next/tests/team/test_proof_team_delivery.py::test_pt35_the_story_delivered_after_the_refreeze",
+  "problem": "Caused by this pass: the unit's own test is red, so row 1 of the plan's 1.4 (`pytest tests/team`) fails. The pass removed the test's old strict mark, and the F4 mark its sources file and records describe was never applied. The round's line through the queue on the worktree read 1 failed, 2014 passed, 13 skipped, 12 xfailed, exit 1, in 1:05:42. The failure is this test. It is red again when run alone in an export of 61bc93a1 (1 failed in 20.26 s): walk.py:576, HarnessError walk_stopped `story deliver answered 1: ... no converged review verdict for S-1.01: failed, no_result`. That is a HarnessError raised inside W.to, not an AssertionError at a clause line.",
+  "proposed_resolution": "Measure the delivery in _pt35_world. If the product refuses it, wrap the delivery call so that a walk stop raises AssertionError naming the answer, as test_pt36 does. Then stand the strict mark xfail(strict=True, raises=AssertionError, reason=widen-proof-team-2-r4-2-F4 and the measured answer) on that one clause. Play it alone with --runxfail through the queue and name the line it fails at. Run the round's line again: no red in the unit's files.",
+  "packages": ["M5"],
+  "on_slice_path": true
+ },
+ {
+  "id": "widen-proof-team-2-r4-C2-2",
+  "origin": "widen-proof-team-2-r4, confirmation",
+  "severity": "minor",
+  "where": "next/tests/team/test_proof_team_setups.py; next/tests/team/test_proof_team_delivery.py; next/tests/team/test_proof_team_claims.py",
+  "problem": "Caused by this pass, in the class of widen-proof-team-2-r4-C1-5: texts beside this pass's changes are stale or false. (1) s17's comment names test_s17_elsewhere_listed; the test is test_pt17_elsewhere_listed. (2) s39's docstring and closing comment name test_the_plain_hand_commit_listed_merge_back_not and say `(expected, the finding WR-proof-team-2-r2-C1-9)`; both are gone. (3) s34's comment at delivery.py:295-299 says the packet clause is an expected failure on F2-4's internal TypeError; the test is plain. (4) _delivered_wave's docstring says a repaired product turns the gate clauses' strict marks XPASS; the verdict test is plain. (5) _lost_answer_world's docstring says the survey answers `the take budget of 30 s is spent` and that the remote holds the accepted claim. Its assert pins `timed out after 30 s`, and the claim is planted. (6) s07's docstring says A's take is refused `rewritten`; the take answers `own ... already`. (7) test_the_agent_budget_and_the_others' docstring says B's wave run takes another of the others; the test asserts B starts no run. (8) test_the_release_packet_lists_the_hand_items' docstring calls the wave survey's notice row the command that builds the packet.",
+  "proposed_resolution": "After the last code change of the next pass, correct each text so that it says what its code does. Then read every docstring and comment of a changed function against its code before the mark.",
+  "packages": ["M5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-proof-team-2-r4-C2-3",
+  "origin": "widen-proof-team-2-r4, confirmation",
+  "severity": "minor",
+  "where": "next/tests/team/test_proof_team_leg.py::test_g_scenarios_assert_clauses",
+  "problem": "Class not closed (WR-proof-team-2-3(2), the disjunction spelled as membership). The lint refuses `<x> in (<constants>)` but not `<constant> in (<expr>, <expr>)`. s02's `assert 2 in (len(a_pushes), len(b_pushes))` (claims.py:202-203) is a disjunction: either clone meets it. Measured in s02's world, the surveys' own pushes meet it with no race at all: (2, 2) before the race and (2, 2) after.",
+  "proposed_resolution": "In test_g_scenarios_assert_clauses, refuse every assert whose test is an `In` compare against a Tuple, List or Set literal of more than one element, whatever the elements are. Rewrite s02's assert as exact per-clone deltas around the race. Break: the old membership rule restored, and the lint passes over a planted `assert 2 in (a, b)`.",
+  "packages": ["M5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-proof-team-2-r4-C2-4",
+  "origin": "widen-proof-team-2-r4, confirmation",
+  "severity": "minor",
+  "where": "next/tests/team/test_proof_team_delivery.py::_gate_env; next/tests/team/walk.py::_machine_path",
+  "problem": "_gate_env, new in this pass, spreads W._machine_path to every direct `gate wave`, `gate green`, `gate red --refreeze` and `release` call. _machine_path puts Path(shutil.which('uv')).resolve().parent first on the clone's PATH. On this worker that is ~/.local/bin, the folder that also holds the person's real claude program, even when the caller's PATH links uv alone (ORCH-1028's rule for a PATH a test builds). Inside the queue the cover keeps claude from running (the stand-in log counted 0 calls and nothing was denied). Outside the queue the product commands of these scenarios would have the real claude reachable by name.",
+  "proposed_resolution": "In walk._machine_path, link the uv binary alone into a folder under the team's own temp directory and put that folder on the clone's PATH. Never put uv's resolved parent there. Add a test that the PATH it builds holds no folder containing an executable named claude.",
+  "packages": ["M5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-proof-team-2-r4-C2-5",
+  "origin": "widen-proof-team-2-r4, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_claims.py (the checkpoint's claims rows) and the story checkpoint's write; page rewrite/spec/packaging/proof-team.md scenario 9",
+  "problem": "PT 9 says that after C deletes A's claim, A's run writes nothing more to the unit [T-INCOMING, T-HOLD]. Play: a probe in an export of 61bc93a1 built s09's world: A surveys and syncs, C removes cycles/c-1/claims/story.S-1.01.json by a hand commit, and A syncs (the loss reported). It then ran A's `vsdd checkpoint story --run <run> --json` with the shipped caller marker. The checkpoint answers exit 0, status partial, sync state synced, pushed 1. A sync later the remote's state branch has moved: `cycles/c-1/units/story.S-1.01.json | 16 ++++++++++++++++`. The run whose claim was lost wrote the unit's record to the remote. The unit's s09 asserts only that no claim is written back (WR-proof-team-2-3, still open).",
+  "proposed_resolution": "Either the checkpoint, and every write of a run, refuses a unit record whose claim the sync reported lost (T-HOLD extended to a claim lost with no new holder), with a test in the package's own suite, or the page's scenario 9 sentence and T-HOLD's cell say what is measured. The orchestrating session decides which, as it did for co-final-product-353's remainder. Meanwhile the team proof's s09 stands this clause as a strict expected failure naming this id.",
+  "packages": ["M2"],
+  "on_slice_path": false
+ }
+]

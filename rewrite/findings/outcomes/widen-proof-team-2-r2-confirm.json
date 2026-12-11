@@ -1,0 +1,44 @@
+[
+  {
+    "id": "WR-proof-team-2-1",
+    "outcome": "not-fixed",
+    "what_was_done": "The branch-moved retry and the closing stop now have tests in g:walk_to (a synthetic first deliver reply; a starved W.tracked) and break rows PT2-g-deliver-moved and PT2-g-deliver-stop. Still wrong: the ruling's (J4) reading 'by its key and not by a word anywhere in the reply' has no test. In a scratch tree of 3eed88af with walk._branch_moved reading `\"moved\" in json.dumps(data)`, tests/team/test_proof_team_leg.py::test_g_walk_to passes (1 passed in 60.86s). The outcome entry of widen-proof-team-2-r2.json describes a declined story-branch push, two story-branch pushes asserted and declined state pushes; the test does none of these.",
+    "where": "next/tests/team/walk.py (_branch_moved); next/tests/team/test_proof_team_leg.py::test_g_walk_to"
+  },
+  {
+    "id": "WR-proof-team-2-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts (1) s23 and (4) s43 are fixed. For s43: with cmd_decide's closing sync taken out in a scratch tree, the decide answers unpublished and s43 fails at refs.py:256. Still wrong: (2) s34's packet clause was deleted together with the `vsdd export` call, and it is neither asserted nor a strict xfail. 'The verdict stays open until hand:<sha> is checked' and 'spec-gap opens' are asserted nowhere. (3) s39: test_the_teams_release_closure_records_the_merge_back fails at its own builder (delivery.py:656, release_cmd_project.approve -> StoreRefused 'what release@c-1 approves has changed since it was opened') and never reaches its clause. The main test's 'not counted as a hand commit' check reads a wave-survey hand_commits that is empty for every hand commit in this world: a control commit that C pushed to main in the same test is not listed either (hand_commits [], measured). The merge back is still the test's own commit-tree, update-ref and control.force.",
+    "where": "next/tests/team/test_proof_team_delivery.py (s34, s39)"
+  },
+  {
+    "id": "WR-proof-team-2-3",
+    "outcome": "not-fixed",
+    "what_was_done": "Class not closed. The `!= 2` sites, the state tuples and the windows are fixed, and the skip lint takes only ORCH-133. Still wrong: 16 refusals are asserted as `code != 0`, which also accepts a crash. `!=` against a state string is still used (claims.py:219, :222). Several clauses are asserted the wrong way round, or the test performs them itself: s04 asserts that the claim stands, s35 asserts that green passes, s32 releases the left claims itself (a probe shows the loop runs), s29 asserts live_run, s28 plays a person's take, and s44 makes its own forced push. Many clauses have no assertion at all. s25 does not play PT 25, and s26's 'record alone' check is vacuous. The full list is in this confirmation's still_open entry.",
+    "where": "next/tests/team/test_proof_team_{claims,setups,decisions,handoff,delivery,refs}.py"
+  },
+  {
+    "id": "WR-proof-team-2-5",
+    "outcome": "not-fixed",
+    "what_was_done": "Part (1) is fixed: the missing origin driver now gives a counted, failed row. Part (2) is not: a tool merge is checked only against 'a clone of the team' (`holder_tool in ids.values()`, team_run.py:633), not against the story's own clone. team_run.py:9 sets the map: A runs S-1.01 and B runs S-1.02. A run in which clone a's id holds both claims passes. The tie is asserted only by g:checks itself, so no break of the check fails.",
+    "where": "next/tests/e2e/team_run.py::_check_merged_by"
+  },
+  {
+    "id": "WR-proof-team-2-8",
+    "outcome": "not-fixed",
+    "what_was_done": "(J3) is not met. (1) 17 scenario rows still respell a word or rename a function: s02, s06, s07, s09, s15, s17, s20, s21, s26, s27, s29, s32, s36, s38, s43, s39 (the tag echo) and s44 (the remedy text). (3) Each of these scenarios, run alone in a scratch tree of 3eed88af, passes under its own row's break: s30 (1 passed in 9.72s), s35 (21.97s), s37 (15.51s), s34 (29.22s). (4) PT2-s14-live-record still ends at setup (1 error in 0.12s, AttributeError at tests/conftest.py:275). PT2-s36 is a SyntaxError (gates/gate_contracts.py:32, 1 error in 0.16s). The tool counts both as held.",
+    "where": "next/tests/unit/proof_team_2_breaks.json"
+  },
+  {
+    "id": "WR-proof-team-2-9",
+    "outcome": "not-fixed",
+    "what_was_done": "walk.caller and walk.POSITIONS were renamed to _caller and _POSITIONS. W._caller is still the scenarios' interface: 16 call sites in five other files import this underscore name of the module, so in effect walk.py adds the same names beside part 1's.",
+    "where": "next/tests/team/walk.py::_caller and its 16 importers"
+  },
+  {
+    "id": "WR-proof-team-2-C2-1",
+    "outcome": "not-fixed",
+    "what_was_done": "The final read of the remote after the last sync was added, but no test fails without it. With that block made `if False:` in a scratch tree, test_g_walk_to passes (1 passed in 62.90s). PT2-g-deliver-stop removes the closing raise, not the final read, although the outcome record says otherwise.",
+    "where": "next/tests/team/walk.py::_deliver (the final read)"
+  }
+]

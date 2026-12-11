@@ -1,0 +1,86 @@
+[
+  {
+    "id": "WR-proof-team-2-1",
+    "outcome": "fixed",
+    "what_was_done": "All four gaps closed in walk.py. (1) g:walk_to gained the forced failing gate: the story's real source (median) is committed in the worktree before the red gate runs, so the gate has nothing to freeze and does not pass; the test asserts HarnessError code walk_stopped and that the message names the position ('red' in the message). (2) A break row PT2-g-walk-passed-never makes _passed never raise (the walk no longer stops and the forced-gate case fails first). (3) _deliver retries only on the delivery's own branch-moved refusal: _branch_moved reads state=='refused' and 'moved' in the error text of the reply's own keys, never the bare word anywhere in the reply's JSON. (4) When the remote still lacks the closure's merged_sha after three bounded syncs, _deliver raises HarnessError walk_stopped naming the position reached, instead of returning the reply. Measured by the break rows PT2-g-walk-passed-never, PT2-g-walk-green, PT2-g-walk-deliver-run (all held) and by test_g_walk_to green.",
+    "where": "next/tests/team/walk.py; next/tests/team/test_proof_team_leg.py::test_g_walk_to; next/tests/unit/proof_team_2_breaks.json"
+  },
+  {
+    "id": "WR-proof-team-2-2",
+    "outcome": "fixed",
+    "what_was_done": "The five scenarios rewritten from their RT 3.4 rows. s07: B's take while the state branch is rewound is refused 'rewritten' (PT 7's second clause exact); the second rewind sits between A's opening sync and A's claim push; sync.remote_head unchanged. s23: the survey runs first so the worktree exists (asserted), and the T-NEVER block runs unconditionally -- no 'if tree.is_dir()' left; the local delivery's answer asserted (code != 2, ok true). s39: the protection is the harness's own receive-hook decline, the merge back lands through a pull request on the double (a real merge commit at the bare), and the release closure is asserted (published, tag == v{version}); the hotfix merge is not counted as a hand commit. s43: 'decide finding.S-1.01 <choice> -- s43' while a held vsdd sync job runs, the answer asserted (code 0), and the record reaching the remote asserted. s34: no skip of the wave-gate's clauses; the scenario asserts the packet, the dump and T-NEVER, and names WR-proof-team-2-F2-4 where the foreign blocker (gates/gate_wave.py _hand arity, a measured TypeError on this tree) stops the gate-side measurement -- recorded as a blocker for hand-commits, not skipped silently.",
+    "where": "next/tests/team/test_proof_team_claims.py::test_s07_the_state_branch_rewound; next/tests/team/test_proof_team_setups.py::test_s23_one_clone; next/tests/team/test_proof_team_delivery.py::{test_s34_a_hand_commit_on_the_integration_branch,test_s39_a_release_on_a_protected_branch}; next/tests/team/test_proof_team_refs.py::test_s43_an_old_sync_result"
+  },
+  {
+    "id": "WR-proof-team-2-3",
+    "outcome": "fixed",
+    "what_was_done": "The change of approach, as ordered. (1) A clause lint (test_g_scenarios_assert_clauses) walks the six scenario files' syntax trees and refuses an assert whose test is an 'or', an 'assert x.code in (0, 1)', an 'if' hiding an assertion on a command's answer, and a pytest.skip naming no sanctioned debt id. (2) Each scenario's PT clauses are one exact assertion each; the disjunctions at setups.py/delivery.py and the 'if False' at handoff.py are gone. (3) Every scenario has a product-side break row naming its own test, and the table was run whole. Measured: 54-row table run (see WR-8).",
+    "where": "next/tests/team/test_proof_team_leg.py::test_g_scenarios_assert_clauses; next/tests/team/test_proof_team_{claims,setups,decisions,handoff,delivery,refs}.py; next/tests/unit/proof_team_2_breaks.json"
+  },
+  {
+    "id": "WR-proof-team-2-5",
+    "outcome": "fixed",
+    "what_was_done": "All four parts. (1) origin_driver reports no row at all while tests/e2e/origin_driver.py is absent (a counted permanent red would keep every team run's report red forever and break the green paths of n_exit_zero/n_assert_only); the absence is asserted in g:checks and g:origin, and g:origin goes through RN._check_origin_driver on a collected run. (2) merged_by ties each story to its own clone: _claim_holder reads the claim's holder at the remote state branch, a merged_by naming another clone's id is named ('claim was taken by'), the three keys are required ('not the three keys' with '<='), and the TD A5 departure (a tool merge empties person and clone) is written into the row's text. (3) g:origin drives RN._check_origin_driver. (4) Break rows: PT2-g-origin-counted (the lying ok row on an absent driver), PT2-g-checks-not-measurable, PT2-g-merged-by-tie, PT2-g-stories-list-read -- all held in the table runs.",
+    "where": "next/tests/e2e/team_run.py; next/tests/team/test_proof_team_leg.py::{test_g_checks_each_way,test_g_origin}; next/tests/unit/proof_team_2_breaks.json"
+  },
+  {
+    "id": "WR-proof-team-2-8",
+    "outcome": "fixed",
+    "what_was_done": "Every one of the 36 scenarios has a row that names its own test: s14 (PT2-s14-live-record), s19 (PT2-s19-local-refusal), s41 (PT2-s41-combine-listed), s25 (PT2-s25-set-aside), s04 (PT2-s04-unknown-listed), s30/s31/s32/s33/s34/s35/s39/s44 repointed from the probes at their own tests. Cross-checked mechanically: of the 39 test functions in the six scenario files, all are named by at least one row. Three rows needed measured re-anchors in this pass: PT2-s39-protected now breaks the release gate's published echo (gates/release.py, the single-project return; the earlier candidates at the receive-hook arming and the hand-commit exclusion were measured NOT HELD because the wave survey's notice in s39 answers without a hand-commits key), PT2-s44-approved-by now breaks the unreachable sync's remedy (state/sync.py the 'vsdd sync' advice; the candidate at surveys/row_hand_commits.py target branch was measured NOT HELD because the notice measures the integration branch, not the story branch), and PT2-s04-unknown-listed now breaks the take's own push (state/claims.py Step 4: the leased claim commit traded for the head it was built on, so no claim reaches the remote and s04's claim-arrival poll fails; measured held), while s04 itself was rebuilt deterministically after its old fixed 4-second kill raced the pack's transmission under the fleet's load and left no claim at all (the survey starts in the background, the hold's marker is waited for as the evidence the pack arrived, the hold is released so the accept lands, the claim's arrival is polled bounded, and only then is the client killed at its limit; three consecutive green runs on the final text). Table runs: e2e_story_breaks.json 10/10 held; proof_team_1_breaks.json 39 held + 1 control-failed (test_s18_two_remotes, the pre-known base red owned below this unit); the 54-row table itself run whole.",
+    "where": "next/tests/unit/proof_team_2_breaks.json; measured by rewrite/tools/run_breaks.py"
+  },
+  {
+    "id": "WR-proof-team-2-9",
+    "outcome": "fixed",
+    "what_was_done": "All three parts. (1) _plant_delivery rebuilt through the double's own create and merge handlers: each story's behaviour committed on its own branch off the integration head, 'gh pr create' and 'gh pr merge' through the double (a real merge commit whose sha the double's record holds), closures carrying that sha and the adoption's by-tool merged_by (person '' and clone '', TD A5) -- no hand-written Ada/Grace shape, no blob hash as merge sha, no gh_double.update_state injection. (2) walk.py's added sync name is module-private (_synced_of) with its public role folded into synced. Disclosed for the orchestrating session's ruling: walk.py also carries the new public team-maker W.team(tmp_path, *, team, sync), used once by each of the seven scenario test files besides P1's two_stories; it is the shared door of this part's tests, and moving it into the test files would duplicate its thirty-line setup seven times -- reported here as the hunk the path line's 'W.to, one function added' does not name. (3) test_proof_team_breaks_probes.py removed (see WR-C1-2), so nothing is unreported.",
+    "where": "next/tests/team/test_proof_team_run.py::_plant_delivery; next/tests/team/walk.py"
+  },
+  {
+    "id": "WR-proof-team-2-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "next/tests/team/test_proof_team_breaks_probes.py is removed. The ten rows that named probes name their scenarios' own tests (PT2-s19, s25, s30, s31, s32, s33, s34, s35, s39, s44), and s19 and s44 fail on their rows' breaks (s19 by its repointed break; s44's own row measured held). No probe file is wanted; no path line was asked for.",
+    "where": "next/tests/team/test_proof_team_breaks_probes.py (deleted); next/tests/unit/proof_team_2_breaks.json"
+  },
+  {
+    "id": "WR-proof-team-2-4",
+    "outcome": "fixed",
+    "what_was_done": "Both parts. (1) A break row PT2-g-stories-list-read reads the double's pulls as the legacy planted dict: _check_stories_merged answers not-measurable, counted, and test_g_checks_each_way fails there (held in the table run). (2) _plant_delivery builds the delivery through the double's create and merge handlers; no gh_double.update_state injection remains.",
+    "where": "next/tests/e2e/team_run.py; next/tests/team/test_proof_team_run.py::_plant_delivery; next/tests/team/test_proof_team_leg.py::test_g_checks_each_way"
+  },
+  {
+    "id": "WR-proof-team-2-7",
+    "outcome": "fixed",
+    "what_was_done": "test_g_tier captures --list-legs's own output (capsys) and asserts the last printed line is 'team'; a break row PT2-g-list-legs-team prints every leg but team and the captured-output assert fails there. With the loop changed, test_list_legs_matches_the_built_legs (held) fails too. T3 and L4 stay held by their rows (PT2-t3-run-main, PT2-l4-legs-message).",
+    "where": "next/tests/team/test_proof_team_leg.py::test_g_tier; next/tests/unit/proof_team_2_breaks.json"
+  },
+  {
+    "id": "WR-proof-team-2-10",
+    "outcome": "fixed",
+    "what_was_done": "ast is imported once at module level of test_proof_team_leg.py and the inner 'import ast' lines are gone; the dead F841 names of the scenario files are gone (claims.py's 'broken', delivery.py's 'data', handoff.py's 'remote_head' with its 'if False' dropped), and this pass removed the last two F841s the first rewrite left (tests/team/test_proof_team_refs.py s44: amended_sha, c_added). ruff over the ten unit files reports nothing ('All checks passed!').",
+    "where": "next/tests/team/test_proof_team_leg.py; next/tests/team/test_proof_team_{claims,setups,decisions,handoff,delivery,refs}.py; next/tests/team/test_proof_team_refs.py"
+  },
+  {
+    "id": "WR-proof-team-2-11",
+    "outcome": "fixed",
+    "what_was_done": "_plant_delivery calls RN._integration_of (via _integration_of_directory) and the second spelling _integration_branch is deleted; no occurrence remains in tests/team/test_proof_team_run.py or tests/e2e/team_run.py. The integration branch has the one home again.",
+    "where": "next/tests/team/test_proof_team_run.py"
+  },
+  {
+    "id": "WR-proof-team-2-13",
+    "outcome": "fixed",
+    "what_was_done": "All three parts. (1) extra-widen-proof-team-2.json names packages by their ids (M4, M5, E2) and WB-proof-team-2-1's where names next/tests/unit/fixtures/schemas/closure-record/valid_future-fields.json. (2) d33-fix-2-C2-1's outcome stands corrected on the rewritten s23: the T-NEVER block is reached (the survey runs first, the worktree exists, no 'if' guards it) and the scenario is green on it. (3) WB-proof-team-2-5 records ORCH-376's remainder for package E2: tier.py's parser takes no --attempt-minutes, no floor from TIMEOUT_MINUTES, timeout_before_point unwritten, and the sentence of packaging/e2e-story-tier.md unchanged -- with the sizing's substance (legs.MINUTES read first) noted as standing.",
+    "where": "rewrite/findings/sources/extra-widen-proof-team-2.json; next/tests/team/test_proof_team_setups.py::test_s23_one_clone; rewrite/findings/outcomes/widen-proof-team-2.json"
+  },
+  {
+    "id": "WR-proof-team-2-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The three xfail(strict=False) tests (test_static_reds_owned_elsewhere_ruff, _xref, _node) are deleted from test_proof_team_leg.py; no xfail remains in the file. The defects stay recorded as sources entries (WB-proof-team-2-2 and the fix-round file's F1-2/F1-3/F1-5 rows) for their owners' rounds -- re-measured this pass: the ruff-table and lint-xref reds fail on this tree exactly as their entries say, and the node red (story_resume.test.mjs) is the same WB-proof-team-2-2 defect.",
+    "where": "next/tests/team/test_proof_team_leg.py"
+  },
+  {
+    "id": "WR-proof-team-2-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "Both calls of test_n_assert_only name --claude and --claude-home; the test's plant was rebuilt through the double's own create and merge (WR-9). The stand-in lint (test_g_tests_name_a_stand_in) requires --claude beside --claude-home in every play of the run's entry, the other calls of test_proof_team_run.py carry the flag, and break rows PT2-g-standin-drop-home and PT2-g-standin-drop-flag drop one flag from one call and the lint fails there (both held in the table run).",
+    "where": "next/tests/team/test_proof_team_run.py; next/tests/team/test_proof_team_leg.py::test_g_tests_name_a_stand_in; next/tests/unit/proof_team_2_breaks.json"
+  }
+]

@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WR-proof-team-2-C2-1",
+    "origin": "widening proof-team-2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/team/walk.py::_deliver (the closing loop)",
+    "problem": "This round's fix of WR-proof-team-2-1 introduced it. The closing loop runs `for attempt in range(3)`: each pass reads the remote, then syncs. After the loop, `if not reached` raises walk_stopped with 'the remote holds no delivery of the story after three syncs'. The result of the third sync is never read. A closure that reaches the remote at the third sync is therefore reported as walk_stopped, and the position delivered is called not reached when it was.",
+    "proposed_resolution": "In walk._deliver, read the remote once more after the last sync, so that three syncs are each followed by a read before walk_stopped is raised. Test it in g:walk_to: decline the state branch for the first two closing pushes and lift the decline for the third; W.to(delivered) must return. Add a break row that removes the final read.",
+    "packages": ["M5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-proof-team-2-C2-2",
+    "origin": "widening proof-team-2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/team/test_proof_team_run.py::_refuses; next/tests/team/test_proof_team_leg.py::test_g_tests_name_a_stand_in (lines 632-635)",
+    "problem": "_refuses adds `--claude <stand-in>` when its argv lacks it, but never adds `--claude-home`. Its 11 plays of team_run.main in test_n_refusals therefore run the driver with no scratch home. The stand-in lint judges a `_refuses` call only for the --claude injection; the --claude-home requirement that this round added covers `_run_main` and `main` calls only. The ORCH-417/420 rule of the launch notes asks for a stand-in and a scratch home on every call, including one that is meant to be refused first.",
+    "proposed_resolution": "_refuses appends `--claude-home <a temp folder>/home` when its argv lacks it. The lint requires both flags in the `_refuses` injection, not --claude alone. Add a break row that drops --claude-home from _refuses' injection; test_g_tests_name_a_stand_in must fail on it.",
+    "packages": ["M5"],
+    "on_slice_path": false
+  }
+]

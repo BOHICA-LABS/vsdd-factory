@@ -470,10 +470,12 @@ def test_refusals(tmp_path, monkeypatch, capsys):
 
 
 def test_matrix_carries_the_leg():
-    """C4: the story job's matrix lists every built leg, ``behind-flag``
-    among them, and stays one row a leg -- what `tier.py --list-legs`
+    """C4: the story job's matrix lists every built leg, ``behind-flag`` and
+    ``team`` among them, and stays one row a leg -- what `tier.py --list-legs`
     prints. Other jobs carry their own matrices; the story job's is the one
-    that reads the built legs."""
+    that reads the built legs. The two pins below hold all eight names in
+    their order: the last two places (``behind-flag``, then ``team``, the leg
+    the team proof added) and the first six."""
     workflow = Path(__file__).resolve().parents[2] / ".github" / "workflows" / "e2e.yml"
     lines = [
         one.strip() for one in workflow.read_text(encoding="utf-8").splitlines()
@@ -486,8 +488,8 @@ def test_matrix_carries_the_leg():
     assert [one for one in matrices if "behind-flag" in one] == [list(legs.LEGS)], (
         matrices, legs.LEGS)
     story_matrix = [one for one in matrices if "behind-flag" in one][0]
-    assert story_matrix[-1] == "behind-flag"
-    assert story_matrix[: len(legs.LEGS) - 1] == [
+    assert story_matrix[-2:] == ["behind-flag", "team"]
+    assert story_matrix[: len(legs.LEGS) - 2] == [
         "plain", "boundary", "midstep", "pr", "ciwait", "gate11",
     ]
 

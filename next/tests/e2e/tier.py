@@ -6,13 +6,17 @@ e2e-story.md 3.6, D1; RE 3.4).
         [--legs a,b] [--out DIR] [--within MINUTES] [--list-legs] \\
         [--tier T] [--claude BIN] [--claude-home H]
 
-A leg is one :func:`tests.e2e.run.main` call in ``<out>/<leg>-1``; exit 1
-runs it once more in ``<leg>-2``; exit 2 is not retried. With ``--within
-M`` each call gets ``--timeout`` -- 12 minutes an attempt, 24 for
-``gate11``, whose gate sleeps eleven -- and a second try starts only when
-the time left covers two attempts; otherwise the leg fails, ``cause:
-no_time``. The tier never resumes a killed run: a leg whose record names a
-free lock is picked up by running the leg once more.
+A leg is one call of its driver in ``<out>/<leg>-1`` -- the story run of
+:func:`tests.e2e.run.main`, or the function ``legs.RUNNERS`` names for the
+leg (``team``), imported at the call. Exit 1 runs it once more in
+``<leg>-2``; exit 2 is not retried. With ``--within M`` each call gets
+``--timeout`` -- ``legs.MINUTES`` for a runner leg, otherwise 12 minutes an
+attempt and 24 for ``gate11``, whose gate sleeps eleven -- and a second try
+starts only when the time left covers two attempts; otherwise the leg
+fails, ``cause: no_time``. With no ``--legs`` the tier runs the legs that
+have no runner (D9): a runner leg is named, as the matrix names it. The
+tier never resumes a killed run: a leg whose record names a free lock is
+picked up by running the leg once more.
 
 ``<out>/tier.json`` is rewritten atomically after each leg:
 ``{ok, tier, legs: [{leg, ok, tries: [...)}], totals}``. Exit 0 when every
@@ -106,7 +110,7 @@ def _parse(argv: list[str] | None) -> argparse.Namespace:
 
 def _legs_requested(args) -> list[str] | None:
     if not args.legs:
-        return list(legs.LEGS)
+        return [leg for leg in legs.LEGS if leg not in legs.RUNNERS]  # T1, D9
     wanted = [one.strip() for one in args.legs.split(",") if one.strip()]
     for leg in wanted:
         if leg not in legs.LEGS:
@@ -125,7 +129,9 @@ def _run_leg(args, out: Path, leg: str, started: float) -> dict:
     """One leg: a first try, and one more when the first failed but was not
     refused and the time left covers two attempts (RE 3.4)."""
     tries: list[dict] = []
-    attempt_minutes = GATE_ATTEMPT_MINUTES if leg == "gate11" else ATTEMPT_MINUTES
+    attempt_minutes = legs.MINUTES.get(
+        leg, GATE_ATTEMPT_MINUTES if leg == "gate11" else ATTEMPT_MINUTES
+    )
     for number in (1, 2):
         directory = out / f"{leg}-{number}"
         if number == 2 and tries and tries[0]["exit"] == 2:
@@ -150,7 +156,19 @@ def _run_leg(args, out: Path, leg: str, started: float) -> dict:
         if args.claude_home:
             argv += ["--claude-home", args.claude_home]
         began = time.monotonic()
-        code = run_main(argv)
+        try:
+            driver = legs.runner(leg, run_main)
+        except (ImportError, AttributeError) as exc:
+            # 5.1: a runner whose module does not import, or whose module
+            # names no such function, is the tier's own failure of that
+            # leg, exit 1, the import error in the record
+            tries.append({
+                "dir": str(directory), "exit": 1, "failed": [str(exc)],
+                "cause": "import", "cost_usd": 0.0, "agent_starts": 0,
+                "seconds": round(time.monotonic() - began, 1),
+            })
+            return {"leg": leg, "ok": False, "tries": tries}
+        code = driver(argv)
         seconds = round(time.monotonic() - began, 1)
         measured = _measures(directory, seconds)
         tries.append({

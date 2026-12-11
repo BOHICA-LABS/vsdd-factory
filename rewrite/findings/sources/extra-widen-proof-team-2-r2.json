@@ -1,0 +1,86 @@
+[
+ {
+  "id": "WR-proof-team-2-F2-5",
+  "origin": "widening proof-team-2, round r2 (the fixer)",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py (the lost answer's listing) against spec proof-team.md PT 4",
+  "problem": "PT 4 says of the lost answer: 'No run starts and the commit is listed as unknown; with the remote back, the next sync finds the claim accepted, lists the commit under `settled`, and removes the claim, since nothing was begun under it'. Measured on this round's tree: the offline clone record's `sync` holds no unknown listing (its `unknown` key is present and empty while the remote is out of reach), the next sync's answer carries `settled: []` -- the accepted claim's commit is listed neither under `unknown` nor under `settled` -- and the sync removes no claim: the claim of the accepted answer stands the holder's own after the settled sync. The product does not do what the page says. The clauses stand in test_the_lost_answer_listed as a strict expected failure (pytest.mark.xfail(strict=True), reason this id); the scenario's other clauses (no run starts on the offline record, the claim's persistence with its holder, B's next survey) are plain assertions in test_s04_a_lost_answer and pass.",
+  "play": "the survey's kill at the held push (hold on refs/heads/factory-artifacts, the survey killed at its limit after the claim's accept); `vsdd status --json` on the offline clone answers sync.state 'unreachable' with sync.unknown []; the next `vsdd sync --json` answers state 'synced' with settled [] and the claim of story.S-1.01 standing on the remote. Measured in the r2 round's claims-file line, 2026-12-07.",
+  "packages": [
+   "M5"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-proof-team-2-F2-6",
+  "origin": "widening proof-team-2, round r2 (the fixer)",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py (the release's cycle admissions) against spec proof-team.md PT 39",
+  "problem": "PT 39 says the merge of the hotfix branch back 'lands through a pull request, is recorded in the release closure'. The scenario s39 as built runs `vsdd release` on a separate release world, whose merge back is the test's own plumbing; the round's attempt to run the release on the team's own clone so the product records the merge back in the team's release closure answers a refusal -- the overlay's open story cycle admits no release (the release needs its own cycle kind and route), so no product command records the merge back in the team's release closure. The clause stands in test_s39_the_teams_release_closure_records_the_merge_back as a strict expected failure (pytest.mark.xfail(strict=True), reason this id).",
+  "play": "on the team's own clone: release files committed, config_release set, the release decision opened and approved through the release builders, `vsdd release --run <release run> --wait 240 --json` answered on the overlay's open cycle; the closure's landed entry carries no pull request and the merge back is not recorded. Measured in the r2 round's delivery-file line, 2026-12-07.",
+  "packages": [
+   "M5"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-proof-team-2-F2-7",
+  "origin": "widening proof-team-2, round r2 (the fixer)",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/wave.py (the wave run's claim under the agent budget) against spec proof-team.md PT 33",
+  "problem": "PT 33 says: 'with the agent budget set so that one story fits, A claims one and starts that one' and 'A's wave run claims two and B takes the others'. Measured on this round's tree: after A's first wave run ends and `limits.agents_per_run` is set to 2, A's next wave survey opens a run that claims no story at all (the claims store holds no story claim of the run), and B's own wave survey claims none of the others -- each wave run after the first claims nothing, so the taking of the others never happens. The product does not do what the page says. The clauses stand in test_s33_the_agent_budget_and_the_others as a strict expected failure (pytest.mark.xfail(strict=True), reason this id); the scenario's measured clauses (the limit of two, the partial answer naming the holder, the gate measured) are plain assertions in test_s33_a_wave_on_a_team and pass.",
+  "play": "the first wave survey claims two (the limit of two); `vsdd checkpoint wave --run <run>`; `vsdd config set limits.agents_per_run 2`; the second wave survey answers run_id, and the claims store reads [] after its sync; B's wave survey answers run_id with no story claims either. Measured in the r2 round's delivery-file line, 2026-12-07.",
+  "packages": [
+   "M5"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-proof-team-2-F2-4",
+  "origin": "widening proof-team-2, round r2 (carried from the build run's confirm)",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (the hand listing's arity) against spec proof-team.md PT 34",
+  "problem": "Unchanged by this round (no product file moves): on a wave whose stories are delivered, the wave gate answers its own internal TypeError (the _hand arity) instead of listing the hand items. The gate-dependent clauses of PT 34 (the listing of the hand items, the failure on the new failure, the fix unit that names them) stand in test_s34_the_wave_gate_lists_the_hand_items as a strict expected failure (pytest.mark.xfail(strict=True), reason this id); the scenario's other clauses (the commits on the branch, the wave.js prompt naming each item with its patch) are plain assertions in test_s34_a_hand_commit_on_the_integration_branch and pass with the skips removed.",
+  "play": "`vsdd gate wave --wave W-01 --run <wave run> --json` on a delivered wave answers an internal TypeError in its error text; the pre-delivery gate answers measured (code 1, ok true, 'stories not yet delivered'), so the defect is reached past the delivered stories' checks. Measured in the r2 round's delivery-file line, 2026-12-07.",
+  "packages": [
+   "M5"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-proof-team-2-F2-8",
+  "origin": "widening proof-team-2, round r2 (the fixer)",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (the green measure's frozen set) against spec proof-team.md PT 35",
+  "problem": "PT 35 says 'green fails naming the test and the commit' after C changes a frozen test on A's story branch. Measured on this round's tree: the green gate measures the frozen set as the red gate recorded it, so C's change to a frozen test fails no green -- the gate passes at the merged head, and no answer of the gate names the changed test or the hand commit. HC-4's naming (gatelib._hand_beside) is reached beside a failed green result, and no green failure can be produced by a changed frozen test. The clause stands in test_s35_green_fails_naming_the_test as a strict expected failure (pytest.mark.xfail(strict=True), reason this id); the scenario's other clauses (the merge under its own id and the recording, the re-freeze by the test-writer, the delivery) are plain assertions in test_s35_a_hand_commit_on_a_story_branch and pass.",
+  "play": "C's commit changes tests/test_median.py on the story branch; A's survey merges it in; `vsdd gate green --json` answers code 0, passed true, failures [] -- the frozen set measured is the red gate's record, not the tree's tests. Measured in the r2 round's delivery-file lines, 2026-12-07.",
+  "packages": [
+   "M5"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-proof-team-2-F2-9",
+  "origin": "widening proof-team-2, round r2 (the fixer)",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py (the adoption's branch recovery) against spec proof-team.md PT 44",
+  "problem": "PT 44 says: 'With a rebase the remote never took and a commit of C on the old head, A's branch is put back, takes C's commit in, and holds each of A's commits once.' Measured on this round's tree: with the amended line and C's commit on the old head, the delivery books its intent and answers without a merged_sha, and its second delivery -- the adoption the queued answer's remedy names -- crashes: `the job crashed: AttributeError: 'PosixPath' object has no attribute 'git'` (jobs/<id>.log). The branch recovery the paragraph describes is performed by no product command. The clause stands in test_s44_the_branch_recovery as a strict expected failure (pytest.mark.xfail(strict=True), reason this id); the scenario's other clauses (the accepted forced push under the outlasting hook, no hand commit recorded, the unreachable remote and its remedy) are plain assertions in test_s44_a_lost_answer_on_a_story_branch and pass.",
+  "play": "the forced push accepted under the outlasting hook; the amend the remote never took; C's commit on the old head by plumbing; A's survey opens the run; `vsdd story deliver` answers its intent without a merged_sha; the second `vsdd story deliver` answers code 1 with 'the job crashed: AttributeError: ...' and the job's log named. Measured in the r2 round's refs-file line, 2026-12-07.",
+  "packages": [
+   "M5"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-proof-team-2-F2-10",
+  "origin": "widening proof-team-2, round r2 (the fixer)",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/host (the unserved-host row's surface) against spec proof-team.md PT 19",
+  "problem": "PT 19 refuses team use on 'with a host the delivery double says it cannot serve'. Measured on this round's tree: with the integration branch's remote address re-pointed at an address the host module refuses outright, `vsdd config set team.enabled true` sticks and the following `vsdd status --fix` refuses, but its answer carries no word of the unserved host -- the switch row's wording (claims_sync's 'the delivery host does not serve the integration branch's remote') is not nameable through the status's refusal, so the row's own words cannot be asserted on this surface. The clause stands in test_s19_the_unserved_host_is_refused as a strict expected failure (pytest.mark.xfail(strict=True), reason this id); the scenario's other four refusal cases (local mode, delivery.ci none, a [[repo]] entry, a shallow clone) and the repair's refusal are plain assertions in test_s19_what_must_not_be_on and pass.",
+  "play": "`git remote set-url shared https://github.example/vsdd/tally.git`; `vsdd config set team.enabled true` answers ok; `vsdd status --fix --json` answers code != 0 whose body names no host row (the measured body's problems/keys carry no 'does not serve'). Measured in the r2 round's setups-file solo line, 2026-12-07.",
+  "packages": [
+   "M5"
+  ],
+  "on_slice_path": false
+ }
+]

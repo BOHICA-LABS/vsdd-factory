@@ -1,0 +1,26 @@
+[
+ {
+  "id": "d33-fix-2-C2-1",
+  "outcome": "not-fixed",
+  "what_was_done": "Part of plan 6 (s23 as TD 6 rewords it): scenario 23 asserts the T-NEVER clauses -- the branch holds local work a rebase put on it and no remote could hold; no listing and no fetch in the delivery's own window (the calls are sliced before the reader reads them, WR-proof-team-2-3(3)); and the delivery is a local delivery, A set in local mode by a person's `vsdd config set` (RT 3.4 row 23), answering code 0 with ok true. Measured on this round's tree: the window then holds no fetch and no listing, and the local delivery succeeds -- the earlier wording ('no listing and no fetch, and the delivery runs again as a local delivery', written while the window was sliced on the filtered list and so empty, and while the delivery was still a pr delivery) is corrected here; the underlying part-4 surface (the slice's local re-delivery accounting) is unchanged by this unit; the id stays with team-sync's holder.",
+  "where": "next/tests/team/test_proof_team_setups.py::test_s23_one_clone"
+ },
+ {
+  "id": "d33-fix-2-C2-3",
+  "outcome": "not-fixed",
+  "what_was_done": "Part of plan 6 (s17, part 4's case): scenario 17 ends as its paragraph says with the joining notice and the switch's claims, and the row PT2-s17-notice-word holds the notice's wording; the id stays with team-sync's holder.",
+  "where": "next/tests/team/test_proof_team_setups.py::test_s17_joining; next/tests/unit/proof_team_2_breaks.json PT2-s17-notice-word"
+ },
+ {
+  "id": "d33-fix-2-C2-4",
+  "outcome": "not-fixed",
+  "what_was_done": "Part of plan 6 (s44 as TD 6 rewords it, the merged_by parts): scenario 44 exercises the lost answer, the offline recovery and the never-taken rebase, and the adoption's how is asserted through the delivery's three-key merged_by; the id stays with team-delivery's holder.",
+  "where": "next/tests/team/test_proof_team_refs.py::test_s44_a_lost_answer_on_a_story_branch"
+ },
+ {
+  "id": "WR-proof-team-2-13",
+  "outcome": "fixed",
+  "what_was_done": "The outcome file now holds the three d33 parts as not-fixed, with the package ids and the fixture's path; the sources file extra-widen-proof-team-2-fix.json names the owner packages and no unit keys; WB-1's where is corrected. ORCH-376's sizing substance is built (legs.MINUTES, read first in tier._run_leg; PT2-g-minutes-row); the --attempt-minutes flag and the timeout_before_point retry are owed to the round that owns the tier's parser and the retry rule, named in the fix outcome.",
+  "where": "rewrite/findings/sources/extra-widen-proof-team-2-fix.json; next/tests/e2e/legs.py; next/tests/e2e/tier.py"
+ }
+]

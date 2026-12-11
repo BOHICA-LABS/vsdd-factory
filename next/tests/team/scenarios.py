@@ -101,3 +101,15 @@ TESTED_FILES = {
         "test_proof_team_refs.py",
     ),
 }
+
+
+def caller(clone) -> dict:
+    """The environment of one product call made by a scenario: a marker
+    the helper wrote (origin-refusals' rule, E13), carrying a shipped
+    verdict -- the admission the shipped-script rule reads. One home,
+    here: the proof's own file, so no scenario imports a name added to
+    part 1's ``walk.py`` beside ``to`` (WR-proof-team-2-9)."""
+    from tests.unit.caller_markers import write
+
+    key = write(clone.root, session_id=f"team-{clone.name}-main")
+    return {"VSDD_CALLER": key}

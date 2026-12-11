@@ -1,0 +1,56 @@
+[
+ {
+  "id": "widen-proof-team-2-r3-K0",
+  "outcome": "fixed",
+  "what_was_done": "Settled the two stopped files of the replay. next/tests/e2e/legs.py: LEGS gained `team` beside the top's `behind-flag` (`..., \"gate11\", \"behind-flag\", \"team\"`), FLAGS kept both rows, OVERLAYS and every other line of the top stand, and RUNNERS, MINUTES and runner() stand behind REMOTELY_RUN as the unit wrote them (the untrained-leg refusal lists only legs outside RUNNERS). next/.github/workflows/e2e.yml: the matrix gained `team` beside `behind-flag` and the head comment says both. Diffed both files against `git show 8955f93cbd:<path>`: every difference is additive (the unit's leg beside the top's), nothing of the top's lines taken back, no conflict marker left (/usr/bin/grep -E '^(<<<<<<<|=======|>>>>>>>)' over both files: nothing). Deleted .r2-temp-root.txt by its exact path; `git -C /Users/jmagady/dev2/vsdd-factory-units/proof-team-2 ls-tree <mark> -- .r2-temp-root.txt` prints nothing (said again beside the mark).",
+  "where": "next/tests/e2e/legs.py; next/.github/workflows/e2e.yml; tests/unit/test_e2e_story_tier.py and tests/unit/test_e2e_story_legs.py read the leg table and the matrix (green in the round's pytest line)"
+ },
+ {
+  "id": "widen-proof-team-2-r3-K1a",
+  "outcome": "fixed",
+  "what_was_done": "Played red first (StoreRefused review-s14.json: fails review-data, 95.7 s alone through the queue). Rewrote the record write to go through the product's own hook command -- py/hook.py gate, the payload on its stdin, VSDD_FACTORY_ROOT set, the session world built by the suite's one shipped-session helper tests.hooks.origin_steps.session and its review data filled (reviewed_sha from the story worktree's head, coverage from the story's acceptance criteria), since the top's store refuses a review step without its data. Asserted the sync job's own end again: `ended = job.finish(timeout=180.0); assert ended.code == 0`. Green alone (136.9 s, through the queue).",
+  "where": "next/tests/team/test_proof_team_claims.py::test_s14_a_slow_remote"
+ },
+ {
+  "id": "widen-proof-team-2-r3-K1b",
+  "outcome": "fixed",
+  "what_was_done": "Played red first (exit 1, `the brief .factory/specs/product/brief.md is not readable`, 5.5 s alone). The world now holds the brief the opening reads: s31's project builder loads the two-stories overlay, takes the loaders' cycle c-1 out (so the two openings race on a project with no cycle yet) and writes .factory/specs/product/brief.md in the product template's own words (templates/brief.md, the frontmatter the artifacts rule asks) before the harness's first flush, so both clones mount it. The skip by ORCH-133 stays, by its name, for a tree whose brief checkpoint's schema is red. The winning opening answers 0 and opens the cycle; the losing one answers 1 `the cycle could not open: claim_held` -- measured, and pinned as plain assertions; the page's queuing clause is the strict expected failure test_s31_the_second_request_queued (finding widen-proof-team-2-r3-Q1). Green: s31 passed, the clause xfailed at its own line (19.4 s).",
+  "where": "next/tests/team/test_proof_team_handoff.py::test_s31_two_openings; next/tests/team/test_proof_team_handoff.py::test_s31_the_second_request_queued"
+ },
+ {
+  "id": "widen-proof-team-2-r3-K1c",
+  "outcome": "fixed",
+  "what_was_done": "Played red first (`assert 'busy' in '{}'`, 64.9 s alone). MEASURED FIRST what the top answers, with a probe in the scenario's own bound: the survey's call runs past the 60 s bound with no output at all (killed at the bound: timed_out, no data, no out, no err) and only past the hold -- 179.9 s -- answers the take budget's typed refusal (`the take budget of 30 s is spent -- run the command again ...`), never busy (probe kept, /tmp/proof-team-2.BBVXT8/probe-K1c-s42.txt; the finding is widen-proof-team-2-r3-Q2). The plain s42 asserts the measured waiting shape (nothing inside the bound, nothing written -- no claim of the cycle on the remote -- and afterwards the same survey starts the run); the page's busy clause is the strict expected failure test_s42_busy_inside_the_bound, failing at its own `assert \"busy\" in text`. Green: s42 passed, the clause xfailed (131.6 s).",
+  "where": "next/tests/team/test_proof_team_refs.py::test_s42_a_slow_sync_job; next/tests/team/test_proof_team_refs.py::test_s42_busy_inside_the_bound"
+ },
+ {
+  "id": "widen-proof-team-2-r3-K1d",
+  "outcome": "fixed",
+  "what_was_done": "Played s44 red first (`'hand:' not in items` failing on the remedy sentence, 20.2 s alone). Every bare `'hand:' in` / `'hand:' not in` of the unit's files now reads the hand item's own pattern -- vsdd.state.handcommits.ITEM (`hand:` and twelve hex digits): test_s44_a_lost_answer_on_a_story_branch and test_the_branch_recovery in tests/team/test_proof_team_refs.py (both sites), and tests/team/test_proof_team_delivery.py test_the_release_packet_lists_the_hand_items (`in`), test_the_wave_gate_lists_the_hand_items (`not in` and `in`), test_s36_the_holders_own_rebase (`count == 0` and `not in`). s44 green and the recovery xfailed at its own line (70.4 s). Places changed: those six assertions, each commented (K1d).",
+  "where": "next/tests/team/test_proof_team_refs.py::test_s44_a_lost_answer_on_a_story_branch, ::test_the_branch_recovery; next/tests/team/test_proof_team_delivery.py::test_the_release_packet_lists_the_hand_items, ::test_the_wave_gate_lists_the_hand_items, ::test_s36_the_holders_own_rebase"
+ },
+ {
+  "id": "widen-proof-team-2-r3-K1e",
+  "outcome": "fixed",
+  "what_was_done": "Played red first (`assert 'TD A5' in ...` failing on the top's row text `each closure's merged_by is the adoption's answer, how gates`, 31.3 s alone). merged_by is now read as the top's adoption writes it: the pass asserts the row counted and its text naming the adoption's answer; the departure TD A5 -- a fact of the unit's old base -- leaves the test, where it left the product. The tie of each story to its own clone and person stays a judge that fails counted where it cannot measure (J1): the stranger-identity rows still fail counted, pinned on the product's measured wording (`runs the story`, the claim's holder named beside the clone that runs the story). Green (played with the four (f)-tests, 91.4 s, then the whole four again 66.8 s).",
+  "where": "next/tests/team/test_proof_team_leg.py::test_g_checks_each_way"
+ },
+ {
+  "id": "widen-proof-team-2-r3-K1f",
+  "outcome": "fixed",
+  "what_was_done": "Played test_n_exit_zero red first (exit 1, failed ['origin_driver'], 7.6 s alone). The four tests now assert ONE arm -- the tree holds origin-proof; no assertion stands under the presence of a file. test_n_exit_zero: the planted run fails counted with its reason asserted -- measured `a/b/b-wave: session 1: manifest_missing` (the test redirects the plugin source to a stand-in tree whose manifest is absent, so the product's origin verdict refuses it): code == 1, failed == ['origin_driver'], every row counted and not ok, `manifest_missing` and the three clone prefixes asserted. test_n_assert_only: ONE arm, the planted run meets its check -- the world's own run stored the origin verdicts its real reference judged -- code == 0, failed == []; measured on the synced tree. test_g_origin and test_g_checks_each_way's two origin blocks: the file-standing arm alone, the blank world's rows failing counted with the verdict's own text (`no session to judge`). Green: all four together, 66.8 s.",
+  "where": "next/tests/team/test_proof_team_run.py::test_n_exit_zero, ::test_n_assert_only; next/tests/team/test_proof_team_leg.py::test_g_origin, ::test_g_checks_each_way"
+ },
+ {
+  "id": "widen-proof-team-2-r3-K1g",
+  "outcome": "fixed",
+  "what_was_done": "Re-anchored the two rows on their `old` and `new` alone, no row deleted, `why` and `tests` standing. PT2-g-leg-last: `old` now the settled LEGS line (`..., \"gate11\", \"behind-flag\", \"team\")`), `new` the same line without `team` (the behind-flag leg of the top stays in the break's world too). PT2-s25-set-aside: `old` now the product's present line `facts += f\" by {record['settled_by_person']}\"`, `new` the constant `facts += \" by someone\"` -- the same break, the aside naming no person. Both rows are measured by the round's whole table run (run_breaks.py, 61 rows) and the row lint (tests/lint/test_breaks_rows_stand.py) in the round's pytest line.",
+  "where": "next/tests/unit/proof_team_2_breaks.json (rows PT2-g-leg-last, PT2-s25-set-aside)"
+ },
+ {
+  "id": "widen-proof-team-2-r3-K1h",
+  "outcome": "fixed",
+  "what_was_done": "Played the marked test first, red by its strict mark (XPASS(strict) WR-proof-team-2-r2-C1-12, 31.6 s alone): the top's delivery removes the claims, as PT 32 says. The mark is gone and the clause returns to s32 as a plain assertion beside the aside check (`left = W.claims(team, CYCLE); assert not left`), and test_no_claim_after_the_deliveries keeps the clause plain. Green: s32 and the no-claim test together, 80.3 s.",
+  "where": "next/tests/team/test_proof_team_delivery.py::test_s32_two_stories_in_parallel, ::test_no_claim_after_the_deliveries"
+ }
+]

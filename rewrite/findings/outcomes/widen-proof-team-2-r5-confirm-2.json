@@ -1,0 +1,56 @@
+[
+ {
+  "id": "WR-proof-team-2-2",
+  "outcome": "not-fixed",
+  "what_was_done": "A STOP OF (L12), RETURNED TO THE ORCHESTRATING SESSION: the first confirmer's stop is unruled (the join folder's r5/ holds ruling-r5.txt of 01:54 alone) and the second fixer built over it against (H5); its record says `the stop's substance is cured by the r5-2 levelling's own ruling (the (A1) terms and the confirmer's measurement)`, and no such ruling stands. What it built, measured by this confirmer: test_the_wave_gate_lists_the_hand_items asserts both pushed commits (full shas) in the gate answer's metrics.hand_commits (green in the line); with gate_wave.py:348 laid as `metrics[\"hand_commits\"] = []` in a scratch copy of the mark it is red at delivery.py:502 (`'34f9bce5c490...' in []`). The absent `hand:<12 hex>` item word is named NOT PROVED by the fixer's choice, which the stop left to the session. _delivered_wave's docstring and the r2-2 and r5 entries agree with the built test.",
+  "where": "next/tests/team/test_proof_team_delivery.py"
+ },
+ {
+  "id": "ORCH-1761",
+  "outcome": "not-fixed",
+  "what_was_done": "A STOP OF (L12), RETURNED TO THE ORCHESTRATING SESSION: built over by the second fixer against (H5) (`the ruling's question is answered by the measurement`). Built: test_pt17_elsewhere_listed plain (A's checkpoint, A's wave survey: the elsewhere entry {S-1.02, B's clone id}, no unit S-1.02); the F7 mark gone; F7 withdrawn in extra-widen-proof-team-2-r4-2.json. Measured by this confirmer's play (test_play_pt17 in an export of the mark, through the queue): the checkpoint answers exit 0, partial, pushed 1; A's wave survey answers exit 0, run r-20261210-1543-75b739dd-hi, units [S-1.01 ready], elsewhere [{S-1.02, c2af6f8d3890a7fc = B's clone id}], and the remote then holds A's cycle claim (workflow wave, W-01) and A's story.S-1.01 claim under that wave run; A's story survey of S-1.02 after it answers exit 1 `the lock is held by a live run: workflow 'wave'`. The units assert is not vacuous, and S-1.02 is neither admitted nor claimed by A; whether a wave run that claims the cycle is `does not start it` is the session's ruling. r5.json's ORCH-1761 entry still says the test is `restored to its former strict mark` and `(the (L5) form restored)`.",
+  "where": "next/tests/team/test_proof_team_setups.py"
+ },
+ {
+  "id": "WR-proof-team-2-3",
+  "outcome": "not-fixed",
+  "what_was_done": "A STOP OF (L12), RETURNED TO THE ORCHESTRATING SESSION, AND A PRODUCT ANSWER NO FINDING HOLDS: built over by the second fixer against (H5) (`ruled by the measurement`): s06 asserts the unit at delivered and the answer's done == [deliver, implement, review, tests]. Measured by this confirmer's play (test_play_s06): the remote's state branch holds no claim after A's delivery ({}); B's survey of the delivered S-1.01 answers exit 0 with run r-20261210-1243-11029631-27, a run of B's own, next {workflow wave}, and the remote then holds story.S-1.01, holder clone-b, under B's run (workflow story); B's next sync answers synced, pushed 0, and the claim stays. B's survey opens a run for the delivered story and claims it on the remote: the built asserts hold and measure less than PT 6's `starts nothing for it` (the director's term (2)). The breaks row PT2-s06-position-ready's why names `s06's no-run-for-B assert`, which does not exist. The s09 text part is done: s09's docstring and its comment say what s09 asserts and name test_pt09 (ORCH-2251), which fails alone under --runxfail at claims.py:916, `before == after`, its clause.",
+  "where": "next/tests/team/test_proof_team_claims.py"
+ },
+ {
+  "id": "widen-proof-team-2-r4-C2-2",
+  "outcome": "not-fixed",
+  "what_was_done": "The guard test_g_docstrings_name_standing_tests is built and holds its break (a planted `test_s99_a_removed_test` in a docstring turns it red), and six of the listed texts are corrected. Still false: test_the_lost_answer_world's docstring (claims.py:493) says `the survey answered the spent take budget` while the builder asserts `the story could not be admitted` and `timed out after 30 s` (:377-378), not 353's spent budget (ORCH-1761 (1)); s07's comment at claims.py:772-775 says `the rewrite's refusal is the claim push's, asserted above` where its docstring (:675-678) and its comment at :753-758 say that refusal is asserted neither time; s02's new comment (claims.py:196-199) says each window holds `the race sync's own` push, measured false (see widen-proof-team-2-r4-C2-3); the breaks row PT2-s06-position-ready's why names an s06 no-run assert that does not exist. The guard reaches none of these but the first three's kind, and none of the table's why strings or the records (widen-proof-team-2-r5-C2-1, widen-proof-team-2-r5-C2-2).",
+  "where": "next/tests/team/test_proof_team_claims.py"
+ },
+ {
+  "id": "widen-proof-team-2-r4-C1-4",
+  "outcome": "not-fixed",
+  "what_was_done": "Still false in widen-proof-team-2-r4.json after the rewrite: WR-3's `(C) ... s02's race forced under a hold on the state branch (the loser's two pushes in the wrappers' windows)` (measured: both race syncs push 0, each clone's two pushes stand before the race); ORCH-1761's `the first full sync settles nothing and the claim stands, the second removes it, and B then opens a cycle afresh ... all plain over _lost_answer_world` and `laid by the plant in the claims code's own shape` (the removal and B's cycle are NOT PROVED, their tests taken out by (L3); the plant is a shape the product never writes); r2-C1-2's `the closure clause is the strict mark ... naming widen-proof-team-2-r4-2-F3` (the mark names ORCH-2252) and `The branch recovery: raises=AssertionError, the retry gone ...; the wave gate's listing mark's precondition` (both marks are gone).",
+  "where": "rewrite/findings/outcomes/widen-proof-team-2-r4.json"
+ },
+ {
+  "id": "widen-proof-team-2-r4-C1-3",
+  "outcome": "not-fixed",
+  "what_was_done": "The code part holds: _land_merge_back_via_pr forces the hotfix's own number; with `number=1` laid back in a scratch copy, test_the_plain_hand_commit_listed is red at the hotfix MERGED assert (`'OPEN' == 'MERGED'`). The record part is not done in the file the finding names: widen-proof-team-2-r5.json's r4-C1-3 entry still says `The world's fault falls with the test: _land_merge_back_via_pr forced pull request 1 MERGED ... the removed test was its only user`; the correction stands only in widen-proof-team-2-r5-2.json.",
+  "where": "rewrite/findings/outcomes/widen-proof-team-2-r5.json"
+ },
+ {
+  "id": "widen-proof-team-2-r5-C1-2",
+  "outcome": "not-fixed",
+  "what_was_done": "The entry widen-proof-team-2-r5-C1-2 of widen-proof-team-2-r5.json lists PT 2, 4, 7, 9, 14/43, 17, 19, 20, 28, 31, 33, 34, 35, 36, 39 and 44, but not PT 6 (the first confirmer asked for PT 6's stopped clause; measured now: B's survey of the delivered story opens a run and claims it on the remote), and not the-ways.txt's last line (the judge's own table: five rows hold by something else than their clause, s21, s43, s14, s34, s31), so `the-ways.txt's list word for word` is false; and it gives no figures for term (6) (measured by this confirmer: the eight modules collect 87 tests, 83 passed, 4 xfailed, 0 failed, 0 skipped, against the r5 mark's 90: 1 failed, 77 passed, 12 xfailed).",
+  "where": "rewrite/findings/outcomes/widen-proof-team-2-r5.json"
+ },
+ {
+  "id": "widen-proof-team-2-r3-C1-3",
+  "outcome": "not-fixed",
+  "what_was_done": "Left for the rounds beside by (L12), as the notes rule; s14 and s43 are not in the pass's diff (f3af5c527..ee02eb5c8 touches neither test). The fixer's timelines (the lock held ~0.5-9 s under the 8 s hold, ~0.4-1 s under a hold that holds nothing; the settle answering sync_busy under a 30 s hold) were not reproduced by this confirmer.",
+  "where": "next/tests/team/test_proof_team_claims.py"
+ },
+ {
+  "id": "widen-proof-team-2-r4-C2-3",
+  "outcome": "not-fixed",
+  "what_was_done": "Built in a round whose notes say it is not built. The lint's widening holds: a planted `assert 2 in (len(a), len(b))` is refused by the new rule and passed by the old one (both played). s02's rewrite does not: `(len(a_pushes), len(b_pushes)) == (2, 2)` is met before the race starts. Measured by this confirmer's play (test_play_s02): pushes before the race (2, 2); both race syncs answer synced, pushed 0; after the race (2, 2). The assert reads the surveys' own pushes, and its new comment (`the claim push of its opening and the race sync's own`) is false. The proposal asked for per-clone deltas, which measure (0, 0). widen-proof-team-2-r5.json's entry for this id still says not-fixed, `the class stays open` and `(untouched)`.",
+  "where": "next/tests/team/test_proof_team_claims.py"
+ }
+]

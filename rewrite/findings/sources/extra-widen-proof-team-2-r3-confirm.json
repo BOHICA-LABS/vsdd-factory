@@ -1,0 +1,62 @@
+[
+ {
+  "id": "widen-proof-team-2-r3-C1-1",
+  "origin": "widen-proof-team-2-r3, confirmation",
+  "severity": "major",
+  "where": "next/tests/team/test_proof_team_handoff.py (test_pt31_the_second_request_queued; the finding widen-proof-team-2-r3-Q1)",
+  "problem": "Caused by the fix of K1b. The strict expected failure test_pt31_the_second_request_queued cannot be honoured in the world it plays. Both openings are `vsdd checkpoint brief`, which opens a `product` cycle, and [[topic:cycles]] says: `A product cycle opens with the brief; every other kind opens with the id of its change request, which the opening makes active`. A brief opening has no request to queue. The fixer's own play shows this: `requests a: {}; requests b: {}`, so the winner's clone holds no request either. The xfail therefore fails at `assert queued` (handoff.py:377; I measured it with --runxfail: `assert []`) whatever the product does. Q1 records the top's product as not honouring PT 31, but no play was made in a world where the product could honour it. The row PT2-s31-queued holds only through its companion (`1 failed, 1 passed`). PT 31's `the second request is queued` stays unmeasured, which fails 1.4 row 1.",
+  "proposed_resolution": "Build the clause's world. A and B each file a change request through the product's own command (the minting path s30 uses), with no cycle of that kind open. Each opens a feature cycle with its request at the barrier, through the feature survey (the opener topics/cycles.md names). Assert that one cycle exists, that the winner's request is active with that cycle, and that the loser's request is still `queued` with no cycle. Play it first. Where the product does this, the check is a plain assertion. Where it does not, keep a strict xfail (raises=AssertionError) on that clause alone, with a finding for M2 and its play. Withdraw Q1, or measure it again in that world. Keep the brief race's plain clauses (one cycle, the loser's claim_held, no state problem) as s31 now has them.",
+  "packages": ["M5"],
+  "on_slice_path": true
+ },
+ {
+  "id": "widen-proof-team-2-r3-C1-2",
+  "origin": "widen-proof-team-2-r3, confirmation",
+  "severity": "minor",
+  "where": "next/tests/team/scenarios.py",
+  "problem": "The round changed scenarios.CHECKS[23] from ['T-SOLO', 'T-BRANCH', 'T-NEVER'] (as the unit's commit 3ccb728c3 and the mark `conflict` hold it) to ['T-SOLO', 'T-BRANCH']. The change is right: the top's page dropped [T-NEVER] from PT 23. With the old line, tests/lint/test_proof_team_page.py::TestBrackets::test_checks_is_the_pages_brackets is red; I measured it on the conflict side in a scratch export: `{23: ['T-SOLO', 'T-BRANCH', 'T-NEVER']} != {23: ['T-SOLO', 'T-BRANCH']}`. This is a ninth red of the unit's own files over the top that the report did not measure. The notes ask for such a red to be played red first and said first in the return. The fixer's account and its outcome file do not name it.",
+  "proposed_resolution": "The pass's record (rewrite/findings/outcomes/widen-proof-team-2-r4*.json) names the change, with the lint's red-first play. Nothing in the file changes.",
+  "packages": ["M5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-proof-team-2-r3-C1-3",
+  "origin": "widen-proof-team-2-r3, confirmation",
+  "severity": "minor",
+  "where": "next/tests/team/test_proof_team_refs.py (test_s42_a_slow_sync_job, test_pt42_busy_inside_the_bound)",
+  "problem": "Caused by the fix of K1c. (1) The plain s42 pins the product's non-answer as plain clauses: `assert answer.timed_out`, `not (answer.data or {})`, `not answer.out and not answer.err`. That is an answer with no word of the cause, which the ruling's sentence on (K2) says is not pinned. When the take is repaired to answer busy inside 60 s, the plain scenario goes red beside the xfail's XPASS. (2) Neither s42 nor test_pt42 asserts that local/sync.lock is held before the survey, though test_pt42's docstring says the plain s42 asserts `the lock held, the job running`. A probe of mine in a scratch export found the lock present: the precondition holds but is not asserted. (3) s42's comment still says the survey `answers busy while the hold waits (D5...)`.",
+  "proposed_resolution": "In both tests, assert `lock.exists()` after the wait, as s14 does. Keep the page's other clauses as plain assertions: nothing is written while the hold waits, and afterwards the same survey starts the run. Drop the timed_out and no-output pins, since the answer's shape is the xfail's clause. If the pass keeps a pin, it pins the measured typed answer, never the absence of one. Correct the comment and test_pt42's docstring.",
+  "packages": ["M5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-proof-team-2-r3-C1-4",
+  "origin": "widen-proof-team-2-r3, confirmation",
+  "severity": "minor",
+  "where": "next/tests/e2e/team_run.py (_check_origin_driver)",
+  "problem": "After K1f's one arm (the tree holds origin-proof), the `except ImportError` arm of _check_origin_driver is reached by no test and guarded by no row; PT2-g-origin-counted moved off it. That arm returns the row `not measurable: no tests/e2e/origin_driver.py on this tree; the verdict is owed by origin-proof 3.1`, and the docstring still says `While origin-proof's own file is not on the tree the check cannot measure`. An ImportError raised for another cause inside tests/e2e/origin_driver.py would be reported as the file being absent.",
+  "proposed_resolution": "Remove the arm and its docstring sentence, so the import fails loudly. Or keep it as a failed counted not-measurable row that carries the import's own error text, with a test that plants an import failure and asserts that row, and a break row on it.",
+  "packages": ["M5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-proof-team-2-r3-C1-5",
+  "origin": "widen-proof-team-2-r3, confirmation",
+  "severity": "minor",
+  "where": "next/tests/team/test_proof_team_handoff.py; next/tests/team/test_proof_team_run.py; rewrite/findings/outcomes/widen-proof-team-2-r3.json; rewrite/findings/sources/extra-widen-proof-team-2-r3.json",
+  "problem": "(1) s31 runs `assert W.synced(team.a).get('state') == 'synced'` twice in a row (handoff.py:318-319). (2) s31's project builder is copied word for word into test_pt31_the_second_request_queued, so it has two homes. (3) test_n_exit_zero now asserts exit 1, because the planted run fails counted, under a name that says exit zero. (4) The records are off in two places. K1d's account says six assertions changed; the diff changes seven (release packet 1, wave gate 2, s36 2, s44 1, branch recovery 1). Q1's record names `test_s31_the_second_request_queued`; the test is `test_pt31_the_second_request_queued`.",
+  "proposed_resolution": "Drop the repeated line. Give both s31 tests one module-level builder. Say in test_n_exit_zero's docstring why the name stands, or rename it and keep every reference to it in step. Correct the two record sentences in the pass's record.",
+  "packages": ["M5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-proof-team-2-r3-C1-X1",
+  "origin": "widen-proof-team-2-r3, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py (take; the survey's admission)",
+  "problem": "A product defect that this unit's change did not cause; the fixer recorded it as widen-proof-team-2-r3-Q2 under M5, and a defect in product code is not parked at a proof. PT 42 says a survey on the clone whose own `vsdd sync` job holds local/sync.lock, with its fetch held, answers busy inside its 60 seconds. I measured that it answers nothing: test_pt42_busy_inside_the_bound with --runxfail fails at refs.py:233, `assert 'busy' in '{}'`, and the call is killed at the 60 s bound with no output. The fixer's probe measured the answer at 179.9 s: `the story could not be admitted: the take budget of 30 s is spent`. take() waits `with hold(root, wait=max(_budget(), 1.0))` and then syncs with a held fetch, so the 30 s take budget does not bound the call's time. sync.py's lock-busy refusal (`another sync of this clone holds the lock; it does the work`) is not on the survey's path: the row PT2-s14-busy-word is not held.",
+  "proposed_resolution": "In vsdd/state/claims.py::take, answer busy with the run-again remedy once this clone's own sync holds local/sync.lock past what remains of the take budget, and cut the take's syncs at the budget's end, so that the whole take ends inside its 30 s (T-FRESH). The page's owner may rule otherwise. Test: a unit test of take under a held sync.lock that answers busy inside the budget. test_pt42_busy_inside_the_bound then loses its mark, as XPASS(strict) will show.",
+  "packages": ["M2"],
+  "on_slice_path": false
+ }
+]

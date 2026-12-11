@@ -1,0 +1,44 @@
+[
+  {
+    "id": "WR-proof-team-2-1",
+    "outcome": "not-fixed",
+    "what_was_done": "The 5.1 row is now tested: g:walk_to commits the real source before red and asserts HarnessError walk_stopped (test_proof_team_leg.py:66-83), with the break row PT2-g-walk-passed-never. Still wrong: the other two parts of the fix have no test. Measured in a clone of the mark (refs/widen/proof-team-2/last) with walk._branch_moved made to return False and the closing `if not reached: raise` disabled: test_g_walk_to passes (1 passed in 31.43s). No test or break row reaches either branch. Also, the closing loop never reads the remote after its third sync (see WR-proof-team-2-C2-1).",
+    "where": "next/tests/team/walk.py::_deliver, _branch_moved; next/tests/team/test_proof_team_leg.py::test_g_walk_to"
+  },
+  {
+    "id": "WR-proof-team-2-2",
+    "outcome": "not-fixed",
+    "what_was_done": "s07 is fixed: B's take is refused `rewritten`. Still wrong: (1) s23: the T-NEVER block is reached now, but its no-fetch check is vacuous. GR.network(team.a.git_calls())[before:] slices the list of network calls by a count of all git calls. Probe in a clone: before=303, all=407, network_all=5, sliced=0, while the true window held 2 calls (`fetch shared +refs/heads/main:refs/remotes/shared/main` and `push -u shared refs/heads/story/S-1.01`). With the slice corrected, s23 fails at test_proof_team_setups.py:280. The delivery is a pr delivery: RT 3.4 row 23 asks for local mode set by a person's `vsdd config set`, and the scenario never sets it. (2) s34 still calls pytest.skip at test_proof_team_delivery.py:214 (`SKIPPED ... WR-proof-team-2-F2-4`, measured with -rs), although its docstring says 'no skip'. (3) s39 asserts the release of a separate project (release_cmd_project.make(tmp_path/'release-world')). The hotfix is merged back by the test's own commit-tree/update-ref and control.force, and the pull request is opened by the test's own `gh pr create`, so no product command lands the merge back through a pull request or records it in the team's release closure. (4) s43 does not assert that the settlement is published 'by a job of its own': the record is read after a W.synced(team.a) that publishes it itself, and nothing asserts the wait for local/sync.lock.",
+    "where": "next/tests/team/test_proof_team_setups.py::test_s23_one_clone; next/tests/team/test_proof_team_delivery.py::test_s34_a_hand_commit_on_the_integration_branch, test_s39_a_release_on_a_protected_branch; next/tests/team/test_proof_team_refs.py::test_s43_an_old_sync_result"
+  },
+  {
+    "id": "WR-proof-team-2-3",
+    "outcome": "not-fixed",
+    "what_was_done": "Class not closed. The lint test_g_scenarios_assert_clauses refuses the four forms it names, but the same weak assertions are still there under other spellings. (1) `code in (0, 1)` became `code != 2` in 9 places: delivery.py:183, 277, 345, 376, 403; setups.py:283; refs.py:180, 209, 252. (2) Disjunctions written as membership tests over states: setups.py:41, 51, 244; claims.py:195; decisions.py:134; handoff.py:279; refs.py:47. (3) The windows are sliced by a count of all calls, which makes them empty. Measured: s23 sliced=0 against a true window of 2; s38 sliced=0 against 2 (two fetches); s40 sliced=0 against 34 and 24 calls (13 and 9 fetches). With the slices corrected, s23 and s38 fail and s40 passes. (4) Some clauses are asserted the wrong way round. s04 asserts `settled == []` and an empty `unknown` on the offline record, lets B keep the claim, and removes the open claim with a person's `lock release --force` and `claim release`; PT 4 says the commit is listed as unknown, is then listed under settled, and the sync removes the claim. s35 needs green to pass (W.to green), while PT 35 says green fails naming the test and the commit. In s44, the test's own `git fetch && git rebase && git push` performs the third clause. (5) A case is not forced: s14 holds A's fetches while only B's commands run, and no sync of A runs during the hold. (6) Clauses are not asserted: s33 (B takes the others, partial, the agent budget), s19 (1 of 5 refusals), s17. (7) _SANCTIONED_SKIP accepts any 'ORCH-<digit>' and the unit's own 'WR-proof-team-2-F' ids, and the lint has no break row.",
+    "where": "next/tests/team/test_proof_team_{claims,setups,decisions,handoff,delivery,refs}.py; next/tests/team/test_proof_team_leg.py::test_g_scenarios_assert_clauses"
+  },
+  {
+    "id": "WR-proof-team-2-5",
+    "outcome": "not-fixed",
+    "what_was_done": "These parts are fixed: `<=` is used for the three keys; the TD A5 departure is reported; g:origin goes through RN._check_origin_driver; there are empty-store rows. Still wrong: (1) With no E/origin_driver.py, _check_origin_driver now returns [] (team_run.py:404-409). The report then holds no origin_driver row at all, and nothing says the check was not measured. Plan 5.1 row 1 says the check fails, counted, 'not measurable'. test_g_origin's docstring says 'failed, counted, naming the unit and the promise', yet its body asserts rows == []. (2) merged_by: every merge of the run is the tool's (TD A5: person and clone empty). That case goes to `departures` and passes for any story, so nothing ties S-1.01 to a or S-1.02 to b. The tie to the claim holder covers only a person's merge, which the run never makes.",
+    "where": "next/tests/e2e/team_run.py::_check_origin_driver, _check_merged_by; next/tests/team/test_proof_team_leg.py::test_g_origin, test_g_checks_each_way"
+  },
+  {
+    "id": "WR-proof-team-2-8",
+    "outcome": "not-fixed",
+    "what_was_done": "Each of the 36 scenarios now has a row that names its own test. Still wrong: (1) Most rows respell a word or rename a function or key (a crash), instead of taking out the refusal, lease, lock or step that the first bracketed check names. Respelled: s02, s03, s05, s06, s07, s09, s15, s17, s19, s26, s29, s32 and s42 ('busy'). Renamed: s14 (store_step), s20 (min_plugin), s21 (_identity), s24 and s25 (settled_by_person), s27 (order_key), s36 (_measured), s38 (delivery_mode) and s43 (run). s39's row breaks the tag echo of an unrelated project's release, and s44's row drops a remedy text; T-NEVER and T-BRANCH are untouched. (2) PT2-s33-partial breaks tests/unit/wave_project.py::make, a test builder, not the product. (3) Rows that name two tests hold through the other test. In the whole-table run, PT2-s30, -s35 and -s37 each read '1 failed, 1 passed'. Measured alone in clones of the mark, each scenario passes on its own row's break: s35 on PT2-s35-green-names-commit (1 passed in 22.98s), s37 on PT2-s37-unreviewed (1 passed in 16.99s), and s30 on PT2-s30-mint-new-id (1 passed in 12.26s). s31 and s34 skip, so PT2-s31-queued and PT2-s34-hand-item hold only through their companions. (4) Some rows hold through a crash before the scenario runs. PT2-s14-live-record reads '1 error in 0.13s': tests/conftest.py:275 raises AttributeError for steps.store_step at setup, so s14 never starts. PT2-s36-no-hand-on-own-rebase reads '1 error in 0.16s'. The whole table is 54 of 54 held, but those counts include these cases.",
+    "where": "next/tests/unit/proof_team_2_breaks.json"
+  },
+  {
+    "id": "WR-proof-team-2-9",
+    "outcome": "not-fixed",
+    "what_was_done": "These parts are fixed: _plant_delivery goes through the double's own `gh pr create` and `gh pr merge`, with real merge commits and the by-tool merged_by; synced_of is now private; W.team is reported for a ruling. Still wrong: walk.py, part 1's module, also gains the public names W.caller (16 scenario calls use it) and W.POSITIONS beside W.to, and the account does not report them. The hunk line allows 'W.to, one function added'.",
+    "where": "next/tests/team/walk.py"
+  },
+  {
+    "id": "WR-proof-team-2-13",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1 and 3 are done: the packages are ids, WB-1's where names the fixture, and WB-proof-team-2-5 records ORCH-376's remainder for E2. Part 2 is not done. The entry d33-fix-2-C2-1 in rewrite/findings/outcomes/widen-proof-team-2.json is unchanged this round and still says s23 asserts 'no listing and no fetch, and the delivery runs again as a local delivery'. Measured: that check is vacuous, and the window holds a fetch and a push of the story branch (a pr delivery).",
+    "where": "rewrite/findings/outcomes/widen-proof-team-2.json"
+  }
+]

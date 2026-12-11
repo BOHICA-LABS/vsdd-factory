@@ -1,0 +1,100 @@
+[
+ {
+  "id": "widen-proof-team-2-r4-2-F1",
+  "origin": "widen-proof-team-2-r4-2, the fixer's play",
+  "severity": "major",
+  "where": "next/tests/team/test_proof_team_delivery.py::test_the_merge_back_is_not_counted",
+  "problem": "PT 39 says the release's merge back, landed through a pull request, is not counted as a hand commit. Played on the synced tree of this pass, in the world _primed_hand_world builds (the perimeter primed with a wave survey; a plain hand commit C pushes to main; the hotfix's merge back landed as a two-parent merge through a pull request on the double, control forced MERGED at the merge's sha), the wave survey's hand_commits listing names the merge back beside the plain commit: the merge back's entry stands with author C and subject `r4-c13: the hotfix merged back`.",
+  "proposed_resolution": "The not-counted exclusion (handcommits' listing, the tool's and the release's merges) reads the release closure's own record of the merge back; either the exclusion also honours a pull-request merge the double records, or the clause's world is the full release world s39 runs and the test is pointed there. The clause stands as a strict expected failure naming this id until one of the two is built.",
+  "packages": [
+   "M5"
+  ],
+  "on_slice_path": true,
+  "play": "cd next && python3 -B /Users/jmagady/dev2/vsdd-factory/rewrite/tools/test_slot.py -- .venv/bin/python -B -m pytest -q -p no:cacheprovider tests/team/test_proof_team_delivery.py::test_the_merge_back_is_not_counted --runxfail; exit 1, AssertionError at the merge-back-absent assert: 'fedc0303a421' is contained in the listing beside the plain commit's entry.",
+  "withdrawn": "WITHDRAWN AS A PRODUCT FAULT (the r5 round's record): the product lists the pull request's two-parent merge back beside the plain commit where no release closure records it -- measured by the r4 report's fork on the last mark (its probe of the primed world) and withdrawn by the r5 levelling, the clause named NOT PROVED."
+ },
+ {
+  "id": "widen-proof-team-2-r4-2-F2",
+  "origin": "widen-proof-team-2-r4-2, the fixer's play",
+  "severity": "major",
+  "where": "next/tests/team/test_proof_team_claims.py::test_the_open_claim_healed_record_planted",
+  "problem": "PT 4's healing removes the claim whose command was killed before it wrote the cycle record. Played on the synced tree of this pass, the planted `open` claim at cycles/_standing/claims/open.json (holder clone-b) stands after two full syncs of the holder: the story-claim healing reads a cycle's claims, and no rule of the sync reads the standing folder's claim.",
+  "proposed_resolution": "Either the sync's healing rule reads cycles/_standing/claims/ beside a cycle's claims, or the open-claim record is planted where the healing rule reads it. The clause stands as a strict expected failure naming this id until one of the two is built; the cycle's opening stands behind the removal assert in the same test.",
+  "packages": [
+   "M5"
+  ],
+  "on_slice_path": true,
+  "play": "cd next && python3 -B /Users/jmagady/dev2/vsdd-factory/rewrite/tools/test_slot.py -- .venv/bin/python -B -m pytest -q -p no:cacheprovider tests/team/test_proof_team_claims.py::test_the_open_claim_healed_record_planted --runxfail; exit 1, AssertionError `gone is None` fails with the record {'holder': {'clone': '7a4a02e5...', 'label': 'clone-b'}, 'story': 'open'} still standing.",
+  "withdrawn": "WITHDRAWN AS A PRODUCT FAULT (the r5 round's record): the planted `open` claim is a record of a shape the product never writes -- measured by the r4 report's fork and by the second confirmer's own play on the last mark; the test left the suite in the r5 levelling (PT 4's open-claim clause named NOT PROVED)."
+ },
+ {
+  "id": "widen-proof-team-2-r4-2-F3",
+  "origin": "widen-proof-team-2-r4-2, the fixer's play",
+  "severity": "major",
+  "where": "next/tests/team/test_proof_team_delivery.py::test_the_teams_release_closure_records_the_merge_back",
+  "problem": "PT 39's team release: the release run opened through the product's own release survey on clone-a (the cycle claim held by clone-a, asserted in test_the_teams_release_setup), the release's own files committed and the approval settled. Played on the synced tree of this pass, `vsdd release --run <run>` answers exit 1: `part baseline: the baseline record was refused: claim_not_held: cycles/_standing/units/baseline-page.release-contracts-001.json belongs to cycle, held by no clone: this run may not write it` -- the baseline part's write is refused beside the run the survey opened.",
+  "proposed_resolution": "Either the release survey's opening also takes the standing baseline-page record's claim, or the release's baseline part writes where the run's own claim governs. The clause stands as a strict expected failure naming this id until one of the two is built; the published-and-recorded asserts stand behind the clause line in the same test.",
+  "packages": [
+   "M5"
+  ],
+  "on_slice_path": true,
+  "play": "cd next && python3 -B /Users/jmagady/dev2/vsdd-factory/rewrite/tools/test_slot.py -- .venv/bin/python -B -m pytest -q -p no:cacheprovider tests/team/test_proof_team_delivery.py::test_the_teams_release_closure_records_the_merge_back --runxfail; exit 1 at `assert done.code == 0` with the claim_not_held answer above.",
+  "withdrawn": "SUPERSEDED BY ORCH-2252 (the r5 round's record): the same refusal, numbered as a finding of the product; the mark's reason names ORCH-2252 with the measured answer (the r4 report's probe-release.json, played by the report's fork)."
+ },
+ {
+  "id": "widen-proof-team-2-r4-2-F4",
+  "origin": "widen-proof-team-2-r4-2, the fixer's play",
+  "severity": "major",
+  "where": "next/tests/team/test_proof_team_delivery.py::test_pt35_the_story_delivered_after_the_refreeze",
+  "problem": "PT 35's last clause: after the re-freeze the story is delivered. Played on the synced tree of this pass, in the ORCH-1762 world (_pt35_world: the holder's branch pushed first, C's commit on top, the survey's merge-in asserted, the failing green named, the test-writer's re-freeze code 0 with the machine PATH), the walk's `story deliver` answers 1: `no converged review verdict for S-1.01: failed, no_result` -- the delivery's own read of the story's review verdict, after the re-freeze re-recorded the frozen set.",
+  "proposed_resolution": "Either the re-freeze preserves the story's converged review verdict for the delivery's read, or the delivery's verdict read admits the re-frozen story. The clause stands as a strict expected failure naming this id until one of the two is built; the delivered asserts stand behind the clause line in the same test.",
+  "packages": [
+   "M5"
+  ],
+  "on_slice_path": true,
+  "play": "cd next && python3 -B /Users/jmagady/dev2/vsdd-factory/rewrite/tools/test_slot.py -- .venv/bin/python -B -m pytest -q -p no:cacheprovider tests/team/test_proof_team_delivery.py::test_pt35_the_story_delivered_after_the_refreeze --runxfail; exit 1, AssertionError `the delivery after the re-freeze: walk_stopped: a: S-1.01: position delivered not reached: story deliver answered 1: {\"ok\": false, ... \"error\": \"no converged review verdict for S-1.01: failed, no_result\", \"state\": \"refused\"}`.",
+  "withdrawn": "WITHDRAWN AS A PRODUCT FAULT (the r5 round's record): the product is right behind the re-freeze -- the verdict reads failed, no_result, with the hand item under coverage_missing, and one review pass more marks it checked and converges -- measured by the r4 report's fork (probes/probe-pt35.json) on the last mark; test_pt35_the_story_delivered_after_the_refreeze is plain and green in the r5 levelling, the row PT2-s35-hand-covered at the verdict's line."
+ },
+ {
+  "id": "widen-proof-team-2-r4-2-F5",
+  "origin": "widen-proof-team-2-r4-2, the fixer's play",
+  "severity": "major",
+  "where": "next/tests/team/test_proof_team_delivery.py::test_pt36_delivered_after_the_recovery",
+  "problem": "PT 36's recovery clause: after the holder's own unpushed rebase and C's push wedged between A's fetch and A's forced push, the delivery's own recovery puts the branch back, takes C's commit in by a merge and delivers, nothing merged twice. Played on the synced tree of this pass, the walk stops at the delivered position: `the closure names no merged_sha` (the story closure open, its stages done) -- the delivery produced no merged_sha in this world.",
+  "proposed_resolution": "The delivery's recovery records the merge it made (the closure's delivery.merged_sha) or the walk's closing read is taught the recovered delivery's surface. The clause stands as a strict expected failure naming this id until one of the two is built; the recovered-merge asserts stand behind the clause line in the same test.",
+  "packages": [
+   "M5"
+  ],
+  "on_slice_path": true,
+  "play": "cd next && python3 -B /Users/jmagady/dev2/vsdd-factory/rewrite/tools/test_slot.py -- .venv/bin/python -B -m pytest -q -p no:cacheprovider tests/team/test_proof_team_delivery.py::test_pt36_delivered_after_the_recovery --runxfail; exit 1, AssertionError `the delivery's recovery: walk_stopped: a: S-1.01: position delivered not reached: the closure names no merged_sha: {...  \"state\": \"open\", \"stages\": {\"tests\": {\"state\": \"done\", ...}`.",
+  "withdrawn": "WITHDRAWN AS A PRODUCT FAULT (the r5 round's record): the delivery answers exit 0, conflict, the commit brought in and never reverted, the hand item listed -- the walk reads no merge because none is owed yet; measured by the r4 report's fork (probes/probe-pt36.json) and by the r5 round's own play; the test is plain, renamed for what it holds (test_pt36_a_commit_on_the_pushed_branch_brought_in_once; the test's name corrected in the r5-2 levelling)."
+ },
+ {
+  "id": "widen-proof-team-2-r4-2-F7",
+  "origin": "widen-proof-team-2-r4-2, the first fixer's play",
+  "severity": "major",
+  "where": "next/tests/team/test_proof_team_setups.py::test_pt17_elsewhere_listed",
+  "problem": "PT 17's elsewhere clause: the story survey's answer carries no elsewhere entry. Played on the synced tree of this pass, A's survey of the story B holds answers no elsewhere entry in every surveyed form of the world -- beside A's live-run refusal, on the joining clone's own survey, and on the wave survey -- so the assert of the elsewhere entry failed first.",
+  "proposed_resolution": "Either the survey's answer lists a story held elsewhere under `elsewhere` with the holder's clone, or the clause's world is a survey read after the holder's own run is ended. The clause stood as a strict expected failure naming this id until one of the two was measured.",
+  "packages": [
+   "M5"
+  ],
+  "on_slice_path": true,
+  "play": "cd next && python3 -B /Users/jmagady/dev2/vsdd-factory/rewrite/tools/test_slot.py -- .venv/bin/python -B -m pytest -q -p no:cacheprovider tests/team/test_proof_team_setups.py::test_pt17_elsewhere_listed --runxfail; exit 1, the elsewhere-entry assert (setups.py:153) first.",
+  "withdrawn": "WITHDRAWN AS A PRODUCT FAULT (the r5 round's record, the sources entry written in the r5-2 levelling): the empty-elsewhere measure was read in the world where A's own live run answers the survey refusal; with A's run ended by its checkpoint, A's wave survey answers the elsewhere entry {story S-1.02, holder B's clone id} and takes the story in nowhere -- measured by the second confirmer's probe on the r5 mark, by the r5 stop's play (test_play_l5_pt17), and by the r5-2 fixer's play. The test is plain in the r5-2 levelling (the mark and the finding leave)."
+ },
+ {
+  "id": "widen-proof-team-2-r4-2-F6",
+  "origin": "widen-proof-team-2-r4-2, the fixer's play",
+  "severity": "major",
+  "where": "next/tests/team/test_proof_team_claims.py::test_the_lost_answer_claim_removed",
+  "problem": "PT 4's healing: the second full sync removes the claim the remote accepted and the client never read, since nothing was begun under it. Played on the synced tree of this pass, in the world _lost_answer_world builds (the take's push held past the take budget, the tool alive, the accepted claim on the remote -- landed by the hook or, where the aborted push took the accept with it, by the plant in the claims code's own shape), the claim stands after TWO full syncs of the holder: the sync's healing reads a begun run, and the claim's own record names none.",
+  "proposed_resolution": "Either the sync's healing removes an accepted claim whose record names no run, or the claim's record carries the run the healing reads. The clause stands as a strict expected failure naming this id until one of the two is built; B's cycle opening stands behind the removal assert in the same test.",
+  "packages": [
+   "M5"
+  ],
+  "on_slice_path": true,
+  "play": "cd next && python3 -B /Users/jmagady/dev2/vsdd-factory/rewrite/tools/test_slot.py -- .venv/bin/python -B -m pytest -q -p no:cacheprovider tests/team/test_proof_team_claims.py::test_the_lost_answer_claim_removed --runxfail; exit 1, `assert 'story.S-1.01' not in left` with the claim record standing {'holder': {'clone': ..., 'label': 'clone-b'}, 'run': '', ...}.",
+  "withdrawn": "WITHDRAWN AS A PRODUCT FAULT (the r5 round's record): the accepted-but-unread claim is laid by the plant of a shape the product never writes -- measured by the second confirmer's own play on the last mark; the test left the suite in the r5 levelling (PT 4's removal clause named NOT PROVED)."
+ }
+]

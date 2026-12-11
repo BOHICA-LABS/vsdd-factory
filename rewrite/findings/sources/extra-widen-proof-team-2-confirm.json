@@ -1,0 +1,52 @@
+[
+ {
+  "id": "WR-proof-team-2-C1-1",
+  "origin": "widening proof-team-2, confirmation",
+  "severity": "minor",
+  "where": "next/tests/team/test_proof_team_leg.py::test_static_reds_owned_elsewhere_{ruff,xref,node}",
+  "problem": "This fix round added three tests marked xfail(strict=False) that re-run other units' defects: the ruff table through tests.lint.test_lint_check_cmd, a TestMentionExamples case of test_lint_xref, and node's story_resume.test.mjs. A non-strict xfail can never fail. No section of the plan asks for these tests, and the defects they show are already rows of the sources file (WR-proof-team-2-F1-2, -F1-3, -F1-5).",
+  "proposed_resolution": "Delete the three tests. The foreign defects stay as sources entries with their packages.",
+  "packages": ["M5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-proof-team-2-C1-2",
+  "origin": "widening proof-team-2, confirmation",
+  "severity": "major",
+  "where": "next/tests/team/test_proof_team_breaks_probes.py",
+  "problem": "This round created a file outside the unit's lines of paths.txt and outside plan section 2, and the account does not report it. Two of its probes assert on the product's source text: `'failures = _hand_beside(' in source` of gatelib.py (PT2-s35-green-names-commit), and the import line of minting.py (PT2-s30-mint-new-id). Ten rows of the breaks table name only these probes, in place of the scenario the row belongs to (s19, s25, s30, s31, s32, s33, s34, s35, s39, s44). Measured on their own rows: s19 and s44 pass, so their probes hide scenarios that do not guard the break.",
+  "proposed_resolution": "Remove the file. Name each scenario's own test in its row, with a break that takes out its first bracketed check's refusal, lease, lock or step; give s04, s14 and s41 rows of their own. If a probe file is still wanted, ask the orchestrating session for its path line first.",
+  "packages": ["M5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-proof-team-2-C1-3",
+  "origin": "widening proof-team-2, confirmation",
+  "severity": "minor",
+  "where": "next/tests/team/test_proof_team_run.py::test_n_assert_only; next/tests/team/test_proof_team_leg.py::test_g_tests_name_a_stand_in",
+  "problem": "The ORCH-490 rider asks that test_n_assert_only name --claude <a stand-in> and --claude-home <a temp folder> on both calls (lines 988 and 1016). Both name --claude only. The stand-in lint holds --claude and not --claude-home.",
+  "proposed_resolution": "Add --claude-home <tmp_path>/home to both calls. Extend holds_claude to require --claude-home beside --claude in every _run_main and main call, with a break row that drops it from one call.",
+  "packages": ["M5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-proof-team-2-C1-4",
+  "origin": "widening proof-team-2, confirmation",
+  "severity": "minor",
+  "where": "next/tests/workflows/story_resume.test.mjs (against next/plugins/vsdd-factory/workflows/story.js)",
+  "problem": "Not this unit's: 'a resumed delivered story whose read-back names no merge claims none' and 'a child whose delivered read-back names no merge ends done with empty fields' fail ('failed' !== 'done'). Bisected in a scratch clone: they pass at 270dd6d6b (team-delivery's base, 6 of 6) and fail at 9f842f1c6 (team-delivery: early-probe, 4 pass, 2 fail). That commit changed story.js and this test file. They are red at this unit's base fbe035b2 too, and this unit changes no workflow or plugin file. WR-proof-team-2-F1-5 recorded it under W2; the commit that turned it red is team-delivery's.",
+  "proposed_resolution": "team-delivery's round brings story.js's delivered read-back and these two cases level, at its fix pass.",
+  "packages": ["M4"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-proof-team-2-C1-5",
+  "origin": "widening proof-team-2, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/commands/story-deliver.md",
+  "problem": "Not this unit's: rewrite/tools/spec_lint.py fails with 'commands/story-deliver.md: 16 KB is over the 16 KB limit; split it'. The page is 16,643 bytes. It was 16,381 bytes before d58cb51d6 (team-delivery-a: early-probe) and 16,643 after. This unit edits no spec file.",
+  "proposed_resolution": "team-delivery's round splits the page or moves a section to a topic page, to at most 16,384 bytes.",
+  "packages": ["M4"],
+  "on_slice_path": false
+ }
+]

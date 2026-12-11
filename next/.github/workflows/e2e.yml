@@ -1,6 +1,6 @@
 # The story tier (package E2): one job a leg, over the one driver
-# (tests/e2e/legs.py LEGS; plan packaging/e2e-story-tier.md). The job's
-# minute budget is the tier's
+# (tests/e2e/legs.py LEGS), and `team`, whose driver is tests/e2e/team_run.py
+# (plan packaging/e2e-story-tier.md). The job's minute budget is the tier's
 # --within 50 under this job's timeout of 60 (RE 3.4). It first runs at
 # cutover; the secret ANTHROPIC_API_KEY is the owner's to set (RE 2).
 name: e2e-story
@@ -29,7 +29,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        leg: [plain, boundary, midstep, pr, ciwait, gate11, behind-flag]
+        leg: [plain, boundary, midstep, pr, ciwait, gate11, behind-flag, team]
     env:
       DISABLE_AUTOUPDATER: "1"
     steps:

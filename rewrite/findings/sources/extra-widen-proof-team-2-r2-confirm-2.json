@@ -1,0 +1,42 @@
+[
+ {
+  "id": "widen-proof-team-2-r2-C2-1",
+  "origin": "widen-proof-team-2-r2, confirmation",
+  "severity": "major",
+  "where": "next/tests/team/test_proof_team_claims.py",
+  "problem": "This pass deleted assertions that stood and put no strict xfail in their place. (1) s05: at 3eed88af the test asserted the survey of a story B does not hold (refused 'unreachable', no claim), then B's take (refused, 'take'), then a second survey. All of that is gone: the test now asserts one survey, on a story B holds, by its word alone (no exit code). The docstring at claims.py:529-532 still promises that 'the survey and the take of the other story are refused'. The outcome entry WR-proof-team-2-3 claims 's05's take is code == 1 with take and unreachable'. (2) s14: `ended = job.finish(timeout=300.0); assert ended.code == 0` was removed, so the answer of the sync job held during the case is no longer asserted. `job` is now unused: default ruff reports F841 at claims.py:712, although the account says ruff is clean. (s35's deleted re-freeze and delivery are part (2) of widen-proof-team-2-r2-C1-1.)",
+  "proposed_resolution": "In s05, put back the survey of the story B does not hold and B's take of it, each asserted `== 1` with its row's word ('unreachable', 'take'), and assert the held-story survey's exit code. In s14, put back the job's finish and assert its answer (code 0, state synced). If the product does not do what the page says, make each one a strict xfail on that clause alone that names a finding with its play. Run ruff by default over the file: clean.",
+  "packages": ["M5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-proof-team-2-r2-C2-2",
+  "origin": "widen-proof-team-2-r2, confirmation",
+  "severity": "minor",
+  "where": "rewrite/findings/sources/extra-widen-proof-team-2-r2-2.json",
+  "problem": "Ruling X3 says the finding of a strict xfail is written with its play into the round's sources file. WR-proof-team-2-r2-C1-12, the reason of test_no_claim_after_the_deliveries (test_proof_team_delivery.py:134-140), is in no sources file. The entries WR-proof-team-2-r2-C1-8 and -C1-9 in extra-widen-proof-team-2-r2-2.json use the keys package, title, finding, play and owed_by in place of severity, where, problem, proposed_resolution, packages and on_slice_path.",
+  "proposed_resolution": "Write C1-12 with its play: the confirmer's replay is in extra-widen-proof-team-2-r2-confirm-2.json. Rewrite C1-8 and C1-9 in the sources schema (severity, where, problem, proposed_resolution, packages ['M4'], on_slice_path).",
+  "packages": ["M5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-proof-team-2-r2-C2-3",
+  "origin": "widen-proof-team-2-r2, confirmation",
+  "severity": "minor",
+  "where": "next/tests/team/test_proof_team_leg.py",
+  "problem": "Stale text added or left by this pass. (1) test_proof_team_leg.py:377 says that with the tie out, 'the break row PT2-g-merged-by-tool-tie', the swapped run reads ok. That row blinds `holder_tool not in ids.values()`, not the tie; under it the swapped run still fails (measured). (2) test_proof_team_delivery.py:54-59: the docstring of test_companion_s34_the_hand_item_word says 's34 above skips', but s34 has no skip.",
+  "proposed_resolution": "Correct both texts to what the code does: name the row of the tie once that row exists (WR-proof-team-2-5), and drop the skip from the companion's docstring.",
+  "packages": ["M5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-proof-team-2-r2-C1-12",
+  "origin": "widen-proof-team-2-r2, confirmation (named by the fixer as the reason of a strict xfail and written in no sources file; replayed here)",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_claims.py",
+  "problem": "PT 32: after both stories are delivered through pull requests, no claim stands. Replayed on the mark 74d9d546 with --runxfail: tests/team/test_proof_team_delivery.py::test_no_claim_after_the_deliveries delivers S-1.01 on A and S-1.02 on B at once, each walk ending with W.to(delivered) (the closing checkpoint and up to three closing syncs). One more `vsdd sync --json` on each clone answers state synced, yet the remote's state branch still holds cycles/c-1/claims/story.S-1.02.json (holder clone-b). The test fails at test_proof_team_delivery.py:163 (assert not left). A's claim of S-1.01 is gone. The play cannot yet tell whether the checkpoint's release row or the closing sync is at fault: it is the product or the walk's closing order, not the page.",
+  "proposed_resolution": "The owner of the checkpoint's claim release (row_team_claims release, team-claims) plays two concurrent deliveries and finds which step leaves B's claim on the remote. The test that guards it is the strict xfail named above, which turns XPASS once the claim is removed.",
+  "packages": ["M2"],
+  "on_slice_path": false
+ }
+]

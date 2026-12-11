@@ -1,0 +1,14 @@
+[
+ {
+  "id": "widen-proof-team-2-r3-K1e",
+  "outcome": "not-fixed",
+  "what_was_done": "The red assertion is gone (the take-back of the fixer's change is red at leg.py:353 `'TD A5' in ...`, the mark green), but part (e)'s `merged_by is read as the top's adoption writes it` and `the departure TD A5 leaves the test where it left the product` stand in one assertion only. On the top the tool's own merge names its person and clone (vsdd/delivery/adopt.py::by_tool), yet next/tests/e2e/team_run.py::_check_merged_by still passes a tool merge with empty person and clone as `the tool's own merge (TD A5)`, ok True, with the note `(a tool's own merge empties person and clone, TD A5: ...)`; test_g_checks_each_way's new `\"adoption's answer\" in by_rows[0].text` holds for that note too, and its comment `the row reports no departure any more` is asserted nowhere; test_s32_two_stories_in_parallel asserts only that the keys person and clone exist, under the comment `the tool's own merge leaves person and clone empty ... (TD A5)`. Measured in a scratch export of refs/widen/proof-team-2/last with by_tool writing `{\"person\": \"\", \"clone\": \"\", \"how\": how}`: s32 1 passed; test_g_checks_each_way passes its merged_by row assertions and fails only later, at leg.py:369, on the stranger rows' wording. The row PT2-g-merged-by-tool-tie, anchored in that TD A5 branch, is NOT HELD on the top (twice).",
+  "where": "next/tests/e2e/team_run.py; next/tests/team/test_proof_team_leg.py; next/tests/team/test_proof_team_delivery.py"
+ },
+ {
+  "id": "widen-proof-team-2-r3-K1g",
+  "outcome": "not-fixed",
+  "what_was_done": "PT2-g-leg-last and PT2-s25-set-aside are re-anchored and held (the rows lint is green; each row's old stands once). But the whole table, run by me (run_breaks.py proof-team-2 <the worktree's table> --timeout 3600), reads {\"breaks\": 61, \"held\": 58, \"not_held\": 3, \"control_failed\": 0}, and again with --only the three rows: held 0, not_held 3. NOT HELD: PT2-g-merged-by-tool-tie, which the fixer re-anchored and reported `proven red under its break` (its old sits in team_run.py's TD A5 branch, which the top's walk never reaches: by_tool names person and clone); PT2-s32-merged-by (its old is in adopt.py::landed, the host's adoption, which s32's tool merges never reach); PT2-s14-busy-word (K1c moved s42's busy assertion into the strict expected failure test_pt42_busy_inside_the_bound; the plain s42 passes on the break, and the row's why still says `s42's busy assert fails`). The fixer's account names neither of the last two.",
+  "where": "next/tests/unit/proof_team_2_breaks.json"
+ }
+]

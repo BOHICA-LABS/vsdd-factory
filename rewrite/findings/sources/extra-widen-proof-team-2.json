@@ -1,0 +1,64 @@
+[
+ {
+  "id": "WB-proof-team-2-4",
+  "origin": "widening proof-team-2, builder",
+  "severity": "minor",
+  "where": "rewrite/spec/packaging/e2e-story-tier.md (the plan's finding PT-1, written here because this unit edits no spec file)",
+  "problem": "PT-1 (plan proof-team-2 section 2): the page says 'Six legs over the one driver'; with the leg `team` built it must say 'The driver's legs, and `team`, whose driver is its own and which runs only when named' (ORDER.md section 8, the rounds the orchestrating session cuts).",
+  "proposed_resolution": "The spec round or close-out applies the one-sentence replacement; the builder of this unit changed no spec file (paths.txt gives it none).",
+  "packages": [
+   "E2"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "WB-proof-team-2-1",
+  "origin": "widening proof-team-2, builder",
+  "severity": "minor",
+  "where": "next/tests/unit/fixtures/schemas/closure-record/valid_future-fields.json (against schemas/closure-record.schema.json)",
+  "problem": "tools/check.py static fails at schema_fixtures_exist_and_round_trip on this tree: the fixture tests/fixtures/valid_future-fields.json does not round-trip closure-record.schema.json (ValidationError). The builder changed no schema, no fixture and no product file that feeds this check, so the failure is on the base and belongs to the unit whose closure-record hunk it is (the join of team-delivery and hand-commits that this unit is cut from).",
+  "proposed_resolution": "The unit that owns closure-record.schema.json (team-delivery's product side, or hand-commits at its close) regenerates or repairs the fixture so it validates; measured on this tree the check fails there before and after this unit's work.",
+  "packages": [
+   "M4",
+   "M4"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "WB-proof-team-2-2",
+  "origin": "widening proof-team-2, builder",
+  "severity": "minor",
+  "where": "next/tests/workflows/story_resume.test.mjs (against next/plugins/vsdd-factory/workflows/story.js)",
+  "problem": "node --test fails two cases on this tree with no change of any workflow script by this builder: 'a resumed delivered story whose read-back names no merge claims none' and 'a child whose delivered read-back names no merge ends done with empty fields' expect a 'done' answer and get 'failed'. The read-back of a delivered story in story.js (the merge-claim surface) departed from what the resume tests assert; the tree of those scripts is the co-e2e / hand-commits join this unit stands on.",
+  "proposed_resolution": "The owner of story.js's delivered read-back (the close-out batch co-e2e's holder, or hand-commits' verifier side) reconciles the script and its resume tests; named here because no test of this unit's line touches that script.",
+  "packages": [
+   "E2",
+   "M4"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "WB-proof-team-2-3",
+  "origin": "widening proof-team-2, builder",
+  "severity": "minor",
+  "where": "next/tests/unit/proof_team_2_breaks.json (planning defect against rewrite/plans/widen/wave-7/ORDER.md, main checkout)",
+  "problem": "The plan's section 7 asks for 'one [row] a scenario at least' (44 scenarios), with each break 'tak[ing] out of the product the refusal, lease, lock or step its first bracketed check names'. Superseded at fixer round 2: the table holds one row that names each scenario's own test (the 36 scenarios of this part, each anchored in the product surface the scenario reads), beside the interface's rows.",
+  "proposed_resolution": "None left: the table is complete; the row set is measured by the breaks tool whole.",
+  "packages": [
+   "M5"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "WB-proof-team-2-5",
+  "origin": "widening proof-team-2, fixer round 2 (the ORCH-376 remainder)",
+  "severity": "minor",
+  "where": "next/tests/e2e/tier.py (the parser of the story tier's own flags) and next/tests/unit/test_e2e_story_tier.py::test_the_within_window_sizes_the_retry",
+  "problem": "ORCH-376's rider is built in substance -- legs.MINUTES sizes every runner leg's attempt and tier.py reads legs.MINUTES first -- but the rider's own surface is not: the tier parser takes no --attempt-minutes flag, no floor is taken from TIMEOUT_MINUTES, timeout_before_point is unwritten, and the sentence of packaging/e2e-story-tier.md about the window is unchanged.",
+  "proposed_resolution": "A round that owns tier.py's flag surface adds --attempt-minutes and the TIMEOUT_MINUTES floor, and the test is named there; the sizing's substance and its rows (PT2-g-minutes-row, PT2-t3-run-main) hold on this tree.",
+  "packages": [
+   "E2"
+  ],
+  "on_slice_path": false
+ }
+]

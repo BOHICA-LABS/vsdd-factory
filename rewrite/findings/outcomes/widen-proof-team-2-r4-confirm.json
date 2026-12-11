@@ -1,0 +1,68 @@
+[
+ {
+  "id": "WR-proof-team-2-2",
+  "outcome": "not-fixed",
+  "what_was_done": "Measured on the mark bee224b8, each expected failure alone with --runxfail through the queue in an export of the mark. (2) test_the_release_packet_lists_the_hand_items still calls vsdd.state.handcommits.packet in the test's own process with the hand-made detail {'_kind': 'release', '_unit': 'W-01'} (delivery.py:327-328): the ruling's 'the packet is read through the command that builds it' is not done; no survey runs between C's pushes and the read, so the listing read is the unprimed one co-final-product-352 (ORCH-1763) measured empty by rule; it fails at :333 on '- no hand commit'. test_spec_gap_opens_for_the_uncovered_behaviour fails at :401 while the gate's own answer is 'the test command wrote no JUnit report at build/junit.xml' with failures 'commands.test failed (exit 127)': the direct `vsdd gate wave` calls run without the walk's _machine_path, uv is off the clone's closed PATH and the gate measures nothing; the mark's reason still says 'internal TypeError'. No plain test asserts the gate measures in this world. (3)(a) test_the_teams_release_closure_records_the_merge_back fails at :997 (done.code == 0), before its clause (:1003-1004): `vsdd release` answers 1 'part commit: the store refused (claim_not_held): cycles/c-1/units/release.json belongs to cycle, held by no clone' (the run opened by release_cmd_project.open_run, no clone holding the cycle claim); no plain test asserts the release publishes in this world. (3)(b) the not-counted clause: see widen-proof-team-2-r4-C1-3. The verdict's mark left and the plain assert passes vacuously: widen-proof-team-2-r4-C1-1.",
+  "where": "next/tests/team/test_proof_team_delivery.py"
+ },
+ {
+  "id": "WR-proof-team-2-3",
+  "outcome": "not-fixed",
+  "what_was_done": "(A) holds: the ten refusals assert == 1 (s19's hub 2, measured) and the lint's != 0 exemption is gone. (B) not fixed: s21's 'with none, a claim is refused' rests on `claim take story.S-1.02` answering 'no claim stands for story.S-1.02' (setups.py:276-285); cmd_claim.py:91-106 answers a free scope so whatever the identity ('A free scope is an answer, not a refusal'), so the clause still rests on a refusal of another cause. (C) clauses with no assertion and no expected failure, read on the mark against the page: s02 no push race is forced (both claims pushed by the surveys before the syncs at once, claims.py:187-191), C's commit and author not asserted (only `closure in body` and the key '\"authors\"', :216-232), C's push on top during B's held push not built so remote_head == B's own head (:249) equals the bare's head, the next sync's naming of the record not read (:237); s04 'and B then opens a cycle'; s07 both rewinds of the second block precede a plain sync (:706-721), A's claim refused `rewritten` not asserted; s09 no write of A's run attempted after the loss (:784-786); s17 `'S-1.02' in listed_body` and `'S-1.01' in both_body` (setups.py:94, :101) are the subject echoed back, not `elsewhere` or a report for a person, and the T-INCOMING record at B's join is not built; s20 B's push, B's own version, a git below the floor and an unknown schema not asserted (setups.py:205-245); s28 taken_from after the opening sync of B's survey (handoff.py:109-111); s36 no rebase, nothing-merged-twice and C's push between fetch and forced push not built (delivery.py:635-661), its no-hand asserts read a wave gate answer that was not attempted ('the run cannot be used: path segment must not be empty').",
+  "where": "next/tests/team/test_proof_team_{claims,setups,handoff,delivery}.py"
+ },
+ {
+  "id": "WR-proof-team-2-8",
+  "outcome": "not-fixed",
+  "what_was_done": "Each row laid by hand in a linked copy of an export of bee224b8, its scenario alone through the queue: PT2-s34-hand-item s34 PASSES (1 passed, 31.86 s; only the companion fails); PT2-s35-green-names-commit s35 PASSES (1 passed, 16.80 s); PT2-s37-unreviewed s37 PASSES (1 passed, 16.93 s); PT2-s21-identity s21 fails in setup (harness.py:612 make_team, sync_failed 'git has no identity to stamp a commit with'); PT2-s27-order setup, NameError: name 'order_key' is not defined (tests/e2e/fixtures/load.py:370); PT2-s20-min-plugin setup, KeyError('min_plugin_z'); PT2-s43-sync-command setup, 'command module vsdd.state.cmd_sync failed to import: NameError'; PT2-s38-delivery-mode the walk's delivery crashes (AttributeError: module 'vsdd.delivery.checks' has no attribute 'delivery_mode', delivery.py:753), before PT 38's clause; PT2-s06-position-ready fails at claims.py:633 `unit is not None`, before the position clause; PT2-s14-live-record fails at claims.py:897 because the planted RuntimeError crashes the step-results rule (exit 10): every record write is broken, not the write's wait under the held lock. The breaks tool's own whole run of the worktree's table (63 held) reads '1 failed, 1 passed' for PT2-s31-queued, PT2-s34-hand-item, PT2-s35-green-names-commit and PT2-s37-unreviewed: the scenario, named first, passes and the companion fails -- s31 passes under its own row too (by sentence F the plain s31 asserts no queue). Held at their clause: the three merged_by rows (leg.py:392, :440, :416), PT2-n-stranger-holder (run.py:1096, :1251), PT2-s14-busy-word (claims.py:950, refs.py:255, :206), PT2-s30 (handoff.py:227), PT2-s36 (delivery.py:654), PT2-s15 (claims.py:998), PT2-s44 (refs.py:400).",
+  "where": "next/tests/unit/proof_team_2_breaks.json"
+ },
+ {
+  "id": "widen-proof-team-2-r2-C1-1",
+  "outcome": "not-fixed",
+  "what_was_done": "(1) holds: the green test pushes to story/S-1.01, has raises=AssertionError and fails at its clause (delivery.py:1164). (2) the delivery after the re-freeze stands on test_pt35_the_story_delivered_after_the_refreeze (raises=(AssertionError, W.HarnessError)); with --runxfail it stops in W.to (walk.py:562) on 'story/S-1.01: diverged: ... Nothing was merged or pushed'. Its world, and that of test_the_survey_merges_the_hand_commit_in (fails at :627), has C push to a story branch the remote does not hold yet (_hand_on bases it on origin/main, delivery.py:30-35) before A's checkpoint pushes A's branch; co-final-product-351 (ORCH-1762) measured that with the holder's branch pushed first and C's commit on top the next survey brings it in: both marks rest on the world while their reasons name C1-8 (M4). (3) s35 passes alone under PT2-s35-green-names-commit (1 passed, 16.80 s).",
+  "where": "next/tests/team/test_proof_team_delivery.py"
+ },
+ {
+  "id": "widen-proof-team-2-r2-C1-2",
+  "outcome": "not-fixed",
+  "what_was_done": "(a) the release closure mark fails at :997, before its clause (WR-proof-team-2-2(3)(a)). (d) test_the_agent_budget_and_the_others still reads a top-level `stories_per_run` (delivery.py:1050; the survey answers it under `limits`, row_team_claims.py:255) and fails there (None == 1); test_the_others_taken_by_the_second_wave fails at :1085 (0 == 1), the first mark's clause; no plain test asserts either precondition; both functions are unchanged since 15dc9c6406. (e) test_the_unserved_host_is_refused keeps xfail(strict=True) with no raises (setups.py:435), its precondition inside it; it fails at :464, its clause. New cases: test_the_wave_gate_lists_the_hand_items unchanged -- no raises (delivery.py:406), reason 'internal TypeError (_hand arity)', fails at :429 on its precondition (the clean gate answers 1, 'the test command wrote no JUnit report'); test_the_branch_recovery no raises (refs.py:408), reason 'AttributeError: PosixPath', the play stops at refs.py:463/465 with walk_stopped 'the closure names no merged_sha' inside a try/except HarnessError that retries; test_pt35's raises admits HarnessError anywhere before its clause.",
+  "where": "next/tests/team/test_proof_team_{delivery,setups,refs}.py"
+ },
+ {
+  "id": "ORCH-1761",
+  "outcome": "not-fixed",
+  "what_was_done": "All 18 marks of bee224b8 played alone with --runxfail through the queue. At their clause, preconditions asserted: test_green_fails_naming_the_test (:1164) and test_pt31_the_second_request_queued (:408, sentence F). The lost answer's three (claims.py:404, :425, :451) and the open claim (:552): the world kills the tool (job.finish(timeout=0.0) kills the survey's group, harness.py:149-165) where the ruling asks it alive, and co-final-product-353 (ORCH-1764) measured the product keeping the claim through the first full sync and removing it at the next, settled empty, nothing under unknown -- the four marks assert the page's old text after one sync and name F2-5, not ORCH-1764; no plain test runs _lost_answer_world; the open claim's 'and B then opens a cycle' has no assertion. The packet, spec-gap, wave-gate, release-closure, budget, others, unserved-host, branch-recovery, merge-in and pt35 marks as in WR-proof-team-2-2, widen-proof-team-2-r2-C1-1 and -C1-2; the plain hand commit (:915) and the new seconds mark as in widen-proof-team-2-r4-C1-3 and -C1-2.",
+  "where": "next/tests/team/test_proof_team_{claims,setups,delivery,handoff,refs}.py"
+ },
+ {
+  "id": "widen-proof-team-2-r2-C1-7",
+  "outcome": "not-fixed",
+  "what_was_done": "Entries of widen-proof-team-2-r2-2.json still say what the tree does not: C1-7's own ('the late-landing block (declines, then the lift, pushes asserted)'); WR-8's (PT2-s14-live-record as commits.py wait=FLUSH_WAIT made wait=0.0 -- the row raises in steps.py; s30's row as requests._next_id answering one constant -- the row edits artifacts.py; s34's and s37's rows naming their own tests -- both scenarios pass alone under them); C1-1's ('the re-freeze and the delivery are back in s35's main test ... and the walk to delivered' -- the delivery is test_pt35's mark) and C1-6's ('... and the delivery'); WR-3's ('the new finding WR-proof-team-2-F1' -- the mark names widen-proof-team-2-r4-F1 and no sources file holds either).",
+  "where": "rewrite/findings/outcomes/widen-proof-team-2-r2-2.json"
+ },
+ {
+  "id": "widen-proof-team-2-r2-C2-2",
+  "outcome": "not-fixed",
+  "what_was_done": "WR-proof-team-2-r2-C1-8 and -C1-9 carry severity, file, packages, problem, play: still no where, proposed_resolution or on_slice_path. Both state as M4's product faults what co-final-product-351 (ORCH-1762: the bring-in honoured when the holder's branch is pushed first) and co-final-product-352 (ORCH-1763: the empty listing is the rule in the unprimed world) measured otherwise.",
+  "where": "rewrite/findings/sources/extra-widen-proof-team-2-r2-2.json"
+ },
+ {
+  "id": "widen-proof-team-2-r3-C1-3",
+  "outcome": "not-fixed",
+  "what_was_done": "Class not closed. s42 is fixed (the lock held by the product's own `locked`, a no-wait take refused before the survey). The file-presence probe stands twice more on the same mechanism: s14 (claims.py:812-816, `assert lock.exists(), 'the sync job holds local/sync.lock for the case'`) and s43 (refs.py:329, 'the decide is typed under the held lock'): the file stands whether or not anybody holds it.",
+  "where": "next/tests/team/test_proof_team_claims.py; next/tests/team/test_proof_team_refs.py"
+ },
+ {
+  "id": "widen-proof-team-2-r3-C1-5",
+  "outcome": "not-fixed",
+  "what_was_done": "The r3-2 record parses (seven entries) and the r4 record gives the true K1d sentence. Sentence I's 'says in its own record what the second confirmer confirmed of them (three of seven)' is not done (the r4 entry names no count and no entry), and the entry says 'The false parenthesis is gone' while it stands in widen-proof-team-2-r3-2.json, as ruling I's 'changes no other byte' requires.",
+  "where": "rewrite/findings/outcomes/widen-proof-team-2-r4.json"
+ },
+ {
+  "id": "widen-proof-team-2-r3-C2-2",
+  "outcome": "not-fixed",
+  "what_was_done": "Unchanged: test_g_checks_each_way's docstring (leg.py:286-287) still says '`origin_driver` answers one failed, counted row naming origin-proof while its file is absent'; the r4 record says it was reworded.",
+  "where": "next/tests/team/test_proof_team_leg.py"
+ }
+]

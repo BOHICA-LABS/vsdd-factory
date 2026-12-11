@@ -1,0 +1,50 @@
+[
+ {
+  "id": "WR-proof-team-2-F2-1",
+  "origin": "widening proof-team-2, fixer round 2",
+  "severity": "major",
+  "where": "next/tests/unit/fixtures/schemas/closure-record/valid_future-fields.json (against schemas/closure-record.schema.json); tools/check.py static::test_every_registered_check",
+  "problem": "Met again at this round's checks, unchanged from round 1 (WR-proof-team-2-1 of extra-widen-proof-team-2-fix.json, itself a carry of the builder's WB-proof-team-2-1): the fixture does not round-trip closure-record.schema.json and tools/check.py static fails at test_every_registered_check with 'valid fixture valid_future-fields.json fails closure-record.schema.json'. Measured on this tree before and after this round's work.",
+  "proposed_resolution": "The unit that owns the closure-record schema (team-delivery, M4) regenerates or repairs the fixture so it validates.",
+  "packages": [
+   "M4"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-proof-team-2-F2-2",
+  "origin": "widening proof-team-2, fixer round 2",
+  "severity": "minor",
+  "where": "next/tests/lint/test_lint_xref.py::TestMentionExamples::test_a_design_command_passes_while_the_build_runs_alone",
+  "problem": "Red at this round's checks, as at the base: the mention example stands in `claim release`, a registered command since team-handoff (round 1's WR-proof-team-2-F1-3). Unchanged by this round's work.",
+  "proposed_resolution": "The round that owns the mention examples (B6) moves the example onto a command the build-alone reading admits.",
+  "packages": [
+   "B6"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-proof-team-2-F2-3",
+  "origin": "widening proof-team-2, fixer round 2",
+  "severity": "minor",
+  "where": "next/tests/lint/test_lint_check_cmd.py::TestRuffExamples::test_known_table_is_current",
+  "problem": "Red at this round's checks, as at the base (the notes list it as hub-state's own red): the ruff known-findings table does not name every finding of the tree, among them cmd_repos_scan.py's F821 (round 1's WR-proof-team-2-F1-2). Unchanged by this round's work.",
+  "proposed_resolution": "The round that owns RUFF_KNOWN (W12) aligns the table or the named finding is repaired.",
+  "packages": [
+   "W12"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-proof-team-2-F2-4",
+  "origin": "widening proof-team-2, fixer round 2",
+  "severity": "blocker",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py:210 (call) against :269 (def _hand)",
+  "problem": "Measured twice on this tree: the wave gate answers 'internal error: TypeError: _hand() takes 6 positional arguments but 7 were given' and exits 2 -- the call at :210 passes (root, run, cycle, subject, part, branch, head) while def _hand (:269) takes (root, run, cycle, subject, branch, head). No scenario of PT 34 can measure the gate's own answer (s34 above skips naming this id); PT 34's and PT 33's gate clauses are unmeasurable until it is repaired.",
+  "proposed_resolution": "The wave gate's owner (W7, wf-wave) aligns the call and the signature (or the definition takes the run), and the gate's own test covers the measured answer; the scenario then loses its sanctioned skip.",
+  "packages": [
+   "W7"
+  ],
+  "on_slice_path": true
+ }
+]

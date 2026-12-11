@@ -116,6 +116,13 @@ def _stories() -> list:
     return list(_overlay()["plan"]["waves"]["W-01"])
 
 
+def _session_of(story: str) -> str:
+    """The session the run's own map binds a story to (plan proof-team-1
+    3.5: A runs the wave's first story, B the second): the overlay's wave
+    paired with ``_STORY_RUNS``, in order. Empty for a story of no wave."""
+    return dict(zip(_stories(), _STORY_RUNS)).get(story, "")
+
+
 # --------------------------------------------------------------------------
 # The checks: one table of (name, fn), the shape of the probe's own;
 # part 2 extends it by rows (O7 10.1) and no test pins the count.
@@ -387,12 +394,450 @@ def _tool_results(records) -> "list[str]":
     return texts
 
 
+# Part 2's checks (plan proof-team-2 3.5): each of these returns one result
+# a session or a clone, is counted, and is tested on an end state W.to made.
+
+
+def _check_origin_driver(run: Run) -> list:
+    """For each session, the origin driver's verdict on its evidence (plan
+    origin-proof 3.1): the real function, imported here, at the call
+    (one arm: the tree holds origin_driver; a verdict an attempt does not
+    carry is a failed, counted row -- 5.1, "not measurable";
+    WR-proof-team-2-5)."""
+    from tests.e2e import origin_driver as _OD
+
+    return _per_session(run, _OD.check_origin_driver, "origin_driver")
+
+
+def _check_stories_merged(run: Run) -> list:
+    """One pull request a story, MERGED on the double, its ``merged`` the
+    closure's ``merged_sha`` (plan 3.5; PT 32): each story of the overlay
+    holds exactly one ``story/<id>`` pull request, the double merged it,
+    and what it merged is the head the closure records."""
+    from tests.doubles.gh import control
+
+    results = []
+    store = run.directory / "remote" / "gh"
+    try:
+        state = control.read(store)
+    except Exception as exc:  # an unreadable store of the double
+        return [
+            Result("stories_merged", "", False, f"not measurable: {exc!r}")
+        ]
+    if not state:
+        # the double's read answers {} for a store that is absent,
+        # unreadable or corrupt: not measurable, never a quiet pass
+        return [
+            Result(
+                "stories_merged", "", False,
+                f"not measurable: the double's store at {store} is empty "
+                "or unreadable",
+            )
+        ]
+    pulls = state.get("pulls") or []
+    if not isinstance(pulls, list):
+        return [
+            Result(
+                "stories_merged", "", False,
+                "not measurable: the double's pulls are no list "
+                f"({type(pulls).__name__})",
+            )
+        ]
+    for story in _stories():
+        wanted = [
+            pull for pull in pulls
+            if str(pull.get("branch", "")).rstrip("/") == f"story/{story}"
+        ]
+        if not wanted:
+            results.append(
+                Result(
+                    "stories_merged", "", False,
+                    f"the double holds no pull request of story/{story}: the "
+                    "stories did not go through the host",
+                )
+            )
+            continue
+        if len(wanted) > 1:
+            results.append(
+                Result(
+                    "stories_merged", "", False,
+                    f"the double holds {len(wanted)} pull requests of "
+                    f"story/{story}: the delivery opened more than one",
+                )
+            )
+            continue
+        pull = wanted[0]
+        if str(pull.get("state", "")).upper() != "MERGED":
+            results.append(
+                Result(
+                    "stories_merged", "", False,
+                    f"the pull request of story/{story} is "
+                    f"{pull.get('state')!r}, not MERGED",
+                )
+            )
+            continue
+        closure = _closure_on_remote(run, story)
+        sha = str(((closure.get("delivery") or {}).get("merged_sha")) or "")
+        if not sha:
+            results.append(
+                Result(
+                    "stories_merged", "", False,
+                    f"the closure of {story} names no merged_sha: it is not "
+                    "recorded as delivered",
+                )
+            )
+            continue
+        if str(pull.get("merged", "")) != sha:
+            results.append(
+                Result(
+                    "stories_merged", "", False,
+                    f"the pull request of story/{story} merged "
+                    f"{str(pull.get('merged', ''))[:12]}, not the closure's "
+                    f"merged sha {sha[:12]}",
+                )
+            )
+    if results:
+        return results
+    return [
+        Result(
+            "stories_merged", "", True,
+            "each story's pull request is MERGED at its closure's merged_sha",
+        )
+    ]
+
+
+def _closure_on_remote(run: Run, subject: str) -> dict:
+    """One closure record of the run's cycle on the remote's state branch;
+    empty when it is not there."""
+    record = W.tracked(run.bare, f"cycles/{run.cycle}/units/story.{subject}.json")
+    return record if isinstance(record, dict) else {}
+
+
+def _clone_identity(run: Run, clone: str) -> str:
+    """The ``id`` of a clone's own record: the record lives in the clone's
+    mount under ``.factory/local/`` and never leaves it, so the check reads
+    it there. Empty when it cannot be read."""
+    path = run.directory / clone / "project" / ".factory" / "local" / "clone.json"
+    if not path.is_file():
+        return ""
+    try:
+        record = json.loads(path.read_text(encoding="utf-8"))
+    except ValueError:
+        return ""
+    return str(record.get("id", "")) if isinstance(record, dict) else ""
+
+
+def _claim_holder(run: Run, story: str) -> str:
+    """The clone record's id that took the story's claim: the ``clone`` of
+    the claim file's ``holder`` at the commit that added it on the remote's
+    state branch (team-claims 3). Empty when the history or the record
+    cannot be read."""
+    path = f"cycles/{run.cycle}/claims/story.{story}.json"
+    added = [one for one in _claim_events(run, path) if one[1] == "A"]
+    if not added:
+        return ""
+    done = subprocess.run(
+        ["git", "show", f"{added[0][2]}:{path}"],
+        cwd=str(run.bare), env=W.bare_env(run.bare), capture_output=True, text=True,
+    )
+    if done.returncode != 0:
+        return ""
+    try:
+        record = json.loads(done.stdout)
+    except ValueError:
+        return ""
+    holder = record.get("holder") if isinstance(record, dict) else None
+    return str(holder.get("clone", "")) if isinstance(holder, dict) else ""
+
+
+def _check_merged_by(run: Run) -> list:
+    """Each story's ``delivery.merged_by`` is the adoption's three-key
+    answer — ``person``, ``clone``, ``how`` — with ``how`` ``gates`` and
+    the person and the clone record id of the clone that merged (plan
+    3.5; the adoption names its own merger: ``adopt.by_tool`` writes both
+    keys, and no merged_by stands with person or clone empty). A merge is
+    tied to the story's own claim: the merge was made by the clone whose
+    record took the story's claim, and a merge by a stranger -- a clone
+    record of the run that runs another story -- is named the same way
+    (WR-proof-team-2-5). A merge the host made outside the tool is not
+    ``gates`` here."""
+    results = []
+    ids = {clone: _clone_identity(run, clone) for clone in _CLONES}
+    readable = True
+    for clone, clone_id in ids.items():
+        if not clone_id:
+            readable = False
+            results.append(
+                Result(
+                    "merged_by", "", False,
+                    f"not measurable: {clone} holds no clone record with an id",
+                )
+            )
+    for story in _stories():
+        closure = _closure_on_remote(run, story)
+        delivery = closure.get("delivery") or {}
+        by = delivery.get("merged_by")
+        if not isinstance(by, dict) or not by:
+            results.append(
+                Result(
+                    "merged_by", "", False,
+                    f"the closure of {story} names no merged_by",
+                )
+            )
+            continue
+        if not {"person", "clone", "how"} <= set(by):
+            results.append(
+                Result(
+                    "merged_by", "", False,
+                    f"{story}'s merged_by holds {sorted(by)}, not the three "
+                    "keys person, clone, how",
+                )
+            )
+            continue
+        how = str(by.get("how", ""))
+        if how != "gates":
+            results.append(
+                Result(
+                    "merged_by", "", False,
+                    f"{story}'s merged_by how is {how!r}, not gates",
+                )
+            )
+            continue
+        person = str(by.get("person", ""))
+        clone_id = str(by.get("clone", ""))
+        if not person or not clone_id:
+            results.append(
+                Result(
+                    "merged_by", "", False,
+                    f"{story}'s merged_by holds person {person!r} and clone "
+                    f"{clone_id!r}: the tool's own merge names its person "
+                    "and its clone",
+                )
+            )
+            continue
+        holder = _claim_holder(run, story)
+        own = _clone_identity(run, _session_of(story))
+        if not holder:
+            results.append(
+                Result(
+                    "merged_by", "", False,
+                    f"not measurable: no claim of {story} on the remote's "
+                    "history names its holder",
+                )
+            )
+        elif not own:
+            results.append(
+                Result(
+                    "merged_by", "", False,
+                    f"{story} is bound to no session of the run: its claim "
+                    f"was taken by {holder!r} and no session of the run "
+                    "holds its record",
+                )
+            )
+        elif own and holder != own:
+            results.append(
+                Result(
+                    "merged_by", "", False,
+                    f"{story}'s claim was taken by {holder!r}, but "
+                    f"{_session_of(story)!r} runs the story ({own!r} holds "
+                    "its record)",
+                )
+            )
+        elif clone_id != holder:
+            results.append(
+                Result(
+                    "merged_by", "", False,
+                    f"{story}'s merged_by names clone {clone_id!r}, but its "
+                    f"claim was taken by {holder!r}",
+                )
+            )
+    if results:
+        return results
+    if not readable:
+        return results
+    return [Result("merged_by", "", True,
+                   "each closure's merged_by is the adoption's answer, "
+                   "how gates")]
+
+
+def _check_integration_holds(run: Run) -> list:
+    """The overlay's oracle exits 0 in a checkout of the remote's
+    integration head (plan 3.5): the wave, merged, does what its contracts
+    say. The checkout is a fresh directory of this judge's own, removed
+    after: no checkout of the run directory is read, and one a kill left
+    behind blocks no next judge."""
+    import shutil
+    import tempfile
+
+    oracle = W.TWO_STORIES / "oracle.py"
+    if not oracle.is_file():
+        return [Result("integration_holds", "", False,
+                       "not measurable: the overlay holds no oracle")]
+    branch = _integration_of(run)
+    head = _remote_head(run, branch)
+    if not head:
+        return [Result("integration_holds", "", False,
+                       "not measurable: the remote's integration head is unnamed")]
+    checkout = tempfile.mkdtemp(prefix="team-integration-")
+    try:
+        done = subprocess.run(
+            ["git", "clone", "-q", "--shared", str(run.bare), str(checkout), "-b",
+             branch],
+            cwd=str(run.directory),
+            env=W.bare_env(run.bare),
+            capture_output=True, text=True,
+        )
+        if done.returncode != 0:
+            return [
+                Result(
+                    "integration_holds", "", False,
+                    f"not measurable: no checkout of the integration head: "
+                    f"{(done.stderr or done.stdout).strip()[:200]}",
+                )
+            ]
+        answer = subprocess.run(
+            [sys.executable, "-B", str(oracle)],
+            cwd=str(checkout), capture_output=True, text=True, timeout=300,
+            env={"PATH": os.defpath, "PYTHONDONTWRITEBYTECODE": "1"},
+        )
+        if answer.returncode != 0:
+            return [
+                Result(
+                    "integration_holds", "", False,
+                    f"the oracle does not hold at the integration head: "
+                    f"{(answer.stdout or answer.stderr).strip()[:400]}",
+                )
+            ]
+    finally:
+        shutil.rmtree(checkout, ignore_errors=True)
+    return [
+        Result("integration_holds", "", True, "the oracle holds at the integration head")
+    ]
+
+
+def _integration_of(run: Run) -> str:
+    """The name of the integration branch, from the one home: the sample
+    project's own configuration, which the overlay loads unchanged."""
+    import tomllib
+
+    config = tomllib.loads(
+        (NEXT / "tests" / "e2e" / "sample-project" / ".factory" / "factory.toml")
+        .read_text(encoding="utf-8")
+    )
+    return str(config.get("branches", {}).get("integration") or "")
+
+
+def _remote_head(run: Run, branch: str) -> str:
+    done = subprocess.run(
+        ["git", "rev-parse", "--verify", f"refs/heads/{branch}"],
+        cwd=str(run.bare), env=W.bare_env(run.bare), capture_output=True, text=True,
+    )
+    return done.stdout.strip() if done.returncode == 0 else ""
+
+
+def _check_no_claim_left(run: Run) -> list:
+    """No claim file of the cycle is left on the remote (PT 32)."""
+    left = W.claims(run, run.cycle)
+    if left:
+        return [
+            Result(
+                "no_claim_left", "", False,
+                f"the cycle holds {', '.join(sorted(left))} claim(s) after the run",
+            )
+        ]
+    return [Result("no_claim_left", "", True, "no claim of the cycle is left on the remote")]
+
+
+def _check_nothing_aside(run: Run) -> list:
+    """Nothing set aside on either clone (PT 32): the aside directory a
+    sync writes is empty, and no status problem names an aside record. A
+    clone whose local state cannot be read is not measurable: failed,
+    counted, never a quiet pass."""
+    results = []
+    for clone in _CLONES:
+        local = run.directory / clone / "project" / ".factory" / "local"
+        if not local.is_dir():
+            results.append(
+                Result(
+                    "nothing_aside", "", False,
+                    f"not measurable: {clone} holds no .factory/local to read",
+                )
+            )
+            continue
+        aside = local / "aside"
+        if aside.is_dir() and any(aside.rglob("*.json")):
+            results.append(
+                Result(
+                    "nothing_aside", "", False,
+                    f"{clone} holds records set aside under .factory/local/aside",
+                )
+            )
+    if results:
+        return results
+    return [Result("nothing_aside", "", True, "neither clone holds a set-aside record")]
+
+
+def _check_wave_gate(run: Run) -> list:
+    """The wave's closure, closed by a run of B (PT 33). Absent with
+    ``--only stories``: said, and not counted, so no count is pinned. A
+    wave session the run asked for but that attempted nothing is not
+    measurable: failed, counted, whatever the ``--only`` was not."""
+    if _WAVE_RUN not in run.sessions:
+        asked = (run.directory / _WAVE_RUN / "run.json").is_file()
+        if asked:
+            return [
+                Result(
+                    "wave_gate", "", False,
+                    "not measurable: the wave session holds no attempt "
+                    "(<dir>/b-wave/run.json names it, no attempt ran)",
+                    True,
+                )
+            ]
+        return [
+            Result(
+                "wave_gate", "", True,
+                "absent: the wave session did not run (--only stories)",
+                False,
+            )
+        ]
+    subject = _wave_subject()
+    closure = W.tracked(run.bare, f"cycles/{run.cycle}/units/wave.{subject}.json")
+    if not isinstance(closure, dict) or not closure:
+        return [
+            Result(
+                "wave_gate", "", False,
+                f"the remote holds no closure of the wave {subject}",
+            )
+        ]
+    if str(closure.get("state", "")) != "closed":
+        return [
+            Result(
+                "wave_gate", "", False,
+                f"the wave's closure is {closure.get('state')!r}, not closed",
+            )
+        ]
+    return [Result("wave_gate", "", True, "the wave's closure is closed")]
+
+
+def _wave_subject() -> str:
+    """The wave the overlay's plan holds: the run's one wave."""
+    waves = list(_overlay()["plan"]["waves"].keys())
+    return waves[0] if waves else "W-01"
+
+
 CHECKS = (
     ("session_ended", _check_session_ended),
     ("named_workflow_ran", _check_named_workflow_ran),
     ("tier_applied", _check_tier_applied),
     ("runs_overlapped", check_runs_overlapped),
     ("no_refused_write", _check_no_refused_write),
+    ("origin_driver", _check_origin_driver),
+    ("stories_merged", _check_stories_merged),
+    ("merged_by", _check_merged_by),
+    ("integration_holds", _check_integration_holds),
+    ("no_claim_left", _check_no_claim_left),
+    ("nothing_aside", _check_nothing_aside),
+    ("wave_gate", _check_wave_gate),
 )
 
 
@@ -402,6 +847,14 @@ CHECKS = (
 
 def main(argv: "list[str] | None" = None) -> int:
     args = _parse(list(sys.argv[1:] if argv is None else argv))
+    if not args.claude and "PYTEST_CURRENT_TEST" in os.environ:
+        # ORCH-490: a test never reaches the default claude of the PATH
+        # (the class of ORCH-417 and ORCH-420), even on a call that would
+        # be refused later or that starts no session at all.
+        return _refused(
+            "the default claude is not played under a test: "
+            "a test passes --claude <a stand-in>"
+        )
     if args.child:
         return _child(args)
     if args.first not in (None, "", "story"):
@@ -925,10 +1378,14 @@ def _finish(args, run: Run, killed: "dict[str, bool] | None" = None) -> int:
         "checks": [result._asdict() for result in checks],
         "attempts": causes,
     }
+    if getattr(args, "assert_only", False) and not getattr(args, "claude", None):
+        version = ""  # ORCH-490: --assert-only reads no default claude
+    else:
+        version = RU.claude_version(getattr(args, "claude", None) or "claude") or ""
     record = {
         "leg": "team",
         "tier": run.tier,
-        "claude_version": RU.claude_version(args.claude or "claude") or "",
+        "claude_version": version,
         "cost_usd": round(sum(float(one.get("cost_usd") or 0.0) for one in attempts), 4),
         "attempts": attempts,
     }

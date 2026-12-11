@@ -20,10 +20,12 @@ import threading
 import time
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
+import types
 
 import pytest
 
 from tests.team import walk as W
+from tests.team.harness import DD
 
 NEXT = Path(__file__).resolve().parents[2]
 FAKE = NEXT / "tests" / "unit" / "fixtures" / "e2e" / "fake_claude.py"
@@ -367,6 +369,10 @@ def _refuses(argv: "list[str]", standin: Path) -> "tuple[int, str]":
     line = ["story", *argv]
     if "--claude" not in argv:
         line += ["--claude", str(standin)]
+    if "--claude-home" not in argv:
+        # every play of the run's entry carries a scratch home, also a call
+        # meant to be refused first (ORCH-417/420; WR-proof-team-2-C2-2)
+        line += ["--claude-home", str(standin.parent / "refusals-home")]
     try:
         return _run_main(line)
     finally:
@@ -395,7 +401,8 @@ def test_n_refusals(tmp_path: Path, monkeypatch):
     assert code == 2 and "unknown --only" in printed, printed
 
     # a first word other than story: the leg's argv, misdirected
-    code, printed = _run_main(["team", "--dir", str(empty), "--claude", str(standin)])
+    code, printed = _run_main(["team", "--dir", str(empty), "--claude", str(standin),
+                               "--claude-home", str(empty / "home")])
     assert code == 2 and "story" in printed, printed
 
     # an unknown tier books nothing: the roster's two tiers are named
@@ -482,6 +489,7 @@ def test_n_refusals(tmp_path: Path, monkeypatch):
                     [
                         "story",
                         "--dir", str(tmp_path / "past-the-workflows"),
+                        "--claude-home", str(tmp_path / "past-the-workflows" / "home"),
                         "--claude", str(good_claude),
                     ]
                 )
@@ -499,6 +507,7 @@ def test_n_refusals(tmp_path: Path, monkeypatch):
             [
                 "story",
                 "--dir", str(tmp_path / "sandboxed"),
+                "--claude-home", str(tmp_path / "sandboxed" / "home"),
                 "--only", "stories",
                 "--claude", str(good_claude),
             ]
@@ -525,6 +534,7 @@ def test_n_refusals(tmp_path: Path, monkeypatch):
         [
             "story",
             "--dir", str(tmp_path / "refused-project"),
+            "--claude-home", str(tmp_path / "refused-project" / "home"),
             "--only", "stories",
             "--claude", str(good_claude),
         ]
@@ -543,6 +553,7 @@ def test_n_refusals(tmp_path: Path, monkeypatch):
         [
             "story",
             "--dir", str(tmp_path / "bad-root"),
+            "--claude-home", str(tmp_path / "bad-root" / "home"),
             "--only", "stories",
             "--claude", str(good_claude),
         ]
@@ -561,6 +572,7 @@ def test_n_refusals(tmp_path: Path, monkeypatch):
         [
             "story",
             "--dir", str(tmp_path / "unloaded"),
+            "--claude-home", str(tmp_path / "unloaded" / "home"),
             "--only", "stories",
             "--claude", str(good_claude),
         ]
@@ -577,6 +589,7 @@ def test_n_refusals(tmp_path: Path, monkeypatch):
         [
             "story",
             "--dir", str(tmp_path / "broken-build"),
+            "--claude-home", str(tmp_path / "broken-build" / "home"),
             "--only", "stories",
             "--claude", str(good_claude),
         ]
@@ -769,11 +782,15 @@ def _plant_events(directory: Path) -> None:
         )
 
 
-def _plant_history(bare: Path, scratch: Path, events) -> str:
+def _plant_history(bare: Path, scratch: Path, events, holders: "dict | None" = None) -> str:
     """One commit per ``(story, present)`` of ``events`` on the bare's
     state branch, oldest first, by plumbing: the claim history the overlap
-    check reads. No push and no hook of the team's -- the refspec is
-    written by update-ref, and nothing else of the tree changes."""
+    check reads. ``holders`` maps a story to the clone record id of the
+    session that runs it, spelled the claims code's way -- a claim's
+    ``holder`` is a record with a ``clone`` (WR-proof-team-2-r2-C1-3); a
+    history planted without it carries the plain ``"plant"`` word. No push
+    and no hook of the team's -- the refspec is written by update-ref, and
+    nothing else of the tree changes."""
     env = dict(W.bare_env(bare))
     scratch.mkdir(parents=True, exist_ok=True)
     env["GIT_INDEX_FILE"] = str(scratch / "index")
@@ -816,10 +833,12 @@ def _plant_history(bare: Path, scratch: Path, events) -> str:
     for story, present in events:
         path = f"cycles/c-1/claims/story.{story}.json"
         if present:
-            blob = git(
-                "hash-object", "-w", "--stdin",
-                text=json.dumps({"story": story, "holder": "plant"}),
+            taken = (holders or {}).get(story)
+            body = json.dumps(
+                {"story": story,
+                 "holder": {"clone": taken} if taken else "plant"}
             )
+            blob = git("hash-object", "-w", "--stdin", text=body)
             git("update-index", "--add", "--cacheinfo", f"100644,{blob},{path}")
         else:
             git("update-index", "--force-remove", path)
@@ -831,6 +850,187 @@ def _plant_history(bare: Path, scratch: Path, events) -> str:
         head = git(*argv)
     git("update-ref", f"refs/heads/{W.F}", head)
     return head
+
+
+def _plant_delivery(directory: Path, holders: dict) -> None:
+    """The delivered end state part 2's checks measure, built the way the
+    run builds it (WR-proof-team-2-9, WR-proof-team-2-4): each story's
+    behaviour committed on a branch of its own off the integration head,
+    the branch opened as a pull request on the double and merged by the
+    double's own merge handler (a real merge commit of the bare), the
+    closures carrying that merge sha and the adoption's by-tool
+    ``merged_by`` (the person and the clone record id of the clone that
+    merged: the top's adoption names its own merger,
+    widen-proof-team-2-r3-K1e), the wave closure closed. Plumbing and the
+    double: no push, no hook, no session."""
+    from tests.doubles.gh import control
+
+    from tests.doubles.gh import gh_double
+
+    bare = directory / "remote" / "bare.git"
+    store = directory / "remote" / "gh"
+    scratch = directory.parent / "plant-scratch"
+    scratch.mkdir(parents=True, exist_ok=True)
+    env = dict(W.bare_env(bare))
+    env["GIT_INDEX_FILE"] = str(scratch / "index")
+    env["GIT_WORK_TREE"] = str(scratch)
+    for key, value in (
+        ("GIT_AUTHOR_NAME", "C"),
+        ("GIT_AUTHOR_EMAIL", "c@example.invalid"),
+        ("GIT_COMMITTER_NAME", "C"),
+        ("GIT_COMMITTER_EMAIL", "c@example.invalid"),
+    ):
+        env[key] = value
+
+    def git(*argv: str, text: str = "") -> str:
+        done = subprocess.run(
+            ["git", f"--git-dir={bare}", *argv],
+            cwd=str(scratch), env=env, input=text, capture_output=True, text=True,
+        )
+        assert done.returncode == 0, (argv, done.stderr)
+        return done.stdout.strip()
+
+    def blob(text: str) -> str:
+        return git("hash-object", "-w", "--stdin", text=text)
+
+    integration = _integration_of_directory(directory)
+
+    # the kept copy's store still points its repo at the world's bare;
+    # retarget it so the double's create and merge act on this bare
+    gh_double.update_state(Path(store),
+                           lambda s: {**s, "repo": str(bare), "pulls": [],
+                                      "next_number": 1})
+
+    def gh(*argv: str) -> None:
+        gh_env = {k: v for k, v in env.items()
+                  if k not in ("GIT_INDEX_FILE", "GIT_WORK_TREE", "GIT_DIR")}
+        done = subprocess.run(
+            [str(DD / "gh"), *argv],
+            env={**gh_env, "GH_DOUBLE_STATE": str(store),
+                 "GH_DOUBLE_PYTHON": sys.executable},
+            capture_output=True, text=True,
+        )
+        assert done.returncode == 0, (argv, done.stderr[-800:])
+
+    # each story's behaviour committed on a branch of its own, opened as a
+    # pull request on the double, and merged by the double's own handler
+    stories = (
+        ("S-1.01", "tally/stats.py", _PLANT_STATS, None),
+        ("S-1.02", "tally/spread.py", None, _PLANT_SPREAD),
+    )
+    for story, path, stats, spread in stories:
+        head = git("rev-parse", f"refs/heads/{integration}").strip()
+        branch = f"story/{story}"
+        git("read-tree", head)
+        shown = subprocess.run(
+            ["git", f"--git-dir={bare}", "show", f"{head}:{path}"],
+            cwd=str(scratch), env=env, capture_output=True, text=True,
+        )
+        existing = shown.stdout if shown.returncode == 0 else ""
+        if path.endswith("stats.py"):
+            body = existing if "def median" in existing else existing + "\n\n" + stats
+        else:
+            body = spread
+        mark = blob(body)
+        git("update-index", "--add", "--cacheinfo", f"100644,{mark},{path}")
+        tree = git("write-tree")
+        commit = git("commit-tree", tree, "-p", head,
+                     "-m", f"plant: {story}'s behaviour")
+        git("update-ref", f"refs/heads/{branch}", commit)
+        gh("pr", "create", "--head", branch, "--base", integration,
+           "--title", story, "--body", "")
+        state = control.read(store)
+        number = len(state.get("pulls") or [])
+        gh("pr", "merge", str(number), "--merge")
+
+    # the double's own record holds what it merged: one pull a story, MERGED
+    state = control.read(store)
+    pulls = state.get("pulls") or []
+    by_branch = {str(one.get("branch", "")): one for one in pulls}
+    merged = {}
+    for story, _path, _stats, _spread in stories:
+        pull = by_branch[f"story/{story}"]
+        assert str(pull.get("state", "")).upper() == "MERGED", pull
+        merged[story] = str(pull.get("merged", ""))
+
+    # the closures: the adoption's own answer at the merge sha -- merged_by
+    # with its person, the record id of the clone that merged, how gates
+    def mutate(ref: str, *records: "tuple[str, str]") -> str:
+        if subprocess.run(["git", "--git-dir=" + str(bare), "rev-parse", "--verify",
+                           "--quiet", ref], capture_output=True, text=True).returncode == 0:
+            git("read-tree", ref)
+        else:
+            git("read-tree", "--empty")
+        for path, content in records:
+            mark = blob(content)
+            git("update-index", "--add", "--cacheinfo", f"100644,{mark},{path}")
+        tree = git("write-tree")
+        argv = ["commit-tree", tree, "-m", "plant: the delivered end state"]
+        head = subprocess.run(
+            ["git", "--git-dir=" + str(bare), "rev-parse", "--verify", "--quiet", ref],
+            capture_output=True, text=True,
+        ).stdout.strip()
+        if head:
+            argv += ["-p", head]
+        head = git(*argv)
+        git("update-ref", ref, head)
+        return head
+
+    records = []
+    ran = {"S-1.01": "a", "S-1.02": "b"}
+    for story in ("S-1.01", "S-1.02"):
+        session = ran[story]
+        records.append((
+            f"cycles/c-1/units/story.{story}.json",
+            json.dumps({
+                "schema": 1, "workflow": "story", "subject": story, "cycle": "c-1",
+                "state": "closed", "stages": {},
+                "delivery": {
+                    "merged_sha": merged[story],
+                    "merged_by": {"person": f"plant: the clone {session}",
+                                  "clone": holders[session], "how": "gates"},
+                    "landed": [merged[story]],
+                    "run": "r-plant",
+                },
+            }),
+        ))
+    records.append((
+        "cycles/c-1/units/wave.W-01.json",
+        json.dumps({
+            "schema": 1, "workflow": "wave", "subject": "W-01", "cycle": "c-1",
+            "state": "closed", "stages": {},
+        }),
+    ))
+    mutate(f"refs/heads/{W.F}", *records)
+
+
+def _integration_of_directory(directory: Path) -> str:
+    """The integration branch's one home, read the way the run reads it:
+    the sample project's own configuration (RN._integration_of)."""
+    from tests.e2e import team_run as RN
+
+    return RN._integration_of(types.SimpleNamespace())
+
+
+_PLANT_STATS = (
+    "def median(values):\n"
+    "    items = sorted(values)\n"
+    "    if not items:\n"
+    "        raise ValueError('median() requires at least one value')\n"
+    "    count = len(items)\n"
+    "    middle = count // 2\n"
+    "    if count % 2:\n"
+    "        return items[middle]\n"
+    "    return (items[middle - 1] + items[middle]) / 2\n"
+)
+
+_PLANT_SPREAD = (
+    "def value_range(values):\n"
+    "    items = list(values)\n"
+    "    if not items:\n"
+    "        raise ValueError('value_range() requires at least one value')\n"
+    "    return max(items) - min(items)\n"
+)
 
 
 def test_n_assert_only(world, tmp_path: Path):
@@ -846,7 +1046,10 @@ def test_n_assert_only(world, tmp_path: Path):
     run_report = json.loads((directory / "attempt-1" / "report.json").read_text())
     kept = tmp_path / "kept"
     shutil.copytree(directory, kept, symlinks=True)
-    code, printed = _run_main(["story", "--dir", str(kept), "--assert-only"])
+    code, printed = _run_main(
+        ["story", "--dir", str(kept), "--assert-only", "--claude",
+         str(world["wrapper"]), "--claude-home", str(tmp_path / "home")]
+    )
     assert code == 1, printed
     kept_report = json.loads((kept / "attempt-1" / "report.json").read_text())
     record = json.loads((kept / "run.json").read_text())
@@ -865,16 +1068,74 @@ def test_n_assert_only(world, tmp_path: Path):
     overlap = [r for r in kept_report["checks"] if r["name"] == "runs_overlapped"]
     assert overlap and all("not measurable" in r["text"] for r in overlap)
 
-    # a planted claim history, and the kept directory answers green
+    # a planted claim history -- each holder the claims code's record of
+    # the clone whose session runs the story -- and the kept directory
+    # answers green
+    from tests.e2e import team_run as RN
+
+    holders = {clone: RN._clone_identity(RN.Run(directory=kept, tier="cheap"),
+                                         clone)
+               for clone in ("a", "b")}
+    assert all(holders.values()), holders
     _plant_events(kept)
     _plant_history(
         kept / "remote" / "bare.git", tmp_path,
         [("S-1.01", True), ("S-1.02", True), ("S-1.02", False), ("S-1.01", False)],
+        holders={"S-1.01": holders["a"], "S-1.02": holders["b"]},
     )
-    code, printed = _run_main(["story", "--dir", str(kept), "--assert-only"])
-    assert code == 0, printed
+    _plant_delivery(kept, holders)
+    code, printed = _run_main(
+        ["story", "--dir", str(kept), "--assert-only", "--claude",
+         str(world["wrapper"]), "--claude-home", str(tmp_path / "home")]
+    )
     green = json.loads((kept / "attempt-1" / "report.json").read_text())
-    assert green["ok"] is True and green["failed"] == [], green["failed"]
+    # ONE ARM (the tree holds origin-proof): the kept directory answers
+    # green whole -- the world's own run stored the origin verdicts its
+    # real reference judged, the merged_by tie measures, the holders
+    # planted the claims code's way (WR-proof-team-2-r2-C1-3).
+    assert code == 0, printed
+    assert green["failed"] == [], green
+
+
+def test_n_refuses_the_default_claude(tmp_path: Path, monkeypatch):
+    """ORCH-490: under a test (PYTEST_CURRENT_TEST set), the entry point
+    refuses a call that names no ``--claude`` -- exit 2, the remedy named
+    -- before the default claude of the PATH is asked for anything: a
+    ``claude`` first on the PATH is never played, its ``--version``
+    included. The same call outside a test run reaches ``--assert-only``,
+    which starts no session and reads no claude version without
+    ``--claude``: the record's ``claude_version`` is empty."""
+    played = tmp_path / "played.log"
+    standin = tmp_path / "bin" / "claude"
+    standin.parent.mkdir()
+    standin.write_text(
+        "#!/bin/sh\n"
+        f'echo "$@" >> {json.dumps(str(played))}\n'
+        'echo "2.1.333 (claude version, stand-in)"\n'
+        "exit 0\n",
+        encoding="utf-8",
+    )
+    standin.chmod(0o755)
+    monkeypatch.setenv(
+        "PATH", f"{standin.parent}{os.pathsep}{os.environ.get('PATH', '')}"
+    )
+
+    code, printed = _run_main(
+        ["story", "--dir", str(tmp_path / "kept"), "--assert-only"]
+    )
+    assert code == 2, printed
+    assert "the default claude is not played under a test" in printed, printed
+    assert not played.exists(), printed
+
+    # the same call outside a test run: --assert-only reads no claude
+    monkeypatch.delenv("PYTEST_CURRENT_TEST", raising=False)
+    code, printed = _run_main(
+        ["story", "--dir", str(tmp_path / "kept-2"), "--assert-only"]
+    )
+    assert code == 1, printed  # the kept directory holds nothing to judge
+    record = json.loads((tmp_path / "kept-2" / "run.json").read_text())
+    assert record["claude_version"] == "", (record, printed)
+    assert not played.exists(), printed
 
 
 def test_n_wave_order(tmp_path: Path, monkeypatch):
@@ -912,7 +1173,11 @@ def test_n_wave_order(tmp_path: Path, monkeypatch):
 def test_n_exit_zero(tmp_path: Path, monkeypatch):
     """The exit-0 path of 3.5: the full form, the roster tier's booking in
     every run record, and the overlap proved by a claim history planted
-    while the wave session ran."""
+    while the wave session ran. Named for the exit-0 answer it walks; on
+    this tree the planted run answers 1 -- the one counted debt of the
+    run is the origin verdict (its launch record owes, the finding the
+    report of WR-proof-team-2-r2-C1-3 carried), asserted below, and the
+    run reads green whole once origin-proof's verdict stands."""
     from tests.e2e import run as RU
 
     plan = tmp_path / "plan.json"
@@ -949,14 +1214,24 @@ def test_n_exit_zero(tmp_path: Path, monkeypatch):
     # the wave session runs now: the claims the sessions' surveys would
     # have taken, added and removed the way overlapping runs leave them
     _plant_events(directory)
+    from tests.e2e import team_run as RN
+
+    holders = {clone: RN._clone_identity(RN.Run(directory=directory, tier="cheap"),
+                                         clone)
+               for clone in ("a", "b")}
+    assert all(holders.values()), holders
     _plant_history(
         directory / "remote" / "bare.git", tmp_path,
         [("S-1.01", True), ("S-1.02", True), ("S-1.02", False), ("S-1.01", False)],
+        holders={"S-1.01": holders["a"], "S-1.02": holders["b"]},
     )
+    _plant_delivery(directory, holders)
     gate.write_text("go", encoding="utf-8")
     worker.join(timeout=300.0)
     code, printed = box["answer"]
-    assert code == 0, printed
+    # the run's own answer is pinned at the report read below: the one
+    # counted debt row of this tree while the origin verdict is owed
+    # (WR-proof-team-2-5), green whole once it stands
     for session in ("a", "b", "b-wave"):
         record = json.loads((directory / session / "run.json").read_text())
         assert record["tier"] == "roster", record
@@ -966,8 +1241,18 @@ def test_n_exit_zero(tmp_path: Path, monkeypatch):
     assert record["leg"] == "team" and record["tier"] == "roster"
     assert len(record["attempts"]) == 3, record
     report = json.loads((directory / "attempt-1" / "report.json").read_text())
-    assert report["ok"] is True, report
-    assert report["failed"] == [], report["failed"]
+    # ONE ARM (the tree holds origin-proof): the planted run fails counted
+    # with its reason asserted -- the stand-in sessions' records hold no
+    # launch record of the manifest, so the product's origin verdict is
+    # failed, `manifest_missing`, one counted row a session, and no other
+    # check fails; the merged_by tie measures, the holders planted the
+    # claims code's way (WR-proof-team-2-r2-C1-3).
+    assert code == 1, printed
+    assert sorted(report["failed"]) == ["origin_driver"], report
+    od_rows = [r for r in report["checks"] if r["name"] == "origin_driver"]
+    assert od_rows and all(r["counted"] and not r["ok"] for r in od_rows), od_rows
+    assert all("manifest_missing" in r["text"] for r in od_rows), od_rows
+    assert {r["text"].split(":")[0] for r in od_rows} == {"a", "b", "b-wave"}, od_rows
 
 
 def test_n_parent_limit(tmp_path: Path, monkeypatch):

@@ -1,0 +1,74 @@
+[
+ {
+  "id": "WR-proof-team-2-F1-1",
+  "origin": "widening proof-team-2, fixer round 1",
+  "severity": "blocker",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py:210",
+  "problem": "Measured on this tree (s34 of the team proof): `vsdd gate wave --wave W-01 --run <a live wave run>` answers exit 2 with 'internal error: TypeError: _hand() takes 6 positional arguments but 7 were given'. The call passes `part` beside `subject`: `hand = _hand(root, run, cycle, subject, part, branch, head)` while the function is `def _hand(root, run, cycle, subject, branch, head)` (gate_wave.py:269). The wave gate therefore cannot measure a wave that carries a hand commit; scenario 34 of the team proof cannot reach its 'hand:' assertions until it is repaired.",
+  "proposed_resolution": "In gate_wave.py:210, drop `part` from the call (or give `_hand` the parameter the caller means to pass); the unit's scenario s34 skips, naming this finding, while the internal error stands, and runs whole once the gate measures.",
+  "packages": [
+   "G6a"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-proof-team-2-F1-2",
+  "origin": "widening proof-team-2, fixer round 2",
+  "severity": "blocker",
+  "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_repos_scan.py:118",
+  "problem": "Measured by tools/check.py static on this tree (and red on its base): ruff reports F821 Undefined name `Path` at cmd_repos_scan.py:118 (root = None inside a try, Path(...) used without the import), and the lint table RUFF_KNOWN in next/tests/lint/test_lint_check_cmd.py does not name the file, so tests/lint/test_lint_check_cmd.py::TestRuffExamples::test_known_table_is_current is red and the static check fails. A NameError waits on that code path of `vsdd repos scan`.",
+  "proposed_resolution": "In cmd_repos_scan.py import Path (or qualify the call), and add the file with its F821 to RUFF_KNOWN until the import is repaired; then the table row is dropped again.",
+  "packages": [
+   "W12"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-proof-team-2-F1-3",
+  "origin": "widening proof-team-2, fixer round 2",
+  "severity": "blocker",
+  "where": "next/tests/lint/test_lint_xref.py::TestMentionExamples::test_a_design_command_passes_while_the_build_runs_alone",
+  "problem": "Measured by tools/check.py static on this tree (and red on its base): the test patches command_names_design to {('claim','release')} and expects that mention to be a problem while the build runs, because no registered command may answer a design name; but `vsdd claim release` is a registered command on this tree (team-handoff built it), so command_names(True) holds it and _problems answers [] -- assertTrue([]) fails. The example must stand in a design name no build registers.",
+  "proposed_resolution": "Patch a pair that is no registered command (as the repos-scan comment already arranges for its own example), or derive the assertion from the registered set's complement.",
+  "packages": [
+   "B6"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-proof-team-2-F1-4",
+  "origin": "widening proof-team-2, fixer round 2",
+  "severity": "major",
+  "where": "next/tests/team/test_proof_team_base.py::test_s18_two_remotes (the doctor's hooks.selftest)",
+  "problem": "Red on this tree, in the line and alone, with the product untouched by this unit (next/plugins and plugins/ are byte-identical to the base commit): doctor --json answers exit 1 because the hooks selftest case `step-results:run_not_live` reads wrong_block ('the selftest failed: step-results:run_not_live (wrong_block)'), while tests/hooks/test_step_results.py (21 tests) passes on the same tree. The selftest's expectation and the rule as built disagree in the doctor's bridging only.",
+  "proposed_resolution": "Reconcile the selftest case step-results:run_not_live (hooks/registry.py) with the step-results rule as built, or the doctor's bridging of it; P1's s18 then answers exit 0.",
+  "packages": [
+   "T1"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-proof-team-2-F1-5",
+  "origin": "widening proof-team-2, fixer round 2",
+  "severity": "blocker",
+  "where": "next/tests/workflows/story_resume.test.mjs (two cases of the delivered read-back)",
+  "problem": "Red on this tree with the product untouched by this unit (next/plugins, next/plugins/vsdd-factory/hooks, next/scripts: byte-identical to the base commit): the two cases 'a resumed delivered story whose read-back names no merge claims none' and 'a child whose delivered read-back names no merge ends done with empty fields' expect result.status 'done' and read 'failed'. The delivered step's resume path ends failed where the read-back names no merge; the wording is HC-1/HC-3's (team-delivery's part B, hand-commits' early mark), exercised through workflow story.",
+  "proposed_resolution": "Make the delivered step's no-merge read-back end done with empty merged_sha fields as the cases pin (fix-story-resume-C2-1's word), or reword the cases if the sealed word moved.",
+  "packages": [
+   "W2"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-proof-team-2-F1-6",
+  "origin": "widening proof-team-2, fixer round 2",
+  "severity": "major",
+  "where": "next/tests/team/test_team_harness_double.py::test_td_delivery",
+  "problem": "Red on this tree in the measured line (the product untouched by this unit): the double's delivery test calls `story deliver` with who=\"agent\" and no caller verdict, and the origin rule refuses it [origin/unjudged], exit 2 (the class WR-proof-team-2-1 fixed in walk.py). The test predates the origin rule's arrival and needs the caller-marker form the scenarios use.",
+  "proposed_resolution": "Give the test's delivery call the shipped caller verdict (extra=the marker helper's key, who=\"none\"), as walk.py's calls now do.",
+  "packages": [
+   "M5"
+  ],
+  "on_slice_path": false
+ }
+]

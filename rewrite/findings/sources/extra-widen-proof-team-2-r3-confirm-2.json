@@ -1,0 +1,22 @@
+[
+ {
+  "id": "widen-proof-team-2-r3-C2-1",
+  "origin": "widen-proof-team-2-r3, confirmation",
+  "severity": "minor",
+  "where": "next/tests/team/test_proof_team_refs.py",
+  "problem": "Caused by this pass's K1g/C1-3 fix. test_companion_s42_the_busy_refusal (test_proof_team_refs.py:246) was added, and neither the fixer's account nor its record names it (outcomes/widen-proof-team-2-r3-2.json names only test_companion_s14_the_busy_refusal). It is a near-verbatim copy of test_companion_s14_the_busy_refusal (test_proof_team_claims.py:824): the same holder thread on local/sync.lock, the same 10 s budget and the same three assertions. Only the reason word differs (`sync` against `decide`). Its docstring says the break row PT2-s14-busy-word fails it, but that row's tests list only the claims companion, so no row holds this test.",
+  "proposed_resolution": "Keep one companion of the lock-busy refusal. Either remove the refs copy, or give both tests one helper and list both on PT2-s14-busy-word. Make the docstring match what the row names, and name the test in the pass's record.",
+  "packages": ["M5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-proof-team-2-r3-C2-2",
+  "origin": "widen-proof-team-2-r3, confirmation",
+  "severity": "minor",
+  "where": "next/tests/team/test_proof_team_leg.py",
+  "problem": "Beside the C1-4 fix. The docstring of test_g_checks_each_way (test_proof_team_leg.py:286-287) still says `origin_driver answers one failed, counted row naming origin-proof while its file is absent`. C1-4 removed that arm from team_run.py::_check_origin_driver. The test itself asserts the real verdict's own text (`no session to judge`, lines 325-330).",
+  "proposed_resolution": "Reword the sentence to describe the one arm: on a collected run with no attempt record, the real verdict answers failed and counted, with its own text.",
+  "packages": ["M5"],
+  "on_slice_path": false
+ }
+]

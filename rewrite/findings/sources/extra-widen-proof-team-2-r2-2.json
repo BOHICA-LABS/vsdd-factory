@@ -1,0 +1,24 @@
+[
+ {
+  "id": "WR-proof-team-2-r2-C1-8",
+  "severity": "major",
+  "where": "next/tests/team/test_proof_team_delivery.py (test_the_survey_merges_the_hand_commit_in, test_pt35_the_story_delivered_after_the_refreeze, _pt35_world)",
+  "problem": "WITHDRAWN AS A PRODUCT FAULT (restate by ORCH-1762's measure, widen-proof-team-2-r4-2): the second pass measured the merge-in against a half-built world -- C's commit was pushed to a story branch the remote did not hold yet (_hand_on basing it on origin/main) before A's checkpoint pushed A's branch, so the survey merged nothing and the delivery answered `diverged`. ORCH-1762's round measured the product brings C's commit in when the holder's branch is pushed first and C commits on top.",
+  "proposed_resolution": "The world each test builds (built by _pt35_world): A's checkpoint pushes story/S-1.01 first, the bare's branch head asserted to be A's head; C commits on top; A surveys again. The tests assert plainly that A's own story branch carries C's commit (test_the_survey_merges_the_hand_commit_in) and that the delivery after the re-freeze plays: the verdict `failed` with the hand item unaccounted, one review pass more marking it checked, the verdict converged and the delivery merged (test_pt35_the_story_delivered_after_the_refreeze, plain and green; the measure of the r4 report's probe on the last mark, by the report's fork).",
+  "packages": [
+   "M5"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-proof-team-2-r2-C1-9",
+  "severity": "major",
+  "where": "next/tests/team/test_proof_team_delivery.py (test_the_plain_hand_commit_listed, _primed_hand_world)",
+  "problem": "WITHDRAWN AS A PRODUCT FAULT (restate by ORCH-1763's measure, widen-proof-team-2-r4-2): the second pass measured the listing in an unprimed world -- no wave survey ran before the pushes, and the listing reads the clone's own view, which no sync had carried C's commits into.",
+  "proposed_resolution": "The world the test builds (built by _primed_hand_world): the perimeter primed with a wave survey, then C's pushes, then a sync of A and the second survey whose answer carries the hand_commits row -- the plain commit listed (test_the_plain_hand_commit_listed, plain). The merge back's absence from the listing is named NOT PROVED: the product lists the two-parent pull-request merge beside the plain commit where no release closure records it (widen-proof-team-2-r4-2-F1 withdrawn as a product fault, the r4 report's measure).",
+  "packages": [
+   "M5"
+  ],
+  "on_slice_path": false
+ }
+]

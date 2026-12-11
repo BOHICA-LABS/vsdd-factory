@@ -1,0 +1,56 @@
+[
+ {
+  "id": "ORCH-1761",
+  "outcome": "not-fixed",
+  "what_was_done": "A STOP OF (L12), RETURNED TO THE ORCHESTRATING SESSION: the ruling's (L5) plain form of setups::test_pt17_elsewhere_listed answers otherwise than measured, confirmed by the confirmer's own play on the fixer's mark f3af5c527 (an archive export under the confirmer's temp root, through the queue, the refusing stand-ins on PATH): pt17's world as the test builds it, then A's checkpoint of its story run (exit 0, status partial, sync pushed 1), A's sync (synced), A's wave survey: exit 0, `elsewhere` [{story S-1.02, holder 173f9f00a0280827 = B's clone id}] -- the elsewhere clause holds -- and `run_id` r-20261210-1103-43a180dd-0p: the survey opens a wave run, so `starts no run` fails at the play's assert `assert not data.get(\"run_id\")`. The fixer's stop holds; the strict mark naming widen-proof-team-2-r4-2-F7 stays (played alone with --runxfail it fails at setups.py:153, its elsewhere clause), and F7 is named in no sources file. ALSO PART (6) OF THIS ENTRY CARRIES THE (L4) STOP written under WR-proof-team-2-2 (the wave gate's `hand commit listed` taken out though it holds). The rest is confirmed: the six tests (L3) names are out and no row of the table names them; s04's pointer is corrected; spec-gap's mark is gone with its test.",
+  "where": "next/tests/team/test_proof_team_setups.py::test_pt17_elsewhere_listed; next/tests/team/test_proof_team_delivery.py::test_the_wave_gate_lists_the_hand_items"
+ },
+ {
+  "id": "WR-proof-team-2-2",
+  "outcome": "not-fixed",
+  "what_was_done": "A STOP OF (L12), RETURNED TO THE ORCHESTRATING SESSION: (L4) says the assertions of test_the_wave_gate_lists_the_hand_items that hold -- the gate's exit AND THE HAND COMMIT LISTED -- stay as a plain test; the fixer took the listing out with nothing in its place. cmp_asserts (a copy under the confirmer's temp root, pointed at the worktree, 5a012bf4bc..f3af5c527) names GONE in that test `HC.ITEM.search(items)`, `pushed[:12] in items`, `called.code == 1`, `measured.get('fix_units')` and the mark; only the last two and the mark are (L4)'s. The confirmer's play of the test's own world on the mark (through the queue): the second gate call answers exit 0, ok true, metrics.hand_commits = [aab797641833..., 52d12218aa72...] -- both pushed commits -- and both 12-hex prefixes stand in the answer; the `hand:<12 hex>` item word stands nowhere in it (HC.ITEM no match); fix_units, failures and pending are empty. So `pushed[:12] in items` holds and was taken out against (L4)'s word, and `HC.ITEM.search(items)` fails and was taken out with no ruling naming it. The test's docstring and the records (r2-2's WR-2 entry, r5's) infer from `names no hand item` that `the wave gate lists the hand commit` stands NOT PROVED; measured, the gate lists the hand commits. Confirmed beside it: the packet test renamed test_the_wave_surveys_hand_commits_row with a true docstring; the release closure's strict mark names ORCH-2252 with the measured answer and fails alone with --runxfail at delivery.py:1201 (`done.code == 0`), its clause.",
+  "where": "next/tests/team/test_proof_team_delivery.py::test_the_wave_gate_lists_the_hand_items"
+ },
+ {
+  "id": "WR-proof-team-2-3",
+  "outcome": "not-fixed",
+  "what_was_done": "A STOP OF (L12), RETURNED TO THE ORCHESTRATING SESSION: (L7)'s gained assertion on claims::test_s06_a_stale_clone answers otherwise than measured, confirmed by the confirmer's own play on the mark (through the queue): A walks S-1.01 to delivered under run r-20261210-1103-0a47b619-h0; B's survey of S-1.01 answers exit 0 with run_id r-20261210-0803-d565f851-k7 (a run of B's own), the unit at position delivered and done [deliver, implement, review, tests]; `assert not data.get(\"run_id\")` fails. The fixer's stop holds and s06 stands as the r4 pass left it. ALSO NOT DONE, a part of (L6)(a) the record calls done: `s09's own comment says what s09 asserts` -- test_s09_a_claim_removed_by_hand's docstring still says `A's run writes nothing more to the unit` and its comment (claims.py:823-828) still heads the no-claim-written-back assert with that clause, the clause ORCH-2251 says the product breaks; the diff leaves both untouched. Confirmed beside it: test_pt09_the_run_writes_nothing_more_to_the_unit is new, strict, raises=AssertionError, its reason names ORCH-2251, and alone with --runxfail it fails at claims.py:891 (`before == after`: None on the remote after the loss, the unit's record written by the checkpoint's sync behind it), its clause line.",
+  "where": "next/tests/team/test_proof_team_claims.py::test_s06_a_stale_clone, test_s09_a_claim_removed_by_hand"
+ },
+ {
+  "id": "widen-proof-team-2-r4-C1-3",
+  "outcome": "not-fixed",
+  "what_was_done": "The test is out and F1 stands withdrawn in the sources record, as (L3) rules. But the record's sentence that _land_merge_back_via_pr fell with the test (`the removed test was its only user`, `the world's fault falls with the test`) is false of the tree: test_the_plain_hand_commit_listed still builds _primed_hand_world(tmp_path, with_merge_back=True) (delivery.py:1096-1097), so the helper still runs and still forces pull request 1 MERGED (delivery.py:337), the S-1.01 delivery's pull request in that world, not the hotfix's -- the second half of this finding's problem stands in a plain test's world.",
+  "where": "next/tests/team/test_proof_team_delivery.py::_land_merge_back_via_pr; rewrite/findings/outcomes/widen-proof-team-2-r5.json"
+ },
+ {
+  "id": "widen-proof-team-2-r2-C1-7",
+  "outcome": "not-fixed",
+  "what_was_done": "The r2-2 record still says things the tree does not hold: WR-2's entry says the gate's answer names no hand item and so the gate's listing is NOT PROVED (measured: the gate's answer lists both hand commits in metrics.hand_commits; the stop under WR-proof-team-2-2); C1-1's entry says s35's main test asserts `the failures naming test_median and the hand commit` -- s35 asserts `frozen test changed` in the error and the hand commit's 12 hex in the failures, and no assert names test_median.",
+  "where": "rewrite/findings/outcomes/widen-proof-team-2-r2-2.json"
+ },
+ {
+  "id": "widen-proof-team-2-r4-C1-4",
+  "outcome": "not-fixed",
+  "what_was_done": "Only two entries of widen-proof-team-2-r4.json were rewritten (r3-C1-5's and this one's own); every false sentence this finding names still stands in the record's other entries: WR-3's (s17's surveys read the answer's own elsewhere entries; s28's taken_from after B's survey; s36 rebuilt with the wave gate attempted), WR-8's (s36's clause as the strict mark test_s36_delivered_after_the_recovery; PT2-s43 takes cmd_decide.py's closing sync out; PT2-s27-order breaks the key's comparison), ORCH-1761's (the removal as the strict mark test_the_lost_answer_claim_removed; kept marks: the green test, spec-gap, the wave gate's listing, the branch recovery, the agent budget, the others, the merge back), r2-C1-1's (test_pt35 a strict mark naming F4), r2-C1-2's (B's wave takes another of the others), r3-C1-3's (the held assert in s14 and s43 fails). This entry's own sentence -- `each sentence read against the file it names` -- is therefore false; its list of kept marks also leaves out the restored F7 mark of test_pt17_elsewhere_listed, and the corrected K1d sentence in r3-C1-5's entry counts the wave survey row's `in` as a hand-pattern assertion where the test reads the bare word `hand` in a subject.",
+  "where": "rewrite/findings/outcomes/widen-proof-team-2-r4.json"
+ },
+ {
+  "id": "widen-proof-team-2-r4-C2-2",
+  "outcome": "not-fixed",
+  "what_was_done": "Class not closed (stale or false texts, the second confirmation of the class): the eight named texts are corrected, but beside them: s34's docstring still names test_s34_the_wave_gate_lists_the_hand_items (no such test) and says `the packet lists them`; _delivered_wave's docstring says the gate's answer carries the hand commits listed (test_the_wave_gate_lists_the_hand_items) while that test's docstring says the opposite and asserts neither; test_the_clean_gate_answers_zero's docstring names `the gate-clause marks` (none stands); _lost_answer_world's and _plant_claim's docstrings call the plant `the claims code's own shape` (ORCH-1761 (1) measured a shape the product never writes) and say `the tests of this world say so` (s04's and test_the_lost_answer_world's docstrings do not; the latter still says `the survey answered the spent take budget` and `as the page words it`); s07's comments at claims.py:696-698 and :736-740 still say A's claim is refused `rewritten`; the F5 withdrawal in extra-widen-proof-team-2-r4-2.json names test_s36_a_commit_on_the_pushed_branch_brought_in_once (the test is test_pt36_...).",
+  "where": "next/tests/team/test_proof_team_{delivery,claims}.py; rewrite/findings/sources/extra-widen-proof-team-2-r4-2.json"
+ },
+ {
+  "id": "widen-proof-team-2-r3-C1-3",
+  "outcome": "not-fixed",
+  "what_was_done": "Left by the ruling's (L12) for the rounds beside, nothing built, as the record says; walk.py::sync_lock_held, s14 and s43 are untouched in the diff. The finding's measure stands as written (not replayed by this confirmation: nothing changed under it).",
+  "where": "next/tests/team/test_proof_team_claims.py::test_s14_a_slow_remote; next/tests/team/test_proof_team_refs.py::test_s43_an_old_sync_result"
+ },
+ {
+  "id": "widen-proof-team-2-r4-C2-3",
+  "outcome": "not-fixed",
+  "what_was_done": "Left by the ruling's (L12) for the rounds beside, nothing built, as the record says; test_g_scenarios_assert_clauses and s02's `assert 2 in (len(a_pushes), len(b_pushes))` are untouched in the diff.",
+  "where": "next/tests/team/test_proof_team_leg.py::test_g_scenarios_assert_clauses; next/tests/team/test_proof_team_claims.py::test_s02_two_stories_at_once"
+ }
+]
