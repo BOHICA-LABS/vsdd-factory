@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-spec-40-C2-1",
+    "origin": "co-final-spec-40, confirmation",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/co-final-spec-40.json",
+    "problem": "Class not closed: the fix for co-final-spec-40-C1-1 corrected the two figures that finding named, but the same two entries it edited still give figures the tree does not hold. The fix did not cause either one; both were left next to it. (1) ORCH-2396's what_was_done says the clause is '-- 55 bytes, the page 16,286 -> 16,343'. On the tree the page grew by 57 bytes: len(rewrite/spec/topics/information-walls.md) is 16,343 against 16,286 from `git show c1097616:rewrite/spec/topics/information-walls.md`. The 55 is what the clause adds in the rider's one-line form. The line break behind `;` and the list item's two blanks add 2 more. Read as it stands, 16,286 + 55 still gives the old wrong 16,341. (2) co-final-spec-39-C1-1's what_was_done names the stale product comments as 'state/surveys/verify.py:532,618; the test docstring'. On c1097616 those comments stand at lines 541 and 627 (sed -n '541p;627p'). 532 and 618 are the rider's figures, read before commit c10976163 (ORCH-1364) moved them nine lines down. The round's own co-final-spec-40-2.json gives 541 and 627, so the two records of the round disagree.",
+    "proposed_resolution": "Words in the round's record only: no page, no product line, no test. In rewrite/findings/outcomes/co-final-spec-40.json: (1) in ORCH-2396's what_was_done, change '-- 55 bytes, the page 16,286 -> 16,343' to '-- 57 bytes on the page (55 in the rider's one-line form, plus the line break and the list item's two blanks), the page 16,286 -> 16,343'; (2) in co-final-spec-39-C1-1's what_was_done, change '(state/surveys/verify.py:532,618; the test docstring)' to '(state/surveys/verify.py:541,627 on c1097616; the docstring of next/tests/unit/test_co_final_product_299_round.py at line 1742)'. Change of approach, so the class closes: every figure the record gives (bytes, line numbers, offsets, room) is measured on the tree that is sealed and not copied from a rider measured on another base. Check: python3 -B -c comparing len() of the page with `git show c1097616:<page>`; sed -n '541p;627p' next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py.",
+    "packages": ["spec"],
+    "on_slice_path": false
+  }
+]

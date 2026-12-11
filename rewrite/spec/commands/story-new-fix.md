@@ -54,6 +54,24 @@ else its `title`; the regression-test criterion is written only for a kind whose
 is answered by that refusal line, never rewritten. `--maintain` serves at most
 `maintain.fixes_per_run` less the stories the run admitted.
 
+The advisory hand-over (`wave`, `verify`; ORCH-2356): every fix story written at a call lists,
+after its acceptance criteria, the advisory findings of the round that no earlier fix story of the
+judged cycle lists, under the heading `## Advisory, fix where cheap`, one line a finding, `<key>
+(<severity>): <title>`, with no criterion and no claim owed. A walled finding's line is its walled
+key and its severity with the wall's line (`details are inside the holdout wall`) and nothing of
+its own. A round with advisory findings alone writes no story, and `maintain` hands nothing over.
+The listing never costs the blocking finding its story: a line the story kind's own checks would
+refuse is the key and the severity alone; the block lists the longest opening run of its lines
+that fits under the kind's own size cap; and where the kind's write-time check still refuses the
+text with the block and passes it without, the story is written without the block. Where findings
+stay unlisted, the block's last line says how many (`Advisory findings of this round not listed
+here: <n>; they stand in the review's own record.`) and the answer's `error` carries one line
+beside `ok` true (`Advisory findings of the round not listed in <id>: <n>; they stand in the
+review's own record`). A finding counts as handed over once a story of the cycle lists its key, by
+its key and severity alone too; an unlisted one is offered to a later round's story. The limit:
+where the whole block is dropped for a cause the first two steps do not reach, the same findings
+come back unlisted every round while the cause stands, and the answer says so each time.
+
 The cycle (D10): for `wave` and `verify`, the run's; an open maintenance cycle is joined; another
 open cycle refuses — `cycle <id> is open: maintain is report-only until it closes`; none, with a
 finding to serve, opens the request (`Maintenance fixes of run <id>`), the cycle of kind

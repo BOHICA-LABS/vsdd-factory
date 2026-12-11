@@ -132,7 +132,8 @@ Linux has no `/.vol`):
   indented on the line behind `\` is read exactly as its one-line twin, and a real background
   `&` with a spaced `>`-family redirect behind it is a background operator everywhere but an
   interior the reader hands on as rejoined words, where the pairs are gone from the text and
-  `& >` cannot be told apart from `&>` (co-final-product-108-r4-C1-3, co-final-product-108-r4-C2-1).
+  `& >` cannot be told apart from `&>` (co-final-product-108-r4-C1-3, co-final-product-108-r4-C2-1);
+  what passes there is item 14 of [[topic:risks-hooks]].
 - A process-relative name outside the device list (`/proc/thread-self/fd/<n>`, a name through
   `/proc/self/root/...`, `//dev/fd/<n>`) is not classed by its spelling: the answer is taken from
   where the judging process's own descriptor leads. The same `cat /proc/thread-self/fd/1` was

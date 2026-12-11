@@ -71,7 +71,12 @@ over the new commits before the unit counts as reviewed.
 2. If the pass is clean, stop: converged.
 3. Otherwise hand the blocking findings to the fixer. For each one the fixer either fixes it or
    disputes it with evidence. Advisory findings are handed over once, to fix where cheap, and never
-   extend the loop.
+   extend the loop. At a wave and at the verify the fix story the tool writes takes the round's
+   blocking findings and lists the round's advisory findings once, under a heading of their own, with
+   no criterion and no claim owed ([[command:story-new-fix]]); the release decision's packet names
+   each advisory finding of an earlier pass of the judged cycle's verify loop that no later pass
+   raised again or settled by a claim check and that no delivered fix story's diff touched at its
+   path ([[workflow:verify]]); at a wave no packet names them.
 4. Repeat until the cap (three passes at story and specification, three rounds at wave and release,
    two at plan and ingest).
 5. At the cap, an arbiter rules on each open finding: `defect`, `not_defect` or `spec_gap`. The

@@ -79,7 +79,9 @@ and records under `<subject>.<check>` and merges into the record the full call r
 raises; a required check with no entry at the head is `due`, so `complete` waits for every required
 check's measurement; `review_rounds` answers the release perimeter's measured rounds, which the command writes into
 the cycle's `verify` closure when it answers a measured or served call and a required check is failed or
-`standing` is complete (RG3 Q1). A failed round stores its findings cut — key, severity, category, scope,
+`standing` is complete (RG3 Q1). A round's entry carries the number of the loop it was measured in
+where that is not the first, and `review_rounds` answers the entries of the loop the closure judges
+alone; a closure that names no loop is judged at loop 1 and read whole. A failed round stores its findings cut — key, severity, category, scope,
 owner, the location path, 80 characters of title and, that the verdict's judge rates a stored finding as
 the gate raised it, the spec_ref and the repro kept to 512 characters, and grounded where the finding
 carries one. The round's own entry carries

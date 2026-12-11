@@ -1,0 +1,10 @@
+# Registration of the round co-final-spec-40 (co-final-spec-39-C1-1): the fix rounds of the
+# verification stand on a page of their own for room (README rule 4, spec_lint): the three
+# paragraphs of `## Fix rounds and required checks` move word for word from
+# rewrite/spec/workflows/verify.md, which keeps the section's heading, a pointer and the
+# required checks by route. Same format as rewrite/spec/registry.toml.
+
+[topic.verify-fix-rounds]
+summary = "The fix rounds of the verification: how blocking findings become fix stories, what a round claims and hands on, and what an undelivered fix story does on each route."
+group = "workflows"
+sources = ["pipeline.md#2.3", "pipeline.md#2.9.6", "pipeline.md#2.9.13", "BLUEPRINT.md#4.5", "BLUEPRINT.md#5.1"]
