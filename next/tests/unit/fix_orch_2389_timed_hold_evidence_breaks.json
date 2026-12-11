@@ -1,0 +1,34 @@
+[
+ {
+  "id": "orch-2389-the-passed-holds-evidence-taken-out",
+  "file": "next/tests/team/test_team_harness_remote.py",
+  "old": "        if live or waiting.is_dir():\n            return True, live\n",
+  "new": "        if live:\n            return True, live\n",
+  "tests": [
+   "tests/team/test_team_harness_remote.py::test_tm_delay_first_look_behind_the_push"
+  ],
+  "why": "The repair taken out: a live marker alone counts again as the sign that a push entered the timed hold (the form ORCH-2389 found: the marker of a timed hold lives no longer than the hold and can be gone before a test first looks). The test that first looks behind the push meets no marker and fails at its assertion `the push never entered the timed hold`, in every run and not by chance."
+ },
+ {
+  "id": "orch-2389-the-hook-enters-no-hold",
+  "file": "next/tests/team/bin/receive-hook",
+  "old": "        *) wait_loop decline \"$argument\" \"\" ;;\n",
+  "new": "        *) : ;;\n",
+  "tests": [
+   "tests/team/test_team_harness_remote.py::test_tm_delay",
+   "tests/team/test_team_harness_remote.py::test_tm_delay_first_look_behind_the_push"
+  ],
+  "why": "The evidence is the hook's own: with the hook's hold passing at once and never entering its wait loop, the push is accepted but no `waiting` directory is made, and both tests fail at the assertion `the push never entered the timed hold`: an accepted push alone does not count as a hold that was passed."
+ },
+ {
+  "id": "orch-2389-the-timed-hold-leaves-at-once",
+  "file": "next/tests/team/bin/receive-hook",
+  "old": "    if [ -n \"$2\" ] && [ $((moment - start)) -ge \"$2\" ]; then\n",
+  "new": "    if [ -n \"$2\" ] && [ $((moment - start)) -ge 0 ]; then\n",
+  "tests": [
+   "tests/team/test_team_harness_remote.py::test_tm_delay",
+   "tests/team/test_team_harness_remote.py::test_tm_delay_first_look_behind_the_push"
+  ],
+  "why": "The hook enters the timed hold and leaves it at once: the push is accepted and the `waiting` directory stands, but the hold has not run its seconds. Both tests fail at the assertion on the push's elapsed time (more than the armed seconds less one: the hook counts whole seconds of the wall clock), so that an entered hold alone does not count as a hold that passed by its seconds."
+ }
+]

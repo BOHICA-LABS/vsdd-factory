@@ -89,21 +89,70 @@ def test_tm_plain_remote(tmp_path: Path):
         team.close()
 
 
-def test_tm_delay(tmp_path: Path):
-    """A hold with ``seconds`` passes unreleased; the push is accepted."""
+def _timed_hold_entered(hold: Hold, *, bound: float) -> "tuple[bool, int]":
+    """Whether a hook has entered the armed hold within ``bound`` seconds,
+    and the live markers the answering poll saw. A timed hold's marker lives
+    only as long as the hold, and the hook counts whole seconds of the wall
+    clock, so the marker can be gone before a test first looks (ORCH-2389:
+    ``not_reached`` on a hosted macOS leg, the push itself accepted). What a
+    passed hold leaves behind is the ``waiting`` directory, which the hook's
+    wait loop alone makes: it stands as evidence beside a live marker."""
+    waiting = hold.directory / "waiting"
+    end = time.monotonic() + bound
+    while time.monotonic() < end:
+        live = hold.waiting()
+        if live or waiting.is_dir():
+            return True, live
+        time.sleep(0.05)
+    return False, 0
+
+
+def _delayed_push(tmp_path: Path, *, poll_behind_the_push: bool):
+    """One push through a hold of two seconds on a fresh team, and what stays
+    true behind a hold that has passed by its seconds."""
     team = make_team(tmp_path)
     try:
         _state_commit(team, "a", "delayed")
-        hold = team.remote.hold(seconds=1)
+        seconds = 2
+        hold = team.remote.hold(seconds=seconds)
+        waiting = hold.directory / "waiting"
+        assert not waiting.exists(), "no hook has entered the fresh hold yet"
+        started = time.monotonic()
         push = team.a.start(
             ["git", "push", "shared", "factory-artifacts"], who="none", timeout=10
         )
-        hold.wait_for(1, bound=10.0)
-        done = push.finish(timeout=15)
+        if poll_behind_the_push:
+            # the race itself, without chance: the first look comes only
+            # when the push has ended and no marker of the hold can live
+            done = push.finish(timeout=15)
+            entered, live = _timed_hold_entered(hold, bound=2.0)
+            assert live == 0, "no marker outlives its push"
+        else:
+            entered, live = _timed_hold_entered(hold, bound=10.0)
+            done = push.finish(timeout=15)
+        elapsed = time.monotonic() - started
+        assert entered, "the push never entered the timed hold"
         assert done.code == 0 and not done.timed_out, done.err
         assert not hold.tripped(), "a timed hold is no barrier"
+        assert not (hold.directory / "release").exists(), "nobody released it"
+        assert not hold.overran(), "it passed by its seconds, not by the bound"
+        # the hook counts whole seconds of the wall clock from the second it
+        # began in, so a hold of n seconds lasts more than n - 1 of them: the
+        # push cannot have ended sooner
+        assert elapsed > seconds - 1, elapsed
     finally:
         team.close()
+
+
+def test_tm_delay(tmp_path: Path):
+    """A hold with ``seconds`` passes unreleased; the push is accepted."""
+    _delayed_push(tmp_path, poll_behind_the_push=False)
+
+
+def test_tm_delay_first_look_behind_the_push(tmp_path: Path):
+    """The same where the test first looks only when the push has ended and
+    the hold's marker is gone (ORCH-2389): the passed hold is still read."""
+    _delayed_push(tmp_path, poll_behind_the_push=True)
 
 
 def test_tm_barrier(tmp_path: Path):
