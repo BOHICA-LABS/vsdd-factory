@@ -1,0 +1,104 @@
+[
+ {
+  "id": "ORCH-2311",
+  "outcome": "fixed",
+  "what_was_done": "FIXED BY THE ROUND AND ITS CURE PASS, CONFIRMED IN THE CODE BY THE PASS'S CONFIRMER AND MEASURED AGAIN BY THE REPORT ON THE LEVELLED MARK 789095367ac18a8e557a04d5159786cbc667408e. The verify survey's close reads its loop's verdict at the judged cycle (::close_rule, the round), and so do the close's other reads (the summary the closure stores, the packet's walled set, the release gate's measured rounds, the hand items: the pass). Beside a second open cycle whose later verify run holds a clean pass, a clean cycle's close verifies (the kept cell c3: exit 0, `the cycle is verified at`, the closure storing converged, 1 pass, rounds_used 1 at the commit; on the base exit 1, `the review verdict is failed (no_result)`); a blocking finding of the judged cycle still holds the close (c2, c4, c6: exit 1 on the base and on the mark). WITH ONE CYCLE OPEN the checkpoint's answer, the closure's record and the packet are the base's as whole texts (c1, c2: equal in all 19 fields). THE ROUND'S TWO STOPS ARE CURED IN TESTS, no assertion moved: the two worlds of the 453 round stage their stand-in rounds at the cycle they belong to ((P1)), and seven landed doubles of the verdict reads take the keyword ((P7), ORCH-2428). THE WHOLE SUITE OF THE JOINED TREE 7157edefb0367f79dfd562f322535ee927cc19cc (co-final-product-471-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35363, 'skipped': 59, 'xfailed': 13} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py (::close_rule, ::close_detail, ::checkpoint_closure); next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py::review_rounds; next/plugins/vsdd-factory/py/vsdd/state/verdicts.py; next/plugins/vsdd-factory/py/vsdd/state/handcommits.py; next/tests/unit/test_co_final_product_453_round.py; next/tests/unit/test_co_final_product_471_round.py"
+ },
+ {
+  "id": "ORCH-2414",
+  "outcome": "left-for-builder",
+  "what_was_done": "ITS FIRST HALF IS FIXED HERE AND HELD; ITS SECOND HALF IS NOT BUILT AND STAYS OPEN, which is why the row is not written fixed. FIXED ((P5) of the pass's ruling): the release packet's block of earlier passes reads the loop the verdict store judges at the judged cycle (verify.py::_earlier_pass_lines: `verdicts._judged_loop(root, \"verify\", ctx.cycle)`), so that behind an ordinary second verification the packet lists again, under `found in an earlier pass and not raised again:`, the advisory findings of the judged loop's earlier passes, as the tree before co-final-product-457 did (the cell c2 of round 470: no block on the base, the two mediums on the levelled mark). HELD BY TWO TESTS AND TWO ROWS: with one cycle open (the row r2-earlier-passes-read-the-judged-loop, the loop put back to 1) and BESIDE A SECOND CYCLE that holds a verify closure of its own (the one composition of two kept worlds admitted on USER row 217: ::test_the_packet_lists_the_judged_loops_earlier_pass_beside_a_second_cycle with the row r2l-earlier-passes-loop-read-names-the-judged-cycle, which takes the cycle out of that read and turns that test alone red, by an assertion). NOT BUILT, by the pass's ruling ((N1)(3), (W5)): what ::checkpoint_closure keeps of the loops (it overwrites the closure's top `verdict` with every later loop's summary, and the first loop's stored verdict stands under no number): a line of the ruled cure of ORCH-1364, left to the cure pass of co-final-product-470. THE REGRESSION STANDS ON THE PUSHED TRUNK until a push holds this unit. THE WHOLE SUITE OF THE JOINED TREE 7157edefb0367f79dfd562f322535ee927cc19cc (co-final-product-471-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35363, 'skipped': 59, 'xfailed': 13} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py::_earlier_pass_lines (fixed); ::checkpoint_closure (the second half, not built); next/tests/unit/test_co_final_product_471_round.py; next/tests/unit/co_final_product_471_breaks.json"
+ },
+ {
+  "id": "ORCH-2427",
+  "outcome": "fixed",
+  "what_was_done": "FIXED BY THE PASS ((P6) of its ruling, the fourth read), confirmed in the code by its confirmer and measured by the report on the levelled mark: the hand items of a judged cycle's verdict read the judged cycle's own closure (state/verdicts.py::_hand_source takes the cycle from ::_compute and hands it by keyword to a source that takes it; state/handcommits.py::review_items, ::_review_items_of and ::_range_review_items carry it to the one read; with no cycle named every read is as before). In the two-closures world the clean close verifies and each cycle is judged by its own rounds and hand items (the kept cell c5), and the close with a blocking finding holds (c6). HELD by the row r2-hand-items-read-the-judged-closure and the test of c5, which since the levelling mark asserts what (P6) words (the closure's stored verdict and ::_closed_verified_head among it), and by the new test of c6. The three landed rows of next/tests/unit/hand_commits_breaks.json on the two moved lines are anchored again in place, id, why and tests as landed; the table whole reads 130 breaks, 130 held, 0 not held, 0 control failed on the levelled tree. THE WHOLE SUITE OF THE JOINED TREE 7157edefb0367f79dfd562f322535ee927cc19cc (co-final-product-471-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35363, 'skipped': 59, 'xfailed': 13} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py::_hand_source, ::_compute; next/plugins/vsdd-factory/py/vsdd/state/handcommits.py; next/tests/unit/hand_commits_breaks.json (three rows); next/tests/unit/test_co_final_product_471_round.py; next/tests/unit/co_final_product_471_breaks.json"
+ },
+ {
+  "id": "ORCH-2428",
+  "outcome": "fixed",
+  "what_was_done": "FIXED BY THE PASS ((P7) of its ruling), in tests alone and with no assertion moved: the seven landed doubles of the verdict reads that were written to an earlier signature take the keyword `cycle` with the empty default (four lambdas of next/tests/unit/test_survey_build_frames.py, one of next/tests/cross/test_gate_release__survey_build.py, the two `faulted` of next/tests/unit/test_fix_release_decision_ref.py, which hand it on to the real reader). The row c190-cross-standin-drops-keyword of next/tests/unit/co_final_product_190_breaks.json, whose anchor is the cross file's double, is taken in as the pass anchored it (co-final-product-471-r2-C1-1). NO EIGHTH DOUBLE SHOWED: the report's line on the lay over the stack's top (78 targets: the 56 landed files that hold a changed function, the seven other files that stand a verdict read in, tests/lint whole, the walking files that name what the unit adds to and the files that play a verify checkpoint) read `3545 passed, 13 skipped in 2468.80s (0:41:08)`, exit 0. THE WHOLE SUITE OF THE JOINED TREE 7157edefb0367f79dfd562f322535ee927cc19cc (co-final-product-471-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35363, 'skipped': 59, 'xfailed': 13} failed 0.",
+  "where": "next/tests/unit/test_survey_build_frames.py; next/tests/cross/test_gate_release__survey_build.py; next/tests/unit/test_fix_release_decision_ref.py; next/tests/unit/co_final_product_190_breaks.json"
+ },
+ {
+  "id": "co-final-product-471-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "FIXED BY THE PASS ((P4)): the fallback's test stands in the world of the kept cell c8 (no stamp on the closure; a whole second between the two runs) and is no longer red three plays in eight; the row r2-fallback-chooses-the-last-ok-pass tells the predicate from its default by the block, and orch2311-earlier-pass-fallback-out keeps its break; both held (the unit's table: 10 breaks, 10 held, 0 not held, 0 control failed). The levelling mark makes the module docstring name the cell c8. ONE CLAUSE OF (P4) IS NOT BUILT AND WAITS FOR A NUMBER (ORCH-2441): the docstring of ::_earlier_pass_lines does not say where the fallback is still reached. THE WHOLE SUITE OF THE JOINED TREE 7157edefb0367f79dfd562f322535ee927cc19cc (co-final-product-471-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35363, 'skipped': 59, 'xfailed': 13} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_471_round.py::test_the_earlier_pass_fallback_serves_the_unscoped_outcome; next/tests/unit/co_final_product_471_breaks.json"
+ },
+ {
+  "id": "co-final-product-471-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "FIXED BY THE PASS ((P2)): the close's two other reads name the judged cycle. THE SUMMARY READ of ::checkpoint_closure: the closure stores the judged cycle's verdict and ::_closed_verified_head answers the commit (the kept cell c3); held by the row r2-summary-read-names-the-judged-cycle with the red world's test, and since the levelling mark by r2l-summary-read-in-the-two-closures-blocking-close with the test of the kept cell c6. THE WALLED READ of ::close_detail hands the cycle too, by reading; IT IS HELD BY NO TEST on the levelled mark (its test laid a world outside the kept cells and left with its row: co-final-product-471-r2-C1-3) and waits for a number (ORCH-2438). THE WHOLE SUITE OF THE JOINED TREE 7157edefb0367f79dfd562f322535ee927cc19cc (co-final-product-471-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35363, 'skipped': 59, 'xfailed': 13} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py::checkpoint_closure, ::close_detail; next/tests/unit/test_co_final_product_471_round.py; next/tests/unit/co_final_product_471_breaks.json"
+ },
+ {
+  "id": "co-final-product-471-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "FIXED BY THE PASS ((P3) with (P6)) AND LEVELLED IN TESTS: the release gate's round source reads the judged cycle's closure (gates/gate_release.py::review_rounds takes `cycle`; state/verdicts.py::_rounds_from_sources hands it by keyword to a source that takes it, from ::_compute and from ::rebuilt's fallback) and the hand items do (ORCH-2427). With two cycles each holding a verify closure the checkpoint finishes, where the base answered `the verify checkpoint could not finish: verify. has closure records in c-1, hotfix-1`. THE LEVELLING MARK lays the missing test of the kept cell c6 (::test_the_two_closures_close_holds_on_a_blocking_finding_of_its_cycle, with a row that names it alone) and makes the test of c5 assert what (P6) words. THE HAND-OVER IN ::rebuilt's FALLBACK IS HELD BY NO TEST (co-final-product-471-r2-C1-5, ORCH-2439). The pages' rider waits in r2/for-leftovers. THE WHOLE SUITE OF THE JOINED TREE 7157edefb0367f79dfd562f322535ee927cc19cc (co-final-product-471-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35363, 'skipped': 59, 'xfailed': 13} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py::review_rounds; next/plugins/vsdd-factory/py/vsdd/state/verdicts.py::_rounds_from_sources, ::_compute, ::rebuilt; next/tests/unit/test_co_final_product_471_round.py; next/tests/unit/co_final_product_471_breaks.json"
+ },
+ {
+  "id": "co-final-product-471-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "THE STOP IS ANSWERED BY THE ORCHESTRATING SESSION'S WORD ON USER ROW 217, way (a): the one row c190-cross-standin-drops-keyword of next/tests/unit/co_final_product_190_breaks.json is taken in as the pass anchored it, its id, why and tests as landed, with a path line by the orchestrating session's hand. The file's diff against the base names lines 147 and 148, that row's `old` and `new`, alone; the breaks tool whole over the table: 27 breaks, 27 held, 0 not held, 0 control failed. THE WHOLE SUITE OF THE JOINED TREE 7157edefb0367f79dfd562f322535ee927cc19cc (co-final-product-471-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35363, 'skipped': 59, 'xfailed': 13} failed 0.",
+  "where": "next/tests/unit/co_final_product_190_breaks.json; rewrite/plans/widen/wave-3/paths.txt"
+ },
+ {
+  "id": "co-final-product-471-r2-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "LEVELLED: next/tests/unit/hand_commits_breaks.json is the base's bytes but for four value lines of the three ruled rows (hc-edge-of-review-items `old` and `new`, hc3-no-hand-kwarg `old`, hc3-row-kwarg-gone `old`), built from the base's blob by a script; the row hcw-wave-checked-filter has its key `runner` again and the four rows that had changed bytes and no value are the base's. The breaks tool whole: 130 breaks, 130 held, 0 not held, 0 control failed (on the pass's mark: 129 held, 1 control failed). Left as the pass's mark holds it and said in the record: the `new` of hc3-row-kwarg-gone is the landed one, so its break drops the cycle with the row's name. THE WHOLE SUITE OF THE JOINED TREE 7157edefb0367f79dfd562f322535ee927cc19cc (co-final-product-471-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35363, 'skipped': 59, 'xfailed': 13} failed 0.",
+  "where": "next/tests/unit/hand_commits_breaks.json"
+ },
+ {
+  "id": "co-final-product-471-r2-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "THE STOP IS CURED BY TAKING THE WORLD OUT: ::test_the_closes_detail_read_names_the_judged_cycle and the row r2-detail-read-names-the-judged-cycle left the tree at the levelling mark, because no kept cell and not the admitted composition reaches that read through the real close (measured: the walled read reached 0 times in 18 plays; with the row's break all 18 pass and every kept cell is equal). WHAT STAYS OPEN, NAMED SO: the walled read of ::close_detail is held by no test (ORCH-2438). THE WHOLE SUITE OF THE JOINED TREE 7157edefb0367f79dfd562f322535ee927cc19cc (co-final-product-471-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35363, 'skipped': 59, 'xfailed': 13} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_471_round.py; next/tests/unit/co_final_product_471_breaks.json; next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py::close_detail"
+ },
+ {
+  "id": "co-final-product-471-r2-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "LEVELLED: the cure of ORCH-2414 is held beside a second cycle by ::test_the_packet_lists_the_judged_loops_earlier_pass_beside_a_second_cycle on the one composition of two kept worlds that USER row 217 admits (laid on the landed builders and the round's own, no builder added) and by the row r2l-earlier-passes-loop-read-names-the-judged-cycle, which takes the cycle out of the read of the block of earlier passes: under it that test alone is red, by its assertion that the packet holds the block's header (the close still exits 0 and says verified). THE WHOLE SUITE OF THE JOINED TREE 7157edefb0367f79dfd562f322535ee927cc19cc (co-final-product-471-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35363, 'skipped': 59, 'xfailed': 13} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_471_round.py; next/tests/unit/co_final_product_471_breaks.json"
+ },
+ {
+  "id": "co-final-product-471-r2-C1-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT LAID, BY THE ORCHESTRATING SESSION'S WORD (no world is made for it): the hand-over of the judged cycle in the fallback of state/verdicts.py::rebuilt is reached by no kept cell and not by the composition (measured: the fallback entered 0 times in 18 plays; with the cycle dropped from its call all 18 pass). HELD BY NO TEST; the same read waits for a number as ORCH-2439. THE WHOLE SUITE OF THE JOINED TREE 7157edefb0367f79dfd562f322535ee927cc19cc (co-final-product-471-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35363, 'skipped': 59, 'xfailed': 13} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py::rebuilt (the fallback's call of ::_rounds_from_sources)"
+ },
+ {
+  "id": "co-final-product-471-r2-C1-6",
+  "outcome": "fixed",
+  "what_was_done": "LEVELLED: the module docstring of the unit's test file names the cell the fallback test stands in (c8); the row whose `why` misstated the measured mechanism left the table with its test, so no text of the tree says it any more. THE WHOLE SUITE OF THE JOINED TREE 7157edefb0367f79dfd562f322535ee927cc19cc (co-final-product-471-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35363, 'skipped': 59, 'xfailed': 13} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_471_round.py (the module docstring); next/tests/unit/co_final_product_471_breaks.json"
+ },
+ {
+  "id": "co-final-product-471-r2-C1-7",
+  "outcome": "fixed",
+  "what_was_done": "LEVELLED BY A NEW RECORD, no earlier record edited: rewrite/findings/outcomes/co-final-product-471-r2-levelling.json says the outcome of the levelling mark for each of the eight entries, the word it stands on, each sentence of the unit's earlier records that is untrue of the tree, where the pages' rider waits, that the fixer's record read `130 held` over the hand-commits table where the tool read 129 held and 1 control failed, that it rewrote that table whole, and that its record does not say what it anchored in the 190 table (its return names the file `for a path line` and says `no stop met`). THE WHOLE SUITE OF THE JOINED TREE 7157edefb0367f79dfd562f322535ee927cc19cc (co-final-product-471-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35363, 'skipped': 59, 'xfailed': 13} failed 0.",
+  "where": "rewrite/findings/outcomes/co-final-product-471-r2-levelling.json"
+ },
+ {
+  "id": "ORCH-2438",
+  "outcome": "left-for-builder",
+  "what_was_done": "A READ HELD BY NO TEST ON THE LEVELLED MARK (the director's term (9) on USER row 217; to be named in the seal's row): the walled read of the close's detail, verify.py::close_detail `verdicts.rebuilt(ctx.root, ctx.subject, workflow=\"verify\", cycle=ctx.cycle)[\"walled\"]`. The code hands the cycle, by reading; a later change that drops it turns no test red. A test needs a world the orchestrating session rules: a verdict that did not converge and still reaches the release decision (a blocked verdict) beside a second cycle with a verify closure of its own and a walled finding of the same key. THE WHOLE SUITE OF THE JOINED TREE 7157edefb0367f79dfd562f322535ee927cc19cc (co-final-product-471-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35363, 'skipped': 59, 'xfailed': 13} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py::close_detail"
+ },
+ {
+  "id": "ORCH-2439",
+  "outcome": "left-for-builder",
+  "what_was_done": "A READ HELD BY NO TEST ON THE LEVELLED MARK (the director's term (9); to be named in the seal's row): the hand-over of the judged cycle on the empty path, verdicts.py::rebuilt's fallback call `_rounds_from_sources(project, workflow, subject, cycle)`; the read of the confirmer's entry co-final-product-471-r2-C1-5 (one read under two ids: the orchestrating session may keep one). A test needs a world on the empty path (no counted reviewer record and no round) beside a second verify closure. THE WHOLE SUITE OF THE JOINED TREE 7157edefb0367f79dfd562f322535ee927cc19cc (co-final-product-471-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35363, 'skipped': 59, 'xfailed': 13} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py::rebuilt"
+ },
+ {
+  "id": "ORCH-2441",
+  "outcome": "left-for-builder",
+  "what_was_done": "A CLAUSE OF THE PASS'S RULING THAT NO SEAT BUILT OR NAMED, found by the report while it read the diff: (P4) ends `the docstring of ::_earlier_pass_lines says both` (where the fallback loop choice is still reached: at a judged loop 1 whose last group is another loop's, and on a route with no required step), and the docstring says neither. Words of a docstring; no answer moves. NOTHING IS LAID FOR IT ON THIS UNIT, by the orchestrating session's word (the levelling mark moves no byte of the product, and no mark is taken behind the look): it is named in the seal's row and rides the cure pass of co-final-product-470, which works the same file. THE WHOLE SUITE OF THE JOINED TREE 7157edefb0367f79dfd562f322535ee927cc19cc (co-final-product-471-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35363, 'skipped': 59, 'xfailed': 13} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py::_earlier_pass_lines (its docstring)"
+ }
+]
