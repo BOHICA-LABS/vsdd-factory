@@ -1,0 +1,149 @@
+[
+  {
+    "id": "orch2328-jobs-line-names-env-stop",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+    "old": "_JOB_RECORDS_FIX = (\"the command typed again joins the same job; the worker ends \"\n                    \"when its work ends or its limit passes; vsdd status --fix \"\n                    \"prunes the records\")",
+    "new": "_JOB_RECORDS_FIX = (\"vsdd env stop ends them; vsdd status --fix prunes the records\")",
+    "tests": [
+      "tests/unit/test_co_final_product_473_round.py::test_the_jobs_line_names_what_ends_a_kind_job_record",
+      "tests/unit/test_co_final_product_473_round.py::test_the_played_jobs_line_names_no_env_stop"
+    ],
+    "why": "The jobs_running line names ``vsdd env stop`` for a record of kind ``job`` again: env stop ends records of kind ``product`` only, so the line names a step that does not do what it says (ORCH-2328, co-final-product-451-r2-C1-3; measured through the real launcher on the base f19edc82, 2026-12-11: the stop answers ``no product was stopped`` and the record stays running), and the cells demanding the code's own way — the typed again join, the work's end or the limit, the prune — read red."
+  },
+  {
+    "id": "orch2393-lost-claim-paths-named",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+    "old": "    held = _lost_claim_held(root, lines)",
+    "new": "    held = frozenset()",
+    "tests": [
+      "tests/unit/test_co_final_product_473_round.py::test_a_lost_claims_record_is_left_to_the_claim_lost_line",
+      "tests/unit/test_co_final_product_451_round.py::test_a_lost_claim_leaves_the_units_record_off_the_remote"
+    ],
+    "why": "The lost-claim selection's hold-back is out of the uncommitted_state check: behind a loss the line names the held-back record again and with it the repair ``vsdd status --fix`` that holds that very path back — typed as printed it answered exit 0 and left the record untracked, both lines standing again (measured on the base through the real launcher, the kept s09 world, 2026-12-11)."
+  },
+  {
+    "id": "orch2393-free-scope-fix-takes",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_claims.py",
+    "old": "            \"fix\": (_CLAIM_LOST_FREE_FIX if not str(entry.get(\"holder\", \"\") or \"\") else _CLAIM_LOST_HELD_FIX),",
+    "new": "            \"fix\": _CLAIM_LOST_HELD_FIX,",
+    "tests": [
+      "tests/unit/test_co_final_product_473_round.py::test_the_free_scopes_claim_lost_fix_names_the_workflow"
+    ],
+    "why": "The claim_lost line names the take for a scope no clone holds again: there the take answers ``no claim stands`` with the scope's state free (measured on the base, 2026-12-11), so the fix is a step the product refuses — the cell demanding the workflow's start reads red."
+  },
+  {
+    "id": "orch2393-folder-judgement-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+    "old": "        reader = changed_paths(root)\n    except GitError:  # a reader that cannot answer holds no folder back\n        return frozenset()\n    under: dict[str, list[str]] = {}",
+    "new": "        reader = []\n    except GitError:  # a reader that cannot answer holds no folder back\n        return frozenset()\n    under: dict[str, list[str]] = {}",
+    "tests": [
+      "tests/unit/test_co_final_product_473_round.py::test_a_held_record_in_a_new_folder_is_left_to_the_claim_lost_line",
+      "tests/unit/test_co_final_product_473_round.py::test_a_demo_page_in_its_new_folder_is_left_to_the_claim_lost_line",
+      "tests/unit/test_co_final_product_473_round.py::test_the_units_record_folder_left_untracked_is_left_to_the_claim_lost_line",
+      "tests/unit/test_co_final_product_473_round.py::test_the_played_red_cell_names_no_uncommitted_line",
+      "tests/unit/test_co_final_product_473_round.py::test_the_played_demo_cell_names_no_uncommitted_line",
+      "tests/unit/test_co_final_product_473_round.py::test_the_played_units_cell_names_no_uncommitted_line"
+    ],
+    "why": "The folder's judgement is out — the reader the flush itself starts from names nothing under any folder — so a held-back record whose folder no commit holds yet stands on the uncommitted_state line with the repair ``run /vsdd-factory:status --fix, or finish the command that stopped midway`` again, and the repair leaves it (measured on the round's mark, 2026-12-11): the three folder cells read red."
+  },
+  {
+    "id": "orch2393-folder-held-by-any-one-held-file",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+    "old": "        if all(name in held for name in names):\n            out.add(folder)",
+    "new": "        if any(name in held for name in names):\n            out.add(folder)",
+    "tests": [
+      "tests/unit/test_co_final_product_473_round.py::test_a_folder_with_one_unheld_file_keeps_its_line"
+    ],
+    "why": "A folder that also holds a file the selection does not hold loses its uncommitted_state line all the same — the mixed folder (one held red record, one unheld) vanishes from the line with its unheld change unnamed: the cell demanding the folder's whole line reads red."
+  },
+  {
+    "id": "orch2393-keyed-records-cut-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+    "old": "        records = [records[i] for i in keep]",
+    "new": "        records = list(records)",
+    "tests": [
+      "tests/unit/test_co_final_product_473_round.py::test_a_keyed_implementer_reads_the_unheld_entry_not_the_held_record"
+    ],
+    "why": "The records are no longer cut by the kept indices for a call that carries a caller key while a loss stands: the printed listing and the -z stream disagree, the alignment stands down, and the keyed implementer reads the holdout wall's count in place of the unheld entry — the cell demanding the entry by name with no holdout word reads red."
+  },
+  {
+    "id": "c11-the-arm-cuts-the-records-to-none",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+    "old": "            keep = None",
+    "new": "            keep = []",
+    "tests": [
+      "tests/unit/test_co_final_product_473_round.py::test_a_keyed_implementer_reads_a_folder_with_an_unheld_record_whole"
+    ],
+    "why": "The arm that keeps every line where the held set takes none out (a folder entry with one held and one unheld file: the held set holds the reader's name of the held file, and no printed line is in it) cuts the records to none: for a call that carries a caller key the printed listing and the -z stream no longer agree, the alignment stands down, and the keyed implementer reads the holdout wall's count in place of the folder entry — the cell demanding the folder entry whole with no holdout word reads red."
+  },
+  {
+    "id": "r2c11-a-folder-with-no-file-named-is-held",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+    "old": "        if not names or folder in nested:",
+    "new": "        if folder in nested:",
+    "tests": [
+      "tests/unit/test_co_final_product_473_round.py::test_a_folder_the_reader_names_no_file_under_is_never_held"
+    ],
+    "why": "Clause (a) is out: a folder entry under which the reader names no file is held by `every such file is held` of an empty list, so the folder leaves the uncommitted_state line with nothing known of what it holds — the cell demanding the folder's whole line reads red."
+  },
+  {
+    "id": "r2c11-the-reader-asked-with-no-loss",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+    "old": "        if not (claims_flush_row(root).get(\"lost\") or []):",
+    "new": "        if False:",
+    "tests": [
+      "tests/unit/test_co_final_product_473_round.py::test_the_reader_is_not_asked_with_no_loss_standing"
+    ],
+    "why": "The lost list is no longer asked before the reader: under this row alone a status with no loss standing that shows an untracked folder asks the reader once (the cell's spy records one call), and its line stays the base's, since the selection behind the reader finds no loss and holds nothing; the handler of the reader's fault still stands under this row, so a fault of that call would hold nothing back and no check_failed would follow — the cell demanding that the reader is not asked reads red."
+  },
+  {
+    "id": "r2c11-the-reader-asked-with-team-use-off",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+    "old": "        if not team_on(root):",
+    "new": "        if False:",
+    "tests": [
+      "tests/unit/test_co_final_product_473_round.py::test_the_reader_is_not_asked_with_team_use_off"
+    ],
+    "why": "Team use is no longer asked before the reader: with team use off and an untracked folder shown, the -uall reading is started, a call the base does not make — the cell's spy records the call and the cell reads red."
+  },
+  {
+    "id": "r2c11-the-reader-asked-with-no-folder-entry",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+    "old": "    if not folders:",
+    "new": "    if False:",
+    "tests": [
+      "tests/unit/test_co_final_product_473_round.py::test_the_reader_is_not_asked_where_no_folder_entry_stands"
+    ],
+    "why": "The early path is out: where no folder entry stands the helper goes on to the reader all the same, a call the round's mark does not make — the cell's spy records the call and the cell reads red."
+  },
+  {
+    "id": "r2c11-a-readers-fault-leaves-the-check",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+    "old": "    except GitError:  # a reader that cannot answer holds no folder back",
+    "new": "    except ImportError:  # a reader that cannot answer holds no folder back",
+    "tests": [
+      "tests/unit/test_co_final_product_473_round.py::test_a_reader_that_cannot_answer_raises_nothing"
+    ],
+    "why": "The reader's fault is no longer caught: git's error leaves the helper and the check, where the mark answers the line — the cell, which catches the error for its own assertion, reads red."
+  },
+  {
+    "id": "r2c11-the-fault-arm-answers-the-selection",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+    "old": "    except GitError:  # a reader that cannot answer holds no folder back\n        return frozenset()",
+    "new": "    except GitError:  # a reader that cannot answer holds no folder back\n        return frozenset(_lost_claim_paths(root, root / \".factory\", changed)[0])",
+    "tests": [
+      "tests/unit/test_co_final_product_473_round.py::test_a_reader_that_cannot_answer_raises_nothing"
+    ],
+    "why": "On the reader's fault the helper answers the selection over the printed lines in place of nothing: the record git spells in full is held back in that call, the line names the folder alone, and the check no longer answers as the base answers — the cell demanding the base's whole line reads red."
+  },
+  {
+    "id": "r2c11-the-fault-arm-holds-every-printed-entry",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+    "old": "        reader = changed_paths(root)\n    except GitError:  # a reader that cannot answer holds no folder back\n        return frozenset()",
+    "new": "        reader = changed_paths(root)\n    except GitError:  # a reader that cannot answer holds no folder back\n        return frozenset(rel[len(\".factory/\"):] for rel in changed)",
+    "tests": [
+      "tests/unit/test_co_final_product_473_round.py::test_the_kept_keyed_callers_read_the_bases_line_on_the_readers_fault"
+    ],
+    "why": "On the reader's fault the helper holds every printed entry back: the keyed callers read no uncommitted_state line at all in that call, fewer names than the base gives them and none of the unheld change — the cell demanding the base's whole line for the two kept keyed callers reads red."
+  }
+]

@@ -273,6 +273,14 @@ def test_the_teams_release_writes_its_standing_baseline(tmp_path: Path):
     clone``), green by the guard's pass alone."""
     team, run, hold = _release_setup(tmp_path)
     try:
+        # ORCH-2328, the test's half (the ruled way, no signal): the
+        # merge-back's wait is set short in this world's own configuration,
+        # so the release's detached job worker ends by itself inside the
+        # test — its polls end at the deadline, the work answers, and the
+        # worker is gone before the closing read below.
+        from tests.unit._repo import set_keys as _set_keys
+
+        _set_keys(team.a.root, "delivery", ci_wait_minutes=1)
         done = team.a.vsdd("release", "--run", run, "--wait", "240", "--json",
                            who="none", timeout=900,
                            extra=_gate_env(team.a, tmp_path))
@@ -284,38 +292,37 @@ def test_the_teams_release_writes_its_standing_baseline(tmp_path: Path):
         assert (standing / "release.json").is_file(), error[:600]
         assert (standing / "baseline-page.release-contracts-001.json").is_file(), (
             error[:600])
-        # The release's job worker is this test's to end (ORCH-2328): the
-        # product's own command that the status names for jobs_running is
-        # typed for the world — no signal of the test's own, and none to a
-        # process id read from a record — and the closing read holds that
-        # no live record of this world is left unnamed. Measured on
-        # 2026-12-10: ``vsdd env stop`` ends the records of kind ``product``
-        # (gates/jobs.py::stop_products walks kind ``product`` only) and
-        # answers without ending the release's kind-``job`` record, whose
-        # own life is the job layer's (its limit is limits.gate_minutes) —
-        # so the test reads the store and holds that any record still
-        # running is the release's own detached worker, named here, and
-        # never a process of the harness or another world. Ending that
-        # worker by a product command needs a line in gates/jobs.py or
-        # gates/env.py, files off this round's lines (named in the round's
-        # return, ORCH-2328's rider).
-        seen_jobs = team.a.vsdd("status", "--json", who="person", timeout=300)
-        assert seen_jobs.code == 0, seen_jobs.err or seen_jobs.out
-        assert "jobs_running" in json.dumps(seen_jobs.data or {}), (
-            json.dumps(seen_jobs.data or {})[:600])
-        ended = team.a.vsdd("env", "stop", who="none", timeout=300,
-                            extra=_gate_env(team.a, tmp_path))
-        assert ended.code in (0, 1), ended.err or ended.out
+        # The release's job worker ends by this test's own configuration (the
+        # short merge-back's wait set above): the closing read holds that no
+        # record of this world runs and that no process of its world stands
+        # — read from the records and from /bin/ps, never by a signal to a
+        # process id read from a record. (The former reading here — ``vsdd
+        # env stop`` typed for the world, every record still running
+        # asserted to be the release's own worker — went with the product
+        # line it played: env stop ends records of kind ``product`` only,
+        # and ORCH-2328's measure found the worker alive eleven minutes
+        # behind this test.)
         from vsdd.gates.jobs import list_jobs
 
-        left = [j for j in list_jobs(team.a.root)
-                if str(j.get("state", "")) == "running"]
-        assert all(
-            str(j.get("kind", "")) == "job"
-            and str(j.get("session_id", "")) == "team-a-release"
-            and "vsdd.gates.release:work" in str(j.get("work", ""))
-            for j in left
-        ), [(j.get("kind"), j.get("session_id")) for j in left]
+        deadline = time.monotonic() + 330.0
+        running: list = []
+        while True:
+            running = [j for j in list_jobs(team.a.root)
+                       if str(j.get("state", "")) == "running"]
+            if not running or time.monotonic() > deadline:
+                break
+            time.sleep(5.0)
+        assert not running, [(j.get("key"), j.get("state")) for j in running]
+        left = [j for j in list_jobs(team.a.root) if j.get("kind") == "job"]
+        assert any("vsdd.gates.release:work" in str(j.get("work", ""))
+                   for j in left), [(j.get("key"), j.get("work")) for j in left]
+        for record in left:
+            pid = record.get("pid")
+            if not pid:
+                continue
+            ps = subprocess.run(["/bin/ps", "-p", str(pid), "-o", "args="],
+                                capture_output=True, text=True, timeout=30)
+            assert str(tmp_path) not in (ps.stdout or ""), (pid, ps.stdout)
     finally:
         try:
             hold.release()
@@ -548,7 +555,20 @@ def test_a_lost_claim_leaves_the_units_record_off_the_remote(tmp_path: Path):
         assert seen_after.code == 0, seen_after.err or seen_after.out
         names = json.dumps(seen_after.data or {})
         assert "claim_lost" in names, names[:600]
-        assert "uncommitted_state" in names, names[:600]
+        # ORCH-2393: the record's path is the claim_lost line's now — the
+        # uncommitted_state line leaves it there, because the repair it
+        # named is the flush and the flush holds that very path back
+        # (commits._lost_claim_paths): measured on the base through the real
+        # launcher on 2026-12-11, ``vsdd status --fix`` typed as printed
+        # answered exit 0 and left the record untracked, both lines standing
+        # again. The claim_lost fix for a scope no clone holds names the
+        # workflow's start, the way back that works.
+        assert "uncommitted_state" not in names, names[:600]
+        claimed = [p for p in (seen_after.data or {}).get("problems") or []
+                   if p.get("code") == "claim_lost"]
+        assert claimed and all(
+            "start the workflow" in str(p.get("fix", "")) for p in claimed
+        ), names[:600]
         fixed = team.a.vsdd("status", "--fix", "--json", who="person", timeout=300)
         assert fixed.code == 0, fixed.err or fixed.out
         assert written[0].is_file(), "the status repair removed the record"

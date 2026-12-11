@@ -22,6 +22,18 @@ CLAIMS_BYTES = 1500
 
 _BRIEF_LISTED = 3
 
+#: The lost-claim line's fix when a holder is named — the base's, byte for
+#: byte (ORCH-2393 touches the free case alone).
+_CLAIM_LOST_HELD_FIX = "vsdd status --json lists the holders; vsdd claim take takes one over"
+
+#: The lost-claim line's fix for a scope no clone holds (ORCH-2393): there
+#: the take answers ``no claim stands`` with the scope's state free
+#: (measured on the base, the kept s09 world, 2026-12-11), so the fix names
+#: the way back that works — the workflow started again takes the claim,
+#: and its closing checkpoint publishes the record — the take's own remedy
+#: line.
+_CLAIM_LOST_FREE_FIX = "start the workflow that takes the scope; vsdd status"
+
 
 def _team_on(root) -> bool:
     from .claims import team_on
@@ -95,7 +107,7 @@ def problems(root, obj: dict) -> list[dict]:
             "code": "claim_lost",
             "text": (f"the claim for {entry.get('scope', '')} of {entry.get('cycle', '')} "
                      f"is held by another clone ({entry.get('holder', '') or 'no clone'})"),
-            "fix": "vsdd status --json lists the holders; vsdd claim take takes one over",
+            "fix": (_CLAIM_LOST_FREE_FIX if not str(entry.get("holder", "") or "") else _CLAIM_LOST_HELD_FIX),
         })
     for record in _rows(base):
         if record.get("unreadable"):

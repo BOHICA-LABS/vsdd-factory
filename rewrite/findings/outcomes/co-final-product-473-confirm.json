@@ -1,0 +1,8 @@
+[
+  {
+    "id": "ORCH-2393",
+    "outcome": "not-fixed",
+    "what_was_done": "Fixed for a held-back record that plain `git status --porcelain` spells whole (the kept s09 world: the 451 test passes in the confirmer's set; rows orch2393-* held, the confirmer's own breaks held) and for the claim_lost line's free-scope fix (confirmed). NOT fixed where a path the lost-claim selection holds back stands in a folder no commit holds yet: git prints the folder alone (`?? cycles/c-1/red/`, `?? demo/`, `?? cycles/c-1/units/`), status_checks.py::_lost_claim_held hands `.factory/<folder>/` to commits._lost_claim_paths, which matches no cover, and the uncommitted_state line names the folder with `run /vsdd-factory:status --fix, or finish the command that stopped midway`. The repair's flush answers done and commits nothing; the folder stays untracked and the line stands again. Measured in process on the mark a178d666 in the round's own loss world (tests/unit/test_co_final_product_473_round.py::_team_project) with (1) a red record cycles/c-1/red/S-1.01.json, (2) a demo page demo/c-1/S-1.01/index.md, (3) the units/.keep placeholder left out. The round's cells pass only because that fixture lays tracked .keep files so that git spells every path whole, as its comment says. A story's demo folder is always new for its story, and red/ is new for the cycle's first red record. So the line still names a repair that leaves the record behind a lost run that had reached either step. This is a stop of the round's notes (a fix the status prints that does not work when typed as printed) and is returned to the orchestrating session.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py::_lost_claim_held and _check_uncommitted"
+  }
+]

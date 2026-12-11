@@ -1,0 +1,42 @@
+[
+  {
+    "id": "co-final-product-473-C1-1",
+    "origin": "co-final-product-473, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py::_check_uncommitted",
+    "problem": "The fix (ORCH-2393) added two branches that no test reaches. (1) The records cut `records = [records[i] for i in keep]` is reached only by a call that carries a caller key while a loss stands, and no test makes such a call. The confirmer replaced the line with `records = list(records)` in an export of the mark a178d666. tests/unit/test_co_final_product_473_round.py, tests/unit/test_status_checks.py and test_co_final_product_451_round.py::test_a_lost_claim_leaves_the_units_record_off_the_remote then passed, 19 passed through the queue. Played in process with that break, a keyed vsdd-factory:implementer caller in the round's loss world with two unheld changes read `2 path(s) inside the holdout wall hold uncommitted changes; the product-owner runs: vsdd status`. On the mark it reads the right line: `the state directory holds uncommitted changes: ?? cycles/c-1/decisions/note.json, ?? zz-note.md`. (2) The arm `else: keep = None` (held is not empty, yet no line is dropped) cannot be reached. held is a subset of the lines' own paths, because _lost_claim_held builds its candidates from those lines, so a non-empty held always drops at least one line.",
+    "proposed_resolution": "(1) Add a cell to tests/unit/test_co_final_product_473_round.py: the _team_project world plus one unheld change. Ask status_checks._check_uncommitted with an implementer caller key, using the invocation form of round 275 (SimpleNamespace(root=root, caller_key=<tests.unit.caller_markers.write(..., agent_type='vsdd-factory:implementer')>, stdin_tty=False)). Assert that the unheld entry is shown, that the held record is absent and that no holdout word is printed. Add a row of next/tests/unit/co_final_product_473_breaks.json that replaces the cut with `records = list(records)`. (2) Remove the unreachable `else: keep = None` arm, or name the test that reaches it.",
+    "packages": ["S2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-473-C1-2",
+    "origin": "co-final-product-473, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/co_final_product_114_breaks.json",
+    "problem": "The round changed a landed table of another unit that is not on its lines. The lines of co-final-product-473 in rewrite/plans/widen/wave-3/paths.txt (11075-11082) do not name next/tests/unit/co_final_product_114_breaks.json, yet `git diff --name-only f19edc82` lists it. The `held_by = ...` line in status_claims.py::problems, placed between the loop's `continue` and `out.append({`, left row co114-taken-back-not-told unable to apply, and the fixer rewrote that row's old and new. The round's notes make such a wording a stop: keep the anchored text standing, or name the row and its table and leave the table. The account reports the edit.",
+    "proposed_resolution": "Restore next/tests/unit/co_final_product_114_breaks.json to its text at f19edc82. Keep the row's base anchor standing in status_claims.py::problems by computing the holder test inside the fix expression: `\"fix\": (_CLAIM_LOST_FREE_FIX if not str(entry.get(\"holder\", \"\") or \"\") else _CLAIM_LOST_HELD_FIX),` with no `held_by` line. Re-anchor row orch2393-free-scope-fix-takes of the round's own table to that spelling. Run both tables whole with the breaks tool: the 473 table stays 3 of 3 held, and every row of the 114 table applies.",
+    "packages": ["S2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-473-C1-3",
+    "origin": "co-final-product-473, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py (flush docstring near line 130, the comment in _flush_locked near line 226, the docstring of _lost_claim_paths near line 451)",
+    "problem": "The fix made three sentences stale. Each says that the way back `status` names is `vsdd claim take`, which answers that the scope is free and names the workflow's start. For a lost scope that no clone holds, status_claims.py::problems now names `start the workflow that takes the scope; vsdd status` and no take. state/commits.py is not on the round's lines, and the round's notes make any line of it a stop, so the fixer could not update the sentences.",
+    "proposed_resolution": "Left for the builder of the package that holds state/commits.py, the round of the three corners, S2b. Reword the three sentences: for a scope no clone holds, the claim_lost line names the workflow's start; for a scope a named clone holds, it names `vsdd claim take`. No test: the sentences are comments and docstrings.",
+    "packages": ["S2b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-473-C1-4",
+    "origin": "co-final-product-473, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/co_final_product_114_breaks.json (row co114-taken-back-not-told) and next/tests/unit/test_co_final_product_114_round.py::test_a_claim_taken_back_is_not_told_as_held_by_another_clone",
+    "problem": "This was not caused by this round and is not in its still_open; it is recorded here for its owner. The row's break, which takes the `_held_here` skip out of status_claims.py::problems, is NOT HELD on the untouched base f19edc82. The confirmer applied the base row by hand to an export of the base and ran the named test through the queue: 1 passed in 7.77s. The breaks tool over the table as it stands on the mark gives breaks 4, held 3, not_held 1 (that row). The named test therefore does not guard the skip it names.",
+    "proposed_resolution": "Make test_a_claim_taken_back_is_not_told_as_held_by_another_clone reach the skip. Leave the loss entry standing in the flush row while this clone holds the scope's claim again, as `_held_here` reads it, and assert that no claim_lost line is printed. Then run the table whole: the row is held.",
+    "packages": ["M2"],
+    "on_slice_path": false
+  }
+]

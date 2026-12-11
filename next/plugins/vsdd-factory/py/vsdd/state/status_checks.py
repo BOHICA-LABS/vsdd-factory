@@ -499,6 +499,32 @@ def _check_uncommitted(root, obj, inv) -> list[dict]:
     # (finding WR-status-6: a fault is never a clean answer)
     status = git(root / ".factory", "status", "--porcelain", check=True, timeout=CHECK_SECONDS)
     lines = [line for line in status.splitlines() if line.strip()]
+    # ORCH-2393: the paths the flush's own lost-claim selection holds back
+    # (state/commits.py::_lost_claim_paths — read, not changed) stay off
+    # this line: the repair the line names is the flush, and the flush
+    # holds those paths back, so typed as printed it answered exit 0 and
+    # left the record. The line leaves the path to the claim_lost line,
+    # which names the way back that works. Empty unless team use is on and
+    # a lost claim's covers hold a never-committed path: with no loss
+    # standing the check answers byte for byte as the base does. An entry
+    # git prints as a folder (a trailing slash: an untracked folder alone
+    # where no commit holds a file of it) is judged by the files the
+    # flush's own -uall reader names under it — held, and left to the
+    # claim_lost line, only when every such file is held; a folder with one
+    # unheld file keeps its line whole, and no name of the reader's is
+    # printed or handed to the fold (the held folder leaves by the same
+    # cut below, with its record, so a keyed caller reads one entry fewer
+    # and never one more).
+    total = len(lines)
+    keep: list[int] | None = None
+    held = _lost_claim_held(root, lines)
+    if held:
+        keep = [i for i, line in enumerate(lines)
+                if _porcelain_path(line).strip() not in held]
+        if len(keep) < total:
+            lines = [lines[i] for i in keep]
+        else:
+            keep = None
     if not lines:
         return []
     # ORCH-1291, the uncommitted line asked by the same fold, part 1 of the
@@ -522,6 +548,12 @@ def _check_uncommitted(root, obj, inv) -> list[dict]:
     # A call with no caller key reads none, byte for byte the base's answer.
     if records is None and getattr(inv, "caller_key", ""):
         records = _porcelain_records(root)
+    # the held-back entries are gone from ``lines``: the records are cut by
+    # the same indices, so one record answers one line still, in one order
+    # (the base's own alignment condition decides: a listing that disagrees
+    # is degraded as the base degrades it)
+    if keep is not None and records is not None and len(records) == total:
+        records = [records[i] for i in keep]
     # Fail closed (the pass's (G2), the residual check's part 1): the
     # printed listing and the -z stream answer one record a line, in one
     # order; where their numbers ever disagree, no entry is judged by the
@@ -641,6 +673,91 @@ def _porcelain_path(line: str) -> str:
     return line[3:] if len(line) > 3 else line.lstrip()
 
 
+def _lost_claim_held(root, lines: list[str]) -> frozenset[str]:
+    """ORCH-2393: of the porcelain ``lines``, the state-relative paths the
+    flush's own lost-claim selection holds back
+    (``state/commits.py::`` ``_lost_claim_paths``, read, not changed — the
+    same selection the repair ``vsdd status --fix`` runs behind). Empty
+    unless team use is on and a lost claim's covers hold a never-committed
+    path, so a world with no loss standing reads this check byte for byte
+    as the base does. A selection that stood down (a corrupt flush row, a
+    git that cannot answer) holds nothing back, as the flush commits.
+
+    A porcelain entry whose path ends with a slash — git prints an
+    untracked folder alone where no commit of the state branch holds a file
+    of it: a story's demo folder is always new for its story, and
+    ``cycles/<cycle>/red`` is new at the cycle's first red record — is
+    judged by the files that the flush's own reader
+    (:func:`vsdd.state.artifacts.changed_paths`, the ``-uall`` reading
+    ``commits._flush_locked`` itself starts from, read, not changed) names
+    under that folder. The folder is held, and left to the ``claim_lost``
+    line, when the reader names at least one file under it and every such
+    file is in the selection's held set; a folder that also holds a file
+    the selection does not hold keeps its line whole, as git prints it — no
+    entry is split, expanded or worded anew, and no name of the reader's is
+    printed in any line or handed to the fold. An entry under which the
+    reader names no file is never held (a folder's name that git prints
+    quoted does not match the reader's unquoted names, and ``every file``
+    of an empty list would hold such an entry back); a name of the reader's
+    that itself ends with a slash is a nested repository, which the flush
+    refuses under ``nested_repository``, so a folder that holds one is
+    never held. The reader is asked only where a folder entry stands and a
+    loss stands (team use on and the flush row's lost list not empty), and
+    a reader or a flush row that cannot answer holds no folder back: the
+    check then answers as without the folder's judgement and raises nowhere
+    it does not."""
+    from .artifacts import changed_paths
+    from .claims import team_on
+    from .claims_sync import flush_row as claims_flush_row
+    from .commits import _lost_claim_paths
+    from .gitrun import GitError
+    from .store import StoreCorrupt
+
+    changed = [".factory/" + _porcelain_path(line).strip() for line in lines]
+    folders = [rel[len(".factory/"):] for rel in changed if rel.endswith("/")]
+    if not folders:
+        held, _fault = _lost_claim_paths(root, root / ".factory", changed)
+        return frozenset(held)
+    # A folder entry stands: the selection's own first two questions are
+    # asked here, before the reader, so a status with no loss standing
+    # makes no call the mark does not make and a fault of the row's holds
+    # nothing back.
+    try:
+        if not team_on(root):
+            return frozenset()
+        if not (claims_flush_row(root).get("lost") or []):
+            return frozenset()
+    except StoreCorrupt:
+        return frozenset()
+    try:
+        reader = changed_paths(root)
+    except GitError:  # a reader that cannot answer holds no folder back
+        return frozenset()
+    under: dict[str, list[str]] = {}
+    nested: set[str] = set()
+    for rel in reader:
+        name = rel[len(".factory/"):]
+        for folder in folders:
+            if name.startswith(folder):
+                if name.endswith("/"):
+                    nested.add(folder)
+                    break
+                under.setdefault(folder, []).append(name)
+                break
+    ask = [rel for rel in changed if not rel.endswith("/")]
+    for names in under.values():
+        ask.extend(".factory/" + name for name in names)
+    held, _fault = _lost_claim_paths(root, root / ".factory", ask)
+    out = set(held)
+    for folder in folders:
+        names = under.get(folder) or []
+        if not names or folder in nested:
+            continue  # the reader names no file under it: never held
+        if all(name in held for name in names):
+            out.add(folder)
+    return frozenset(out)
+
+
 def _check_unpushed(root, obj, inv) -> list[dict]:  # noqa: ARG001
     from .gitrun import GitError, git
 
@@ -690,20 +807,48 @@ def _check_lock(root, obj, inv) -> list[dict]:  # noqa: ARG001
     return found
 
 
+#: The fix the ``jobs_running`` line carries for the records of kind
+#: ``product`` — the base's, byte for byte: a product a session started is
+#: stopped exactly as today.
+_PRODUCT_JOBS_FIX = "vsdd env stop ends them; vsdd status --fix prunes the records"
+
+#: The fix for the records of kind ``job`` (ORCH-2328 with
+#: co-final-product-451-r2-C1-3, the ruled way and no signal): ``env stop``
+#: ends records of kind ``product`` only — a release's detached job worker
+#: is a record of kind ``job`` — so the line names what the code does, each
+#: part played through the real launcher on the base f19edc82 (2026-12-11):
+#: the command typed again joins the same job (the same record, the same
+#: pid); the worker ends when its work ends or its limit passes (the
+#: record's ``limit_seconds``); and ``vsdd status --fix`` prunes the
+#: records.
+_JOB_RECORDS_FIX = ("the command typed again joins the same job; the worker ends "
+                    "when its work ends or its limit passes; vsdd status --fix "
+                    "prunes the records")
+
+
 def _check_jobs(root, obj, inv) -> list[dict]:  # noqa: ARG001
     from ..gates.jobs import list_jobs
 
     running = [job for job in list_jobs(root) if str(job.get("state", "")) == "running"]
     if not running:
         return []
-    names = ", ".join(str(job.get("key", "")) for job in running[:5])
-    return [
-        _problem(
-            "jobs_running",
-            f"{len(running)} job(s) are recorded as running: {names}",
-            "vsdd env stop ends them; vsdd status --fix prunes the records",
+    job_rows = [job for job in running if str(job.get("kind", "")) == "job"]
+    # every other record is the product side's: a kind the store names
+    # besides these two is told the base's line, as it was
+    product_rows = [job for job in running if str(job.get("kind", "")) != "job"]
+    found: list[dict] = []
+    for rows, fix in ((product_rows, _PRODUCT_JOBS_FIX), (job_rows, _JOB_RECORDS_FIX)):
+        if not rows:
+            continue
+        names = ", ".join(str(job.get("key", "")) for job in rows[:5])
+        found.append(
+            _problem(
+                "jobs_running",
+                f"{len(rows)} job(s) are recorded as running: {names}",
+                fix,
+            )
         )
-    ]
+    return found
 
 
 def _check_spikes(root, obj, inv) -> list[dict]:
