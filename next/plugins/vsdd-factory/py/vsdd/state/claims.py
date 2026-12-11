@@ -1127,16 +1127,29 @@ def take(root, wants, *, run: str, workflow: str, subject: str = "",
             final = _held_answer(root, wants, optional, commit=commit)
             if final is not None:
                 return final
-            # The take carried (T-PUBLISH): each taken scope's claim names
-            # this clone in the mount again, so its entry of that cycle
-            # leaves the flush row's lost list — the lost-claim exclusion's
-            # exit (ORCH-2251, the ruling (P1)(a)). This clone's own closing
-            # checkpoint then publishes the record with the claim's removal,
-            # never the removal ahead of the work it covered.
+            # The take carried (T-PUBLISH): each taken scope's claim — the
+            # wants, and each optional pair whose claim names this clone in
+            # the mount when the loop below reads it again, behind the final
+            # read — names this clone in the mount again,
+            # so its entry of that cycle leaves the flush row's lost list —
+            # the lost-claim exclusion's exit (ORCH-2251, the ruling (P1)(a)
+            # of co-final-product-468-r2). An optional pair whose claim does
+            # not stand in the mount keeps its entry, and a loss that stands
+            # keeps its entry. This clone's own closing checkpoint then
+            # publishes the record with the claim's removal, never the
+            # removal ahead of the work it covered.
             from .claims_sync import forget_lost
 
+            mine = clone_id(root)
             for scope, cycle in wants:
                 forget_lost(root, scope, cycle)
+            for scope, cycle in optional:
+                carried = read(root, cycle, scope)
+                if carried is None or carried.get("unreadable"):
+                    continue
+                carried_holder = carried.get("holder") or {}
+                if carried_holder.get("clone", "") == mine:
+                    forget_lost(root, scope, cycle)
             held_ids = [scope for scope, _cycle in wants]
             held_ids += [scope for scope, _cycle in optional
                          if scope not in held_ids]

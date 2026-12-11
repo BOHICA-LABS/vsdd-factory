@@ -209,21 +209,24 @@ def _flush_locked(root: Path, reason: str, *, run: str, paths=None) -> dict:
         # (ORCH-2251, scenario 9). The loss is over, and the scope's entry
         # leaves the list, where this clone takes the scope's claim again
         # (claims.take's clearing) or closes the cycle itself: the close
-        # hands this whole flush a reason that names the cycle and the
-        # close, and its entries leave before the selection reads them, so
-        # the close's first flush — whose HEAD becomes the archive commit —
-        # holds the record, and the close's pruning removes no record that
-        # was never committed (the ruling (P1)(b)). The way back `status`
-        # names is `vsdd claim take`, which answers that the scope is free
-        # and names the workflow's start; the workflow started again takes
-        # the claim, and its closing checkpoint publishes the record.
-        parts = (reason or "").split()
-        if len(parts) >= 3 and parts[0] == "cycle" and parts[2] in ("close", "closed"):
-            from .claims import team_on as _close_team_on
-            from .claims_sync import forget_lost_cycle
-
-            if _close_team_on(root):
-                forget_lost_cycle(root, parts[1])
+        # clears the cycle's entries behind its first flush, its first head
+        # check and the guard's ask for the cycle record's path, in
+        # cycles.py::cycle_close (the ruling (P2) of
+        # co-final-product-468-r2), and the whole flush it runs behind that
+        # clearing commits the records this selection held back; that
+        # flush's HEAD is the close's archive commit, so the close's
+        # pruning removes no record that was never committed. A close
+        # refused at its first flush, at its first head check or by the
+        # guard keeps every entry, and the next sync publishes nothing of
+        # the lost run's record; where the second flush fails the close
+        # writes the entries back; a close refused behind the clearing, at
+        # its second head check or at the cycle record's write (a record
+        # over its cap), leaves the entries cleared and the record
+        # committed, as the trunk before this cure did at the close's first
+        # flush (ORCH-2418). The way back `status` names is
+        # `vsdd claim take`, which answers that the scope is free and names
+        # the workflow's start; the workflow started again takes the claim,
+        # and its closing checkpoint publishes the record.
         lost_paths, lost_fault = _lost_claim_paths(root, base, changed)
         if lost_fault and not fault:
             fault = lost_fault

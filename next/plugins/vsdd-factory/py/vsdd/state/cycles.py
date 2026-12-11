@@ -672,11 +672,21 @@ def _descoped_maintenance(project, cycle: str) -> bool:
 
 def cycle_close(project, cycle: str, *, version: str = "", now: str | None = None) -> dict:
     """Close one cycle: 5.2's write order under the lock. The opening flush
-    is committed first and its ``HEAD`` is the ``archive_commit`` (D5); then
+    is committed first and its ``HEAD`` is the ``archive_commit`` (D5);
+    where this clone's own sync has reported a claim of the cycle lost (team
+    use on, an entry of the cycle in the flush row's lost list), the close
+    asks the claim guard for ``cycle.json``, forgets the cycle's losses and
+    runs one more whole flush, whose ``HEAD`` is the ``archive_commit``; then
     the close fields, the requests (D7), the tree directories, the local
     runs and the evidence, then a last flush. A cycle already closed is
     finished: its record stays byte for byte, the rest of the order is
-    completed, which is the recovery of a kill in the middle. Refuses
+    completed, which is the recovery of a kill in the middle. The cycle's
+    losses are forgotten behind the opening flush, its head check and the
+    guard's ask: a refusal at any of those keeps every entry; where the
+    second flush fails the entries are written back; a refusal behind the
+    clearing, at the second head check or at the write of ``cycle.json`` (a
+    record over its cap), leaves them forgotten, as before this cure
+    (ORCH-2418). Refuses
     ``bad_cycle_id`` (``_standing`` included), ``unknown_cycle``,
     ``version_required`` (an open cycle not dropped (D39), no version) and
     ``flush_failed`` with the flush's message."""
@@ -714,10 +724,54 @@ def cycle_close(project, cycle: str, *, version: str = "", now: str | None = Non
                 raise StoreRefused(
                     "flush_failed", f"the state branch's HEAD {head!r} is not 40 hex digits"
                 )
+            path = cycle_dir(project, cycle) / "cycle.json"
+            # ORCH-2251's exit at the close (the ruling (P2) of
+            # co-final-product-468-r2): the cycle's entries leave only once
+            # the close is known to succeed. Where entries of the cycle
+            # stand in the flush row's lost list (team use on), the close
+            # asks the guard for the cycle record's path — the refusal the
+            # record's write below would raise, claim_not_held where
+            # another clone holds the cycle's claim — then the entries
+            # leave and one more whole flush with the close's reason
+            # commits the records the lost-claim selection held back: its
+            # HEAD is the archive commit. Where that flush is not ok, or
+            # neither committed nor clean, the entries it cleared are put
+            # back and the close is refused flush_failed. A close refused
+            # behind its first flush, for either cause, keeps every entry
+            # and the lost run's record stands uncommitted. Where no entry
+            # of the cycle stands, and with team use off, the close runs
+            # with one first flush and no ask, as before this cure.
+            from .claims import guard, team_on
+            from .claims_sync import forget_lost_cycle, flush_row, write_flush_row
+
+            try:
+                lost_now = flush_row(root_of(project)).get("lost", [])
+            except (StoreCorrupt, OSError):
+                lost_now = []  # a row that cannot be read clears nothing
+            if team_on(root_of(project)) and any(
+                    item.get("cycle") == cycle for item in lost_now):
+                guard(path)
+                snapshot = [dict(item) for item in lost_now]
+                forget_lost_cycle(root_of(project), cycle)
+                archived = _flush(project, f"cycle {cycle} close")
+                if not archived["ok"] or archived["state"] not in (
+                        "committed", "clean"):
+                    write_flush_row(
+                        root_of(project),
+                        lambda row, kept=snapshot: row.update({"lost": kept}))
+                    raise StoreRefused(
+                        "flush_failed",
+                        archived["error"] or f"flush state {archived['state']!r}",
+                    )
+                head = _git_output(project, "rev-parse", "HEAD")
+                if not re.fullmatch(r"[0-9a-f]{40}", head):
+                    raise StoreRefused(
+                        "flush_failed",
+                        f"the state branch's HEAD {head!r} is not 40 hex digits",
+                    )
             record["closed"] = now or now_stamp()
             record["version"] = version
             record["archive_commit"] = head
-            path = cycle_dir(project, cycle) / "cycle.json"
             write_record(path, record, cap=CYCLE_CAP, schema="cycle-record")
             result["state"] = "closed"
         result["record"] = record

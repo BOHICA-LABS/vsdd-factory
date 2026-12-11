@@ -1,0 +1,12 @@
+[
+ {
+  "id": "468-close-clearing-filter-gone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py",
+  "old": "    def mutate(record: dict) -> None:\n        record[\"lost\"] = [e for e in record.get(\"lost\", [])\n                          if e.get(\"cycle\") != cycle]",
+  "new": "    def mutate(record: dict) -> None:\n        record[\"lost\"] = []",
+  "tests": [
+   "tests/unit/test_co_final_product_468_round.py::test_orch_2375_the_close_clearing_keeps_another_cycle_loss"
+  ],
+  "why": "ORCH-2375 (the rulings (P2) and (P4)(c) of co-final-product-468-r2): the narrowness of the close's clearing — only the closed cycle's entries leave, wherever the clearing stands; with forget_lost_cycle's filter taken out, every entry of every cycle is cleared at the close and the other cycle's loss is forgotten with it."
+ }
+]

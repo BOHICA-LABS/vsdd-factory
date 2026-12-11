@@ -1,0 +1,52 @@
+[
+ {
+  "id": "co-final-product-468-r2-C1-1",
+  "origin": "co-final-product-468-r2, confirmation",
+  "severity": "minor",
+  "where": ".pf468/preflight.jsonl; .pf468/preflight.log; .pf468/set.jsonl; .pf468/set.log",
+  "problem": "A STOP BY THE LETTER OF (N1)(6), RETURNED TO THE ORCHESTRATING SESSION. The fixer wrote a run-log folder, .pf468/, at the root of the worktree: four files holding its pre-flight and set-line outputs. This folder is outside the round's lines in rewrite/plans/widen/wave-3/paths.txt, and the mark refs/widen/co-final-product-468/co-final-product-468-r2-1 (0c4ea367) carries it. Measured with `git diff --stat d8f7bd95 0c4ea367`: besides the files the entries name and the records, the diff holds .pf468/preflight.jsonl (+9), .pf468/preflight.log (+3), .pf468/set.jsonl (+9) and .pf468/set.log (+29). The notes' check (8) and the bound's (B)(6) allow nothing else. No product or test line is involved.",
+  "proposed_resolution": "The orchestrating session takes .pf468/ out of the unit's tree before the seal. The four files are logs and nothing reads them. No product, test or table line changes. A pass's logs stand under its own temp root, never in the worktree.",
+  "packages": ["M2"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-468-r2-C1-2",
+  "origin": "co-final-product-468-r2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py; next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py; next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+  "problem": "The cure added conditions that no test holds. Each break below was made in a scratch export of the last mark and run through the queue against test_co_final_product_451_round.py and test_co_final_product_468_round.py, and against test_cycles_cmd.py, test_team_claims_hold.py and test_team_claims_release.py where named. Every test stayed green. (1) claims.py::take, line 1150: the condition `carried_holder.get(\"clone\", \"\") == mine` taken out, so every carried optional pair is forgotten whoever holds it: 51 passed. The rule of (P1) that 'an optional pair whose claim does not stand there keeps its entry' is held by no cell. (2) claims_sync.py::forget_lost_cycle: its first reading taken out (lines 159-160): 17 passed. (3) forget_lost_cycle: its StoreBusy catch taken out (lines 166-169): 17 passed. The function's only caller is cycles.py::cycle_close, which runs it under flush.lock and only where entries of the cycle stand, so no command reaches (2) or (3). (4) cycles.py::cycle_close: the entries are no longer put back after a second flush that is not ok, or neither committed nor clean (lines 749-751): 17 passed. (5) cycle_close: `team_on(...) and` dropped from line 741: 17 passed. No cell holds (W1)'s 'with team use off the close writes the base's bytes' where an entry stands. (6) claims_sync.py::forget_lost: the first reading narrowed to the scope, the cycle comparison dropped (lines 123-124): 14 passed. With an entry of the same scope in another cycle the row is written again and no cell sees it. The other own breaks held: the optional condition inverted (corner (ii) red, both cells); the guard asked after the clearing (case (i) red); the second flush replaced by a clean answer (test_the_clone_own_close_publishes_the_lost_record red); the busy catch narrowed to StoreCorrupt (both busy cells red).",
+  "proposed_resolution": "Add cells on the landed builders, in process, in next/tests/unit/test_co_final_product_451_round.py, each with a row in co_final_product_451_breaks.json that turns it red. (1) A take carrying an optional pair whose claim is absent or foreign at the final read keeps that pair's entry. Reach it with a wrapper of claims.read laid by monkeypatch behind claims._held_answer, as the cell of (W4) does. (2) and (3) forget_lost_cycle called directly: with no entry of the cycle, the row's bytes, time and inode stay the same; under the test's own child holding flush.lock, the call returns and the entry stands. (4) cycle_close with an entry standing and its second flush answering partial (cycles._flush wrapped by monkeypatch to answer partial on its second call): flush_failed, every entry restored, HEAD's tree without the lost run's record. (5) team use off with an entry standing: no guard ask, no second flush, the row's bytes the same. (6) forget_lost with an entry of the same scope in another cycle only: the row's bytes, time and inode stay the same.",
+  "packages": ["M2"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-468-r2-C1-3",
+  "origin": "co-final-product-468-r2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py; next/tests/unit/test_co_final_product_451_round.py; next/tests/unit/test_co_final_product_468_round.py",
+  "problem": "Words and cells that the cure made stale, or that say more than they measure. (1) The docstring of cycles.py::cycle_close (lines 674-682) still says 'The opening flush is committed first and its HEAD is the archive_commit (D5)'. Where an entry of the cycle stands in the lost list, the archive_commit is now the HEAD of the close's second whole flush. The ruling's lines include this docstring. (2) The docstring of the landed cell test_the_clone_own_close_publishes_the_lost_record (lines 592-599) says 'the close's first flush commits the record (its HEAD is the archive commit)'. It is now the second flush. The ruling's lines name this docstring, and (N1)(5) asks for it to be brought level and said word for word; it was left as it stood. (3) (W4) asks the docstring of test_corner_iv_the_take_never_raises_under_a_busy_lock (line 993) to name the function it wraps. It says 'the final read after the take-in' and never names claims._held_answer. The monkeypatch with raising=True still turns a rename red. (4) test_co_final_product_468_round.py::_remember_loss (lines 43-63) is defined and never used: a second copy of the riders' file's helper. (5) test_corner_ii_the_release_of_the_unbegun_scope_publishes_the_record asserts `\"uncommitted_state\" not in names` (line 789), with names = json.dumps(seen.data or {}), but never asserts that `vsdd status --json` answered. A status that fails, or answers no object, passes that assertion.",
+  "proposed_resolution": "(1) cycle_close's docstring: 'The opening flush is committed first and its HEAD is the archive_commit (D5); where this clone's own sync has reported a claim of the cycle lost, the close asks the guard for cycle.json, forgets the cycle's losses and runs one more whole flush, whose HEAD is the archive_commit'. (2) The landed cell's docstring: 'the close's second whole flush, behind the clearing, commits the record (its HEAD is the archive commit)', said word for word in the pass's record. (3) Name claims._held_answer in the cell's docstring. (4) Remove _remember_loss from test_co_final_product_468_round.py. (5) Before line 789, add the world assertion `assert seen.data and seen.data.get(\"ok\") is True, seen.out`.",
+  "packages": ["M2"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-468-r2-C1-4",
+  "origin": "co-final-product-468-r2, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/topics/cycles.md; rewrite/spec/commands/cycle-close.md; rewrite/spec/topics/state-commits.md",
+  "problem": "Three spec sentences on the close's write order are made stale by (P2). Each says the opening flush's HEAD is the archive_commit: topics/cycles.md line 95 ('the opening flush is committed and its `HEAD` is the `archive_commit`'), commands/cycle-close.md lines 51-52 and topics/state-commits.md line 18. Since the cure, where this clone's own sync has reported a claim of the cycle lost, the close asks the claim guard for cycles/<id>/cycle.json behind its first flush. It then forgets the cycle's losses and runs a second whole flush with the close's reason. That flush's HEAD is the archive_commit, and the state branch's log holds two commits of the close's subject. Spec pages are stop files for this round, so this round cannot bring them level.",
+  "proposed_resolution": "In topic:cycles ('Closing (decision D5) ...') and command:cycle-close ('The close itself follows the write order ...'), after the opening flush, add: 'where this clone's own sync has reported a claim of the cycle lost, the close asks the claim guard for cycle.json, forgets those losses and runs one more flush; that flush's HEAD is the archive_commit'. In topics/state-commits.md's row for `vsdd cycle close`, name the second flush on the same condition. Check with rewrite/tools/spec_lint.py (0 problems, each page under 16,384 bytes).",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-468-r2-C1-5",
+  "origin": "co-final-product-468-r2, confirmation",
+  "severity": "minor",
+  "where": "rewrite/findings/outcomes/co-final-product-468-r2.json",
+  "problem": "The pass's record leaves out sentences the ruling has it say. (W1) asks for two, in plain words. First: behind a refused close, the lost run's record stays in the clone and off the remote, and the status goes on naming the loss; the base and the level below co-final-product-451 commit it and publish it at the next sync (the withholding side). Second: where entries stood and the first flush had something to commit, the state branch's log holds two commits with the close's subject. (W4) asks it to say that the take-level half of corner (iv) is held through a seam of the test and not through the commands a person types. None of these is in the record (searched for 'two commits', 'withhold', 'seam', 'person'). The record also says each corner's red on since was read by the preparing agent, citing that agent's own INDEX lines for its hand-mended file, not the pass's cells. I read the pass's own cells red on since: 7 failed, each at its own line; 3 passed (the recording cell, the landed close cell, ORCH-2375).",
+  "proposed_resolution": "Do not edit the earlier record. A new record of the next pass, or the orchestrating session's owner entry, carries the (W1) and (W4) sentences word for word. It cites this confirmation's reading of the pass's own cells red on since: 7 failed and 3 passed, the failures being both corner (ii) cells, both corner (iii) cases, and the three corner (iv) cells, each at its own assertion.",
+  "packages": ["M2"],
+  "on_slice_path": false
+ }
+]

@@ -1,0 +1,8 @@
+[
+ {
+  "id": "co-final-product-451-C2-1",
+  "outcome": "not-fixed",
+  "what_was_done": "The code of corner (ii) is cured and confirmed: claims.py::take clears the entry of each carried optional pair whose claim names this clone; both corner cells read red on since at their own lines (scratch tree of the last mark with the four product files of d8f7bd95: 'the take carried the optional scope and its loss still stands in the flush row'; 'the whole flush behind the release left the never-committed record out') and green on the mark; rows 451-lost-list-optional-clearing-gone and 451-lost-list-taking-clearing-gone held, by hand and by run_breaks.py. One part of the finding is not fixed: it named the module docstring of next/tests/unit/test_co_final_product_451_round.py (lines 19-20) for saying that `vsdd claim take` publishes the record, and (P1)(c) rules that sentence be put out. Lines 19-21 still say 'and the way back ``status`` names (``vsdd claim take``) publishes it'. The fixer added the measured sentence as a new paragraph (lines 23-27) and left the untrue one where it stood. That paragraph also says '(its ruling (P1)(c) names this file the corner cells' home)', but it is (P4)(b) that names the file. The outcome says 'fixed', which is not true in this part. It is not on the path of ordinary use.",
+  "where": "next/tests/unit/test_co_final_product_451_round.py"
+ }
+]

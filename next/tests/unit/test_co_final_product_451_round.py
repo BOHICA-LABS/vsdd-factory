@@ -16,9 +16,30 @@ so no refusal of the guard can keep the unit off the remote. The cure
 stands in the flush's own selection
 (``vsdd/state/commits.py::`` ``_lost_claim_paths``): a whole flush leaves
 out a never-committed record under the covers of a claim this clone's own
-sync reported lost while no claim of the scope stands now, and the way
-back ``status`` names (``vsdd claim take``) publishes it. The s09 world
+sync reported lost while no claim of the scope stands now. The s09 world
 below plays it through the real launcher.
+
+The cure round co-final-product-468 (its ruling (P4)(b) names this file
+the corner cells' home): what is measured of the way back is that
+``vsdd claim take`` answers that the scope is free and names the
+workflow's start; the workflow started again takes the claim, and its
+closing checkpoint publishes the record with the claim's removal. The
+corners below stand beside the landed cells whose world they share: the
+take's exit clears every scope it carried, the wanted and the optional
+(co-final-product-451-C2-1); the close's clearing runs behind the close's
+first flush, its first head check and the guard's ask: a refusal at any
+of those keeps every entry, a second flush that fails has the entries
+written back, and a refusal behind the clearing, at the second head check
+or at the cycle record's write (a record over its cap), leaves them
+cleared, as the trunk before did at its first flush (ORCH-2418: held by
+no test); the archive commit of a close that goes through still holds the
+lost run's record (co-final-product-451-r2-C1-1); the forgetting reads the
+row first, writes nothing where no entry stands and lets no busy lock's
+error escape (co-final-product-451-r2-C1-2).
+
+The levelling mark of that round's cure pass (co-final-product-468-r2-C1-2)
+adds, at the end of this file, a cell for each of four conditions the
+cure added, and names the two that no test holds.
 """
 
 from __future__ import annotations
@@ -26,6 +47,9 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import subprocess
+import sys
+import time
 from functools import partial
 from pathlib import Path
 
@@ -35,6 +59,146 @@ from tests.unit import release_cmd_project as RC
 from tests.unit import story_ready
 
 __all__: list[str] = []
+
+
+# ---------------------------------------------------------------------------
+# Helpers of the corner cells (the round co-final-product-468's cure pass):
+# the kept cell world in process, on the landed builders.
+# ---------------------------------------------------------------------------
+
+
+def _corner_project(directory):
+    return story_ready.make_project(directory, cycle="product-0")
+
+
+def _remember_loss(root: Path, scope: str, cycle: str, subject: str,
+                   *, commit: str = "", base: str = "") -> str:
+    """One loss remembered in the flush row and one never-committed record
+    under its covers — on the path the story's covers reach, as the landed
+    cell ``test_the_clone_own_close_publishes_the_lost_record`` has it;
+    answers the record's state-relative path."""
+    from vsdd.state.store import write_record
+
+    unit = f"cycles/{cycle}/units/story.{subject}.json"
+    path = Path(root) / ".factory" / unit
+    path.parent.mkdir(parents=True, exist_ok=True)
+    record = {"schema": 1, "workflow": "story", "subject": subject,
+              "cycle": cycle, "state": "open", "stages": {}}
+    if base:
+        record["delivery"] = {"base": base}
+    write_record(path, record, cap=4000, schema="closure-record")
+    entry = {"scope": scope, "cycle": cycle, "commit": commit,
+             "by": "Hand", "holder": "", "at": ""}
+    from vsdd.state.claims_sync import write_flush_row
+    write_flush_row(root, lambda record: record.update({"lost": [entry]}))
+    return unit
+
+
+def _entries_of(root: Path, cycle: str) -> list[dict]:
+    from vsdd.state.claims_sync import flush_row
+    return [dict(item) for item in flush_row(root).get("lost", [])
+            if item.get("cycle") == cycle]
+
+
+def _porcelain(team, unit: str) -> str:
+    out = team.run(["git", "-C", ".factory", "status", "--porcelain", "--",
+                    unit], who="none", timeout=120)
+    return f"{out.out}\n{out.err}".strip()
+
+
+def _head_tree(team) -> list[str]:
+    """The paths HEAD's tree holds — the tree itself, not the files the
+    last commit changed."""
+    out = team.run(["git", "-C", ".factory", "ls-tree", "-r", "--name-only",
+                    "HEAD"], who="none", timeout=120)
+    return f"{out.out}\n{out.err}".split()
+
+
+def _tracked(made, rel: str):
+    return W.tracked(made.bare, rel) is not None
+
+
+def _log(env_name: str, payload: dict) -> None:
+    target = os.environ.get(env_name, "")
+    if not target:
+        return
+    path = Path(target)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps(payload, default=str, sort_keys=True) + "\n")
+
+
+def _plant_foreign_cycle_claim(made, root: Path) -> None:
+    """The cycle's claim planted for another clone, as
+    test_the_release_baseline_pass_is_narrow plants it, and joined to the
+    state branch by a hand commit, as the kept s09 world's outsider commits:
+    a real take carries claim files behind the flush's back (the temp index
+    of _claim_commit), so a planted claim that stands in the mount untracked
+    would only poison the close's first flush with a rejection no real world
+    meets."""
+    from vsdd.state import claims
+    from vsdd.state.runs import run_open
+    from vsdd.state.store import write_record
+
+    run = run_open(root, workflow="release", cycle="product-0",
+                   session="468-q3", subject="")
+    run_id = str(run.get("id", ""))
+    claims.bind(root, run_id)
+    record = claims.build_record(root, scope="cycle", cycle="product-0",
+                                 run=run_id, workflow="release", subject="")
+    record["holder"]["clone"] = "clone-other"
+    path = Path(root) / ".factory" / "cycles" / "product-0" / "claims" / "cycle.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    write_record(path, record, cap=2000, schema="work-claim")
+    claim = "cycles/product-0/claims/cycle.json"
+    for command in (["git", "-C", ".factory", "add", "-f", claim],
+                    ["git", "-C", ".factory", "-c", "user.name=vsdd-factory",
+                     "-c", "user.email=vsdd-factory@example.invalid",
+                     "commit", "--only", "-m",
+                     "hand: the cycle claim planted", "--", claim]):
+        ran = made.a.run(command, who="none", timeout=120)
+        assert ran.code == 0, (command, ran.err or ran.out)
+
+
+def _holder_child(py: str, root: Path, ready: Path, seconds: int):
+    """The test's own child, bounded by its five-second sleep, holding
+    ``.factory/local/flush.lock`` through the store's own lock, ended
+    through the handle this function returns."""
+    script = (
+        "import sys, time\n"
+        "sys.path.insert(0, sys.argv[1])\n"
+        "from vsdd.state import store\n"
+        "with store.locked(sys.argv[2], 'flush.lock'):\n"
+        "    open(sys.argv[3], 'w').write('ready')\n"
+        "    time.sleep(float(sys.argv[4]))\n"
+    )
+    env = dict(os.environ)
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    proc = subprocess.Popen(
+        [sys.executable, "-B", "-c", script, py, str(root), str(ready),
+         str(seconds)],
+        env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    deadline = time.monotonic() + 10.0
+    while not ready.exists() and time.monotonic() < deadline:
+        time.sleep(0.1)
+    return proc
+
+
+def _stop(proc) -> None:
+    """End the test's own child through its handle; no signal by a number."""
+    if proc.poll() is None:
+        proc.terminate()
+        try:
+            proc.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            proc.wait(timeout=10)
+
+
+def _take_with_the_want(root):
+    from vsdd.state import claims
+    return claims.take(root, (("story.S-1", "product-0"),), run="r-468-q4",
+                       workflow="story", subject="S-1")
 
 
 def _gate_env(clone, tmp_path: Path) -> dict:
@@ -437,8 +601,9 @@ def test_the_clone_own_close_publishes_the_lost_record(tmp_path: Path):
     world in process): a loss remembered for a scope of the open cycle, a
     never-committed record under its covers and no claim standing — a whole
     flush leaves the record out (the control); this clone closes the cycle;
-    the close's first flush commits the record (its HEAD is the archive
-    commit) and the cycle's entries have left the flush row's lost list.
+    the close's second whole flush, behind the clearing, commits the record
+    (its HEAD is the archive commit) and the cycle's entries have left the
+    flush row's lost list.
     Red without the clearing at the close: the close's whole flush leaves
     the record out by the lost-claim selection and the entry stays."""
     from vsdd.state.claims_sync import flush_row, write_flush_row
@@ -529,5 +694,580 @@ def test_the_selection_ends_where_a_claim_stands_or_head_holds(tmp_path: Path):
         second = flush(root, "451: the later change of a held record")
         assert second.get("ok"), second
         assert unit in [rel for rel in second.get("files", [])], second
+    finally:
+        made.close()
+
+
+# ---------------------------------------------------------------------------
+# Corner co-final-product-451-C2-1 (the ruling (P1), Way A): the take clears
+# every scope it carried, the wanted and the optional. Behind the cure the
+# take forgets the loss of each optional pair whose claim names this clone
+# in the mount when the clearing reads it again, behind the final read; a
+# pair whose claim does not stand there, or names another clone, keeps its
+# entry.
+# ---------------------------------------------------------------------------
+def test_corner_ii_the_take_exit_clears_every_carried_scope(tmp_path):
+    """The corner's first half: a loss remembered for a story scope, a take
+    carried with that pair among its optionals and no want — the take
+    answers held and no entry of the scope stands. Red on the mark
+    d8f7bd95: the exit loop walked the wants alone, and this take carried
+    none."""
+    from vsdd.state import claims
+
+    made = make_team(Path(tmp_path) / "team", project=_corner_project,
+                     team=True)
+    try:
+        root = made.a.root
+        unit = _remember_loss(root, "story.S-1", "product-0", "S-1")
+        answer = claims.take(root, (), run="r-468-q2", workflow="wave",
+                             optional=(("story.S-1", "product-0"),))
+        left = _entries_of(root, "product-0")
+        _log("CFP468_OUT", {"q-ii take": {
+            "state": answer.get("state"), "ok": answer.get("ok"),
+            "held": answer.get("held"), "error": answer.get("error"),
+            "entries left": left,
+            "unit tracked": _tracked(made, unit),
+            "claim tracked": _tracked(
+                made, "cycles/product-0/claims/story.S-1.json"),
+            "porcelain": _porcelain(made.a, unit),
+        }})
+        # world: the carried take answers held, its claim on the remote
+        assert answer.get("state") == "held" and answer.get("ok") is True, (
+            "world: the carried take answers held", answer)
+        # the cure: the entry of the optional scope the take carried has
+        # left the flush row's lost list.
+        assert not left, ("the take carried the optional scope and its loss "
+                          "still stands in the flush row", left)
+    finally:
+        made.close()
+
+
+def test_corner_ii_the_release_of_the_unbegun_scope_publishes_the_record(tmp_path):
+    """The corner's second half on the covered path: the closure carries a
+    delivery base and no story worktree stands, so the story is not begun
+    and this clone's own release of the scope it took again as optional is
+    reachable; the whole flush behind the release publishes the claim's
+    removal, and the never-committed record with it — HEAD's tree holds the
+    record, the status names no uncommitted_state, and the record stands on
+    the remote behind the sync. Red on the mark d8f7bd95: the exit loop
+    walked the wants alone, the entry stood, and the whole flush behind the
+    release committed the claim's removal alone."""
+    from vsdd.state import claims
+    from vsdd.state.claims_sync import release_run
+    from vsdd.state.commits import flush
+
+    made = make_team(Path(tmp_path) / "team", project=_corner_project,
+                     team=True)
+    try:
+        root = made.a.root
+        base = made.a.run(["git", "rev-parse", "HEAD"], who="none",
+                          timeout=120).out.strip()
+        assert len(base) == 40, base
+        stood = (Path(root) / ".factory" / "cycles" / "product-0" / "units"
+                 / "story.S-9.01.json").exists()
+        assert not stood, "world: the builder left no closure of the story"
+        unit = _remember_loss(root, "story.S-9.01", "product-0", "S-9.01",
+                              base=base)
+        answer = claims.take(root, (), run="r-468-q2", workflow="wave",
+                             optional=(("story.S-9.01", "product-0"),))
+        assert answer.get("state") == "held" and answer.get("ok") is True, (
+            "world: the carried take answers held", answer)
+        entries_at_take_end = _entries_of(root, "product-0")
+        released = release_run(root, "r-468-q2")
+        whole = flush(root, "468-q2: the whole flush behind the release")
+        tree = _head_tree(made.a)
+        seen = made.a.vsdd("status", "--json", who="person", timeout=300)
+        names = json.dumps(seen.data or {})
+        synced = W.synced(made.a)
+        _log("CFP468_OUT", {"q-ii release and flush": {
+            "entries at take end": entries_at_take_end,
+            "released": released,
+            "whole": {k: whole.get(k) for k in ("ok", "state", "files", "error")},
+            "HEAD's tree holds the record": unit in tree,
+            "porcelain": _porcelain(made.a, unit),
+            "status names claim_lost": "claim_lost" in names,
+            "status names uncommitted_state": "uncommitted_state" in names,
+            "next sync": {k: synced.get(k) for k in ("state", "pushed", "aside")},
+            "unit on the remote behind the sync": _tracked(made, unit),
+            "claim on the remote behind the sync": _tracked(
+                made, "cycles/product-0/claims/story.S-9.01.json"),
+        }})
+        assert released == ["story.S-9.01@product-0"], (
+            "world: the release of the unbegun scope is reachable", released)
+        assert unit in tree, ("the whole flush behind the release left the "
+                              "never-committed record out", whole)
+        assert seen.code == 0 and isinstance(seen.data, dict) and seen.data, (
+            "world: vsdd status --json answered", seen.code,
+            (seen.err or seen.out)[:600])
+        assert "uncommitted_state" not in names, names[:600]
+        assert _tracked(made, unit), "the record stays off the remote"
+    finally:
+        made.close()
+
+
+# ---------------------------------------------------------------------------
+# Corner co-final-product-451-r2-C1-1 (the ruling (P2)): the clearing at the
+# close runs behind the close's first flush, its first head check and the
+# guard's ask; a refusal at any of those keeps every entry (the two cases
+# below), a second flush that fails has the entries written back, and a
+# refusal behind the clearing, at the second head check or at the cycle
+# record's write (a record over its cap), leaves the entries cleared, as
+# the trunk before did at its first flush (ORCH-2418: held by no test).
+# The archive commit of a close that goes through still holds the lost
+# run's record.
+# ---------------------------------------------------------------------------
+def test_corner_iii_case_i_the_close_refused_claim_not_held(tmp_path):
+    from vsdd.state.store import StoreRefused
+    from vsdd.state.cycles import cycle_close
+
+    made = make_team(Path(tmp_path) / "team", project=_corner_project,
+                     team=True)
+    try:
+        root = made.a.root
+        unit = _remember_loss(root, "story.S-1", "product-0", "S-1")
+        _plant_foreign_cycle_claim(made, root)
+        refused = ""
+        try:
+            cycle_close(root, "product-0", version="1.2.0")
+        except StoreRefused as exc:
+            refused = exc.code
+        entries = _entries_of(root, "product-0")
+        head_holds = unit in _head_tree(made.a)
+        seen = made.a.vsdd("status", "--json", who="person", timeout=300)
+        _log("CFP468_OUT", {"q-iii(i) refused close": {
+            "code": refused,
+            "entries left": entries,
+            "HEAD holds the record": head_holds,
+            "porcelain": _porcelain(made.a, unit),
+            "status names": json.dumps(seen.data or {})[:600],
+        }})
+        assert refused == "claim_not_held", refused
+        # the cure: the loss is not over — this clone closed nothing — so
+        # the entry stands and HEAD holds no record.
+        assert entries, ("the close refused claim_not_held and the cycle's "
+                         "loss is forgotten all the same")
+        assert not head_holds, (
+            "the refused close's first flush committed the lost run's record")
+    finally:
+        made.close()
+
+
+def test_corner_iii_case_ii_the_close_refused_flush_failed(tmp_path):
+    from vsdd.state.store import StoreRefused
+    from vsdd.state.cycles import cycle_close
+
+    made = make_team(Path(tmp_path) / "team", project=_corner_project,
+                     team=True)
+    try:
+        root = made.a.root
+        unit = _remember_loss(root, "story.S-1", "product-0", "S-1")
+        # a record elsewhere its validator refuses: the flush's own refusal
+        # (refused_paths in vsdd.state.commits) rejects it, and the flush
+        # answers partial, which the close refuses flush_failed — with the
+        # cycle's entries standing and the lost run's record uncommitted.
+        stray = (Path(root) / ".factory" / "cycles" / "product-0" / "units"
+                 / "broken.json")
+        stray.write_text("{ not a record", encoding="utf-8")
+        refused = ""
+        try:
+            cycle_close(root, "product-0", version="1.2.0")
+        except StoreRefused as exc:
+            refused = exc.code
+        entries = _entries_of(root, "product-0")
+        head = _head_tree(made.a)
+        seen = made.a.vsdd("status", "--json", who="person", timeout=300)
+        _log("CFP468_OUT", {"q-iii(ii) partial first flush": {
+            "code": refused,
+            "entries left": entries,
+            "HEAD holds the record": unit in head,
+            "porcelain": _porcelain(made.a, unit),
+            "status names": json.dumps(seen.data or {})[:600],
+        }})
+        assert refused == "flush_failed", refused
+        # the cure keeps the entries where the close's first flush will not
+        # let the close go on.
+        assert entries, ("the close refused flush_failed and the cycle's "
+                         "loss is forgotten all the same")
+        assert unit not in head, (
+            "the refused close's first flush committed the lost run's record")
+    finally:
+        made.close()
+
+
+# ---------------------------------------------------------------------------
+# Corner co-final-product-451-r2-C1-2 (the ruling (P3)): the forgetting
+# reads the row first and writes nothing where no entry of the scope stands,
+# and the store's busy error does not escape it.
+# ---------------------------------------------------------------------------
+def test_corner_iv_a_forget_under_a_busy_lock_leaves_the_row_as_it_stands(
+        tmp_path):
+    from vsdd.state import claims
+    from vsdd.state.claims_sync import forget_lost
+    from vsdd.state.store import StoreBusy
+
+    py = str(Path(claims.__file__).resolve().parents[2])
+    made = make_team(Path(tmp_path) / "team", project=_corner_project,
+                     team=True)
+    try:
+        root = made.a.root
+        _remember_loss(root, "story.S-1", "product-0", "S-1")
+        ready = tmp_path / "ready"
+        proc = _holder_child(py, root, ready, 5)
+        try:
+            assert ready.exists(), "world: the child took the lock"
+            escaped = ""
+            try:
+                forget_lost(root, "story.S-1", "product-0")
+            except StoreBusy as busy:
+                escaped = f"{busy.code}: {busy}"
+            entries = _entries_of(root, "product-0")
+            _log("CFP468_OUT", {"q-iv(a) forget under a busy lock": {
+                "escaped": escaped,
+                "entries left": entries,
+            }})
+            # the cure: forget_lost is best-effort — the row is left as it
+            # stands and the call does not raise.
+            assert escaped == "", f"StoreBusy escaped forget_lost: {escaped}"
+            assert entries, "the busy lock lost the entry of the flush row"
+        finally:
+            _stop(proc)
+    finally:
+        made.close()
+
+
+def test_corner_iv_with_no_entry_the_row_is_not_rewritten(tmp_path):
+    from vsdd.state.claims_sync import forget_lost
+
+    made = make_team(Path(tmp_path) / "team", project=_corner_project,
+                     team=True)
+    try:
+        root = made.a.root
+        row = Path(root) / ".factory" / "local" / "claims.json"
+        _remember_loss(root, "story.S-1", "product-0", "S-1")
+        forget_lost(root, "story.S-1", "product-0")
+        left = _entries_of(root, "product-0")
+        assert not left, f"world: the entry is gone ({left})"
+        before = (row.read_bytes(), row.stat().st_mtime_ns, row.stat().st_ino)
+        time.sleep(0.05)  # one timestamp tick, so a rewrite is visible
+        forget_lost(root, "story.S-2", "product-0")
+        after = (row.read_bytes(), row.stat().st_mtime_ns, row.stat().st_ino)
+        _log("CFP468_OUT", {"q-iv(b) no entry listed": {
+            "bytes the same": before[0] == after[0],
+            "time the same": before[1] == after[1],
+            "inode the same": before[2] == after[2],
+        }})
+        # the cure: with no entry of the scope listed the row's file is not
+        # written again — its bytes, its time and its inode (a write goes
+        # through a temporary file and os.replace) are the same.
+        assert before == after, (
+            "forget_lost rewrote the flush row where no entry of the scope "
+            "stood")
+    finally:
+        made.close()
+
+
+def test_corner_iv_a_take_with_the_want_under_a_lock_held_from_the_start(
+        tmp_path, monkeypatch):
+    """A recording: the take carries the scope among its wants while the
+    test's own child holds ``flush.lock`` from before the take; what the
+    take answers and whether it reached the forgetting is logged."""
+    from vsdd.state import claims, claims_sync
+
+    py = str(Path(claims.__file__).resolve().parents[2])
+    made = make_team(Path(tmp_path) / "team", project=_corner_project,
+                     team=True)
+    try:
+        root = made.a.root
+        _remember_loss(root, "story.S-1", "product-0", "S-1")
+        reached = []
+        real = claims_sync.forget_lost
+        monkeypatch.setattr(claims_sync, "forget_lost",
+                            lambda *a, **k: (reached.append(a[1:]), real(*a, **k))[1])
+        ready = tmp_path / "ready"
+        proc = _holder_child(py, root, ready, 5)
+        try:
+            assert ready.exists(), "world: the child took the lock"
+            began = time.monotonic()
+            raised = ""
+            answer = {}
+            try:
+                answer = _take_with_the_want(root)
+            except Exception as exc:  # what the take does, as it is
+                raised = f"{type(exc).__name__}: {exc}"
+            _log("CFP468_OUT", {"q-iv(c1) want-take, lock held from the start": {
+                "raised": raised, "state": answer.get("state"),
+                "ok": answer.get("ok"), "error": answer.get("error"),
+                "reached forget_lost": reached,
+                "seconds": round(time.monotonic() - began, 1),
+                "entries left": _entries_of(root, "product-0"),
+            }})
+            assert raised == "", f"the take raised: {raised}"
+        finally:
+            _stop(proc)
+    finally:
+        made.close()
+
+
+def test_corner_iv_the_take_never_raises_under_a_busy_lock(
+        tmp_path, monkeypatch):
+    """The take-level half, held through a seam of the test and not through
+    the commands a person types: the take carries the scope among its wants
+    and the test's own child takes ``flush.lock`` between the take-in and
+    the forgetting — a wrapper laid by monkeypatch on
+    ``claims._held_answer``, the final read after the take-in, starts the
+    child once that read found every claim in (a renamed function turns
+    this cell red, not silent); the
+    take answers held without raising and the entry stands. Red on the mark
+    d8f7bd95: the busy lock's StoreBusy left ``forget_lost`` and with it
+    the take, whose docstring promises ``Never raises`` — its cure is the
+    catch of (P3)(b), and no line of ``claims.py`` changes for it."""
+    from vsdd.state import claims, claims_sync
+
+    py = str(Path(claims.__file__).resolve().parents[2])
+    made = make_team(Path(tmp_path) / "team", project=_corner_project,
+                     team=True)
+    try:
+        root = made.a.root
+        _remember_loss(root, "story.S-1", "product-0", "S-1")
+        ready = tmp_path / "ready"
+        held = {}
+        reached = []
+        real_read = claims._held_answer
+        real_forget = claims_sync.forget_lost
+
+        def read_then_lock(*args, **kwargs):
+            answer = real_read(*args, **kwargs)
+            if answer is None and "proc" not in held:
+                held["proc"] = _holder_child(py, root, ready, 5)
+            return answer
+
+        monkeypatch.setattr(claims, "_held_answer", read_then_lock)
+        monkeypatch.setattr(claims_sync, "forget_lost",
+                            lambda *a, **k: (reached.append(a[1:]), real_forget(*a, **k))[1])
+        try:
+            raised = ""
+            answer = {}
+            try:
+                answer = _take_with_the_want(root)
+            except Exception as exc:  # the corner: StoreBusy out of the take
+                raised = f"{type(exc).__name__}: {exc}"
+            _log("CFP468_OUT", {"q-iv(c2) want-take, lock taken behind the take-in": {
+                "raised": raised, "state": answer.get("state"),
+                "ok": answer.get("ok"), "error": answer.get("error"),
+                "the child took the lock": ready.exists(),
+                "reached forget_lost": reached,
+                "entries left": _entries_of(root, "product-0"),
+            }})
+            assert ready.exists(), ("world: the child took the lock behind "
+                                    "the take-in", answer)
+            assert reached, ("world: the take reached the forgetting", answer)
+            assert raised == "", f"the busy lock left the take: {raised}"
+            assert answer.get("state") == "held" and answer.get("ok") is True, answer
+            assert _entries_of(root, "product-0"), (
+                "the busy lock lost the entry of the flush row")
+        finally:
+            if "proc" in held:
+                _stop(held["proc"])
+    finally:
+        made.close()
+
+
+# ---------------------------------------------------------------------------
+# The levelling mark of co-final-product-468-r2 (co-final-product-468-r2-C1-2):
+# four of the six conditions the cure added, each held by a cell here and a
+# row of co_final_product_451_breaks.json — (1) through the one ruled seam,
+# the wrapper laid by monkeypatch on ``claims._held_answer``; (2), (3) and
+# (6) by a direct call of the product's own function in the kept cell world
+# (no command reaches (2) and (3): the close calls ``forget_lost_cycle``
+# under its own ``flush.lock`` and only where an entry of the cycle stands).
+# The two others are held by no test, and the round's record
+# (rewrite/findings/outcomes/co-final-product-468-r2-levelling.json) names
+# them with what each would need: (4) the entries put back behind a second
+# flush of the close that is not ok, or neither committed nor clean; (5) the
+# close with team use off while an entry of the cycle stands.
+# ---------------------------------------------------------------------------
+def test_condition_1_a_carried_optional_named_another_clone_keeps_its_entry(
+        tmp_path, monkeypatch):
+    """(P1)'s other side — an optional pair whose claim does not name this
+    clone in the mount at the clearing's own read keeps its entry — held
+    through a seam of the test and not through the commands a person types:
+    the wrapper laid by monkeypatch on ``claims._held_answer`` (the final
+    read after the take-in, the seam of
+    ``test_corner_iv_the_take_never_raises_under_a_busy_lock``; a renamed
+    function turns this cell red, not silent). A loss remembered for a
+    story scope; a take carried with that pair among its optionals and no
+    want; once the final read found every claim in, the wrapper writes the
+    pair's claim in the mount for another clone through the store's own
+    writer, as ``test_the_release_baseline_pass_is_narrow`` plants a claim;
+    the take answers held and the entry of the scope stands. No command
+    reaches a claim that changes hands between the take's final read and
+    its clearing: that read answers ``elsewhere`` where the pair is another
+    clone's at the take-in. Red with the holder's check taken out of the
+    clearing (the row 451-lost-list-optional-holder-check-gone): the take
+    forgets the loss of a scope whose claim names another clone."""
+    from vsdd.state import claims
+    from vsdd.state.store import write_record
+
+    made = make_team(Path(tmp_path) / "team", project=_corner_project,
+                     team=True)
+    try:
+        root = made.a.root
+        _remember_loss(root, "story.S-1", "product-0", "S-1")
+        claim_path = (Path(root) / ".factory" / "cycles" / "product-0"
+                      / "claims" / "story.S-1.json")
+        planted = []
+        real_read = claims._held_answer
+
+        def read_then_plant(*args, **kwargs):
+            answer = real_read(*args, **kwargs)
+            if answer is None and not planted:
+                record = claims.build_record(
+                    root, scope="story.S-1", cycle="product-0",
+                    run="r-468-q2", workflow="story", subject="S-1")
+                record["holder"]["clone"] = "clone-other"
+                write_record(claim_path, record, cap=2000,
+                             schema="work-claim")
+                planted.append(True)
+            return answer
+
+        monkeypatch.setattr(claims, "_held_answer", read_then_plant)
+        answer = claims.take(root, (), run="r-468-q2", workflow="wave",
+                             optional=(("story.S-1", "product-0"),))
+        left = _entries_of(root, "product-0")
+        standing = claims.read(root, "product-0", "story.S-1") or {}
+        _log("CFP468_OUT", {"condition 1, the optional pair named another clone": {
+            "state": answer.get("state"), "ok": answer.get("ok"),
+            "error": answer.get("error"), "planted": bool(planted),
+            "the claim's clone in the mount": (standing.get("holder") or {}).get("clone"),
+            "entries left": left,
+        }})
+        assert planted, ("world: the final read found every claim in and "
+                         "the wrapper wrote the claim", answer)
+        assert answer.get("state") == "held" and answer.get("ok") is True, (
+            "world: the carried take answers held", answer)
+        assert (standing.get("holder") or {}).get("clone") == "clone-other", (
+            "world: the claim in the mount names another clone", standing)
+        assert left, ("the take forgot the loss of an optional scope whose "
+                      "claim names another clone at the clearing's own read")
+    finally:
+        made.close()
+
+
+def test_condition_2_the_close_forgetting_with_no_entry_of_the_cycle_writes_nothing(
+        tmp_path):
+    """``claims_sync.forget_lost_cycle`` called directly ((P3)(a), the
+    close's half; no command reaches it, the close calls the function only
+    where an entry of the cycle stands): a loss of the open cycle stands in
+    the flush row and no entry of the cycle the call names — the call
+    returns without writing: the row's bytes, its time and its inode are
+    the same, and the open cycle's entry stands. Red with the first reading
+    taken out (the row 451-close-forgetting-first-reading-gone): the row's
+    file is written again, its time and its inode new."""
+    from vsdd.state.claims_sync import forget_lost_cycle
+
+    made = make_team(Path(tmp_path) / "team", project=_corner_project,
+                     team=True)
+    try:
+        root = made.a.root
+        row = Path(root) / ".factory" / "local" / "claims.json"
+        _remember_loss(root, "story.S-1", "product-0", "S-1")
+        before = (row.read_bytes(), row.stat().st_mtime_ns, row.stat().st_ino)
+        time.sleep(0.05)  # one timestamp tick, so a rewrite is visible
+        forget_lost_cycle(root, "product-1")
+        after = (row.read_bytes(), row.stat().st_mtime_ns, row.stat().st_ino)
+        _log("CFP468_OUT", {"condition 2, no entry of the cycle listed": {
+            "bytes the same": before[0] == after[0],
+            "time the same": before[1] == after[1],
+            "inode the same": before[2] == after[2],
+            "entries of the open cycle": _entries_of(root, "product-0"),
+        }})
+        assert _entries_of(root, "product-0"), (
+            "world: the open cycle's entry stands")
+        assert before == after, (
+            "forget_lost_cycle rewrote the flush row where no entry of the "
+            "cycle stood")
+    finally:
+        made.close()
+
+
+def test_condition_3_the_close_forgetting_under_a_busy_lock_leaves_the_row(
+        tmp_path):
+    """``claims_sync.forget_lost_cycle`` called directly ((P3)(b), the
+    close's half; no command reaches it, the close calls the function under
+    its own ``flush.lock``): the test's own child holds ``flush.lock`` for
+    five seconds while the call runs with an entry of the cycle listed — it
+    returns without raising and the entry stands. Red with the catch taken
+    out (the row 451-close-forgetting-storebusy-catch-gone): StoreBusy
+    leaves the call."""
+    from vsdd.state import claims
+    from vsdd.state.claims_sync import forget_lost_cycle
+    from vsdd.state.store import StoreBusy
+
+    py = str(Path(claims.__file__).resolve().parents[2])
+    made = make_team(Path(tmp_path) / "team", project=_corner_project,
+                     team=True)
+    try:
+        root = made.a.root
+        _remember_loss(root, "story.S-1", "product-0", "S-1")
+        ready = tmp_path / "ready"
+        proc = _holder_child(py, root, ready, 5)
+        try:
+            assert ready.exists(), "world: the child took the lock"
+            escaped = ""
+            try:
+                forget_lost_cycle(root, "product-0")
+            except StoreBusy as busy:
+                escaped = f"{busy.code}: {busy}"
+            entries = _entries_of(root, "product-0")
+            _log("CFP468_OUT", {"condition 3, the close's forgetting under a busy lock": {
+                "escaped": escaped,
+                "entries left": entries,
+            }})
+            assert escaped == "", (
+                f"StoreBusy escaped forget_lost_cycle: {escaped}")
+            assert entries, "the busy lock lost the entry of the flush row"
+        finally:
+            _stop(proc)
+    finally:
+        made.close()
+
+
+def test_condition_6_a_forget_with_the_scope_in_another_cycle_writes_nothing(
+        tmp_path):
+    """``claims_sync.forget_lost`` called directly ((P3)(a), the scope and
+    the cycle both read): the flush row holds an entry of the same scope in
+    another cycle only — the call for the open cycle returns without
+    writing: the row's bytes, its time and its inode are the same, and the
+    other cycle's entry stands. Red with the cycle left out of the first
+    reading (the row 451-forgetting-first-reading-cycle-gone): the row's
+    file is written again, its time and its inode new."""
+    from vsdd.state.claims_sync import forget_lost, write_flush_row
+
+    made = make_team(Path(tmp_path) / "team", project=_corner_project,
+                     team=True)
+    try:
+        root = made.a.root
+        row = Path(root) / ".factory" / "local" / "claims.json"
+        entry = {"scope": "story.S-1", "cycle": "product-1", "commit": "",
+                 "by": "Hand", "holder": "", "at": ""}
+        write_flush_row(root, lambda record: record.update({"lost": [entry]}))
+        assert _entries_of(root, "product-1"), (
+            "world: the other cycle's entry is listed")
+        before = (row.read_bytes(), row.stat().st_mtime_ns, row.stat().st_ino)
+        time.sleep(0.05)  # one timestamp tick, so a rewrite is visible
+        forget_lost(root, "story.S-1", "product-0")
+        after = (row.read_bytes(), row.stat().st_mtime_ns, row.stat().st_ino)
+        _log("CFP468_OUT", {"condition 6, the scope listed in another cycle only": {
+            "bytes the same": before[0] == after[0],
+            "time the same": before[1] == after[1],
+            "inode the same": before[2] == after[2],
+            "entries of the other cycle": _entries_of(root, "product-1"),
+        }})
+        assert _entries_of(root, "product-1"), (
+            "the forgetting for one cycle cleared the scope's entry of "
+            "another")
+        assert before == after, (
+            "forget_lost rewrote the flush row where no entry of the scope "
+            "and cycle stood")
     finally:
         made.close()

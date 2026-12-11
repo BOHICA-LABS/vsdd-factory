@@ -19,7 +19,15 @@ import json
 from pathlib import Path
 
 from .gitrun import GitError, git
-from .store import StoreCorrupt, StoreRefused, locked, read_record, root_of, write_record
+from .store import (
+    StoreBusy,
+    StoreCorrupt,
+    StoreRefused,
+    locked,
+    read_record,
+    root_of,
+    write_record,
+)
 
 __all__: list[str] = []
 
@@ -99,31 +107,71 @@ def forget_lost(root, scope: str, cycle: str) -> None:
     whole flush then commits the scope's never-committed records, so the
     closing checkpoint that removes the claim publishes the record with
     the removal, never the removal ahead of the work it covered.
-    Best-effort, like :func:`_record_lost`: a row that cannot be written
-    is left as it stands."""
+
+    The row is read before the lock, and where no entry of the scope and
+    cycle stands the call returns without writing: no lock is waited for
+    and the row's file keeps its bytes, its time and its inode. Best-effort,
+    like :func:`_record_lost`: a row that cannot be read is left as it
+    stands, and where the lock is busy (:class:`~.store.StoreBusy`) the row
+    is left as it stands — the entry stays for the next take or close to
+    clear, and the call raises nothing."""
+
+    try:
+        remembered = flush_row(root).get("lost", [])
+    except (StoreCorrupt, OSError):
+        return  # a row that cannot be read is left as it stands
+    if not any(e.get("scope") == scope and e.get("cycle") == cycle
+               for e in remembered):
+        return
 
     def mutate(record: dict) -> None:
         record["lost"] = [e for e in record.get("lost", [])
                           if not (e.get("scope") == scope
                                   and e.get("cycle") == cycle)]
 
-    write_flush_row(root, mutate)  # best-effort: the take's answer carries it
+    try:
+        write_flush_row(root, mutate)  # best-effort: the take's answer carries it
+    except StoreBusy:
+        return  # the row is left as it stands; the next take or close clears it
 
 
 def forget_lost_cycle(root, cycle: str) -> None:
     """Every scope's entry of ``cycle`` leaves the flush row's ``lost``
     list — the exit of the lost-claim exclusion at this clone's own close
-    of the cycle (ORCH-2251, the ruling (P1)(b)): the close hands its first
-    whole flush a reason that names the cycle and the close, the entries
-    leave before that flush reads them, and the flush whose HEAD becomes
-    the archive commit holds the records the exclusion kept back.
-    Best-effort, like :func:`_record_lost`."""
+    of the cycle (ORCH-2251): the close clears the cycle's entries behind
+    its first flush, its first head check and the guard's ask
+    (cycles.py::cycle_close, the ruling (P2) of co-final-product-468-r2) —
+    a refusal at any of those keeps every entry — and the whole flush it
+    runs behind the clearing commits the records the lost-claim selection
+    held back; that flush's HEAD is the close's archive commit. Where that
+    flush fails the close writes the entries back; a refusal behind the
+    clearing, at the second head check or at the cycle record's write (a
+    record over its cap), leaves the entries cleared, as the trunk before
+    this cure did at the close's first flush (ORCH-2418).
+
+    The row is read before the lock, and where no entry of the cycle
+    stands the call returns without writing: no lock is waited for and the
+    row's file keeps its bytes, its time and its inode. Best-effort, like
+    :func:`_record_lost`: a row that cannot be read is left as it stands,
+    and where the lock is busy (:class:`~.store.StoreBusy`) the row is
+    left as it stands — the entry stays for the next take or close to
+    clear, and the call raises nothing."""
+
+    try:
+        remembered = flush_row(root).get("lost", [])
+    except (StoreCorrupt, OSError):
+        return  # a row that cannot be read is left as it stands
+    if not any(e.get("cycle") == cycle for e in remembered):
+        return
 
     def mutate(record: dict) -> None:
         record["lost"] = [e for e in record.get("lost", [])
                           if e.get("cycle") != cycle]
 
-    write_flush_row(root, mutate)  # best-effort: the close's answer carries it
+    try:
+        write_flush_row(root, mutate)  # best-effort: the close's answer carries it
+    except StoreBusy:
+        return  # the row is left as it stands; the next take or close clears it
 
 
 # -------------------------------------------------------- the measures ----
