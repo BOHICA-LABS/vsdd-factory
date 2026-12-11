@@ -1,0 +1,50 @@
+[
+ {
+  "id": "ORCH-2405",
+  "outcome": "left-for-builder",
+  "what_was_done": "MADE IN PART, TESTS ALONE; no line of the product and no page moved. Of the rider's clauses, on the levelled mark 5bf34a542d1fd39b9bea581c1f1e50318bc5f8bd: PROVED: scenario 33, `with the agent budget set so that one story fits, A claims one` (test_the_agent_budget_claims_one; row c477-s33-batch-ignores-the-agent-budget, red at `assert len(held_a) == 1`); scenario 34, `fails on the new failure` (test_the_gate_fails_on_the_new_failure; row c477-s34-gate-passes-on-the-failure, red at `assert answer.code == 1`); scenario 34, `and offers a fix unit that names it`, the page's `it` read as the new failure (the same test; rows c477-s34-fix-units-empty, red at `assert units, measured`, and c477-s34-fix-unit-names-no-failure, red at `assert set(broken) <= set(named)`); and two rows hold what stood on the base: the wave gate's listing of the hand commits (c477-s34-gate-listing-empty) and scenario 36's hand item at the bringing-in (c477-s36-hand-items-empty). NOT PROVED, each told in the round's levelling record with what it would need: scenario 33, `and starts that one` (ORCH-2458) and `B takes the others`; scenario 34, the verdict open at the wave until the hand item is checked, `the release packet lists it`, `spec-gap opens`, and `a fix unit that names it` in the reading that `it` is the hand commit (ORCH-2459); scenario 36, `A's rebase is not pushed and A surveys: no hand commit is recorded and nothing is merged twice` and the wedge; scenario 39, the merge back recorded in the release closure and not counted as a hand commit. The fixer's record told six of these as proved; its untrue sentences are named (U1) to (U10) in the levelling record, and it is not edited. THE WHOLE SUITE OF THE JOINED TREE 62c72fb5472e0e4269937a47373f65a6a1397552 (co-final-product-477-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35411, 'skipped': 59, 'xfailed': 13} failed 0.",
+  "where": "next/tests/team/test_proof_team_delivery.py; next/tests/unit/co_final_product_477_breaks.json; next/tests/unit/test_co_final_product_477_round.py; rewrite/findings/outcomes/co-final-product-477-levelling.json"
+ },
+ {
+  "id": "WR-proof-team-2-F2-7",
+  "outcome": "left-for-builder",
+  "what_was_done": "IN PART, on the levelled mark 5bf34a542d1fd39b9bea581c1f1e50318bc5f8bd. `A claims one` at an agent budget where one story fits is proved and held by the confirmer's own break as a row (c477-s33-batch-ignores-the-agent-budget). `and starts that one` is NOT PROVED: nothing is asserted, because the survey's answer reads two units and a limit of one story where the confirmer's account names one unit; the pages say it as the product does it (T-WAVE); one assertion and one row would hold it (ORCH-2458). `B takes the others` is NOT PROVED: the page's world is not built; played, B's run claims the two stories A's checkpoint released, which is what T-RELEASE says of a released story and no finding; the test that plays it is named and worded for what it holds (test_the_next_run_claims_again_after_the_release). THE WHOLE SUITE OF THE JOINED TREE 62c72fb5472e0e4269937a47373f65a6a1397552 (co-final-product-477-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35411, 'skipped': 59, 'xfailed': 13} failed 0.",
+  "where": "next/tests/team/test_proof_team_delivery.py::test_the_agent_budget_claims_one, ::test_the_next_run_claims_again_after_the_release; next/tests/unit/co_final_product_477_breaks.json"
+ },
+ {
+  "id": "widen-proof-team-2-r4-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT PROVED AT THE WAVE, on the levelled mark 5bf34a542d1fd39b9bea581c1f1e50318bc5f8bd; no assertion and no row written. No kept test reaches the wave's verdict with an assertion and a row alone: the wave gate's answer holds no verdict, and the one kept dump of the wave script answers a verdict `failed`, `no_result`, that names no item (its scripted reviewer marks the item checked). What stands: the clause at the story's perimeter (test_pt35_the_story_delivered_after_the_refreeze), the withdrawal of the substring assert and the clean gate's exit 0 (on the base), and in the wave script's own world the landed node tests with the landed row WJ-gaps-empty. What it would need: a review record of the wave in the hand commit's world and the wave's verdict read from the product's own key. THE WHOLE SUITE OF THE JOINED TREE 62c72fb5472e0e4269937a47373f65a6a1397552 (co-final-product-477-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35411, 'skipped': 59, 'xfailed': 13} failed 0.",
+  "where": "next/tests/team/test_proof_team_delivery.py::test_s34_a_hand_commit_on_the_integration_branch (its docstring); next/tests/workflows/team_delivery.test.mjs, next/tests/unit/team_delivery_breaks.json::WJ-gaps-empty (landed, another unit's)"
+ },
+ {
+  "id": "WR-proof-team-2-F2-6",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT PROVED, on the levelled mark 5bf34a542d1fd39b9bea581c1f1e50318bc5f8bd: scenario 39's merge back, recorded in the release closure and not counted as a hand commit. The strict expected failure that names ORCH-2421 stands untouched, and a clause held by an expected failure is not a proved clause. The round did not seed the checks of the delivery double nor build a hotfix cycle in the team's clone; that is what the clause would need. THE WHOLE SUITE OF THE JOINED TREE 62c72fb5472e0e4269937a47373f65a6a1397552 (co-final-product-477-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35411, 'skipped': 59, 'xfailed': 13} failed 0.",
+  "where": "next/tests/team/test_proof_team_delivery.py::test_the_teams_release_closure_records_the_merge_back (untouched), ::test_s39_a_release_on_a_protected_branch (its docstring)"
+ },
+ {
+  "id": "WB-proof-team-2-3",
+  "outcome": "fixed",
+  "what_was_done": "The row for scenario 36 that the judge's table lacked stands in the round's own table (c477-s36-hand-items-empty). Confirmed by the round's confirmer; held on the levelled mark 5bf34a542d1fd39b9bea581c1f1e50318bc5f8bd (red at the assert of the answer's hand_items, by the report's own play and by the breaks tool). The judge's table is untouched. THE WHOLE SUITE OF THE JOINED TREE 62c72fb5472e0e4269937a47373f65a6a1397552 (co-final-product-477-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35411, 'skipped': 59, 'xfailed': 13} failed 0.",
+  "where": "next/tests/unit/co_final_product_477_breaks.json::c477-s36-hand-items-empty"
+ },
+ {
+  "id": "co-final-product-477-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "WORDS ALONE, on the levelled mark 5bf34a542d1fd39b9bea581c1f1e50318bc5f8bd: the docstrings and comments of the tests of scenarios 33, 34, 36 and 39, the team file's module docstring and the module docstring of the round's own file say what the asserts beside them hold and what stays NOT PROVED in the page's words; no assert changed for this point (by syntax tree the two files read as at the pass's mark but for one rename and the three assertions added in test_the_gate_fails_on_the_new_failure). The docstrings of scenarios 32, 35, 37 and 38 were not read against their asserts. THE WHOLE SUITE OF THE JOINED TREE 62c72fb5472e0e4269937a47373f65a6a1397552 (co-final-product-477-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35411, 'skipped': 59, 'xfailed': 13} failed 0.",
+  "where": "next/tests/team/test_proof_team_delivery.py; next/tests/unit/test_co_final_product_477_round.py"
+ },
+ {
+  "id": "ORCH-2458",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOTHING BUILT; an entry of the report, waiting for its number and the orchestrating session's ruling. The team proof's scenario 33, `and starts that one`: played on the round's base, A's wave survey at an agent budget of 72 answers two units and a limit of one story for the run, and A holds the claim of the first; the confirmer's account names one unit, so nothing was asserted. The pages say it as the product does it (T-WAVE): a step of tests, one assertion and one row; minor. The clause stays NOT PROVED until the ruling. THE WHOLE SUITE OF THE JOINED TREE 62c72fb5472e0e4269937a47373f65a6a1397552 (co-final-product-477-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35411, 'skipped': 59, 'xfailed': 13} failed 0.",
+  "where": "U/.orch/co-final-product-477-join/waits-for-number-the-gaps-of-the-levelling.json; U/.check/co-final-product-477-report/ev/budget-one.json"
+ },
+ {
+  "id": "ORCH-2459",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOTHING BUILT; an entry of the report, waiting for its number and the orchestrating session's ruling. The team proof's scenario 34, `offers a fix unit that names it`: the sentence reads two ways. The product's fix unit names the failure by its finding's key and the gate's result names the hand commit beside the failure, as T-NOTICE and the gate's own page say; no page says that a fix unit names a hand commit. Minor; the report's leaning is a rider of the proof's page. The clause is proved in the first reading and NOT PROVED in the second until the ruling. THE WHOLE SUITE OF THE JOINED TREE 62c72fb5472e0e4269937a47373f65a6a1397552 (co-final-product-477-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35411, 'skipped': 59, 'xfailed': 13} failed 0.",
+  "where": "U/.orch/co-final-product-477-join/waits-for-number-the-gaps-of-the-levelling.json; U/.check/co-final-product-477-report/ev/failing-gate.json"
+ }
+]

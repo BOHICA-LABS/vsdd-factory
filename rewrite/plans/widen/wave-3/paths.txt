@@ -11282,3 +11282,19 @@ co-final-product-470  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/verif
 
 # co-final-product-477: the sources file its confirmer wrote stands on no line of the unit (wave-3/paths.txt 11147 to 11150 hold the outcomes records, the round's test file, its table and the hunk file; the unit tool's scope and slip are silent, read at 13:23 on 2026-12-11; the levelling record stands on line 11147). A line for the add_paths call, the orchestrating session's to add or to leave:
 co-final-product-477  own  rewrite/findings/sources/extra-co-final-product-477*.json
+
+# The round co-final-product-490 (2026-12-11; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-490  own  rewrite/findings/outcomes/co-final-product-490*.json
+co-final-product-490  own  next/tests/unit/test_co_final_product_490_round.py
+co-final-product-490  own  next/tests/unit/co_final_product_490_breaks.json
+co-final-product-490  hunk next/plugins/vsdd-factory/py/vsdd/state/status_claims.py
+co-final-product-490  hunk next/tests/unit/test_team_claims_report.py
+
+# The round co-final-product-491 (2026-12-11; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-491  own  rewrite/findings/outcomes/co-final-product-491*.json
+co-final-product-491  own  next/tests/unit/test_co_final_product_491_round.py
+co-final-product-491  own  next/tests/unit/co_final_product_491_breaks.json
+co-final-product-491  hunk next/plugins/vsdd-factory/py/vsdd/state/status_checks.py
+co-final-product-491  hunk next/tests/unit/test_co_final_product_473_round.py
