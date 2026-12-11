@@ -1,0 +1,32 @@
+[
+  {
+    "id": "co-final-product-479-C1-1",
+    "origin": "co-final-product-479, confirmation",
+    "severity": "major",
+    "where": "next/tests/team/test_proof_team_setups.py (test_pt20_an_unknown_schema_refuses_the_reads); next/tests/unit/co_final_product_479_breaks.json (COFP479-s20-unknown-schema); rewrite/findings/outcomes/co-final-product-479.json",
+    "problem": "THE FIX CAUSED IT. This is a STOP of the launch notes: a clause told as proved that is not. PT 20's `an unknown schema refuses every command` is, by T-VERSION's refuses cell (tables/team-checks.toml), `Loading a factory.toml whose schema this plugin does not know, which the loader already does, so every command refuses`. That is config.py's ConfigError `schema must be the integer 1`. The round's test instead sets `schema` 99 in the closure record cycles/c-1/units/plan.json. That world is a record that fails its check (T-INCOMING, scenario 10's world), and the store's closure-record check answers it. The record tells the clause as `proved ... at the breadth the tree answers`, and it records a residual: `the status's and sync's tolerant reads answer whole, so ... refuses every command stands partly open`. Both statements misread the clause. MEASURED in a git-archive export of the mark b3135dd5, through the queue. (a) The clause's own world is built on the landed builders, W.team plus test_proof_team_claims._hand_state_edit adding factory.toml with `schema = 99`. In it, A's sync and B's sync end refused, exit 1, with `the state branch factory-artifacts on shared at <sha> holds a factory.toml that does not load (schema must be the integer 1, got 99): repair the file there ... then vsdd sync`. A's wave and story surveys and B's story survey are refused with no run. A's status answers ok, with the problem sync_refused. (b) With config.py's comparison broken to accept 99 (`schema not in (SCHEMA_VERSION, 99)`), that world syncs and pushes, and both test_pt20_an_unknown_schema_refuses_the_reads and test_s20_versions PASS. No test of the module guards the clause, and the row COFP479-s20-unknown-schema measures the store's closure-record check, not the clause.",
+    "proposed_resolution": "For the orchestrating session's ruling, since it is a stop; the confirmer proposes no build of its own. The measured shape: in next/tests/team/test_proof_team_setups.py, a test of the clause's own world (W.team; _hand_state_edit adds factory.toml with `schema = 99`). It asserts that A's and B's syncs end refused and name `holds a factory.toml that does not load (schema must be the integer 1, got 99)`, and that the surveys are refused with no run_id. Its row in next/tests/unit/co_final_product_479_breaks.json breaks config.py's `if isinstance(schema, bool) or isinstance(schema, float) or schema != SCHEMA_VERSION:` so that 99 is accepted, and is measured red by run_breaks.py. test_pt20_an_unknown_schema_refuses_the_reads is either named and described as the closure-record (T-INCOMING) world it measures, or retired. The record of co-final-product-479 is corrected: the clause was not proved by the round, and the residual about the status's and the sync's tolerant reads is withdrawn. Whether `vsdd status` answering ok with sync_refused meets `refuses every command` is the orchestrating session's to read.",
+    "packages": ["M5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-479-C1-2",
+    "origin": "co-final-product-479, confirmation",
+    "severity": "minor",
+    "where": "next/tests/team/test_proof_team_setups.py (test_pt20_a_git_below_the_floor, the line `path = f\"{bindir}{os.pathsep}{os.environ.get('PATH', '')}\"`)",
+    "problem": "THE FIX CAUSED IT. The test hands clone B's survey and sync the runner's whole PATH behind its git wrapper, in place of the clone's closed PATH (harness.Clone.env, 3.1). The harness's BINS (the git-call logger and the gh and ssh stand-ins) and the delivery double drop out. On this worker the runner's PATH names /Users/<owner>/.local/bin first: uv's folder, which holds the person's real claude program (measured: `command -v uv` is ~/.local/bin/uv, and ~/.local/bin/claude stands there). The module's landed form (walk._machine_path, ORCH-1028, widen-proof-team-2-r4-C2-4) puts a stand-in folder first on `clone.env()[\"PATH\"]`, and says the folder uv lives in is named nowhere. Nothing is reached on the measured path: the preflight refuses before any delivery call. Under the row's break, though, the survey runs on and reaches whatever that PATH holds. The wrapper also writes the real git's path into `exec {real} \"$@\"` unquoted.",
+    "proposed_resolution": "In test_pt20_a_git_below_the_floor, build `path = os.pathsep.join([str(bindir), team.b.env()[\"PATH\"]])`, the form of walk._machine_path. Read the real git from `team.b.env()[\"TEAM_REAL_GIT\"]` or from shutil.which, and write it into the wrapper through shlex.quote. Rerun the row COFP479-s20-git-floor through run_breaks.py (held) and the test plain through the queue.",
+    "packages": ["M5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-479-C1-3",
+    "origin": "co-final-product-479, confirmation",
+    "severity": "minor",
+    "where": "next/tests/team/test_proof_team_setups.py (test_s19_what_must_not_be_on, the comment at lines 240-245; test_an_unresolved_remote_ends_the_fix_unreachable, docstring lines 544-549)",
+    "problem": "THE FIX MADE THEM STALE. Both places still say that PT 19's host clause `is named NOT PROVED` and that its world, `a remote that answers git and that the host module cannot serve`, is `not built`. test_pt19_the_unserved_host_is_refused, a few lines below, now builds that world and proves the clause; its row COFP479-s19-unserved-host is held, and so is the confirmer's own break of the row's words. A reader or a tally of the clauses still unproved at the cut reads the old words. No row of any table anchors on the text (PT2-s19-local-refusal anchors claims_sync.py; PT2-unresolved-remote-word anchors status_team.py).",
+    "proposed_resolution": "Change only the comment and the docstring, with no assertion moved. They should say that the host clause is proved by test_pt19_the_unserved_host_is_refused (WR-proof-team-2-F2-10). test_an_unresolved_remote_ends_the_fix_unreachable keeps `proves no clause of scenario 19` for its own unresolvable world.",
+    "packages": ["M5"],
+    "on_slice_path": false
+  }
+]

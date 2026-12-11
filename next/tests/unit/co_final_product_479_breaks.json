@@ -1,0 +1,57 @@
+[
+  {
+    "id": "COFP479-s19-unserved-host",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py",
+    "old": "    if _remote_unserved(root):",
+    "new": "    if False:  # the unserved-host row's own read, taken out",
+    "tests": [
+      "tests/team/test_proof_team_setups.py::test_pt19_the_unserved_host_is_refused"
+    ],
+    "runner": "pytest",
+    "why": "the switch row no longer reads the delivery host: the fix answers nothing of the unserved host and the test's refusal-with-the-row's-words assert fails"
+  },
+  {
+    "id": "COFP479-s20-git-floor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/preflight.py",
+    "old": "    if key >= GIT_FLOOR:",
+    "new": "    if True:  # the floor's comparison broken: every git meets it",
+    "tests": [
+      "tests/team/test_proof_team_setups.py::test_pt20_a_git_below_the_floor"
+    ],
+    "runner": "pytest",
+    "why": "no git is below the floor: the survey and the push are served and the test's both-versions refusal asserts fail"
+  },
+  {
+    "id": "COFP479-s20-unknown-schema",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/store.py",
+    "old": "        problems = validate(record, schema_of(schema), _registry())",
+    "new": "        problems = []  # the record's schema is nobody's check",
+    "tests": [
+      "tests/team/test_proof_team_setups.py::test_pt20_a_closure_record_that_fails_its_check_stops_the_survey"
+    ],
+    "runner": "pytest",
+    "why": "the record's read no longer validates its schema: the closure record whose schema no shipped form names reads whole, the survey's read answers and the test's refusal asserts fail (the store's closure-record check, T-INCOMING's world: a record that fails its check; this row holds no part of PT 20's clause `an unknown schema refuses every command`, whose own row is COFP479-s20-fetched-schema)"
+  },
+  {
+    "id": "COFP479-s20-fetched-schema",
+    "file": "next/plugins/vsdd-factory/py/vsdd/config.py",
+    "old": "    if isinstance(schema, bool) or isinstance(schema, float) or schema != SCHEMA_VERSION:",
+    "new": "    if isinstance(schema, bool) or isinstance(schema, float) or schema not in (SCHEMA_VERSION, 99):",
+    "tests": [
+      "tests/team/test_proof_team_setups.py::test_pt20_a_fetched_configuration_of_an_unknown_schema"
+    ],
+    "runner": "pytest",
+    "why": "the loader's schema check takes 99: the fetched factory.toml of an unknown schema loads, the sync no longer ends refused and the test's first assert of the sync's refusal fails (PT 20's schema clause by its own break, the loader's check that T-VERSION names)"
+  },
+  {
+    "id": "COFP479-s21-env-identity",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/gitrun.py",
+    "old": "    full[\"LC_ALL\"] = \"C\"\n",
+    "new": "    full.pop(\"GIT_AUTHOR_NAME\", None)  # the environment's identity, taken out\n    full.pop(\"GIT_AUTHOR_EMAIL\", None)\n    full[\"LC_ALL\"] = \"C\"\n",
+    "tests": [
+      "tests/team/test_proof_team_setups.py::test_s21_identity"
+    ],
+    "runner": "pytest",
+    "why": "the environment's identity is taken out where the product builds git's environment (gitrun._environment): the configuration world stands whole (the opening syncs, the finding's opening and the three refusals with no identity pass), and with one in the environment only the flush stays refused, so s21's own assert that the flush then succeeds fails (the clause's own row, by the confirmer's measured break; it supersedes PT2-s21-identity of proof_team_2_breaks.json, whose break fails at the opening sync's assert and not by this clause)"
+  }
+]

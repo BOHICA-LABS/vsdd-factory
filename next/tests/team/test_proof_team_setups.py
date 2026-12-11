@@ -5,7 +5,10 @@ clause by clause (plan proof-team-2 7)."""
 from __future__ import annotations
 
 import json
+import os
 import re
+import shlex
+import shutil
 import sys
 from pathlib import Path
 
@@ -236,9 +239,11 @@ def test_s19_what_must_not_be_on(tmp_path: Path):
                     who="person")
         team.a.git("fetch", "--unshallow", "shared")
         # with a host the delivery double says it cannot serve: the host
-        # clause of PT 19 is named NOT PROVED -- its world, a remote that
-        # answers git and that the host module cannot serve, is not
-        # built. The plain test
+        # clause of PT 19 is built and proved by
+        # test_pt19_the_unserved_host_is_refused (WR-proof-team-2-F2-10):
+        # its world, a remote that answers git and that the host module
+        # cannot serve, stands there, and the refusal carries the switch
+        # row's own words. The plain test
         # test_an_unresolved_remote_ends_the_fix_unreachable holds what
         # the product answers where the remote's address does not resolve
 
@@ -539,12 +544,13 @@ def test_an_unresolved_remote_ends_the_fix_unreachable(tmp_path: Path):
     with the sync's own answer: exit 1, and the product's words `the sync
     ended unreachable` in the answer's error -- git's own sentence behind
     those words is the resolver's, differs by host and is not pinned.
-    This test proves no clause of scenario 19: PT 19's host clause is
-    named NOT PROVED, its world -- a remote that answers git and that the
-    host module cannot serve -- not built (the world's precondition, the
-    product's own host module answering nothing for the remote's address,
-    stands plainly on test_the_unserved_host_world, a test over the same
-    builder)."""
+    This test proves no clause of scenario 19: the remote of its world
+    does not answer git. PT 19's host clause is built and proved by
+    test_pt19_the_unserved_host_is_refused (WR-proof-team-2-F2-10), whose
+    world is a remote that answers git and that the host module cannot
+    serve (the world's precondition, the product's own host module
+    answering nothing for the remote's address, stands plainly on
+    test_the_unserved_host_world, a test over the same builder)."""
     team = _team(tmp_path, team=False)
     try:
         team.a.git("remote", "set-url", "shared",
@@ -561,5 +567,230 @@ def test_an_unresolved_remote_ends_the_fix_unreachable(tmp_path: Path):
         assert fixed.code == 1, body[:400]
         assert str((fixed.data or {}).get("error") or "").startswith(
             "the sync ended unreachable"), body[:400]
+    finally:
+        team.close()
+
+
+# ------------------------------------------- the clauses of the close-out
+
+
+def test_pt19_the_unserved_host_is_refused(tmp_path: Path):
+    """PT 19's host clause, as its own refusal (the entry
+    WR-proof-team-2-F2-10): turning team use on is refused `with a host
+    the delivery double says it cannot serve`. The world is the one the
+    page names, a remote that answers git and that the host module cannot
+    serve: the remote's address is re-pointed at one the host module
+    refuses outright and git still answers through the harness's own
+    insteadOf rewrite (the form of the harness's build, url.<link>.
+    insteadOf over the configured address). The switch sticks as a
+    configuration, and `vsdd status --fix` refuses with the switch row's
+    own words, `the delivery host does not serve the integration branch's
+    remote` (claims_sync.switch_refusal), measured on this tree."""
+    team = _team(tmp_path, team=False)
+    try:
+        named_url = "https://git.example/acme/tally.git"
+        team.a.git("remote", "set-url", "shared", named_url)
+        team.a.git("config", f"url.{team.remote_dir / 'a.git'}.insteadOf",
+                   named_url)
+        # git answers the remote: the listing of its heads succeeds
+        listing = team.a.git("ls-remote", "shared", "HEAD")
+        assert listing.strip(), listing
+        # and the host module refuses its address outright
+        from vsdd.delivery import host
+        from vsdd.delivery.remote import address as _address
+
+        named = _address(team.a.root, "shared")
+        assert named == named_url, named
+        assert host.serves(named) is None, named
+        # the switch sticks as a configuration (PT 19)
+        answer = team.a.vsdd("config", "set", "team.enabled", "true",
+                             "--json", who="person")
+        assert answer.code == 0, answer.err or answer.out
+        # the next command's preflight refuses with the switch row's words
+        fixed = team.a.vsdd("status", "--fix", "--json", who="person",
+                            timeout=300)
+        body = fixed.out + fixed.err + json.dumps(fixed.data or {})
+        assert fixed.code == 1, body[:400]
+        assert ("the delivery host does not serve the integration "
+                "branch's remote") in body, body[:400]
+    finally:
+        team.close()
+
+
+def test_pt20_a_git_below_the_floor(tmp_path: Path):
+    """PT 20's git-floor clause: `or a git below the floor`, B's survey and
+    push are refused with both versions and state untouched [T-VERSION].
+    The world is a git of the clone's own that answers `git --version` with
+    2.20.1, below the floor 2.34, and hands every other call to the git of
+    the clone's closed PATH; the preflight's own row speaks both versions,
+    the clone's and the floor's (preflight._git_floor), measured on this
+    tree. The clone is given its closed PATH in the landed form
+    (walk._machine_path: this machine's uv alone, linked into a folder of
+    the team's own, in front of the clone's closed PATH) with the
+    wrapper's folder in front of it, and the runner's own PATH nowhere: on
+    a person's machine that PATH holds their other tools, a real `claude`
+    among them (ORCH-1028, co-final-product-479-C1-2)."""
+    team = _team(tmp_path)
+    try:
+        bindir = tmp_path / "git-wrap-bin"
+        bindir.mkdir(parents=True, exist_ok=True)
+        closed = W._machine_path(team.b).get("PATH") or team.b.env()["PATH"]
+        real = shutil.which("git", path=closed)
+        assert real, "git is not on the clone's closed path"
+        wrap = bindir / "git"
+        wrap.write_text(
+            "#!/bin/sh\n"
+            'if [ "$1" = "--version" ]; then\n'
+            '  echo "git version 2.20.1"\n'
+            "  exit 0\n"
+            "fi\n"
+            f'exec {shlex.quote(real)} "$@"\n', encoding="utf-8")
+        wrap.chmod(0o755)
+        path = os.pathsep.join([str(bindir), closed])
+        # B's survey is refused, with both versions named (T-VERSION)
+        from tests.unit.caller_markers import write as mark
+
+        key = mark(team.b.root, session_id="team-b-survey")
+        survey = team.b.vsdd("survey", "story", "--subject", STORY, "--json",
+                             who="none", timeout=300,
+                             extra={"VSDD_CALLER": key, "PATH": path})
+        body = json.dumps(survey.data or {}) + survey.out + survey.err
+        assert survey.code == 1, body[:400]
+        assert "git is 2.20.1; team use needs git 2.34 or newer" in body, \
+            body[:400]
+        # B's push is refused too, both versions in the answer's own fields
+        pushed = team.b.vsdd("sync", "--json", who="person", timeout=300,
+                             extra={"PATH": path})
+        pushed_body = json.dumps(pushed.data or {}) + pushed.out + pushed.err
+        assert pushed.code == 1, pushed_body[:400]
+        assert (pushed.data or {}).get("state") == "refused", pushed.data
+        assert "2.20.1" in pushed_body and "2.34" in pushed_body, \
+            pushed_body[:400]
+        # the state is untouched: no claim of the story stands
+        left = W.claims(team, CYCLE_OF)
+        assert f"story.{STORY}" not in left, left
+    finally:
+        team.close()
+
+
+def test_pt20_a_closure_record_that_fails_its_check_stops_the_survey(
+        tmp_path: Path):
+    """A record that fails its check, in scenario 20's team (T-INCOMING's
+    world, not T-VERSION's): C's hand commit carries the plan unit whose
+    `schema` field no shipped form names (99; the shipped closure-record's
+    enum is 1), the record whole besides and no trailer of a newer plugin
+    on the commit. The sync that takes it in answers whole, and the read
+    beyond it refuses: a wave survey answers no run and names the record's
+    path and its failed closure-record check, `$.schema: value 99 is not
+    one of [1]` (measured on this tree). THIS TEST PROVES NO PART OF PT
+    20's CLAUSE `an unknown `schema` refuses every command`: that clause's
+    world is a fetched `factory.toml` whose `schema` the plugin does not
+    know (T-VERSION; the loader's own check), which
+    test_pt20_a_fetched_configuration_of_an_unknown_schema lays. Its row
+    COFP479-s20-unknown-schema breaks the store's closure-record check
+    and nothing of the loader (co-final-product-479-C1-1; the test stood
+    as test_pt20_an_unknown_schema_refuses_the_reads on the round's first
+    mark, its assertions word for word)."""
+    from tests.team.test_proof_team_claims import _hand_state_edit
+
+    team = _team(tmp_path)
+    try:
+        record = W.bare_git(team.bare, "show",
+                            f"{F}:cycles/{CYCLE_OF}/units/plan.json")
+        newer = json.loads(record)
+        assert newer.get("schema") == 1, newer.get("schema")
+        newer["schema"] = 99
+        _hand_state_edit(
+            team,
+            add={f"cycles/{CYCLE_OF}/units/plan.json": json.dumps(newer)},
+            message="hand: an unknown schema",
+        )
+        # the sync takes the record in (its own read of it is tolerant,
+        # measured): the arrival answers synced
+        arrived = W.synced(team.a)
+        assert arrived.get("state") == "synced", arrived
+        # the reads beyond it refuse: no survey starts, the record's path
+        # and its failed closure-record schema named
+        survey = W.survey(team.a, "wave")
+        survey_body = json.dumps(survey.data or {}) + survey.out + survey.err
+        assert survey.code == 1, survey_body[:400]
+        assert not (survey.data or {}).get("run_id"), survey.data
+        assert "units/plan.json" in survey_body, survey_body[:400]
+        assert "fails closure-record" in survey_body, survey_body[:400]
+        assert "value 99 is not one of [1]" in survey_body, survey_body[:400]
+    finally:
+        team.close()
+
+
+def test_pt20_a_fetched_configuration_of_an_unknown_schema(tmp_path: Path):
+    """PT 20's schema clause in its own world [T-VERSION]: `an unknown
+    `schema`` is a fetched `factory.toml` whose `schema` this plugin does
+    not know (the check reads ``schema` ... of the fetched `factory.toml``,
+    and its refusal is the loader's own). C's hand commit puts the
+    remote's own `factory.toml` onto the state branch with `schema = 99`,
+    the file whole besides. What the product answers there for the sync
+    and the survey, measured on this tree: A's and B's syncs end `refused`
+    and name the remote's file at the hand commit with the loader's own
+    reason, `holds a factory.toml that does not load (schema must be the
+    integer 1, got 99)`; nothing is pulled and nothing pushed, each
+    clone's own `factory.toml` stands byte for byte and the remote's head
+    is the hand commit still (state untouched); A's wave survey and B's
+    story survey answer no run, `no run starts: the opening sync ended
+    refused`, with the same reason. THIS TEST PROVES THE SYNC AND THE
+    SURVEY, NOT `refuses every command`: `vsdd status` answers in this
+    world and names the refused sync as a problem, which the round's
+    levelling record tells as a gap between the page and the product; no
+    assertion here stands on `every command` and none is made plain to
+    pass (co-final-product-479-C1-1)."""
+    from tests.team.test_proof_team_claims import _hand_state_edit
+
+    team = _team(tmp_path)
+    try:
+        text = W.bare_git(team.bare, "show", f"{F}:factory.toml")
+        assert text.count("schema = 1\n") == 1, text[:200]
+        head = _hand_state_edit(
+            team,
+            add={"factory.toml": text.replace("schema = 1\n",
+                                              "schema = 99\n", 1)},
+            message="hand: an unknown schema",
+        )
+        reason = ("holds a factory.toml that does not load "
+                  "(schema must be the integer 1, got 99)")
+        own = {
+            clone.name: (clone.root / ".factory" / "factory.toml").read_text(
+                encoding="utf-8")
+            for clone in (team.a, team.b)
+        }
+        # THE SYNC: refused on A and on B, the remote's file named at the
+        # hand commit with the loader's own reason; state untouched
+        for clone in (team.a, team.b):
+            refused = W.synced(clone, bound=300.0)
+            error = str(refused.get("error") or "")
+            assert refused.get("state") == "refused", refused
+            assert refused.get("ok") is False, refused
+            assert reason in error, error[:400]
+            assert head[:12] in error, (head, error[:400])
+            assert not refused.get("pulled"), refused
+            assert not refused.get("pushed"), refused
+            kept = (clone.root / ".factory" / "factory.toml").read_text(
+                encoding="utf-8")
+            assert kept == own[clone.name], clone.name
+        # THE SURVEY: no run starts, the opening sync's refusal named
+        for clone, workflow, subject in ((team.a, "wave", ""),
+                                         (team.b, "story", STORY)):
+            survey = W.survey(clone, workflow, subject)
+            data = survey.data or {}
+            error = str(data.get("error") or "")
+            survey_body = json.dumps(data) + survey.out + survey.err
+            assert survey.code == 1, survey_body[:400]
+            assert not data.get("run_id"), data
+            assert "no run starts: the opening sync ended refused" in error, \
+                survey_body[:400]
+            assert reason in error, survey_body[:400]
+        # state untouched: the remote's head is the hand commit still and
+        # no claim of the story stands
+        assert W.bare_git(team.bare, "rev-parse", F).strip() == head
+        left = W.claims(team, CYCLE_OF)
+        assert f"story.{STORY}" not in left, left
     finally:
         team.close()
