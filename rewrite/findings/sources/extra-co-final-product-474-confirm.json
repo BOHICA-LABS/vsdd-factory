@@ -1,0 +1,42 @@
+[
+ {
+  "id": "co-final-product-474-C1-1",
+  "origin": "co-final-product-474, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py::cycle_close (the finished branch, the comment at lines 724-725 and the reads at 729-733)",
+  "problem": "Caused by the fix of ORCH-2420; words, and reads that are not the base's. The new comment in the finished branch says: 'With team use off, and where no entry of the cycle stands, the row is not read and the close runs as before this cure.' The code reads the row first on every close of a cycle that is already closed: flush_row(root) (local/claims.json) is called unconditionally, and only then team_on(root), which reads factory.toml. So with team use off the row IS read, and 'where no entry of the cycle stands' can only be known by reading it. The base's finished branch read neither file. Measured by the confirmer on the base f19edc82 and on the mark 267a170e (a probe of its own on archive exports, through the queue): with team use off and an entry standing, and with team use on and only another cycle's entry standing, the answers, the commits and the row file's bytes, mtime and inode are the same on both. No answer moves. What is wrong is the comment's promise, the same class as ORCH-2424 in the same function, and reads that are no longer the base's in the team-off case.",
+  "proposed_resolution": "In cycle_close's finished branch ask team_on(root_of(project)) first and call flush_row only when it answers true, so that with team use off the row is not read and the close's reads are the base's. Reword the comment's last sentence to what the code then does: with team use off the row is not read; where no entry of the cycle stands nothing is written. Hold it with a cell in next/tests/unit/test_co_final_product_474_round.py: team use off, a closed cycle, claims_sync.flush_row patched to raise AssertionError, and the close answers finished. Add a break row to next/tests/unit/co_final_product_474_breaks.json that swaps the order back.",
+  "packages": ["M2"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-474-C1-2",
+  "origin": "co-final-product-474, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_474_round.py::test_the_measure_of_a_close_called_on_a_closed_cycle (lines 168-201)",
+  "problem": "The cell that is ORCH-2420's measure does not play the step the status names. (1) It runs made.a.vsdd('claim', 'take', who='person') with no scope. That answer is argparse's usage refusal (exit 2, 'arguments are required: scope'), reached before any of the command's own logic, and it is the fixer's whole account of 'what the step answers'. (2) Its docstring says the closed record comes in 'as the sync of another clone's close brings it in', but the cell closes the cycle on clone a itself. The build's condition does hold by the confirmer's own measure of the rider's world (clone b closes product-0 and syncs; clone a syncs it in; a loss of story.S-1 is remembered on a). There, vsdd status names claim_lost with 'vsdd claim take takes one over'. `vsdd claim take story.S-1 --cycle product-0 --json` answers exit 1, state free, 'no claim stands for story.S-1 in product-0', remedy 'start the workflow that takes the scope', and the entry stands; the same holds without --cycle. `vsdd cycle close --cycle product-0 --json` answers finished on both trees. On the base the flush is clean, the entry stands and HEAD lacks the record. At the mark the flush is committed, the entry is gone, HEAD holds the record and the status names neither claim_lost nor uncommitted_state. So the cure is right, but the landed cell measures argparse in place of the step.",
+  "proposed_resolution": "In that cell, play `claim take story.S-1 --cycle product-0 --json` and assert exit 1, data.state == 'free' and the entry still standing. Then either build the world as the docstring says (clone b closes and syncs, clone a syncs in, as the confirmer's probe did with the landed make_team builders) or reword the docstring to the world it builds. The break row 474-closed-cycle-forgetting-gone stays as it is.",
+  "packages": ["M2"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-474-C1-3",
+  "origin": "co-final-product-474, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py::forget_lost_cycle (docstring, lines 147-150); next/plugins/vsdd-factory/py/vsdd/state/commits.py (the comment above _lost_claim_paths' call in the flush, lines 221-226); next/tests/unit/test_co_final_product_451_round.py (module docstring lines 30-35, section comment lines 808-815); next/tests/unit/test_co_final_product_468_round.py (the ORCH-2375 cell's comment, lines 120-121)",
+  "problem": "Words left stale by this round's fix in files that are not on its lines (claims_sync.py and commits.py are stops for its fixer; the two test files are other rounds'). Each of the first four places still says that a close refused behind the clearing, at the second head check or at the cycle record's write (a record over its cap), leaves the entries cleared (commits.py adds 'and the record committed'), and the 451 file says 'held by no test'. After this round the record's cap and schema are asked before the clearing and the second head check writes the entries back: both keep every entry, as test_co_final_product_474_round.py's first two cells hold. The fixer's return names the claims_sync docstring and the 451 module docstring, but not the commits.py comment nor the 451 section comment. It also places the ORCH-2375 cell comment in test_co_final_product_451_round.py, but that comment is in test_co_final_product_468_round.py:120-121. That comment ('cleared where the loss is over and nowhere else') is the part of ORCH-2424 the rider left, by its word, for its file's owner. No breaks row of the tree anchors on any of these sentences (checked over every next/tests/**/*_breaks.json).",
+  "proposed_resolution": "A words-only round that holds these files on its lines rewrites each sentence to what cycle_close now does: a close refused at the guard's ask or at the hold of the cycle record (its cap and its schema, asked before the clearing) keeps every entry and commits nothing of the lost run's record; a second flush that fails, or its head check, writes the entries back; held by tests/unit/test_co_final_product_474_round.py. The same round brings the ORCH-2375 cell comment of test_co_final_product_468_round.py to what the code does. No assertion moves. Before the change, grep every *_breaks.json for each sentence (none anchors today).",
+  "packages": ["M2"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-474-C1-4",
+  "origin": "co-final-product-474, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py::_unwritten_refusal (lines 828-851)",
+  "problem": "The hold is a second home of store.write_record's two refusals. It copies the schema check and the cap check with the same codes and messages, and imports three underscore names of store.py (_encoded, _registry, _under_local). It agrees with write_record today. A change to write_record's checks or messages would not reach the hold, and the close refused before the clearing would then answer otherwise than the same record refused at its write. The schema half can be reached by no test and no world at this call site. cycle_read reads the record through read_record(path, 'cycle-record'), which raises StoreCorrupt on a schema failure, and the close adds only closed, version and archive_commit, which the cycle-record schema types as plain strings with no other constraint. store.py was not on this round's lines, so the fixer could not give the check one home.",
+  "proposed_resolution": "Give the check one home in next/plugins/vsdd-factory/py/vsdd/state/store.py: a public refusal_for(path, obj, *, cap, schema) that answers the StoreRefused write_record would raise (schema first, then the encoded size), called by write_record itself before write_via_tmp and by cycle_close's hold in place of _unwritten_refusal. Drop the underscore imports from cycles.py. Add a cell that refusal_for and write_record answer the same code and message for an over-cap record and for a schema-failing one, and a break row that turns refusal_for's cap check off (the 474 over-cap cell goes red).",
+  "packages": ["M2"],
+  "on_slice_path": false
+ }
+]

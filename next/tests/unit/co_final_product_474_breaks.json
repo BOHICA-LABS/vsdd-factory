@@ -1,0 +1,32 @@
+[
+ {
+  "id": "474-record-hold-ahead-of-the-clearing-gone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+  "old": "                refusal = _unwritten_refusal(\n                    path,\n                    dict(record, closed=now or now_stamp(), version=version,\n                         archive_commit=head),\n                    CYCLE_CAP,\n                )\n                if refusal is not None:\n                    raise refusal\n",
+  "new": "                # ORCH-2418's hold taken out\n",
+  "tests": [
+   "tests/unit/test_co_final_product_474_round.py::test_the_close_refused_over_cap_keeps_every_lost_entry"
+  ],
+  "why": "ORCH-2418: the record the close is about to write is held against its cap and its schema only here, before the entries leave — with the hold taken out a version text that takes the record over its cap refuses behind the clearing, the entries stay cleared and the lost run's record stands committed."
+ },
+ {
+  "id": "474-second-head-put-back-gone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+  "old": "                if not re.fullmatch(r\"[0-9a-f]{40}\", head):\n                    write_flush_row(\n                        root_of(project),\n                        lambda row, kept=snapshot: row.update({\"lost\": kept}))\n                    raise StoreRefused(\n                        \"flush_failed\",\n                        f\"the state branch's HEAD {head!r} is not 40 hex digits\",\n                    )\n",
+  "new": "                if not re.fullmatch(r\"[0-9a-f]{40}\", head):\n                    raise StoreRefused(\n                        \"flush_failed\",\n                        f\"the state branch's HEAD {head!r} is not 40 hex digits\",\n                    )\n",
+  "tests": [
+   "tests/unit/test_co_final_product_474_round.py::test_a_refusal_only_behind_the_clearing_writes_the_entries_back"
+  ],
+  "why": "ORCH-2418: behind the clearing and the second flush, a HEAD that is not 40 hex digits writes the entries back as a failed second flush already does — with the put-back taken out the refused close leaves the entries forgotten. A failure of git's own at that reading (git_failed) arises behind the clearing too and stands outside the put-back: the entries then stay cleared (ORCH-2430: read in the code, played by nobody, left for after 1.0)."
+ },
+ {
+  "id": "474-closed-cycle-forgetting-gone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+  "old": "            try:\n                lost_there = flush_row(root_of(project)).get(\"lost\", [])\n            except (StoreCorrupt, OSError):\n                lost_there = []  # a row that cannot be read clears nothing\n            if team_on(root_of(project)) and any(\n                    item.get(\"cycle\") == cycle for item in lost_there):\n                forget_lost_cycle(root_of(project), cycle)\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_co_final_product_474_round.py::test_the_measure_of_a_close_called_on_a_closed_cycle"
+  ],
+  "why": "ORCH-2420: the close of a cycle already closed forgets the cycle's losses where team use holds its entry, and its last flush commits the record the lost-claim selection held back — with the forgetting taken out the entry stands and the status goes on naming claim_lost for a closed cycle."
+ }
+]
