@@ -49,11 +49,13 @@ Exits 0 and 1 print one object with `cycle`, `state`, `closed`, `version`, `arch
 | Not a person; a hub; `--cycle` unknown; several candidates and no `--cycle`; an open cycle not dropped (D39, the clauses below included) and no `--version` | - | 2 | the dispatcher's `{ok: false, error}` |
 
 The close itself follows the write order of [[topic:cycles]]: the opening flush is committed first and
-its `HEAD` — 40 hex digits — is recorded as `archive_commit` (decision D5); then the close fields, the
-requests, the tree directories, the local runs and the evidence, then a last flush that commits the
-deletions. A cycle already closed is finished: its record stays byte for byte and the rest of the order
-is completed, which is the recovery of a kill in the middle. `state.prune_closed_cycles = false`
-keeps the detail.
+its `HEAD` — 40 hex digits — is recorded as `archive_commit` (decision D5); where this clone's own sync
+has reported a claim of the cycle lost, the close then asks the claim guard for `cycle.json`, forgets
+those losses and runs one more flush, and that flush's `HEAD` is recorded as `archive_commit`; then the
+close fields, the requests, the tree directories, the local runs and the evidence, then a last flush that
+commits the deletions. A cycle already closed is finished: its record stays byte for byte and the rest of
+the order is completed, which is the recovery of a kill in the middle.
+`state.prune_closed_cycles = false` keeps the detail.
 
 A closed cycle is listed as unfinished — and is a candidate without `--cycle` — only while a request of
 its record is neither `done` nor `dropped`, or a *removable* target is left: a `demo/<cycle>/` or

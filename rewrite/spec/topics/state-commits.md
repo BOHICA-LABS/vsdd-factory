@@ -15,7 +15,7 @@ no `vsdd flush` command: nothing needs one.
 | `vsdd checkpoint` | After it writes closures and decisions. This is "saves state" in the pipeline design. It then pushes. |
 | `vsdd story deliver`, `vsdd status --fix` | After their own writes. |
 | The hook runner on `PreCompact` | Always ([[rule:compaction]]). |
-| `vsdd cycle close` | An opening flush before the close's writes, whose committed head becomes the cycle's `archive_commit`, and a last flush that commits the deletions after the prunes (decision D5, [[topic:cycles]]). |
+| `vsdd cycle close` | An opening flush before the close's writes, whose committed head becomes the cycle's `archive_commit`, and a last flush that commits the deletions after the prunes (decision D5, [[topic:cycles]]). Where this clone's own sync has reported a claim of the cycle lost, one more flush behind the opening one, whose committed head is then the `archive_commit`. |
 | `vsdd sync` (also the sync the checkpoint's push runs with team use on, and the join a push runs when the remote's state branch has team use on and this clone's mount does not) | Its step 2: a full flush for survey, checkpoint, fix and sync when no other run is live, else a flush of the paths its caller names ([[command:sync]]). |
 
 Flush runs at these points only. `vsdd decide` and plain `vsdd status` do not flush, and `vsdd status`

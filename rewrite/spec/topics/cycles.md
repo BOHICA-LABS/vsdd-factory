@@ -92,9 +92,11 @@ When the cycle closes the route starts `feature` with the oldest queued change r
 ([[artifact:change-request]]).
 
 Closing (decision D5) runs under the state lock in one order: the opening flush is committed and its
-`HEAD` is the `archive_commit`; then the close fields of `cycle.json`; then the requests — the request
-`cycle.json` names becomes `done` and any other active one of the cycle `dropped` (decision D7); then the
-prunes of the working tree, the local runs and the evidence; then a last flush that commits the
+`HEAD` is the `archive_commit`; where this clone's own sync has reported a claim of the cycle lost, the
+close then asks the claim guard for `cycle.json`, forgets those losses and runs one more flush, and that
+flush's `HEAD` is the `archive_commit`; then the close fields of `cycle.json`; then the requests — the
+request `cycle.json` names becomes `done` and any other active one of the cycle `dropped` (decision D7);
+then the prunes of the working tree, the local runs and the evidence; then a last flush that commits the
 deletions. A kill in the middle leaves the cycle listed as unfinished and the next close finishes it.
 
 The standing cycle never closes. Its decision records and packets are pruned (decision D8) when the
