@@ -11069,3 +11069,22 @@ co-final-product-468  own  rewrite/findings/sources/extra-co-final-product-468*.
 # co-final-product-469: one landed table whose row B6 spans the place the ruled cure is laid, and the confirmer's sources file (added by the orchestrating session's hand at its word on the confirmer's stop: U/.orch/co-final-product-469-join/word-on-the-confirmers-stop.txt).
 co-final-product-469  hunk next/tests/unit/co_final_product_459_breaks.json
 co-final-product-469  own  rewrite/findings/sources/extra-co-final-product-469*.json
+
+# The round co-final-product-473 (2026-12-11; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-473  own  rewrite/findings/outcomes/co-final-product-473*.json
+co-final-product-473  own  next/tests/unit/test_co_final_product_473_round.py
+co-final-product-473  own  next/tests/unit/co_final_product_473_breaks.json
+co-final-product-473  hunk next/plugins/vsdd-factory/py/vsdd/gates/env.py
+co-final-product-473  hunk next/plugins/vsdd-factory/py/vsdd/gates/jobs.py
+co-final-product-473  hunk next/plugins/vsdd-factory/py/vsdd/state/status_checks.py
+co-final-product-473  hunk next/tests/unit/test_co_final_product_451_round.py
+co-final-product-473  hunk next/plugins/vsdd-factory/py/vsdd/state/status_claims.py
+
+# The round co-final-product-474 (2026-12-11; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-474  own  rewrite/findings/outcomes/co-final-product-474*.json
+co-final-product-474  own  next/tests/unit/test_co_final_product_474_round.py
+co-final-product-474  own  next/tests/unit/co_final_product_474_breaks.json
+co-final-product-474  hunk next/plugins/vsdd-factory/py/vsdd/state/cycles.py
+co-final-product-474  hunk next/tests/unit/co_final_product_451_breaks.json
