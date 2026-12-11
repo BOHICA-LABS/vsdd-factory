@@ -11220,3 +11220,6 @@ co-final-product-484  hunk next/tests/unit/test_team_delivery_deliver.py
 
 # co-final-product-481: the sources file its confirmer wrote (rewrite/findings/sources/extra-co-final-product-481-confirm.json) stands on no line of the unit (the unit tool's slip and scope are silent of it; paths-added.txt names the outcomes, the round's test file, its table and the hunk of the hand-off module). The levelled mark holds the file as the confirmer wrote it. A line for the add_paths call, the orchestrating session's to add or to leave (the form of U/.orch/co-final-product-474-join/path-line-owed-the-confirmers-sources.txt):
 co-final-product-481  own  rewrite/findings/sources/extra-co-final-product-481*.json
+
+# co-final-product-479: the sources file its confirmer wrote stands on no line of the unit (wave-3/paths.txt 11164 to 11167 hold the outcomes records, the round's test file, its table and the hunk file; the unit tool's scope and slip are silent, read at 12:38 on 2026-12-11; for co-final-product-468 such a line was added by the orchestrating session's hand before the seal). A line for the add_paths call, the orchestrating session's to add or to leave:
+co-final-product-479  own  rewrite/findings/sources/extra-co-final-product-479*.json

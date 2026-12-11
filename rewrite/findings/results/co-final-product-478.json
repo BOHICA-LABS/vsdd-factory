@@ -1,0 +1,112 @@
+{
+ "logs": [
+  "co-final-product-478, round 1: 0 of 3 fixes confirmed, 6 still open.",
+  "co-final-product-478, round 1: the confirmer returned a stop. No further fix round is started; it goes back to the orchestrating session."
+ ],
+ "result": {
+  "name": "co-final-product-478",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/co-final-product-478",
+  "base": "3644f21db4cccf1f27336e45ba2a038cb7b6a972",
+  "given": 3,
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "Close-out round co-final-product-478, tests alone (no product line moved): three entries on the team proof's claims module, all measured red-first and green on the product. ORCH-2402 fixed: scenario 2's push-race clause folded into test_s02_two_stories_at_once as a second world (A surveys STORY and B surveys STORY2 at once with both claim pushes held in the remote's pre-receive hook; the beaten take retries and both surveys answer a run \u2014 the retry traced in the wrappers' push counts, winner +1, loser +2); scenario 7's claim-push `rewritten` refusal folded into test_s07_the_state_branch_rewound (the take's in-process claim push held 8 s while C rewinds \u2014 once to a sibling no ancestor, once to a bare ancestor, level restored between \u2014 and the take's own answer dict reads `rewritten`, the remote left rewound, no claim taken, A's sync.remote_head unchanged; grounded in-process because the CLI `claim take` answers free for a scope no claim stands for and never pushes, and the survey's admission error carries the take's error without the state's word); scenario 14's not-held-after clause added to test_s14_a_slow_remote (W.sync_lock_held false after job.finish); scenario 4's story-claim listing/removal clauses as test_the_lost_answer_listed, a strict expected failure naming WR-proof-team-2-F2-5 (measured XFAIL). Six rows laid in the round's own table next/tests/unit/co_final_product_478_breaks.json, each measured red by the breaks tool: 6 breaks, 6 held, 0 not_held. The page lint (tests/lint/test_proof_team_page.py) forces one test per scenario, so the two race worlds were folded into the landed scenario tests rather than left standalone; the landed NOT-PROVED comments in s02/s07 now name the worlds that prove the clauses; no landed assertion weakened, skipped or deleted. STOP RETURNED: scenario 4's `the same for an open claim of a killed opening` was written on the landed world builder and measured the page's sentence red (B's second full sync does not remove the planted open claim \u2014 the record's body carries no scope the releaser reads); per the rider's term the test was withdrawn, the clause is returned for numbering, and it stays named NOT PROVED for the cut's row. widen-proof-team-2-r3-C1-3 not-fixed: the finding's own file next/tests/team/test_proof_team_refs.py (test_s42_a_slow_sync_job, test_pt42_busy_inside_the_bound) is off the round's paths lines \u2014 its owner must assert the lock held after the wait, drop the timed_out/no-output pins and correct the comment/docstring; the s14 clause's claims-module half is built here under rows c478-s14-lock-renamed and c478-s14-lock-leaked. Checks: the round's pytest line (tests/team/test_proof_team_claims.py tests/lint) through the queue in one process \u2014 1752 passed, 13 skipped, 1 xfailed, 0 failed; the breaks tool whole \u2014 6/6 held; build.py --check \u2014 generated copies current; check.py static \u2014 30/30; spec_lint \u2014 0 problems; node --test workflows+conformance \u2014 841 passed 0 failed; ruff clean on both changed Python files; git diff vs base names only the round's files; no __pycache__ under next/plugins; scratch root /tmp/co-final-product-478.wxk7S16 left for the remover. The base's one earlier lint red (tests/lint/test_proof_team_page.py::TestComplete::test_the_scenarios_with_a_test) was the module's own double-registration and is cured by the fold; the final line carries it green.",
+     "mark": "d7dcec1afc32f157477c37cf675e08c0ff04eeaf",
+     "tests_passed": 1752,
+     "tests_failed": 0,
+     "checks": "(1) pytest through the queue, one process: tests/team/test_proof_team_claims.py tests/lint \u2014 1752 passed, 13 skipped, 1 xfailed in 37:01, last line '1752 passed, 13 skipped, 1 xfailed'; (2) breaks tool whole from the main checkout: {'breaks': 6, 'held': 6, 'not_held': 0, 'control_failed': 0, 'cannot_apply': 0, 'not_run': 0, 'does_not_parse': 0}; (3) uv run --no-sync python tools/build.py --check \u2014 'build --check: all generated copies are current'; (4) ruff check --no-cache and --select F821,F822 over both changed Python files \u2014 'All checks passed!'; (5) python3 -B rewrite/tools/spec_lint.py \u2014 '0 problem(s)'; (6) uv run --no-sync python tools/check.py static \u2014 '30/30 checks passed / check: static passed'; (7) node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs \u2014 pass 841, fail 0; (8) git diff --stat 3644f21db names next/tests/team/test_proof_team_claims.py only (+189/\u221211, all additions to tests and comment corrections), git status --short adds only the round's own untracked files (next/tests/unit/co_final_product_478_breaks.json, next/tests/unit/test_co_final_product_478_round.py, rewrite/findings/outcomes/co-final-product-478.json); __pycache__ under next/plugins: 0. No product line moved, no real claude started, no assertion of a landed test weakened, skipped or deleted; one stop returned (the open-claim clause, play measured and named in the outcome record).",
+     "not_fixed": [
+      {
+       "id": "widen-proof-team-2-r3-C1-3",
+       "outcome": "not-fixed",
+       "what_was_done": "Partly owed elsewhere: the finding's own file next/tests/team/test_proof_team_refs.py (assert the lock held after the wait in test_s42_a_slow_sync_job and test_pt42_busy_inside_the_bound, drop the timed_out/no-output pins, correct the comment and docstring) is not on co-final-product-478's paths lines \u2014 that hunk belongs to the round beside that holds the refs module, and nothing there was touched. The s14 clause's claims-module half is built here: test_s14_a_slow_remote asserts W.sync_lock_held false after job.finish beside the landed held-before assert, held red under the round's rows c478-s14-lock-renamed (held half) and c478-s14-lock-leaked (free half, a bounded leak holder inside the test's own tmp tree). The judge's landed row was not edited; this record names the supersession.",
+       "test": "tests/team/test_proof_team_claims.py::test_s14_a_slow_remote"
+      }
+     ]
+    },
+    "confirm": {
+     "checks_rerun": "A STOP, MEASURED BY THE CONFIRMER, IN THE FIRST LINES: the stop is \"a mark that names a fault the product does not have\". The new strict xfail test_the_lost_answer_listed (next/tests/team/test_proof_team_claims.py:564-597) names WR-proof-team-2-F2-5 and can never XPASS. Its builder _lost_answer_world asserts that `unknown` is empty (line 465) and hands back the same record. The test's first assert is `assert record[\"sync\"][\"unknown\"]` (line 582). Run with --runxfail through the queue, it fails at 582 (`assert []`), so the settled clause (588) and the removal clause (595) are never reached. Its world is the tool-alive, remote-reachable world where the take budget runs out. Since 468cf6f23, PT 4 says of that world \"nothing listed and `settled` empty, the removal the same\". The clauses the xfail asserts belong to the killed-client world, which no landed builder reaches. I propose no build for it; it is returned to the orchestrating session. I did not play the fixer's own returned stop (the `open` claim of a killed opening). I read it: the planted record `{\"story\": \"open\", \"holder\": ...}` has no scope, cycle or run, so its red may come from the plant and not from the product. The ruling should say which before a number is given.\n\nCHECKS (each run by me):\n- `tools/build.py --check`: \"build --check: all generated copies are current\", exit 0.\n- `tools/check.py static` (after the pytest line ended): \"30/30 checks passed / check: static passed\", exit 0.\n- The pytest line, through the queue (test_slot slot 5, TMPDIR in memory): tests/team/test_proof_team_claims.py and tests/lint. Result: \"1752 passed, 13 skipped, 1 xfailed in 2155.40s (0:35:55)\". The one xfail is test_the_lost_answer_listed. Nothing failed.\n- node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: tests 841, pass 841, fail 0.\n- spec_lint: \"0 problem(s)\", exit 0.\n- ruff --no-cache, default rules and --select F821,F822, over the claims module and tests/unit/test_co_final_product_478_round.py: \"All checks passed!\" both times.\n- The round's own hygiene test, tests/unit/test_co_final_product_478_round.py, through the queue: passed.\n- run_breaks.py co-final-product-478 over next/tests/unit/co_final_product_478_breaks.json, --timeout 1800, from the main checkout: {\"breaks\": 6, \"held\": 6, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0, \"does_not_parse\": 0}.\n- `git diff --name-only 3644f21d`, git status and the paths lines: the round changed tests/team/test_proof_team_claims.py (its hunk), its own test file, its own table and its outcome record, all on its lines. No file of the product moved. proof_team_2_breaks.json and test_proof_team_refs.py are untouched.\n- No __pycache__ under next/plugins after my last line.\n- No landed assertion was weakened, skipped or deleted. The removed lines are comments of s02 (185-191) and s07's docstring and two comments only.\n\nEVERY ROW MADE BY ME, in a git-archive export of refs/widen/co-final-product-478/last, through the queue, with the failing line read:\n- c478-pt2-race-retry-gone: red at 327, the second world's run_id, as the row says.\n- c478-pt7-claim-rewritten-word: red at 993, state 'refused' against 'rewritten'.\n- c478-s14-lock-renamed: red at 1163, the held-before assert.\n- c478-pt6-guarded-end: red at 796, the clause.\n- c478-pt9-flush-exclusion: red at 1131, the clause.\n- c478-s14-lock-leaked: NOT AT ITS CLAUSE. It is red at 1150, `_team(tmp_path)` failing with HarnessError \"sync_pending: a: vsdd sync stayed pending for 120 s\" after 204.8 s. The breaks tool's 204.96 s for this row is the same failure.\n\nONE BREAK OF MY OWN BESIDE EACH ROW:\n- sync_push's lost_race answered 'refused': s02 red at 326.\n- The take forcing its claim over the rewind: s07 red at 993, state 'held'. A first form of this break, a forced push before the leased one, changed nothing: receive-pack still compares against the advertised head. That form measured nothing and is not counted.\n- hold() taking no lock: s14 red at 1163.\n- The PT 6 guard's position read altered: red at 796.\n- A late lock holder (two forms): red at 1187 (the decide answered `sync: busy`), so no break of mine reached line 1263 either.\n\nMEASURES:\n- With the race world's surveys run one after the other, the push counts are {'a': 1, 'b': 1} and the count assert fails, so it does discriminate.\n- s07's second world: the first take began at 760064.05 and the second at 760073.24, with the shared budget's deadline at 760094.06 (about 20.8 s left).\n- PT 4 on the builder past the first assert: the first full sync answers settled [] with pulled 1 and pushed 0, and the claim stands. The full sync after it answers synced and the claim still stands. On both runs the standing claim was the plant (run '' and at '').\n\nLEFT BEHIND: the breaks tool's own copy /tmp/run-breaks-co-final-product-478-jtx472fu still stands. It is the tool's, and I did not remove it. My temp root /tmp/co-final-product-478-confirm.NuQCkn is 553 MiB. Its exact path is queued at /Users/jmagady/dev2/vsdd-factory-units/.orch/removal-queue/co-final-product-478-confirm-root.path, and no process of mine runs in it.\n\nFiles I wrote: rewrite/findings/outcomes/co-final-product-478-confirm.json and rewrite/findings/sources/extra-co-final-product-478-confirm.json. Both parse as arrays. No real claude was started. No git command wrote in the worktree.",
+     "checked": 3,
+     "confirmed": 0,
+     "still_open": 6
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "WR-proof-team-2-F2-5",
+    "severity": "major",
+    "file": "next/tests/team/test_proof_team_claims.py",
+    "problem": "STOP (a mark that names a fault the product does not have). test_the_lost_answer_listed (lines 564-597) is a strict xfail naming this id, with no raises=, and it can never XPASS. _lost_answer_world asserts `not record['sync']['unknown']` (line 465) and returns that record; the test's first assert is `assert record['sync']['unknown']` (582). With --runxfail it fails at 582 (`assert []`), and the settled (588) and removal (595) clauses are never reached. The record's sentence that a grown behaviour turns it XPASS is false. The builder is the tool-alive, remote-reachable world whose budget is spent (docstring 411-424, `timed out after 30 s` pinned). Since 468cf6f23, PT 4 says of that world `nothing listed and settled empty, the removal the same`. The listing and settled clauses belong to the killed-client world (`the take answers unpushed and the commit is listed as unknown`), which no landed builder reaches. Measured past the first assert: the first full sync answers settled [] with pulled 1, and the claim still stands after the full sync after it. On both runs the claim was the plant (run '' and at '').",
+    "proposed_fix": "Returned to the orchestrating session as a stop; the confirmer proposes no build. The orchestrating session must rule on three things: (a) whether the xfail is withdrawn, since it measures nothing and asserts on this world clauses the page gives to another; (b) that PT 4's killed-client clauses (`unpushed`, listed as unknown, listed under settled) stay NOT PROVED, since no landed builder kills the client at its limit; (c) whether `the removal the same`, red on a planted record only, is numbered as a product finding or stays NOT PROVED for the plant's shape, as test_s04_a_lost_answer's docstring has it.",
+    "packages": [
+     "M5"
+    ]
+   },
+   {
+    "id": "ORCH-2402",
+    "severity": "major",
+    "file": "next/tests/team/test_proof_team_claims.py",
+    "problem": "The entry is marked fixed, but parts of it are neither built nor named NOT PROVED. (1) Scenario 2 has two such clauses: `the push that beats B's is C's ... B's vsdd status names that record with C's commit and author` and `B's push is taken while a hook outlasts its limit, and C pushes such a commit on top before B can ask: B holds its claim ... its next sync names the record`. The first world lays C's closure commit by update-ref before B's sync, and C's on-top commit after B's sync and its remote_head read (lines 215-294). B's status is asserted only for the record's path and the `listed` and `authors` keys (236-256), never for C's commit and author. The round's record mentions neither clause (the rider's order 5), although the landed builders reach both worlds: hold, wait_for(1) and _hand_state_edit inside W.at_once, the shape this round uses in s07. (2) The landed comment at lines 204-205 (`Scenario 2's race stays NOT PROVED ... the clause goes to a round beside`) now contradicts the second world (297-344) that proves the race. (3) Scenario 14's free half has no row that holds by its clause (co-final-product-478-C1-1). (4) Scenario 4's listing xfail is the stop under WR-proof-team-2-F2-5. Confirmed red at their own lines: the s02 race (327 under the row, 326 under my break), s07's claim push refused rewritten both times (993 under the row and under mine), s14's held half (1163), PT 6 (796) and PT 9 (1131).",
+    "proposed_fix": "Tests alone, in next/tests/team/test_proof_team_claims.py, rows in co_final_product_478_breaks.json. (a) Scenario 2's second clause: hold B's push in the pre-receive hook (team.remote.hold(..., seconds=6), wait_for(1)) while C's breaking closure commit lands by _hand_state_edit in the same W.at_once. Assert that B's push was retried and not refused, that B's `vsdd status --json` names the record path with C's commit (first 12 characters) and author 'Hand', and that B holds story.S-1.02. The test is red first under a row that drops the commit and author from the hand listing. If the product's status does not name them, stop for that clause and return the play for numbering. (b) The third clause: lay C's on-top commit while B's push is held. Assert that B's claim holds, that sync.remote_head is B's own pushed commit, and that the next sync's hand_edits name C's commit. (c) A world that cannot be reached is named NOT PROVED in the record, with the reason. (d) Correct the comment at 204-205. (e) The record lists every clause of the entry, proved (with its test) or NOT PROVED (with the reason), in the page's own words.",
+    "packages": [
+     "M5"
+    ]
+   },
+   {
+    "id": "widen-proof-team-2-r3-C1-3",
+    "severity": "minor",
+    "file": "next/tests/team/test_proof_team_claims.py",
+    "problem": "The fixer's reason for the first part holds: next/tests/team/test_proof_team_refs.py (test_s42_a_slow_sync_job, test_pt42_busy_inside_the_bound) is on no line of this round and is untouched. On the s14 side, the held-before assert is red under c478-s14-lock-renamed at 1163. The new not-held-after assert (line 1263) is red under no row at its own line: c478-s14-lock-leaked fails the test at 1150, in `_team`'s setup sync (sync_pending after 120 s).",
+    "proposed_fix": "(1) Left for the builder, the round that holds test_proof_team_refs.py: in test_s42_a_slow_sync_job and test_pt42_busy_inside_the_bound, assert W.sync_lock_held(team.a) after the wait, drop the timed_out and no-output pins, and correct s42's comment and test_pt42's docstring. Each change is red under a row of that round's own table. (2) The s14 free half: see co-final-product-478-C1-1.",
+    "packages": [
+     "M5"
+    ]
+   },
+   {
+    "id": "co-final-product-478-C1-1",
+    "severity": "major",
+    "file": "next/tests/unit/co_final_product_478_breaks.json",
+    "problem": "Caused by the fix. The why of row c478-s14-lock-leaked says that the not-held assert of test_s14_a_slow_remote, the clause's own line (1263), fails. It does not. The break starts a 180 s holder of sync.lock in every vsdd.state.sync.hold(), so the team's own setup sync leaves A's lock held and A's next sync never ends. Measured in an export of the mark: red at line 1150 (`team = _team(tmp_path)`) with HarnessError sync_pending, `a: vsdd sync stayed pending for 120 s` (204.8 s); the breaks tool's HELD in 204.96 s is the same failure. So the free half of the s14 clause is guarded by no row at its line, and the record tells it as measured. My narrower late-holder breaks went red at 1187 (the decide answered `sync: busy`), also before the clause.",
+    "proposed_fix": "In the round's own table only (proof_team_2_breaks.json untouched), replace the row with a break that leaves the team's setup and the case whole and keeps local/sync.lock held only after the sync job has ended. For example: a holder started by the sync job's worker at its end (vsdd.gates.jobs.worker_main), only for a job whose hold outlasted the fetch hold. The breaks tool must hold it, the test's output must show the failure at line 1263, and the row's why must name that line. If no break reaches 1263 without failing the case first, the record names the free half NOT PROVED with the reason and stops citing c478-s14-lock-leaked.",
+    "packages": [
+     "M5"
+    ]
+   },
+   {
+    "id": "co-final-product-478-C1-2",
+    "severity": "minor",
+    "file": "next/tests/team/test_proof_team_claims.py",
+    "problem": "Caused by the fix. s07's second world calls vsdd.state.claims.take twice in the pytest process (refused_while, lines 1009 and 1011) without zeroing claims._budget_until between the calls. The process-wide 30 s budget, never renewed (claims.py 992-1007), that the first take starts must also cover the second take's opening sync. Measured on the mark: the first take at 760064.05, the second at 760073.24, the deadline at 760094.06, so about 20.8 s are left. If the steps between the takes run about 21 s slower under load, the second take answers busy and the test is red for a reason that is not the clause. The landed precedent zeroes the budget before each take (test_proof_team_handoff.py; test_team_claims_hold.py:58,84, `a person's command on B: a fresh process`).",
+    "proposed_fix": "In refused_while, before the take, zero the budget as the precedent does: `from vsdd.state import claims as _claims; _claims._budget_until = 0.0`, with a comment that each of A's claims is a command of its own. No assertion moves. Then measure green, and measure c478-pt7-claim-rewritten-word still red at line 993.",
+    "packages": [
+     "M5"
+    ]
+   },
+   {
+    "id": "co-final-product-478-C1-3",
+    "severity": "minor",
+    "file": "rewrite/findings/outcomes/co-final-product-478.json",
+    "problem": "The round's record says three things that are not so. (a) Row c478-pt2-race-retry-gone takes the retry `out of sync.py`: the row's file is state/claims.py, the take's Step 4. (b) The change is `a pure hunk of additions; no landed line moved`: landed comment lines of s02 (185-191) and s07's docstring and comments (806-811, 844-848, 887-891) were rewritten. These are comments only, with no assertion among them. (c) The strict xfail turns XPASS when the product grows the behaviour: it cannot (WR-proof-team-2-F2-5).",
+    "proposed_fix": "Correct the three sentences when the round's record is next written. Name claims.py for the row, list the rewritten comment and docstring lines as such, and withdraw the XPASS sentence along with the ruling on the xfail.",
+    "packages": [
+     "M5"
+    ]
+   }
+  ],
+  "marks": {
+   "co-final-product-478-1": "d7dcec1afc32f157477c37cf675e08c0ff04eeaf"
+  },
+  "record_files": {
+   "outcomes": [
+    "co-final-product-478.json",
+    "co-final-product-478-confirm.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-co-final-product-478-confirm.json"
+   ]
+  }
+ }
+}
