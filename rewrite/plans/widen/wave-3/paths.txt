@@ -11217,3 +11217,6 @@ co-final-product-484  own  next/tests/unit/test_co_final_product_484_round.py
 co-final-product-484  own  next/tests/unit/co_final_product_484_breaks.json
 co-final-product-484  hunk next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py
 co-final-product-484  hunk next/tests/unit/test_team_delivery_deliver.py
+
+# co-final-product-481: the sources file its confirmer wrote (rewrite/findings/sources/extra-co-final-product-481-confirm.json) stands on no line of the unit (the unit tool's slip and scope are silent of it; paths-added.txt names the outcomes, the round's test file, its table and the hunk of the hand-off module). The levelled mark holds the file as the confirmer wrote it. A line for the add_paths call, the orchestrating session's to add or to leave (the form of U/.orch/co-final-product-474-join/path-line-owed-the-confirmers-sources.txt):
+co-final-product-481  own  rewrite/findings/sources/extra-co-final-product-481*.json
