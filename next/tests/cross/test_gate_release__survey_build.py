@@ -91,7 +91,7 @@ def test_verify_checkpoint_consumes_the_real_standing(tmp_path, monkeypatch):
     })
     real_verdict = verdicts_mod.verdict
     monkeypatch.setattr(verdicts_mod, "verdict",
-                        lambda project, subject, workflow="story", waivers_from="": {
+                        lambda project, subject, workflow="story", waivers_from="", cycle="": {
                             "perimeter": "release", "subject": subject,
                             "head": sbp.head_of(project), "passes": 1,
                             "rounds_used": 1, "outcome": "converged",

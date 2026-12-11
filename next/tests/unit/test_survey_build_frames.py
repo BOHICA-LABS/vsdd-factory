@@ -123,7 +123,7 @@ def test_verify_close_opens_release_decision(tmp_path, monkeypatch):
 
     sbp.stand_verdict(
         monkeypatch,
-        lambda project, subject, workflow="story": {
+        lambda project, subject, workflow="story", cycle="": {
             "perimeter": "release", "subject": subject,
             "head": sbp.head_of(root), "passes": 1,
             "rounds_used": 1, "outcome": "converged",
@@ -402,7 +402,7 @@ def test_verify_standard_route_closes_on_the_verdict_with_no_gate(
                         raising=False)
     sbp.stand_verdict(
         monkeypatch,
-        lambda project, subject, workflow="story": {
+        lambda project, subject, workflow="story", cycle="": {
             "perimeter": "release", "subject": subject,
             "head": head, "passes": 1, "rounds_used": 1,
             "outcome": "converged", "reason": "clean",
@@ -992,7 +992,7 @@ def test_the_verify_close_holds_on_a_verdict_at_another_head(
     other = "0" * 40
     sbp.stand_verdict(
         monkeypatch,
-        lambda project, subject, workflow="story": {
+        lambda project, subject, workflow="story", cycle="": {
             "perimeter": "release", "subject": subject,
             "head": other, "passes": 1,
             "rounds_used": 1, "outcome": "converged",
@@ -1630,7 +1630,7 @@ def test_verify_takes_an_open_hotfix_cycle_alone(tmp_path, monkeypatch):
 
     sbp.stand_verdict(
         monkeypatch,
-        lambda project, subject, workflow="story": {
+        lambda project, subject, workflow="story", cycle="": {
             "perimeter": "release", "subject": subject,
             "head": sbp.head_of(root), "passes": 1, "rounds_used": 1,
             "outcome": "converged", "reason": "clean",

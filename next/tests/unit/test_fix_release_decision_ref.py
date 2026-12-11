@@ -1107,10 +1107,10 @@ def test_the_wall_fails_closed_when_the_walled_set_cannot_be_read(
     head = sbp.head_of(root)
     real = verdicts.rebuilt
 
-    def faulted(project, subject, *, workflow="story"):
+    def faulted(project, subject, *, workflow="story", cycle=""):
         if workflow == "verify":
             raise StoreCorrupt("corrupt", "a step record does not parse")
-        return real(project, subject, workflow=workflow)
+        return real(project, subject, workflow=workflow, cycle=cycle)
 
     monkeypatch.setattr(verdicts, "rebuilt", faulted)
     finding = _finding(CAP_KEY, scope="system", category="code",
@@ -1149,11 +1149,11 @@ def test_a_fault_that_is_not_the_stores_is_not_taken_for_the_wall(
     real = verdicts.rebuilt
     fault = "the walled set's shape is not a list"
 
-    def faulted(project, subject, *, workflow="story"):
+    def faulted(project, subject, *, workflow="story", cycle=""):
         if workflow == "verify" and sys._getframe(1).f_code.co_name == \
                 "close_detail":
             raise TypeError(fault)
-        return real(project, subject, workflow=workflow)
+        return real(project, subject, workflow=workflow, cycle=cycle)
 
     monkeypatch.setattr(verdicts, "rebuilt", faulted)
     code, data, err = _close_with(root, monkeypatch, [_finding(GAP_KEY)],

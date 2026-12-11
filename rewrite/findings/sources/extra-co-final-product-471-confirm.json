@@ -1,0 +1,32 @@
+[
+  {
+    "id": "co-final-product-471-C1-1",
+    "origin": "co-final-product-471, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_co_final_product_471_round.py::test_the_earlier_pass_fallback_serves_the_unscoped_outcome",
+    "problem": "CAUSED BY THE FIX: the round's own new test is nondeterministic. It opens the product's loop-1 run (_open_run) and the loop-2 run (run_open) in the same second, and two runs begun in one second have no defined order (ORCH-993). Measured on the worktree, the test run alone through the queue was red in 3 of 8 runs, each time at line 239: the precondition _named_probe answered failed, no_result, rounds_used 2. It was also red in the round's set run. In a scratch export with time.sleep(1.1) before run_open, it was green in 8 of 8 runs. (2) Beside it, with the flake removed, a break of my own stays green in 4 of 4 runs: `chosen = loops[-1]` in place of the choice of the last loop-1 entry that holds an ok pass. So the test's world does not tell the predicate from its default. The row's break `if chosen is None and False:` is red at line 242 (\"'NoneType' object has no attribute 'get'\") whenever the precondition holds.",
+    "proposed_resolution": "In next/tests/unit/test_co_final_product_471_round.py::test_the_earlier_pass_fallback_serves_the_unscoped_outcome, put a whole second between _open_run and the run_open of run2 (time.sleep(1.1), as _open_hotfix_run does). Measure it by eight runs alone, all green. Then lay a loop-1 entry after the one with the ok pass that holds no ok pass, so that loops[-1] and the predicate choose differently. Add a row to next/tests/unit/co_final_product_471_breaks.json that replaces the predicate with `chosen = loops[-1]` and names the test.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-471-C1-2",
+    "origin": "co-final-product-471, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py::checkpoint_closure and ::close_detail",
+    "problem": "CLASS NOT CLOSED. Two more verdict reads of the same close in the verify survey name no cycle: checkpoint_closure's verdicts.summary(ctx.root, ctx.subject, workflow=\"verify\") (line 1210) and close_detail's verdicts.rebuilt(ctx.root, ctx.subject, workflow=\"verify\")[\"walled\"] (lines 1140-1141). This is caused in part by the fix: the close now reads one verdict and the closure stores another. Measured in a git-archive export of the mark, in the fixer's own red world (the product run with one clean pass and one round; the hotfix cycle and its run, opened a second later, with one clean pass). The close answers exit 0 and opens the release decision bound to the commit. But the closure's stored verdict is the one read without a cycle: outcome failed, passes 1, rounds_used 2. So verify._closed_verified_head(root, cycle) answers '' (the one-cycle world answers the commit), and the three loop readers do not see the verified close: the survey's beginning of a loop, the close's stand-down and the checkpoint's done. On the base the close and the closure both said failed. In the world where the other cycle's verify run has recorded its own measured round, so that its cycle holds a verify closure, both trees end with 'the verify checkpoint could not finish: verify. has closure records in c-1, hotfix-1'. That error is raised in checkpoint_closure's summary read, through verdicts._judged_loop and _closure_form called with no cycle (closure_find answers ambiguous_unit).",
+    "proposed_resolution": "In next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py, name the judged cycle in both reads: verdicts.summary(..., cycle=ctx.cycle) in checkpoint_closure and verdicts.rebuilt(..., cycle=ctx.cycle) in close_detail. The rider's stops kept these reads off round 471's lines, so the orchestrating session widens the lines first. Tests in the round's file: in the fixer's red world, closure_read(root, CYCLE, 'verify', '')['verdict']['outcome'] == 'converged' and verify._closed_verified_head(root, CYCLE) == the commit; in the world with the other cycle's closure, the close no longer ends with 'could not finish'. Add one breaks row per read, each putting its read back without the cycle.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-471-C1-3",
+    "origin": "co-final-product-471, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py::review_rounds",
+    "problem": "NOT CAUSED BY THIS ROUND; the same on the base c1097616 and on the mark. The release perimeter's real round source reads closure_find(project, \"verify\", subject) over the open cycles and names no cycle. Where another open cycle holds its own verify closure (its verify run recorded a measured round through gate_release.record_round), the read raises ambiguous_unit. verdicts._rounds_from_sources then records 'no measured rounds for release: verify. has closure records in c-1, hotfix-1', and even the judged cycle's scoped verdict answers failed (no_result). Measured with the real review_rounds and the real record_round in a git-archive export of the mark: the product close with one clean pass and its round, beside a hotfix cycle whose verify run holds one clean pass and its own round, cannot verify on either tree. The same holds with a blocking finding. Neither tree reaches a verdict-based answer.",
+    "proposed_resolution": "Give gates/gate_release.py::review_rounds the judged cycle as an optional keyword parameter `cycle`, the way verdicts._takes_cycle already serves the items sources. Have verdicts._rounds_from_sources pass it, so that the source reads closure_read(project, cycle, \"verify\", subject) where a cycle is named. Test: the product close beside a hotfix cycle whose verify run recorded a round under the hotfix cycle verifies with a clean pass and holds with a blocking one. Break: drop the cycle from the read.",
+    "packages": ["G6b", "G3"],
+    "on_slice_path": false
+  }
+]

@@ -144,8 +144,8 @@
   {
     "id": "c190-cross-standin-drops-keyword",
     "file": "next/tests/cross/test_gate_release__survey_build.py",
-    "old": "    real_verdict = verdicts_mod.verdict\n    monkeypatch.setattr(verdicts_mod, \"verdict\",\n                        lambda project, subject, workflow=\"story\", waivers_from=\"\": {",
-    "new": "    real_verdict = verdicts_mod.verdict\n    monkeypatch.setattr(verdicts_mod, \"verdict\",\n                        lambda project, subject, workflow=\"story\": {",
+    "old": "    real_verdict = verdicts_mod.verdict\n    monkeypatch.setattr(verdicts_mod, \"verdict\",\n                        lambda project, subject, workflow=\"story\", waivers_from=\"\", cycle=\"\": {",
+    "new": "    real_verdict = verdicts_mod.verdict\n    monkeypatch.setattr(verdicts_mod, \"verdict\",\n                        lambda project, subject, workflow=\"story\", cycle=\"\": {",
     "tests": [
       "tests/cross/test_gate_release__survey_build.py::test_verify_checkpoint_consumes_the_real_standing"
     ],

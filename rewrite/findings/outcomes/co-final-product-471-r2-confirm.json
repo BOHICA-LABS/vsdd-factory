@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-final-product-471-C1-3",
+    "outcome": "not-fixed",
+    "what_was_done": "The code is cured and measured right: on an export of refs/widen/co-final-product-471/last the kept cell c5 closes verified (exit 0, the closure converged, 1 pass, rounds_used 1 at the commit, _closed_verified_head the commit, the hotfix cycle's own read converged clean 1/1) and c6 holds (exit 1, 'the review verdict is failed (no_result): the cycle is not verified', status partial; on the base both read 'could not finish'); the three rows r2-round-source-reads-the-judged-closure, r2-round-source-handed-the-cycle and r2-hand-items-read-the-judged-closure hold by assertion, and four breaks of my own on the hand-over (_rounds_from_sources and _hand_source handed an empty cycle, review_items and _review_items_of dropping it) turn the c5 test red. STILL OPEN, a part of (P6) not built: the unit's test file holds no test of c6 (the two-closures world with the product pass's blocking finding: exit 1, failed (no_result), no packet, the closure open), and the c5 test (::test_the_release_round_source_reads_the_judged_cycles_closure) does not assert the closure's stored verdict (converged, 1 pass, rounds_used 1, head the commit) nor verify._closed_verified_head(root, CYCLE), which (P6) words. The record's '130 rows, 130 held' is untrue: run_breaks over the worktree's hand_commits_breaks.json reads 130 breaks, 129 held, 1 control_failed (hcw-wave-checked-filter: its runner key was dropped; returned as a stop, co-final-product-471-r2-C1-2).",
+    "where": "next/tests/unit/test_co_final_product_471_round.py"
+  }
+]

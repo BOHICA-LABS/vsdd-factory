@@ -536,7 +536,8 @@ def test_release_packet_reads_the_judged_cycles_runs_alone(
                                 "outcome": "resolved", "note": "delivered"}])
     head2 = sbp.head_of(root)
     # The hotfix cycle's own verify run, opened after the product's passes:
-    # its record stands beside theirs in the store, its round counted.
+    # its record stands beside theirs in the store, its round belongs to
+    # the hotfix cycle and is not handed to the product cycle's read.
     hotfix = sbp.open_hotfix(root)
     begun = locks.run_begin(
         root, scope=locks.lock_scope(root, branch="hotfix-test"),
@@ -545,13 +546,13 @@ def test_release_packet_reads_the_judged_cycles_runs_alone(
     hotfix_run = begun.get("run")
     hotfix_run_id = str(hotfix_run["id"] if isinstance(hotfix_run, dict)
                         else hotfix_run)
-    hotfix_head = sbp.head_of(root)
     _store_verify_pass(root, hotfix_run_id, "review-system", 1,
                        [_verify_finding("code:hotfix-only", "medium",
                                         "src/hotfix.py",
                                         title="The hotfix cycle's own finding")])
-    # The measured rounds of the release perimeter, the hotfix run's own
-    # among them: one staged list, each entry named by its run.
+    # The measured rounds of the release perimeter, the product cycle's
+    # own: one staged list, each entry named by its run — the hotfix run's
+    # round is not handed to the product cycle's read.
     from tests.unit import verdicts_rest_fixtures as vrf
 
     vrf.use_rounds(monkeypatch, [
@@ -559,9 +560,6 @@ def test_release_packet_reads_the_judged_cycles_runs_alone(
          "findings": [], "needs": {"security": False, "ui": False},
          "batches": 0, "holdout": {"seed": "", "contracts": {}}},
         {"run": run, "round": 2, "sha": head2, "passed": True,
-         "findings": [], "needs": {"security": False, "ui": False},
-         "batches": 0, "holdout": {"seed": "", "contracts": {}}},
-        {"run": hotfix_run_id, "round": 1, "sha": hotfix_head, "passed": True,
          "findings": [], "needs": {"security": False, "ui": False},
          "batches": 0, "holdout": {"seed": "", "contracts": {}}},
     ], workflow="release")
@@ -890,7 +888,6 @@ def test_release_packet_never_names_a_later_cycles_earlier_pass(
     hotfix_run = begun.get("run")
     hotfix_run_id = str(hotfix_run["id"] if isinstance(hotfix_run, dict)
                         else hotfix_run)
-    hotfix_head = sbp.head_of(root)
     _store_verify_pass(root, hotfix_run_id, "review-system", 1,
                        [_verify_finding("code:hotfix-only", "medium",
                                         "src/hotfix.py",
@@ -900,9 +897,7 @@ def test_release_packet_never_names_a_later_cycles_earlier_pass(
         {"run": one_run, "round": number, "sha": sha, "passed": True,
          "findings": [], "needs": {"security": False, "ui": False},
          "batches": 0, "holdout": {"seed": "", "contracts": {}}}
-        for one_run, number, sha in ((run, 1, head1), (run, 2, head2),
-                                     (hotfix_run_id, 1, hotfix_head),
-                                     (hotfix_run_id, 2, hotfix_head))
+        for one_run, number, sha in ((run, 1, head1), (run, 2, head2))
     ], workflow="release")
     verdicts_rest_fixtures.use_items(monkeypatch, [], perimeter="release")
     code, out, err = sbp.vsdd(root, "checkpoint", "verify", "--run", run,

@@ -1,0 +1,8 @@
+[
+  {
+    "id": "ORCH-2311",
+    "outcome": "not-fixed",
+    "what_was_done": "STOP (ruling (3) of the round's notes: a pin of another unit that the change turns red), not reported in the fixer's account. The cure, verdicts.verdict(..., workflow=\"verify\", cycle=ctx.cycle) in state/surveys/verify.py::close_rule, turns two landed tests of co-final-product-453 red. tests/unit/test_co_final_product_453_round.py::test_release_packet_reads_the_judged_cycles_runs_alone (line 571) and ::test_release_packet_never_names_a_later_cycles_earlier_pass (line 910) answer exit 1, 'the review verdict is failed (no_result): the cycle is not verified', where they assert exit 0. Measured three ways: both red in the round's set (3 failed, 1822 passed, 13 skipped); both red again when run alone through the queue on the worktree; both green in a git-archive export of refs/widen/co-final-product-471/last with the unscoped read put back. Cause, measured with verdicts.rebuilt in the 453 world. At the named cycle the store keeps the product run's loop (converged, clean, 2 passes). It then makes a second loop-1 entry from the hotfix run's stood-in round: that record is skipped with why 'cycle', and the entry's outcome is failed (no_result). The verdict is that last entry. Read without a cycle, the last entry is converged (clean). The rest of the fix holds. The fixer's red world is red without the cure and green with it. The one-cycle world answers the same on both trees: exit 0, the verified decision, and the closure's verdict converged.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py::close_rule; next/tests/unit/test_co_final_product_453_round.py (lines 571, 910)"
+  }
+]

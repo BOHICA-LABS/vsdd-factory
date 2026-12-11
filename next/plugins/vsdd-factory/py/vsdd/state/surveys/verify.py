@@ -407,7 +407,12 @@ def close_rule(ctx) -> bool:
                 lines.append(f"{stale} is out of date")
     else:
         try:
-            verdict = verdicts.verdict(ctx.root, ctx.subject, workflow="verify")
+            # ORCH-2311: the close's read names the judged cycle, that its
+            # verdict is the judged cycle's own and no other cycle's — where
+            # another cycle's later verify run stands in the store, the
+            # unscoped read took it, and the close's answer moved with it.
+            verdict = verdicts.verdict(ctx.root, ctx.subject, workflow="verify",
+                                       cycle=ctx.cycle)
         except (StoreError, ValueError) as exc:  # 5.1: named, never silent
             lines.append(f"the verdict cannot be read: {exc}")
         else:
@@ -918,13 +923,15 @@ def _earlier_pass_lines(ctx, unread: bool = False) -> list[str]:
 
     The earlier passes are read through the verdict store —
     :func:`verdicts.rebuilt` at the judged cycle, so the loop read is the
-    one the verdict closed (its last loop-1 entry) and each pass holds the
-    counted winners only: another cycle's run, a superseded attempt, a
-    record of another agent, a failed or blocked pass stand in no pass
-    (co-final-product-453-C1-1). Each pass's findings are judged with the
-    loop's own rule — :func:`convergence.judge` at the pass's perimeter and
-    waivers — and the advisory bucket alone is read: a finding the verdict
-    blocked or deferred, a spec gap included, is no advisory finding lost
+    one the verdict store judges at the judged cycle (the loop the verify
+    closure carries, 1 without one, by the store's own reading) and each
+    pass holds the counted winners only: another cycle's run, a superseded
+    attempt, a record of another agent, a failed or blocked pass stand in
+    no pass (co-final-product-453-C1-1). Each pass's findings are judged
+    with the loop's own rule — :func:`convergence.judge` at the pass's
+    perimeter and waivers — and the advisory bucket alone is read: a
+    finding the verdict blocked or deferred, a spec gap included, is no
+    advisory finding lost
     to a later pass's silence. A key a later pass raised again, and a key a
     later pass's claim check resolved or withdrew, print no line; a finding
     whose location a delivered fix story's changed files hold was handed to
@@ -954,14 +961,16 @@ def _earlier_pass_lines(ctx, unread: bool = False) -> list[str]:
         # the fault of the read is said by the packet's one line; nothing is
         # put into ctx.errors and no answer moves (ruling T1)
         return line
-    loops = [one for one in rebuilt_.get("loops") or [] if one.get("loop") == 1]
+    loops = [one for one in rebuilt_.get("loops") or []
+             if one.get("loop") == verdicts._judged_loop(root, "verify",
+                                                         ctx.cycle)]
     if not loops:
         return []
-    # The loop the close's verdict closed: the last loop-1 entry whose own
-    # verdict ended as the close's did. A measured round of a run the judged
-    # cycle's scope unread (another cycle's) stands as a loop of its own
-    # with no counted reviewer record; its verdict is no close and its
-    # passes hold no counted review.
+    # The judged loop's entries: the last one whose own verdict ended as
+    # the close's did. A measured round of a run the judged cycle's scope
+    # unread (another cycle's) stands as a loop of its own with no counted
+    # reviewer record; its verdict is no close and its passes hold no
+    # counted review.
     closing = ctx.measured.get("verdict")
     outcome = (str(closing.get("outcome", ""))
                if isinstance(closing, dict) else "")
@@ -1133,7 +1142,8 @@ def close_detail(ctx) -> dict:
     if unverified:
         try:
             walled = set(verdicts.rebuilt(ctx.root, ctx.subject,
-                                          workflow="verify")["walled"])
+                                          workflow="verify",
+                                          cycle=ctx.cycle)["walled"])
         except (StoreError, ValueError):
             # a store fault (ruling T3): the unread wall fails closed and
             # every key is walled; any other fault is the checkpoint's path
@@ -1202,7 +1212,8 @@ def checkpoint_closure(ctx) -> None:
         if proven is not None:
             record["proven"] = list(proven)
         if verdict is not None:
-            summary = verdicts.summary(ctx.root, ctx.subject, workflow="verify")
+            summary = verdicts.summary(ctx.root, ctx.subject, workflow="verify",
+                                       cycle=ctx.cycle)
             if summary is not None:  # no counted pass writes no null verdict
                 record["verdict"] = summary
                 loop = record.get("loop", 1)

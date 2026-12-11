@@ -1,0 +1,102 @@
+[
+ {
+  "id": "orch2311-the-close-names-the-judged-cycle",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "            verdict = verdicts.verdict(ctx.root, ctx.subject, workflow=\"verify\",\n                                       cycle=ctx.cycle)",
+  "new": "            verdict = verdicts.verdict(ctx.root, ctx.subject, workflow=\"verify\")",
+  "tests": [
+   "tests/unit/test_co_final_product_471_round.py::test_close_beside_a_later_clean_verify_run_reads_the_judged_cycle"
+  ],
+  "why": "The close's own read of the loop's verdict names no cycle again (ORCH-2311): beside a hotfix cycle whose later verify run holds one clean pass, the unscoped read's merged loop entry displaces the judged cycle's verdict and the product close holds 'failed (no_result)' although the judged cycle's own read converges clean — the close no longer verifies the cycle the person closed."
+ },
+ {
+  "id": "orch2311-earlier-pass-fallback-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "    if chosen is None:",
+  "new": "    if chosen is None and False:",
+  "tests": [
+   "tests/unit/test_co_final_product_471_round.py::test_the_earlier_pass_fallback_serves_the_unscoped_outcome"
+  ],
+  "why": "The fallback loop choice of _earlier_pass_lines (co-final-product-453-C2-1) taken out: in the world of the kept cell c8 - no stamp on the closure, so the judged loop is the first, the close's verdict the second run's converged group that names the outcome of no loop-1 entry - no entry matches the close's outcome, the packet's assembly raises, and the verified close that should list the first pass's advisory medium answers a fault instead."
+ },
+ {
+  "id": "r2-summary-read-names-the-judged-cycle",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "            summary = verdicts.summary(ctx.root, ctx.subject, workflow=\"verify\",\n                                       cycle=ctx.cycle)",
+  "new": "            summary = verdicts.summary(ctx.root, ctx.subject, workflow=\"verify\")",
+  "tests": [
+   "tests/unit/test_co_final_product_471_round.py::test_the_close_stores_the_judged_cycles_verdict"
+  ],
+  "why": "co-final-product-471-C1-2, the closure's stored verdict: the summary the close stores names no cycle again - in the round's red world the unscoped summary is the merged entry (failed, 1 pass, 2 rounds used at another head), the closure then stores it while the decision says verified, and _closed_verified_head answers nothing."
+ },
+ {
+  "id": "r2-round-source-reads-the-judged-closure",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+  "old": "    closure = (closure_read(project, cycle, \"verify\", subject) if cycle\n               else closure_find(project, \"verify\", subject))",
+  "new": "    closure = closure_find(project, \"verify\", subject)",
+  "tests": [
+   "tests/unit/test_co_final_product_471_round.py::test_the_release_round_source_reads_the_judged_cycles_closure"
+  ],
+  "why": "co-final-product-471-C1-3, the round source's read: gate_release.review_rounds finds the closure with no cycle named - beside a second open cycle's verify closure the read is ambiguous, the measured rounds are none, and the checkpoint answers 'could not finish' instead of judging each cycle by its own rounds."
+ },
+ {
+  "id": "r2-round-source-handed-the-cycle",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py",
+  "old": "        if _takes_cycle(function):\n            got = function(project, subject, cycle=cycle)\n        else:\n            got = function(project, subject)",
+  "new": "        got = function(project, subject)",
+  "tests": [
+   "tests/unit/test_co_final_product_471_round.py::test_the_release_round_source_reads_the_judged_cycles_closure"
+  ],
+  "why": "co-final-product-471-C1-3, the hand-over: verdicts._rounds_from_sources calls a source that takes the judged cycle without it - the source's own keyword is not enough, the read stays the one open cycle's, and the two-closures world ends in 'could not finish'."
+ },
+ {
+  "id": "r2-hand-items-read-the-judged-closure",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+  "old": "        closure = (closure_read(project, cycle, workflow, subject) if cycle\n                   else closure_find(project, workflow, subject))",
+  "new": "        closure = closure_find(project, workflow, subject)",
+  "tests": [
+   "tests/unit/test_co_final_product_471_round.py::test_the_release_round_source_reads_the_judged_cycles_closure"
+  ],
+  "why": "co-final-product-471-C1-3, the fourth read: handcommits._range_review_items finds the closure with no cycle named, so the hand items of the judged cycle read another cycle's closure - the verdict's problems then name 'no hand items for release: the verify's closure cannot be read' and the clean close answers failed (no_result)."
+ },
+ {
+  "id": "r2-earlier-passes-read-the-judged-loop",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "    loops = [one for one in rebuilt_.get(\"loops\") or []\n             if one.get(\"loop\") == verdicts._judged_loop(root, \"verify\",\n                                                         ctx.cycle)]",
+  "new": "    loops = [one for one in rebuilt_.get(\"loops\") or [] if one.get(\"loop\") == 1]",
+  "tests": [
+   "tests/unit/test_co_final_product_471_round.py::test_the_packet_lists_an_earlier_pass_of_the_judged_loop"
+  ],
+  "why": "ORCH-2414: the packet's block of the earlier passes reads loop 1 again - behind a second verification the judged loop is the closure's own loop, its entries replay without their rounds, and the packet holds no block where the tree before co-final-product-457 listed the judged loop's first pass's advisory findings."
+ },
+ {
+  "id": "r2-fallback-chooses-the-last-ok-pass",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "    if chosen is None:\n        chosen = next((one for one in reversed(loops)\n                       if any((one_pass.get(\"review\") or {}).get(\"ok\")\n                              for one_pass in (one.get(\"input\") or {}).get(\n                                  \"passes\") or [])), loops[-1])",
+  "new": "    if chosen is None:\n        chosen = loops[-1]",
+  "tests": [
+   "tests/unit/test_co_final_product_471_round.py::test_the_earlier_pass_fallback_serves_the_unscoped_outcome"
+  ],
+  "why": "co-final-product-471-C1-1: the fallback's predicate is not told from its default loops[-1] - in the world of the kept cell c8 a later loop-1 entry stands that holds no ok pass (the second run's round, with no counted record), so the default picks it and the packet's block is absent where the predicate chooses the first run's pass and lists its advisory medium, the close exiting 0 either way."
+ },
+ {
+  "id": "r2l-earlier-passes-loop-read-names-the-judged-cycle",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "verdicts._judged_loop(root, \"verify\",\n                                                         ctx.cycle)",
+  "new": "verdicts._judged_loop(root, \"verify\", \"\")",
+  "tests": [
+   "tests/unit/test_co_final_product_471_round.py::test_the_packet_lists_the_judged_loops_earlier_pass_beside_a_second_cycle"
+  ],
+  "why": "ORCH-2414 beside a second cycle (co-final-product-471-r2-C1-4): the cycle is taken out of the read of the block of earlier passes - verdicts._judged_loop is asked with no cycle. With one cycle open the unscoped read finds the same closure and no test of one cycle notices; beside a hotfix cycle that holds a verify closure of its own the unscoped read meets two closures, the store's fault answers loop 1, and behind the product cycle's second verification the block reads the first loop again: the close still verifies, exit 0, and the packet holds no block where the judged loop's first pass raised two advisory mediums."
+ },
+ {
+  "id": "r2l-summary-read-in-the-two-closures-blocking-close",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "            summary = verdicts.summary(ctx.root, ctx.subject, workflow=\"verify\",\n                                       cycle=ctx.cycle)",
+  "new": "            summary = verdicts.summary(ctx.root, ctx.subject, workflow=\"verify\",\n                                       cycle=\"\")",
+  "tests": [
+   "tests/unit/test_co_final_product_471_round.py::test_the_two_closures_close_holds_on_a_blocking_finding_of_its_cycle"
+  ],
+  "why": "co-final-product-471-C1-3, the kept cell c6: the summary read of the closing checkpoint is asked with no cycle (the read of the row r2-summary-read-names-the-judged-cycle, which the red world's test holds by the stored verdict; this row names the two-closures blocking close alone). Measured: in the two-closures world where the product pass leaves a blocking finding, the close that must hold on the judged cycle's own verdict - exit 1, 'the review verdict is failed (no_result): the cycle is not verified' - then answers 'the verify checkpoint could not finish: verify. has closure records in c-1, hotfix-1': the cycle is held either way, but by a fault and not by its own blocking finding."
+ }
+]

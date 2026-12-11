@@ -813,15 +813,19 @@ def _rebuild(classified, *, subject, cap, waived, acs, changed, row=None, rounds
     }
 
 
-def _hand_source(project, workflow: str, subject: str, row: str = ""):
+def _hand_source(project, workflow: str, subject: str, row: str = "",
+                 cycle: str = ""):
     """The hand items of one pass at its head (T-ITEMS, plan
     widen/wave-6/hand-commits.md 3.4): ``HC.review_items`` for this
     perimeter, answered once per head and remembered — the pass loop asks
     for the same head twice when a verdict is re-read. The row the closure
     serves rides on the callable: it is the row the ``no hand items``
     problem line names (3.4's ``<row>``, the perimeter, never the
-    workflow). At a hub no member's items are presented (T-ITEMS'
-    ``unmeasured`` cell, HC-6): the callable answers ``([], "")``."""
+    workflow). ``cycle`` names the cycle the verdict judges: a source that
+    takes it is handed it by keyword (``_takes_cycle``) and reads the
+    judged cycle's own closure (co-final-product-471-C1-3). At a hub no
+    member's items are presented (T-ITEMS' ``unmeasured`` cell, HC-6): the
+    callable answers ``([], "")``."""
     from .handcommits import at_hub
     from .store import root_of
 
@@ -836,7 +840,12 @@ def _hand_source(project, workflow: str, subject: str, row: str = ""):
 
         key = str(head or "")
         if key not in items_by_head:
-            items_by_head[key] = hc_review_items(project, workflow, subject, key)
+            if _takes_cycle(hc_review_items):
+                items_by_head[key] = hc_review_items(
+                    project, workflow, subject, key, cycle=cycle)
+            else:
+                items_by_head[key] = hc_review_items(
+                    project, workflow, subject, key)
         return items_by_head[key]
 
     items_by_head: dict = {}
@@ -1310,13 +1319,19 @@ def _no_rounds(workflow: str, why: str) -> str:
     return f"no measured rounds for {_row_of(workflow).name}: {why}"
 
 
-def _rounds_from_sources(project, workflow: str, subject: str):
+def _rounds_from_sources(project, workflow: str, subject: str,
+                         cycle: str = ""):
     """The measured rounds of a measured row, read through
     :data:`ROUND_SOURCES` (N1); ``(rounds, problems)``. A source that is
     missing, raises or answers ``None``, and a round that lacks a key of the
     promise, is ``None`` with the why — the passes cannot be measured. The
     table is keyed by the row's name, not by the workflow: the release row
-    serves both ``verify`` and ``multi``."""
+    serves both ``verify`` and ``multi``. ``cycle`` names the cycle the
+    verdict judges: a source that takes it is handed it by keyword
+    (``_takes_cycle``, as ``_items_from_sources`` serves the items sources)
+    and reads the judged cycle's own closure; a source written to the
+    two-parameter call keeps it, and with no cycle named every call is the
+    one open cycle's read."""
     source = ROUND_SOURCES.get(_row_of(workflow).name)
     if source is None:
         return None, [_no_rounds(workflow, "no source")]
@@ -1324,7 +1339,10 @@ def _rounds_from_sources(project, workflow: str, subject: str):
     try:
         module = importlib.import_module(module_name)
         function = getattr(module, function_name)
-        got = function(project, subject)
+        if _takes_cycle(function):
+            got = function(project, subject, cycle=cycle)
+        else:
+            got = function(project, subject)
     except Exception as exc:  # noqa: BLE001 — the broad except of 5.1
         return None, [_no_rounds(workflow, str(exc))]
     if got is None:
@@ -1694,7 +1712,8 @@ def _compute(project, subject: str, workflow: str = "story",
             classified["skipped"], cycle_skipped, kept_at)
     root = root_of(project)
     if row.measured:
-        rounds, round_problems = _rounds_from_sources(project, workflow, subject)
+        rounds, round_problems = _rounds_from_sources(project, workflow, subject,
+                                                      cycle)
     else:
         rounds, round_problems = None, []
     if not classified["reviews"] and not (row.measured and rounds):
@@ -1742,7 +1761,8 @@ def _compute(project, subject: str, workflow: str = "story",
         holdout=_holdout_thresholds(root),
         extra=_flag_extra(project, subject) if row.name == "story" else None,
         given=_rounds_given(project, subject),
-        hand=_hand_source(project, workflow, subject, row=row.name),
+        hand=_hand_source(project, workflow, subject, row=row.name,
+                          cycle=cycle),
         loop=loop,
     )
     rebuilt_["problems"] = (
@@ -1806,7 +1826,8 @@ def rebuilt(project, subject: str, *, workflow: str = "story",
     classified = _classify(_records(project, subject, workflow), subject, **_row_kwargs(workflow))
     problems: list = []
     if _row_of(workflow).measured:
-        _rounds, round_problems = _rounds_from_sources(project, workflow, subject)
+        _rounds, round_problems = _rounds_from_sources(project, workflow, subject,
+                                                       cycle)
         problems.extend(round_problems)
     return {
         "verdict": computed,

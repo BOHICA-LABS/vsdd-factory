@@ -1,0 +1,42 @@
+[
+  {
+    "id": "co-final-product-471-r2-C1-4",
+    "origin": "co-final-product-471-r2, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py::_earlier_pass_lines; next/tests/unit/test_co_final_product_471_round.py",
+    "problem": "No test holds the judged cycle that ORCH-2414's cure hands the loop reader. In _earlier_pass_lines, the break verdicts._judged_loop(root, \"verify\", \"\") (the cycle dropped) turns no test red. That holds for the unit's file (8 passed) and for the line's 16 unit files on an export of the last mark (433 passed). The block's one test, ::test_the_packet_lists_an_earlier_pass_of_the_judged_loop, has one cycle open, and there the unscoped read finds the same closure. With a second cycle's verify closure beside it, the unscoped read meets two closures and _judged_loop answers 1 on the StoreError. The block then reads loop 1 again, and ORCH-2414's loss comes back behind a second verification beside a hotfix. The code as built passes ctx.cycle and is right; only the test is missing. No kept cell holds that world, and none was laid. Fix caused: no; the gap came with the new condition.",
+    "proposed_resolution": "The orchestrating session rules a world for it: the c2-of-470 world of the 457 builders, with a hotfix cycle opened and its verify round recorded under the hotfix cycle by gate_release.record_round before the product's close. Add a test in next/tests/unit/test_co_final_product_471_round.py that asserts the two mediums of the judged loop's first pass under 'found in an earlier pass and not raised again:'. Add a row to co_final_product_471_breaks.json that drops ctx.cycle from the _judged_loop call, held by that test by assertion.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-471-r2-C1-5",
+    "origin": "co-final-product-471-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py::rebuilt",
+    "problem": "No test holds the hand-over that (P3) rules in rebuilt's fallback, the call _rounds_from_sources(project, workflow, subject, cycle). With the cycle dropped from that call, the unit's file (8 passed) and the line's 16 unit files (433 passed) stay green on an export of the last mark. The call is reached on the empty path (no counted record and no round). There, beside a second cycle's verify closure, the unscoped round read puts 'no measured rounds for release: verify. has closure records in ...' into rebuilt's problems, where the judged cycle's own read puts none.",
+    "proposed_resolution": "Add a test in next/tests/unit/test_co_final_product_471_round.py that asks verdicts.rebuilt(root, '', workflow='verify', cycle=CYCLE) on the empty path beside a second verify closure and asserts that no problem holds 'has closure records in'. The world needs the session's word, as no kept cell stands on the empty path. Add a row to the unit's table that drops the cycle from that call, held by the test by assertion. Otherwise the session records the branch as untested.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-471-r2-C1-6",
+    "origin": "co-final-product-471-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/co_final_product_471_breaks.json (row r2-detail-read-names-the-judged-cycle); next/tests/unit/test_co_final_product_471_round.py (module docstring)",
+    "problem": "Two texts of the unit's own files say something other than what was measured. (1) The `why` of the row r2-detail-read-names-the-judged-cycle says 'on the two-closures store the read faults, the wall fails closed, every key renders under its walled key'. Under the break the read does not fault: the line 'the earlier review passes could not be read' is absent, so the test's first assertion holds. The product's finding renders as 'walled:ea9f06b2bb22' because the hotfix cycle's walled finding of the same key enters the unscoped walled set; the test's own docstring says this. (2) The module docstring says the fallback is 'reachable after the cure through a judged loop that is not the first'. The fallback test now stands in the cell c8, whose judged loop is the first.",
+    "proposed_resolution": "Reword the row's `why` to the measured mechanism: the other cycle's walled key enters the unscoped walled set, and the judged cycle's own finding renders under its walled key. Reword the module docstring to name the c8 world. Both follow the session's ruling on the stop co-final-product-471-r2-C1-3.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-471-r2-C1-7",
+    "origin": "co-final-product-471-r2, confirmation",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/co-final-product-471-r2.json",
+    "problem": "The pass's outcome record does not do what the ruling's THE RECORDS asks. It names no sentence of the unit's earlier records that is untrue of the tree behind the pass. Examples in co-final-product-471.json, entry ORCH-2311: the fallback 'reachable after the cure through a judged loop that is not the first', and 'two rows ... (2 held of 2)'. It also does not say where the rider of the pages waits. It does not report the change to next/tests/unit/co_final_product_190_breaks.json, or the rewrite of next/tests/unit/hand_commits_breaks.json beyond its three rows. Its co-final-product-471-C1-3 entry says '130 rows, 130 held'; the measure is 129 held and 1 control failed.",
+    "proposed_resolution": "The orchestrating session's record of the pass carries the missing items: the untrue sentences named, the rider's path (U/.orch/co-final-product-471-join/r2/for-leftovers/), the two unreported table changes, and the breaks figure 129 held / 1 control failed. No earlier record is edited.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

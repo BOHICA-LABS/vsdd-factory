@@ -306,7 +306,7 @@ def entry(root, commit: str, *, evidence: str = "", git_at=None) -> dict:
 
 
 def review_items(project, workflow: str, subject: str,
-                 head: str) -> tuple:
+                 head: str, cycle: str = "") -> tuple:
     """The items a verdict of ``workflow`` must account for (3.4): the
     ``(items | None, why)`` pair part 2's ``_compute`` reads. ``story``:
     the closure's ``hand_commits`` that ``head`` holds; ``wave``: the
@@ -315,23 +315,26 @@ def review_items(project, workflow: str, subject: str,
     0 adds the one item :data:`MORE`. ``None``: the listing is neither
     ``listed`` nor ``off``, or an entry has no commit id. A fault of the
     records or of the configuration is ``(None, why)`` (5.1); it never
-    raises."""
+    raises. ``cycle`` names the cycle the verdict judges
+    (co-final-product-471-C1-3): at a named cycle the closure read is that
+    cycle's own; with none named it is the one open cycle's."""
     project = root_of(project)
     workflow = str(workflow)
     head = str(head or "")
     try:
-        return _review_items_of(project, workflow, subject, head)
+        return _review_items_of(project, workflow, subject, head, cycle)
     except _EDGES as exc:
         return None, str(exc)
 
 
-def _review_items_of(project, workflow: str, subject: str, head: str) -> tuple:
+def _review_items_of(project, workflow: str, subject: str, head: str,
+                     cycle: str = "") -> tuple:
     """The measurement :func:`review_items` guards."""
     if workflow not in PRESENTED:
         return [], ""
     if workflow == "story":
         return _story_review_items(project, subject, head)
-    return _range_review_items(project, workflow, subject, head)
+    return _range_review_items(project, workflow, subject, head, cycle)
 
 
 def unit_items(root, cycle: str, story: str, head: str, *,
@@ -1411,14 +1414,20 @@ def _read_entry(one, index: int, story: str) -> tuple:
     return commit, str(one.get("author", "") or ""), ""
 
 
-def _range_review_items(project, workflow: str, subject: str, head: str) -> tuple:
-    """The items of a wave's or the cycle's listing (3.4)."""
+def _range_review_items(project, workflow: str, subject: str, head: str,
+                        cycle: str = "") -> tuple:
+    """The items of a wave's or the cycle's listing (3.4). ``cycle`` names
+    the cycle the verdict judges: at a named cycle the closure read is that
+    cycle's own (``closure_read``, as the release gate's round source reads
+    it), so a verify closure of another open cycle stands not in the way;
+    with none named the read is the one open cycle's, as it always was."""
     from ..config import load
-    from .cycles import closure_find, cycle_read
+    from .cycles import closure_find, closure_read, cycle_read
     from .store import DecisionRefused, StoreCorrupt
 
     try:
-        closure = closure_find(project, workflow, subject)
+        closure = (closure_read(project, cycle, workflow, subject) if cycle
+                   else closure_find(project, workflow, subject))
     except (StoreCorrupt, DecisionRefused) as exc:
         return None, f"the {workflow}'s closure cannot be read: {exc}"
     cycle = str(closure.get("cycle", "")) if closure else ""

@@ -1634,10 +1634,16 @@ def _proven(scope, statuses: dict) -> list:
     return [one[0] for one in props] if props else []
 
 
-def review_rounds(project, subject: str) -> list:
+def review_rounds(project, subject: str, cycle: str = "") -> list:
     """The release perimeter's measured rounds (Q1), in number order, as
     ``verdicts-rest``'s ``ROUND_SOURCES["release"]`` reads them. ``[]``
     without the closure; what ``closure_find`` raises leaves it.
+
+    ``cycle`` names the cycle the verdict judges (co-final-product-471-C1-3):
+    at a named cycle the closure read is that cycle's own
+    (``closure_read``), so that a verify closure of another open cycle
+    stands not in the way of the judged cycle's rounds; with none named the
+    read is the one open cycle's, as it always was.
 
     The rounds of the loop the closure judges alone (ORCH-1364): the
     closure's ``loop`` — the verification the survey is running now — and
@@ -1645,9 +1651,10 @@ def review_rounds(project, subject: str) -> list:
     loop's, as every closure written before the loop was carried is; a
     closure without a ``loop`` key is judged at loop 1 and reads whole, as
     it always did."""
-    from ..state.cycles import closure_find
+    from ..state.cycles import closure_find, closure_read
 
-    closure = closure_find(project, "verify", subject)
+    closure = (closure_read(project, cycle, "verify", subject) if cycle
+               else closure_find(project, "verify", subject))
     if closure is None:
         return []
     stages = closure.get("stages") or {}

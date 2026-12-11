@@ -355,8 +355,8 @@
  {
   "id": "hc-edge-of-review-items",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
-  "old": "    try:\n        return _review_items_of(project, workflow, subject, head)\n    except _EDGES as exc:\n        return None, str(exc)",
-  "new": "    return _review_items_of(project, workflow, subject, head)",
+  "old": "    try:\n        return _review_items_of(project, workflow, subject, head, cycle)\n    except _EDGES as exc:\n        return None, str(exc)",
+  "new": "    return _review_items_of(project, workflow, subject, head, cycle)",
   "tests": [
    "tests/unit/test_hand_commits_list.py::test_edges_of_review_items[ConfigError]"
   ],
@@ -589,7 +589,7 @@
  {
   "id": "hc3-no-hand-kwarg",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py",
-  "old": "        given=_rounds_given(project, subject),\n        hand=_hand_source(project, workflow, subject, row=row.name),\n        loop=loop,\n    )",
+  "old": "        given=_rounds_given(project, subject),\n        hand=_hand_source(project, workflow, subject, row=row.name,\n                          cycle=cycle),\n        loop=loop,\n    )",
   "new": "        given=_rounds_given(project, subject),\n        loop=loop,\n    )",
   "tests": [
    "tests/unit/test_hand_commits_items.py::test_verdict_item_open_not_checkable_and_absent",
@@ -843,7 +843,7 @@
  {
   "id": "hc3-row-kwarg-gone",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py",
-  "old": "        hand=_hand_source(project, workflow, subject, row=row.name),",
+  "old": "        hand=_hand_source(project, workflow, subject, row=row.name,\n                          cycle=cycle),",
   "new": "        hand=_hand_source(project, workflow, subject),",
   "tests": [
    "tests/unit/test_hand_commits_items.py::test_compute_release_row_names_the_row_in_the_problem"
