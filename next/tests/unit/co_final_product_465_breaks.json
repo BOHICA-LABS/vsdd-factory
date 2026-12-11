@@ -1,0 +1,178 @@
+[
+  {
+    "id": "orch2356-advisory-not-handed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/newfix.py",
+    "old": "                    repo=member, **({\"advisory\": tuple(ride)} if ride else {}),",
+    "new": "                    repo=member,",
+    "tests": [
+      "tests/unit/test_co_final_product_465_round.py::test_the_advisory_findings_stand_under_their_own_heading"
+    ],
+    "why": "The advisory list taken out of the serve's hand to fix_units (the rider's BREAK): the fix story's body carries no advisory heading, so a round with blocking and advisory findings hands the advisory ones to nobody again."
+  },
+  {
+    "id": "orch2356-advisory-never-read",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/newfix.py",
+    "old": "        advisory = _hand_over(list(rebuilt[\"verdict\"].get(\"advisory\") or ()),\n                              set(rebuilt.get(\"walled\") or ()))",
+    "new": "        advisory = []",
+    "tests": [
+      "tests/unit/test_co_final_product_465_round.py::test_the_advisory_findings_stand_under_their_own_heading"
+    ],
+    "why": "The advisory source taken out of the rebuilt verdict's read: no advisory finding of the round reaches a story's body, and the hand-over the convergence page promises is silent again."
+  },
+  {
+    "id": "orch2356-heading-emission-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/fixstories.py",
+    "old": "    lines.extend(_advisory_block(ride, unlisted))\n    return \"\\n\".join(lines)",
+    "new": "    return \"\\n\".join(lines)",
+    "tests": [
+      "tests/unit/test_co_final_product_465_round.py::test_the_advisory_findings_stand_under_their_own_heading",
+      "tests/unit/test_co_final_product_465_round.py::test_a_wave_lists_the_rounds_advisories"
+    ],
+    "why": "The advisory block taken out of the story's body at the last step of the render: the acceptance criteria stand alone and the heading `Advisory, fix where cheap` is written nowhere, at the verify and at a wave."
+  },
+  {
+    "id": "orch2356-walled-reduction-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/newfix.py",
+    "old": "        if str(one.get(\"key\", \"\")) in walled:",
+    "new": "        if False and str(one.get(\"key\", \"\")) in walled:",
+    "tests": [
+      "tests/unit/test_co_final_product_465_round.py::test_the_walled_advisory_prints_its_walled_key"
+    ],
+    "why": "The wall's reduction taken out of the hand-over (a row measured red that prints a walled finding's title): the walled advisory finding rides to the body with its own key, title and holdout path, which topics/walled-findings.md and the packet's one judgment refuse."
+  },
+  {
+    "id": "orch2356-handed-over-read-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/fixstories.py",
+    "old": "    listed = _not_handed_yet(root, cycle, advisory)",
+    "new": "    listed = list(advisory)",
+    "tests": [
+      "tests/unit/test_co_final_product_465_round.py::test_a_second_rounds_story_does_not_list_them_again"
+    ],
+    "why": "The read of the judged cycle's earlier stories taken out: the hand-over happens at every serving, and the second round's fix story lists the advisory findings the first round's story carried already."
+  },
+  {
+    "id": "cfp465-serve-default-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/newfix.py",
+    "old": "           advisory: list = (), *, maintain: bool = False) -> tuple:",
+    "new": "           advisory: list, *, maintain: bool = False) -> tuple:",
+    "tests": [
+      "tests/unit/test_co_final_product_465_round.py::test_serve_keeps_the_bases_advisory_default"
+    ],
+    "why": "The base's arity taken out of _serve's signature: the row's own test reads the signature and asserts that `advisory` keeps its default, and under the break that assertion fails -- while the landed callers of the line die at the call with `TypeError: _serve() missing 1 required positional argument: 'advisory'`, as the round's own mark read."
+  },
+  {
+    "id": "cfp465-fix-units-keyword-always",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/newfix.py",
+    "old": "                    repo=member, **({\"advisory\": tuple(ride)} if ride else {}),",
+    "new": "                    repo=member, advisory=tuple(ride),",
+    "tests": [
+      "tests/unit/test_co_final_product_465_round.py::test_serve_calls_fix_units_with_the_bases_keywords"
+    ],
+    "why": "The advisory keyword handed to fix_units even where nothing rides: the row's own test stands a recorder into fix_units in the landed wave world with no advisory finding and asserts the base's seven keywords and no other, and under the break the call carries `advisory` too and that assertion fails -- while the landed caller of the line dies with `fix_units() got an unexpected keyword argument 'advisory'`."
+  },
+  {
+    "id": "cfp465-sources-three-values",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/newfix.py",
+    "old": "    findings, advisory, lines = _sourced(root, record, mode)\n    return findings, lines",
+    "new": "    return _sourced(root, record, mode)",
+    "tests": [
+      "tests/unit/test_co_final_product_465_round.py::test_sources_answers_the_bases_pair"
+    ],
+    "why": "The base's pair taken out of _sources' answer: the row's own test calls _sources in the landed wave world and asserts the count of the answer before the values are taken apart, and under the break three values are answered and that assertion fails -- while the landed readers of the line die with `ValueError: too many values to unpack (expected 2, got 3)`, as the round's own mark read."
+  },
+  {
+    "id": "cfp465-line-reduction-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/fixstories.py",
+    "old": "        return any(pattern.search(text) for pattern in forbid)",
+    "new": "        return False",
+    "tests": [
+      "tests/unit/test_co_final_product_465_round.py::test_an_advisory_title_citing_a_file_serves_the_blocking_story",
+      "tests/unit/test_co_final_product_465_round.py::test_a_wave_serves_an_advisory_title_citing_a_file"
+    ],
+    "why": "The line reduction taken out (a line the story kind's own checks would refuse no longer written as the key and severity alone): the advisory title's file:line citation rides into the body, the write-time check refuses the whole story with the forbidden pattern, and the fallback then serves the story without the block -- no heading, no reduced line."
+  },
+  {
+    "id": "cfp465-block-bound-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/fixstories.py",
+    "old": "    low, high = 0, len(ride) - 1",
+    "new": "    low, high = len(ride), 0",
+    "tests": [
+      "tests/unit/test_co_final_product_465_round.py::test_ninety_long_advisories_serve_under_the_cap",
+      "tests/unit/test_co_final_product_465_round.py::test_a_wave_carries_ninety_long_advisories_under_the_cap"
+    ],
+    "why": "The block's bound to the kind's own size cap taken out: no opening run of the block's lines is sought, the whole block rides, the kind's own cap is crossed (would be 18,465 bytes; the cap is 16,000), and the story is refused where the base serves it -- the row's two tests end in the assertions that the story is served, at the verify in the command's refusal line read behind `assert code == 0 and answer.get(\"ok\")`, at a wave at `assert answer[\"ok\"]`."
+  },
+  {
+    "id": "cfp465-single-writer-fallback-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/fixstories.py",
+    "old": "        text = _fitted(root, rel, text, findings, lambda: (\n            _frontmatter(ident, title, cycle, criticality, source, kind, repo)\n            + _body(origin, group, findings, kind)))\n        problems = check_text(rel, text, config=_config_of(root), references=root)",
+    "new": "        problems = check_text(rel, text, config=_config_of(root), references=root)",
+    "tests": [
+      "tests/unit/test_co_final_product_465_round.py::test_the_story_stands_without_the_block_when_even_the_reduced_line_is_refused"
+    ],
+    "why": "The fallback taken out of the single clone's writer: where the kind's own write-time check refuses the text with the block, the text is asked as it stands, the blocking finding's story is refused, and the command answers exit 1 where the base serves one."
+  },
+  {
+    "id": "cfp465-team-writer-fallback-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/fixstories.py",
+    "old": "        text = _fitted(root, rel, text, findings, lambda: (\n            _frontmatter(ident, title, cycle, criticality, source, kind, repo)\n            + _body(origin, group, findings, kind)))\n        return rel, text.encode(\"utf-8\")",
+    "new": "        return rel, text.encode(\"utf-8\")",
+    "tests": [
+      "tests/unit/test_co_final_product_465_round.py::test_the_team_writer_serves_the_refused_line_without_the_block"
+    ],
+    "why": "The fallback taken out of the team clone's writer, whose check stands behind the render in state/minting.py: the mint is refused for the body the kind's own check cannot take, and the team clone serves no fix story where the single clone's writer serves one."
+  },
+  {
+    "id": "cfp465-answer-count-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/fixstories.py",
+    "old": "                lines.append(\n                    f\"Advisory findings of the round not listed in {ident}: \"\n                    f\"{unlisted}; they stand in the review's own record\")",
+    "new": "                pass",
+    "tests": [
+      "tests/unit/test_co_final_product_465_round.py::test_ninety_long_advisories_serve_under_the_cap",
+      "tests/unit/test_co_final_product_465_round.py::test_a_wave_carries_ninety_long_advisories_under_the_cap"
+    ],
+    "why": "The count taken out of the command's answer: advisory findings stand unlisted and nobody is told -- the story's block names them in its last line alone, and the answer's one line with the story's id and the count is said nowhere."
+  },
+  {
+    "id": "cfp465-judged-cycle-filter-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/fixstories.py",
+    "old": "        if str(meta.get(\"cycle\", \"\")) != cycle:\n            continue  # an earlier cycle's story is another loop's",
+    "new": "        if False:\n            continue  # an earlier cycle's story is another loop's",
+    "tests": [
+      "tests/unit/test_co_final_product_465_round.py::test_an_earlier_cycles_story_hands_nothing_over"
+    ],
+    "why": "The judged-cycle filter of _handed_over taken out: an advisory finding an earlier cycle's fix story listed is read as handed over in the judged cycle's loop too, and the judged cycle's story lists no advisory finding an earlier cycle's story carried."
+  },
+  {
+    "id": "cfp465-group-copies-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/fixstories.py",
+    "old": "        findings = [dict(one) for one in groups[group] or ()]",
+    "new": "        findings = list(groups[group] or ())",
+    "tests": [
+      "tests/unit/test_co_final_product_465_round.py::test_fix_units_leaves_the_callers_records_untouched",
+      "tests/unit/test_co_final_product_465_round.py::test_the_contracts_answer_holds_only_its_schema_keys"
+    ],
+    "why": "The copies taken out of fix_units' serving: the group is served on the caller's own dicts again, the private fields the hand-over stamps (`_advisory`, `_advisory_unlisted`, `_advisory_written`) are laid into them, and the row's two tests fail by their assertions -- the caller's records unequal to what it handed, and the contracts gate's printed answer carrying a key of no schema -- where the cure leaves every caller's record as it was given."
+  },
+  {
+    "id": "cfp465-reduced-line-not-handed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/fixstories.py",
+    "old": "            if section and \"(\" in line:",
+    "new": "            if section and \": \" in line:",
+    "tests": [
+      "tests/unit/test_co_final_product_465_round.py::test_a_key_and_severity_line_counts_as_handed_over"
+    ],
+    "why": "A line of key and severity alone ceasing to count as a hand-over: under the break the reduced line `code:msg-prefix (medium)` holds no colon-and-blank, the second round's story lists the finding again that an earlier story of the cycle carried, and the row's own test fails at its assertion that the second story lists no code:msg-prefix -- where the ruled reading lists every line of the section that holds an opening parenthesis."
+  },
+  {
+    "id": "cfp465-longest-run-one-short",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/fixstories.py",
+    "old": "        return put(ride[:low])",
+    "new": "        return put(ride[:low - 1])",
+    "tests": [
+      "tests/unit/test_co_final_product_465_round.py::test_ninety_long_advisories_serve_under_the_cap",
+      "tests/unit/test_co_final_product_465_round.py::test_a_wave_carries_ninety_long_advisories_under_the_cap"
+    ],
+    "why": "The run answered one line shorter than the longest the search found: the story is served under the cap and its counts agree, but a finding that fits is left unlisted, and the row's two tests fail at their assertion that the listed run is the longest that fits -- the line of the first unlisted finding, as _advisory_line gives it, added to the story's text with its newline stays within the story kind's own cap."
+  }
+]

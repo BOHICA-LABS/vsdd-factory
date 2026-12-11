@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-465-r3-C1-1",
+    "origin": "co-final-product-465-r3, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/fixstories.py::_fitted (the statement `return put(ride[:low])` that (P3)(b) left, line 518 on the mark 104ed7c9); next/tests/unit/test_co_final_product_465_round.py::test_ninety_long_advisories_serve_under_the_cap and ::test_a_wave_carries_ninety_long_advisories_under_the_cap",
+    "problem": "The confirmer broke the one statement (P3)(b) left in ::_fitted in two ways of its own, in a git-archive export of refs/widen/co-final-product-465/last (104ed7c9), and neither break turns a test red: `return put(ride[:low])` -> `return again()` (the found run is not laid again, so the search's last `put` stands) and -> `return put(ride[:low - 1])` (one line fewer than the longest run that fits). Each leaves both (W2) tests green (2 passed each, through the queue). Why: in the (W2) world the binary search probes 45, 67, 78 (refused), 72, 75, 76, 77 and ends on a clean probe at 77, so laying the run again changes nothing there. Neither (W2) test asserts that the listed run is the longest that fits: they assert listed + unlisted == 90, the cap, no key twice and the answer's count line, and a shorter run meets all of them. The ruling keeps `put(ride[:low])` because the search's last put may have laid another run. No test holds that reason, and the pass's outcome record does not name it among the conditions held by no test. Not on the path of ordinary use: the code is right by reading, and no answer in the kept worlds moves (the fifteen kept cells equal `since` in every field).",
+    "proposed_resolution": "Tests and words only; no statement of the product moves. (1) In both (W2) tests, hold the run's maximality without pinning a count: the line of the first unlisted finding (as ::_advisory_line gives it), added to the story's text with its newline, would cross registry().kinds[\"story\"].max_bytes, or check_text refuses the text with that one more line. Add the row `return put(ride[:low])` -> `return put(ride[:low - 1])` to next/tests/unit/co_final_product_465_breaks.json, naming the two tests, and measure it red by assertion through run_breaks.py. (2) The re-lay condition (`return again()`) needs a world whose search ends on a refused probe, for example the (W2) world with another number of findings, so that the longest fitting run is reached after a refused last probe. (N2) does not hold such a world. Name it in the outcome record and in the owner's entry as held by no test, with that world, beside the four conditions of (P3)(d), unless the orchestrating session rules the world.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-465-r3-C1-2",
+    "origin": "co-final-product-465-r3, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/fixstories.py::fix_units (the docstring's last paragraph, lines 65 to 70 on the mark, and the comment at the laying of the hand-over, lines 82 to 85)",
+    "problem": "The pass's new words make a never-happens claim twice with no test named beside it: the docstring says \"no private field reaches a record a caller handed in\" and the comment at the laying says \"no private field reaches a caller's record\". The launch notes' standing rule (since 00:24 on 2026-12-09, ORCH-1955) says such a comment is held by a test named beside it, or is not written. The claim is true of the mark, and tests hold it: the confirmer's own breaks (copies taken only where an advisory list rides; the caller's original dicts handed to the writer) and the table's row cfp465-group-copies-out each turn ::test_fix_units_leaves_the_callers_records_untouched and ::test_the_contracts_answer_holds_only_its_schema_keys red by assertion. But the text does not name those tests, as this module's other such claims do (::_handed_over, ::_advisory_block).",
+    "proposed_resolution": "Words only: name tests/unit/test_co_final_product_465_round.py::test_fix_units_leaves_the_callers_records_untouched and ::test_the_contracts_answer_holds_only_its_schema_keys beside the claim, in the docstring of ::fix_units and in the comment at the laying. No statement moves. No row's `old` is anchored on those lines: cfp465-group-copies-out is anchored on the copy statement, line 78. Every row anchored on the module still stands exactly once, which rows_on_the_files.py confirms (32 rows).",
+    "packages": ["G7"],
+    "on_slice_path": false
+  }
+]

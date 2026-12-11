@@ -68,7 +68,7 @@ def new_fix(root, *, run_id: str, wave: str = "", verify: bool = False,
 
     origin = _origin(mode, wave, round_number)
     try:
-        findings, lines = _sources(root, record, mode)
+        findings, advisory, lines = _sourced(root, record, mode)
     except (StoreRefused, StoreCorrupt) as exc:
         return _failed(result, str(exc))
     # A source that cannot be read refuses the whole command, also when the
@@ -99,7 +99,7 @@ def new_fix(root, *, run_id: str, wave: str = "", verify: bool = False,
 
     try:
         units, served_lines, at_limit = _serve(root, cycle, run_id, origin, findings,
-                                               maintain=maintain)
+                                               advisory, maintain=maintain)
     except (StoreRefused, StoreCorrupt) as exc:
         return _failed(result, str(exc))
     lines.extend(served_lines)
@@ -142,11 +142,24 @@ def _origin(mode: str, wave: str, round_number: int) -> str:
 
 
 def _sources(root, record: dict, mode: str) -> tuple[list, list]:
+    """The blocking findings of the run and the lines of its unreadable
+    sources (D9), the base's pair and the base's arity: a caller that reads
+    two values is answered as on the base. The advisory list reaches
+    :func:`new_fix` beside them, by :func:`_sourced`, the pass's own
+    function; a walled finding of it reduced by :func:`_hand_over`."""
+    findings, advisory, lines = _sourced(root, record, mode)
+    return findings, lines
+
+
+def _sourced(root, record: dict, mode: str) -> tuple[list, list, list]:
     """The findings of the run (D9): for ``wave`` and ``verify``, the
-    blocking findings of the unit's rebuilt verdict, its ``problems`` making
-    the sources unreadable; for ``maintain``, the ``fixable`` findings of the
-    run's last done step records with valid sweep-data, then of the measured
-    sweeps. Answers ``(findings, lines)``; a line names a source that cannot
+    blocking and the advisory findings of the unit's rebuilt verdict, its
+    ``problems`` making the sources unreadable; for ``maintain``, the
+    ``fixable`` findings of the run's last done step records with valid
+    sweep-data, then of the measured sweeps, and no advisory list. The
+    advisory list is the hand-over the story's body carries (ORCH-2356),
+    a walled finding of it reduced by :func:`_hand_over`. Answers
+    ``(findings, advisory, lines)``; a line names a source that cannot
     be read."""
     from ..state import verdicts
 
@@ -155,13 +168,39 @@ def _sources(root, record: dict, mode: str) -> tuple[list, list]:
         rebuilt = verdicts.rebuilt(root, str(record.get("subject", "")), workflow=mode)
         if rebuilt.get("problems"):
             lines.extend(f"the verdict cannot be read: {one}" for one in rebuilt["problems"])
-            return [], lines
-        return list(rebuilt["verdict"].get("blocking") or ()), lines
+            return [], [], lines
+        advisory = _hand_over(list(rebuilt["verdict"].get("advisory") or ()),
+                              set(rebuilt.get("walled") or ()))
+        return list(rebuilt["verdict"].get("blocking") or ()), advisory, lines
     findings = _step_findings(root, str(record.get("id", "")))
     measured, lines = _measured(root, str(record.get("id", "")))
     keys = {str(one.get("key", "")) for one in findings}
     findings.extend(one for one in measured if str(one.get("key", "")) not in keys)
-    return findings, lines
+    return findings, [], lines
+
+
+def _hand_over(advisory: list, walled: set) -> list:
+    """The advisory findings as a story's body may carry them (ORCH-2356): a
+    walled one reduced to its walled key and severity, the finding's nothing
+    of its own riding beside them -- the one reduction
+    :func:`verdicts.public_verdict` makes, named by no second reader here
+    (tests/unit/test_co_final_product_465_round.py::
+    test_the_walled_advisory_prints_its_walled_key)."""
+    from ..state import verdicts
+
+    ride = []
+    for one in advisory:
+        if not isinstance(one, dict):
+            continue
+        if str(one.get("key", "")) in walled:
+            ride.append({
+                "key": verdicts.walled_key(str(one.get("key", ""))),
+                "severity": str(one.get("severity", "") or ""),
+                "walled": True,
+            })
+            continue
+        ride.append(one)
+    return ride
 
 
 def _step_findings(root, run_id: str) -> list:
@@ -221,7 +260,7 @@ def _sweep_data():
 
 
 def _serve(root, cycle: str, run_id: str, origin: str, findings: list,
-           *, maintain: bool = False) -> tuple:
+           advisory: list = (), *, maintain: bool = False) -> tuple:
     """One story a finding (D9): the kinds in the ``[[story-kind]]`` row
     order, each kind's findings ordered severity, then key, each handed to
     ``fix_units`` alone, its severity the story's criticality. A finding
@@ -230,7 +269,16 @@ def _serve(root, cycle: str, run_id: str, origin: str, findings: list,
     counts only the stories it writes newly against
     ``maintain.fixes_per_run`` less the ones this run admitted (D9,
     WR-delivery-governed-7): a story found again is served always, so the
-    relay never loses the admitted stories."""
+    relay never loses the admitted stories. ``advisory`` rides beside every
+    story served here (ORCH-2356): the round's advisory findings, ordered
+    severity, then key, as the blocking ones are, for the story's body to
+    list under a heading of its own -- :func:`fixstories.fix_units` reads
+    the judged cycle's earlier stories and lists a finding no story lists
+    yet. The default keeps the base's arity and the base's answer: called
+    with the base's five positional arguments and no ``advisory``, no
+    advisory finding rides, and :func:`fixstories.fix_units` is called as
+    the base calls it, with no ``advisory`` keyword. No advisory finding is
+    served a story of its own."""
     from ..gates import fixstories
     from ..state.cycles import closures_list
     from ..state.store import StoreRefused
@@ -239,6 +287,11 @@ def _serve(root, cycle: str, run_id: str, origin: str, findings: list,
     lines: list = []
     ordered = sorted(
         findings,
+        key=lambda one: (_SEVERITY_RANK.get(str(one.get("severity", "")), 4),
+                         str(one.get("key", ""))),
+    )
+    ride = sorted(
+        advisory,
         key=lambda one: (_SEVERITY_RANK.get(str(one.get("severity", "")), 4),
                          str(one.get("key", ""))),
     )
@@ -279,7 +332,7 @@ def _serve(root, cycle: str, run_id: str, origin: str, findings: list,
                     root, cycle=cycle, run=run_id, origin=origin,
                     groups={key: [finding]},
                     criticality=str(finding.get("severity", "")), kind=kind,
-                    repo=member,
+                    repo=member, **({"advisory": tuple(ride)} if ride else {}),
                 )
             except StoreRefused as exc:
                 lines.append(str(exc))
