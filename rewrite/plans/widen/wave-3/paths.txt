@@ -10944,3 +10944,6 @@ co-final-product-467  hunk rewrite/spec/rules/read-walls.md
 co-final-product-467  hunk next/tests/unit/test_co_final_product_449_round.py
 co-final-product-467  hunk next/tests/unit/co_final_product_449_breaks.json
 co-final-product-467  hunk next/tests/unit/fix_orch_2333_stored_form_mark_breaks.json
+
+# co-final-product-463, its levelling behind the red batch of 17:41 on 2026-12-10: the landed lint's list of reasoned broad handlers takes the unit's one guard (by the orchestrating session's word).
+co-final-product-463  hunk next/tests/unit/test_survey_plan_lint.py
