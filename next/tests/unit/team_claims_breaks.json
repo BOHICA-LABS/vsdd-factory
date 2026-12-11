@@ -746,5 +746,38 @@
    "tests/unit/test_team_claims_store.py::test_guard_standing_decision_of_a_held_story_written"
   ],
   "why": "ORCH-924: the pass-over takes a decision's record alone for the unit-held story scope too — the narrowing dropped, a standing packet of a held story is written by a clone that does not hold the story, and the story's settled decision is opened again at the store's own door (the packet first, then the record; the holder's approved decision reads open after the syncs)."
+ },
+ {
+  "id": "c464-r2-delivered-guard-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py",
+  "old": "    if not team_on(ctx.root):\n        return\n    if position(ctx.root, ctx.cycle, ctx.subject) != \"delivered\":\n        return\n    if state_of(ctx.root, ctx.cycle, ctx.subject) == \"here\":\n        return\n",
+  "new": "    return\n",
+  "tests": [
+   "tests/unit/test_team_claims_survey.py::test_sv_delivered_story_a_stale_clone_starts_nothing"
+  ],
+  "runner": "pytest",
+  "why": "The guard of the cure (ORCH-2348, P1) is taken out of the frame: the story survey of a delivered story answers as the base answers again — a run id of its own, the claim published on the remote, a lock entry and the `factory: work claims` commit — and the test of the clause of the team proof's scenario 6 fails."
+ },
+ {
+  "id": "tc-c464-done-key-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py",
+  "old": "        fields={\"units\": units(ctx), \"done\": done,\n                \"next\": route_next(ctx.root)},\n",
+  "new": "        fields={\"units\": units(ctx),\n                \"next\": route_next(ctx.root)},\n",
+  "tests": [
+   "tests/unit/test_team_claims_survey.py::test_sv_delivered_story_a_stale_clone_starts_nothing"
+  ],
+  "runner": "pytest",
+  "why": "The delivered guard's checked end answers the closure's done stages' sorted names under the key done (co-final-product-464-r2-C1-1): the key dropped, the answer carries no done and the clause's test fails naming it."
+ },
+ {
+  "id": "tc-c464-next-route-empty",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py",
+  "old": "        fields={\"units\": units(ctx), \"done\": done,\n                \"next\": route_next(ctx.root)},\n",
+  "new": "        fields={\"units\": units(ctx), \"done\": done,\n                \"next\": {\"kind\": \"\", \"command\": \"\", \"args\": {}}},\n",
+  "tests": [
+   "tests/unit/test_team_claims_survey.py::test_sv_delivered_story_a_stale_clone_starts_nothing"
+  ],
+  "runner": "pytest",
+  "why": "The delivered guard's checked end answers the route read for the world under the key next (co-final-product-464-r2-C1-1): the empty route in its place, the shipped story script relays a next no step answers and the clause's test fails naming it."
  }
 ]

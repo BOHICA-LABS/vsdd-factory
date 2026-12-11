@@ -1,0 +1,90 @@
+[
+ {
+  "id": "c464-r2-team-condition-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py",
+  "old": "    if not team_on(ctx.root):\n        return\n",
+  "new": "    if False and not team_on(ctx.root):\n        return\n",
+  "tests": [
+   "tests/unit/test_co_final_product_464_round.py::test_team_off_the_delivered_story_without_a_run_of_its_own"
+  ],
+  "runner": "pytest",
+  "why": "The guard's first condition is team use on (ORCH-2348, P3): taken out, the guard fires with team use off too — in the cell where the first condition alone decides (team use off, the story delivered, no story run of this clone on the subject, so the run's readings come up empty-handed) the survey answers the checked end where the base answers exit 0, ok true, a run id of its own."
+ },
+ {
+  "id": "c464-r2-claim-condition-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py",
+  "old": "    if state_of(ctx.root, ctx.cycle, ctx.subject) == \"here\":\n        return\n",
+  "new": "    if False and state_of(ctx.root, ctx.cycle, ctx.subject) == \"here\":\n        return\n",
+  "tests": [
+   "tests/unit/test_co_final_product_464_round.py::test_the_claim_alone_decides_under_a_live_wave_run"
+  ],
+  "runner": "pytest",
+  "why": "The guard holds only where the story's claim is not this clone's (ORCH-2348, P4 c): the cell in which the claim alone decides — the claim this clone's under a live run of another workflow, no story run of this clone on the subject, the story delivered — is answered the checked end where the base answers a new story run with the claim standing (the live holder's own cell is held by the run's reading behind the cure, so it no longer turns red here)."
+ },
+ {
+  "id": "c464-r3-run-reading-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py",
+  "old": "    if any(run.get(\"ended\", \"\") == \"\" for run in own_runs):\n        return\n",
+  "new": "    if False:\n        return\n",
+  "tests": [
+   "tests/unit/test_co_final_product_464_round.py::test_the_holder_with_a_stale_lock_takes_its_run_over"
+  ],
+  "runner": "pytest",
+  "why": "The guard's third condition reads this clone's own story run on the subject (ORCH-2348, P1 b): the unended run's reading taken out, the holder whose lock entry has gone stale is answered the checked end where the base takes its run over and answers a new run."
+ },
+ {
+  "id": "c464-r3-closure-reading-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py",
+  "old": "    ended_runs = [run for run in own_runs if run.get(\"ended\", \"\") != \"\"]\n    if ended_runs and closure.get(\"state\", \"\") != \"closed\":\n        return\n",
+  "new": "    if False:\n        return\n",
+  "tests": [
+   "tests/unit/test_co_final_product_464_round.py::test_the_holder_behind_a_lock_freed_by_hand"
+  ],
+  "runner": "pytest",
+  "why": "The third condition's unclosed-closure reading (ORCH-2348, P1 c): taken out, the holder whose lock was freed by hand — which ends the run as a checkpoint does — is answered the checked end where the base answers a new run."
+ },
+ {
+  "id": "c464-r3-closure-reading-any-run",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py",
+  "old": "    ended_runs = [run for run in own_runs if run.get(\"ended\", \"\") != \"\"]\n    if ended_runs and closure.get(\"state\", \"\") != \"closed\":\n        return\n",
+  "new": "    if own_runs:\n        return\n",
+  "tests": [
+   "tests/unit/test_co_final_product_464_round.py::test_the_run_closed_by_its_checkpoint_starts_nothing"
+  ],
+  "runner": "pytest",
+  "why": "The unclosed-closure reading widened to any run of this clone, ended or not (ORCH-2348, P1 c): the run its own checkpoint closed — closure closed, claim released — would go the base's road again and a delivered story would be started for a second time."
+ },
+ {
+  "id": "c464-r3-run-reading-subject-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py",
+  "old": "    own_runs = runs_list(ctx.root, workflow=\"story\", subject=ctx.subject)\n",
+  "new": "    own_runs = runs_list(ctx.root, workflow=\"story\")\n",
+  "tests": [
+   "tests/unit/test_co_final_product_464_round.py::test_the_stale_clone_with_a_story_run_on_another_story_starts_nothing"
+  ],
+  "runner": "pytest",
+  "why": "The run reading names the subject (ORCH-2348, P1 b and c; the confirmer's co-final-product-464-r3-C1-1): the subject's filter dropped, a stale clone that holds a story run of its own on another story is answered the base's road — a new story run and the claim on a delivered story — where it must be answered the checked end: the finding's own defect for a clone that has worked any other story."
+ },
+ {
+  "id": "c464-r3-run-reading-workflow-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py",
+  "old": "    own_runs = runs_list(ctx.root, workflow=\"story\", subject=ctx.subject)\n",
+  "new": "    own_runs = runs_list(ctx.root, subject=ctx.subject)\n",
+  "tests": [
+   "tests/unit/test_co_final_product_464_round.py::test_the_stale_clone_with_a_wave_run_on_the_subject_starts_nothing"
+  ],
+  "runner": "pytest",
+  "why": "The run reading names the workflow story (ORCH-2348, P1 b and c; the confirmer's co-final-product-464-r3-C1-1): the workflow's filter dropped, a stale clone that holds a wave run of its own on the subject is answered the base's road — a new story run and the claim on a delivered story — where it must be answered the checked end."
+ },
+ {
+  "id": "c464-r2-position-condition-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py",
+  "old": "    if position(ctx.root, ctx.cycle, ctx.subject) != \"delivered\":\n        return\n",
+  "new": "    if False and position(ctx.root, ctx.cycle, ctx.subject) != \"delivered\":\n        return\n",
+  "tests": [
+   "tests/unit/test_co_final_product_464_round.py::test_the_descoped_story_answers_as_the_base_on_a_fast_route"
+  ],
+  "runner": "pytest",
+  "why": "The guard reads the delivered position alone (ORCH-2348, P2): taken out, the guard fires on the fast route's descoped story too, whose taking-out stands at the head of begin behind the hook, and the survey answers the delivered sentence where the base answers the decision's descope."
+ }
+]

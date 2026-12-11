@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-464-C1-1",
+  "origin": "co-final-product-464, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_464_round.py",
+  "problem": "The round's pytest line (launch record, checks_pytest and confirm_checks_pytest) names next/tests/unit/test_co_final_product_464_round.py, a file on this round's own lines ('own' in wave-3/paths.txt). The file does not stand at the fixer's return, so the line as given ends at once. Run through the queue from the worktree's next/, it printed 'ERROR: file or directory not found: tests/unit/test_co_final_product_464_round.py' and 'no tests ran in 0.00s', exit 4. Ruling (3) of the round's notes says every path the line names must stand at the return. The measure-only term of the same notes forbids the pass to write any product or test line, so the measure pass could not meet both: the notes contradict each other. The round's own table next/tests/unit/co_final_product_464_breaks.json does not stand either. The rest of the line, run without that path, passed: 1880 passed, 14 skipped.",
+  "proposed_resolution": "Either the orchestrating session drops tests/unit/test_co_final_product_464_round.py from the pytest line of a measure-only pass, or the ruled build pass for ORCH-2348 creates the file. If way (a) is ruled, that file or the rider's tests/unit/test_team_claims_survey.py holds a test for the story survey of a delivered story with team use on: no story.<id> claim is taken, nothing is pushed to the state branch, and the answer carries no run id. A row in tests/unit/team_claims_breaks.json (or co_final_product_464_breaks.json) then reverts the guard in row_team_claims.py::_wants and turns that test red. The line then names only paths that stand at the return.",
+  "packages": ["M2"],
+  "on_slice_path": false
+ }
+]

@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-464-r2-C1-1",
+  "origin": "co-final-product-464-r2, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_team_claims_survey.py",
+  "problem": "No test of the unit holds the answer keys done and next of the delivered guard's checked end (story.py::survey_flush, the Stop's fields; (P1)(c) requires 'done and next equal to the base's answer'). Measured in a scratch export of refs/widen/co-final-product-464/last with two breaks of my own: M1 drops `\"done\": done` from the fields, and M2 puts the empty route {kind '', command '', args {}} in place of route_next(ctx.root). Under each, tests/unit/test_team_claims_survey.py, test_co_final_product_464_round.py, test_survey.py and test_story_resume_row.py read 48 passed. The clause's world is the served pair with the landed builder, which writes merged_sha alone, so done is [] on the base and on the mark; even an equality there could not see a dropped done. At the join, done is held only by the team proof's tests/team/test_proof_team_claims.py::test_s06_a_stale_clone, another unit's file (it passes on the mark export); next is held by nothing. The shipped story script relays the survey's next to the person on this blocked end (workflows/story.js, the branch `(!s.ok || unmet.length) && !s.run_id`: `next: s.next`). The guard also reads route_next behind the opening sync, while the base's answer carries the route read at the marker step ahead of it (story.py::_marker_step). Every kept world measured answers {workflow wave} on both trees.",
+  "proposed_resolution": "In tests/unit/test_team_claims_survey.py::test_sv_delivered_story_a_stale_clone_starts_nothing, or in a cell of tests/unit/test_co_final_product_464_round.py: give the delivered story done stage entries through the landed builder's closure_update (record['stages'] = {'deliver': {'state': 'done'}, 'implement': {'state': 'done'}}). Assert data['done'] equal to their sorted names. Assert data['next'] equal to the route the same world answers before the survey (vsdd.state.route.next_step on the origin: {kind workflow, command wave, args {}}). Add two rows to tests/unit/team_claims_breaks.json, M1 (drop `\"done\": done` from the Stop's fields) and M2 (the empty route in place of route_next(ctx.root)), each held red by the breaks tool.",
+  "packages": ["M2"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-464-r2-C1-2",
+  "origin": "co-final-product-464-r2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py",
+  "problem": "survey_flush's docstring states two roads the code does not take. (a) `a clone whose own unclosed run still holds the claim answers here and goes the base's road whole: the run entered again or taken over`: on the taken-over road the hook is reached after the opening full sync has already released the claim (ORCH-2348's stop, measured), so the guard fires. (b) `A descoped story is out of the window: its position is not delivered, and its answer stays the waits step's`: on a fast route the waits step returns, and the answer is survey_begin's taking-out behind the hook. The round's own test_the_descoped_story_answers_as_the_base_on_a_fast_route says so.",
+  "proposed_resolution": "Reword survey_flush's docstring. For (b): the descoped story's answer stays the waits step's on a standard cycle and survey_begin's taking-out on a fast route. For (a): word it as the orchestrating session's ruling on ORCH-2348's stop settles the holder's road; until then, 'while its run's lock is live'. No code line changes.",
+  "packages": ["M2"],
+  "on_slice_path": false
+ }
+]

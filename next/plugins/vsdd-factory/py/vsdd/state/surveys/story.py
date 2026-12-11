@@ -72,6 +72,70 @@ def survey_request(ctx) -> None:
     another unit can ride before the cycle is picked."""
 
 
+def survey_flush(ctx) -> None:
+    """The delivered story's guard, read here — behind the built-in opening
+    flush and ahead of ``begin``, so the run's admission and its claim row
+    are never reached for such a story (ORCH-2348). It fires on three
+    conditions, each read before the next: team use is on
+    (:func:`vsdd.state.claims.team_on`); the story's position is
+    ``delivered`` (:func:`vsdd.state.story_unit.position`); and, third, the
+    holder's road — the survey goes the base's road whole (the run entered
+    again or taken over, the delivery's re-attach, the checkpoint that
+    releases the claim) while any of these holds, and takes the checked
+    end only when none does: (a) the story's claim is this clone's
+    (:func:`vsdd.state.claims.state_of` answers ``here`` — its ``none``
+    answers team use off, which the first condition already removed, and
+    its ``free`` and ``elsewhere`` leave the road undecided by the claim);
+    (b) a story run of this clone on the subject has not ended
+    (:func:`vsdd.state.runs.runs_list` with the workflow ``story`` and the
+    subject, the record the run enters again or takes over): the lock live
+    or stale; (c) a story run of this clone on the subject has ended and
+    the story's closure is not closed — a lock freed by hand ends the run
+    as a checkpoint ends it, and only the closure tells the two apart
+    (:func:`vsdd.state.checkpoint.apply_assessment` closes the closure of
+    a delivered story at the checkpoint, a release does not). The guard
+    reads the run records where they lie, under ``.factory/local``; the
+    claim and the closure are tracked state, which the opening sync can
+    have moved. The survey then ends as the
+    frame's other checked ends ahead of the run do — ok false, exit 1, an
+    empty run id, nothing written — with the sentence a person meets, and
+    with the unit at the delivered position, the closure's done stages and
+    the route answered as the base's survey of a delivered story answers
+    them. A descoped story is out of the window: its position is not
+    ``delivered``, and its answer stays the waits step's on a standard
+    cycle and ``survey_begin``'s taking-out, behind this hook, on a fast
+    route."""
+    from ..claims import state_of, team_on
+    from ..cycles import closure_read
+    from ..runs import runs_list
+    from ..story_unit import position
+    from .steps import route_next
+
+    if not team_on(ctx.root):
+        return
+    if position(ctx.root, ctx.cycle, ctx.subject) != "delivered":
+        return
+    if state_of(ctx.root, ctx.cycle, ctx.subject) == "here":
+        return
+    own_runs = runs_list(ctx.root, workflow="story", subject=ctx.subject)
+    if any(run.get("ended", "") == "" for run in own_runs):
+        return
+    closure = closure_read(ctx.root, ctx.cycle, "story", ctx.subject) or {}
+    ended_runs = [run for run in own_runs if run.get("ended", "") != ""]
+    if ended_runs and closure.get("state", "") != "closed":
+        return
+    stages = closure.get("stages") or {}
+    done = sorted(
+        name for name, entry in stages.items()
+        if isinstance(entry, dict) and entry.get("state", "") == "done"
+    )
+    raise Stop(
+        f"story {ctx.subject} is delivered: nothing is started for it",
+        fields={"units": units(ctx), "done": done,
+                "next": route_next(ctx.root)},
+    )
+
+
 def survey_begin(ctx) -> None:
     """The story's admission, after ``run_begin`` took the lock (D1): a
     story in the open wave is admitted by the plan — the closure's

@@ -1168,3 +1168,73 @@ def test_sv_held_refusal_raises_the_take_error_alone(tmp_path):
     assert error.endswith("a person runs: vsdd claim take cycle --cycle "
                           + CYCLE), error
     assert error.count("vsdd claim take cycle --cycle") == 1, error
+
+
+def _bare_log_subjects(ns) -> list:
+    """The subjects of the bare's state branch, newest first."""
+    import subprocess
+
+    out = subprocess.run(
+        ["git", "-C", str(ns.bare), "log", "--format=%s", "factory-artifacts"],
+        capture_output=True, text=True, check=True).stdout
+    return [line for line in out.splitlines() if line]
+
+
+def test_sv_delivered_story_a_stale_clone_starts_nothing(tmp_path):
+    # the clause of the team proof's scenario 6 (ORCH-2348): A checkpoints
+    # a delivered story; B, which has not fetched since, surveys and
+    # starts nothing for it. On the landed served pair, with the landed
+    # builder of a delivered story, the pair's roles as its landed rows
+    # hold them: the pair's one caller marker is the origin's, so the
+    # clone's story stands delivered by the builder alone and the clone's
+    # state is pushed (the sync), and the origin, which has not fetched
+    # since, is the stale clone of the clause. Behind the stale clone's
+    # survey the remote holds no claim of the story, the answer carries no
+    # run id, the surveying clone holds no lock entry, and nothing of the
+    # survey beyond its opening was pushed: the remote's log gains no
+    # commit `factory: work claims` behind the survey. The survey answers
+    # the delivered position — and its checked end's answer keys (the
+    # confirmer's co-final-product-464-r2-C1-1): done, the closure's done
+    # stages' sorted names, and next, the route the same world answers
+    # before the survey.
+    from vsdd.state.cycles import closure_update
+    from vsdd.state.locks import lock_entries
+    from vsdd.state.worktrees import remove_story
+
+    ns = _served(tmp_path)
+
+    def _delivered(record):
+        record.setdefault("delivery", {}).update({"merged_sha": "a" * 40})
+        record["stages"] = {"deliver": {"state": "done"},
+                            "implement": {"state": "done"}}
+
+    closure_update(ns.clone, CYCLE, "story", PROJECT_STORY, _delivered)
+    remove_story(ns.clone, PROJECT_STORY)
+    from vsdd.state.surveys.steps import route_next
+    from vsdd.state.sync import sync as run_sync
+
+    pushed = run_sync(ns.clone, "sync")
+    assert pushed["ok"] is True, pushed["error"]
+    route_before = route_next(ns.origin)
+    work_claims_before = sum(
+        1 for subject in _bare_log_subjects(ns) if "work claims" in subject)
+    # the stale origin surveys the delivered story
+    code, data, err = _survey(ns, "survey", "story", "--subject",
+                              PROJECT_STORY, "--json")
+    assert code == 1, (code, err, data)
+    assert data["ok"] is False, data
+    assert data["error"] == (
+        f"story {PROJECT_STORY} is delivered: nothing is started for it"
+    ), data
+    assert data["run_id"] == "", data
+    assert [unit["position"] for unit in data["units"]] == ["delivered"], data
+    assert data["done"] == ["deliver", "implement"], data
+    assert data["next"] == route_before, (data["next"], route_before)
+    claims_on_bare = _claims_on_bare(ns)
+    assert [path for path in claims_on_bare
+            if PROJECT_STORY in path] == [], claims_on_bare
+    assert lock_entries(ns.origin) == [], lock_entries(ns.origin)
+    work_claims_after = sum(
+        1 for subject in _bare_log_subjects(ns) if "work claims" in subject)
+    assert work_claims_after == work_claims_before, (
+        work_claims_before, work_claims_after, _bare_log_subjects(ns))
