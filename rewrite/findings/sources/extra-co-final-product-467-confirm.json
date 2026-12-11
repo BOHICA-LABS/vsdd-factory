@@ -1,0 +1,32 @@
+[
+ {
+  "id": "co-final-product-467-C1-3",
+  "origin": "co-final-product-467, confirmation",
+  "severity": "major",
+  "where": "next/tests/unit/test_co_final_product_467_round.py::test_each_normal_form_typed_as_stored_is_refused",
+  "problem": "Caused by this round's fix. The test passes only on a disk that keeps the two normal forms apart. It builds both projects under tmp_path / stored, first with the composed and then with the decomposed spelling of kept café. On a disk that takes both normal forms for one name (the default file systems of macOS, which is ORCH-2300's own premise, and the hosted macOS leg that the riders require to read this level before it lands), those two paths are one folder. The second wt.walled_project call then fails in tests/unit/_repo.py::make_project at `(root / \"src\").mkdir()` (line 107, no exist_ok). This was read from the code and shown here by a stand-in: in a scratch copy of the mark, the test was copied with both iterations' folders named by the one composed spelling (what such a disk does), no other name or spelling used. Through the queue it read `FileExistsError: [Errno 17] File exists: '.../test_each_normal_form_typed_as0/kept café/proj/proj/src'` (tests/unit/_repo.py:107), 1 failed. Not measured on macOS: that is the hosted leg's job.",
+  "proposed_resolution": "In next/tests/unit/test_co_final_product_467_round.py::test_each_normal_form_typed_as_stored_is_refused, give each iteration its own folder of plain letters, e.g. wt.walled_project(tmp_path / (\"composed\" if stored == COMPOSED else \"decomposed\"), stored), as the 449 round's cells use tmp_path / \"decomposed\" and tmp_path / \"plain\". Or split the loop into two tests, each with its own tmp_path. The kept worktree's own name under .claude/worktrees keeps its normal form. Test: the stand-in above (both iterations' folders named by one spelling) passes once the folders are apart, and the hosted macOS leg reads the file green.",
+  "packages": ["H3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-467-C1-1",
+  "origin": "co-final-product-467, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_449_round.py; rewrite/findings/outcomes/co-final-product-467.json",
+  "problem": "Left behind when the strict mark's application was taken out, and the record misstates it. In test_co_final_product_449_round.py, H94_REASON (line 98) and Orch2333Shown (line 104) are still defined, but nothing uses them (grep over next/ finds only their definitions). _the_limits_own_answer (line 112) is applied by no cell any more. So test_the_strict_mark_takes_the_pass_alone (line 214), and the row orch-2333-the-mark-takes-any-answer-but-the-refusal of next/tests/unit/fix_orch_2333_stored_form_mark_breaks.json that rides on it, judge a condition that nothing uses. The `request` argument is still threaded through _stored_decomposed_case and not used. The outcome record's ORCH-2333 what_was_done says 'the now-unused H94_REASON and Orch2333Shown left the file with the mark's application', which is untrue of the tree. It also says the page 'says in plain words what is not walled there' (the macOS leg), but rewrite/spec/rules/read-walls.md names no macOS. What it does say is that a name mixing the two forms is not read.",
+  "proposed_resolution": "Remove H94_REASON and Orch2333Shown from next/tests/unit/test_co_final_product_449_round.py (no assertion reads them), and drop the unused `request` argument of _stored_decomposed_case. Settle the truth-table test by what it still judges, as the rider allows. Either retire test_the_strict_mark_takes_the_pass_alone, _the_limits_own_answer and the row orch-2333-the-mark-takes-any-answer-but-the-refusal, with the reason in the record (no cell applies the condition), or keep them and have the record say they judge a helper no cell applies. Correct the two sentences of rewrite/findings/outcomes/co-final-product-467.json to what the tree holds. The `said` line each cell prints stays word for word, as the rider orders.",
+  "packages": ["H2"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-467-C1-2",
+  "origin": "co-final-product-467, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py::_walled_pairings",
+  "problem": "Three conditions of the cure's loop have no test that fails when they are broken. Each was broken alone in a scratch export of the mark, and the seven named tests (the five of the 467 round and the 449 round's two cells) were run one by one through the queue. (1) The composed spelling dropped from the loop (`for spelling in (unicodedata.normalize(\"NFD\", prefix),):`): all seven stay green. With the held names this member is never appended: for kept café stored decomposed, NFC(prefix).lower() equals the fold, and for kept café stored composed it equals the prefix. Where it would be appended (a name whose casefold differs from its lower and that holds a decomposable letter, stored and handed decomposed), _mention_hit_by_fold reads the composed typing by the fold member already, so the branch changes no answer. (2) `lowered != prefix` dropped alone and (3) `lowered != folded` dropped alone: all seven stay green. These guards only keep duplicate members out, and test_a_plain_ascii_path_gains_no_pairing holds them only together, since for an ASCII name the prefix equals the fold. (For contrast, the cure's loop taken out and the decomposed spelling dropped each turn three cells red: the 467 round's composed-stored-typed-decomposed and handed-another-form tests, and the 449 round's twin cell.)",
+  "proposed_resolution": "Add a function-level test in next/tests/unit/test_co_final_product_467_round.py that counts the members _walled_pairings gives for the held name kept café, through the stand-in test_a_plain_ascii_path_gains_no_pairing already uses: stored composed gives [the prefix (NFC), its NFD lower], stored decomposed gives [the prefix (NFD), the fold]. The test reads red when either guard is dropped. Add one row in next/tests/unit/co_final_product_467_breaks.json for each guard. For the composed member, either take it out of the loop and have the docstring and the page's clause say that the fold member (NFC, then casefold) and the fold scan carry the composed spelling, or keep it and have the docstring say that no held name reaches it and that it changes no answer the fold scan gives.",
+  "packages": ["H3"],
+  "on_slice_path": false
+ }
+]

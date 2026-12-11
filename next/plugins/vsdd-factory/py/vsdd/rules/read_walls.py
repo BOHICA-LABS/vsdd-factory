@@ -352,7 +352,20 @@ def _walled_pairings(ctx, row):
     ``str.lower()`` and the fold part — a Cherokee letter among them); the
     fold pairing takes for the name what a disk that folds case takes, the
     upper-case spelling of a name that holds a sharp s or a ligature
-    (finding ORCH-2255)."""
+    (finding ORCH-2255). Beside them, where the composed and the decomposed
+    spelling of the path differ, both spellings are paired (ORCH-2333 with
+    ORCH-2300, the named limit H94): each member made as the base makes its
+    own, by its lower and by its fold -- the fold of either spelling is the
+    fold already carried, the fold's own normalization composing first -- so
+    a mention typed whole in either normal form is read; a name that mixes
+    the two forms is compared as typed, not composed, and a path whose two
+    spellings agree gains no pairing. The loop's composed spelling is
+    appended for no name the tests hold: for the name they hold it is the
+    path itself where the name is stored composed and the fold where it is
+    stored decomposed (the members are counted in both stored forms by
+    tests/unit/test_co_final_product_467_round.py::test_the_held_name_gets_two_members_in_either_stored_form),
+    and it changes no answer where the fold member already reads the
+    composed typing."""
     root = _project_root(ctx)
     pairings = []
     for walled_root, _ident in _walled(ctx, row):
@@ -361,6 +374,19 @@ def _walled_pairings(ctx, row):
         folded = paths._folded(prefix)
         if folded != prefix:
             pairings.append(("holdout", folded, ()))
+        # the path's two normal forms beside them (ORCH-2333 with ORCH-2300,
+        # the named limit H94): where the composed and the decomposed spelling
+        # of the path differ, both are paired, each made as the base makes its
+        # own, by its lower -- the fold of either spelling is the fold already
+        # carried (paths._folded normalizes to NFC first), so only the lowers
+        # are added, and a path whose two spellings agree, plain ASCII among
+        # them, gains no pairing. The pairings only add mentions: nothing the
+        # base refused passes.
+        for spelling in (unicodedata.normalize("NFC", prefix),
+                         unicodedata.normalize("NFD", prefix)):
+            lowered = spelling.lower()
+            if lowered != prefix and lowered != folded:
+                pairings.append(("holdout", lowered, ()))
     return pairings
 
 

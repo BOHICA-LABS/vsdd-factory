@@ -1,0 +1,33 @@
+[
+ {
+  "id": "orch-2333-the-pairings-both-normal-forms-taken-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+  "old": "        for spelling in (unicodedata.normalize(\"NFC\", prefix),\n                         unicodedata.normalize(\"NFD\", prefix)):\n            lowered = spelling.lower()\n            if lowered != prefix and lowered != folded:\n                pairings.append((\"holdout\", lowered, ()))\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_co_final_product_467_round.py::test_a_name_stored_composed_is_refused_when_typed_decomposed",
+   "tests/unit/test_co_final_product_467_round.py::test_the_walls_handed_another_form_than_stored_the_stored_typing_is_refused"
+  ],
+  "why": "The cure taken out: the added members that carry the composed and the decomposed spelling of a kept worktree's path beside the base's lower and the fold are gone, and a mention typed whole in the normal form the walls were not handed passes again -- the round's two red-first tests read red (stored composed and typed decomposed, the class of ORCH-2300; the walls handed another form than stored under the repair twin's stand-in, the mechanism the hosted macOS leg of check/26 showed). Measured on the base at 59bb3bf1 with the same hunk laid by hand: the kit's four sets answered alike, the 7,985 recorded commands among them, and the bound's forbidden direction counted 0, so taking the members out moves no answer the base gave."
+ },
+ {
+  "id": "orch-2333-the-guard-against-the-path-paired-twice-taken-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+  "old": "            if lowered != prefix and lowered != folded:\n",
+  "new": "            if lowered != folded:\n",
+  "tests": [
+   "tests/unit/test_co_final_product_467_round.py::test_the_held_name_gets_two_members_in_either_stored_form"
+  ],
+  "why": "One of the loop's two guards taken out, the one that keeps the path itself from being appended a second time: for a kept worktree whose name is stored decomposed the decomposed spelling's lower is the path the base already paired, and without `lowered != prefix` it stands twice among the members. The count of the members for the held name reads red by its own assertion on the name stored decomposed (three members where two stand); for the name stored composed the path is its own fold and the other condition still keeps the composed spelling out. Measured by the round's confirmer on the round's first mark: none of the seven tests the round named turned under this break, the count of a plain ASCII path among them, which reads the two guards only together (co-final-product-467-C1-2); the count for the held name is its witness."
+ },
+ {
+  "id": "orch-2333-the-guard-against-the-fold-paired-twice-taken-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+  "old": "            if lowered != prefix and lowered != folded:\n",
+  "new": "            if lowered != prefix:\n",
+  "tests": [
+   "tests/unit/test_co_final_product_467_round.py::test_the_held_name_gets_two_members_in_either_stored_form"
+  ],
+  "why": "The other guard taken out, the one that keeps the fold from being appended a second time: for a kept worktree whose name is stored decomposed the composed spelling's lower is the fold the base already carries beside the path, and without `lowered != folded` it stands twice among the members. The count of the members for the held name reads red by its own assertion on the name stored decomposed (three members where two stand); for the name stored composed the path is its own fold and the other condition still keeps the composed spelling out. Measured by the round's confirmer on the round's first mark: none of the seven tests the round named turned under this break (co-final-product-467-C1-2); the count for the held name is its witness."
+ }
+]

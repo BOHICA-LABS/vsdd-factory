@@ -51,9 +51,14 @@ How "the paths the call would read" is found:
   a walled agent no general shell. `vsdd refs` and `coverage` print the paths and titles of files in the caller's denied classes save `holdout` and `reviews`; `vsdd path` prints the path of any identified artifact, a holdout scenario's included." The grammar and its stated limits stand on
   [[topic:bash-read-grammar]]. Beside the tokens, an occurrence of a denied class's own path prefix in
   the raw command text counts — compared without case: a walled worktree's path by its lower and, where it
-  differs, by the walls' own fold (NFC, then casefold) beside it, the command's text by its lower and,
+  differs, by the walls' own fold (NFC, then casefold) beside it, and, where the path's composed and
+  decomposed spellings differ, both spellings beside them, each member made as the base makes its own, by
+  its lower and by its fold, so a mention typed whole in either normal form is read (a kept worktree's
+  name is paired in both normal forms; a path whose two spellings agree, plain ASCII among them, gains no
+  pairing), the command's text by its lower and,
   where that decides nothing and it holds a character outside ASCII, by the same fold one character at a
-  time (a sequence typed decomposed is compared as typed, not composed) —
+  time (a sequence typed decomposed is compared as typed, not composed; a name that mixes the two forms
+  is not read) —
   bounded by characters outside
   `[A-Za-z0-9_.-]`, and not continuing into a prefix of an allowed nested class. A here-document's
   body is raw command text for this count, whatever program reads it, or none (a note, a commit

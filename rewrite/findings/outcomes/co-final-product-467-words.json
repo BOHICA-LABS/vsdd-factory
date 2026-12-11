@@ -1,0 +1,9 @@
+[
+ {
+  "id": "ORCH-2387",
+  "outcome": "fixed",
+  "what_was_done": "The second mark of words alone (co-final-product-467-words), laid on the orchestrating session's word behind the independent look's CONFIRMED of the levelled mark 677a3667cd2544bf3db30cc6f69bf9692924b694: in the module docstring of next/tests/unit/test_co_final_product_467_round.py the count of the kit's cells reads 15,448, which is what the four sets it names sum to (the own 2,454, the classes 4,400, the 7,985 recorded commands, the remedy 609) and what the kit's bound prints for its cells; it read 11,448. One figure of a docstring: no statement, no assertion and no other file moved; no earlier record was edited.",
+  "test": "Before the mark: the file's one changed line is a line of the module's docstring, and the file's syntax tree, docstrings aside, is equal to the levelled mark's. Behind the mark the file's own tests are played through the queue, one line; their last line stands in the unit's papers (U/.orch/co-final-product-467-join/at-the-stacking.txt).",
+  "where": "next/tests/unit/test_co_final_product_467_round.py (the module's docstring)"
+ }
+]
