@@ -1,0 +1,107 @@
+{
+ "logs": [
+  "co-final-product-457-r3, round 1: 0 of 4 fixes confirmed, 4 still open."
+ ],
+ "result": {
+  "name": "co-final-product-457-r3",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/co-final-product-457",
+  "base": "a3f89bf58507c2f6fa51a0ebece2392ec7511488",
+  "given": 4,
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "Interim state of the co-final-product-457 third-pass fixer (forced to return before completing; nothing is landed). DONE: (1) read the launch file /Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/launch/co-final-product-457-r3.json whole (about, 4 findings, notes) and the paths lines for co-final-product-457 in rewrite/plans/widen/wave-3/paths.txt (twelve lines: own the outcomes glob, the unit's test file and co_final_product_457_breaks.json; hunk verify.py, verdicts.py, gate_release.py, steps.py, verify.js, workflow-scripts.toml, hand_commits_breaks.json, wf_verify_breaks.json, verify.test.mjs, test_fix_release_decision_ref.py); (2) read the preparing agent's account U/.orch/co-final-product-457-join/r3/README-r3.txt and INDEX.txt, the product regions (next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py: _closed_verified_head at ~1217-1272, _open_waits at ~1347-1366, _loop_answer at ~1369-1439 registered as Row(\"survey\",\"answer\",\"verify_loop\"), and the sibling guard row_release.py::facts_row line 200 `if ctx.frame.workflow != \"release\": return`), the unit's test file and both break tables; (3) made git-archive exports of the base a3f89bf58507c2f6fa51a0ebece2392ec7511488 and of `since` 2ea789a2a72f3cf0ef71fbabfdca3810b529f2c4 under /tmp/cfp457-r3-fixer.Vkt2/{base,since} with the worktree venv linked; (4) wrote the (N3)(c) cell-play file (test_zz_cfp457_r3_cells.py: cell (a) release survey behind the kept first close + person's approval with target unmoved; cell (b) the landed pr world of test_fix_release_decision_ref.py continued as its remote-move test, with vsdd survey release in the gate approval's place; each cell snaps sha256 of every closure file before/behind the survey and the remote-tracking ref, emitting JSONL) into the temp root only, not yet copied in, not yet played. NOT DONE: the plays of both cells on base and `since` through the test queue; the one-line cure of (P1) \u2014 the frame guard `if ctx.frame.workflow != \"verify\": return` behind _loop_answer's docstring and ahead of its first import in next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py, with the docstring naming its frame; the (P2)/minor tests in next/tests/unit/test_co_final_product_457_round.py (blocked-verdict-is-no-close; closure-state condition without the hand re-close; test_a_first_verification_answers_as_on_the_base asserting config.frame == exactly route/first_release/required; the C1-3 checkpoint-and-next-survey extension asserting rounds_used 1 and frame loop 2); the rows (guard row with condition put to False; outcome row `not in (\"converged\", \"blocked\")`; state row B16 `if False:`; first-frame loop row; B9/B10 trimmed to the red tests; u-second-safe `new` levelled to `let LOOP = 1`); the untrue-sentence record in rewrite/findings/outcomes/; every check; the mark. The stop files, (N2) world bounds, ORCH-2398/term-10 first-line wording duties and the levelling requirements were read and understood; no stop was met; no real claude program started; no git write performed.",
+     "mark": "",
+     "tests_passed": 0,
+     "tests_failed": 0,
+     "checks": "None run. The five required check commands, the breaks-tool table plays, the queue-ran cell plays on both exports and the mark command (sh rewrite/tools/unit.sh mark co-final-product-457 co-final-product-457-r3-1) remain outstanding. The worktree at /Users/jmagady/dev2/vsdd-factory-units/co-final-product-457 is untouched by this run (still equal to `since` 2ea789a2 plus the second pass's uncommitted files and untracked records); all scratch work sits under /tmp/cfp457-r3-fixer.Vkt2.",
+     "not_fixed": [
+      {
+       "id": "co-final-product-457-r2-C1-1",
+       "outcome": "not-fixed",
+       "what_was_done": "Located the unguarded row registration Row(\"survey\",\"answer\",\"verify_loop\",_loop_answer) and the sibling guard form; prepared the (N3)(c) cell play for both worlds. The guard itself (`if ctx.frame.workflow != \"verify\": return` at the head of _loop_answer), its test and its breaks row remain unwritten.",
+       "test": "none run"
+      },
+      {
+       "id": "ORCH-1364",
+       "outcome": "not-fixed",
+       "what_was_done": "Read the confirmer's five open parts in the launch entry; read the landed tables and _closed_verified_head/_open_waits regions they anchor on; located m3.py's hand-laying diffs as the source of row texts. No test, row or record was written.",
+       "test": "none run"
+      },
+      {
+       "id": "co-final-product-457-C1-2",
+       "outcome": "not-fixed",
+       "what_was_done": "Confirmed from the table that no row currently breaks _open_waits's status reading (B13 is the script's loop-read row, not this one) and that the new row's old text is the two lines `        if isinstance(status, str) and status and status != \"open\":\\n            continue`. The row and the without-hand-re-close test variant remain unwritten.",
+       "test": "none run"
+      },
+      {
+       "id": "co-final-product-457-C1-3",
+       "outcome": "not-fixed",
+       "what_was_done": "Confirmed the existing test test_a_failed_round_without_a_review_record_counts stops at the verdicts.rounds_used assertion and lacks the checkpoint-plus-next-survey continuation asserting rounds_used == 1 and frame loop == 2. The extension remains unwritten.",
+       "test": "none run"
+      }
+     ]
+    },
+    "confirm": {
+     "checks_rerun": "No stop was measured, and nothing of this pass was built. The fixer's mark is missing, it wrote no record (rewrite/findings/outcomes/co-final-product-457-r3.json does not exist) and its account says not-fixed for all four entries. That account is true: each of the 18 changed or untracked files of the worktree is byte-equal (cmp) to a git archive export of refs/widen/co-final-product-457/last (2ea789a2). The only files the mark does not hold are the second pass's confirmer's two untracked records, left as they are. `git diff 2ea789a2` lists the untracked files only as deletions, because they are not in the index. The pass is closed (max_passes 1), so under (P5) the open major co-final-product-457-r2-C1-1 and ORCH-1364 go back to the orchestrating session as the told row of the leaving out. I propose no build beyond the entries' own cures.\n\nThe task's checks, run by me on the worktree:\n- build.py --check: \"all generated copies are current\", exit 0.\n- check.py static: 30/30 passed, exit 0.\n- The pytest set of 33 targets, one line through the queue: 2572 passed, 13 skipped, 0 failed, in 1263 s. It ran under the session's PATH, with the queue's bwrap cover over the real claude and gh, and without my own stand-ins.\n- node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 841 tests, 841 pass, 0 fail.\n- spec_lint.py: 0 problems.\n- ruff --select F821,F822 and the default rule set, over gate_release.py, steps.py, verify.py, verdicts.py, test_fix_release_decision_ref.py and test_co_final_product_457_round.py: \"All checks passed!\" both times.\n\nBreaks, run with PATH set to refusing stand-ins plus links to uv and node, /usr/bin and /bin:\n- The unit's table by its full path: 15 breaks, 15 held. B7, B12 and B13 are node rows.\n- wf_verify_breaks.json, row u-second-safe only (--only): 1 of 1 held.\n- hand_commits_breaks.json was not rerun: no byte of it moved against since, and the second pass's confirmer measured 130 of 130.\n\nThere is no plan file (rewrite/plans/widen/wave-*/co-final-product-457.md does not exist), so there are no rows of 1.4. In their place I reran each finding's own reproduction in a scratch export of the last mark, made a git repository of one commit (/tmp/co-final-product-457-confirm.L8Pea2/co-final-product-457). Every line went through the main checkout's queue with the worktree's interpreter, and every file was put back with its hash checked; git status in the scratch tree ends clean.\n- r2-C1-1: with a key written at _loop_answer's head, test_survey_build_frames.py::test_wave_surveys_and_reports_units is red by AssertionError with {'loop': 1}.\n- ORCH-1364 (1), outcome check widened: 100 passed.\n- ORCH-1364 (2), state check `if False:`: 41 passed.\n- ORCH-1364 (3), loop written into a first verification's frame: 100 passed.\n- ORCH-1364 (5): B9 leaves test_a_loop_that_did_not_close_goes_on_with_its_own_count green and B10 leaves test_the_stored_head_answers_only_where_the_close_bound_it green. The other test of each row is red by AssertionError.\n- C1-2, status reading off: test_a_run_on_a_closed_unit_writes_nothing is red by AssertionError, and no row exists.\n\nBeside the fix: no function changed, so there is nothing to read beside a change. No assertion was weakened, skipped or deleted. The two pages stand at 15155 bytes (verify.md) and 13154 bytes (gate-release.md), unchanged. There is no __pycache__ under next/plugins after the last line.\n\nThe stand-ins recorded 0 calls. No real claude was started, and no git command wrote in the worktree or the main checkout. I made no world of my own beyond hand breaks of the code. No new problem was found, so there is no sources file.\n\nThe temp root /tmp/co-final-product-457-confirm.L8Pea2 grew to 743M. It is queued for the bounded remover in /Users/jmagady/dev2/vsdd-factory-units/.orch/removal-queue/co-final-product-457-r3-confirm-temp-root.path. My small scratchpad folder was removed by its exact path.\n\nI wrote one file: rewrite/findings/outcomes/co-final-product-457-r3-confirm.json, an array of 4 that parses.",
+     "checked": 4,
+     "confirmed": 0,
+     "still_open": 4
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "co-final-product-457-r2-C1-1",
+    "severity": "major",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+    "problem": "Not fixed; nothing was written, and the tree equals 2ea789a2. verify.py::_loop_answer (lines 1369-1439) still has no frame guard: after its imports it calls closure_read on line 1403. It is still registered as Row(\"survey\",\"answer\",\"verify_loop\",_loop_answer) on line 1443, so _run_rows runs it in every frame's survey. Rerun of the finding's reproduction in a scratch export: with a key written at the row's head, tests/unit/test_survey_build_frames.py::test_wave_surveys_and_reports_units fails by AssertionError with {'loop': 1} in the wave frame. In a frame with an empty subject (release, spec, plan, feature, ...) behind a verified close, the row can therefore still write verified_at/waits or a loop into that frame's config.frame. Where the target has moved, it can also stamp the verify closure and set rounds_used to 0; in pr delivery its read of the target is a fetch. No test or breaks row holds a guard, and none of the cells of (P1) is laid. On the path of ordinary use: the release survey behind a verified close.",
+    "proposed_fix": "As (P1) rules. At the head of _loop_answer, behind its docstring and ahead of its first import or read, add `if ctx.frame.workflow != \"verify\":` / `return`, the line row_release.facts_row carries. Say in the docstring that the row runs in the verify frame alone. In test_co_final_product_457_round.py, add cell (a): the release survey behind a verified close and the person's approval, target unmoved. Assert the verify closure's file bytes are equal before and after the survey, that config.frame holds exactly the base's keys and no loop/verified_at/waits, and that rounds_used is the base's. Add cell (b), in test_fix_release_decision_ref.py's landed pr world (remote moved behind the approval, no fetch): assert the closure's bytes and the tracking ref unchanged and no loop/verified_at/waits. Take each value from the base's answer as a literal, and lay a cell only where it is red on 2ea789a2. Add one row in co_final_product_457_breaks.json putting the guard's condition to False, red by an assertion through run_breaks.py. The pass is closed: the orchestrating session decides whether this is built or told as way (b).",
+    "packages": [
+     "S3",
+     "W7"
+    ]
+   },
+   {
+    "id": "ORCH-1364",
+    "severity": "major",
+    "file": "next/tests/unit/test_co_final_product_457_round.py; next/tests/unit/co_final_product_457_breaks.json; next/tests/unit/wf_verify_breaks.json; rewrite/findings/outcomes/co-final-product-457-r3.json",
+    "problem": "None of the five open parts of (P2) is built. (1) No test plays a blocked close at the cap: with _closed_verified_head's outcome check widened to `not in (\"converged\",\"blocked\")`, the round file, test_fix_release_decision_ref.py, test_gate_release_rounds.py, test_wf_verify_seam.py, test_co_final_product_434_round.py and test_verdicts.py stay green (100 passed). (2) No test of the state check: with line 1245 set to `if False:`, the round file and test_fix_release_decision_ref.py stay green (41 passed). (3) test_a_first_verification_answers_as_on_the_base still asserts at the answer's top (lines 255-256). With a loop written into a first verification's frame, the six files stay green (100 passed). (4) wf_verify_breaks.json u-second-safe `new` still reads `const LOOP = 1\\nconst parseArgs = parseArgs` (line 248); it is held 1/1. (5) B9 still names test_a_loop_that_did_not_close_goes_on_with_its_own_count, and B10 test_the_stored_head_answers_only_where_the_close_bound_it; each stays green under its row (1 passed each). No r3 record exists, so the untrue sentences of co-final-product-457-r2.json are named nowhere: 'u-second-safe's new levelled', 'B12 (the verified-at answer dropped)', B13 counted as C1-2's row, and `fixed` for ORCH-1364/C1-2/C1-3.",
+    "proposed_fix": "Tests and words alone, as (P2) rules. (1) Add a played test on test_fix_release_decision_ref.py::_close_with with cap: behind a move of the target, the survey names no loop, the closure carries none, and the first loop's count is handed. At the head, assert the base's answer. Add a row putting the outcome check to `not in (\"converged\", \"blocked\")`. (2) Add a test in the world of test_a_run_on_a_closed_unit_writes_nothing without its hand re-close: the rerun's checkpoint is not `done` and the release decision's `follows` moves. Add a row putting the state check to False. (3) Make test_a_first_verification_answers_as_on_the_base assert that config.frame keys are exactly route, first_release and required. Add a row writing a loop into a first verification's frame. (4) Set u-second-safe `new` to `let LOOP = 1\\nconst parseArgs = parseArgs` (old/new only), and run the table whole. (5) Drop the green test names from B9 and B10, or name a red one beside them. Write rewrite/findings/outcomes/co-final-product-457-r3.json naming the untrue sentences of the r2 record, leaving that record unedited. Every new row must be red by an assertion through run_breaks.py. The pass is closed: the orchestrating session decides.",
+    "packages": [
+     "S3",
+     "W7"
+    ]
+   },
+   {
+    "id": "co-final-product-457-C1-2",
+    "severity": "minor",
+    "file": "next/tests/unit/co_final_product_457_breaks.json",
+    "problem": "There is still no row for verify.py::_open_waits's status reading (lines 1363-1364: `if isinstance(status, str) and status and status != \"open\":` / `continue`). No *_breaks.json under next/tests holds that text, and the unit's table is still B1-B15. Rerun: putting it to `if False:` turns test_a_run_on_a_closed_unit_writes_nothing red by AssertionError (`['brief', 'release', 'spec'] == []`). The test holds the condition, but no row records it.",
+    "proposed_fix": "Add row B16 to co_final_product_457_breaks.json: file next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py; old `        if isinstance(status, str) and status and status != \"open\":\\n            continue`; new `        if False:\\n            continue`; tests [tests/unit/test_co_final_product_457_round.py::test_a_run_on_a_closed_unit_writes_nothing]; runner pytest. Measure it red through run_breaks.py by its full path. This is left-for-builder if no further pass runs.",
+    "packages": [
+     "W7"
+    ]
+   },
+   {
+    "id": "co-final-product-457-C1-3",
+    "severity": "minor",
+    "file": "next/tests/unit/test_co_final_product_457_round.py",
+    "problem": "test_a_failed_round_without_a_review_record_counts (lines 755-775) still stops at `verdicts.rounds_used(root, \"\", workflow=\"verify\", cycle=CYCLE) == 1`. It does not play the checkpoint and the next survey at the head, so it never asserts that the next survey hands rounds_used 1 and names loop 2 in config.frame. B15 is held (1 failed through the breaks tool), but only through that direct call, which the survey's counters row does not make in that form.",
+    "proposed_fix": "In that test, after the failed round is stood in, play the checkpoint and then the next survey at the head (`_survey(root)`). Assert survey['rounds_used'] == 1 and survey['config']['frame']['loop'] == 2, and keep the present assertion. Keep B15 naming the test and measure it red by an assertion through run_breaks.py. This is left-for-builder if no further pass runs.",
+    "packages": [
+     "S3"
+    ]
+   }
+  ],
+  "marks": {},
+  "record_files": {
+   "outcomes": [
+    "co-final-product-457-r3.json",
+    "co-final-product-457-r3-confirm.json"
+   ],
+   "sources": []
+  }
+ }
+}
