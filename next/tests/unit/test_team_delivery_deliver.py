@@ -1360,3 +1360,29 @@ def test_items_the_conflict_answer_names_the_hand_items(world):
     quiet = deliver.record(world.root, STORY, world.run, {"ok": True,
                                                           "state": checks.MERGED})
     assert quiet["hand_items"] == []
+
+
+def test_k1t_a_later_outcome_is_not_written_over_a_teams_merged_record(world):
+    """ORCH-2434 (shape A): one ``_remembered`` call with the team row's
+    claim refusal, under another run, over the tool's own merge by pull
+    request, answers its refusal and leaves the delivery record key for
+    key as the merge wrote it (``pr``, ``merged_by`` and ``landed`` among
+    its keys)."""
+    first = _push_checks_and_merge(world)
+    before = _delivery(world)
+    assert before["state"] == "merged", before
+    assert before["merged_sha"] == first["merged_sha"], before
+    assert before.get("pr") and before.get("merged_by") and before.get("landed"), before
+    from vsdd.state import runs
+    from vsdd.state.store import now
+
+    other = runs._new_id(now(), "c10nexxx")
+    refusal = checks.claim_refusal(STORY, {"name": "Other", "email": "o@example.com",
+                                           "label": "clone-x"})
+    # the call returns the mapping it was given: the answer is held against
+    # a copy taken before the call
+    given = dict(refusal)
+    answer = deliver._remembered(world.root, STORY, other, refusal)
+    assert answer == dict(given, hand_items=[]), answer
+    behind = _delivery(world)
+    assert behind == before, (before, behind)

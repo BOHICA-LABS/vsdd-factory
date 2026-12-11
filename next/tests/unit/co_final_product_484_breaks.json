@@ -1,0 +1,72 @@
+[
+  {
+    "id": "cfp484-R1-guard-taken-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py",
+    "old": "            if delivery.get(\"merged_sha\"):\n                return",
+    "new": "            # break: the guard is taken out, a later outcome is written over the merge",
+    "tests": [
+      "tests/unit/test_co_final_product_484_round.py::test_k1_a_later_outcome_is_not_written_over_a_merged_record",
+      "tests/unit/test_co_final_product_484_round.py::test_k1m_a_marked_refusal_is_not_written_over_a_merged_record",
+      "tests/unit/test_team_delivery_deliver.py::test_k1t_a_later_outcome_is_not_written_over_a_teams_merged_record"
+    ],
+    "build": false,
+    "why": "ORCH-2434 shape A: without the guard, ::_remembered writes a later outcome over a record that holds merged_sha and the overwrite K1, K1m and K1t pin comes back."
+  },
+  {
+    "id": "cfp484-R2-guard-widened-to-every-record",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py",
+    "old": "            if delivery.get(\"merged_sha\"):\n                return",
+    "new": "            if True:  # break: the guard widens to every record\n                return",
+    "tests": [
+      "tests/unit/test_co_final_product_484_round.py::test_k2_a_refusal_over_a_record_without_merged_sha_is_recorded"
+    ],
+    "build": false,
+    "why": "The guard's condition is merged_sha alone: widened to every record it stores nothing for a record without merged_sha and the refused record K2 pins is written no more."
+  },
+  {
+    "id": "cfp484-R3-guard-narrowed-to-the-five-fields",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py",
+    "old": "            if delivery.get(\"merged_sha\"):\n                return\n            delivery[\"state\"] = state\n            delivery[\"detail\"] = detail\n            delivery[\"needs_person\"] = needs\n            delivery[\"run\"] = run\n            delivery[\"at\"] = now_stamp()",
+    "new": "            if not delivery.get(\"merged_sha\"):  # break: the guard keeps the five fields alone\n                delivery[\"state\"] = state\n                delivery[\"detail\"] = detail\n                delivery[\"needs_person\"] = needs\n                delivery[\"run\"] = run\n                delivery[\"at\"] = now_stamp()",
+    "tests": [
+      "tests/unit/test_co_final_product_484_round.py::test_k1m_a_marked_refusal_is_not_written_over_a_merged_record"
+    ],
+    "build": false,
+    "why": "The marker loop and the laying of extra stand behind the guard: narrowed to the five fields a later refusal's marker is still written over a merge and K1m pins it."
+  },
+  {
+    "id": "cfp484-R4-answer-moved-inside-the-guard",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py",
+    "old": "            if delivery.get(\"merged_sha\"):\n                return",
+    "new": "            if delivery.get(\"merged_sha\"):\n                result[\"state\"] = checks.MERGED  # break: the answer moves inside the guard\n                return",
+    "tests": [
+      "tests/unit/test_co_final_product_484_round.py::test_k1_a_later_outcome_is_not_written_over_a_merged_record",
+      "tests/unit/test_co_final_product_484_round.py::test_k1m_a_marked_refusal_is_not_written_over_a_merged_record",
+      "tests/unit/test_team_delivery_deliver.py::test_k1t_a_later_outcome_is_not_written_over_a_teams_merged_record"
+    ],
+    "build": false,
+    "why": "The answer returned to the caller is today's in every cell: ::_remembered returns the mapping it was given, so K1, K1m and K1t hold the answer against a copy taken before the call, and an answer moved inside the guard is told apart from the refusal that was asked."
+  },
+  {
+    "id": "cfp484-R5-guard-narrowed-to-another-run",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py",
+    "old": "            if delivery.get(\"merged_sha\"):\n                return",
+    "new": "            if delivery.get(\"merged_sha\") and delivery.get(\"run\") != run:  # break: the guard narrows to another run\n                return",
+    "tests": [
+      "tests/unit/test_co_final_product_484_round.py::test_k1h_the_holders_own_later_outcome_is_not_written_either"
+    ],
+    "build": false,
+    "why": "The guard's condition is merged_sha alone, not the run that asks: narrowed to another run, a later outcome under the holder's own run is written over the merge again and K1h pins it."
+  },
+  {
+    "id": "cfp484-R6-guard-narrowed-by-the-records-state",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py",
+    "old": "            if delivery.get(\"merged_sha\"):\n                return",
+    "new": "            if delivery.get(\"merged_sha\") and delivery.get(\"state\") == checks.MERGED:  # break: the guard narrows by the record's state\n                return",
+    "tests": [
+      "tests/unit/test_co_final_product_484_round.py::test_k1o_a_record_an_older_tree_overwrote_is_not_written_again"
+    ],
+    "build": false,
+    "why": "The guard's condition is merged_sha alone, not the record's state: narrowed by the state, a record an older tree overwrote (refused beside merged_sha) is written a second time and K1o pins it."
+  }
+]

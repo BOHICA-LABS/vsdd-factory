@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-484-C1-1",
+    "origin": "co-final-product-484, confirmation",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/co-final-product-484.json",
+    "problem": "The measure's (m5) leaves out two landed break rows anchored inside deliver.py::_remembered and says that no row of another table anchors the function. A scan of all 504 next/tests/**/*_breaks.json (9816 rows) finds four rows overlapping ::_remembered (deliver.py 525-573 on 3644f21d) and none on its two call sites (163-166, 192-194): co_final_product_332_breaks.json cfp332-B3-marker-out-of-the-delivery-record (551-556), cfp332-B9-refusal-clearing-out (551-556), cfp332-r2-B28-refusal-keeps-an-older-marker (555-556, NOT named by the record), and team_delivery_breaks.json DL-items-not-stamped (568-569, the hand-items block after the mutation, NOT named; tests/unit/test_team_delivery_deliver.py::test_items_the_conflict_answer_names_the_hand_items). The record's list of seven (B2, B3, B8, B9, B10, r2-B17, r2-B27) names five rows that stand outside ::_remembered and misses these two. The build pass is to keep every anchored row applicable, so it needs the whole list.",
+    "proposed_resolution": "The build pass of ORCH-2434 takes the four rows above as its (m5): the guard in ::_remembered keeps lines 551-556 (the marker loop) and 568-573 (the hand items) verbatim, and sits inside mutate (or otherwise leaves the hand-items block and the returned answer running for every outcome), so that DL-items-not-stamped, B3, B9 and r2-B28 still apply. At its return it runs both tables whole with rewrite/tools/run_breaks.py (co_final_product_332_breaks.json: 37 rows; team_delivery_breaks.json: 96 rows) and corrects the outcome record's (m5).",
+    "packages": ["M4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-484-C1-2",
+    "origin": "co-final-product-484, confirmation",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/co-final-product-484.json",
+    "problem": "The outcome record's `where` names the measure as kept at /tmp/co-final-product-484.IqlEERp (the play next/tests/unit/test_zz_cfp484_measure.py, the cells out/C1-control.json, C2-remembered.json, C3-team-row.json, C4-real-work.json, C5-resume-overwrite.json, C6-nonmerged-baseline.json, C6b-dirty-refusal.json, tools/scan_breaks.py), and the rider's (m6) asks for the build's baseline to be kept as files in the folder named. That folder does not exist: /Users/jmagady/dev2/vsdd-factory-units/.orch/removal-queue/co-final-product-484-measure-root.done reads '/tmp/co-final-product-484.IqlEERp' and '12:12:52 done: 22584 entries, 0.5 GiB'. The build pass cannot read the baseline or the play the record points it to.",
+    "proposed_resolution": "The build pass lays the baseline again as red-first tests in next/tests/unit/test_co_final_product_484_round.py on the landed delivery_fixtures.deliverable world, as the confirmer played it: (K1) kind fix, a real merge through fx.work, ONE call of deliver._remembered with checks.claim_refusal under another run: the record keeps state merged and the holder's run; release_files.stories keeps '- Sample story (S-9.01)'; verify._fix_story_files keeps ['src/extra.py', 'src/module.py']; packets._stuck_extra says 'Last delivery state: merged.'; the caller's answer stays refused. (K2) a dirty note.txt: the refusal is still recorded with state refused, run, the detail naming note.txt, and no merged_sha. (K3) remove_story raising WorktreeError on a resumption: answer merged, state merged, the reason in detail. The outcome record's `where` stops naming the removed folder.",
+    "packages": ["M4"],
+    "on_slice_path": false
+  }
+]

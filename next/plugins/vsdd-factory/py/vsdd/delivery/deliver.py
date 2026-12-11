@@ -525,7 +525,10 @@ def _merge_refusal(ctx, line: str, integration) -> dict:
 def _remembered(root, story, run, result: dict, log=None, extra: dict | None = None) -> dict:
     """Record the outcome in the closure — every outcome after row 2 (3.4).
     A record that fails is logged (S4R-delivery-2) and the answer stands.
-    ``extra`` carries the governed delivery's wait keys (3.2), written last."""
+    ``extra`` carries the governed delivery's wait keys (3.2), written last.
+    A record whose delivery already holds ``merged_sha`` is a delivered
+    story's: the outcome is only answered, nothing of it is stored over
+    the merge (ORCH-2434)."""
     from ..state.cycles import closure_update
     from ..state.store import now as now_stamp
 
@@ -538,6 +541,12 @@ def _remembered(root, story, run, result: dict, log=None, extra: dict | None = N
 
         def mutate(record: dict) -> None:
             delivery = record.setdefault("delivery", {})
+            # ORCH-2434: the merge is the delivered story's truth. While the
+            # delivery holds ``merged_sha`` a later outcome is answered and
+            # stored nowhere — the record stands key for key as the merge
+            # wrote it, the caller's answer unchanged.
+            if delivery.get("merged_sha"):
+                return
             delivery["state"] = state
             delivery["detail"] = detail
             delivery["needs_person"] = needs
