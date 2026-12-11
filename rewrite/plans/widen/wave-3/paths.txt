@@ -11173,3 +11173,23 @@ co-final-product-480  own  next/tests/unit/test_co_final_product_480_round.py
 co-final-product-480  own  next/tests/unit/co_final_product_480_breaks.json
 co-final-product-480  hunk next/tests/team/test_proof_team_refs.py
 co-final-product-480  hunk next/tests/team/walk.py
+
+# The round co-final-product-481 (2026-12-11; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-481  own  rewrite/findings/outcomes/co-final-product-481*.json
+co-final-product-481  own  next/tests/unit/test_co_final_product_481_round.py
+co-final-product-481  own  next/tests/unit/co_final_product_481_breaks.json
+co-final-product-481  hunk next/tests/team/test_proof_team_handoff.py
+
+# The round co-final-product-482 (2026-12-11; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-482  own  rewrite/findings/outcomes/co-final-product-482*.json
+co-final-product-482  own  next/tests/unit/test_co_final_product_482_round.py
+co-final-product-482  own  next/tests/unit/co_final_product_482_breaks.json
+co-final-product-482  hunk next/tests/e2e/tier.py
+co-final-product-482  hunk next/tests/e2e/legs.py
+co-final-product-482  hunk next/tests/unit/test_e2e_story_tier.py
+co-final-product-482  hunk next/tests/unit/proof_team_2_breaks.json
+
+# Round co-final-product-482 (the team leg's window; the value ruled by the orchestrating session: 30 minutes): the one landed assertion that pins the old value of the team leg's minutes (next/tests/team/test_proof_team_leg.py, the line that asserts 20) is brought to the ruled value; no other assertion of the file moves.
+co-final-product-482  hunk next/tests/team/test_proof_team_leg.py
