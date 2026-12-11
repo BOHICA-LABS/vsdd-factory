@@ -761,19 +761,44 @@ def _command_value_segments(seg):
     return tuple(collected), unreadable
 
 
+#: The clause the walk's return lays behind a refused push's reason when the
+#: frames read the push out of a ``git commit`` command that the guard's own
+#: answer does not refuse (the narrow build pass of co-final-product-483,
+#: ruling (P1)): one string, its first character the blank.
+_PUSH_OUT_OF_A_COMMIT_WORD = ' This push was read out of a word of a git commit command: if it is text of the commit message and not meant to run, pass the message from a file (git commit -F <file>) or through a here-document whose delimiter is quoted.'
+
+
 def _walk_inner(ctx, seg, poisoned, heads, extras=()):
     """The verdict of the segments ``seg`` runs inside itself, in order
     (decision D2): the thread and the poison the outer command carries stand
     for what an inner segment meets; what an inner segment leaves threaded
     stays threaded for the ones after it. The command values parsed from the
     call's own keys and environment names follow the interior (the finding
-    WR-rules-order-C1-2)."""
+    WR-rules-order-C1-2). When an inner segment's block comes back a refused
+    push (the code ``push_to_guarded``) and the outer frame's own call,
+    ``gitcmd.read(seg)``, reads the verb ``commit``, the clause of the commit
+    message's wordings is laid one blank behind the block's reason — unless
+    the guard's own plain judgement of that same commit, asked there on a
+    copy of the thread of heads, is a block whose code is
+    ``commit_on_guarded``: the clause is not printed where the guard's own
+    answer refuses the commit itself."""
     state = poisoned
     for sub in tuple(seg.inner or ()) + tuple(extras):
         if sub.joiner not in ("", "&&"):
             _weaken(heads)
         block = _segment(ctx, sub, state, heads)
         if block is not None:
+            if (
+                block.code == "push_to_guarded"
+                and (outer := gitcmd.read(seg)) is not None
+                and outer.verb == "commit"
+                and getattr(_plain(ctx, seg, dict(heads)),
+                            "code", None) != "commit_on_guarded"
+            ):
+                from dataclasses import replace
+
+                block = replace(
+                    block, reason=block.reason + _PUSH_OUT_OF_A_COMMIT_WORD)
             return block
         if _exports_git_environment(sub):
             state = True

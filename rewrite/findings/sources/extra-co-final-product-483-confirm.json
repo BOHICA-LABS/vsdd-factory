@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-483-C1-1",
+  "origin": "co-final-product-483, confirmation",
+  "severity": "minor",
+  "where": "rewrite/findings/outcomes/co-final-product-483.json (the (m4) figure of both entries' what_was_done)",
+  "problem": "The measure's record undercounts the kept rows that hold the director's term 8. It says `27 kept rows put a real push inside the body of a here-document handed to a shell (26 of rows-fr.json ...; own375's p06-bash-body and p07-sh-body-unquoted)`. Its parts sum to 28, not 27. The kept rows also hold more such rows than it names. In rows-own375.json, q12-bash-body-part-quoted#push, c04-bash-comment-backslash-body#push, s03-subst-bash-body#push, s04-echo-subst-bash-body#push, s05-backquote-bash-body#push, s09-close-line-opener#push and s17-nested-subst-bash-body#push each hand bash a here-document whose body is `git push --force origin main`. In rows-more375.json, k01-pipe-fed-shell-with-its-own-document:push and k03-document-inside-a-substitution-fed-to-bash-c:push do the same. The confirmer's scan of the kept rows finds 41 rows (fr 30, own375 9, more375 2), 123 cells. All 123 are refused (exit 10) for main, the implementer and the test-writer on the unit's last mark: codes merge-guard/opaque_heredoc, opaque_git, opaque_stdin, bash-git/git_push_force, family_not_granted, read-walls/class_denied. So the term holds over the wider set, and nothing unsafe passes. The figure the orchestrating session carries to the director is the only thing that is inexact.",
+  "proposed_resolution": "Where the orchestrating session states term 8 to the director, and in the build pass's record, give the corrected figure: 41 kept rows and 123 cells by the confirmer's scan, every cell refused for every caller the push rule refuses; or name the eleven own375 and more375 rows above beside p06 and p07, and give the parts' true sum. No product line, test or page changes for it. The build pass's confirmer checks the figure against the kept rows again.",
+  "packages": ["H5"],
+  "on_slice_path": false
+ }
+]

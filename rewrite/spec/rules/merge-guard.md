@@ -181,6 +181,10 @@ The plain judgements, at the place git would act:
   branch (`commit_on_guarded`);
 - `git push` and `git send-pack` whose target is one of those branches, including `HEAD:<branch>`
   forms, `@` for the checked-out branch, and a bare push from one of them (`push_to_guarded`);
+  where the refused push was read out of a word of a `git commit` command the rule itself does
+  not refuse, the reason adds behind its sentence: if it is text of the commit message and not
+  meant to run, pass the message from a file (`git commit -F <file>`) or through a here-document
+  whose delimiter is quoted;
 - a command that moves, replaces or deletes one of those branches without checking it out —
   `git update-ref` or `git symbolic-ref` naming it, a `git branch` mutator naming it, a
   `git switch -C` or `git checkout -B` creating or resetting it, and a `git fetch`, `git pull` or

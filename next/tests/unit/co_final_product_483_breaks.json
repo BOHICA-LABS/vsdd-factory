@@ -1,0 +1,43 @@
+[
+ {
+  "id": "cfp483-r2-r1-the-clause-taken-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+  "old": "        if block is not None:\n            if (\n                block.code == \"push_to_guarded\"\n                and (outer := gitcmd.read(seg)) is not None\n                and outer.verb == \"commit\"\n                and getattr(_plain(ctx, seg, dict(heads)),\n                            \"code\", None) != \"commit_on_guarded\"\n            ):\n                from dataclasses import replace\n\n                block = replace(\n                    block, reason=block.reason + _PUSH_OUT_OF_A_COMMIT_WORD)\n            return block",
+  "new": "        if block is not None:\n            return block",
+  "tests": [
+   "tests/hooks/test_merge_guard.py::test_the_backticked_note_row_gains_the_clause_behind_todays_sentence",
+   "tests/hooks/test_merge_guard.py::test_a_real_push_read_out_of_the_commits_word_is_refused_with_the_clause"
+  ],
+  "why": "without the clause the third world's kept row and the landed nested push answer with today's sentence alone, and the two cells' whole-line assertions on the push's Why line fail"
+ },
+ {
+  "id": "cfp483-r2-r2-the-outer-frames-verb-test-taken-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+  "old": "                and (outer := gitcmd.read(seg)) is not None\n                and outer.verb == \"commit\"\n                and getattr(_plain(ctx, seg, dict(heads)),",
+  "new": "                and getattr(_plain(ctx, seg, dict(heads)),",
+  "tests": [
+   "tests/hooks/test_merge_guard.py::test_refused_pushes_outside_a_commits_word_keep_todays_sentence"
+  ],
+  "why": "with the outer frame's verb test out the clause is laid on a push read out of an echo's word and on the note typed unquoted, where the cell asserts the clause's first words absent"
+ },
+ {
+  "id": "cfp483-r2-r3-the-blocks-code-test-taken-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+  "old": "                block.code == \"push_to_guarded\"\n                and (outer := gitcmd.read(seg)) is not None",
+  "new": "                (outer := gitcmd.read(seg)) is not None",
+  "tests": [
+   "tests/hooks/test_merge_guard.py::test_a_refused_commit_behind_a_cd_gains_no_clause"
+  ],
+  "why": "with the block's code test out the clause is laid behind a refused commit that comes back through a commit's inner walk, where the cell asserts the clause's first words absent"
+ },
+ {
+  "id": "cfp483-r2-r4-the-asking-of-the-guards-own-judgement-taken-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+  "old": "                and outer.verb == \"commit\"\n                and getattr(_plain(ctx, seg, dict(heads)),\n                            \"code\", None) != \"commit_on_guarded\"",
+  "new": "                and outer.verb == \"commit\"",
+  "tests": [
+   "tests/hooks/test_merge_guard.py::test_no_clause_where_the_guard_refuses_the_commit_itself"
+  ],
+  "why": "with the guard's own plain judgement unasked the clause is printed although the guard refuses the commit itself at the project's root, where the cell asserts the clause's first words absent"
+ }
+]

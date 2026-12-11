@@ -380,6 +380,11 @@ NOT_A_REMEDY = (
      "the wall's wording names the command as its subject"),
     ("rules/merge_guard.py", "git rebase checks out and rewrites",
      "the wall's wording names the command as its subject"),
+    ("rules/merge_guard.py", "git commit command: if it is text of the commit",
+     "the clause's own wording names the commit as its subject; the clause "
+     "is never printed where the guard refuses the commit itself, and this "
+     "world (a guarded root) is such a place, so the file form it names "
+     "passes wherever the clause is printed"),
     ("rules/secrets.py", "git credential fill prints",
      "a wording about the credential's print, no step for this person"),
     ("state/adoption.py", "git records ",

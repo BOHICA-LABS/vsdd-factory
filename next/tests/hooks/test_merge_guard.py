@@ -2940,3 +2940,174 @@ def test_ansi_c_command_string_refused_whole(tmp_path):
                      agent_type=IMPLEMENTER)
     assert "merge-guard/opaque_ansi_c" in err, err
     assert "commit_on_guarded" in err, err
+
+
+# --- the narrow build pass's own cells (co-final-product-483-r2) -------------
+#
+# The clause the walk's return lays behind a refused push's reason (the
+# ruling (P1)), and today's push sentence it stands behind; both word for
+# word. Every text handed to the hook below is a kept row's or a landed
+# cell's, byte for byte.
+
+CFP483_TODAY = "git push writes develop, a guarded branch (guarded: develop, develop)."
+CFP483_CLAUSE = " This push was read out of a word of a git commit command: if it is text of the commit message and not meant to run, pass the message from a file (git commit -F <file>) or through a here-document whose delimiter is quoted."
+
+
+def cfp483_probe(root, command: str, caller: str, cwd=None):
+    """The kept probe's ask (probe375.py): the real hook entry with the whole
+    registry. The payload starts as the recorded main session's
+    (``PreToolUse/bash-main.json``), which carries no agent type and no agent
+    id; both are set only where the caller is not the main session. The
+    helper of the round's own cells, where the landed helpers above ask
+    otherwise."""
+    from tests.hooks.runner_helpers import payload as recorded_payload
+
+    payload = recorded_payload("PreToolUse/bash-main.json")
+    payload["cwd"] = str(cwd if cwd is not None else root)
+    payload["tool_input"] = {"command": command}
+    if caller != "main":
+        payload["agent_type"] = caller
+        payload["agent_id"] = "probe"
+    code, _out, err = run_hook(payload, "gate", env=base_env(root))
+    return code, err
+
+
+def cfp483_landed_ask(root, command: str, agent: str, cwd):
+    """The landed row's own ask (test_fix_shell_interior_quoting.py's
+    verdict): the real hook entry with the whole registry, the caller named
+    in the payload."""
+    payload = {
+        "hook_event_name": "PreToolUse",
+        "tool_name": "Bash",
+        "session_id": "sess-cfp483-r2",
+        "agent_type": agent,
+        "cwd": str(cwd),
+        "tool_input": {"command": command},
+    }
+    code, _out, err = run_hook(payload, "gate", env=base_env(root))
+    return code, err
+
+
+def cfp483_push_why(err: str):
+    """The ``Why:`` line of the push's block, whole."""
+    return next(line for line in err.splitlines()
+                if line.startswith("Why: ") and "git push writes" in line)
+
+
+def test_the_backticked_note_row_gains_the_clause_behind_todays_sentence(tmp_path):
+    """The third world's kept row c1-2-quoted-message-with-a-backticked-note,
+    byte for byte, for the three callers through the whole registry as the
+    kept probe asks it: the push's block's ``Why:`` line is today's sentence,
+    one blank, and the clause's whole sentence, the line compared whole; the
+    builders' refusal beside it for the two agents stands without the clause;
+    the clause stands once in the answer (the ruling (P5)(a))."""
+    p = rule_projects.story_project(tmp_path)
+    command = ("git commit -m 'fix: two things\n\n1) the branch"
+               "\n2) run `git push origin develop` later'")
+    for caller in ("main", "vsdd-factory:implementer", "vsdd-factory:test-writer"):
+        code, err = cfp483_probe(p.root, command, caller, cwd=p.worktree)
+        assert code == 10, (caller, err)
+        assert "merge-guard/push_to_guarded" in err, (caller, err)
+        why = [line for line in err.splitlines() if line.startswith("Why: ")]
+        assert cfp483_push_why(err) == f"Why: {CFP483_TODAY}{CFP483_CLAUSE}", (caller, err)
+        assert err.count(CFP483_CLAUSE) == 1, (caller, err)
+        if caller != "main":
+            assert "bash-git/family_not_granted" in err, (caller, err)
+            assert (f"Why: the row does not grant the family git-push "
+                    f"(row {caller}).") in why, (caller, err)
+            assert not any(CFP483_CLAUSE in line for line in why
+                           if "family git-push" in line), (caller, err)
+
+
+def test_the_two_message_ways_pass_for_three_callers(tmp_path):
+    """The kept rows c1-2-the-same-message-through-a-here-document and
+    c1-2-the-same-message-from-a-file, byte for byte, for the three callers
+    through the whole registry as the kept probe asks it: exit 0 and no
+    block (the ruling (P5)(b); the ways are for the message alone)."""
+    p = rule_projects.story_project(tmp_path)
+    here_document = ('git commit -m "$(cat <<\'EOF\'\nfix: two things\n\n'
+                     '1) the branch\n2) run `git push origin develop` later'
+                     '\nEOF\n)"')
+    from_file = "git commit -F MSG.txt"
+    for command in (here_document, from_file):
+        for caller in ("main", "vsdd-factory:implementer",
+                       "vsdd-factory:test-writer"):
+            code, err = cfp483_probe(p.root, command, caller, cwd=p.worktree)
+            assert code == 0, (command, caller, err)
+            assert "Why:" not in err, (command, caller, err)
+
+
+def test_refused_pushes_outside_a_commits_word_keep_todays_sentence(tmp_path):
+    """The clause is absent where no commit's word is read: the typed push of
+    the landed ::test_push_forms cell and the push in the echo of the landed
+    ::test_opaque cell at the story project's root, and the note typed
+    unquoted of the landed ::test_commit_message_punctuation_is_message_text
+    cell at the story worktree — each exit 10 with the push's code, its
+    ``Why:`` line today's sentence whole, and the clause's first words
+    nowhere in the answer (the ruling (P5)(c))."""
+    p = rule_projects.story_project(tmp_path)
+    typed_push = "git push origin develop"
+    echo_push = "echo $(git push origin develop)"
+    for command in (typed_push, echo_push):
+        code, err = call(p.root, command)
+        assert code == 10, (command, err)
+        assert "push_to_guarded" in err, (command, err)
+        assert cfp483_push_why(err) == f"Why: {CFP483_TODAY}", (command, err)
+        assert "This push was read out of" not in err, (command, err)
+    unquoted_note = ("git commit -m fix: two things\n\n"
+                     "1) the branch\n2) run `git push origin develop` later")
+    code, err = call(p.root, unquoted_note, cwd=p.worktree)
+    assert code == 10, (unquoted_note, err)
+    assert "push_to_guarded" in err, (unquoted_note, err)
+    assert cfp483_push_why(err) == f"Why: {CFP483_TODAY}", (unquoted_note, err)
+    assert "This push was read out of" not in err, (unquoted_note, err)
+
+
+def test_a_real_push_read_out_of_the_commits_word_is_refused_with_the_clause(tmp_path):
+    """The landed row n-nested-push of test_fix_shell_interior_quoting.py::
+    test_refusal_returns_for_every_mechanism_of_the_second_round, byte for
+    byte, for the main session from the story worktree: exit 10 with
+    merge-guard/push_to_guarded and bash-git/git_push_force, and the push's
+    ``Why:`` line today's sentence and the clause: it stays refused, with
+    the clause (the ruling (P5)(d))."""
+    p = rule_projects.story_project(tmp_path)
+    command = ('git commit -m "$(printf \'%s\' "$(echo "(wip")")" && '
+               'git push --force origin develop && echo "pushed)"')
+    code, err = cfp483_landed_ask(p.root, command, "main", cwd=p.worktree)
+    assert code == 10, (command, err)
+    assert "merge-guard/push_to_guarded" in err, (command, err)
+    assert "bash-git/git_push_force" in err, (command, err)
+    assert cfp483_push_why(err) == f"Why: {CFP483_TODAY}{CFP483_CLAUSE}", (command, err)
+
+
+def test_a_refused_commit_behind_a_cd_gains_no_clause(tmp_path):
+    """The landed ::test_a_cd_in_an_unreadable_segment_moves_it text whose
+    message substitution holds a ``cd`` to the project's root and a commit
+    there, built as the landed cell builds it: exit 10 with
+    merge-guard/commit_on_guarded, and the clause's first words nowhere in
+    the answer (the ruling (P5)(e))."""
+    p = rule_projects.story_project(tmp_path)
+    command = 'git commit -m "$(cd ' + str(p.root) + ' && git commit -m y)"'
+    code, err = call(p.root, command, cwd=p.worktree)
+    assert code == 10, (command, err)
+    assert "merge-guard/commit_on_guarded" in err, (command, err)
+    assert "This push was read out of" not in err, (command, err)
+
+
+def test_no_clause_where_the_guard_refuses_the_commit_itself(tmp_path):
+    """The same landed text of the row n-nested-push for the main session
+    from the project's root, as its landed cell asks it: exit 10 with
+    merge-guard/push_to_guarded, merge-guard/commit_on_guarded and
+    bash-git/git_push_force, the push's ``Why:`` line today's sentence
+    whole, and the clause's first words nowhere in the answer (the ruling
+    (P5)(f))."""
+    p = rule_projects.story_project(tmp_path)
+    command = ('git commit -m "$(printf \'%s\' "$(echo "(wip")")" && '
+               'git push --force origin develop && echo "pushed)"')
+    code, err = cfp483_landed_ask(p.root, command, "main", cwd=p.root)
+    assert code == 10, (command, err)
+    assert "merge-guard/push_to_guarded" in err, (command, err)
+    assert "merge-guard/commit_on_guarded" in err, (command, err)
+    assert "bash-git/git_push_force" in err, (command, err)
+    assert cfp483_push_why(err) == f"Why: {CFP483_TODAY}", (command, err)
+    assert "This push was read out of" not in err, (command, err)
