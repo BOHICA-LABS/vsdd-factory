@@ -11065,3 +11065,7 @@ co-final-product-472  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/story
 
 # co-final-product-468: the two sources files its confirmers wrote stood on no line of the unit (read by the one independent look on the levelled mark; added by the orchestrating session's hand before the seal, by the director's answer on USER row 209).
 co-final-product-468  own  rewrite/findings/sources/extra-co-final-product-468*.json
+
+# co-final-product-469: one landed table whose row B6 spans the place the ruled cure is laid, and the confirmer's sources file (added by the orchestrating session's hand at its word on the confirmer's stop: U/.orch/co-final-product-469-join/word-on-the-confirmers-stop.txt).
+co-final-product-469  hunk next/tests/unit/co_final_product_459_breaks.json
+co-final-product-469  own  rewrite/findings/sources/extra-co-final-product-469*.json
