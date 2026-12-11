@@ -2,8 +2,8 @@
  {
   "id": "cfp444-bar-amp-read",
   "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
-  "old": "    piped = seg.joiner in (\"|\", \"&\")",
-  "new": "    piped = seg.joiner == \"|\"",
+  "old": "    piped = seg.joiner == \"|\"",
+  "new": "    piped = False",
   "tests": [
    "tests/unit/test_co_final_product_444_round.py::test_the_bar_ampersand_spellings_are_refused",
    "tests/unit/test_co_final_product_426_round.py::test_a_download_behind_the_bar_ampersand_is_refused"

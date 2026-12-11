@@ -313,14 +313,15 @@ def test_a_bar_ampersand_into_a_program_that_is_no_shell_passes(story, caller):
 
 def test_the_pages_name_the_rule():
     """The rule's page names the refusal and its code in one clause; the
-    limit page says the rule as the rule, and — while the spelling still
-    passes — names the bar-ampersand into a compound among the forms the
-    rule does not read that pass the whole registry (ORCH-716)."""
+    limit page says the rule as the rule — and, since the reader's second
+    round carries the bar-ampersand's joiner (ORCH-2285), the two clauses of
+    the unit co-final-product-444 that named the compound spelling and the
+    background `&` among the unread forms are gone from the page."""
     rule_page = design_path("rules/merge-guard.md").read_text(encoding="utf-8")
     assert "opaque_stdin" in rule_page
     limit_page = design_path("topics/merge-guard-limit.md").read_text(encoding="utf-8")
     assert "opaque_stdin" in limit_page
     assert "start file" in limit_page
     assert "standard input" in limit_page
-    assert "|& if true; then sh; fi" in limit_page
-    assert "background `&`" in limit_page
+    assert "|& if true; then sh; fi" not in limit_page
+    assert "background `&`" not in limit_page

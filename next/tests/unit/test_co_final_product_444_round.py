@@ -11,12 +11,12 @@ The finding's two spellings of the pipe, byte for byte, both callers:
   shell stands directly behind the pipe (S1, S2, S3, S5). The fifth (S4)
   feeds a compound command, and the rule's answer there is the answer its
   plain-bar twin gets: no ``opaque_stdin`` either side, held by the parity
-  cell and — the round's stop, its cure lying with the reader
-  (hooks/shell.py) — by a strict expected failure that expects the refusal
-  S4 gets once the reader carries the bar-ampersand. Beside it a second
-  strict expected failure holds the base answer (exit 0) of a shell that
-  reads its standard input behind a background ``&``, refused today as one
-  behind a pipe (co-final-product-444-C1-1, the same joiner).
+  cell — and the refusal S4 gets once the reader carries the bar-ampersand
+  (the round's stop, its cure the reader's own, ORCH-2285) is held by a
+  plain test since that round. Beside it a second plain test holds the base
+  answer (exit 0) of a shell that reads its standard input behind a
+  background ``&``, whose joiner the reader tells from the bar-ampersand's
+  since the same round (co-final-product-444-C1-1, ORCH-2285).
 - a bar across a line feed (N1 to N5): refused on the base already — the
   reader keeps the operator the line feed follows as the joiner
   (``co-final-product-108``) — measured on this round's base with
@@ -140,46 +140,31 @@ def test_the_compound_spelling_answers_as_the_plain_bar(story_worktree, command,
     assert _TAG not in err, (command, caller, code, err)
 
 
-#: ORCH-716, the round's stop, recorded as a strict expected failure: S4
-#: still passes the whole registry (exit 0 for both callers, measured at the
-#: root and in the worktree, on base 61f9f6db and on the round's mark),
-#: because the reader reports the compound's first command with the joiner
-#: ``&`` and the rule reads no compound's feed. Its cure belongs to the
-#: reader (hooks/shell.py giving ``|&`` the joiner ``|``) or to the compound
-#: walk of rules/bash_destructive.py — off this round's lines. When the
-#: reader carries the bar-ampersand, the registry refuses S4 and this
-#: passes; the strict marker then reads the XPASS red and is taken off.
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="ORCH-716: S4 still exits 0; the reader "
-                          "(hooks/shell.py) gives `|&` the joiner `&`")
+#: ORCH-716, held plainly since the reader's second round (ORCH-2285): the
+#: reader (hooks/shell.py::parse) gives the compound's first command the
+#: joiner ``|``, and the registry refuses S4 — the destructive rule's own
+#: reading of the pipe stage, the answer the plain-bar twin gets — for both
+#: callers, at the root and in the worktree (measured on the round's base
+#: and mark).
 @pytest.mark.parametrize("caller", (None, _IMPLEMENTER), ids=("main", "impl"))
 def test_the_compound_spelling_is_refused(story_worktree, caller):
-    """S4 exits 10 for both callers once the reader carries the
-    bar-ampersand; today it exits 0, so the strict marker holds the
-    expected failure."""
+    """S4 exits 10 for both callers: the reader carries the bar-ampersand,
+    and the registry refuses the compound like its plain-bar twin."""
     command = _BAR_AMP_COMPOUND[0][1]
     code, _out, err = _fire(story_worktree, command, caller)
     assert code == 10, (command, caller, code, err)
 
 
-#: co-final-product-444-C1-1, the limit recorded where it bites: the reader
-#: gives the command behind a background ``&`` the same joiner ``&`` it
-#: gives the command behind ``|&``, so a shell that reads its standard input
-#: there, with nothing fed into it, is refused whole today (exit 10 for both
-#: callers, measured at the root and in the worktree). The cure that tells
-#: the two apart belongs to the reader (hooks/shell.py). Held as a strict
-#: expected failure asserting the passing answer the finding records from
-#: the base: an XPASS after the reader's cure reads red and takes the
-#: marker off.
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="co-final-product-444-C1-1: `echo typed-426 & sh` "
-                          "is refused until the reader (hooks/shell.py) "
-                          "separates the background `&` from `|&`")
+#: co-final-product-444-C1-1, held plainly since the reader's second round
+#: (ORCH-2285): the reader tells the background ``&`` from the bar-ampersand,
+#: and the fed-shell rule reads the joiner ``|`` alone, so a shell that reads
+#: its standard input behind a background ``&``, with nothing fed into it,
+#: answers as the base answered — exit 0 for both callers, at the root and in
+#: the worktree.
 @pytest.mark.parametrize("caller", (None, _IMPLEMENTER), ids=("main", "impl"))
 def test_a_shell_behind_a_background_ampersand_passes(story_worktree, caller):
     """A shell reading its standard input behind a background ``&`` answers
-    exit 0 for both callers — the base answer the finding records — once
-    the reader separates the background ``&`` from the bar-ampersand."""
+    exit 0 for both callers — the base answer the finding records."""
     command = "echo typed-426 & sh"
     code, _out, err = _fire(story_worktree, command, caller)
     assert code == 0, (command, caller, code, err)

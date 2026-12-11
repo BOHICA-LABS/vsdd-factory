@@ -137,17 +137,18 @@ def story_worktree(story_parts):
 
 # --- the cut is the base's own (r2 (T3)) ----------------------------------------
 
-#: The read ::_parse_read stands as the base cc389b9d has it, byte for byte
-#: (co-final-product-375-r2-C1-2: the field's computing stands outside the
-#: read, in ::_parse and in :func:`parse`'s joined arm). Measured on the
-#: base with the ast cut of the function's own source: 14,765 characters,
-#: sha256 as pinned.
-_PARSE_READ_SHA = "92c4fe631de40d27ce8ae70ebe25018b0d968a54dbd7681fd688a87427de83a9"
+#: The read ::_parse_read stands as the second pass of co-final-product-461
+#: holds it, byte for byte (co-final-product-375-r2-C1-2: the field's
+#: computing stands outside the read, in ::_parse and in :func:`parse`'s
+#: joined arm). Measured on the pass's mark with the ast cut of the
+#: function's own source: 15,905 characters, sha256 as pinned.
+_PARSE_READ_SHA = "ffcf447d31abfcec22eb58be35321ada5467f91fe5b91a119e59944d3fc48715"
 
 
 def test_the_read_function_stands_as_the_base_has_it():
-    """``_parse_read`` is another unit's function and keeps the base's text
-    byte for byte; the grammar's field is computed outside it."""
+    """``_parse_read`` is another unit's function and stands as the second
+    pass of co-final-product-461 holds it, byte for byte; the grammar's
+    field is computed outside it."""
     source = Path(shell.__file__).read_text(encoding="utf-8")
     for node in ast.walk(ast.parse(source)):
         if isinstance(node, ast.FunctionDef) and node.name == "_parse_read":

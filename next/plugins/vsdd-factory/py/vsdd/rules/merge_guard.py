@@ -479,14 +479,11 @@ def _stdin_shell_kinds(seg, shell_args) -> bool:
     heredoc = [op for op in ops if _STDIN_HEREDOC_OP.fullmatch(op)]
     infile = [op for op in ops if _STDIN_INFILE_OP.fullmatch(op)]
     numbered = [op for op in ops if _STDIN_NUMBERED_OP.fullmatch(op)]
-    # A pipe written `|&` reaches the rule as the joiner `&` (ORCH-716): the
-    # reader's segments carry no field of their own that keeps it apart, so
-    # the rule reads it as it reads the plain bar — a feed. The command
-    # behind a background `&` carries the same joiner, and the rule cannot
-    # tell the two apart: a shell that reads its standard input behind a
-    # background `&` is refused as one behind a pipe
-    # (co-final-product-444-C1-1).
-    piped = seg.joiner in ("|", "&")
+    # The joiner is the reader's own word for the pipe stage the shell stands
+    # in: the reader lays the bar-ampersand's joiner (ORCH-2285), and a shell
+    # behind a background `&` keeps its own judgement, as on the base of
+    # co-final-product-444.
+    piped = seg.joiner == "|"
     reads = _stdin_reads_commands(shell_args)
     if reads and (herestr or numbered or infile or piped):
         return True

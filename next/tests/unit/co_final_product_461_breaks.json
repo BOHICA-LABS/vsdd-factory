@@ -1,0 +1,44 @@
+[
+ {
+  "id": "cfp461-reader-bar-amp-joiner",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "        if kind == \"op\" and value == \"&\" and depth == 0 \\\n                and number > 0 and tokens[number - 1] == (\"op\", \"|\"):\n            # The lexer's own token pair decides: the token next before the\n            # ampersand token in the lexer's list is the bar token, and the\n            # command behind keeps the bar's joiner. The lexer lays no token\n            # for a blank, a tab or a backslash and a line feed between two\n            # operators, so the bar-ampersand pipe (`|&`) is this pair\n            # whatever the text between the two holds: bash and zsh feed the\n            # command that follows both of the pipe's streams, and no\n            # background operator stands here (ORCH-716, ORCH-2285). A\n            # line-feed token, a word, an empty quoted word or a closing\n            # parenthesis between the two is not the pair: the ampersand\n            # keeps its own branch and the command behind keeps the joiner\n            # `&` (the way of co-final-product-108-r4-C2-1).\n            last_was_op = True\n            prev_op = value\n            joiner = \"|\"",
+  "new": "        if kind == \"op\" and value == \"&\" and depth == 0 \\\n                and number > 0 and tokens[number - 1] == (\"op\", \"|\"):\n            # The lexer's own token pair decides: the token next before the\n            # ampersand token in the lexer's list is the bar token, and the\n            # command behind keeps the bar's joiner. The lexer lays no token\n            # for a blank, a tab or a backslash and a line feed between two\n            # operators, so the bar-ampersand pipe (`|&`) is this pair\n            # whatever the text between the two holds: bash and zsh feed the\n            # command that follows both of the pipe's streams, and no\n            # background operator stands here (ORCH-716, ORCH-2285). A\n            # line-feed token, a word, an empty quoted word or a closing\n            # parenthesis between the two is not the pair: the ampersand\n            # keeps its own branch and the command behind keeps the joiner\n            # `&` (the way of co-final-product-108-r4-C2-1).\n            last_was_op = True\n            prev_op = value\n            joiner = \"&\"",
+  "tests": [
+   "tests/unit/test_co_final_product_461_round.py::test_the_reader_carries_the_bar_ampersand_joiner",
+   "tests/unit/test_co_final_product_444_round.py::test_the_compound_spelling_is_refused"
+  ],
+  "why": "The reader's own branch lays the bar-ampersand's joiner: a loop that hands the command behind `|&` the background `&` again hides the pipe from every rule that reads a pipe stage by the joiner, the compound spelling passes whole, and the reader test and the refusal test turn red."
+ },
+ {
+  "id": "cfp461-reader-token-pair",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "        if kind == \"op\" and value == \"&\" and depth == 0 \\\n                and number > 0 and tokens[number - 1] == (\"op\", \"|\"):\n            # The lexer's own token pair decides: the token next before the\n            # ampersand token in the lexer's list is the bar token, and the\n            # command behind keeps the bar's joiner. The lexer lays no token\n            # for a blank, a tab or a backslash and a line feed between two\n            # operators, so the bar-ampersand pipe (`|&`) is this pair\n            # whatever the text between the two holds: bash and zsh feed the\n            # command that follows both of the pipe's streams, and no\n            # background operator stands here (ORCH-716, ORCH-2285). A\n            # line-feed token, a word, an empty quoted word or a closing\n            # parenthesis between the two is not the pair: the ampersand\n            # keeps its own branch and the command behind keeps the joiner\n            # `&` (the way of co-final-product-108-r4-C2-1).\n            last_was_op = True\n            prev_op = value\n            joiner = \"|\"\n            fed_across = False\n            continue",
+  "new": "        if kind == \"op\" and value == \"&\" and depth == 0 \\\n                and number > 0 and tokens[number - 1] == (\"op\", \"|\") \\\n                and (_joined or cleaned[starts[number] - 1] == \"|\"):\n            # The lexer's own token pair decides: the token next before the\n            # ampersand token in the lexer's list is the bar token, and the\n            # command behind keeps the bar's joiner. The lexer lays no token\n            # for a blank, a tab or a backslash and a line feed between two\n            # operators, so the bar-ampersand pipe (`|&`) is this pair\n            # whatever the text between the two holds: bash and zsh feed the\n            # command that follows both of the pipe's streams, and no\n            # background operator stands here (ORCH-716, ORCH-2285). A\n            # line-feed token, a word, an empty quoted word or a closing\n            # parenthesis between the two is not the pair: the ampersand\n            # keeps its own branch and the command behind keeps the joiner\n            # `&` (the way of co-final-product-108-r4-C2-1).\n            last_was_op = True\n            prev_op = value\n            joiner = \"|\"\n            fed_across = False\n            continue",
+  "tests": [
+   "tests/unit/test_co_final_product_461_round.py::test_the_reader_joins_the_pair_a_continuation_splits"
+  ],
+  "why": "The condition narrowed again to the text adjacency — a bar and an ampersand written together, the round's reading — reads a pair that a backslash and a line feed splits as a background ampersand: the reader's continuation test turns red, and no kept spelling, every one of which writes the pair together, is touched."
+ },
+ {
+  "id": "cfp461-reader-flags-alone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "        if kind == \"op\" and value == \"&\" and depth == 0 \\\n                and number > 0 and tokens[number - 1] == (\"op\", \"|\"):",
+  "new": "        if kind == \"op\" and value == \"&\" and depth == 0 \\\n                and last_was_op and prev_op == \"|\":",
+  "tests": [
+   "tests/unit/test_co_final_product_461_round.py::test_the_reader_does_not_join_the_pair_an_empty_word_splits"
+  ],
+  "why": "The loop's two flags laid in place of the lexer's token pair: an empty word between the bar and the ampersand leaves both flags standing and rides in the group's own list, so the branch keeps it as the first word of the command behind and that command's program is hidden from every rule that reads a program; the reader's empty-word test turns red by its assertion on the last segment's program."
+ },
+ {
+  "id": "cfp461-stdin-feeds-bar-alone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+  "old": "    piped = seg.joiner == \"|\"",
+  "new": "    piped = seg.joiner in (\"|\", \"&\")",
+  "tests": [
+   "tests/unit/test_co_final_product_461_round.py::test_the_fed_shell_rule_reads_the_bar_alone",
+   "tests/unit/test_co_final_product_444_round.py::test_a_shell_behind_a_background_ampersand_passes"
+  ],
+  "why": "The fed-shell rule reads the joiner `|` alone since the reader tells the two apart: a rule that reads the background `&` as a feed again refuses a shell nothing was fed into, and the passing answers turn red."
+ }
+]

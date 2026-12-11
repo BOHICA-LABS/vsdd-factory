@@ -1822,6 +1822,25 @@ def _parse_read(text: str, cwd: str, _depth: int, _base: bool,
     last_was_op = False
     prev_op = ""
     for number, (kind, value) in enumerate(tokens):
+        if kind == "op" and value == "&" and depth == 0 \
+                and number > 0 and tokens[number - 1] == ("op", "|"):
+            # The lexer's own token pair decides: the token next before the
+            # ampersand token in the lexer's list is the bar token, and the
+            # command behind keeps the bar's joiner. The lexer lays no token
+            # for a blank, a tab or a backslash and a line feed between two
+            # operators, so the bar-ampersand pipe (`|&`) is this pair
+            # whatever the text between the two holds: bash and zsh feed the
+            # command that follows both of the pipe's streams, and no
+            # background operator stands here (ORCH-716, ORCH-2285). A
+            # line-feed token, a word, an empty quoted word or a closing
+            # parenthesis between the two is not the pair: the ampersand
+            # keeps its own branch and the command behind keeps the joiner
+            # `&` (the way of co-final-product-108-r4-C2-1).
+            last_was_op = True
+            prev_op = value
+            joiner = "|"
+            fed_across = False
+            continue
         if kind == "op" and value == "(":
             depth += 1
             if depth == 1:
