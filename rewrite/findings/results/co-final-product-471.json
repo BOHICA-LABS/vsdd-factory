@@ -1,0 +1,76 @@
+{
+ "logs": [
+  "co-final-product-471, round 1: 0 of 1 fixes confirmed, 3 still open.",
+  "co-final-product-471, round 1: the confirmer returned a stop. No further fix round is started; it goes back to the orchestrating session."
+ ],
+ "result": {
+  "name": "co-final-product-471",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/co-final-product-471",
+  "base": "c1097616351ab0b4fac0ab4059393bff14dbb1d4",
+  "given": 1,
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "One finding, ORCH-2311 (major): the verify survey's close read its loop verdict with no cycle named. MEASURED FIRST through the real survey of two cycles on the base c1097616 (landed builders; no stand-in round source \u2014 rounds written by the real gate_release.record_round, read by the real review_rounds): the product close verified alone (exit 0, \"the cycle is verified at\") but beside a hotfix cycle \u2014 opened by the product's own cycle_open, its verify run begun a whole second later with one clean pass \u2014 the same close answered exit 1, \"the review verdict is failed (no_result): the cycle is not verified\", although the judged cycle's own scoped read converged clean. The unscoped read sweeps the other cycle's records in and a second loop-1 entry of the merged records displaces the judged cycle's verdict; the entry stands (direction mirrored against the played cell: wrongful hold beside a clean second run; in the played blocking world the merged verdict still failed, so the close held there on the base, which a guard test pins). CURE: one hunk \u2014 verdicts.verdict(ctx.root, ctx.subject, workflow=\"verify\", cycle=ctx.cycle) in close_rule (next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py), as the packet's readers of rounds 412/446/453 already do; no spec change (topics/verdicts.md already rules cycle-scoped reads, ORCH-1906). Red-first tests in next/tests/unit/test_co_final_product_471_round.py (the red world; the blocking-world guard; the one-cycle byte-for-byte bound; the _earlier_pass_lines fallback of co-final-product-453-C2-1, reachable after the cure through a judged loop that is not the first), and next/tests/unit/co_final_product_471_breaks.json with 2 rows both measured red (run_breaks: 2 held of 2). NAMED, NOT MINE (off my lines, left standing): tests/unit/test_co_final_product_453_round.py::test_release_packet_reads_the_judged_cycles_runs_alone and ::test_release_packet_never_names_a_later_cycles_earlier_pass read red under the cure because their worlds stage the hotfix run's rounds through use_rounds (every staged round to every read \u2014 the stand-in the finding itself flags); under the cure the scoped rebuild marries that unscoped round to a pass with no kept record and the last entry's verdict fails; remedy belongs to that file's owner (stage the stub's rounds at the judged cycle alone; the assertions otherwise survive). Related and also not mine: the rounds feeding _rebuild take no cycle (ROUND_SOURCES in state/verdicts.py and the gate's source \u2014 a line of verdicts.py or of a gate is a stop). No landed assertion was weakened, skipped or deleted. Cleanup: temp root (422 MiB) queued at /Users/jmagady/dev2/vsdd-factory-units/.orch/removal-queue/co-final-product-471-temp-root.path.",
+     "mark": "3ee30f60b89cc59b46a43080352ee8fe89fb4950",
+     "tests_passed": 1823,
+     "tests_failed": 2,
+     "checks": "(1) pytest line through the queue, one process: 2 failed (the two named 453 reds), 1823 passed, 13 skipped in 647s; (2) run_breaks.py over next/tests/unit/co_final_product_471_breaks.json: {\"breaks\": 2, \"held\": 2, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0, \"does_not_parse\": 0}; (3) build.py --check: \"all generated copies are current\"; (4) ruff --no-cache over the changed files, default rules and --select F821,F822: \"All checks passed!\"; (5) spec_lint.py: \"0 problem(s)\"; (6) check.py static: \"30/30 checks passed\"; (7) node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 841 pass, 0 fail; (8) git status --short names only the round's files (the survey hunk, the round test, the breaks table, the outcome record), git diff --stat c1097616 = verify.py 6 insertions, 1 deletion; no __pycache__ under next/plugins. Mark: 3ee30f60b89cc59b46a43080352ee8fe89fb4950.",
+     "not_fixed": []
+    },
+    "confirm": {
+     "checks_rerun": "STOP, returned to the orchestrating session (ruling (3) of the notes: a pin of another unit that the change turns red). The cure, verify.py::close_rule's `verdicts.verdict(..., workflow=\"verify\", cycle=ctx.cycle)`, turns two landed tests of co-final-product-453 red. The fixer's account does not say so. The two tests are tests/unit/test_co_final_product_453_round.py::test_release_packet_reads_the_judged_cycles_runs_alone (:571) and ::test_release_packet_never_names_a_later_cycles_earlier_pass (:910). Both answer exit 1, \"the review verdict is failed (no_result): the cycle is not verified\". Both are red again when run alone through the queue. Both are green in a git-archive export of refs/widen/co-final-product-471/last (3ee30f60) with the unscoped read put back. I propose no build for it.\n\nChecks, each run by me:\n(1) tools/build.py --check: \"build --check: all generated copies are current\", exit 0.\n(2) tools/check.py static, run after the pytest line ended: \"30/30 checks passed / check: static passed\", exit 0.\n(3) The pytest set through the queue (TMPDIR an empty folder of my own): \"3 failed, 1822 passed, 13 skipped in 652.74s\". Failed: test_co_final_product_471_round.py::test_the_earlier_pass_fallback_serves_the_unscoped_outcome plus the two 453 tests above. Run alone: the 471 test is flaky (3 of 8 red, see C1-1); the two 453 tests fail every time.\n(4) node --test over tests/workflows and tests/conformance: tests 841, pass 841, fail 0.\n(5) rewrite/tools/spec_lint.py: \"0 problem(s)\".\n(6) ruff --no-cache, --select F821,F822 and the default rules, over verify.py and the new test file: \"All checks passed!\" both times.\n\nGit and files:\n- `git diff --name-only c1097616` plus the untracked files are exactly the four files on co-final-product-471's lines in wave-3/paths.txt.\n- No __pycache__ under next/plugins.\n- No landed test changed or weakened; only new files.\n- No landed *_breaks.json anchors the moved text.\n- Both new break rows' `old` stand exactly once.\n\nBreaks (made by hand in the scratch export, each test through the queue). I did not run rewrite/tools/run_breaks.py: the task text forbids running anything in the main checkout except the queue.\n- Row orch2311-the-close-names-the-judged-cycle: red. test_close_beside_... fails with the unscoped read.\n- Row orch2311-earlier-pass-fallback-out: red at :242 ('NoneType' object has no attribute 'get') whenever the test's precondition holds.\n- My own break A (the close reads cycle \"hotfix-1\"): 3 tests red.\n- My own break B (`chosen = loops[-1]` in place of the ok-pass choice): stays green 4 of 4 with the flake removed (C1-1 part 2).\n\nThe finding's own reproduction (there is no plan, so no 1.4 rows), played with the real round source and the real record_round:\n- The fixer's red world (product clean pass and round; hotfix cycle opened by cycle_open, its run a second later with one clean pass): base exit 1 \"failed (no_result)\"; mark exit 0 \"the cycle is verified at ...\".\n- Blocking world: holds on both trees.\n- One cycle: the same on both trees (exit 0, verified, closure verdict converged).\n- With the hotfix run's own round recorded (its cycle then holds a verify closure): both trees end \"the verify checkpoint could not finish: verify. has closure records in c-1, hotfix-1\".\n\nBeside the fix: checkpoint_closure and close_detail still read without a cycle. After the cure the closure stores failed (rounds_used 2) while the release decision says verified, and _closed_verified_head answers '' (C1-2).\n\nMet outside the unit's files and not caused by it: gates/gate_release.py::review_rounds uses closure_find with no cycle. I wrote it to the sources file as co-final-product-471-C1-3 for G6b/G3 and did not list it under still_open.\n\nFiles written:\n- rewrite/findings/outcomes/co-final-product-471-confirm.json\n- rewrite/findings/sources/extra-co-final-product-471-confirm.json (C1-1, C1-2, C1-3)\n\nBoth parse as arrays.\n\nClean-up: my 1 MiB temp root was removed by its exact path. The 535 MiB scratch export /tmp/co-final-product-471-confirm.hrzdfT is handed to the bounded remover through /Users/jmagady/dev2/vsdd-factory-units/.orch/removal-queue/co-final-product-471-confirm-scratch.path, as the notes order for a folder over 200 MiB; that queue file is the one file I wrote outside the two record files. No real claude was started.",
+     "checked": 1,
+     "confirmed": 0,
+     "still_open": 3
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "ORCH-2311",
+    "severity": "major",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+    "problem": "STOP. The cure (close_rule's verdicts.verdict(..., cycle=ctx.cycle)) turns two landed tests of co-final-product-453 red: tests/unit/test_co_final_product_453_round.py::test_release_packet_reads_the_judged_cycles_runs_alone (:571) and ::test_release_packet_never_names_a_later_cycles_earlier_pass (:910). Both answer exit 1, 'the review verdict is failed (no_result): the cycle is not verified', where they assert exit 0. They are red in the round's set and red again when run alone, and green with the unscoped read put back in a git-archive export of the mark. The fixer's account does not report this. Cause, measured with verdicts.rebuilt in the 453 world: at the named cycle the store keeps the product run's loop (converged, clean, 2 passes). It then makes a second loop-1 entry from the hotfix run's stood-in round, whose record is skipped with why 'cycle'; that entry's outcome is failed (no_result). The verdict is that last entry. The rest holds: the fixer's red world is red without the cure and green with it, and the one-cycle world answers the same on both trees.",
+    "proposed_fix": "No build proposed by the confirmer: a stop, returned to the orchestrating session for a ruling between two ways. (a) In state/verdicts.py (G3, off the round's lines): at a named cycle, a measured round of a run whose records the cycle scope skipped makes no loop entry of its own and does not end the verdict. The 453 worlds then close verified with the cure. (b) The 453 tests' stood-in rounds (verdicts_rest_fixtures.use_rounds gives every staged round to every read, the limit the entry itself names) are ruled unreal and staged per cycle; this changes a landed test's world. Until one is ruled, the cure cannot land with the round's line red.",
+    "packages": [
+     "S3",
+     "G3"
+    ]
+   },
+   {
+    "id": "co-final-product-471-C1-1",
+    "severity": "major",
+    "file": "next/tests/unit/test_co_final_product_471_round.py",
+    "problem": "CAUSED BY THE FIX. test_the_earlier_pass_fallback_serves_the_unscoped_outcome is nondeterministic. It opens _open_run's run and run2 (run_open) in the same second, and two such runs have no defined order (ORCH-993). It was red in the round's set run. Run alone through the queue it was red in 3 of 8 runs, each at line 239: _named_probe answered failed, no_result, rounds_used 2. With time.sleep(1.1) before run_open in a scratch export it was green in 8 of 8 runs. (2) With the flake removed, a break of my own, `chosen = loops[-1]` in place of the choice of the last loop-1 entry that holds an ok pass, stays green 4 of 4. So the fallback's predicate is not distinguished from its default. The row's own break `if chosen is None and False:` is red at :242 whenever the precondition holds.",
+    "proposed_fix": "In the test, put a whole second between _open_run and the run_open of run2 (time.sleep(1.1), as _open_hotfix_run does), measured by eight runs alone, all green. Then lay a loop-1 entry after the one with the ok pass that holds no ok pass, so that loops[-1] and the predicate choose differently. Add a row to next/tests/unit/co_final_product_471_breaks.json that replaces the predicate with `chosen = loops[-1]` and names the test.",
+    "packages": [
+     "S3"
+    ]
+   },
+   {
+    "id": "co-final-product-471-C1-2",
+    "severity": "major",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+    "problem": "CLASS NOT CLOSED, and caused in part by the fix. Two more verdict reads of the same close name no cycle: checkpoint_closure's verdicts.summary(ctx.root, ctx.subject, workflow=\"verify\") (line 1210) and close_detail's verdicts.rebuilt(ctx.root, ctx.subject, workflow=\"verify\")[\"walled\"] (lines 1140-1141). Measured on the mark in the fixer's own red world: the close answers exit 0 and opens the release decision bound to the commit, but the closure's stored verdict is the one read without a cycle (outcome failed, passes 1, rounds_used 2). So _closed_verified_head(root, cycle) answers '' (the one-cycle world answers the commit), and the loop readers do not see the verified close: the survey's beginning of a loop, the close's stand-down and the checkpoint's done. On the base the close and the closure agreed (both failed). Where the other cycle holds its own verify closure, both trees end with 'the verify checkpoint could not finish: verify. has closure records in c-1, hotfix-1'. That error is raised in checkpoint_closure's summary read, through verdicts._judged_loop and _closure_form called with no cycle. Not on the path of ordinary use: two cycles must be open at once.",
+    "proposed_fix": "Name the judged cycle in both reads: verdicts.summary(..., cycle=ctx.cycle) in checkpoint_closure and verdicts.rebuilt(..., cycle=ctx.cycle) in close_detail. These lines were outside round 471's lines by the rider's stops, so the orchestrating session widens the lines first. Tests in the round's file: in the fixer's red world, closure_read(root, CYCLE, 'verify', '')['verdict']['outcome'] == 'converged' and verify._closed_verified_head(root, CYCLE) == the commit; in the world with the other cycle's closure, the close no longer ends with 'could not finish'. Add one breaks row per read, each putting its read back without the cycle.",
+    "packages": [
+     "S3"
+    ]
+   }
+  ],
+  "marks": {
+   "co-final-product-471-1": "3ee30f60b89cc59b46a43080352ee8fe89fb4950"
+  },
+  "record_files": {
+   "outcomes": [
+    "co-final-product-471.json",
+    "co-final-product-471-confirm.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-co-final-product-471-confirm.json"
+   ]
+  }
+ }
+}
