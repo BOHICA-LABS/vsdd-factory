@@ -11088,3 +11088,21 @@ co-final-product-474  own  next/tests/unit/test_co_final_product_474_round.py
 co-final-product-474  own  next/tests/unit/co_final_product_474_breaks.json
 co-final-product-474  hunk next/plugins/vsdd-factory/py/vsdd/state/cycles.py
 co-final-product-474  hunk next/tests/unit/co_final_product_451_breaks.json
+
+# The second pass of co-final-product-471 (co-final-product-471-r2; 2026-12-11; prepared by a fresh agent for the orchestrating session): the files its proposed rulings name that stand off the unit's four lines of wave 3 today: eight lines (six where the fourth read is left out). THE HOLDERS, read with U/.orch/sweeps/holders_of.py between 06:08 and 06:46 on 2026-12-11 (U/.check/co-final-product-471-r2-prep/out/holders.txt). The pass writes nothing of these files outside the functions and lines its rulings name.
+# (P1), way (b): the two worlds of the 453 round (lines 538-539, 548, 553-554, 564-566, 893 and 903-905 of the file as the round's mark holds it; no assertion). Changed in no worktree; one path line stands on it, of co-final-product-465 (stacked, level 7).
+co-final-product-471  hunk next/tests/unit/test_co_final_product_453_round.py
+# (P7): the four doubles of verdicts.verdict (lines 126, 405, 995, 1633: the keyword `cycle`; no assertion). Changed in no worktree; no path line of a unit that stands or is to be cut.
+co-final-product-471  hunk next/tests/unit/test_survey_build_frames.py
+# (P7): the one double of verdicts.verdict (line 94: the keyword; no assertion). Changed in no worktree; no path line of a unit that stands or is to be cut.
+co-final-product-471  hunk next/tests/cross/test_gate_release__survey_build.py
+# (P7), needed by (P2): the two doubles of verdicts.rebuilt (lines 1110 and 1113, 1152 and 1156: the keyword, handed on; no assertion). Changed in the worktree of co-final-product-457 (stacked, level 8), which holds a path line on it.
+co-final-product-471  hunk next/tests/unit/test_fix_release_decision_ref.py
+# (P3): ::review_rounds alone (lines 1637 to 1650). Changed in the worktree of co-final-product-457 (stacked, level 8: the unit's base); path lines of co-final-product-457 and of co-final-product-470 (at work; its first pass wrote no line of the file; its cure pass is ordered behind this unit's stacking).
+co-final-product-471  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py
+# (P3): ::_rounds_from_sources (lines 1313 to 1336) and its two calls (line 1697 in ::_compute, line 1809 in ::rebuilt); with (P6), way A, also ::_hand_source (lines 816 to 844) and the one line 1745 of ::_compute. Changed in the worktrees of co-final-product-457 (stacked, level 8), of co-final-product-326 (landed) and of co-final-product-302 (not sealed, it waits under USER row 165; its lines: ::_rebuild, ::_hand_review, ::_extra_review, ::_flag_extra and one argument line of ::_compute; a model with git merge-file reads one stop over the base, over this pass's laying and over the fourth read's alike, the same one, in ::_rebuild's signature: this pass adds none); path lines of those three and of co-final-product-470 (at work; its first pass wrote no line of the file).
+co-final-product-471  hunk next/plugins/vsdd-factory/py/vsdd/state/verdicts.py
+# (P6), way A alone (not added where the fourth read is left out): ::review_items, ::_review_items_of, ::_range_review_items (lines 308-309, 323, 328, 334, 1414, 1417, 1421). Changed in the worktree of co-final-product-307 (landed, its worktree not yet dropped), which holds a path line on it; nobody in flight changes it.
+co-final-product-471  hunk next/plugins/vsdd-factory/py/vsdd/state/handcommits.py
+# (P6), way A alone (not added where the fourth read is left out): a table whose rows are anchored again: hc3-no-hand-kwarg, hc3-row-kwarg-gone (state/verdicts.py, the line `hand=_hand_source(...)`) and hc-edge-of-review-items (state/handcommits.py, the call of ::_review_items_of), their id, why and tests as landed; 130 rows, the others untouched. Changed in the worktree of co-final-product-457 (stacked, level 8), which holds a path line on it.
+co-final-product-471  hunk next/tests/unit/hand_commits_breaks.json
