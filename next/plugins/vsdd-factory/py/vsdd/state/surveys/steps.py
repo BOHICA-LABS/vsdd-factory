@@ -748,7 +748,13 @@ def checkpoint_answer(ctx) -> None:
     elif outcome == "failed":
         ctx.output["status"] = "failed"
     else:
-        ctx.output["status"] = "partial"
+        # A frame's own done answer of a run that closed nothing (ORCH-1364:
+        # the verify frame's run on a unit closed already at the stored
+        # verdict's head — the frame says when that answer is done). The
+        # frames without the hook answer ``partial`` as they always did.
+        done = getattr(ctx.module, "answer_done", None)
+        ctx.output["status"] = "done" if (done is not None and done(ctx)) \
+            else "partial"
     if ctx.errors:
         ctx.output["error"] = "; ".join(ctx.errors)
         ctx.output["ok"] = False

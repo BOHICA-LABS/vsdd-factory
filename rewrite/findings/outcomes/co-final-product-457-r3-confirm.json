@@ -1,0 +1,8 @@
+[
+  {
+    "id": "ORCH-1364",
+    "outcome": "not-fixed",
+    "what_was_done": "Only the words are left. The tests and rows of (P2)(1) to (4) are built and measured: in a scratch tree of the pass's tree, rows B17, B18, B19 and B9 turn their tests red by an AssertionError. B9 and B10 now name only tests that turn red; the two names taken out stay green under their rows (1 passed each). Row u-second-safe's new reads `let LOOP = 1\\nconst parseArgs = parseArgs` and is held: universal.test.mjs fails with 'redeclares the prelude name parseArgs'. Part (5) and the record's ruled words are not in the tree. rewrite/findings/outcomes/co-final-product-457-r3.json, the file this entry names, does not exist in the worktree, and the fixer's mark is missing. So the untrue sentences of the second pass's record are named only in the fixer's returned account. No record says in its first line that no test of this pass plays the release survey behind a verified close with a moved target ((P3)(c), term 10). No record names the retro count, ORCH-2398 (term 16), or says in one sentence that the first run built nothing and why (term 21). None says what (P3)(a), (b) and (d) name, or gives the pages' bytes as on since ((P4): verify.md 15155 and gate-release.md 13154, byte-equal to since). This is not on the path of ordinary use: the code is right.",
+    "where": "rewrite/findings/outcomes/co-final-product-457-r3.json"
+  }
+]

@@ -23,6 +23,7 @@ __all__: list[str] = ["VERIFY_REQUIRED", "Required", "required_checks"]
 
 from ..store import StoreError, StoreRefused  # noqa: E402
 from . import Frame  # noqa: E402
+from . import Row  # noqa: E402
 from . import Stop  # noqa: E402
 
 
@@ -373,6 +374,14 @@ def close_rule(ctx) -> bool:
         return False
     ctx.texts["ref"] = ref
     ctx.texts["commit"] = commit
+    if _closed_at_stored_head(ctx.root, ctx.cycle, commit):
+        # ORCH-1364: a run on a unit whose judged loop itself closed
+        # verified at this very commit (the one reading the three loop
+        # readers ask) writes nothing — no close of a close, no decision
+        # opened again. The run's own answer (the survey's ``verified_at``
+        # in config.frame, the script's one sentence) says the cycle is
+        # verified at the commit and what waits.
+        return False
     slip = _binding_slip(ctx.root, ref, commit)
     if slip:
         # a decision stale at its opening is never written: the close holds
@@ -1178,7 +1187,11 @@ def close_detail(ctx) -> dict:
 
 def checkpoint_closure(ctx) -> None:
     """``proven`` (the existing property ids of ``standing``) and the
-    verdict, where one was read, join the closure (D4)."""
+    verdict, where one was read, join the closure (D4). A verification of a
+    loop after the first keeps its verdict beside the loops before it, under
+    its loop number (ORCH-1364): the counts of the loop now judged read the
+    judged loop's own verdict alone, and the first loop's closure — the
+    only closure the base wrote — keeps the shape it always had."""
     from .. import verdicts
     from ..cycles import closure_update
 
@@ -1192,8 +1205,249 @@ def checkpoint_closure(ctx) -> None:
             summary = verdicts.summary(ctx.root, ctx.subject, workflow="verify")
             if summary is not None:  # no counted pass writes no null verdict
                 record["verdict"] = summary
+                loop = record.get("loop", 1)
+                if loop != 1:
+                    per_loop = record.setdefault("verdicts", {})
+                    if isinstance(per_loop, dict):
+                        per_loop[str(loop)] = summary
 
     closure_update(ctx.root, ctx.cycle, "verify", ctx.subject, mutate)
+
+
+def _closed_verified_head(root, cycle: str) -> str:
+    """The one reading the three loop readers ask — the survey's beginning
+    of a loop (:func:`_loop_answer`), the close's stand-down
+    (:func:`_closed_at_stored_head`) and the checkpoint's ``done``
+    (:func:`answer_done`) — and nothing else asks it (ORCH-1364): the head
+    where the judged loop itself closed verified, ``""`` where it did not.
+    The closure's state is ``closed``; the stored verdict's outcome is
+    ``converged`` — a verdict that is failed, blocked or missing is no such
+    close, whatever ``unit_outcome.verdict_closes`` says of it (at the
+    release perimeter that rule closes on every blocked verdict: the
+    release decision is then the stop and says NOT verified); and the
+    close's own fact stands at that verdict's head: the cycle's release
+    decision, which every verify close opens bound to the commit it closed
+    at (:func:`decision_kind` answers the release kind for every close and
+    :func:`close_detail` hands the commit as the decision's digest), carries
+    that head as its digest. A verdict a run wrote without closing — a run
+    that failed; a verdict that converged while the close held; a run that
+    went on where the loop's stamp could not be written or the target could
+    not be read — has no release decision bound to its head; a release
+    decision that is missing or cannot be read (``StoreError``,
+    ``OSError``, ``ValueError``) is no such close. Nothing is written here:
+    the closure's ``state``, ``closed`` and ``decision`` stand as the base
+    leaves them, the survey does not reopen the closure, the closure takes
+    no key beyond those ``since`` knows, and the frame's closure hook
+    (:func:`checkpoint_closure`) stands as on ``since``."""
+    from ..cycles import closure_read
+
+    closure = closure_read(root, cycle, "verify", "") or {}
+    if str(closure.get("state", "")) != "closed":
+        return ""
+    judged = closure.get("loop", 1)
+    if isinstance(judged, int) and not isinstance(judged, bool) and judged > 1:
+        # the judged loop's own verdict alone: the closure's top verdict is
+        # the close before it, not this loop's fact (ORCH-1364, as the
+        # counts read the judged loop's entries alone)
+        per_loop = closure.get("verdicts")
+        verdict = (per_loop.get(str(judged))
+                   if isinstance(per_loop, dict) else None)
+        if not isinstance(verdict, dict):
+            return ""  # the judged loop has no verdict of its own yet
+    else:
+        verdict = closure.get("verdict") or {}
+    if str(verdict.get("outcome", "")) != "converged":
+        return ""
+    head = str(verdict.get("head", "") or "")
+    if not head:
+        return ""
+    try:
+        from ..decisions import decision_read
+
+        record = decision_read(root, f"release@{cycle}")
+    except (StoreError, OSError, ValueError):
+        return ""
+    if str((record or {}).get("digest", "") or "") != head:
+        return ""
+    return head
+
+
+def _closed_at_stored_head(root, cycle: str, commit: str) -> bool:
+    """Whether the judged loop itself stands closed verified at this very
+    commit (ORCH-1364): the one reading (:func:`_closed_verified_head`) at
+    the target's commit — the cycle is verified at it, and the close has
+    nothing of its own left to write. The closure's ``state: closed``, the
+    first loop's close alone, decides nothing: the close's own fact — the
+    release decision bound to the judged loop's stored verdict's head —
+    must stand at that head, and the stored verdict a later run wrote
+    without closing (a failed run among them) is no such close."""
+    return bool(commit) and _closed_verified_head(root, cycle) == commit
+
+
+def answer_done(ctx) -> bool:
+    """ORCH-1364: the frame's own done answer of a run that closed nothing
+    (:func:`steps.checkpoint_answer` asks it). The judged loop itself
+    closed verified at the target's commit
+    (:func:`_closed_at_stored_head`, the one reading) — the run's own
+    sentence (the survey's ``verified_at`` in ``config.frame``, the
+    script's one sentence) has answered it, and the checkpoint has written
+    nothing. Everywhere else the checkpoint answers as the base answers
+    (``partial``; ``failed`` under the outcome word; ``blocked`` with the
+    decision the stuck rule opens)."""
+    from ..gitrun import GitError
+    from ...hub import HubError
+    from ..worktrees import WorktreeError
+
+    try:
+        _branch, commit = _target(ctx.root, ctx.cycle)
+    except (GitError, HubError, OSError, WorktreeError, StoreError, ValueError):
+        return False
+    return _closed_at_stored_head(ctx.root, ctx.cycle, commit)
+
+
+def _newest_loop(closure: dict) -> int:
+    """The highest loop the closure carries (ORCH-1364): its own ``loop``
+    stamp, the stamps of the gate rounds, the per-loop verdicts. 1 without
+    any — the shape of every closure written before the loop was carried."""
+    best = 1
+    value = closure.get("loop", 1)
+    if isinstance(value, int) and not isinstance(value, bool) and value > best:
+        best = value
+    for entry in (closure.get("stages") or {}).values():
+        if not isinstance(entry, dict):
+            continue
+        value = entry.get("loop", 1)
+        if isinstance(value, int) and not isinstance(value, bool) and value > best:
+            best = value
+    marks = closure.get("verdicts")
+    if isinstance(marks, dict):
+        for key in marks:
+            try:
+                number = int(str(key))
+            except ValueError:
+                continue
+            if number > best:
+                best = number
+    return best
+
+
+def _answer_frame(ctx):
+    """The ``config.frame`` of the answer the row runs in: the object the
+    survey's schema names for the workflow's own values, built by the
+    answer step (steps.py) before the answer's rows run. ``None`` where
+    the answer carries no frame, so the row writes nothing rather than
+    somewhere the script does not read."""
+    config = ctx.output.get("config")
+    if not isinstance(config, dict):
+        return None
+    frame = config.get("frame")
+    return frame if isinstance(frame, dict) else None
+
+
+def _open_waits(root, cycle: str) -> list:
+    """The cycle's open decisions, by their bare ids, for the run that does
+    no work (ORCH-1364): the store's own listing
+    (:func:`decisions_list`), each record whose status reads ``open`` — a
+    record whose status cannot be read is named, never dropped. The
+    survey's ``decisions`` key names the settled ones too; the no-work
+    sentence names what waits."""
+    from ..decisions import decisions_list
+
+    waits: list = []
+    try:
+        listed = decisions_list(root, cycle=cycle)
+    except (StoreError, OSError, ValueError):
+        return waits
+    for qualified, record in listed:
+        status = record.get("status")
+        if isinstance(status, str) and status and status != "open":
+            continue
+        waits.append(str(qualified).split("@", 1)[0])
+    return waits
+
+
+def _loop_answer(ctx) -> None:
+    """ORCH-1364, the survey's beginning of a loop and the verified-at
+    answer of a run on a closed unit, in the frame's answer the script
+    reads. The row runs in the verify frame alone (the frame's guard, as
+    the release facts row's is): every other frame's survey returns at the
+    guard and writes nothing — no read of the verify closure, no read of
+    the target, no stamp, no key in ``config.frame``, no rounds used set.
+    The one reading (:func:`_closed_verified_head`) decides:
+    where the judged loop itself closed verified and the target's commit
+    differs from that head, this survey begins a loop of its own — the
+    closure is stamped with the number one past the newest loop it
+    carries, the answer names the loop in ``config.frame`` (``loop``) and
+    the count handed at the answer's top is the new loop's own 0 — the cap
+    of three rounds is each loop's own. Where the judged loop itself
+    closed verified and the target's commit is that head, the run does no
+    work and writes nothing: the answer carries the commit
+    (``verified_at``) and the open decisions (``waits``) in
+    ``config.frame``, and the script answers in one sentence that the
+    cycle is verified at that commit and what waits. Where the reading
+    does not hold and the closure carries a loop behind the first, that
+    loop is continued: the answer names it in ``config.frame`` on every
+    run, and the count handed is the survey's own figure for the judged
+    loop (the counters row's :func:`verdicts.rounds_used`, which reads the
+    judged loop alone), so that the runs of a loop that does not converge
+    use up the cap of three: 0, then 1, then 2, then 3 of 3, at which the
+    script runs no round. The keys ride ``config.frame`` — the object the
+    survey's schema names — because the relay drops an answer's top key
+    the schema does not name, and the script must read where the relay
+    keeps. A closure whose state is not ``closed`` — no loop is judged —
+    and a closed closure that carries no loop behind the first change
+    nothing here, and a fault of the reads leaves the run where the base
+    leaves it: the close's own rule says what holds."""
+    if ctx.frame.workflow != "verify":
+        return
+    from ..cycles import closure_read, closure_update
+    from ..gitrun import GitError
+    from ...hub import HubError
+    from ..worktrees import WorktreeError
+
+    try:
+        closure = closure_read(ctx.root, ctx.cycle, "verify", ctx.subject) or {}
+    except (StoreError, OSError, ValueError):
+        return
+    if str(closure.get("state", "")) != "closed":
+        return
+    try:
+        _branch, commit = _target(ctx.root, ctx.cycle)
+    except (GitError, HubError, OSError, WorktreeError, StoreError, ValueError):
+        return
+    verified = _closed_verified_head(ctx.root, ctx.cycle)
+    if verified and commit == verified:
+        frame = _answer_frame(ctx)
+        if frame is not None:
+            frame["verified_at"] = verified
+            frame["waits"] = _open_waits(ctx.root, ctx.cycle)
+        return
+    if verified:
+        loop = _newest_loop(closure) + 1
+
+        def stamp(record: dict) -> None:
+            record["loop"] = loop
+
+        try:
+            closure_update(ctx.root, ctx.cycle, "verify", ctx.subject, stamp)
+        except (StoreError, OSError, ValueError):
+            return  # no stamp, no new loop: the run proceeds as the base's
+        frame = _answer_frame(ctx)
+        if frame is not None:
+            frame["loop"] = loop
+        ctx.output["rounds_used"] = 0  # the new loop's own count: it begins at 0
+        return
+    judged = closure.get("loop", 1)
+    if not isinstance(judged, int) or isinstance(judged, bool) or judged < 2:
+        return  # no loop behind the first: the first verification's run
+    frame = _answer_frame(ctx)
+    if frame is not None:
+        frame["loop"] = judged  # the loop is continued, under its own number
+
+
+ROWS = (
+    Row("survey", "answer", "verify_loop", _loop_answer),
+)
 
 
 def _preconditions(ctx) -> None:
@@ -1201,8 +1455,6 @@ def _preconditions(ctx) -> None:
 
     preconditions_step(ctx)
 
-
-ROWS = ()
 
 FRAME = Frame(
     workflow="verify",

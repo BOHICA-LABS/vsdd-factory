@@ -179,7 +179,10 @@ def _close_pr_cycle(root, monkeypatch, *, remote: str, standing: str
                     ) -> dict:
     """One verify close through the real dispatcher at the head ``standing``:
     a counted review record stored through the real store. The checkpoint's
-    answer, parsed."""
+    answer, parsed. The pass is stored at the loop the survey named
+    (ORCH-1364, in ``config.frame``; 1 where it names none), under that
+    loop's step name — a second verification's close is judged at its own
+    loop, whose verdict reads its own passes."""
     sbp.gr_stand_in(monkeypatch, standing={
         "ok": True, "error": "", "cycle": CYCLE, "sha": standing,
         "base": "", "route": "standard", "required": (), "checks": {},
@@ -188,10 +191,15 @@ def _close_pr_cycle(root, monkeypatch, *, remote: str, standing: str
     code, survey, err = _survey(root)
     assert code == 0, (err, survey)
     run = survey["run_id"]
+    frame = (survey.get("config") or {}).get("frame") or {}
+    loop = frame.get("loop") if isinstance(frame, dict) else None
+    if not isinstance(loop, int) or isinstance(loop, bool) or loop < 1:
+        loop = 1
     support.store_pass(root, run, remote, "", workflow="verify",
                        method="review-system",
                        agent_type="vsdd-factory:adversary", pass_=1,
-                       name="review-adversary-l1-p1", findings=[])
+                       loop_=loop, name=f"review-adversary-l{loop}-p1",
+                       findings=[])
     support.use_rounds(monkeypatch, [_round(run, remote)], workflow="release")
     code, data, err = _checkpoint(root, run)
     assert code == 0, (err, data)

@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-457-r2-C1-1",
+    "origin": "co-final-product-457-r2, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+    "problem": "verify.py::_loop_answer is registered as Row('survey', 'answer', 'verify_loop'), and surveys/__init__.py::_run_rows runs every ('survey', 'answer') row in every frame's survey. The row has no frame guard; row_release.facts_row, for example, begins `if ctx.frame.workflow != \"release\": return`. For a frame whose subject is '' (release, spec, plan, feature, maintain, multi and others), closure_read(ctx.root, ctx.cycle, 'verify', '') returns the cycle's verify closure. So where the judged loop closed verified at the target's commit, the row writes verified_at and waits into that frame's config.frame, which the relay keeps now that this pass moved the keys there. Where the target moved, it stamps the verify closure with a new loop, writes loop into that frame's config.frame and sets that answer's rounds_used to 0. It does this after row_stages' counters row (row_stages sorts before verify, so the 0 stands). A spec, plan, feature, ingest or multi survey is then handed 0 rounds used once, and a release survey begins a verify loop that no verify run started. Measured by a break in a scratch export of the last mark: a key written into config.frame where _loop_answer begins turned tests/unit/test_survey_build_frames.py::test_wave_surveys_and_reports_units red with 'loop': 1 in the WAVE survey's frame, so the row runs inside other frames' surveys. It was not played further, because the rulings allow no world of the seat's own (N2). The round introduced the registration and this pass kept it.",
+    "proposed_resolution": "Begin verify.py::_loop_answer with `if ctx.frame.workflow != \"verify\": return`. Add a test in next/tests/unit/test_co_final_product_457_round.py on the landed harness. Behind a verified close and a move of the target, a survey of another frame whose subject is '' in the same cycle (the release survey after the person approves the release decision) must leave the verify closure without a loop stamp, its config.frame must carry no loop, verified_at or waits, and its rounds_used must be its own. Add a row to next/tests/unit/co_final_product_457_breaks.json that drops the guard, measured red through the breaks tool.",
+    "packages": ["S3", "W7"],
+    "on_slice_path": true
+  }
+]

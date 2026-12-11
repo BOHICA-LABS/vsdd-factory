@@ -577,7 +577,7 @@ def _waived_expanded(waived, walled_keys) -> list:
 
 
 def _rebuild(classified, *, subject, cap, waived, acs, changed, row=None, rounds=None, holdout=None,
-             extra=None, given=None, hand=None):
+             extra=None, given=None, hand=None, loop=1):
     from .convergence import replay
 
     row = row or PERIMETERS["story"]
@@ -603,8 +603,12 @@ def _rebuild(classified, *, subject, cap, waived, acs, changed, row=None, rounds
                 rounds_by_run.setdefault(run, {})[round_no] = entry
         # A measured row's passes exist for its rounds even where no review
         # record reached the store (a failed round has none to enrich it).
+        # The rounds join the loop that is judged (ORCH-1364): they are the
+        # judged loop's own entries, so they stand with the records of that
+        # loop, and at the loop-1 judgments they stand where they always
+        # stood.
         for run, rounds_here in rounds_by_run.items():
-            groups = loop_map.setdefault((run, 1), {})
+            groups = loop_map.setdefault((run, loop), {})
             for round_no in rounds_here:
                 if not any(key[2] == round_no for key in groups):
                     groups[(run, 1, round_no, "__round__")] = None
@@ -631,7 +635,7 @@ def _rebuild(classified, *, subject, cap, waived, acs, changed, row=None, rounds
         run, loop_no = loop_key
         groups = loop_map[loop_key]
         first_pass_head = _first_pass_head(groups)
-        if loop_no == 1:
+        if loop_no == loop:
             if measured:
                 # R8: a measured row has no items — the script is handed
                 # coverage_missing [] (decision D3).
@@ -647,15 +651,15 @@ def _rebuild(classified, *, subject, cap, waived, acs, changed, row=None, rounds
             else:
                 items = changed(previous_head, first_pass_head)
         used = 0
-        if loop_no == 1:
+        if loop_no == loop:
             # Rule 9 with D4: the script arbitrates at the first pass where
             # ``used + pass`` reaches the cap, and the arbitration step's
             # identity carries that pass — so an arbitration record at pass
             # ``p`` replays with the figure the script was given,
-            # ``max(0, cap - p)``. Without one, the loop-1 passes of earlier
-            # runs only. The stored closure count is not a floor here
-            # (S4R-verdicts-C1-1, S4R-verdicts-15): it cannot tell an earlier
-            # run's passes from this run's own.
+            # ``max(0, cap - p)``. Without one, the judged loop's passes of
+            # earlier runs only. The stored closure count is not a floor
+            # here (S4R-verdicts-C1-1, S4R-verdicts-15): it cannot tell an
+            # earlier run's passes from this run's own.
             arbitration = classified["arbitrations"].get(loop_key)
             if arbitration is not None and isinstance(arbitration.get("pass"), int):
                 used = max(0, cap - arbitration["pass"])
@@ -670,7 +674,7 @@ def _rebuild(classified, *, subject, cap, waived, acs, changed, row=None, rounds
                         (pair_run, pass_no)
                         for (pair_run, pair_loop, pass_no, _method, _reviewer) in
                         classified["reviews"]
-                        if pair_loop == 1
+                        if pair_loop == loop
                         and first_of_run.get(pair_run, 0) < first_of_run.get(run, 0)
                     }
                 )
@@ -769,8 +773,11 @@ def _rebuild(classified, *, subject, cap, waived, acs, changed, row=None, rounds
         input_ = {
             "perimeter": row.name,
             "subject": subject,
-            "cap": cap if loop_no == 1 else 2,
-            "used": used if loop_no == 1 else 0,
+            # The judged loop replays at the cap with its own count (ORCH-1364);
+            # the loops before it replay as a judged loop's history replays,
+            # held at 2, as every unjudged loop's replay was.
+            "cap": cap if loop_no == loop else 2,
+            "used": used if loop_no == loop else 0,
             "waived": list(waived),
             "arbiter": row.arbiter is not None,
             "passes": passes,
@@ -779,6 +786,15 @@ def _rebuild(classified, *, subject, cap, waived, acs, changed, row=None, rounds
         verdict = replay(input_)
         loops.append({"run": run, "loop": loop_no, "input": input_, "verdict": verdict})
         previous_head = verdict.get("head", "") or None
+    # The verdict is the judged loop's own (ORCH-1364): the loops before it
+    # are the history the judged loop's verdict stands beside, whatever
+    # order the records' first appearances gave the groups. At loop 1 the
+    # last group's verdict is the verdict, as it always was.
+    if loop != 1:
+        for entry in reversed(loops):
+            if entry["loop"] == loop:
+                verdict = entry["verdict"]
+                break
     return {
         "verdict": verdict,
         "loops": loops,
@@ -1380,7 +1396,11 @@ def passes_used(project, subject: str, *, workflow: str = "story",
     reviewer record, over every run. Where ``cycle`` names the cycle the
     verdict judges, the records of that cycle's runs alone are counted, as
     :func:`_compute` scopes them (the run record's own ``cycle`` is the one
-    definition, ORCH-2018); with no cycle named every count is today's."""
+    definition, ORCH-2018); with no cycle named every count is today's.
+    The pairs are the judged loop's own (ORCH-1364): a second verification
+    of a cycle runs at the loop the survey started and its passes are its
+    own count — loop 1's pairs are the first verification's, and the loops
+    of every workflow without a loop read as they always did."""
     from . import steps
 
     row = _row_of(workflow)
@@ -1395,26 +1415,63 @@ def passes_used(project, subject: str, *, workflow: str = "story",
         scores=row.scores,
         arbiter=row.arbiter,
     )
+    loop = _judged_loop(project, workflow, cycle)
     return len(
         {
             (pair_run, pass_no)
             for (pair_run, pair_loop, pass_no, _method, _reviewer) in classified["reviews"]
-            if pair_loop == 1
+            if pair_loop == loop
         }
     )
+
+
+def _judged_loop(project, workflow: str, cycle: str = "") -> int:
+    """The loop of the verification now judged (ORCH-1364): the verify
+    closure's own ``loop``, which the verify survey stamps when a
+    verification after a close begins a loop of its own. 1 without one —
+    every closure written before the loop was carried, every workflow whose
+    closure carries no loop, and every read a fault meets: the counts are
+    then the loop-1 counts they always were."""
+    if workflow != "verify":
+        return 1
+    from .cycles import closure_find, closure_read
+    from .store import StoreError
+
+    try:
+        closure = (closure_read(project, cycle, "verify", "") if cycle
+                   else closure_find(project, "verify", ""))
+    except StoreError:
+        return 1
+    if not isinstance(closure, dict):
+        return 1
+    value = closure.get("loop", 1)
+    if isinstance(value, int) and not isinstance(value, bool) and value >= 1:
+        return value
+    return 1
 
 
 def _closure_rounds_used(project, subject: str, workflow: str = "story",
                          cycle: str = "") -> int:
     """The stored closure verdict's ``rounds_used`` (0 without one). With a
-    cycle named, that cycle's stored closure alone (ORCH-2018)."""
+    cycle named, that cycle's stored closure alone (ORCH-2018). Of a
+    closure whose verification runs a later loop (ORCH-1364), that loop's
+    own stored verdict alone: the loops before it carried their counts, and
+    the loop now judged begins at 0 until a pass of its own closes."""
     from .cycles import closure_find, closure_read
 
     closure = (closure_read(project, cycle, workflow, subject) if cycle
                else closure_find(project, workflow, subject))
     if closure is None:
         return 0
-    value = (closure.get("verdict") or {}).get("rounds_used")
+    loop = _judged_loop(project, workflow, cycle)
+    stored = closure.get("verdict") or {}
+    if loop != 1:
+        per_loop = closure.get("verdicts")
+        own = per_loop.get(str(loop)) if isinstance(per_loop, dict) else None
+        if not isinstance(own, dict):
+            return 0  # the judged loop has no verdict of its own yet
+        stored = own
+    value = stored.get("rounds_used")
     if isinstance(value, int) and not isinstance(value, bool) and value > 0:
         return value
     return 0
@@ -1430,7 +1487,9 @@ def rounds_used(project, subject: str, *, workflow: str = "story",
     arbitration tells its extra pass. The figure the script is handed as
     ``used`` (decision D13, D4). Where ``cycle`` names the cycle the
     verdict judges, every term reads that cycle's own records and stored
-    figures (ORCH-2018); with no cycle named every count is today's."""
+    figures (ORCH-2018); with no cycle named every count is today's. Every
+    term reads the loop the verification now judges alone (ORCH-1364): a
+    second verification of a cycle begins at its own 0."""
     largest = max(
         passes_used(project, subject, workflow=workflow, cycle=cycle),
         _closure_rounds_used(project, subject, workflow, cycle),
@@ -1438,16 +1497,18 @@ def rounds_used(project, subject: str, *, workflow: str = "story",
     )
     from .artifacts import ArtifactError
 
+    loop = _judged_loop(project, workflow, cycle)
     try:
-        _computed, rebuilt_ = _compute(project, subject, workflow, cycle=cycle)
+        _computed, rebuilt_ = _compute(project, subject, workflow, cycle=cycle,
+                                       loop=loop)
     except ArtifactError:
         return largest
     if rebuilt_ is None:
         return largest
-    for loop in rebuilt_["loops"]:
-        if loop["loop"] != 1:
+    for entry in rebuilt_["loops"]:
+        if entry["loop"] != loop:
             continue
-        value = loop["verdict"].get("rounds_used")
+        value = entry["verdict"].get("rounds_used")
         if isinstance(value, int) and not isinstance(value, bool) and value > largest:
             largest = value
     return largest
@@ -1586,7 +1647,8 @@ def _merge_skipped(classified_skipped, cycle_skipped, kept_at) -> list:
 
 
 def _compute(project, subject: str, workflow: str = "story",
-             waivers_from: str = "", cycle: str = "") -> tuple[dict, dict | None]:
+             waivers_from: str = "", cycle: str = "",
+             loop: int = 1) -> tuple[dict, dict | None]:
     """The verdict and its rebuild, or ``(empty, None)`` when no counted
     reviewer record exists and, for a measured row, no round does.
     ``waivers_from`` names the unit whose settled ``finding.`` decision
@@ -1603,7 +1665,9 @@ def _compute(project, subject: str, workflow: str = "story",
     record whose run record cannot be told to a cycle never converges the
     judged cycle (ORCH-1906); the waivers it reads are the judged cycle's
     and the closed cycles' decisions (finding
-    co-final-product-326-r3-C1-1)."""
+    co-final-product-326-r3-C1-1). ``loop`` is the loop the verification
+    now judges (ORCH-1364): the replay counts the judged loop's rounds and
+    passes, and at 1 it is what it always was."""
     from . import steps
     from .store import root_of
     from .unit_outcome import verdict_closes
@@ -1679,6 +1743,7 @@ def _compute(project, subject: str, workflow: str = "story",
         extra=_flag_extra(project, subject) if row.name == "story" else None,
         given=_rounds_given(project, subject),
         hand=_hand_source(project, workflow, subject, row=row.name),
+        loop=loop,
     )
     rebuilt_["problems"] = (
         list(item_problems) + list(round_problems) + list(rebuilt_.get("problems") or [])
@@ -1716,7 +1781,8 @@ def verdict(project, subject: str, *, workflow: str = "story",
     reviewer records are the records of the judged cycle's runs
     (fix-feature-close-packet-C2-1; ORCH-1906)."""
     computed, _rebuilt = _compute(project, subject, workflow,
-                                  waivers_from=waivers_from, cycle=cycle)
+                                  waivers_from=waivers_from, cycle=cycle,
+                                  loop=_judged_loop(project, workflow, cycle))
     return computed
 
 
@@ -1731,8 +1797,10 @@ def rebuilt(project, subject: str, *, workflow: str = "story",
     read that cycle's (fix-feature-close-packet-C2-1; ORCH-1906). The
     fallback reads the unscoped records: :func:`_compute` returns a rebuild
     whenever the cycle's scope skipped or held a record, so the fallback
-    runs only over the records the scope kept (ORCH-2018)."""
-    computed, rebuilt_ = _compute(project, subject, workflow, cycle=cycle)
+    runs only over the records the scope kept (ORCH-2018). The counts read
+    the loop the verification judges alone (ORCH-1364)."""
+    computed, rebuilt_ = _compute(project, subject, workflow, cycle=cycle,
+                                  loop=_judged_loop(project, workflow, cycle))
     if rebuilt_ is not None:
         return rebuilt_
     classified = _classify(_records(project, subject, workflow), subject, **_row_kwargs(workflow))
@@ -1822,7 +1890,8 @@ def summary(project, subject: str, *, workflow: str = "story",
     counted record of its own stands and a record was skipped or is held,
     the form of the empty verdict is answered
     (finding co-final-product-326-r3-C2-1)."""
-    computed, rebuilt_ = _compute(project, subject, workflow, cycle=cycle)
+    computed, rebuilt_ = _compute(project, subject, workflow, cycle=cycle,
+                                  loop=_judged_loop(project, workflow, cycle))
     if rebuilt_ is None:
         return None
     return _closure_form(project, subject, computed, workflow, cycle=cycle)

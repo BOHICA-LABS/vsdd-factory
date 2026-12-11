@@ -4646,7 +4646,10 @@ function holdoutFindings(unit, scores, opts = {}) {
 RUN.wf = 'verify'
 const a = parseArgs(args, 'rest', ['only', 'cycle', 'repo'])
 
-const LOOP = 1
+// The loop the run verifies (ORCH-1364): 1 for a first verification -- every step's name and
+// identity below carries it, and the number the survey named when a verification after a close
+// runs as a loop of its own, with rounds of its own under the same cap.
+let LOOP = 1
 
 const out = { status: '', summary: '', progress: false, decisions: [], next: { kind: '' } }
 let VERDICT = null
@@ -4800,6 +4803,21 @@ try {
   }
   RUN.tier = CONFIG.tier_override || null
   applyLimits(s.limits) // an unknown key fails the run, loudly, through the close
+  // ORCH-1364: the loop and the verified-at answer ride config.frame, the object the survey's
+  // schema names for the workflow's own values -- the relay keeps every key of it, where an
+  // answer's top key the schema does not name is dropped before the script sees the answer.
+  const FRAME_VALUES = CONFIG.frame && typeof CONFIG.frame === 'object' ? CONFIG.frame : {}
+  LOOP = Math.max(1, Number(FRAME_VALUES.loop) || 1)
+  // A run on a unit whose judged loop itself closed verified at the target's commit does no
+  // work and writes nothing: the survey's answer is the run's sentence: the cycle is verified
+  // at that commit, and what waits (the open decisions alone) waits on the person.
+  if (FRAME_VALUES.verified_at) {
+    const waiting = Array.isArray(FRAME_VALUES.waits) ? FRAME_VALUES.waits : []
+    const waits = waiting.length
+      ? `; ${waiting.join(', ')} wait${waiting.length === 1 ? 's' : ''}`
+      : ''
+    return await end('done', `The cycle is verified at ${String(FRAME_VALUES.verified_at).slice(0, 12)}${waits}.`)
+  }
 
   // The frame (3.4): the required checks and the first-release boolean. Either missing or of
   // another shape leaves the answer unread: nothing is started (M3).

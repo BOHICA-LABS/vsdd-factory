@@ -1,0 +1,224 @@
+[
+ {
+  "id": "B1",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+  "old": "        if loop != judged:\n            continue",
+  "new": "        if False:\n            continue",
+  "tests": [
+   "tests/unit/test_co_final_product_457_round.py::test_the_gate_round_count_reads_the_judged_loop"
+  ],
+  "runner": "pytest",
+  "why": "review_rounds reads the judged loop alone: without the filter every loop's rounds count again (ORCH-1364)"
+ },
+ {
+  "id": "B2",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py",
+  "old": "    if loop != 1:\n        per_loop = closure.get(\"verdicts\")",
+  "new": "    if False:\n        per_loop = closure.get(\"verdicts\")",
+  "tests": [
+   "tests/unit/test_co_final_product_457_round.py::test_the_verdicts_counts_read_the_judged_loop"
+  ],
+  "runner": "pytest",
+  "why": "the closure verdict a count reads is the judged loop's own: without the branch the closed loop's 3 stand against the new loop's cap (ORCH-1364)"
+ },
+ {
+  "id": "B3",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py",
+  "old": "    loop = _judged_loop(project, workflow, cycle)\n    return len(\n        {\n            (pair_run, pass_no)\n            for (pair_run, pair_loop, pass_no, _method, _reviewer) in classified[\"reviews\"]\n            if pair_loop == loop\n        }\n    )",
+  "new": "    loop = 1\n    return len(\n        {\n            (pair_run, pass_no)\n            for (pair_run, pair_loop, pass_no, _method, _reviewer) in classified[\"reviews\"]\n            if pair_loop == loop\n        }\n    )",
+  "tests": [
+   "tests/unit/test_co_final_product_457_round.py::test_the_verdicts_counts_read_the_judged_loop"
+  ],
+  "runner": "pytest",
+  "why": "passes_used counts the judged loop's pairs alone: hard loop 1 loses the second verification's own passes (ORCH-1364)"
+ },
+ {
+  "id": "B4",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "    if _closed_at_stored_head(ctx.root, ctx.cycle, commit):",
+  "new": "    if False and _closed_at_stored_head(ctx.root, ctx.cycle, commit):",
+  "tests": [
+   "tests/unit/test_co_final_product_457_round.py::test_a_run_on_a_closed_unit_writes_nothing"
+  ],
+  "runner": "pytest",
+  "why": "the close stands down on a unit closed at the stored verdict's head: without it the checkpoint closes a close and writes the decision again (ORCH-1364)"
+ },
+ {
+  "id": "B5",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "            frame[\"verified_at\"] = verified",
+  "new": "            pass",
+  "tests": [
+   "tests/unit/test_co_final_product_457_round.py::test_a_run_on_a_closed_unit_writes_nothing"
+  ],
+  "runner": "pytest",
+  "why": "the survey answers verified_at for the run on a closed unit at the stored verdict's head: without it the run plays the loop again (ORCH-1364)"
+ },
+ {
+  "id": "B6",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py",
+  "old": "        done = getattr(ctx.module, \"answer_done\", None)\n        ctx.output[\"status\"] = \"done\" if (done is not None and done(ctx))",
+  "new": "        done = None\n        ctx.output[\"status\"] = \"done\" if (done is not None and done(ctx))",
+  "tests": [
+   "tests/unit/test_co_final_product_457_round.py::test_a_run_on_a_closed_unit_writes_nothing"
+  ],
+  "runner": "pytest",
+  "why": "the checkpoint answers done for the run on a closed unit at the stored verdict's head: without the frame's hook it answers partial and the run's own sentence is replaced (ORCH-1364)"
+ },
+ {
+  "id": "B7",
+  "file": "next/plugins/vsdd-factory/workflows/verify.js",
+  "old": "let LOOP = 1",
+  "new": "const LOOP = 1",
+  "tests": [
+   "tests/workflows/verify.test.mjs"
+  ],
+  "runner": "node",
+  "why": "the loop the run verifies is the survey's to set: frozen to a constant, the reassignment the loop beginnings need ends the run (ORCH-1364)"
+ },
+ {
+  "id": "B8",
+  "file": "next/plugins/vsdd-factory/workflows/verify.js",
+  "old": "  LOOP = Math.max(1, Number(FRAME_VALUES.loop) || 1)",
+  "new": "  LOOP = 1",
+  "tests": [
+   "tests/unit/test_co_final_product_457_round.py::test_the_verify_script_carries_the_loop_wiring"
+  ],
+  "runner": "pytest",
+  "why": "the script takes the loop the survey named: without the read a second verification's steps are numbered loop 1 and its records recount the first loop (ORCH-1364)"
+ },
+ {
+  "id": "B9",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "    if str(verdict.get(\"outcome\", \"\")) != \"converged\":",
+  "new": "    if False:",
+  "tests": [
+   "tests/unit/test_co_final_product_457_round.py::test_a_rerun_after_a_failed_round_at_the_closed_head",
+   "tests/unit/test_co_final_product_457_round.py::test_a_blocked_close_at_the_cap_is_no_verified_close"
+  ],
+  "runner": "pytest",
+  "why": "the judged loop's own close is a verdict that converged: a failed verdict a run wrote at the closed head is no close, whatever the release decision binds (ORCH-1364)"
+ },
+ {
+  "id": "B10",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "    if str((record or {}).get(\"digest\", \"\") or \"\") != head:",
+  "new": "    if False:",
+  "tests": [
+   "tests/unit/test_co_final_product_457_round.py::test_the_release_decision_binds_the_verdicts_head"
+  ],
+  "runner": "pytest",
+  "why": "the close's own fact is the release decision bound to the stored verdict's head: a verdict that converged while the close held is no close (ORCH-1364)"
+ },
+ {
+  "id": "B11",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "        frame[\"loop\"] = judged  # the loop is continued, under its own number",
+  "new": "        pass  # the continued loop is named no more",
+  "tests": [
+   "tests/unit/test_co_final_product_457_round.py::test_the_cap_bounds_a_loop_that_never_closed_verified",
+   "tests/unit/test_co_final_product_457_round.py::test_a_loop_that_did_not_close_goes_on_with_its_own_count"
+  ],
+  "runner": "pytest",
+  "why": "the loop that did not close is continued under its number on every run: unnamed, the runs of the loop are handed the first loop's shape and the cap bounds nothing (ORCH-1364)"
+ },
+ {
+  "id": "B12",
+  "file": "next/plugins/vsdd-factory/workflows/verify.js",
+  "old": "    const waiting = Array.isArray(FRAME_VALUES.waits) ? FRAME_VALUES.waits : []",
+  "new": "    const waiting = Array.isArray(s.decisions) ? s.decisions : []",
+  "tests": [
+   "tests/workflows/verify.test.mjs"
+  ],
+  "runner": "node",
+  "why": "the no-work sentence names the open decisions config.frame names: the survey's decisions key names the settled ones too (co-final-product-457-C1-2)"
+ },
+ {
+  "id": "B13",
+  "file": "next/plugins/vsdd-factory/workflows/verify.js",
+  "old": "  LOOP = Math.max(1, Number(FRAME_VALUES.loop) || 1)",
+  "new": "  LOOP = Math.max(1, Number(s.loop) || 1)",
+  "tests": [
+   "tests/workflows/verify.test.mjs"
+  ],
+  "runner": "node",
+  "why": "the script reads the loop in config.frame and nowhere else: at the answer's top the key is one the relay loses (ORCH-1364)"
+ },
+ {
+  "id": "B14",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "                        per_loop[str(loop)] = summary",
+  "new": "                        pass",
+  "tests": [
+   "tests/unit/test_co_final_product_457_round.py::test_a_later_loops_checkpoint_writes_that_loops_verdict"
+  ],
+  "runner": "pytest",
+  "why": "a later loop's checkpoint writes that loop's verdict under its number: without the write the judged loop's counts read no verdict of their own (co-final-product-457-C1-3)"
+ },
+ {
+  "id": "B15",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py",
+  "old": "            groups = loop_map.setdefault((run, loop), {})",
+  "new": "            groups = loop_map.setdefault((run, 1), {})",
+  "tests": [
+   "tests/unit/test_co_final_product_457_round.py::test_a_failed_round_without_a_review_record_counts"
+  ],
+  "runner": "pytest",
+  "why": "a later loop's failed round, which has no review record, counts against that loop's cap: grouped under loop 1 it never does (co-final-product-457-C1-3)"
+ },
+ {
+  "id": "B16",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "    if ctx.frame.workflow != \"verify\":\n        return",
+  "new": "    if False:\n        return",
+  "tests": [
+   "tests/unit/test_co_final_product_457_round.py::test_the_release_survey_behind_a_verified_close_answers_as_the_base"
+  ],
+  "runner": "pytest",
+  "why": "the row runs in the verify frame alone, as the release facts row's guard does: with the frame's guard dropped the release survey's answer carries the verify loop's verified_at and waits beside its own keys and the row writes in every frame's survey (co-final-product-457-r2-C1-1, the r3 pass's (P1))"
+ },
+ {
+  "id": "B17",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "    if str(verdict.get(\"outcome\", \"\")) != \"converged\":",
+  "new": "    if str(verdict.get(\"outcome\", \"\")) not in (\"converged\", \"blocked\"):",
+  "tests": [
+   "tests/unit/test_co_final_product_457_round.py::test_a_blocked_close_at_the_cap_is_no_verified_close"
+  ],
+  "runner": "pytest",
+  "why": "a blocked verdict is no verified close: read as one, the close at the cap begins a second loop behind a moved target and hands the new loop's nought (the r3 pass's (P2)(1), ORCH-1364)"
+ },
+ {
+  "id": "B18",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "    if str(closure.get(\"state\", \"\")) != \"closed\":\n        return \"\"",
+  "new": "    if False:\n        return \"\"",
+  "tests": [
+   "tests/unit/test_co_final_product_457_round.py::test_a_reopened_closure_closes_again_as_the_base"
+  ],
+  "runner": "pytest",
+  "why": "the one reading asks a closed closure: with the state unasked, a closure the person's hold reopened answers the no-work verified-at and done where the base closes again (the r3 pass's (P2)(2), ORCH-1364)"
+ },
+ {
+  "id": "B19",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "    if str(closure.get(\"state\", \"\")) != \"closed\":\n        return\n    try:\n        _branch, commit = _target(ctx.root, ctx.cycle)",
+  "new": "    if str(closure.get(\"state\", \"\")) != \"closed\":\n        if ctx.frame.workflow == \"verify\" and _answer_frame(ctx) is not None:\n            _answer_frame(ctx)[\"loop\"] = 1\n        return\n    try:\n        _branch, commit = _target(ctx.root, ctx.cycle)",
+  "tests": [
+   "tests/unit/test_co_final_product_457_round.py::test_a_first_verification_answers_as_on_the_base"
+  ],
+  "runner": "pytest",
+  "why": "a first verification's frame holds exactly the base's keys, route, first_release and required: a loop written there answers a first verification that is no first verification (the r3 pass's (P2)(3), ORCH-1364)"
+ },
+ {
+  "id": "B20",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "        if isinstance(status, str) and status and status != \"open\":\n            continue",
+  "new": "        if False:\n            continue",
+  "tests": [
+   "tests/unit/test_co_final_product_457_round.py::test_a_run_on_a_closed_unit_writes_nothing"
+  ],
+  "runner": "pytest",
+  "why": "the no-work answer names the open decisions: read without the status, it names the settled release and brief decisions too (co-final-product-457-C1-2)"
+ }
+]

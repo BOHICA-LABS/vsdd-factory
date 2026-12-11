@@ -1,0 +1,42 @@
+[
+  {
+    "id": "co-final-product-457-C1-1",
+    "origin": "co-final-product-457, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py::checkpoint_answer (the new answer_done hook) and next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py::answer_done",
+    "problem": "Caused by the fix. A run of a later verify loop that does not converge has its checkpoint answer `done` where the base answered `partial`. checkpoint_closure has just written the later loop's verdict, head = the target's commit, into a closure whose `state: closed` is still the first loop's, so answer_done (through _closed_at_stored_head) reads the unit as closed at the stored verdict's head. Measured on exports of the base and the mark with the landed harness: a loop-2 run with one failed round at the moved head, checkpoint with no outcome word (the script sends none for partial, blocked or needs_human). The base answered ok false, `partial`; the mark answered ok false, `done`, with the error 'the review verdict is failed (no_result): the cycle is not verified'. The verify script copies the checkpoint's status (closeClass: a status is an answer), so the run reports `done` beside a 'did not converge' or 'A fix round did not fit' summary.",
+    "proposed_resolution": "Returned with ORCH-1364's stop for the orchestrating session's ruling on the loop's form. Once ruled: answer_done (and _closed_at_stored_head) answer true only where the judged loop itself is closed and its stored verdict closes at that head (unit_outcome.verdict_closes(verdict, RELEASE) and verdict.head == commit). Test in next/tests/unit/test_co_final_product_457_round.py: after a close, move the target; one loop-2 run with a failed round; its checkpoint answers `partial` as on the base. Break: the verdict_closes condition dropped turns it red.",
+    "packages": ["S3", "W7"],
+    "on_slice_path": true
+  },
+  {
+    "id": "co-final-product-457-C1-2",
+    "origin": "co-final-product-457, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/workflows/verify.js (the `if (s.verified_at)` short-circuit)",
+    "problem": "The one sentence of the run that now writes nothing names as waiting every decision record of the cycle. It uses the survey's `decisions`, which steps.survey_answer fills from decisions_list, so settled decisions are listed too. Measured in the fixer's own world of test_a_run_on_a_closed_unit_writes_nothing: survey decisions ['brief', 'release', 'spec'] read approved, revise and approved, so the sentence would be 'The cycle is verified at <12>; brief, release, spec wait.' Also, only source-text pins hold the short-circuit: the confirmer's break `end('done', ...)` -> `end('partial', ...)` passed test_the_verify_script_carries_the_loop_wiring and the whole of tests/workflows/verify.test.mjs (837 node tests elsewhere unchanged).",
+    "proposed_resolution": "In the short-circuit, name only the decisions that stand open. The survey could answer them in a key of its own, or the script could filter on a status the survey answers. Add a node test in tests/workflows/verify.test.mjs: a survey answer with verified_at and one open and one settled decision gives status done, the one sentence names the open decision alone, and no step runs. Break: the filter dropped turns it red.",
+    "packages": ["W7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-457-C1-3",
+    "origin": "co-final-product-457, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py::checkpoint_closure (per_loop[str(loop)] = summary) and next/plugins/vsdd-factory/py/vsdd/state/verdicts.py::_rebuild (groups = loop_map.setdefault((run, loop), {}))",
+    "problem": "No test fails for two lines of the cure (the checklist's 'no test that fails for a part of a finding'). The confirmer's own breaks in a scratch export of the mark, run through the queue: OB2 replaced checkpoint_closure's per-loop verdict write with `pass`, and tests/unit/test_co_final_product_457_round.py, test_verdicts.py and test_wf_verify_seam.py all passed. OB8 put the measured rounds back into the (run, 1) group in _rebuild, and the round file, test_verdicts.py, test_wf_verify_seam.py and test_co_final_product_412_round.py all passed. The second line decides whether a later loop's failed round, which has no review record, is counted against that loop's cap.",
+    "proposed_resolution": "Add two tests in next/tests/unit/test_co_final_product_457_round.py, each with a row of co_final_product_457_breaks.json. (a) A loop-2 checkpoint through the real dispatcher writes closure['verdicts']['2'] equal to closure['verdict']. Break: the write dropped. (b) A loop-2 run whose measured round failed and stored no review record counts that round: verdicts.rounds_used reads 1 at loop 2. Break: (run, loop) -> (run, 1).",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-457-C1-4",
+    "origin": "co-final-product-457, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/workflows/verify.md (section 'Checks in each round' and the step lines `review-adversary-l1-p<k>`, `review-security-reviewer-l1-p<k>`, `review-holdout-b<i>-l1-p<k>`, `review-ui-reviewer-l1-p<k>`)",
+    "problem": "The rider asked for the sentences the verify workflow's page and the release gate's page owe, returned word for word with each page's bytes. The fixer's outcome says only that the pages 'owe their sentences unchanged'. That is not so. The page still names every review step at loop 1 (`-l1-`). It has no sentence for a verification after a close running as a loop of its own with its own three rounds. It has no sentence for the run on a closed unit at the stored verdict's head that does no work and answers in one sentence. The script now numbers a later loop's steps `l<N>` and answers that sentence.",
+    "proposed_resolution": "The spec call that owns workflows/verify.md (W7) writes the step names as `review-<lens>-l<loop>-p<k>`, the loop being the survey's `loop` (1 for a first verification), and adds two sentences under 'Checks in each round': one for the later loop and its own cap, and one for the verified-at answer (no work, nothing written, the open decisions named). These follow the form the orchestrating session rules for ORCH-1364. commands/gate-release.md (G6b) gets one sentence: review_rounds reads the judged loop's entries alone.",
+    "packages": ["W7"],
+    "on_slice_path": false
+  }
+]

@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-457-r3-C1-1",
+    "origin": "co-final-product-457-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_457_round.py; next/tests/unit/co_final_product_457_breaks.json (the guard of next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py::_loop_answer)",
+    "problem": "Only one world holds the frame's guard, its condition and its place: the release survey behind a verified close with the target unmoved (cell (a), row B16). I made two breaks of my own in a scratch tree of the pass's tree, and every test stayed green under both. First, the guard narrowed to `if ctx.frame.workflow == \"release\":`: the unit's file and tests/unit/test_survey_build_frames.py, 73 passed. Second, the guard moved behind the row's closure read and target read, still ahead of its first write: the unit's file, test_survey_build_frames.py and test_fix_release_decision_ref.py, 99 passed. So no test holds the eight other frames whose survey reaches the row behind a verified close (spec, plan, feature, maintain, multi, discover, ingest, spike). No test holds the row's promise to read nothing and fetch nothing in pr delivery either (cell (b), not laid). The ruling's (P3)(b) foresees this and says it is to be named as held by no test. It is not a stop, and not on the path of ordinary use: the guard as written is right.",
+    "proposed_resolution": "In a later round, where a world beyond this pass's (N2) is allowed, add tests to next/tests/unit/test_co_final_product_457_round.py. Behind the kept first close (::_close_once) and a move of the target (::_move_target), play `vsdd survey spec`, and also plan and feature, through the dispatcher. Take the answers from the base's answer in the same world, and assert: the verify closure's bytes are the same before and behind the survey, config.frame holds no `loop`, and rounds_used is the base's. Lay cell (b) in the landed pr world (test_fix_release_decision_ref.py::_pr_world and ::_close_pr_cycle), asserting the closure's bytes and the frame's keys. Do not assert the tracking ref: the shared head step moves it on every tree. Add two rows to co_final_product_457_breaks.json, the guard narrowed to `== \"release\"` and the guard moved behind the reads, each red by an assertion. Until then the pass's record and the owner's entry name these parts as held by no test ((P3)(b)).",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

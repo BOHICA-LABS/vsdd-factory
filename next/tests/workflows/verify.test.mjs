@@ -1246,3 +1246,75 @@ test('the walls plant of the measured exemption: the run under the universal stu
   held('walls plant', run)
   assert.equal(EXISTS(run, 'review-adversary-l1-p1'), false, 'the universal run reached a review; the walls exemption is wrongly claimed')
 })
+
+// ORCH-1364 r2: the loop, the verified-at answer and the waiting decisions ride
+// config.frame -- the object the survey's schema names -- and the no-work sentence
+// names the open decisions alone.
+
+test('a survey whose config.frame names loop 2 at the cap runs no round (ORCH-1364)', async () => {
+  // (f)(v): the landed cap case of v10, played at a later loop: no pass runs, the
+  // run ends blocked at the cap, and the verdict's entry names the judged loop.
+  const atCap = await runVerify({
+    frame: { route: 'standard', first_release: false, required: ['baseline', 'adversarial'], loop: 2 },
+    rounds_used: 3, limits: { rounds: 3 },
+  })
+  held('r2 loop 2 at cap', atCap)
+  assert.equal(atCap.result.status, 'needs_human', atCap.result.summary)
+  assert.deepEqual(JSON.parse(JSON.stringify(atCap.result.verdicts[0])), {
+    loop: 2, outcome: 'blocked', reason: 'cap', passes: 0, rounds_used: 3, head: '', coverage_missing: [],
+    blocking: [],
+  })
+})
+
+test('a later loop names its review steps with its own number (ORCH-1364)', async () => {
+  // (f)(v): the survey's config.frame names loop 2; the review steps carry l2, and
+  // no step is numbered with loop 1. The landed step table names loop 1's steps only
+  // (verify_scenario.mjs is not this pass's file): the l2 names are the point here,
+  // and every other contract row is held beside them.
+  const run = await runVerify({
+    frame: { route: 'standard', first_release: false, required: ['baseline', 'adversarial'], loop: 2 },
+    gates: [{
+      passed: true, sha: 'h1', diff_patch: '/p/d.patch',
+      metrics: { required: ['baseline'], needs: { security: true, ui: true }, holdout_batches: [{ scenarios: ['login'] }], base: 'h0', holdout: { seed: 's', contracts: { login: ['BC-1'] } } },
+    }],
+  })
+  const otherProblems = run.problems.filter((p) => !/step name "(review|arbitrate)[a-z0-9-]*-l2[^"]*" matches no row/.test(p))
+  assert.deepEqual(otherProblems, [], `contract(run): ${otherProblems.join(' | ')}`)
+  assert.equal(EXISTS(run, 'review-adversary-l2-p1'), true)
+  assert.equal(EXISTS(run, 'review-adversary-l1-p1'), false, 'the run ran at loop 1')
+  assert.equal(EXISTS(run, 'review-security-reviewer-l2-p1'), true)
+  assert.equal(EXISTS(run, 'review-holdout-b1-l2-p1'), true)
+})
+
+test('a survey that names the loop at the answer\'s top alone runs at loop 1 (ORCH-1364 r2)', async () => {
+  // (f)(v): the relay loses an answer's top key the schema does not name, so the
+  // script reads the loop in config.frame and nowhere else: a top-level loop of 2
+  // with no loop in config.frame runs at loop 1.
+  const run = await runVerify({
+    survey: (s0) => ({ ...s0, loop: 2 }),
+    frame: { route: 'standard', first_release: false, required: ['baseline', 'adversarial'] },
+    gates: [{
+      passed: true, sha: 'h1', diff_patch: '/p/d.patch',
+      metrics: { required: ['baseline'], needs: {}, holdout_batches: [], base: 'h0', holdout: { seed: '', contracts: {} } },
+    }],
+  })
+  held('r2 top loop alone', run)
+  assert.equal(EXISTS(run, 'review-adversary-l1-p1'), true)
+  assert.equal(EXISTS(run, 'review-adversary-l2-p1'), false, 'the top key moved the run')
+})
+
+test('the no-work sentence names the open decisions alone (co-final-product-457-C1-2)', async () => {
+  // (P2): the survey's config.frame carries verified_at and the waiting decisions;
+  // the survey's own decisions key names the settled ones too. The run ends done,
+  // no step runs, and the sentence names the open decision and not the settled one.
+  const run = await runVerify({
+    frame: { route: 'standard', first_release: false, required: ['baseline', 'adversarial'], verified_at: 'h1', waits: ['brief'] },
+    survey: (s0) => ({ ...s0, decisions: ['brief', 'release'] }),
+    close: [{ status: 'done', progress: true }],
+  })
+  held('r2 no-work waits', run)
+  assert.equal(run.result.status, 'done', run.result.summary)
+  assert.deepEqual(NAMES(run), ['survey', 'close'], `steps ran beside the no-work answer: ${JSON.stringify(NAMES(run))}`)
+  assert.match(run.result.summary, /The cycle is verified at h1; brief waits\./, run.result.summary)
+  assert.doesNotMatch(run.result.summary, /release/)
+})

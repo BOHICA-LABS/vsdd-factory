@@ -589,8 +589,8 @@
  {
   "id": "hc3-no-hand-kwarg",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py",
-  "old": "        given=_rounds_given(project, subject),\n        hand=_hand_source(project, workflow, subject, row=row.name),\n    )",
-  "new": "        given=_rounds_given(project, subject),\n    )",
+  "old": "        given=_rounds_given(project, subject),\n        hand=_hand_source(project, workflow, subject, row=row.name),\n        loop=loop,\n    )",
+  "new": "        given=_rounds_given(project, subject),\n        loop=loop,\n    )",
   "tests": [
    "tests/unit/test_hand_commits_items.py::test_verdict_item_open_not_checkable_and_absent",
    "tests/unit/test_hand_commits_items.py::test_verdict_items_checked_converges",

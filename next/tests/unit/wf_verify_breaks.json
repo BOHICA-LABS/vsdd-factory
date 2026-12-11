@@ -244,8 +244,8 @@
   {
     "id": "u-second-safe",
     "file": "next/plugins/vsdd-factory/workflows/verify.js",
-    "old": "const LOOP = 1",
-    "new": "const LOOP = 1\nconst parseArgs = parseArgs",
+    "old": "let LOOP = 1",
+    "new": "let LOOP = 1\nconst parseArgs = parseArgs",
     "tests": [
       "tests/workflows/universal.test.mjs"
     ],

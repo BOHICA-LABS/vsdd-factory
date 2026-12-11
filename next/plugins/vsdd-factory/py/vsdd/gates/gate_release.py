@@ -1637,13 +1637,24 @@ def _proven(scope, statuses: dict) -> list:
 def review_rounds(project, subject: str) -> list:
     """The release perimeter's measured rounds (Q1), in number order, as
     ``verdicts-rest``'s ``ROUND_SOURCES["release"]`` reads them. ``[]``
-    without the closure; what ``closure_find`` raises leaves it."""
+    without the closure; what ``closure_find`` raises leaves it.
+
+    The rounds of the loop the closure judges alone (ORCH-1364): the
+    closure's ``loop`` — the verification the survey is running now — and
+    every entry stamped with it. Entries without the stamp are the first
+    loop's, as every closure written before the loop was carried is; a
+    closure without a ``loop`` key is judged at loop 1 and reads whole, as
+    it always did."""
     from ..state.cycles import closure_find
 
     closure = closure_find(project, "verify", subject)
     if closure is None:
         return []
     stages = closure.get("stages") or {}
+    try:
+        judged = int(closure.get("loop", 1) or 1)
+    except (TypeError, ValueError):
+        judged = 1
     out = []
 
     def number(key: str) -> int:
@@ -1655,6 +1666,12 @@ def review_rounds(project, subject: str) -> list:
     for key in sorted((k for k in stages if k.startswith("gate-r")), key=number):
         entry = stages[key]
         if not isinstance(entry, dict):
+            continue
+        try:
+            loop = int(entry.get("loop", 1) or 1)
+        except (TypeError, ValueError):
+            loop = 1
+        if loop != judged:
             continue
         out.append({
             "run": str(entry.get("run", "")),
@@ -1679,7 +1696,14 @@ def record_round(root, cycle: str, run: str, head: str, *, state: str, failed: l
     never rewritten. Past rounds shrink, oldest first, so the record stays
     under the closure cap (P7). The write carries ``proven`` in the round's
     own entry; it freezes nothing (plan 1.3 leaves the closure's ``proven``
-    to survey-build) — the closure's frozen key is never written here."""
+    to survey-build) — the closure's frozen key is never written here.
+
+    The entry is stamped with the closure's own loop when that is not the
+    first (ORCH-1364): the round belongs to the verification the survey
+    started, and :func:`review_rounds` reads the judged loop alone. A
+    closure at loop 1 — every closure the survey stamps not, and every
+    closure written before the loop was carried — takes no stamp and reads
+    as it always did."""
     import json
 
     from ..state.cycles import CLOSURE_CAP, closure_update
@@ -1706,7 +1730,11 @@ def record_round(root, cycle: str, run: str, head: str, *, state: str, failed: l
                 number = int(key[len("gate-r"):])
                 round_number = int(entry.get("round", round_number))
                 break
-        stages[f"gate-r{number}"] = {
+        try:
+            loop = int(record.get("loop", 1) or 1)
+        except (TypeError, ValueError):
+            loop = 1
+        entry = {
             "state": state,
             "sha": head,
             "at": stamp,
@@ -1720,6 +1748,9 @@ def record_round(root, cycle: str, run: str, head: str, *, state: str, failed: l
             "findings": _cut_findings(findings),
             "proven": list(proven),
         }
+        if loop != 1:
+            entry["loop"] = loop
+        stages[f"gate-r{number}"] = entry
         from .gate_wave import trim_rounds
 
         trim_rounds(record, stages, budget, _size)
