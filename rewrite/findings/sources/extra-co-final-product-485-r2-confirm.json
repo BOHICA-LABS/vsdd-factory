@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-485-r2-C1-1",
+    "origin": "co-final-product-485-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_ci_workflow.py",
+    "problem": "Caused by the fix of ORCH-2460. The new test test_hooks_1_cut_of_the_2026_12_11 types out its own copy of the landed listing and covering rule instead of reading them. Its `files` comprehension (test_*.py and *_test.py by rglob) is next/tests/lint/test_ci_legs_split.py::collected_files restricted to tests/hooks. Its local helper `takes` repeats the predicate of ::covering_parts word for word: `fnmatch.fnmatch(rel, word) or rel == word or rel.startswith(word.rstrip(\"/\") + \"/\")`. The ruling's (N2) says the pass reads the tree's listing against the parts' words through those landed builders (::collected_files, ::parts_of, ::covering_parts) and makes no world of its own. The checklist's one-home rule [K8] counts this as a second definition that agrees today. If the landed rule changes, the copy drifts with no test noticing.",
+    "proposed_resolution": "In test_hooks_1_cut_of_the_2026_12_11 only: add a function-local `from test_ci_legs_split import collected_files, covering_parts`. It has to be function-local because test_ci_legs_split imports test_ci_workflow at its top. Compute `takes(words)` as `{f for f in collected_files() if f.startswith(\"tests/hooks/\") and covering_parts(f, {\"p\": words.split()})}` and delete the local listing and predicate. No assertion moves and no other line of the file changes. Then the round's pytest line is green, and the breaks tool over next/tests/unit/ci_legs_breaks.json holds every row, ci-legs-b26 among them, once that row is corrected under ORCH-2460.",
+    "packages": ["ci"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-485-r2-C1-2",
+    "origin": "co-final-product-485-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/ci_legs_breaks.json",
+    "problem": "The `why` of the three rows the fix re-anchored no longer says what the break does. (P3)(3) keeps their reasons only 'wherever they stay true'. (1) ci-legs-b21: 'the four hooks parts merged back into the one part'. Its `old` now holds the six include rows hooks-1 to hooks-6, so six parts are merged; this pass's re-anchoring made the sentence untrue. (2) ci-legs-b04: 'macOS runs seven more legs on Python 3.15'. Taking the exclude row away now adds fifteen macOS legs (thirteen at the round's mark). The sentence was stale before this pass, and this pass kept it. (3) ci-legs-b02: 'the j to z files fall in no leg'. Its break (`, hooks-6]` to `]`) now drops hooks-6 from the axis, so the 17 test_fix_[!cs] files fall in no leg. Also stale before this pass and kept.",
+    "proposed_resolution": "In next/tests/unit/ci_legs_breaks.json change the `why` of these three rows only; id, file, old, new and tests stay. b21: 'the six hooks parts merged back into the one part whose macOS leg of hosted run 48047563029 filled the bound of 75 and was cancelled: the pin of the split of 2026-12-08 (ORCH-1634) reddens'. b04: 'the exclude row taken away: macOS runs fifteen more legs on Python 3.15, so the matrix and the names leave the ruling'. b02: 'hooks-6 taken out of the axis: its test_fix_[!cs] files fall in no leg, and the include rows disagree with the axis'. Then run run_breaks.py with --only ci-legs-b02 ci-legs-b04 ci-legs-b21 over the worktree's table by its full path and see all three held.",
+    "packages": ["ci"],
+    "on_slice_path": false
+  }
+]

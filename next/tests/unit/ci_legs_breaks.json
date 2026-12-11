@@ -12,7 +12,7 @@
   {
     "id": "ci-legs-b02",
     "file": "next/.github/workflows/ci.yml",
-    "old": ", hooks-4]",
+    "old": ", hooks-6]",
     "new": "]",
     "tests": [
       "tests/lint/test_ci_legs_split.py::test_L1_every_collected_file_in_exactly_one_part",
@@ -20,7 +20,7 @@
       "tests/lint/test_ci_legs_split.py::test_L6_a_new_file_falls_in_one_part",
       "tests/lint/test_ci_workflow.py::test_check_names"
     ],
-    "why": "a part taken out of the list: the j to z files fall in no leg, and the include rows disagree with the axis"
+    "why": "hooks-6 taken out of the axis: its test_fix_[!cs] files fall in no leg, and the include rows disagree with the axis"
   },
   {
     "id": "ci-legs-b03",
@@ -36,13 +36,13 @@
   {
     "id": "ci-legs-b04",
     "file": "next/.github/workflows/ci.yml",
-    "old": "        exclude:\n          # macOS runs the thirteen parts on the floor Python only (CI-10): a\n          # second Python there is thirteen more legs of about 34 to 43 minutes\n          # (the macOS legs of check/10), and ubuntu already holds the newest\n          # stable CPython.\n          - os: macos-latest\n            python: \"3.15\"",
+    "old": "        exclude:\n          # macOS runs the fifteen parts on the floor Python only (CI-10): a\n          # second Python there is fifteen more legs of about 34 to 43 minutes\n          # (the macOS legs of check/10), and ubuntu already holds the newest\n          # stable CPython.\n          - os: macos-latest\n            python: \"3.15\"",
     "new": "        exclude: []",
     "tests": [
       "tests/lint/test_ci_legs_split.py::test_L4_the_ruled_matrix",
       "tests/lint/test_ci_workflow.py::test_check_names"
     ],
-    "why": "the exclude row taken away: macOS runs seven more legs on Python 3.15, so the matrix and the names leave the ruling"
+    "why": "the exclude row taken away: macOS runs fifteen more legs on Python 3.15, so the matrix and the names leave the ruling"
   },
   {
     "id": "ci-legs-b05",
@@ -210,12 +210,12 @@
   {
     "id": "ci-legs-b21",
     "file": "next/.github/workflows/ci.yml",
-    "old": "          - part: hooks-1\n            tests: \"tests/hooks/test_[!f-z]*.py tests/hooks/test_f[!i]*.py tests/hooks/test_fi[!x]*.py tests/hooks/test_fix_[!s]*.py\"\n          - part: hooks-2\n            tests: \"tests/hooks/test_fix_s*.py\"\n          - part: hooks-3\n            tests: \"tests/hooks/test_[g-z]*.py\"\n          - part: hooks-4\n            tests: \"tests/conformance tests/cross\"",
+    "old": "          - part: hooks-1\n            tests: \"tests/hooks/test_[!f-z]*.py tests/hooks/test_f[!i]*.py tests/hooks/test_fi[!x]*.py\"\n          - part: hooks-2\n            tests: \"tests/hooks/test_fix_s*.py\"\n          - part: hooks-3\n            tests: \"tests/hooks/test_[g-z]*.py\"\n          - part: hooks-4\n            tests: \"tests/conformance tests/cross\"\n          - part: hooks-5\n            tests: \"tests/hooks/test_fix_c*.py\"\n          - part: hooks-6\n            tests: \"tests/hooks/test_fix_[!cs]*.py\"",
     "new": "          - part: hooks\n            tests: \"tests/hooks tests/conformance tests/cross\"",
     "tests": [
       "tests/lint/test_ci_workflow.py::test_hooks_parts_of_the_2026_12_08_split"
     ],
-    "why": "the four hooks parts merged back into the one part whose macOS leg of hosted run 48047563029 filled the bound of 75 and was cancelled: the pin of the split of 2026-12-08 (ORCH-1634) reddens"
+    "why": "the six hooks parts merged back into the one part whose macOS leg of hosted run 48047563029 filled the bound of 75 and was cancelled: the pin of the split of 2026-12-08 (ORCH-1634) reddens"
   },
   {
     "id": "ci-legs-b22",
@@ -226,5 +226,48 @@
       "tests/lint/test_ci_legs_split.py::test_L1_every_collected_file_in_exactly_one_part"
     ],
     "why": "the new part's glob widened down one digit: unit-1 and unit-7 both take the test_co_final_product_1* files, a file in two parts — the round's own break (ORCH-1969)"
+  },
+  {
+    "id": "ci-legs-b23",
+    "file": "next/.github/workflows/ci.yml",
+    "old": "            tests: \"tests/hooks/test_fix_[!cs]*.py\"",
+    "new": "            tests: \"tests/hooks/test_fix_[!s]*.py\"",
+    "tests": [
+      "tests/lint/test_ci_legs_split.py::test_L1_every_collected_file_in_exactly_one_part",
+      "tests/unit/test_fix_hosted_17.py::test_every_test_file_is_in_exactly_one_part"
+    ],
+    "why": "the new part's word widened up to the mark's: hooks-5 and hooks-6 both take the test_fix_c names, two parts for one file, and the coverage of the parts names the first of them"
+  },
+  {
+    "id": "ci-legs-b24",
+    "file": "next/.github/workflows/ci.yml",
+    "old": "            tests: \"tests/hooks/test_fix_c*.py\"",
+    "new": "            tests: \"tests/hooks/test_fix_cr*.py\"",
+    "tests": [
+      "tests/lint/test_ci_legs_split.py::test_L1_every_collected_file_in_exactly_one_part",
+      "tests/unit/test_fix_hosted_17.py::test_every_test_file_is_in_exactly_one_part"
+    ],
+    "why": "a character narrowed into the word the new part keeps: test_fix_commit_trailer_spellings.py falls in no part, and the coverage of the parts names it"
+  },
+  {
+    "id": "ci-legs-b25",
+    "file": "next/.github/workflows/ci.yml",
+    "old": "            tests: \"tests/hooks/test_[!f-z]*.py tests/hooks/test_f[!i]*.py tests/hooks/test_fi[!x]*.py\"",
+    "new": "            tests: \"tests/hooks/test_[!f-z]*.py tests/hooks/test_f[!i]*.py tests/hooks/test_fi[!x]*.py tests/hooks/test_fix_[!s]*.py\"",
+    "tests": [
+      "tests/lint/test_ci_legs_split.py::test_L1_every_collected_file_in_exactly_one_part",
+      "tests/unit/test_fix_hosted_17.py::test_every_test_file_is_in_exactly_one_part"
+    ],
+    "why": "hooks-1 given the fourth word of the mark back: hooks-1 and the two new parts both take the test_fix names behind c, two parts for one file"
+  },
+  {
+    "id": "ci-legs-b26",
+    "file": "next/.github/workflows/ci.yml",
+    "old": "          - part: hooks-5\n            tests: \"tests/hooks/test_fix_c*.py\"\n          - part: hooks-6\n            tests: \"tests/hooks/test_fix_[!cs]*.py\"",
+    "new": "          - part: hooks-5\n            tests: \"tests/hooks/test_fix_[c-d]*.py\"\n          - part: hooks-6\n            tests: \"tests/hooks/test_fix_[!c-ds]*.py\"",
+    "tests": [
+      "tests/lint/test_ci_workflow.py::test_hooks_1_cut_of_the_2026_12_11"
+    ],
+    "why": "the second cut moved one letter, from behind c to behind d (hooks-5 takes the test_fix_c and the test_fix_d names, hooks-6 the rest but the test_fix_s names): one file goes from hooks-6 to hooks-5 (today tests/hooks/test_fix_dev_fd_spelling.py) and every file still falls in exactly one part, so the coverage of the parts stays green (L1 of tests/lint/test_ci_legs_split.py and tests/unit/test_fix_hosted_17.py::test_every_test_file_is_in_exactly_one_part), and the test of the cut turns red at its pin of the word of hooks-5"
   }
 ]

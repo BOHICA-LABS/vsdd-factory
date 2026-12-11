@@ -222,13 +222,20 @@ def general_problems(doc: dict) -> list[str]:
             continue
 
         # G1: runs-on, and an integer timeout-minutes of at most the job's
-        # ceiling. Sixty for every job but two, held by job id (the ruling of
-        # 2026-12-04): `unit` runs the suite's parts, whose macOS legs were
-        # cancelled at 45 minutes (ORCH-325), and `verify` of release.yml
-        # runs the whole check in one job, 55 to 58 minutes hosted (ORCH-319).
+        # ceiling. Sixty for every job but three, held by job id (the ruling
+        # of 2026-12-04): `unit` runs the suite's parts, whose macOS legs were
+        # cancelled at 45 minutes (ORCH-325), `verify` of release.yml
+        # runs the whole check in one job, 55 to 58 minutes hosted (ORCH-319),
+        # and `team` runs the team proof's folder whole, about 37 minutes a
+        # floor leg and about 87 a macOS leg (ORCH-2432, the ruling of
+        # 2026-12-11).
         ceilings = {
             "unit": 75,     # ORCH-325, a stopgap until the parts are split.
             "verify": 120,  # ORCH-319, the release's whole-check job.
+            # ORCH-2432: the team proof's folder whole needs about 37 minutes
+            # on a floor leg and about 87 on a macOS leg (an inference, by the
+            # mechanism agent's paper the-time.txt).
+            "team": 90,
         }
         ceiling = ceilings.get(job_id, 60)
         if not str(job.get("runs-on", "")).strip():
@@ -958,20 +965,66 @@ def test_hooks_parts_of_the_2026_12_08_split() -> None:
     hooks-2 about 32.5, hooks-3 22.5 of its 3,817 cases) end inside half the
     bound, 37.5. Each part's words are said whole, so a widened word
     (a second part's file taken) is a change of this test, not of the
-    workflow alone."""
+    workflow alone. hooks-1 was cut again on 2026-12-11 behind the letter c
+    inside the ``test_fix_`` names (ORCH-2460);
+    test_hooks_1_cut_of_the_2026_12_11 holds that cut."""
     matrix = load_ci()["jobs"]["unit"]["strategy"]["matrix"]
     axis = [str(v) for v in matrix["part"]]
-    assert axis[-4:] == ["hooks-1", "hooks-2", "hooks-3", "hooks-4"], \
+    hooks_axis = [part for part in axis if part.startswith("hooks")]
+    assert hooks_axis[:4] == ["hooks-1", "hooks-2", "hooks-3", "hooks-4"], \
         f"the four hooks parts of the split of 2026-12-08: {axis}"
     assert "hooks" not in axis, "the merged one-part shape is refused"
     rows = {str(row["part"]): str(row["tests"]) for row in matrix["include"]}
     assert rows.get("hooks-1") == (
         "tests/hooks/test_[!f-z]*.py tests/hooks/test_f[!i]*.py"
-        " tests/hooks/test_fi[!x]*.py tests/hooks/test_fix_[!s]*.py"
+        " tests/hooks/test_fi[!x]*.py"
     ), rows.get("hooks-1")
     assert rows.get("hooks-2") == "tests/hooks/test_fix_s*.py", rows.get("hooks-2")
     assert rows.get("hooks-3") == "tests/hooks/test_[g-z]*.py", rows.get("hooks-3")
     assert rows.get("hooks-4") == "tests/conformance tests/cross", rows.get("hooks-4")
+
+
+def test_hooks_1_cut_of_the_2026_12_11() -> None:
+    """ORCH-2460: hooks-1 of the split of 2026-12-08 was cut again on
+    2026-12-11 behind the letter c inside the ``test_fix_`` names: hooks-1
+    keeps the names before ``test_fix_``, the new part hooks-5 takes the
+    ``test_fix_c`` names, the new part hooks-6 takes the rest, and the axis
+    ends with the six hooks parts in their order. The three word lists take
+    together exactly the files the four words of the mark took, each file
+    once (fnmatch over the tree's listing, as test_ci_legs_split computes
+    it) — so a word of the cut widened or narrowed, or the cut moved, is a
+    change of this test, not of the workflow alone."""
+    from test_ci_legs_split import collected_files, covering_parts
+
+    matrix = load_ci()["jobs"]["unit"]["strategy"]["matrix"]
+    axis = [str(v) for v in matrix["part"]]
+    assert axis[-6:] == ["hooks-1", "hooks-2", "hooks-3", "hooks-4",
+                         "hooks-5", "hooks-6"], \
+        f"the six hooks parts end the axis in their order: {axis}"
+    rows = {str(row["part"]): str(row["tests"]) for row in matrix["include"]}
+    hooks_1 = ("tests/hooks/test_[!f-z]*.py tests/hooks/test_f[!i]*.py"
+               " tests/hooks/test_fi[!x]*.py")
+    assert rows.get("hooks-1") == hooks_1, rows.get("hooks-1")
+    assert rows.get("hooks-5") == "tests/hooks/test_fix_c*.py", rows.get("hooks-5")
+    assert rows.get("hooks-6") == "tests/hooks/test_fix_[!cs]*.py", rows.get("hooks-6")
+
+    def takes(words: str) -> set[str]:
+        return {
+            rel for rel in collected_files()
+            if rel.startswith("tests/hooks/")
+            and covering_parts(rel, {"p": words.split()})
+        }
+
+    mark_four_words = ("tests/hooks/test_[!f-z]*.py tests/hooks/test_f[!i]*.py"
+                       " tests/hooks/test_fi[!x]*.py tests/hooks/test_fix_[!s]*.py")
+    taken: set[str] = set()
+    for words in (hooks_1, rows["hooks-5"], rows["hooks-6"]):
+        part_files = takes(words)
+        overlap = taken & part_files
+        assert not overlap, f"a file of tests/hooks in two parts: {sorted(overlap)}"
+        taken |= part_files
+    assert taken == takes(mark_four_words), \
+        f"the cut changed the files the fourth word took: {sorted(taken ^ takes(mark_four_words))}"
 
 
 def core_floors(doc: dict) -> None:

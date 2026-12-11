@@ -2,8 +2,8 @@
 
 - ORCH-325: the ``unit`` job of ``ci.yml`` stands at a limit of 75 minutes
   (the hosted macOS leg was cancelled at 89 per cent of the old 45), and the
-  lint rule G1 keeps its ceiling of 60 for every job but ``unit`` (75) and
-  ``verify`` (120), by job id.
+  lint rule G1 keeps its ceiling of 60 for every job but ``unit`` (75),
+  ``verify`` (120) and ``team`` (90, ORCH-2432), by job id.
 - ORCH-319: the ``verify`` job of ``release.yml`` runs the whole check under
   a limit of 120 minutes. Measured on the hosted run of the pushed trunk of
   2026-12-04 (47292202895, Ubuntu, Python 3.11): the whole check took 55 to
@@ -101,11 +101,13 @@ def test_unit_limit_is_75():
     assert CI.load_ci()["jobs"]["unit"]["timeout-minutes"] == 75
 
 
-def test_no_ci_job_but_unit_above_60():
-    """Every other job of ci.yml keeps G1's ceiling of 60: only `unit` may
-    pass above it."""
+def test_no_ci_job_but_unit_and_team_above_60():
+    """Every job of ci.yml but `unit` and `team` keeps G1's ceiling of 60:
+    only `unit` (75) and `team` (90) may pass above it."""
     for job_id, job in CI.load_ci()["jobs"].items():
-        if job_id != "unit":
+        if job_id == "team":
+            assert job["timeout-minutes"] == 90, f"job {job_id}"
+        elif job_id != "unit":
             assert job["timeout-minutes"] <= 60, f"job {job_id}"
 
 

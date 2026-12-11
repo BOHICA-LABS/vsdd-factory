@@ -1,0 +1,32 @@
+[
+ {
+  "id": "co-final-product-485-C1-1",
+  "origin": "co-final-product-485, confirmation",
+  "severity": "minor",
+  "where": "next/tests/lint/test_fix_job_limits.py",
+  "problem": "Caused by the fix of ORCH-2432. The notes' ruling of 13:00 on 2026-12-11 asks that test_no_ci_job_but_unit_above_60 be brought level so that 'its name, its docstring and the sentence of that file's own head on G1' are true again. The docstring (lines 105-106) and the head sentence (lines 5-6) were brought level. The name was not: `def test_no_ci_job_but_unit_above_60():` (line 104) still says that no job of ci.yml but `unit` passes 60 minutes, while the job `team` now stands at 90 and the test's own body holds it there (`if job_id == \"team\": assert job[\"timeout-minutes\"] == 90`). The fixer's account does not mention the name. Only one table names the test: next/tests/team/team_harness_breaks.json row TH-TL-CIJOB-TEAM, `tests`. No other file under next/ or rewrite/spec names it (/usr/bin/grep -rn over both).",
+  "proposed_resolution": "Rename the test to what it holds, for example test_no_ci_job_but_unit_and_team_above_60, in next/tests/lint/test_fix_job_limits.py. Change the `tests` entry of row TH-TL-CIJOB-TEAM in next/tests/team/team_harness_breaks.json to the same name, and leave its `old`, `new` and `why` as they are. Run the breaks tool over that table with --only TH-TL-CIJOB-TEAM and see it held. Body, docstring and every assertion stay as they are.",
+  "packages": ["B7"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-485-C1-2",
+  "origin": "co-final-product-485, confirmation",
+  "severity": "minor",
+  "where": "next/tests/lint/test_team_harness_ci.py",
+  "problem": "Caused by the fix of ORCH-2432 (new helper _node_starters, docstring lines 174-178). The docstring says: 'a bare pytest collects no tests/team node, so an import would run the job's suite here — test_tl_collects_not holds that'. The named test does not hold that claim. test_tl_collects_not runs `pytest --collect-only` over the default testpaths and asserts that no collected line starts with `tests/team`. A test function imported into a tests/lint module would be collected under that module's own path (tests/lint/...::test_...), never under tests/team, so test_tl_collects_not would stay green. A plain `import` of a team module would run its module-level code but would not run its tests. This falls under the notes' rule (ORCH-1955) that a comment stating what would happen is held by the test it names, or is not written.",
+  "proposed_resolution": "Reword the parenthesis of _node_starters' docstring to say only what holds: the folder is read as text and parsed, and none of its modules is imported, so no code of the team suite runs in the lint's process. Name test_tl_collects_not only for what it holds: a bare pytest collects no tests/team node. No code changes. ruff stays clean, and tests/lint/test_team_harness_ci.py stays green.",
+  "packages": ["M5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-485-C1-3",
+  "origin": "co-final-product-485, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/packaging/ci.md",
+  "problem": "Not this unit's file, and stale on the base already. The page's row of the job `team` (line 159) reads, word for word: '| `team` | Ubuntu with git 2.34 in a container, and macOS, on both Pythons | `pytest tests/team` | 2 to 6 min |'. Since proof-team-2 brought the team proof's eight modules to the stack, the folder takes about 37 minutes on a floor leg and an estimated 87 on a macOS leg (ORCH-2432, the-time.txt). The job's limit is now 90 (next/.github/workflows/ci.yml line 308). '2 to 6 min' is untrue. The round's notes forbade writing a page. The fixer returned this sentence as a rider for a spec call in rewrite/findings/outcomes/co-final-product-485.json.",
+  "proposed_resolution": "A spec call by the orchestrating session. Rewrite the Time cell of the `team` row in rewrite/spec/packaging/ci.md to the measured figures and the limit, for example 'about 37 min a floor leg, about 87 a macOS leg (an estimate until a hosted run measures it); limit 90 (ORCH-2432)'. Optionally note in the Runner cell that the job installs Node from `.nvmrc`, as the `workflows` row does. Then run rewrite/tools/spec_lint.py and expect 0 problems.",
+  "packages": ["M5"],
+  "on_slice_path": false
+ }
+]

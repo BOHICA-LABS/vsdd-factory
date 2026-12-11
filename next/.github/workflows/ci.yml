@@ -44,10 +44,10 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest]
         python: ["3.11", "3.15"]   # the roster's floor; the newest stable CPython
-        part: [unit-1, unit-2, unit-3, unit-4, unit-5, unit-6, unit-7, unit-8, unit-9, hooks-1, hooks-2, hooks-3, hooks-4]
+        part: [unit-1, unit-2, unit-3, unit-4, unit-5, unit-6, unit-7, unit-8, unit-9, hooks-1, hooks-2, hooks-3, hooks-4, hooks-5, hooks-6]
         exclude:
-          # macOS runs the thirteen parts on the floor Python only (CI-10): a
-          # second Python there is thirteen more legs of about 34 to 43 minutes
+          # macOS runs the fifteen parts on the floor Python only (CI-10): a
+          # second Python there is fifteen more legs of about 34 to 43 minutes
           # (the macOS legs of check/10), and ubuntu already holds the newest
           # stable CPython.
           - os: macos-latest
@@ -147,6 +147,34 @@ jobs:
           # unit-8 measures about 21 minutes. The leg's pytest line prints its
           # slowest cases since this cut (--durations), so the next hosted log
           # names the case that waits.
+          #
+          # The split of the hooks part again (ORCH-2460, 2026-12-11): its
+          # hosted macOS leg of run 48820006179 (check/31, job 150105978033)
+          # was cancelled at the bound of 75 with its pytest line at 42 per
+          # cent, 4,248 of 10,035 cases shown and no failure, where the same
+          # leg ended a success in 63.2 minutes on the trunk, 64.2 on
+          # check/30, 71.5 on check/29 and 68.0 on check/28: the part had
+          # outgrown its bound, nothing hung and no runner stalled — the
+          # 710.7 seconds without a progress line before the cancel are the
+          # module setup of tests/hooks/test_fix_holdout_git_wall.py, 713 to
+          # 876 seconds on every macOS leg that ended. The top's two grown
+          # files of the commit rule (test_commit_rule_unread_spellings.py,
+          # test_fix_commit_trailer_spellings.py) had added 921 cases at
+          # about a second a case on macOS. The cut stands behind the letter
+          # c inside the test_fix_ names: hooks-1 keeps the names before
+          # test_fix_, the new part hooks-5 takes the test_fix_c names and
+          # the new part hooks-6 the rest, so the two new words take together
+          # exactly the names the one word tests/hooks/test_fix_[!s]*.py
+          # took, each name once, and the names the earlier cuts leave in no
+          # part stay in no part. Projected on that leg, not measured (the
+          # collection of the part laid beside the leg's log): hooks-1 about
+          # 22.0 minutes, hooks-5 about 41.4 — one file's weight,
+          # test_fix_commit_trailer_spellings.py, that no cut by file name
+          # goes inside — and hooks-6 about 32.9, 15.0 of them the gap that
+          # holds the module setup. The ubuntu legs project to about 7.5 and
+          # 8.2 for hooks-1, 9.6 and 11.3 for hooks-5 and 22.5 and 31.9 for
+          # hooks-6. A check run with no cut reads whether the leg then ends
+          # inside the bound.
           - part: unit-1
             tests: "tests/unit/test_[!c-z]*.py tests/unit/test_c[!o]*.py tests/unit/test_co[!_]*.py tests/unit/test_co_[!f]*.py tests/unit/test_co_final_product_1*.py"
           - part: unit-2
@@ -166,13 +194,17 @@ jobs:
           - part: unit-9
             tests: "tests/unit/test_co_final_product_[4-9r]*.py tests/unit/test_d*.py"
           - part: hooks-1
-            tests: "tests/hooks/test_[!f-z]*.py tests/hooks/test_f[!i]*.py tests/hooks/test_fi[!x]*.py tests/hooks/test_fix_[!s]*.py"
+            tests: "tests/hooks/test_[!f-z]*.py tests/hooks/test_f[!i]*.py tests/hooks/test_fi[!x]*.py"
           - part: hooks-2
             tests: "tests/hooks/test_fix_s*.py"
           - part: hooks-3
             tests: "tests/hooks/test_[g-z]*.py"
           - part: hooks-4
             tests: "tests/conformance tests/cross"
+          - part: hooks-5
+            tests: "tests/hooks/test_fix_c*.py"
+          - part: hooks-6
+            tests: "tests/hooks/test_fix_[!cs]*.py"
     steps:
       - uses: actions/checkout@v6
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
@@ -305,7 +337,7 @@ jobs:
     name: team (${{ matrix.leg }}, py${{ matrix.python }})
     runs-on: ${{ matrix.os }}
     container: ${{ matrix.image }}
-    timeout-minutes: 30
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
@@ -338,6 +370,12 @@ jobs:
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
         with:
           enable-cache: false
+      # A test of the folder starts node (the delivery proof's wave dump),
+      # and the bare container of the floor leg ships none: the unit job's
+      # own step, for every leg (ORCH-2432).
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
       - name: Install this leg's Python
         run: uv python install "${{ matrix.python }}"
       - name: Team harness tests

@@ -547,7 +547,7 @@
   "tests": [
    "tests/team/test_team_harness_sshd.py::test_ts_no_login"
   ],
-  "why": "WR-team-harness-8: the loopback sshd's no-way-to-log-in is measured — with PubkeyAuthentication on and the test's own authorized-keys file, the offered key logs in and the test fails. StrictModes is off as well, so with the guard off the key logs in wherever the temp root stands: under /tmp, StrictModes alone would refuse the key before the guard is asked."
+  "why": "WR-team-harness-8: the loopback sshd's no-way-to-log-in is measured \u2014 with PubkeyAuthentication on and the test's own authorized-keys file, the offered key logs in and the test fails. StrictModes is off as well, so with the guard off the key logs in wherever the temp root stands: under /tmp, StrictModes alone would refuse the key before the guard is asked."
  },
  {
   "id": "TH-TG-POINT",
@@ -618,5 +618,75 @@
    "tests/team/test_team_harness_clones.py::test_tc_close_timeout"
   ],
   "why": "close's clear releases the real held fetch; without the release the listing ends at its limit."
+ },
+ {
+  "id": "TH-TL-NODE-STEP",
+  "file": "next/.github/workflows/ci.yml",
+  "old": "      - uses: actions/setup-node@v7\n        with:\n          node-version-file: .nvmrc\n      - name: Install this leg's Python\n        run: uv python install \"${{ matrix.python }}\"\n      - name: Team harness tests\n",
+  "new": "      - name: Install this leg's Python\n        run: uv python install \"${{ matrix.python }}\"\n      - name: Team harness tests\n",
+  "tests": [
+   "tests/lint/test_team_harness_ci.py::test_tl_node"
+  ],
+  "why": "ORCH-2432 break: the step taken away, the job `team` runs the folder's node call on a floor leg whose bare container ships no node, and the test that ties the step to the folder's need fails."
+ },
+ {
+  "id": "TH-TL-NODE-ORDER",
+  "file": "next/.github/workflows/ci.yml",
+  "old": "      - uses: actions/setup-node@v7\n        with:\n          node-version-file: .nvmrc\n      - name: Install this leg's Python\n        run: uv python install \"${{ matrix.python }}\"\n      - name: Team harness tests\n        run: uv run --frozen --python \"${{ matrix.python }}\" pytest -q tests/team",
+  "new": "      - name: Install this leg's Python\n        run: uv python install \"${{ matrix.python }}\"\n      - name: Team harness tests\n        run: uv run --frozen --python \"${{ matrix.python }}\" pytest -q tests/team\n      - uses: actions/setup-node@v7\n        with:\n          node-version-file: .nvmrc",
+  "tests": [
+   "tests/lint/test_team_harness_ci.py::test_tl_node"
+  ],
+  "why": "ORCH-2432 break: the step moved behind the suite's step, so node is installed only after the folder's node call has already died at the job's own measure."
+ },
+ {
+  "id": "TH-TL-NODE-WITH",
+  "file": "next/.github/workflows/ci.yml",
+  "old": "      # A test of the folder starts node (the delivery proof's wave dump),\n      # and the bare container of the floor leg ships none: the unit job's\n      # own step, for every leg (ORCH-2432).\n      - uses: actions/setup-node@v7\n        with:\n          node-version-file: .nvmrc\n",
+  "new": "      # A test of the folder starts node (the delivery proof's wave dump),\n      # and the bare container of the floor leg ships none: the unit job's\n      # own step, for every leg (ORCH-2432).\n      - uses: actions/setup-node@v7\n        with:\n          node-version: 24\n",
+  "tests": [
+   "tests/lint/test_team_harness_ci.py::test_tl_node"
+  ],
+  "why": "ORCH-2432 break: the step carries a pinned version instead of node-version-file: .nvmrc, and the Node version keeps its one home no more (the unit job's step reads .nvmrc)."
+ },
+ {
+  "id": "TH-TL-NODE-IF",
+  "file": "next/.github/workflows/ci.yml",
+  "old": "      # A test of the folder starts node (the delivery proof's wave dump),\n      # and the bare container of the floor leg ships none: the unit job's\n      # own step, for every leg (ORCH-2432).\n      - uses: actions/setup-node@v7\n        with:\n          node-version-file: .nvmrc\n",
+  "new": "      # A test of the folder starts node (the delivery proof's wave dump),\n      # and the bare container of the floor leg ships none: the unit job's\n      # own step, for every leg (ORCH-2432).\n      - uses: actions/setup-node@v7\n        if: ${{ matrix.leg == 'linux-git-floor' }}\n        with:\n          node-version-file: .nvmrc\n",
+  "tests": [
+   "tests/lint/test_team_harness_ci.py::test_tl_node"
+  ],
+  "why": "ORCH-2432 break: the step put under an `if` for the floor leg alone, and the macOS legs no longer read .nvmrc's node as the unit job's macOS legs do."
+ },
+ {
+  "id": "TH-TL-LIMIT-90",
+  "file": "next/.github/workflows/ci.yml",
+  "old": "    container: ${{ matrix.image }}\n    timeout-minutes: 90",
+  "new": "    container: ${{ matrix.image }}\n    timeout-minutes: 30",
+  "tests": [
+   "tests/lint/test_team_harness_ci.py::test_tl_job_shape"
+  ],
+  "why": "ORCH-2432 break: the job's line back at 30, the limit whose expiry cancelled both floor legs of the hosted run 48820006179 with the suite under way; the test that pins the figure must fail."
+ },
+ {
+  "id": "TH-TL-CEILING-TEAM",
+  "file": "next/tests/lint/test_ci_workflow.py",
+  "old": "            \"team\": 90,\n        }",
+  "new": "            \"taem\": 90,\n        }",
+  "tests": [
+   "tests/lint/test_fix_job_limits.py::test_real_workflows_lint_clean"
+  ],
+  "why": "ORCH-2432 break: with the mapping's `team` row keyed wrongly, the job falls to the ceiling of 60 and the real ci.yml at 90 minutes is refused by G1, as the landed rows FJL-UNIT-CEILING and FJL-VERIFY-CEILING do for their jobs."
+ },
+ {
+  "id": "TH-TL-CIJOB-TEAM",
+  "file": "next/tests/lint/test_fix_job_limits.py",
+  "old": "        if job_id == \"team\":\n            assert job[\"timeout-minutes\"] == 90, f\"job {job_id}\"\n        elif job_id != \"unit\":",
+  "new": "        if False and job_id == \"team\":\n            assert job[\"timeout-minutes\"] == 90, f\"job {job_id}\"\n        elif job_id != \"unit\":",
+  "tests": [
+   "tests/lint/test_fix_job_limits.py::test_no_ci_job_but_unit_and_team_above_60"
+  ],
+  "why": "ORCH-2432 break: the job `team` falls back under the every-job-but-unit clause, whose ceiling of 60 its 90 minutes passes not, so the brought-level test fails again."
  }
 ]
