@@ -942,7 +942,17 @@ def _earlier_pass_lines(ctx, unread: bool = False) -> list[str]:
     the fault is named, never silent). ``unread``: :func:`close_detail`'s
     own read of the walled set has already faulted with the store's error
     (ruling T3), so the store is not read a second time — the same one line
-    stands behind the blocking lines."""
+    stands behind the blocking lines.
+
+    Where the fallback choice — the judged loop's last entry that holds a
+    pass whose review is ok, else the judged loop's last entry — serves: the
+    close's verdict names the outcome of no entry of the judged loop, and
+    the code reaches it at a judged loop 1 whose last group is another
+    loop's, and on a route with no required step (trivial), where the close
+    reads no verdict at all and every close behind a measured round
+    therefore passes through it. The first of the two places was laid by
+    hand alone (the ruling of co-final-product-471-r2 names its cell c8),
+    and the second is read in the code and played by no test."""
     from ..store import StoreError, root_of
 
     root = root_of(ctx.root)
@@ -1199,9 +1209,12 @@ def checkpoint_closure(ctx) -> None:
     """``proven`` (the existing property ids of ``standing``) and the
     verdict, where one was read, join the closure (D4). A verification of a
     loop after the first keeps its verdict beside the loops before it, under
-    its loop number (ORCH-1364): the counts of the loop now judged read the
-    judged loop's own verdict alone, and the first loop's closure — the
-    only closure the base wrote — keeps the shape it always had."""
+    its loop number (ORCH-1364), and its first storing keeps the standing
+    top verdict — the first loop's — under ``1`` in the same map, so the
+    cycle's rounds can be told (ORCH-2398): the counts of the loop now
+    judged read the judged loop's own verdict alone, and the first loop's
+    closure — the only closure the base wrote — keeps the shape it always
+    had."""
     from .. import verdicts
     from ..cycles import closure_update
 
@@ -1215,6 +1228,13 @@ def checkpoint_closure(ctx) -> None:
             summary = verdicts.summary(ctx.root, ctx.subject, workflow="verify",
                                        cycle=ctx.cycle)
             if summary is not None:  # no counted pass writes no null verdict
+                first = record.get("verdict")
+                # a loop past the first stores its summary for the first
+                # time: the standing top verdict is the first loop's, kept
+                # under its number before it is overwritten
+                if (record.get("loop", 1) != 1 and isinstance(first, dict)
+                        and not record.get("verdicts")):
+                    record["verdicts"] = {"1": first}
                 record["verdict"] = summary
                 loop = record.get("loop", 1)
                 if loop != 1:

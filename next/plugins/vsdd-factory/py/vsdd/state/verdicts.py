@@ -1861,8 +1861,18 @@ def _records(project, subject: str, workflow: str = "story") -> list:
 
 def public_verdict(project, subject: str, *, workflow: str = "story") -> dict:
     """:func:`verdict` with each walled finding replaced by its walled key,
-    severity and the ``walled`` mark: all a packet or a closure may carry."""
-    computed, rebuilt_ = _compute(project, subject, workflow)
+    severity and the ``walled`` mark: all a packet or a closure may carry.
+    Where the verification judged is a later loop of its cycle
+    (ORCH-1364), the read is the judged loop's, as :func:`rebuilt` reads
+    it."""
+    loop = _judged_loop(project, workflow)
+    # at the first loop the call is the base's to the letter: a landed test
+    # stands _compute in with three parameters
+    # (tests/unit/test_verdicts.py::test_public_verdict_hides_walled)
+    if loop == 1:
+        computed, rebuilt_ = _compute(project, subject, workflow)
+    else:
+        computed, rebuilt_ = _compute(project, subject, workflow, loop=loop)
     if rebuilt_ is None:
         return computed
     walled = set(rebuilt_["walled"])

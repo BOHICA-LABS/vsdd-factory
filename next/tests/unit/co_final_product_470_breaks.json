@@ -1,0 +1,124 @@
+[
+ {
+  "id": "cfp470-p3-words-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+  "old": "            f\"passes counted {passes}{said}\"\n",
+  "new": "            f\"passes counted {passes}\"\n",
+  "tests": [
+   "tests/unit/test_co_final_product_470_round.py::test_k7_hub_later_verification_says_what_it_counts"
+  ],
+  "why": "The hub's loop line loses the words that say which verification its figures are of (ORCH-2412): behind the loop-2 stamp the stuck packet prints the base's bare line again, and the K7 world reads it without the sentence."
+ },
+ {
+  "id": "cfp470-p2a-loop-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py",
+  "old": "    if loop == 1:\n        computed, rebuilt_ = _compute(project, subject, workflow)\n    else:\n        computed, rebuilt_ = _compute(project, subject, workflow, loop=loop)\n",
+  "new": "    computed, rebuilt_ = _compute(project, subject, workflow)\n",
+  "tests": [
+   "tests/unit/test_co_final_product_470_round.py::test_k4_two_forms_of_review_show_agree"
+  ],
+  "why": "public_verdict stops naming the judged loop (ORCH-2413): behind the second verification with two runs the plain form's verdict reads rounds_used 1 at loop 1 while rebuilt, the stored summary and the closed verdict say 2."
+ },
+ {
+  "id": "cfp470-p2b-branch-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_review.py",
+  "old": "        begun = (_judged_loop(inv.root, \"verify\")\n                 if WORKFLOW_PERIMETER[workflow] == \"release\" else 1)\n",
+  "new": "        begun = 1\n",
+  "tests": [
+   "tests/unit/test_co_final_product_470_round.py::test_k7_survey_and_show_behind_a_later_loop"
+  ],
+  "why": "The branch that answers a verification begun and holding no round yet is taken out (ORCH-2413): right behind the loop-2 stamp `vsdd review show multi` answers exit 1 with the refusal line again."
+ },
+ {
+  "id": "cfp470-p4a-first-loop-verdict-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "                if (record.get(\"loop\", 1) != 1 and isinstance(first, dict)\n                        and not record.get(\"verdicts\")):\n                    record[\"verdicts\"] = {\"1\": first}\n",
+  "new": "                if False:\n                    record[\"verdicts\"] = {\"1\": first}\n",
+  "tests": [
+   "tests/unit/test_co_final_product_470_round.py::test_k3_retro_sums_the_cycle_rounds",
+   "tests/unit/test_co_final_product_470_round.py::test_k5_retro_one_pass_one_low_advisory"
+  ],
+  "why": "The first loop's stored verdict is no longer kept in the per-loop map (ORCH-2398): the K3 closure's map holds the key `2` alone and the retro's release row rounds drop to the judged loop's own two, as the base's did."
+ },
+ {
+  "id": "cfp470-p4b-sum-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_release.py",
+  "old": "        per_loop = record.get(\"verdicts\")\n        if isinstance(per_loop, dict) and per_loop:\n            own = [one for one in per_loop.values() if isinstance(one, dict)]\n            if own:\n                summed = [_count(one.get(\"rounds_used\")) for one in own]\n                counts[\"rounds\"] = (sum(summed)\n                                    if all(value is not None\n                                           for value in summed) else None)\n",
+  "new": "        per_loop = None\n",
+  "tests": [
+   "tests/unit/test_co_final_product_470_round.py::test_k3_retro_sums_the_cycle_rounds",
+   "tests/unit/test_co_final_product_470_round.py::test_k5_retro_one_pass_one_low_advisory"
+  ],
+  "why": "The retro stops summing the rounds over the loops (ORCH-2398): the K3 row reads the top verdict's rounds 2 instead of the cycle's three, and the K5 row reads one instead of two."
+ },
+ {
+  "id": "cfp470-p2b-perimeter-guard-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_review.py",
+  "old": "                 if WORKFLOW_PERIMETER[workflow] == \"release\" else 1)\n",
+  "new": "                 if True else 1)\n",
+  "tests": [
+   "tests/unit/test_co_final_product_470_round.py::test_k7_a_story_with_no_pass_fails_as_the_base"
+  ],
+  "why": "The perimeter condition of the branch is taken out (ORCH-2413, the confirmer's entry co-final-product-470-r2-C1-1, guard 1): behind a verify closure stamped loop 2, `vsdd review show S-1.01` for a story with no pass answers exit 0 with the verification notice where the base answers exit 1 with the refusal line."
+ },
+ {
+  "id": "cfp470-p3-multi-guard-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+  "old": "        said = \"\"\n        if workflow == \"multi\":\n",
+  "new": "        said = \"\"\n        if True:\n",
+  "tests": [
+   "tests/unit/test_co_final_product_470_round.py::test_k3_the_verify_units_own_line_is_the_base"
+  ],
+  "why": "The workflow condition of the words is taken out (ORCH-2412, the entry's guard 2): the verify unit's own loop line behind a second verification ends with the words on verification 2 of the cycle, where the base's line is `- the verify loop: rounds used 2 of 3, passes counted 2`."
+ },
+ {
+  "id": "cfp470-p4a-first-storing-guard-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "                if (record.get(\"loop\", 1) != 1 and isinstance(first, dict)\n                        and not record.get(\"verdicts\")):\n",
+  "new": "                if (record.get(\"loop\", 1) != 1 and isinstance(first, dict)):\n",
+  "tests": [
+   "tests/unit/test_co_final_product_470_round.py::test_k4_the_first_storing_alone_keeps_the_first_verdict"
+  ],
+  "why": "The first-storing condition of the write is taken out (ORCH-2398, the entry's guard 3): the second checkpoint of the later loop overwrites the map's `1` with that loop's own earlier summary, and the first verification's verdict at the first head is lost."
+ },
+ {
+  "id": "cfp470-p4a-loop-guard-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "                if (record.get(\"loop\", 1) != 1 and isinstance(first, dict)\n",
+  "new": "                if (isinstance(first, dict)\n",
+  "tests": [
+   "tests/unit/test_co_final_product_470_round.py::test_a_first_verification_of_two_runs_keeps_no_map"
+  ],
+  "why": "The loop condition of the write is taken out (ORCH-2398, the entry's guard 4): a first verification whose second checkpoint stores a summary gains `verdicts: {\"1\": <its earlier summary>}`, where a first verification's closure holds no map and is the base's."
+ },
+ {
+  "id": "cfp470-p3-read-fault-arm",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+  "old": "            except (StoreError, OSError, ValueError):\n                loop_now = 1\n",
+  "new": "            except (StoreError, OSError, ValueError):\n                loop_now = 2\n",
+  "tests": [
+   "tests/unit/test_co_final_product_470_round.py::test_k7_a_faulting_loop_read_leaves_the_base_line"
+  ],
+  "why": "The arm of a faulting read answers a later loop (the confirmer's entry co-final-product-470-r2-C1-2, arm 1): with the read of the judged loop stood in to raise an OSError the hub's line carries the words on verification 2, where a read that faults leaves the base's bare line."
+ },
+ {
+  "id": "cfp470-p4a-no-object-arm",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "                if (record.get(\"loop\", 1) != 1 and isinstance(first, dict)\n",
+  "new": "                if (record.get(\"loop\", 1) != 1 and True\n",
+  "tests": [
+   "tests/unit/test_co_final_product_470_round.py::test_k3_a_top_verdict_that_is_no_object_is_not_kept"
+  ],
+  "why": "The object condition of the write is taken out (the entry C1-2, arm 2): with the closure's top verdict taken out before the loop's first checkpoint the map gains a key `1` that holds no verdict, where a top verdict that is no object is not kept."
+ },
+ {
+  "id": "cfp470-p4b-unusable-count-arm",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_release.py",
+  "old": "                counts[\"rounds\"] = (sum(summed)\n                                    if all(value is not None\n                                           for value in summed) else None)\n",
+  "new": "                counts[\"rounds\"] = sum(value or 0 for value in summed)\n",
+  "tests": [
+   "tests/unit/test_co_final_product_470_round.py::test_k3_an_unusable_kept_count_is_not_measured"
+  ],
+  "why": "The unusable-count arm of the sum is taken out (the entry C1-2, arm 3): a kept first verdict whose rounds_used is no usable integer is summed as 0 and the retro prints a release row with the judged loop's rounds, where the perimeters source is named not measured."
+ }
+]

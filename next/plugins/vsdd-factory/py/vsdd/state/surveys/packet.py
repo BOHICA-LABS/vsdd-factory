@@ -365,10 +365,23 @@ def _stuck_lines(root, run: str, cycle: str = "", *,
     except (StoreError, OSError, ValueError):
         used, passes, cap = 0, 0, 0
     if used or cap:
+        said = ""
+        if workflow == "multi":
+            # a hub behind a later verification says which verification the
+            # line's figures are of (ORCH-2412): the count stays one run's —
+            # the most rounds ONE run of the loop reached — never a total
+            try:
+                loop_now = verdicts._judged_loop(project, "verify", judged)
+            except (StoreError, OSError, ValueError):
+                loop_now = 1
+            if loop_now > 1:
+                said = (f" in verification {loop_now} of the cycle (the "
+                        f"rounds of the verifications before it are not "
+                        f"counted)")
         at = " at its cap" if cap and used >= cap else ""
         lines.append(
             f"- the {workflow} loop{at}: rounds used {used} of {cap}, "
-            f"passes counted {passes}"
+            f"passes counted {passes}{said}"
         )
     try:
         found, walked = _last_pass_findings(project, workflow, subject,

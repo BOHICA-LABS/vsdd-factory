@@ -44,6 +44,10 @@ _M2 = (
     " <workflow>[.<subject>])."
 )
 _M3 = "vsdd review prepare code: story {id} has no worktree to review."
+_M4 = (
+    "verification {loop} of the cycle was begun and holds no round yet:"
+    " the rounds of the verifications before it are not shown"
+)
 
 
 def _configure_show(parser) -> None:
@@ -168,6 +172,18 @@ def _show(inv, args) -> Reply:
         "error": "",
     }
     if not rebuilt_["loops"]:
+        from ..state.verdicts import _judged_loop
+
+        # a unit of the release perimeter whose new verification holds no
+        # round yet is no failure of the command (ORCH-2413): the empty
+        # verdict with one line that says what it is
+        begun = (_judged_loop(inv.root, "verify")
+                 if WORKFLOW_PERIMETER[workflow] == "release" else 1)
+        if begun > 1:
+            notice = _M4.format(loop=begun)
+            data["notice"] = notice
+            return Reply(ok=True, data=data,
+                         text=_render_findings(args.unit, verdict, notice))
         data["error"] = _M2.format(unit=args.unit)
         return Reply(ok=False, data=data, code=1)
     return Reply(ok=True, data=data, text=_render_findings(args.unit, verdict, notice))

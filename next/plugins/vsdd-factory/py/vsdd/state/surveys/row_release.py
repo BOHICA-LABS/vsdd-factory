@@ -29,7 +29,9 @@ def _count(value) -> int | None:
 
 def _perimeters(root, cycle: str) -> list[dict]:
     """The cycle's closure verdicts, by perimeter (a closure with no usable
-    verdict is not a row of any perimeter)."""
+    verdict is not a row of any perimeter). A closure of a later
+    verification loop rounds over its per-loop verdicts; every other count
+    is the top verdict's (ORCH-2398)."""
     from ..cycles import closures_list
 
     rows: dict[str, dict] = {}
@@ -50,6 +52,17 @@ def _perimeters(root, cycle: str) -> list[dict]:
             "dismissed": _count(verdict.get("dismissed")),
             "waived": _count(verdict.get("waived")),
         }
+        # a closure that carries a per-loop verdict map — a verification of
+        # a later loop of its cycle (ORCH-1364) — rounds over its loops;
+        # the passes and every other count stay the top verdict's (ORCH-2398)
+        per_loop = record.get("verdicts")
+        if isinstance(per_loop, dict) and per_loop:
+            own = [one for one in per_loop.values() if isinstance(one, dict)]
+            if own:
+                summed = [_count(one.get("rounds_used")) for one in own]
+                counts["rounds"] = (sum(summed)
+                                    if all(value is not None
+                                           for value in summed) else None)
         bad = [key for key, value in counts.items() if value is None]
         if bad:
             raise ValueError(f"a closure verdict count is unusable: {', '.join(sorted(bad))}")
