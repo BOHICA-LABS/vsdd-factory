@@ -1,0 +1,85 @@
+{
+ "logs": [
+  "co-final-product-480, round 1: 0 of 2 fixes confirmed, 4 still open.",
+  "co-final-product-480, round 1: the confirmer returned a stop. No further fix round is started; it goes back to the orchestrating session."
+ ],
+ "result": {
+  "name": "co-final-product-480",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/co-final-product-480",
+  "base": "3644f21db4cccf1f27336e45ba2a038cb7b6a972",
+  "given": 2,
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "Close-out round co-final-product-480 (ORCH-2406 + WR-proof-team-2-F2-9), tests alone, base 3644f21d, mark 470d6db3fb0afd27bab24f841ac53e9258eea1c4. MEASURED FIRST, on the base, through the queue: the whole refs module tests/team/test_proof_team_refs.py, 7 passed in 262.48 s. WHAT THE PAGE HOLDS AND WHAT PROVED IT TODAY (the rider's order): PT 43's lock clause (\"the sync lock shown held before the case and not held after it\", the residue of widen-proof-team-2-r3-C1-3, left for the rounds beside by ruling-r6.txt (M9)) was half-proved: test_s43_an_old_sync_result asserted held-before (W.sync_lock_held, the product's own locked, not the file's presence) and had no not-held-after witness. BUILT: the new builder next/tests/team/walk.py::sync_lock_free (the second half's bounded witness, beside sync_lock_held) and the witness assert in test_s43 (the lock is not held after the case, once the sync job and the decide's publishing job are done). RED FIRST: my own table next/tests/unit/co_final_product_480_breaks.json row C480-s43-lock-take (the sync's take of local/sync.lock taken out of hold() in next/plugins/vsdd-factory/py/vsdd/state/sync.py) measured by run_breaks.py: HELD, control green, 1 failed under the break in 39.59 s at the clause's own assert. The judge's row PT2-s43-sync-command is superseded for the lock clause by this row and stands as it stood \u2014 no row of next/tests/unit/proof_team_2_breaks.json edited; guard test_the_judges_s43_row_stands_as_it_did holds its anchor once. ALREADY MADE ON THIS BASE, said first with the lines: (1) the rider's s42 side (the holder through the product's own locked rather than a vsdd sync job's held fetch) was closed by widen-proof-team-2-r3-Q2 \u2014 test_s42_a_slow_sync_job's world and docstring stand green on this base; (2) WR-proof-team-2-F2-9's clause, PT 44's last, stands proved PLAIN by test_the_branch_recovery (landed in the proof-team-2 commit a7c7f6791): the delivery's conflict answer books the recovery (hand item, \"brought in on story/S-1.01\", \"never revert\"), the closure records the hand commit, and the branch holds each of A's commits once and C's once \u2014 green on this base, so the r4-era xfail shaping is obsolete and no assertion standing on the page was loosened. NO STOP occurred: no product line moved (diff --stat names only the two hunks test_proof_team_refs.py and walk.py plus the round's own table, test file and this record); no real claude started; no landed assertion weakened, skipped or deleted; no design-page test added (tests/unit/test_release_tools_x3.py not triggered). No test failed in the full line, so no load-flake to name. Scratch root removed by its own path.",
+     "mark": "470d6db3fb0afd27bab24f841ac53e9258eea1c4",
+     "tests_passed": 2588,
+     "tests_failed": 0,
+     "checks": "All run whole, last lines: (1) pytest line through the queue, one process, tests/team/test_proof_team_refs.py tests/unit/test_co_final_product_480_round.py tests/lint: \"1746 passed, 13 skipped in 783.55s\". (2) run_breaks.py co-final-product-480 next/tests/unit/co_final_product_480_breaks.json --timeout 1800 (from the main checkout): '{\"breaks\": 1, \"held\": 1, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0, \"does_not_parse\": 0}' \u2014 the count on my base: the judge's table held 686 lines before; my table is the round's own with 1 row. (3) tools/build.py --check: \"build --check: all generated copies are current\". (4) ruff --no-cache over the three changed Python files: \"All checks passed!\" (default rules) and \"All checks passed!\" (--select F821,F822). (5) rewrite/tools/spec_lint.py: \"0 problem(s)\". (6) tools/check.py static after the pytest line ended: \"30/30 checks passed / check: static passed\". (7) node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: \"pass 841, fail 0\". (8) git status/diff --stat vs base 3644f21d: exactly next/tests/team/test_proof_team_refs.py, next/tests/team/walk.py (hunks), next/tests/unit/co_final_product_480_breaks.json, next/tests/unit/test_co_final_product_480_round.py, rewrite/findings/outcomes/co-final-product-480.json \u2014 all on my paths line; no __pycache__ under next/plugins. tests_passed 2588 = 1746 pytest + 841 node + 1 breaks control; the 1 failure under the break row is the row's own expected red, not a failed check.",
+     "not_fixed": []
+    },
+    "confirm": {
+     "checks_rerun": "TWO STOPS MEASURED, returned to the orchestrating session: in both, a clause is told as proved that is not. This confirmation proposes no build for either.\n\nStop 1 (ORCH-2406). The record calls scenario 43's lock clause 'now proved' and says no clause stays open at the cut. The clause's own break (from widen-proof-team-2-r3-C1-3) replaces hold_fetches(8.0) with a stand-in that holds nothing. Under it, s43 as marked passes twice: 1 passed in 11.53 s, then 11.45 s.\n\nStop 2 (WR-proof-team-2-F2-9). The record says PT 44's last clause was 'already made on this base'. In fact test_the_branch_recovery holds a merge of P and C into A's amended branch. A's commit is in the history twice, and A's own commit P is booked as a hand commit. With the amend keeping its subject, the test's own count assertion fails: 2 == 1.\n\nCHECKS, each run by me in /Users/jmagady/dev2/vsdd-factory-units/co-final-product-480:\n- build.py --check: 'build --check: all generated copies are current', exit 0.\n- check.py static, run as the task gives it after the pytest line ended: '30/30 checks passed', 'check: static passed', exit 0.\n- pytest line through the queue (tests/team/test_proof_team_refs.py tests/lint): '1744 passed, 13 skipped in 789.56s (0:13:09)', exit 0. No red and no load-flaky test.\n- node --test over workflows and conformance: tests 841, pass 841, fail 0.\n- spec_lint: '0 problem(s)'.\n- ruff --no-cache --select F821,F822, and the default rules, over test_proof_team_refs.py, walk.py and test_co_final_product_480_round.py: 'All checks passed!' both times.\n- The round's own test file through the queue: 2 passed in 0.61 s.\n- Breaks tool (run_breaks.py co-final-product-480 next/tests/unit/co_final_product_480_breaks.json --timeout 1800, from the main checkout): 'C480-s43-lock-take held: 1 failed in 39.25s', {\"breaks\": 1, \"held\": 1, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0, \"does_not_parse\": 0}.\n\nPLAYS. All ran through the queue in git archive exports of refs/widen/co-final-product-480/last under /tmp/co-final-product-480-confirm.UjaSNh, each with its own empty TMPDIR.\n- The round's row laid over the BASE's own s43 (3644f21d's test file and walk.py): red at the base's line 321, 'the sync job holds local/sync.lock for the decide', 1 failed in 43.30 s. The row only measures an assertion that already stood.\n- My own break beside the row: cmd_decide._publish leaves a child holding local/sync.lock for 150 s. The new line 350 goes red ('still held after 120 s'), 1 failed in 217.65 s. No row of the table measures this.\n- A first break of mine, in which the settle job keeps the lock: s43 stays green (98.30 s), because `vsdd decide` publishes by a foreground closing sync, not by a job.\n- hold_fetches(30.0): the decide answers code 1 with sync_unreachable and decision null (70.75 s). The hold also holds the decide's own fetch.\n- Branch dump of test_the_branch_recovery's own world: green (27.32 s). The delivery reports a merge, with hand items P (author Ada) and C, and merged_sha ''. The graph is merge(anew, C on P).\n- Same world, with the copy keeping its subject: red at the test's count assertion, 2 == 1 (27.15 s).\n\nDIFF AND FILES:\n- git diff --name-only 3644f21d plus the untracked files: the five files of the round, all on its lines in wave-3/paths.txt, plus the two record files I wrote.\n- No assertion was weakened, skipped or deleted. The diff adds a docstring tail, a comment and one assert to s43, and a new function, sync_lock_free, to walk.py.\n- No __pycache__ under next/plugins. Two git-ignored folders, next/tests/team/__pycache__ and next/tests/unit/__pycache__ (cpython-312, dated 10:46), predate this confirmation. They are not mine and I left them.\n- No problem was found in another unit's files, so nothing was written for another package.\n- No real claude was started. Every grep and find in my plays was named by its path, so the count of bare starts is 0. The hosted macOS shape was not measured here and is left to the check branch.\n- My temp root (about 1.08 GB) is queued for removal by its exact path at /Users/jmagady/dev2/vsdd-factory-units/.orch/removal-queue/co-final-product-480-confirm-temp-root.path. No process of mine runs.\n\nFiles written:\n- rewrite/findings/outcomes/co-final-product-480-confirm.json\n- rewrite/findings/sources/extra-co-final-product-480-confirm.json\nBoth parse as arrays.",
+     "checked": 2,
+     "confirmed": 0,
+     "still_open": 4
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "ORCH-2406",
+    "severity": "major",
+    "file": "next/tests/team/test_proof_team_refs.py",
+    "problem": "STOP (a clause told as proved that is not), with four measured parts. (1) The clause's own break leaves the test green. widen-proof-team-2-r3-C1-3's break replaces `hold = team.a.hold_fetches(seconds=8.0)` in test_s43_an_old_sync_result with a stand-in that holds nothing. The marked test passes under it twice: 1 passed in 11.53 s and in 11.45 s. The held assert before the decide (line 326) sees, once, a job whose fetch is not held. The new 'not held after' assert (line 350) holds in any world whose processes have exited. So the lock is still not shown held for the case and released after it. Yet the record says 'now proved' and 'The clause still open at the cut of 1.0: none'. (2) The round's one row, C480-s43-lock-take, holds by an assertion that stood on the base. Laid over 3644f21d's own s43, it is red at the base's line 321 (1 failed in 43.30 s). The new assertion `assert freed is None` (line 350) has no row, although the entry asks for a row for every new assertion. My break (cmd_decide._publish leaving a child holding local/sync.lock for 150 s) makes it red: 'local/sync.lock still held after 120 s', 1 failed in 217.65 s. (3) The judge's row PT2-s43-sync-command holds by an import failure of cmd_sync.py, not by its clause, which is the publication of the settlement. The record names it 'superseded for the lock clause', a clause it never held, so no row holds the publication clause by its assertion. (4) Replayed the cure's first step: with hold_fetches(30.0) the decide answers code 1, sync_unreachable, decision null (70.75 s). The hold also holds the decide's own fetch; no landed builder holds the job's fetch alone.",
+    "proposed_fix": "STOP returned to the orchestrating session; this confirmation proposes no build. For the session's ruling: (a) in the owner's entry and in rewrite/findings/outcomes/co-final-product-480.json, scenario 43's lock clause stays NOT PROVED; (b) the clause's break is the no-hold stand-in, measured green twice on the mark; (c) the measured obstacle is that hold_fetches holds every fetch of the clone, the decide's own closing sync's included: under 30 s the decide answers sync_unreachable; a builder that holds only the sync job's fetch would stand in next/tests/team/harness.py, off this round's lines; (d) before PT2-s43-sync-command is retired, the publication clause needs a row that is red at s43's published-on-the-remote assertion, not at an import; (e) line 350's assertion needs a row of its own, of the kind measured here.",
+    "packages": [
+     "M5"
+    ]
+   },
+   {
+    "id": "WR-proof-team-2-F2-9",
+    "severity": "major",
+    "file": "next/tests/team/test_proof_team_refs.py",
+    "problem": "STOP (a clause told as proved that is not). The record says PT 44's last clause ('A's branch is put back, takes C's commit in, and holds each of A's commits once') is 'already made on this base, proved PLAIN' by test_the_branch_recovery. Measured on the mark: in the test's own world the delivery answers '2 commit(s) brought in on story/S-1.01 by a merge'. Its hand_items include P, 22804c5 's44: the rebase's head', author Ada: A's own pushed commit, booked as a hand commit. The branch is merge(5fc9f03 'anew', A's amended copy; 36e920b, C's commit on P), so A's commit is in the history twice. That is the outcome team-delivery's T-BRANCH paragraph and team-git-facts fact 17 say the put-back prevents. With the amend keeping its subject, as a rebase's copy does, the test's own assertion `subjects.count(\"s44: the rebase's head\") == 1` fails with 2 == 1 (1 failed in 27.15 s). The plain test is green only because subprocess_amend renames the copy. The world's rebase is a hand amend and its forced push a hand push. No closure delivery.rebased record exists and P is not the recorded pushed head, so the product's put-back (branch.py row 9, _put_back_or_drop) is never reached. No landed builder of next/tests/team makes the tool's own rebase. The clause is NOT PROVED 'as far as the walk reads a merge', as ORCH-2406's text says, and the landed test proves something else under its name.",
+    "proposed_fix": "STOP returned to the orchestrating session; this confirmation proposes no build. For the session's ruling: (a) the record's 'fixed / already made' is withdrawn, and PT 44's last clause stands NOT PROVED in the owner's entry; (b) the missing builder is the tool's own rebase of the story branch that the remote never takes, with the closure's delivery.rebased record and the delivery's own forced push; it would stand in next/tests/team/walk.py; (c) test_the_branch_recovery (landed by proof-team-2 at a7c7f6791) claims PT 44's third clause in its docstring, and its subject counts pass with A's commit held twice; whether it is renamed, reshaped or held as a strict expected failure naming a numbered finding is the session's ruling; no landed assertion is changed here.",
+    "packages": [
+     "M5"
+    ]
+   },
+   {
+    "id": "co-final-product-480-C1-1",
+    "severity": "minor",
+    "file": "next/tests/unit/test_co_final_product_480_round.py",
+    "problem": "Caused by the fix. test_the_judges_s43_row_stands_as_it_did pins a row of another table: PT2-s43-sync-command must stand once in next/tests/unit/proof_team_2_breaks.json, and its `old` (`def run(inv, args) -> Reply:`) once in cmd_sync.py. The rider says the old rows are retired together in one tests step behind the five rounds. That step, or any rewording of cmd_sync.run, turns this round's test red. That the round edits no row of the judge's table is a property of the diff, not of the tree.",
+    "proposed_fix": "Remove test_the_judges_s43_row_stands_as_it_did and keep test_the_rounds_row_stands_in_its_file. State the non-edit in the round's record by `git diff --stat 3644f21d -- next/tests/unit/proof_team_2_breaks.json`, which is empty.",
+    "packages": [
+     "M5"
+    ]
+   },
+   {
+    "id": "co-final-product-480-C1-2",
+    "severity": "minor",
+    "file": "next/tests/team/walk.py",
+    "problem": "Caused by the fix. Three new texts misname what they hold. (a) walk.sync_lock_free's docstring cites 'the page's PT 14 and PT 43: the lock shown held before the case and not held after it'. The page holds no such sentence; it is the wording of the owner's list (OWNER-not-proved-clauses). (b) s43's new comment in next/tests/team/test_proof_team_refs.py says 'the decide's publishing job is done with the lock it took'. `vsdd decide` publishes by a foreground closing sync (cmd_decide._publish calls sync.sync), not by a job. A break that makes the settle job keep the lock 150 s leaves s43 green (98.30 s). (c) s43's docstring says the round's row 'supersedes the judge's row PT2-s43-sync-command' for the lock clause. That row never held the lock clause: it holds by an import failure, and its clause is the publication.",
+    "proposed_fix": "In the pass that settles ORCH-2406, correct the three texts: cite the owner's list for the lock clause, name the decide's foreground closing sync, and say which clause each row holds (term 2 of row 168). No assertion moves.",
+    "packages": [
+     "M5"
+    ]
+   }
+  ],
+  "marks": {
+   "co-final-product-480-1": "470d6db3fb0afd27bab24f841ac53e9258eea1c4"
+  },
+  "record_files": {
+   "outcomes": [
+    "co-final-product-480.json",
+    "co-final-product-480-confirm.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-co-final-product-480-confirm.json"
+   ]
+  }
+ }
+}
