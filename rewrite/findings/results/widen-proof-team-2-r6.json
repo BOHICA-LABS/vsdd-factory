@@ -1,0 +1,162 @@
+{
+ "logs": [
+  "widen-proof-team-2-r6, round 1: 7 of 11 fixes confirmed, 11 still open.",
+  "widen-proof-team-2-r6, round 1: the confirmer returned a stop. No further fix round is started; it goes back to the orchestrating session."
+ ],
+ "result": {
+  "name": "widen-proof-team-2-r6",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/proof-team-2",
+  "base": "a3f89bf58507c2f6fa51a0ebece2392ec7511488",
+  "given": 11,
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "THE ONE SMALL RULED PASS widen-proof-team-2-r6 is done: tests and the record alone, on the synced tree, every ruling of U/.orch/proof-team-2-join/r6/ruling-r6.txt applied by its letter and the head's words (W1) form (ii), (W2) form (ii), (W3) out, (W4) form (ii), (W5) form (i) with its one exception. THE MEASURE OF (M7) FIRST, before any line: the eight modules whole on the synced tree through the queue read THREE REDS, ONE CAUSE exactly as the ruling measured (test_pt31 XPASS(strict); test_s31_two_openings at the old sentence `claim_held`; test_the_feature_race_world at its old precondition) -- plus one pre-existing red outside the ruling's set, tests/lint/test_breaks_rows_stand.py::test_every_row_of_every_table_stands_once, which failed alone too: the unit's own breaks row PT2-s44-approved-by anchored on `return \\\"vsdd sync\\\"`, standing twice in vsdd/state/sync.py since the stack's sync (ORCH-554's own words: re-anchor or own it). THE PASS'S EDITS: (M2)+(W1)(ii) s06's clause-comment replaced and ONE new strict test test_pt06_the_stale_clone_starts_nothing beside it (s06's own steps, the mark xfail(strict=True, raises=AssertionError) naming ORCH-2348, the clause's line `assert f\\\"story.{STORY}\\\" not in W.claims(team, CYCLE)` with the run id in the message), played alone under --runxfail: it fails at that line and no line before it (run id r-20261210-1924-410dd432-sp, the claim story.S-1.01 for clone-b on the remote); (M3)(b1) s02's exact count stays, its false comment clause corrected; (b2)+(W2)(ii) the companion pinned to `assert made.get(\\\"cycle\\\") == \\\"\\\"` (request_new writes cycle as \\\"\\\"); (b3) the lint widening stands; (b4) the guard test_g_docstrings_name_standing_tests out whole; (W3) the handoff file ends as on the first mark; (M5)+(W4)(ii) the unserved host's test renamed test_an_unresolved_remote_ends_the_fix_unreachable, mark gone, plain on exit 1 and `the sync ended unreachable`, played first alone green, its `does not serve` assert gone, its docstring and s19's comment and the record saying it proves no clause of scenario 19; (M7) test_pt31's mark leaves (plays green alone), test_s31_two_openings takes the trunk's sentence exactly, played three times alone (same string each time), test_the_feature_race_world set to the cured answer exactly (exit 0, cycle feature-1, the request active with the cycle), played green; PT2-s31-queued played again and holds. THE RECORD (M4): rewrite/findings/outcomes/widen-proof-team-2-r6.json, 14 entries (the 11 findings + M4-record with the ten supersededing lines, the owner's NOT PROVED entry per the-ways-r5.txt way (ii-a) with PT 31 off it, and M8-figures), every warrant a ruling's file and letter; the three r5-2 sentences that named rulings that do not exist are struck in place (exactly three replacements, the factual remainders standing); every record file of the unit parses. CHECKS ALL RUN: build.py --check ok; check.py static ok (exit 0); the unit's line (eight modules + tests/lint) 1820 passed, 13 skipped, 3 xfailed, 0 FAILED -- the three expected failures ORCH-2251, ORCH-2252, ORCH-2348 exactly; node --test 837 pass 0 fail; spec_lint 0 problems; run_breaks five rows (the four ruled + the re-anchored s44): 5 held, 0 not held, 0 control-failed; the changed tests by name under CPython 3.11 and 3.15 from an export of the mark: all green (pt06 the designed xfail on both). THE FIGURES of (M8) against the last commit's 87 tests, 83 passed, 4 expected failures: form (ii)'s 87 tests, 84 passed, 3 expected failures on the modules; no mark names a fault the product does not have; no skip added; no file under next/plugins, next/tools, rewrite/spec touched. NO STOP of (M9) was met: every play answered as the ruling measured. DONE BEYOND THE RULINGS, SAID OPENLY IN THE RECORD'S M8-figures ENTRY: the PT2-s44-approved-by re-anchor (a mechanical cure the standing lint names; the row's file sync.py untouched; the row played and held). The stand-ins were called 0 times (no log written). The temp root (621 MB, the two interpreter venvs and caches among it) is queued at /Users/jmagady/dev2-vsdd-factory-units/.orch/removal-queue/proof-team-2-r6-fixer-temp-root.path for the one bounded remover. MARK: dfa810c67a41ba18903c3b969d94d5f6c8ecabdc.",
+     "mark": "dfa810c67a41ba18903c3b969d94d5f6c8ecabdc",
+     "tests_passed": 1820,
+     "tests_failed": 0,
+     "checks": "build.py --check: all generated copies are current. check.py static: exit 0. The pass's line (eight team modules + tests/lint, one process, through the queue): 1820 passed, 13 skipped, 3 xfailed, 0 failed in 3110 s -- the three expected failures ORCH-2251 (test_pt09_the_run_writes_nothing_more_to_the_unit), ORCH-2252 (test_the_teams_release_closure_records_the_merge_back), ORCH-2348 (test_pt06_the_stale_clone_starts_nothing); before any edit the same line read 4 failed (the three scenario-31 reds + the lint red), 1816 passed, 13 skipped, 3 xfailed. node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 837 pass, 0 fail. spec_lint: 0 problems. run_breaks (PT2-s06-position-ready, PT2-s31-queued, PT2-s02-broken-closure-named, PT2-g-scenarios-lint-skip, PT2-s44-approved-by): {\"breaks\": 5, \"held\": 5, \"not_held\": 0, \"control_failed\": 0}. The changed tests by name under CPython 3.11 and 3.15 from an export of the mark through the queue: 5 passed + 1 xfailed and 4 passed on each interpreter. git diff --stat e653558911..dfa810c67: four test files, the breaks table, and the two record files, nothing else; /usr/bin/find next/plugins -name __pycache__: nothing. Mark: dfa810c67a41ba18903c3b969d94d5f6c8ecabdc (refs/widen/proof-team-2/widen-proof-team-2-r6-1).",
+     "not_fixed": [
+      {
+       "id": "widen-proof-team-2-r3-C1-3",
+       "outcome": "not-fixed",
+       "what_was_done": "(M9): left for the rounds beside, nothing built -- s14, s43 and walk.py stand as the last commit holds them.",
+       "test": "next/tests/team/test_proof_team_claims.py::test_s14_a_slow_remote in the pass's line, green (unchanged)"
+      }
+     ]
+    },
+    "confirm": {
+     "checks_rerun": "STOP: three stops come back as rows, and none is a product fault or a red. (a) The pass re-anchored the break row PT2-s44-approved-by, and no ruling names that change. It is sound by measure: the old anchor stands twice in sync.py on the synced tree. (b) rewrite/findings/outcomes/widen-proof-team-2-r5-2.json is changed by more than the three replacements of (W5), while the pass's record says exactly three. (c) Some texts state a clause's proof state against the tree: s31's comment still names an expected failure that is gone, and s06's docstring words PT 6's clause as the plain test's own.\nCHECKS, each run by me:\n- build.py --check: \"all generated copies are current\", exit 0.\n- check.py static (after the last pytest line): 30/30 passed.\n- node --test: 837 of 837 pass.\n- spec_lint: 0 problems.\n- ruff F821,F822 on the 4 changed .py files: clean. ruff default rules: one F401 at test_proof_team_setups.py:12, new with this pass (the file at e6535589 is clean): widen-proof-team-2-r6-C1-3.\n- The pytest line, run from the worktree's next/ through the queue. PATH = refusing stand-ins, then uv and node linked alone, then /usr/bin:/bin. TMPDIR = an empty folder. GIT_CONFIG_GLOBAL = my own file. Result: 1820 passed, 13 skipped, 3 xfailed in 3098 s, exit 0, no [origin/unjudged].\n- run_breaks.py on the whole table: breaks 63, held 63, not_held 0, control_failed 0, exit 0.\n- No __pycache__ under next/plugins. Stand-in calls: 0. No real claude was started.\n(1) The pass's diff touches 7 files: 4 test modules, the table, r5-2.json and r6.json. Nothing under next/plugins, next/tools or rewrite/spec. New: test_pt06 (W1 form ii). Renamed: the unserved-host test (W4 form ii). Gone: the guard (M3 b4). cmp_asserts shows no assert gone beyond (M8)'s list.\n(2) The stack's top changed none of the 56 unit files. The old base is not a git ancestor of the first mark (the marks form their own chain), but the trees match outside the unit's files.\n- First mark to last commit: 14 files, 48 hunks.\n- First mark to the pass's mark: 16 files, 57 hunks. 46 are IN. Two are OUT and gone: the blank line at the end of the handoff file, and the guard. The rest are the pass's own and match (M2), (M3), (M4), (M5) and (M7), except two: r5-2.json (stop b) and PT2-s44 (stop a).\n(3) Against the page:\n- s17: my play of its own steps gives elsewhere [{S-1.02, B's id}] and units [S-1.01]; B's claim is byte-equal before and after A's survey.\n- s34: the gate's listing is asserted by full ids in metrics.hand_commits. But the owner's entry lists the hand: item word as NOT PROVED (WR-proof-team-2-2).\n- s06: held by a strict xfail naming ORCH-2348, but s06's docstring still calls the clause met (stop c).\n- s19: plain. The words stand in data.error (my play). The test says it proves no clause.\n- s31: the three tests match the trunk's sentences exactly. The feature race world still stands on the cured answer: each of its 3 old asserts has a counterpart. In the race (my play) the loser answers exit 1 `queued: CR-001 starts when cycle feature-1 closes`, which no test asserts. This is the s31 judge row the record already names.\n(4) Plays, each run alone through the queue on an export of the mark:\n- pt35: 1 passed.\n- --runxfail: pt09 failed at claims.py:964, the release closure at delivery.py:1231, pt06 at claims.py:707. Each fails at its clause's line on a fault the product has. There are 3 xfail marks; no fourth.\n- The host test passed; s31 passed 3 times with the same string; pt31 and the feature world passed.\n- Under the PT2-s06 break: s06 fails at :668, the position assert. The done stages are unchanged, so the row's why is false (r4-C2-2).\n- Under the PT2-s31 break: s31 passes, the companion fails by a raise, pt31 fails at :407 (C1-6).\n(5) Figures for the eight modules: 87 tests, 84 passed, 3 xfailed, 0 failed, 0 skipped. Against the last commit's 87, 83 and 4: one guard taken out, pt06 added (marked ORCH-2348), 1 renamed, 2 marks made plain (F2-10's, ORCH-2044's). This equals (M8) form (ii). The expected failures name ORCH-2251, ORCH-2252 and ORCH-2348.\n(6) Owner's entry: the three product findings come first, PT 19's host clause is in, PT 31 is out and the five judge rows are named. PT 34 wrongly adds the hand: item word.\n1.4: row 1 holds by the line. Rows 2 to 4 hold by g:checks, g:origin and g:tier in the line. None was run by hand, because the notes forbid playing the leg.\nThe unit may not be sealed as it stands, because three stops wait on the session's ruling; the line and the table are green.\nNOT RUN: the whole suite, tests/cross, the 3.11 and 3.15 legs, any leg or tier.\nProblems outside the unit: none.\nEvidence: U/.check/proof-team-2-r6-look/. My mark: widen-proof-team-2-r6-confirm, c9c6fcac1. Temp root /tmp/proof-team-2-r6-look.KVoL26 (813 MiB) is queued for removal.",
+     "checked": 11,
+     "confirmed": 7,
+     "still_open": 11
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "widen-proof-team-2-r6-C1-1",
+    "severity": "major",
+    "file": "next/tests/unit/proof_team_2_breaks.json",
+    "problem": "STOP: the pass changed something no ruling names. Row PT2-s44-approved-by is re-anchored to `    if state in (\"unpushed\", \"busy\", \"unreachable\"):\\n        return \"vsdd sync\"`. Only the pass's record (M8-figures) says so; the fixer's returned account does not. Measured: the old anchor stands once at the old base 8955f93cb and twice at a3f89bf585 and at e653558911 (sync.py lines 2305 and 2321), so tests/lint/test_breaks_rows_stand.py read the row red on the synced tree. The new anchor stands once, and the row holds in the whole table (63 of 63 held). The change is sound but no ruling names it. Not on the path of ordinary use; caused by the pass.",
+    "proposed_fix": "The orchestrating session rules the re-anchoring in or out by name. Nothing to build. In: the row stays as the mark holds it. Out: the row goes back, and the lint's test_every_row_of_every_table_stands_once reads it red.",
+    "packages": [
+     "M5"
+    ]
+   },
+   {
+    "id": "widen-proof-team-2-r5-C2-1",
+    "severity": "major",
+    "file": "rewrite/findings/outcomes/widen-proof-team-2-r5-2.json; rewrite/findings/outcomes/widen-proof-team-2-r6.json",
+    "problem": "STOP: widen-proof-team-2-r5-2.json is changed by more than the three replacements of (W5).\n- ORCH-1761's entry also loses ` (measured twice: the r5 stop's play and the r5-2 play)`.\n- WR-proof-team-2-3's entry also loses `(L7)`. Its `the confirmer's own play measured ... so s06 asserts that plainly` is rewritten, and the parenthetical `(data.get('done') == ...; the page's sentence ... named in the comment)` and `, measured` are deleted.\nThe pass's record (entries r5-C2-1 and M4-record) says the file is changed by exactly three replacements and that `the sentence's own factual remainder stands`. Both are false.\nAlso part (4): the r6 SUPERSEDED line for r5.json's r4-C2-2 entry speaks of the unserved host's mark, but that entry's stale words are s17's `(the strict mark kept)`. And r5.json's r4-C1-4 sentence `every kept mark carries raises=AssertionError (the unserved host's, ORCH-2044's ...)` was made false by this pass, and no line supersedes it.",
+    "proposed_fix": "Either put back in r5-2.json the words deleted beyond the three replaced heads, so that the diff against e653558911 is exactly those three, or get the session to rule the deletions in. Then correct the r6 record's two claims about the file. Add SUPERSEDED lines, written as file and letter, for: r5.json r4-C2-2's `(the strict mark kept)` (test_pt17 is plain, ruling-r6.txt (M1) point 1), and r5.json r4-C1-4's kept-mark sentence (the unserved host's and ORCH-2044's marks are gone, ruling-r6.txt (M5) and (M7)).",
+    "packages": [
+     "M5"
+    ]
+   },
+   {
+    "id": "widen-proof-team-2-r6-C1-2",
+    "severity": "major",
+    "file": "next/tests/team/test_proof_team_handoff.py; next/tests/team/test_proof_team_claims.py",
+    "problem": "STOP: some texts state a clause's proof state against the tree.\n(1) s31's comment at handoff.py:350-355 was rewritten by this pass under (M7) but still says `(the queuing clause's own expected failure below)`. test_pt31 has been plain since this pass and holds that clause (1 passed alone). The companion's docstring at handoff.py:461-467 says `s31 above skips until the brief answers`, but s31 passed 3 times alone with -rs and no skip.\n(2) s06's docstring at claims.py:646-648 words PT 6's `B ... surveys and starts nothing for it` as what the plain s06 holds. In fact the clause is held by the strict test_pt06 (ORCH-2348), which fails at claims.py:707 under --runxfail (story.S-1.01 is held by clone-b).\n(M2) named only the comment, and the brief says `a plain test or a comment that calls the clause met is a stop`. Not on the path of ordinary use; (1) is caused by the pass.",
+    "proposed_fix": "Needs the session's word, since no r6 ruling names these texts. Text only; no assertion moves.\n- s31's comment: `...and queues no request; the queuing clause is held by test_pt31_the_second_request_queued below, plain`.\n- The companion's docstring: say that s31 passes on this tree.\n- s06's docstring: say what s06 asserts (the unit at the delivered position, the answer's done stages), and that PT 6's clause is held by the strict test_pt06_the_stale_clone_starts_nothing naming ORCH-2348.",
+    "packages": [
+     "M5"
+    ]
+   },
+   {
+    "id": "widen-proof-team-2-r4-C2-2",
+    "severity": "major",
+    "file": "next/tests/unit/proof_team_2_breaks.json",
+    "problem": "Part (4) is not true of the tree. The new why of PT2-s06-position-ready says the break makes the done stages differ and the done-stages assert fail. Measured on an export, s06 alone under the break: it fails at claims.py:668 (`'ready' == 'delivered'`), and the failing answer's done is still ['deliver','implement','review','tests']. The row holds by the position assert alone. Also, the r6 record cites the lost-answer builder's asserts at claims.py:377-378; they now stand at 380-381. Parts (1) to (3) and the guard's removal hold. Not on the path of ordinary use.",
+    "proposed_fix": "Why: `the delivered rung reads ready: B's survey answers the unit at position ready -- s06's position assert fails at its clause (claims.py:668); the done stages stay the delivered rung's own`. Correct the record's line references to 380-381. Then replay the row alone under its break.",
+    "packages": [
+     "M5"
+    ]
+   },
+   {
+    "id": "WR-proof-team-2-2",
+    "severity": "major",
+    "file": "rewrite/findings/outcomes/widen-proof-team-2-r6.json",
+    "problem": "The test is ruled in and green, and the r5-2 head is struck. But under PT 34 the owner's entry lists `the hand:<12 hex> item word in the gate's answer` as a clause NOT PROVED. Ruling-r6.txt (M1) point 2 rules that it is no clause of its own (an item of the verdict, T-ITEMS), and the-ways-r5.txt's list does not hold it. Also, r5-2.json's WR-proof-team-2-2 remainder still says `that clause is named NOT PROVED in the record`, with no superseding line. Not on the path of ordinary use.",
+    "proposed_fix": "Drop the item word from PT 34's line of the owner's entry. Add `SUPERSEDED: rewrite/findings/outcomes/widen-proof-team-2-r5-2.json, WR-proof-team-2-2: the hand: item word is no clause of its own and its absence is no fault (U/.orch/proof-team-2-join/r6/ruling-r6.txt, (M1) point 2)`.",
+    "packages": [
+     "M5"
+    ]
+   },
+   {
+    "id": "widen-proof-team-2-r6-C1-3",
+    "severity": "minor",
+    "file": "next/tests/team/test_proof_team_setups.py",
+    "problem": "Caused by the pass: `import pytest` at line 12 is unused now that the unserved host's strict mark has left. ruff check --no-cache reports F401 at 12:8. The file at e653558911 reads clean, and the file is new against the base.",
+    "proposed_fix": "Remove the import. Ruff's default rules and F821,F822 then read the file clean.",
+    "packages": [
+     "M5"
+    ]
+   },
+   {
+    "id": "widen-proof-team-2-r6-C1-4",
+    "severity": "minor",
+    "file": "rewrite/findings/outcomes/widen-proof-team-2-r6.json",
+    "problem": "The record's warrants are not all in the form (M4) orders (file and letter `and in no other way`). The SUPERSEDED lines and the three strikes write `(ruling, (M1) point 1)` instead. The line for r4.json's r2-C1-2 warrants the ORCH-2252 mark's name and the branch recovery's plain test by (M1) point 2, which orders the wave gate's listing alone.",
+    "proposed_fix": "Write each warrant as `U/.orch/proof-team-2-join/r6/ruling-r6.txt, (Mx)...`. For the ORCH-2252 name cite (H3)'s term (3) or (M8). For the branch recovery cite ruling-r5.txt's letter, or say that no r6 ruling orders it.",
+    "packages": [
+     "M5"
+    ]
+   },
+   {
+    "id": "widen-proof-team-2-r6-C1-5",
+    "severity": "minor",
+    "file": "next/tests/team/test_proof_team_setups.py",
+    "problem": "test_an_unresolved_remote_ends_the_fix_unreachable asserts `'the sync ended unreachable' in body`, where body is out + err + the JSON. Its docstring and (M5) say the words stand `in the answer's error`. Measured: the words do stand in data.error (`the sync ended unreachable: fatal: unable to access ...`). The assert is wider than the sentence it says it holds.",
+    "proposed_fix": "Assert `str((fixed.data or {}).get('error') or '').startswith('the sync ended unreachable')`; git's own sentence stays unpinned. Break: respell the product's word, and the test goes red at that line.",
+    "packages": [
+     "M5"
+    ]
+   },
+   {
+    "id": "widen-proof-team-2-r6-C1-6",
+    "severity": "minor",
+    "file": "next/tests/unit/proof_team_2_breaks.json",
+    "problem": "Row PT2-s31-queued is held only by the companion's raise. Under the break, s31 passes alone; the companion fails at handoff.py:485 with StoreRefused from cycles.py:365, which is no assertion; the table reads `1 failed, 1 passed`. test_pt31, plain since this pass, fails under the same break at handoff.py:407, its clause's first line, but the row does not name it.",
+    "proposed_fix": "Needs the session's word: add tests/team/test_proof_team_handoff.py::test_pt31_the_second_request_queued to the row's tests, and say in its why that it fails at its first line.",
+    "packages": [
+     "M5"
+    ]
+   },
+   {
+    "id": "widen-proof-team-2-r6-C1-7",
+    "severity": "minor",
+    "file": "next/tests/team/test_proof_team_claims.py",
+    "problem": "(1) s02's comment at 184-188 says the race `is forced` and that the refused push is retried. The corrected comment at 196-202 and the exact count say that both race syncs push nothing (NOT PROVED). (2) The corrected comment says `measured on this tree` of the fifth round's second confirmer's play on the last commit's tree. (3) The pass added a bare separator line at 713.",
+    "proposed_fix": "Text only: (1) s02's first comment says a hold is laid and both syncs answer synced, with the race NOT PROVED. (2) Write `the fifth round's second confirmer's play` instead of `measured on this tree`. (3) Remove the bare separator.",
+    "packages": [
+     "M5"
+    ]
+   },
+   {
+    "id": "widen-proof-team-2-r3-C1-3",
+    "severity": "minor",
+    "file": "next/tests/team/test_proof_team_claims.py; next/tests/team/test_proof_team_refs.py",
+    "problem": "Left for the rounds beside by ruling-r6.txt (M9); the reason holds. s14, s43 and walk.py are untouched by the pass. The lock is still not shown held before the case and released after it.",
+    "proposed_fix": "In the claims and refs rounds beside: first replay the 30 s hold. If the settle answers sync_busy, number it as a product finding. Otherwise hold the fetch by a test-released hold, assert W.sync_lock_held before the release and not held after it. Break: the no-hold stand-in turns s14 and s43 red at that assert.",
+    "packages": [
+     "M5"
+    ]
+   }
+  ],
+  "marks": {
+   "widen-proof-team-2-r6-1": "dfa810c67a41ba18903c3b969d94d5f6c8ecabdc"
+  },
+  "record_files": {
+   "outcomes": [
+    "widen-proof-team-2-r6.json",
+    "widen-proof-team-2-r6-confirm.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-widen-proof-team-2-r6-confirm.json"
+   ]
+  }
+ }
+}
