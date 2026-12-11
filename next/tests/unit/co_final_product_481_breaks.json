@@ -1,0 +1,57 @@
+[
+  {
+    "id": "CFP481-s28-taken-claim-kept",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py",
+    "old": "            if _unbegun_or_none(root, claim) is False and run and not _run_live(root, run):",
+    "new": "            if _unbegun_or_none(root, claim) is False and (not run or not _run_live(root, run)):",
+    "tests": [
+      "tests/team/test_proof_team_handoff.py::test_pt28_taken_claim_survives_fix_and_opening_sync"
+    ],
+    "runner": "pytest",
+    "why": "the empty-run protection of releasable (claims_sync): a claim whose run is empty -- a person took it with vsdd claim take -- names no run and stays until a run enters it (the function's own sentence, T-RELEASE). With the story arm's `run and` turned into `(not run or ...)`, a story claim that names no run and has nothing begun under it is releasable at a full sync: the full sync of B's status --fix removes the taken claim where A had pushed nothing, the remote holds no claim of the story behind --fix, and test_pt28 fails at the clause's own assertion `assert claim, \"the taken claim did not survive status --fix\"`. The row's first form took the `run` conjunct out and so called _run_live with an empty run, which raises StoreRefused: the sync's early row failed, status --fix answered 1 and the test failed at `assert fixed.code == 0` with the claim still in place, a crash and not the clause (co-final-product-481-C1-1). The condition is the one every full sync asks, the opening sync of a survey among them (sync.opening; claims_sync.early and step (c) of claims_sync.local): no row tells the two syncs apart"
+  },
+  {
+    "id": "CFP481-s31-second-request-queued",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/requests.py",
+    "old": "    def render(ident: str):\n        meta = {\n            \"id\": ident,\n            \"title\": title,\n            \"status\": \"queued\",",
+    "new": "    def render(ident: str):\n        meta = {\n            \"id\": ident,\n            \"title\": title,\n            \"status\": \"active\",",
+    "tests": [
+      "tests/team/test_proof_team_handoff.py::test_pt31_second_opening_told_so_and_queued"
+    ],
+    "runner": "pytest",
+    "why": "the mint's write of a new change request (requests.py::_request_minted's render, the form a team clone writes): the second opening's request is born queued, and PT 31's sentence -- the second request is queued -- is the store's own surface. With the request born active, the winner's opening still stands (one cycle exists, the opening gate admits an active request of no cycle), the second opening is still told so by the queued Stop, and the clause's queue assertion is the one that fails: the request stands active with no cycle -- unlike the judge's row PT2-s31-queued, whose break empties the opening gate and dies at the clause's first line"
+  },
+  {
+    "id": "CFP481-s31-told-so",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+    "old": "f\"queued: {ident} starts when cycle {open_cycles[0].get('id', '')} closes: \"",
+    "new": "f\"held: {ident} starts when cycle {open_cycles[0].get('id', '')} closes: \"",
+    "tests": [
+      "tests/team/test_proof_team_handoff.py::test_pt31_second_opening_told_so_and_queued"
+    ],
+    "runner": "pytest",
+    "why": "the told-so sentence of a second opening beside an open cycle (state/surveys/feature.py, the open-cycle Stop): PT 31's sentence -- the second opening is told so -- is the answer's error, which begins `queued: <the second request's id> starts when cycle <the open cycle> closes`. With the sentence's first word changed, the answer still carries the request's id in config.frame.queued, one cycle still exists and the request is still queued in the store, and test_pt31_second_opening_told_so_and_queued fails at the told-so assertion `assert told.startswith(...)`. Before this row the test read the word `queued` anywhere in the answer and stayed green under this break, the word standing in the config field's name (co-final-product-481-C1-2)"
+  },
+  {
+    "id": "CFP481-taken-from-is-written",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+    "old": "    if taken_from:\n        record[\"taken_from\"] = dict(taken_from)\n    return record",
+    "new": "    if False:\n        record[\"taken_from\"] = dict(taken_from)\n    return record",
+    "tests": [
+      "tests/unit/test_co_final_product_481_round.py::test_taken_from_is_the_takeover_records_field"
+    ],
+    "runner": "pytest",
+    "why": "the one place a claim record takes its taken_from (state/claims.py::_record, the builder behind build_record): a record built with a taken_from carries it. With the write taken out the record of a takeover names no old holder, and test_taken_from_is_the_takeover_records_field fails at its first assertion `assert carried.get(\"taken_from\") == older` (co-final-product-481-C1-3: the test had no row; the confirmer measured this break red)"
+  },
+  {
+    "id": "CFP481-s28-survey-enters-the-claim",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+    "old": "        if taken_from is not None or (expect is None\n                                      and str(claim.get(\"run\", \"\")) != str(run)):",
+    "new": "        if taken_from is not None:",
+    "tests": [
+      "tests/team/test_proof_team_handoff.py::test_pt28_taken_claim_survives_fix_and_opening_sync"
+    ],
+    "runner": "pytest",
+    "why": "the entry of a claim this clone holds under another run (state/claims.py::_judge, T-CLAIM: a scope this clone holds is entered again with the new run): behind its opening sync B's survey enters the taken claim, which names no run, and writes the run's own claim record. With the entry taken out the survey still opens its run, the claim stays as the takeover wrote it, with an empty run, and test_pt28 fails at the assertion that the remote's claim stands under B's new run, `assert claim.get(\"run\") == run_b`"
+  }
+]

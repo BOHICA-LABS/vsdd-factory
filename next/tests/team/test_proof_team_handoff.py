@@ -488,3 +488,160 @@ def test_companion_s31_the_second_request_queues(tmp_path: Path):
     REQ.request_set(project, made["id"], status="active", cycle="c-1")
     after = REQ.request_read(project, made["id"])
     assert after["status"] == "active" and after["cycle"] == "c-1", after
+
+
+# ------------------------------------------- the close-out's clause round --
+# (ORCH-2404, round co-final-product-481: the clauses of the page the
+# landed s28 and s31 tests did not yet prove, each with its own row of
+# breaks in next/tests/unit/co_final_product_481_breaks.json, measured red
+# before it was kept; tests alone, no product line moved)
+
+
+def test_pt28_taken_claim_survives_fix_and_opening_sync(tmp_path: Path):
+    """PT 28's variant where A had pushed nothing (spec proof-team.md
+    "Hand-off", the sentence's tail): A takes the story's claim with its
+    survey and stops -- no walk, no commit, no pushed branch. B's survey is
+    refused and names A; a person takes the claim; B's ``vsdd status
+    --fix`` leaves that claim in place with its ``taken_from``, and the
+    opening of B's survey leaves the claim in place, held by B, which
+    continues from the base [T-RELEASE]. Builders: ``W.team`` (the harness
+    on the two-story overlay), ``W.survey``, ``W.claims`` (the remote's
+    claim file) and the product's own ``vsdd claim take``.
+
+    The reading, ruled by the orchestrating session on the command's own
+    page (commands/claim-take.md: "until then no sync removes it, the
+    opening sync of that survey included"): the takeover's ``taken_from``
+    marks a claim that names no run, and the syncs -- the full sync of
+    ``status --fix`` and the opening sync of B's survey -- leave that claim
+    in place. The survey's entry behind its opening sync then holds the
+    claim under B's own run and writes an ordinary claim record, which
+    carries no ``taken_from`` (T-CLAIM), so the field is asserted behind
+    the take and behind ``status --fix`` and not behind the survey."""
+    claim_rel = f"cycles/{CYCLE}/claims/story.S-1.01.json"
+    team = _team(tmp_path)
+    try:
+        # A takes the claim and stops: nothing is walked, nothing pushed
+        started = W.survey(team.a, "story", "S-1.01")
+        assert (started.data or {}).get("run_id"), started.data
+        gone_id = json.loads(
+            (team.a.root / ".factory" / "local" / "clone.json").read_text("utf-8")
+        )["id"]
+        pushed = W.bare_git(team.bare, "for-each-ref", "refs/heads/")
+        assert "S-1.01" not in pushed, pushed
+
+        # B's survey is refused and names A (the holder)
+        answer = W.survey(team.b, "story", "S-1.01")
+        text = json.dumps(answer.data or {}) + answer.out + answer.err
+        assert not (answer.data or {}).get("run_id"), text[:400]
+        assert gone_id in text, text[:400]
+
+        # a person takes the claim: the takeover's answer and the remote's
+        # record carry taken_from naming A's clone
+        person = team.b.vsdd("claim", "take", "story.S-1.01", "--json",
+                             who="person", timeout=300)
+        assert person.code == 0, person.err or json.dumps(person.data or {})
+        claim = W.claims(team, CYCLE).get("story.S-1.01") or {}
+        assert (claim.get("taken_from") or {}).get("clone", "") == gone_id, claim
+        # where the remote's state branch stands with the takeover on it
+        taken_at = W.bare_git(team.bare, "rev-parse", W.F).strip()
+
+        # B's status --fix leaves the claim in place with its taken_from
+        fixed = team.b.vsdd("status", "--fix", "--json", who="person",
+                            timeout=300)
+        assert fixed.code == 0, fixed.err or json.dumps(fixed.data or {})
+        claim = W.claims(team, CYCLE).get("story.S-1.01") or {}
+        assert claim, "the taken claim did not survive status --fix"
+        assert (claim.get("taken_from") or {}).get("clone", "") == gone_id, claim
+
+        # ... and the opening of B's survey leaves the claim in place,
+        # held by B: B continues from the base -- A pushed nothing -- and
+        # opens the run (the survey's entry writes the run's own claim
+        # record, which carries no taken_from: the reading in the
+        # docstring)
+        started_b = W.survey(team.b, "story", "S-1.01")
+        assert (started_b.data or {}).get("run_id"), started_b.data
+        run_b = str(started_b.data["run_id"])
+        claim = W.claims(team, CYCLE).get("story.S-1.01") or {}
+        assert (claim.get("holder") or {}).get("label") == "clone-b", claim
+        # behind the survey the claim stands on the remote held by B under
+        # B's new run ...
+        assert claim.get("run") == run_b, (run_b, claim)
+        # ... and in B's mount: the claim's file and the record B's state
+        # branch holds
+        mounted = json.loads(
+            (team.b.root / ".factory" / claim_rel).read_text("utf-8"))
+        assert (mounted.get("holder") or {}).get("label") == "clone-b", mounted
+        assert mounted.get("run") == run_b, (run_b, mounted)
+        branch_b = W.tracked(team.b, claim_rel) or {}
+        assert (branch_b.get("holder") or {}).get("label") == "clone-b", branch_b
+        assert branch_b.get("run") == run_b, (run_b, branch_b)
+        # ... and it was not absent in between, where the builders can show
+        # it: the remote's state branch went on from the takeover's commit,
+        # and no commit of that stretch removes the claim's file
+        assert W.bare_git(team.bare, "merge-base", taken_at, W.F).strip() == \
+            taken_at, taken_at
+        removed = W.bare_git(team.bare, "log", "--diff-filter=D",
+                             "--format=%H", f"{taken_at}..{W.F}", "--",
+                             claim_rel)
+        assert not removed.strip(), removed
+    finally:
+        team.close()
+
+
+def test_pt31_second_opening_told_so_and_queued(tmp_path: Path):
+    """PT 31's clause in the openings' own order (spec proof-team.md
+    "Hand-off", the second sentence's two arms): A opens the feature cycle
+    with a change request of its own; B's second opening -- measured after
+    A's cycle stands, so the race's claim take is not the tell -- answers
+    told so ("queued"), one cycle exists, and the second request stands
+    queued with no cycle [T-PUBLISH, T-RELEASE]. Builders: ``_race_project``
+    (the world both s31 tests open in, feature=True) and
+    ``_feature_survey``. The break that turns this red is the clause's own:
+    CFP481-s31-second-request-queued stamps the minted request ``active``
+    at birth (requests.py's render on a team clone), so the store no
+    longer holds the second request queued and the clause's queue
+    assertion is the one that fails -- one cycle still exists, and the
+    opening is still told so. The told-so arm is held on B's own request:
+    its id is read from the answer's ``config.frame.queued``, the answer's
+    error begins with the told-so sentence for that id, and the store's
+    row of that id is queued with no cycle; CFP481-s31-told-so changes the
+    sentence's first word in state/surveys/feature.py and the told-so
+    assertion is the one that fails."""
+    team = W.team(tmp_path, project=_race_project(feature=True))
+    try:
+        first = _feature_survey(team.a, "s31: A's change to tally")
+        assert first.code == 0, json.dumps(first.data or {})[:400]
+        assert (first.data or {}).get("cycle") == "feature-1", first.data
+
+        # the second opening: told so -- the answer names the queued request
+        second = _feature_survey(team.b, "s31: B's change to stats")
+        text = json.dumps(second.data or {}) + second.out + second.err
+        assert "queued" in text, text[:400]
+        # ... B's own request, by the id the answer's frame carries, in the
+        # told-so sentence the answer's error begins with
+        frame = ((second.data or {}).get("config") or {}).get("frame") or {}
+        second_id = str(frame.get("queued") or "")
+        assert second_id, text[:400]
+        told = str((second.data or {}).get("error") or "")
+        assert told.startswith(
+            f"queued: {second_id} starts when cycle feature-1 closes"), told
+
+        # one cycle exists: feature-1 open, the release cycle closed
+        cycles = W.bare_git(team.bare, "ls-tree", "--name-only", f"{W.F}:cycles")
+        assert "feature-1" in cycles, cycles
+        records = {name: W.tracked(team.bare, f"cycles/{name}/cycle.json")
+                   for name in cycles.split()}
+        open_now = [name for name, record in records.items()
+                    if not (record or {}).get("closed")]
+        assert open_now == ["feature-1"], records
+
+        # the second request stands queued in the store with no cycle: the
+        # row of B's own request, by its id
+        reqs = _requests_with_status(team.b)
+        own = [row for row in reqs if row[0] == second_id]
+        assert own == [(second_id, "queued", "")], reqs
+        second_reqs = [row for row in reqs if row[2] == ""]
+        assert second_reqs, reqs
+        assert all(status == "queued" for _, status, _cycle in second_reqs), reqs
+    finally:
+        team.close()

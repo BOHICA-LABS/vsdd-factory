@@ -1,0 +1,42 @@
+[
+  {
+    "id": "co-final-product-481-C1-1",
+    "origin": "co-final-product-481, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/co_final_product_481_breaks.json",
+    "problem": "The row CFP481-s28-taken-claim-kept holds by a crash and not by its clause. The fix introduced this. Its break takes the `run` conjunct out of claims_sync.releasable's story arm, so `_run_live(root, \"\")` is reached for the taken claim's empty run. run_live raises StoreRefused(\"path segment must not be empty: ''\"), which _run_live does not catch (it catches StoreCorrupt, OSError and ValueError). The sync's early row fails: the answer reads 'the sync ended failed: the early row vsdd.state.claims_sync:early failed: ...'. `vsdd status --fix` then answers code 1, and test_pt28_taken_claim_survives_fix_and_opening_sync fails at `assert fixed.code == 0`. The claim is not removed. The row's `why` and the fixer's outcome say the opposite: that the full sync removes the taken claim and that the test answers at the clause's own assertion. The breaks tool counts the row HELD even though it measures a crash, not the condition it names. Measured by the confirmer: the row applied in a scratch export of the mark and run through the queue gives the failure above. The breaks tool over the table gives held 2 of 2.",
+    "proposed_resolution": "Make the row again in the round's own table so that it holds by the clause. Keep `file` and `old`. Set `new` to `            if _unbegun_or_none(root, claim) is False and (not run or not _run_live(root, run)):`. Under that break the confirmer measured test_pt28_taken_claim_survives_fix_and_opening_sync red at `assert claim, \"the taken claim did not survive status --fix\"` (AssertionError, the claim {} on the remote after --fix). Correct the row's `why` and the outcome record's sentence about the row to match. Run the table whole with the breaks tool. Tests alone; no product line moves.",
+    "packages": ["M5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-481-C1-2",
+    "origin": "co-final-product-481, confirmation",
+    "severity": "minor",
+    "where": "next/tests/team/test_proof_team_handoff.py",
+    "problem": "test_pt31_second_opening_told_so_and_queued does not guard the told-so arm that the outcome says it proves. (1) The assertion `\"queued\" in text` looks for the word anywhere in the whole answer. The confirmer broke the told-so sentence in feature.py's open-cycle Stop (`f\"queued: {ident} starts when cycle ...` changed to `f\"held: {ident} starts when cycle ...`) and the test stayed green (1 passed). The word stands in the answer's config field `\"frame\": {\"queued\": \"CR-002\"}`. (2) The filter `row[2] == \"\"` does not pick out the second request. On B the store reads both A's CR-001 and B's CR-002 as ('queued', ''), because of co-final-product-481-C1-4. So the queue assertion is made over both and never names B's own request.",
+    "proposed_resolution": "In test_pt31_second_opening_told_so_and_queued, take B's request id from the answer (config.frame.queued). Assert that the answer's error begins 'queued: <that id> starts when cycle feature-1 closes'. Assert that the store row of that id is ('queued', ''). Add a row to next/tests/unit/co_final_product_481_breaks.json whose break is the told-so sentence (state/surveys/feature.py's open-cycle Stop, `f\"queued: {ident} starts when cycle {open_cycles[0].get('id', '')} closes: \"` to `f\"held: {ident} ...`). Measure it red at the told-so assertion before keeping it. No landed assertion moves.",
+    "packages": ["M5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-481-C1-3",
+    "origin": "co-final-product-481, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_481_round.py",
+    "problem": "The comment in test_taken_from_is_the_takeover_records_field presents as design what the round's own stop leaves open. It says 'the record a run re-enters keeps the schema's own fields, and only the takeover's write adds the field the page names', which is the re-entry dropping taken_from, the stop of ORCH-2404 part (ii). The test also has no row in the round's table, although the entry asks for a row for every new assertion. The confirmer measured that the break `if taken_from:` to `if False:` in claims._record turns it red (KeyError at line 53).",
+    "proposed_resolution": "Reword the comment so that it says the assertion holds the builder alone, and that whether a run's re-entry carries taken_from is the stop of ORCH-2404 awaiting the orchestrating session's ruling. Add the row (file next/plugins/vsdd-factory/py/vsdd/state/claims.py, old `    if taken_from:\\n        record[\"taken_from\"] = dict(taken_from)\\n    return record`, new with `if False:`, tests the round's file::test_taken_from_is_the_takeover_records_field) and measure it red.",
+    "packages": ["M5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-481-C1-4",
+    "origin": "co-final-product-481, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+    "problem": "On a team, the activation of a feature opening's change request never reaches the remote, and nothing says so. This is not this unit's file, and this unit's change did not cause it. The confirmer met it while reading the s31 test and measured it in a play in a scratch export of the mark, on the landed builders (W.team, _race_project(feature=True), _feature_survey). After A's `vsdd survey feature` opens feature-1 with CR-001: A's mount reads CR-001 as active, cycle feature-1; the remote's state branch holds requests/CR-001.md with status queued and cycle empty; the remote also holds cycles/feature-1/cycle.json and its claim. A's state mount shows ` M requests/CR-001.md` uncommitted (commits 'factory: open' and 'factory: work claims'). A's `vsdd sync` then answers synced with pushed 0 and lost []; A's `vsdd status` says unpublished []; the remote still reads queued. B, after its syncs, reads CR-001 as queued with no cycle, and B's `vsdd status --json` gives requests_queued 1 while the cycle that names CR-001 is open. A person on B is misled (row 86): the briefing counts the open cycle's own request as queued, and the shipped sentence says the route starts the oldest queued request when the cycle closes.",
+    "proposed_resolution": "Write 2 of the opening (cycles._activate, the request_set to active with the cycle) should travel in the team opening's own push (claims._claimed_opening, T-OPEN, the commit that adds the cycle record), or a later sync should publish it. Until then sync and status should name it as unpublished. Test it in the team tests on the same builders: after A's opening and A's sync, assert that the remote's requests/<id>.md reads active with the cycle, and that B's status gives requests_queued 0. The break leaves the request path out of the opening's push and must turn that test red.",
+    "packages": ["M2"],
+    "on_slice_path": false
+  }
+]
