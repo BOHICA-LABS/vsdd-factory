@@ -1,0 +1,72 @@
+[
+  {
+    "id": "c477-s36-hand-items-empty",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py",
+    "old": "        result[\"hand_items\"] = _hand_items(root, story, cycle)\n",
+    "new": "        result[\"hand_items\"] = []\n",
+    "tests": [
+      "tests/team/test_proof_team_delivery.py::test_pt36_a_commit_on_the_pushed_branch_brought_in_once"
+    ],
+    "why": "PT 36's listing clause (the row the judge's table, next/tests/unit/proof_team_2_breaks.json, holds none of): the delivery's answer carries no hand item in the conflict state, and the clause's own assert - the answer's hand_items name the commit brought in - fails."
+  },
+  {
+    "id": "c477-s34-gate-listing-empty",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py",
+    "old": "    raw = git(root, \"log\", \"--first-parent\", \"--reverse\", \"-z\",\n              \"--format=%H%n%an%n%s\", f\"{start}..{head}\")\n",
+    "new": "    raw = git(root, \"log\", \"--first-parent\", \"--reverse\", \"-z\",\n              \"--max-count=0\", \"--format=%H%n%an%n%s\", f\"{start}..{head}\")\n",
+    "tests": [
+      "tests/team/test_proof_team_delivery.py::test_the_wave_gate_lists_the_hand_items"
+    ],
+    "why": "PT 34's listing clause held by the clause's own assertion: the listing's range read answers nothing, the gate's hand_commits row is empty, and the test's assert that the gate lists both pushed commits by their full ids fails. Supersedes PT2-s34-hand-item of next/tests/unit/proof_team_2_breaks.json, which holds by the item-word companion (the regex's own test) and not by this clause: the dumped wave.js spells the item word in its own script, so the scenario's listing assert does not fail under that row's break."
+  },
+  {
+    "id": "c477-s33-claims-not-taken",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_claims.py",
+    "old": "        optional = [(f\"story.{story}\", ctx.cycle)\n                    for story, state in chosen if state == \"free\"]\n",
+    "new": "        optional = [(f\"story.{story}\", ctx.cycle)\n                    for story, state in chosen if state == \"held\"]\n",
+    "tests": [
+      "tests/team/test_proof_team_delivery.py::test_the_next_run_claims_again_after_the_release"
+    ],
+    "why": "PT 33's `A's wave run claims two`, at an agent budget where two stories fit: the claim row takes no free story of the batch, so A's wave run claims none of the four and the test's two-claims assert fails. The row holds that sentence alone: `B takes the others` is NOT PROVED (the test was named test_the_next_run_takes_the_others until the round's levelling mark)."
+  },
+  {
+    "id": "c477-s34-fix-units-empty",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+    "old": "        output[\"fix_units\"] = fix_units\n",
+    "new": "        output[\"fix_units\"] = []\n",
+    "tests": [
+      "tests/team/test_proof_team_delivery.py::test_the_gate_fails_on_the_new_failure"
+    ],
+    "why": "PT 34's fix-unit clause: the failing wave gate offers no fix unit, and the test's assert that a fix unit is offered beside the new failure fails."
+  },
+  {
+    "id": "c477-s33-batch-ignores-the-agent-budget",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_claims.py",
+    "old": "    fitting = max(0, (agents - attempts - CLOSE_RESERVE) // story_agents)\n",
+    "new": "    fitting = per_run\n",
+    "tests": [
+      "tests/team/test_proof_team_delivery.py::test_the_agent_budget_claims_one"
+    ],
+    "why": "PT 33's `with the agent budget set so that one story fits, A claims one` (the confirmer's own break): the batch ignores the agent budget, A's wave run claims two stories at a budget of 72 agents, and the test's one-claim assert fails."
+  },
+  {
+    "id": "c477-s34-gate-passes-on-the-failure",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+    "old": "    passed = measured.passed\n",
+    "new": "    passed = True\n",
+    "tests": [
+      "tests/team/test_proof_team_delivery.py::test_the_gate_fails_on_the_new_failure"
+    ],
+    "why": "PT 34's `fails on the new failure`: the wave gate answers passed whatever its checks measured, and the test's assert that the gate exits 1 on the failing test the hand commit brought fails."
+  },
+  {
+    "id": "c477-s34-fix-unit-names-no-failure",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/fixstories.py",
+    "old": "    unit[\"fixes\"] = [str(one.get(\"key\", \"\")) for one in findings]\n",
+    "new": "    unit[\"fixes\"] = []\n",
+    "tests": [
+      "tests/team/test_proof_team_delivery.py::test_the_gate_fails_on_the_new_failure"
+    ],
+    "why": "PT 34's `offers a fix unit that names it`, the page's `it` read as the new failure (the confirmer's own break, which left the test green on the pass's mark): the fix unit names no finding, and the test's assert that the unit's fixes hold the key of the gate's own finding for the broken file fails."
+  }
+]

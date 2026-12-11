@@ -1,6 +1,10 @@
 """The delivery and hand-commit scenarios of the team proof (spec
-proof-team.md "Delivery and commits made by hand"): s32 to s39, each ending
-as its paragraph of the page says, clause by clause (plan proof-team-2 7).
+proof-team.md "Delivery and commits made by hand"): s32 to s39 (plan
+proof-team-2 7). Each test's docstring says what its own asserts hold; a
+clause of the page that no assert here holds is named NOT PROVED beside
+the test that plays its world, and the clauses of scenarios 33, 34, 36 and
+39 stand one by one in
+rewrite/findings/outcomes/co-final-product-477-levelling.json.
 HC-1 and HC-4 as built on this tree: wave.js names each hand item with its
 patch, and the green gate names each hand commit beside the failure."""
 
@@ -66,9 +70,11 @@ def test_companion_s34_the_hand_item_word():
 
 def _gate_env(clone) -> dict:
     """The walk's own environment for a direct gate call: this machine's
-    uv directory first on the clone's closed PATH (the gate's sample
-    ``commands.test`` runs it, and the closed PATH leaves it out), beside
-    the caller marker (WR-proof-team-2-2)."""
+    uv alone, linked into a folder of the team's own directory that stands
+    first on the clone's closed PATH (``W._machine_path``: the gate's
+    sample ``commands.test`` runs uv, the closed PATH leaves it out, and
+    the folder uv itself lives in is named nowhere), beside the caller
+    marker (WR-proof-team-2-2)."""
     extra = W._machine_path(clone)
     extra.update(SC.caller(clone))
     return extra
@@ -179,11 +185,16 @@ def test_no_claim_after_the_deliveries(tmp_path: Path):
 
 
 def test_s33_a_wave_on_a_team(tmp_path: Path):
-    """Four free stories and a limit of two: A's wave run claims two and B
-    takes the others; a run with nothing left but stories held elsewhere
-    returns `partial` and names the holder; the clone that holds the cycle
-    claim when all are in runs the gate [T-WAVE] (WR-proof-team-2-3: the
-    clauses, exact)."""
+    """PT 33 on four free stories and the limit of two [T-WAVE]. What the
+    asserts below hold: A's wave survey opens a run and A's run claims two
+    of the four; B's wave survey opens no run and is answered `held on
+    another clone`, naming clone-a; and the wave gate A calls for its run
+    measures nothing while the two claimed stories are not delivered
+    (exit 1, ok true, the error naming both). `B takes the others` is NOT
+    PROVED: no assert here or beside shows B claiming a story of the
+    others. The `partial` answer that names the holder is read on
+    test_partial_names_the_holder, the gate's answer over a delivered wave
+    on test_the_clean_gate_answers_zero (WR-proof-team-2-3)."""
     from tests.unit import wave_project
 
     team = _team(tmp_path)
@@ -234,13 +245,20 @@ def test_s33_a_wave_on_a_team(tmp_path: Path):
 def test_s34_a_hand_commit_on_the_integration_branch(tmp_path: Path):
     """C pushes a hand commit that breaks a test; the commits are on the
     branch under their own ids and nothing reverts them; the reviewer was
-    given its patch (HC-1: the dumped wave.js prompt). The wave gate's
-    own listing of the commits stands on test_the_wave_gate_lists_the_hand_items
-    (the metrics' hand_commits row of its answer); the packet's listing of
-    the items, and the gate's failing on the new failure and offering a fix
-    unit, are named NOT PROVED [T-NOTICE, T-ITEMS,
-    T-GAP, T-NEVER] (WR-proof-team-2-3: no skip, the clauses exact; the
-    dump is wave.js on its own answer, not the gate's)."""
+    given its patch (HC-1: the dumped wave.js prompt; the dump is wave.js
+    on a scripted gate answer that carries the commit's id, not on the
+    gate's own). The wave gate's own listing of the commits stands on
+    test_the_wave_gate_lists_the_hand_items (the metrics' hand_commits row
+    of its answer), and its failing on the new failure, with a fix unit
+    that names the failure, on test_the_gate_fails_on_the_new_failure.
+    NOT PROVED, in the page's words: `the verdict stays open until
+    hand:<sha> is checked` at the wave (in this dump the scripted reviewer
+    marks the item checked and the script's verdict names no item; the
+    clause is held at the story's perimeter by
+    test_pt35_the_story_delivered_after_the_refreeze); `the release packet
+    lists it`; and that `spec-gap` opens for behaviour no contract covers
+    [T-NOTICE, T-ITEMS, T-GAP, T-NEVER] (WR-proof-team-2-3: no skip, the
+    clauses exact)."""
     team = _team(tmp_path)
     try:
         # both stories delivered: the wave gate measures the delivered wave
@@ -295,9 +313,9 @@ def test_s34_a_hand_commit_on_the_integration_branch(tmp_path: Path):
             assert pushed in heads, (pushed, heads[:3])
         # the wave survey's hand_commits row (PT 34's listing surface) is
         # read on test_the_wave_surveys_hand_commits_row alone; the
-        # release packet's own listing of the items, and the gate's
-        # failing on the new failure, are named NOT PROVED (the record
-        # carries the clauses for the rounds beside).
+        # release packet's own listing of the items is named NOT PROVED;
+        # the gate's failing on the new failure is read on
+        # test_the_gate_fails_on_the_new_failure.
     finally:
         team.close()
 
@@ -456,9 +474,10 @@ def test_the_wave_gate_lists_the_hand_items(tmp_path: Path):
     hand_commits row of its metrics (PT 34's `the wave gate lists it`,
     the page's sentence the plain asserts meet, read from the answer's
     own keys). The `hand:<12 hex>` item word is named nowhere in the
-    gate's answer (measured), and the gate's failing on the new failure
-    and offering a fix unit that names the item is named NOT PROVED --
-    the record carries the clauses beside."""
+    gate's answer (measured). The gate's failing on a new failure, with
+    its fix unit, is not read here -- these two commits break no test the
+    gate's sample runs, and the gate answers 0 with them pushed: it is
+    read on test_the_gate_fails_on_the_new_failure."""
     from vsdd.state import handcommits as HC
 
     team = _team(tmp_path)
@@ -771,12 +790,20 @@ def test_the_survey_merges_the_hand_commit_in(tmp_path: Path):
 
 
 def test_s36_the_holders_own_rebase(tmp_path: Path):
-    """A's rebase is not pushed and A surveys: no hand commit is recorded
-    and nothing is merged twice. Then C pushes between A's fetch and A's
-    forced push: the push is refused, C's commit is on the remote, and A's
-    branch is put back and takes it in by a merge [T-BRANCH, T-NEVER]
-    (WR-proof-team-2-3(C): the rebase real, the wedge built, the gate
-    attempted before the no-hand asserts)."""
+    """PT 36's first sentence, `A's rebase is not pushed and A surveys: no
+    hand commit is recorded and nothing is merged twice`, is NOT PROVED
+    here: in this world the story branch reaches the remote for the first
+    time with the amended head, pushed by A's checkpoint before the second
+    survey (measured: the remote holds no story branch before the
+    checkpoint and A's amended head behind it), so the survey never meets
+    a remote that holds A's commits from before the rebase. What the
+    asserts below hold: an amend in A's worktree, the checkpoint, the sync,
+    and a second survey that opens a run and names no `hand:` item. C's
+    commit is then put on the remote's branch and nothing more is read:
+    the bringing-in stands on
+    test_pt36_a_commit_on_the_pushed_branch_brought_in_once, and the
+    page's wedge (`the push is refused ... A's branch is put back`) is NOT
+    PROVED [T-BRANCH, T-NEVER] (WR-proof-team-2-3(C))."""
     from tests.team.test_proof_team_refs import _c_commit_on, subprocess_amend
 
     team = _team(tmp_path)
@@ -798,8 +825,9 @@ def test_s36_the_holders_own_rebase(tmp_path: Path):
         started2 = W.survey(team.a, "story", "S-1.01")
         run2 = str((started2.data or {}).get("run_id") or "")
         assert run2, started2.data
-        # no hand commit is recorded for the holder's own rebase (PT 36's
-        # clause, read on the survey its own run answers)
+        # the second survey's answer names no hand item (the amended head
+        # is on the remote by the checkpoint's push: PT 36's unpushed
+        # rebase is not this world)
         from vsdd.state import handcommits as HC
 
         surveyed_items = json.dumps(started2.data or {})
@@ -1007,22 +1035,22 @@ def GR__network_before(team, before):
 
 
 def test_s39_a_release_on_a_protected_branch(tmp_path: Path):
-    """The bare repository declines direct pushes to the integration
-    branch: the merge of the hotfix branch back lands through a pull
-    request, is recorded in the release closure and is not counted as a
-    hand commit [T-NEVER, T-NOTICE] (WR-proof-team-2-2: the decline rides
-    the harness's own receive hook, the pull request goes through the
-    double, and the release closure is asserted). Setup, named as such: the
-    release runs in a separate project of its own (the release world), and
-    the hotfix's merge back is made by the test's own commit-tree plumbing
-    -- the closure's record stands on
-    test_the_teams_release_closure_records_the_merge_back (a strict
-    expected failure naming ORCH-2421, a finding of the tests alone:
-    since the cure of ORCH-2252 stands below, that test fails for its
-    own world and for no fault of the product, and proves nothing of
-    the merge back), and the not-counted clause of the merge back is
-    named NOT PROVED: the plain commit's listing stands on
-    test_the_plain_hand_commit_listed."""
+    """PT 39 [T-NEVER, T-NOTICE]. What the asserts below hold: the bare
+    repository declines a direct push to the integration branch (the
+    harness's own receive hook, WR-proof-team-2-2); the hotfix's pull
+    request is opened on the double, and its merge back lands as a merge
+    commit of the host's, made by the test's own commit-tree plumbing; and
+    a release run in a separate project of its own (the release world,
+    setup named as such) answers `published` with the tag of its version.
+    NOT PROVED, in the page's words: that the merge back `is recorded in
+    the release closure` (no assert here reads a closure;
+    test_the_teams_release_closure_records_the_merge_back is a strict
+    expected failure naming ORCH-2421, a finding of the tests alone: since
+    the cure of ORCH-2252 stands below, that test fails for its own world
+    and for no fault of the product, and a clause held by an expected
+    failure is not a proved clause), and that it `is not counted as a hand
+    commit` (the plain commit's listing stands on
+    test_the_plain_hand_commit_listed)."""
     from tests.doubles.gh import control
     from tests.unit import release_cmd_project
 
@@ -1318,13 +1346,14 @@ def test_the_budget_world(tmp_path: Path):
 def test_the_agent_budget_and_the_others(tmp_path: Path):
     """What this test asserts, exactly: with `limits.stories_per_run` set
     to one, A's wave survey answers stories_per_run 1 under `limits`, A's
-    run claims exactly one story, and B's wave survey answers the partial
-    form naming the holder clone-a and starts no run. PT 33's agent-budget
-    clause (`with the agent budget set so that one story fits`) and `B
-    takes the others` are named NOT PROVED: the world sets
-    stories_per_wave_run, not the agent budget, and no test here shows B
-    taking another story of the others (the record carries the clauses
-    for the rounds beside; WR-proof-team-2-2, widen-proof-team-2-r2-C1-2)."""
+    run claims exactly one story, and B's wave survey starts no run and
+    its answer names the holder clone-a. This world sets
+    stories_per_wave_run, not the agent budget: PT 33's `with the agent
+    budget set so that one story fits, A claims one` is read on
+    test_the_agent_budget_claims_one. NOT PROVED, in the page's words:
+    `and starts that one`, and `B takes the others` -- no test of this
+    file shows B claiming a story of the others (WR-proof-team-2-2,
+    widen-proof-team-2-r2-C1-2, WR-proof-team-2-F2-7)."""
     from tests.unit import wave_project
 
     team = _team(tmp_path)
@@ -1341,16 +1370,188 @@ def test_the_agent_budget_and_the_others(tmp_path: Path):
         assert wave_run, first.data
         held_first = [k for k in W.claims(team, CYCLE)
                       if k.startswith("story.")]
-        # with the budget at one, A claims one and starts that one
+        # with stories_per_run at one, A's run claims exactly one story
         assert len(held_first) == 1, sorted(held_first)
         W.synced(team.a)
-        # B's wave survey: the cycle's run is A's -- the answer is the
-        # partial form naming the holder (the batch's D2 order measured;
-        # the others' taking rides A's run's own end)
+        # B's wave survey: the cycle's run is A's -- B starts no run and
+        # its answer names the holder
         third = W.survey(team.b, "wave")
         third_body = json.dumps(third.data or {}) + third.out + third.err
         assert not (third.data or {}).get("run_id"), third_body[:400]
         assert "clone-a" in third_body, third_body[:400]
+    finally:
+        team.close()
+
+
+def _set_agents_per_run(root, value: int) -> None:
+    """``limits.agents_per_run = <value>`` in the project's own
+    factory.toml -- the config key ``config.prelude_limits`` answers as
+    ``limits.agents`` (config.py's own mapping), the agent budget
+    ``row_team_claims.batch`` reads: what the budget fits is
+    ``(agents - step_attempts - CLOSE_RESERVE) // agents_per_story``
+    (CLOSE_RESERVE = 30, config.py; attempts 2 and agents_per_story 40
+    are the build's defaults), so one story fits at 72 and two at 112."""
+    path = root / ".factory" / "factory.toml"
+    body = path.read_text(encoding="utf-8")
+    lines = body.splitlines()
+    key_index = -1
+    for index, line in enumerate(lines):
+        if line.strip().startswith("agents_per_run"):
+            key_index = index
+            break
+    limit_index = -1
+    for index, line in enumerate(lines):
+        if line.strip() == "[limits]":
+            limit_index = index
+            break
+    at = key_index if key_index >= 0 else limit_index + 1
+    assert at > 0, "the project's factory.toml holds no [limits] table"
+    if key_index >= 0:
+        lines[at] = f"agents_per_run = {int(value)}"
+    else:
+        lines.insert(at, f"agents_per_run = {int(value)}")
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def test_the_agent_budget_claims_one(tmp_path: Path):
+    """PT 33's agent-budget clause, `with the agent budget set so that one
+    story fits, A claims one`, on the landed builders (wave_project.make,
+    the team of walk.team): with ``agents_per_run`` 72, A's wave survey
+    opens a run, the claims store holds exactly one story claim, and the
+    cycle claim is clone-a's [T-WAVE]. `and starts that one` is NOT
+    PROVED: no assert here reads which story the answer tells the run to
+    start (measured on this tree: the answer's units are S-1.01 and
+    S-1.02, its limits.stories_per_run is 1, and the one claim is
+    story.S-1.01)."""
+    from tests.unit import wave_project
+
+    team = _team(tmp_path)
+    try:
+        wave = wave_project.make(team.a.root,
+                                 ["S-1.01", "S-1.02", "S-1.03", "S-1.04"])
+        del wave
+        _set_agents_per_run(team.a.root, 72)
+        _set_agents_per_run(team.b.root, 72)
+        first = W.survey(team.a, "wave")
+        body = json.dumps(first.data or {})
+        wave_run = str((first.data or {}).get("run_id") or "")
+        assert wave_run, body[:400]
+        held_a = [k for k in W.claims(team, CYCLE) if k.startswith("story.")]
+        # the agent budget set so that one story fits: A claims one
+        assert len(held_a) == 1, sorted(held_a)
+        # the run the survey opened holds the cycle claim (which story the
+        # run starts is read by no assert: `starts that one` is NOT PROVED)
+        held_cycle = W.claims(team, CYCLE).get("cycle") or {}
+        holder = (held_cycle.get("holder") or {}).get("label", "")
+        assert holder == "clone-a", held_cycle
+    finally:
+        team.close()
+
+
+def test_the_next_run_claims_again_after_the_release(tmp_path: Path):
+    """What this test holds, on the landed builders: with the agent budget
+    set so that two stories fit (``agents_per_run`` 112), A's wave run
+    claims two; A's checkpoint ends the run and releases both claims, none
+    begun (T-RELEASE); and B's next wave survey opens a run that claims
+    again and holds the cycle claim [T-WAVE]. PT 33's `B takes the others`
+    is NOT PROVED: the page's world, A's stories delivered while B
+    surveys, is not built, and here B's run claims the same two stories
+    A's checkpoint released (measured: story.S-1.01 and story.S-1.02,
+    never S-1.03 or S-1.04 -- a released story is free for the next survey
+    on any clone, T-RELEASE). Named test_the_next_run_takes_the_others
+    until the round's levelling mark."""
+    from tests.unit import wave_project
+
+    team = _team(tmp_path)
+    try:
+        wave = wave_project.make(team.a.root,
+                                 ["S-1.01", "S-1.02", "S-1.03", "S-1.04"])
+        del wave
+        _set_agents_per_run(team.a.root, 112)
+        _set_agents_per_run(team.b.root, 112)
+        first = W.survey(team.a, "wave")
+        wave_run = str((first.data or {}).get("run_id") or "")
+        assert wave_run, first.data
+        held_a = [k for k in W.claims(team, CYCLE) if k.startswith("story.")]
+        # A's wave run claims two
+        assert len(held_a) == 2, sorted(held_a)
+        # the run ends: the checkpoint releases its claims (T-RELEASE)
+        ended = team.a.vsdd("checkpoint", "wave", "--run", wave_run, "--json",
+                            who="none", timeout=600, extra=SC.caller(team.a))
+        assert ended.code == 0, ended.err or ended.out
+        assert W.synced(team.a).get("state") == "synced"
+        released = [k for k in W.claims(team, CYCLE) if k.startswith("story.")]
+        assert not released, sorted(released)
+        # B's own wave survey opens the next run, and its batch is claimed
+        # again (measured: the two stories A's checkpoint released)
+        second = W.survey(team.b, "wave")
+        second_body = json.dumps(second.data or {}) + second.out + second.err
+        second_run = str((second.data or {}).get("run_id") or "")
+        assert second_run, second_body[:400]
+        held_b = [k for k in W.claims(team, CYCLE) if k.startswith("story.")]
+        assert held_b, second_body[:400]
+        holder = (((W.claims(team, CYCLE).get("cycle") or {})
+                   .get("holder") or {}).get("label", ""))
+        assert holder == "clone-b", held_b
+    finally:
+        team.close()
+
+
+def test_the_gate_fails_on_the_new_failure(tmp_path: Path):
+    """PT 34's failing-gate clause, on the landed builders: over
+    _delivered_wave, a hand commit of C's that breaks a test the wave
+    gate's own sample measures (a failing case under ``tests/``, which
+    tools/junit_runner.py runs), and the wave gate fails on the new
+    failure (exit 1, passed false, the failing case named), offers a fix
+    unit that names it -- the failure: the unit's ``fixes`` hold the key
+    of the gate's own finding for the broken file -- and lists the hand
+    commit beside the failure in the metrics' hand_commits row; the
+    answer's own keys read, never a substring [T-NOTICE]. The page's `it`
+    is read here as the new failure, as commands/gate-wave.md and T-NOTICE
+    say it (the gate result names the hand commits beside the failure;
+    the fix story's source is the finding's key). The fix unit names no
+    hand commit (measured: its review_items are empty): if the page's
+    `it` is the hand commit, that reading is NOT PROVED."""
+    team, wave_run = _delivered_wave(tmp_path)
+    try:
+        breaking = _hand_on(team, "tests/test_s34_broken.py",
+                            "def test_s34_hand_breaks_the_suite():\n"
+                            "    raise RuntimeError('s34: the hand commit "
+                            "breaks the suite')\n",
+                            "hand: a commit that breaks the suite")
+        # the hand commits travel to A's own view before the gate reads them
+        assert W.synced(team.a).get("state") == "synced"
+        team.a.git("fetch", "shared")
+        team.a.git("merge", "--ff-only", "shared/main")
+        answer = team.a.vsdd("gate", "wave", "--wave", "W-01", "--run",
+                             wave_run, "--json", "--wait", "300",
+                             who="none", timeout=900, extra=_gate_env(team.a))
+        measured = answer.data or {}
+        # the gate fails on the new failure
+        assert answer.code == 1, answer.out or answer.err
+        assert measured.get("passed") is False, measured
+        failures = [str(one) for one in measured.get("failures") or []]
+        assert any("s34" in one for one in failures), (failures, measured)
+        # offers a fix unit
+        units = [str((one or {}).get("id", ""))
+                 for one in measured.get("fix_units") or []]
+        assert units, measured
+        # that names it -- the new failure, by the key of the gate's own
+        # finding for the broken file: the unit's `fixes` hold that key
+        broken = [str((one or {}).get("key") or "")
+                  for one in measured.get("findings") or []
+                  if "tests/test_s34_broken.py"
+                  in str((one or {}).get("key") or "")]
+        assert broken, measured
+        named = [str(key) for one in measured.get("fix_units") or []
+                 for key in ((one or {}).get("fixes") or [])]
+        assert set(broken) <= set(named), (broken, named, measured)
+        # and lists the hand commits beside the failure (PT 34's listing,
+        # read from the answer's own keys as the green gate's reads)
+        listed = [str((one or {}).get("commit") or "") for one in
+                  ((measured.get("metrics") or {}).get("hand_commits")
+                   or [])]
+        assert breaking in listed, (breaking[:12], listed, measured)
     finally:
         team.close()
 

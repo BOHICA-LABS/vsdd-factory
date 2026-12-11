@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-477-C1-1",
+    "origin": "co-final-product-477, confirmation",
+    "severity": "minor",
+    "where": "next/tests/team/test_proof_team_delivery.py (docstrings of test_s34_a_hand_commit_on_the_integration_branch, test_the_wave_gate_lists_the_hand_items, test_the_agent_budget_and_the_others); next/tests/unit/test_co_final_product_477_round.py (module docstring)",
+    "problem": "The round left the file's words and its record disagreeing. Two docstrings still call the gate's failing on the new failure and its fix unit NOT PROVED: test_s34's ('the gate's failing on the new failure and offering a fix unit, are named NOT PROVED') and test_the_wave_gate_lists_the_hand_items' ('the gate's failing on the new failure and offering a fix unit that names the item is named NOT PROVED'). The round's record calls those clauses proved. test_the_agent_budget_and_the_others still says the agent-budget clause is NOT PROVED, which the record now calls proved. The round file's docstring says 'the next run takes the others', which the measure refutes: B claims the two stories A released.",
+    "proposed_resolution": "Once the orchestrating session rules the stops on ORCH-2405, make each docstring and the round file's docstring say exactly what the asserts beside them hold, and what stays NOT PROVED in the page's words. No assert changes. Check: every sentence that says PROVED or NOT PROVED in the file agrees with the owner's entry.",
+    "packages": ["M5"],
+    "on_slice_path": false
+  }
+]
