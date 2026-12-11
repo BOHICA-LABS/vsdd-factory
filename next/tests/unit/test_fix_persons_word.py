@@ -52,9 +52,12 @@ SPEC_GAP_LINES = {
               "amendment run; refused on a fast route: descope, file again"),
     "not-a-gap": ("runs the frame's next step once more with your reason as "
                   "guidance and keeps every stage that is done"),
+    # ORCH-2307: the descope line says the order that works — the bare
+    # command at /vsdd-factory:feature closes the cycle with no release,
+    # then the change filed again starts — and no longer says `at once`.
     "descope": ("takes the unit out; "
-                "on a fast route the cycle closes with no release and a "
-                "request filed again starts at once"),
+                "on a fast route the cycle closes with no release at "
+                "/vsdd-factory:feature, then file again"),
 }
 
 #: The choice section of the blocked and finding packets, as the base printed

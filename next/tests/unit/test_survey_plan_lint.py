@@ -173,6 +173,14 @@ ALLOWED: dict[tuple[str, str], tuple[int, str]] = {
         "(hand-commits-1 5.1): whatever rises, the survey's answer is the "
         "base's and the record says why",
     ),
+    ("feature.py", "survey_request"): (
+        1,
+        "the read that chooses the queue's sentence moves no answer "
+        "(ORCH-2307, ORCH-2379): where it cannot be made — a store that "
+        "does not parse, any error the reader raises — the queue answers "
+        "the sentence it answered before the unit, and no error of that "
+        "read reaches the person",
+    ),
 }
 
 

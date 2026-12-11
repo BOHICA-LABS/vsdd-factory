@@ -745,14 +745,18 @@ def _finding_line(finding: dict) -> str:
 _SPEC_GAP_LINES = {
     # ORCH-944: the lines say both routes in one sentence each — the
     # choice's working answer, and the fast route's — built with no
-    # knowledge of the cycle's route.
+    # knowledge of the cycle's route. ORCH-2307: the descope line says
+    # the fast route's order in the order that works — the bare command
+    # at /vsdd-factory:feature closes the cycle with no release, then
+    # the change filed again starts — and no longer says `at once` of a
+    # request filed before the cycle is closed.
     "amend": ("writes an amendment request; a story waits for the "
               "amendment run; refused on a fast route: descope, file again"),
     "not-a-gap": ("runs the frame's next step once more with your reason as "
                   "guidance and keeps every stage that is done"),
     "descope": ("takes the unit out; "
-                "on a fast route the cycle closes with no release and a "
-                "request filed again starts at once"),
+                "on a fast route the cycle closes with no release at "
+                "/vsdd-factory:feature, then file again"),
 }
 
 

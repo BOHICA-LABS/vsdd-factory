@@ -436,10 +436,35 @@ def survey_request(ctx) -> None:
         # A request typed beside a guidance never queues silently (ORCH-636): the
         # refusal names both — the request that was queued, and the guidance that
         # reached no run, with the form that gives the open cycle the direction.
+        # ORCH-2307, words alone: in the window the dead-end rule reads
+        # (:func:`state.cycles.feature_survey_pending` — the frame's descope
+        # settled, no story merged) the sentence names the bare command FIRST,
+        # which typed as printed closes the cycle with no release and names the
+        # request, and the request's command behind it, which then starts it.
+        # Outside the window, and with a story of the cycle merged, the prefix
+        # is empty and the answer is the base's byte for byte: the exit status,
+        # the queued state and every record are the base's; the sentence alone
+        # differs in the window. The read only chooses the sentence: where it
+        # cannot be made (a record it reads does not parse), the window reads
+        # as not holding — the prefix is empty and the sentence, the exit
+        # status and the config field are the base's, and no word of the
+        # read's error reaches the person.
+        from ..cycles import feature_survey_pending
+
+        try:
+            window = feature_survey_pending(
+                ctx.root, str(open_cycles[0].get("id", "")))
+        except Exception:
+            window = ""
+        bare_first = (
+            "/vsdd-factory:feature; then "
+            if window
+            else ""
+        )
         told = _guidance_told(ctx)
         raise Stop(
             f"queued: {ident} starts when cycle {open_cycles[0].get('id', '')} closes: "
-            f"/vsdd-factory:feature {ident}{told}",
+            f"{bare_first}/vsdd-factory:feature {ident}{told}",
             fields={"config": _queued_config(ctx, ident)},
         )
     if record is None:

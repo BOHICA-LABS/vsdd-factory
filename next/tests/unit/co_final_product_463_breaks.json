@@ -1,0 +1,58 @@
+[
+  {
+    "id": "cfp463-window-order-taken-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+    "old": "            \"/vsdd-factory:feature; then \"\n",
+    "new": "            \"\"\n",
+    "tests": [
+      "tests/unit/test_co_final_product_463_round.py::test_the_queued_sentence_names_the_bare_command_first",
+      "tests/unit/test_co_final_product_463_round.py::test_the_pr_modes_queued_sentence_names_the_bare_command_first"
+    ],
+    "why": "The window's prefix text taken out of the queue's sentence: every answer of the queue is the base's sentence, which names the request's command alone — typed as printed it answers the same sentence again — and the sentence cases fail by assertion on the sentence."
+  },
+  {
+    "id": "cfp463-corrupt-guard-taken-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+    "old": "        try:\n            window = feature_survey_pending(\n                ctx.root, str(open_cycles[0].get(\"id\", \"\")))\n        except Exception:\n            window = \"\"\n",
+    "new": "        window = feature_survey_pending(\n            ctx.root, str(open_cycles[0].get(\"id\", \"\")))\n",
+    "tests": [
+      "tests/unit/test_co_final_product_463_round.py::test_the_queued_answer_survives_a_blocked_file_that_does_not_parse",
+      "tests/unit/test_co_final_product_463_round.py::test_the_queued_answer_survives_a_units_file_that_does_not_parse"
+    ],
+    "why": "The guard of the window's read taken out: the read asked bare raises where a record it reads does not parse, the survey's own handler answers 'the feature survey could not finish' where the base answers the queued sentence, and the two corrupt-store cases fail on the sentence."
+  },
+  {
+    "id": "cfp463-amend-refusal-order-taken-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/requests.py",
+    "old": "        \"1.0 keeps amendments out of a fast-route cycle: descope this \"\n        \"change, then /vsdd-factory:feature closes the cycle with no \"\n        \"release, then file it again with the request corrected and the \"\n        \"request starts\",\n",
+    "new": "        \"1.0 keeps amendments out of a fast-route cycle: descope this \"\n        \"change, then file it again with the request corrected\",\n",
+    "tests": [
+      "tests/unit/test_co_final_product_441_round.py::test_amend_is_refused_on_the_fast_routes_and_unrouted",
+      "tests/unit/test_co_final_product_463_round.py::test_the_order_starts_the_request_with_no_queue"
+    ],
+    "why": "The refusal's way out no longer says the order that works — the bare command closing the cycle is unnamed — and the refusal cases fail on the sentence."
+  },
+  {
+    "id": "cfp463-descope-line-order-taken-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/packets.py",
+    "old": "    \"descope\": (\"takes the unit out; \"\n                \"on a fast route the cycle closes with no release at \"\n                \"/vsdd-factory:feature, then file again\"),\n",
+    "new": "    \"descope\": (\"takes the unit out; \"\n                \"on a fast route the cycle closes with no release and a \"\n                \"request filed again starts at once\"),\n",
+    "tests": [
+      "tests/unit/test_co_final_product_441_round.py::test_the_packet_lines_say_both_routes_and_never_runs_on",
+      "tests/unit/test_fix_persons_word.py::test_packet_lines_under_each_spec_gap_choice",
+      "tests/unit/test_co_final_product_463_round.py::test_the_packet_line_says_the_order"
+    ],
+    "why": "The descope line's misleading promise put back — a request filed again `starts at once` while the cycle is still open — and the packet cases fail on the order's needles."
+  },
+  {
+    "id": "cfp463-descope-standard-half-taken-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/packets.py",
+    "old": "    \"descope\": (\"takes the unit out; \"\n                \"on a fast route the cycle closes with no release at \"\n                \"/vsdd-factory:feature, then file again\"),\n",
+    "new": "    \"descope\": (\"on a fast route the cycle closes with no release at \"\n                \"/vsdd-factory:feature, then file again\"),\n",
+    "tests": [
+      "tests/unit/test_co_final_product_463_round.py::test_the_packet_line_says_the_order",
+      "tests/unit/test_fix_persons_word.py::test_packet_lines_under_each_spec_gap_choice"
+    ],
+    "why": "The descope line's standard-route half taken out: the line speaks of the fast route alone, and the packet cases fail on the line's own words."
+  }
+]

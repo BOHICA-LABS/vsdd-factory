@@ -1,0 +1,52 @@
+[
+  {
+    "id": "co-final-product-463-C1-1",
+    "origin": "co-final-product-463, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+    "problem": "STOP OF THE RIDER, MEASURED BY THE CONFIRMER (its stops: 'a survey's answer that moves anywhere'; THE BOUND: 'outside that window every answer of the queue is the base's byte for byte'). The window's read the fix adds to state/surveys/feature.py::survey_request (cycles.feature_survey_pending, asked after _queued has written the request) raises where a record it reads does not parse, and the queue's answer then moves outside the window. Measured through the real survey (vsdd.cli.dispatch.main, the landed builders' world of test_fix_feature_dead_end, route trivial) on git-archive exports of the base 551197c3 and of the mark 654b1df5: (1) an open cycle whose frame decision blocked.feature is open, not settled, with decisions/blocked.feature.json written as '{not json': base exit 1 'queued: CR-002 starts when cycle feature-1 closes: /vsdd-factory:feature CR-002'; mark exit 1 'the feature survey could not finish: <project>/.factory/cycles/feature-1/decisions/blocked.feature.json: does not parse: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)'; CR-002 stands queued in both. (2) behind a settled spec-gap.feature descope, units/story.S-9.01.json written as '{not json': base exit 1 'queued: CR-002 starts when cycle feature-1 closes: /vsdd-factory:feature CR-002'; mark exit 1 'the feature survey could not finish: <project>/.factory/cycles/feature-1/units/story.S-9.01.json: does not parse: ...'. The exit status and the queued state are the base's; the answer is not, and it no longer says that the request was queued. Caused by the fix. Not on the path of ordinary use (it needs a record that does not parse).",
+    "proposed_resolution": "Returned to the orchestrating session as a stop of the rider; the confirmer proposes no build. What the bound asks, for the session's ruling: where the window's read cannot be made because a record it reads does not parse, the queue's answer is the base's sentence byte for byte; a test in next/tests/unit/test_co_final_product_463_round.py for each of the two records above, red on the mark 654b1df5.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-463-C1-2",
+    "origin": "co-final-product-463, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/packets.py",
+    "problem": "The spec-gap packet's descope line no longer says what descope does on the standard route. state/packets.py::_SPEC_GAP_LINES['descope'] was 'takes the unit out; on a fast route the cycle closes with no release and a request filed again starts at once'; the fix made it 'on a fast route the cycle closes with no release at /vsdd-factory:feature, then the request filed again starts' (110 characters), dropping 'takes the unit out; '. Rendered by the confirmer (packets.render, the persons-word packet world, spec-gap.S-9.01): under 'vsdd decide spec-gap.S-9.01 descope [-- note]' the only line now speaks of a fast route, so at a story's spec gap on the standard route a person reads nothing of what the choice does to the run. This undoes two confirmed rules: ORCH-634 (fix-persons-word: under each command one line of what the choice does to the run) and ORCH-944 (co-final-product-441: 'the lines say both routes in one sentence each, the choice's working answer, and the fast route's'). That comment still heads the table, and the docstring of tests/unit/test_co_final_product_441_round.py::test_the_packet_lines_say_both_routes_and_never_runs_on says the same; both are now untrue for descope. The rider asked only that the line say the order and drop 'at once'. Both halves fit the 110-character bound. The persons-word module copy SPEC_GAP_LINES and the three rows anchored on the line (cfp441-descope-line-put-back, FPW-DESCOPE-LINE-OUT, cfp463-descope-line-order-taken-out) were anchored again on the shortened text, so no test holds the standard route's half now. Caused by the fix.",
+    "proposed_resolution": "In next/plugins/vsdd-factory/py/vsdd/state/packets.py::_SPEC_GAP_LINES['descope'] say both routes and the order in one line of at most 110 characters, for example 'takes the unit out; on a fast route the cycle closes with no release at /vsdd-factory:feature, then file again' (110 characters measured; it keeps 441's landed needle 'on a fast route the cycle closes with no release' and the round's 'at /vsdd-factory:feature'; no 'at once'). Add the needle 'takes the unit out; ' to tests/unit/test_co_final_product_463_round.py::test_the_packet_line_says_the_order (red on the mark). Change the round's own needle 'then the request filed again starts' in that test and in test_co_final_product_441_round.py to the words chosen. Anchor the persons-word copy and the `old` of the three rows again in place. Add a row of breaks that drops 'takes the unit out; ', held through the breaks tool.",
+    "packages": ["S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "co-final-product-463-C1-3",
+    "origin": "co-final-product-463, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/co_final_product_463_breaks.json",
+    "problem": "The round's own break row cfp463-window-order-taken-out takes 'told = _guidance_told(ctx)' out together with the window's prefix, while its `new` still prints {told}. Applied by the confirmer in a scratch export of the mark and run through the queue on test_the_queued_sentence_names_the_bare_command_first, the queue answers 'the feature survey could not finish: name 'told' is not defined' in every world. So the row is held by a crash of every queued answer, not by the sentence naming the request's command alone as its `why` says. The breaks tool counts it held (3 of 3), but it does not measure what it claims.",
+    "proposed_resolution": "Make the row narrow: old '            \"/vsdd-factory:feature; then \"\\n' and new '            \"\"\\n' in next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py::survey_request (measured by the confirmer: the sentence cases of test_co_final_product_463_round.py fail on the sentence, 'ry:feature CR-002' against 'ry:feature; then /vsdd-factory:feature CR-002'). The other way is to keep 'told = _guidance_told(ctx)' in the row's `new`. Then run the table whole through the breaks tool.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-463-C1-4",
+    "origin": "co-final-product-463, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_463_round.py",
+    "problem": "No test plays pull-request mode behind spec-gap.feature, although the rider names local and pull-request mode, behind spec-gap.feature and behind blocked.feature. test_the_pr_modes_queued_sentence_names_the_bare_command_first builds only _pr_world(with_frame='descope'), which is the blocked.feature twin. The confirmer played the case on the mark (_pr_world(route='bugfix', with_frame='none'), _gap, the person's decide descope): exit 1 with the new sentence; the bare command closed feature-1 with no release and named CR-002; '/vsdd-factory:feature CR-002' started feature-2. The product holds; the test is missing.",
+    "proposed_resolution": "Parametrize test_the_pr_modes_queued_sentence_names_the_bare_command_first over the frame. For spec-gap: _pr_world(tmp_path, monkeypatch, route='bugfix', with_frame='none'), _gap(root, cid) and _person_cli(root, 'decide', f'spec-gap.feature@{cid}', 'descope'), with the same assertions. It must be red under the narrow form of cfp463-window-order-taken-out (C1-3).",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-463-C1-5",
+    "origin": "co-final-product-463, confirmation",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/co-final-product-463.json",
+    "problem": "rewrite/spec/topics/human-stops.md still gives the old order at the fast route's gap (line 91: '(1.0 keeps amendments out of a fast-route cycle): `descope`, then file the change again.'). The rider took the page off the round's lines and asked that its clause come back 'as a spec rider, word for word with the count'. The outcome quotes the page's present clause as 'its clause'. It gives no replacement words and no byte count, so the next spec call has no rider to apply.",
+    "proposed_resolution": "Record the rider for the next spec call with its words and its count. For example, replace '`descope`, then file the change again.' with '`descope`, then `/vsdd-factory:feature` closes the cycle with no release, then file the change again.' That adds 63 bytes: the page goes from 16,304 to 16,367 of the lint's 16,384 and nothing is cut. The decide page already says the order, and test_the_decide_page_says_the_order holds it.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

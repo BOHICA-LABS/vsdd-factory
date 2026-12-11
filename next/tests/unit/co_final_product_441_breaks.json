@@ -94,7 +94,7 @@
   {
     "id": "cfp441-descope-line-put-back",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/packets.py",
-    "old": "    \"descope\": (\"takes the unit out; \"\n                \"on a fast route the cycle closes with no release and a \"\n                \"request filed again starts at once\"),\n",
+    "old": "    \"descope\": (\"takes the unit out; \"\n                \"on a fast route the cycle closes with no release at \"\n                \"/vsdd-factory:feature, then file again\"),\n",
     "new": "    \"descope\": (\"takes the unit out of the cycle; a frame with no story of \"\n                \"its own loses nothing and runs on\"),\n",
     "tests": [
       "tests/unit/test_co_final_product_441_round.py::test_the_packet_lines_say_both_routes_and_never_runs_on"

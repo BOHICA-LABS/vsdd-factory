@@ -82,7 +82,7 @@
   {
     "id": "FPW-DESCOPE-LINE-OUT",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/packets.py",
-    "old": "    \"descope\": (\"takes the unit out; \"\n                \"on a fast route the cycle closes with no release and a \"\n                \"request filed again starts at once\"),",
+    "old": "    \"descope\": (\"takes the unit out; \"\n                \"on a fast route the cycle closes with no release at \"\n                \"/vsdd-factory:feature, then file again\"),",
     "new": "    \"descope\": \"\",",
     "tests": ["tests/unit/test_fix_persons_word.py::test_packet_lines_under_each_spec_gap_choice"],
     "why": "The descope choice's line dropped: the packet case fails on the missing line under the command."

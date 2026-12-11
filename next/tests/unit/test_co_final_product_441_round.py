@@ -130,9 +130,14 @@ def test_amend_is_refused_on_the_fast_routes_and_unrouted(tmp_path):
         assert code != 0, (route, data, err)
         spoken = _spoken(data, err)
         assert "fast_route_amend" in spoken, (route, spoken)
+        # ORCH-2307: the way out says the order that works — descope, the bare
+        # command closes the cycle with no release, then the request filed
+        # again starts (was: "descope this change, then file it again with
+        # the request corrected").
         assert ("1.0 keeps amendments out of a fast-route cycle: descope this "
-                "change, then file it again with the request corrected") in spoken, \
-            (route, spoken)
+                "change, then /vsdd-factory:feature closes the cycle with no "
+                "release, then file it again with the request corrected and "
+                "the request starts") in spoken, (route, spoken)
         record = decision_read(root, f"spec-gap.feature@{cid}")
         assert record.get("status", "open") == "open", (route, record)
         requests = _requests(root)
@@ -335,7 +340,12 @@ def test_the_packet_lines_say_both_routes_and_never_runs_on(tmp_path):
     assert "refused on a fast route" in _SPEC_GAP_LINES["amend"]
     assert "on a fast route the cycle closes with no release" in \
         _SPEC_GAP_LINES["descope"]
-    assert "starts at once" in _SPEC_GAP_LINES["descope"]
+    # ORCH-2307: the descope line says the order that works, and no longer
+    # says `at once` of a request filed before the cycle is closed (was:
+    # assert "starts at once" in _SPEC_GAP_LINES["descope"]).
+    assert "at once" not in _SPEC_GAP_LINES["descope"]
+    assert "at /vsdd-factory:feature" in _SPEC_GAP_LINES["descope"]
+    assert ", then file again" in _SPEC_GAP_LINES["descope"]
 
     root = _packet_root(tmp_path)
     _summary, packet = render(

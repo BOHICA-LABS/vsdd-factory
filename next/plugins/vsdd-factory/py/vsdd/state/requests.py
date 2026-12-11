@@ -505,7 +505,9 @@ def fast_route_amend_check(project, cycle, record, choice: str, values, note: st
     raise StoreRefused(
         "fast_route_amend",
         "1.0 keeps amendments out of a fast-route cycle: descope this "
-        "change, then file it again with the request corrected",
+        "change, then /vsdd-factory:feature closes the cycle with no "
+        "release, then file it again with the request corrected and the "
+        "request starts",
     )
 
 
