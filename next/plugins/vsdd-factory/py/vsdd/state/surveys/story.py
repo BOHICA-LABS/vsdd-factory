@@ -93,7 +93,17 @@ def survey_flush(ctx) -> None:
     the story's closure is not closed — a lock freed by hand ends the run
     as a checkpoint ends it, and only the closure tells the two apart
     (:func:`vsdd.state.checkpoint.apply_assessment` closes the closure of
-    a delivered story at the checkpoint, a release does not). The guard
+    a delivered story at the checkpoint, a release does not). Reading (c)
+    holds only where the closure's delivery record does not name another
+    clone (ORCH-2400): where the record's ``state`` is not ``merged`` the
+    record does not say who merged — its last write is a later outcome's —
+    and the base's road is kept; where it is ``merged``, the clone part of
+    the run id the record carries — the first eight characters of the
+    delivering clone's id (D33-10) — is held against this clone's own
+    (:func:`vsdd.state.claims.clone_id`), and where the two differ the
+    survey takes the checked end below; a record that names no clone —
+    no ``run``, a run id whose id carries no clone part, this clone's own
+    id unreadable — keeps the road as it is here. The guard
     reads the run records where they lie, under ``.factory/local``; the
     claim and the closure are tracked state, which the opening sync can
     have moved. The survey then ends as the
@@ -121,6 +131,7 @@ def survey_flush(ctx) -> None:
     if any(run.get("ended", "") == "" for run in own_runs):
         return
     closure = closure_read(ctx.root, ctx.cycle, "story", ctx.subject) or {}
+    own_runs = [] if _another_clones_delivery(closure, ctx.root) else own_runs
     ended_runs = [run for run in own_runs if run.get("ended", "") != ""]
     if ended_runs and closure.get("state", "") != "closed":
         return
@@ -667,3 +678,48 @@ ROWS = (
     Row("checkpoint", "flush", "story_agents", count_agents),
     Row("survey", "begin", "unrecorded_hand_commits", note_hand_commits),
 )
+
+
+def _delivery_clone(delivery) -> str:
+    """The clone part of the run id a closure's delivery record names
+    (D33-10: ``state/runs.py::_new_id`` sets the first eight characters
+    of the delivering clone's id between the minute and the suffix),
+    ``""`` where the record names no clone — no ``run``, or a run id that
+    carries no clone part (a run begun where the clone held no clone
+    record)."""
+    try:
+        parts = str(delivery.get("run", "") or "").split("-")
+    except AttributeError:
+        return ""
+    if len(parts) < 5:
+        return ""
+    return "-".join(parts[3:-1])
+
+
+def _another_clones_delivery(closure, root) -> bool:
+    """Whether the closure's delivery record names another clone: the
+    story survey's reading (c) holds only where it does not (ORCH-2400).
+    The record's ``run`` is a run id, and the clone part it carries is
+    held against the first eight characters of this clone's own id
+    (:func:`vsdd.state.claims.clone_id`); where the two differ the
+    delivery is another clone's. A record whose ``state`` is not
+    ``merged`` does not say who merged, and keeps the base's road: the
+    merge's own write is the one that leaves ``merged`` beside its run,
+    and a later outcome remembered over a record writes its own ``run``
+    beside its own state — never ``merged`` — in one mutation, so a state
+    other than ``merged`` names the last outcome, not the merge, and the
+    helper answers False there. The run records are not asked whose the
+    delivery is — a delivery can stand under a later run of the clone,
+    and the records under ``.factory/local`` are pruned — the id's clone
+    part needs none of them."""
+    from ..claims import clone_id
+
+    delivered_by = _delivery_clone(closure.get("delivery"))
+    if not delivered_by:
+        return False  # a record that names no clone keeps today's road
+    own = clone_id(root)[:8]
+    if not own:
+        return False
+    if (closure.get("delivery") or {}).get("state", "") != "merged":
+        return False  # a later outcome's write does not say who merged
+    return delivered_by != own

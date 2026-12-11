@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-472-C1-1",
+    "origin": "co-final-product-472, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_team_claims_survey.py::_run",
+    "problem": "The landed helper _run ('A real run record under the wanted id') leaves TWO run records: run_open (state/runs.py::run_open) writes a live record under its own id, and _run writes a copy under the wanted id with a lock entry for the copy alone. The first record stays live (ended '') with no lock entry, and `vsdd lock release --force` does not end it. Any reading of 'a live run of this clone' filtered by workflow and subject is then true in a world built on _run with that workflow and subject. Measured by the confirmer of co-final-product-472 on the mark 0bc964a1, in a git-archive export, through the queue: clone B given _run(ns.clone, 'r-b', workflow='story', subject=S-9.01) and then the person's release holds one live story run on the subject (run_open's id) beside the ended 'r-b'. B's survey of the story A delivered, with A's claim gone, answers exit 0 with a new run and the claim published by clone-b BOTH on the base and with the pair of reading (c) removed from story.py::survey_flush, because reading (b) fires on the leaked record. This is the world that ORCH-2400's entry and its rider name for the cure's cell ('the landed helper _run under the workflow story on the subject itself'), so a test of the cure built there passes on its break.",
+    "proposed_resolution": "For ORCH-2400's cure pass, build the corner's cell on a real survey's run and not on _run: B's first `survey story --subject S-9.01` through _real_command with B's caller marker, ended by `lock release --force` (or by _stand_clock_back plus a second survey, then a release), then B's whole sync. The confirmer's cells R-release, R-takeover, D-release and D-takeover did this and are decided by reading (c) alone (m2 exit 0 with the claim published on the base; exit 1 'story S-9.01 is delivered: nothing is started for it' with (c) removed). Then hold that test red on the cure's break. Separately, M2 may make _run end or remove run_open's own record once the copy is written, with a test that runs_list(root, live=True) names only the wanted id. Break: drop that line, and the test sees two live records.",
+    "packages": ["M2"],
+    "on_slice_path": false
+  }
+]

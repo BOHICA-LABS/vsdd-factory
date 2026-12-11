@@ -1,0 +1,68 @@
+[
+ {
+  "id": "c472-r2-delivery-reading-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py",
+  "old": "    own_runs = [] if _another_clones_delivery(closure, ctx.root) else own_runs\n",
+  "new": "    pass\n",
+  "tests": [
+   "tests/unit/test_co_final_product_472_round.py::test_cell_R_run_ended_then_another_delivers[release]"
+  ],
+  "runner": "pytest",
+  "why": "The cure of ORCH-2400, the delivery reading of the guard's third condition, taken out: the survey of a story ANOTHER clone delivered, the surveyed clone's own story run ended by hand (the cell R-release), answers exit 0 with a new run and the claim published by clone-b on the bare, where the cured guard answers the checked end — the test fails showing exit 0 with the claim held by clone-b."
+ },
+ {
+  "id": "c472-r2-every-named-clone-read-other",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py",
+  "old": "    return delivered_by != own\n",
+  "new": "    return True\n",
+  "tests": [
+   "tests/unit/test_co_final_product_472_round.py::test_cell_H_freed"
+  ],
+  "runner": "pytest",
+  "why": "The delivery reading widened to every clone's own delivery: with the record's clone part held to name another clone whatever it is, the holder of the delivered story — whose lock was freed by hand (the cell K7), whose own run the record names — is answered the checked end where the cured guard answers a new run, the record's state being the holder's own merge; the test fails showing exit 1 where the base answers a new run."
+ },
+ {
+  "id": "c472-r2-no-clone-read-other",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py",
+  "old": "        return False  # a record that names no clone keeps today's road\n",
+  "new": "        return True\n",
+  "tests": [
+   "tests/unit/test_co_final_product_472_round.py::test_cell_H_freed_no_clone_part"
+  ],
+  "runner": "pytest",
+  "why": "The (P2) clause taken out, a delivery record that names no clone read as another clone's: in the cell K9 the merged record is laid under a run id that carries no clone part, and the survey is answered the checked end where the cured guard — a record that names no clone keeps today's road — answers a new run; the test fails showing exit 1 where the base answers exit 0."
+ },
+ {
+  "id": "c472-r2-own-id-unreadable-read-other",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py",
+  "old": "    if not own:\n        return False\n",
+  "new": "    if not own:\n        return True\n",
+  "tests": [
+   "tests/unit/test_co_final_product_472_round.py::test_cell_P2_own_clone_id_unreadable"
+  ],
+  "runner": "pytest",
+  "why": "The third clause of (P2) turned, this clone's own id unreadable read as another clone's delivery: on a folder that holds no clone record the helper is called with a delivery record whose run id carries a clone part, and it answers that the delivery is another clone's where the cured guard — the record does not say whose the delivery is — answers that it is not; the test fails showing True where the helper answers False."
+ },
+ {
+  "id": "c472-r3-no-merger-named-keeps-road-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py",
+  "old": "    if (closure.get(\"delivery\") or {}).get(\"state\", \"\") != \"merged\":\n        return False  # a later outcome's write does not say who merged\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_co_final_product_472_round.py::test_cell_K12_record_does_not_say_who_merged"
+  ],
+  "runner": "pytest",
+  "why": "The third pass's reading taken out, a record whose last write is not the merge's read as one that names another clone: in the admitted world (K12) another clone's refused delivery is remembered over the holder's merged record, and the holder — its lock freed by hand — is answered the checked end where the cured guard answers a new run; the test fails showing exit 1 where the base answers a new run."
+ },
+ {
+  "id": "c472-r3-own-id-guard-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py",
+  "old": "    if not own:\n        return False\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_co_final_product_472_round.py::test_cell_P2_own_clone_id_unreadable"
+  ],
+  "runner": "pytest",
+  "why": "The own-id guard taken out, this clone's own id unreadable left to the comparison of the clone parts: on a folder that holds no clone record the helper is called with a delivery record whose run id carries a clone part and whose state is merged, as the merge's own write leaves it, and it answers that the delivery is another clone's — the empty own id differs from every clone part — where the cured guard answers that it is not; the test fails showing True where the helper answers False."
+ }
+]

@@ -1,0 +1,14 @@
+[
+ {
+  "id": "co-final-product-472-r3-C1-1",
+  "origin": "co-final-product-472-r3, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_472_round.py::test_cell_P2_own_clone_id_unreadable (the guard it holds: next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py::_another_clones_delivery, `if not own: return False`)",
+  "problem": "Caused by this pass's fix. The pass's new statement in ::_another_clones_delivery answers False for a delivery record whose `state` is not `merged`. The one cell that holds the own-id guard (the (P2) clause: this clone's own id unreadable) is test_cell_P2_own_clone_id_unreadable. It calls the helper with a record that has no `state` at all: {\"delivery\": {\"run\": \"r-20261211-0800-0123abcd-xy\"}}. For that record the new statement now answers False whether or not the own-id guard stands, so the guard can be deleted and no test notices. Measured in scratch exports, through the queue, with `    if not own:\\n        return False\\n` deleted: on the levelled mark 89d81a32 the P2 cell reads 1 failed; on the pass's mark 200cbe0f the round's whole file reads 13 passed. The table's row c472-r2-own-id-unreadable-read-other still holds (it turns the guard into `return True`; breaks tool 5 of 5 held), so the earlier confirmation stands. Only the guard's deletion is no longer seen. Not on the path of ordinary use: with team use on and no readable clone record, the opening sync refuses before survey_flush runs (co-final-product-472-r2-C1-1).",
+  "proposed_resolution": "In a later round, not in this closed pass: its ruling keeps the kept cells as they are ((N1)(5)). In next/tests/unit/test_co_final_product_472_round.py::test_cell_P2_own_clone_id_unreadable, give the direct call's delivery record `\"state\": \"merged\"` beside its run, the record the merge's own write leaves: {\"delivery\": {\"run\": \"r-20261211-0800-0123abcd-xy\", \"state\": \"merged\"}}. The own-id guard is then the only statement that answers False for it. Add one row to next/tests/unit/co_final_product_472_breaks.json: file next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py, old `    if not own:\\n        return False\\n`, new `` (the guard deleted), tests that cell. The row must be held by an assertion: with the guard gone the helper answers True, where with it the helper answers False. Measure the row on today's record first: there the deletion leaves 13 of 13 green. No product statement moves.",
+  "packages": [
+   "M2"
+  ],
+  "on_slice_path": false
+ }
+]
