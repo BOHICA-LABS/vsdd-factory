@@ -128,6 +128,15 @@ class TestSizeExamples(unittest.TestCase):
         parts["one-more.bin"] = 1
         self.assertEqual(SL.size_problems(self._sparse_plugin_with(parts)), [])
 
+    def test_a_total_over_the_ten_mb_figure_passes(self):
+        # 10 x 1024 x 1024 plus one byte: over the figure the total cap
+        # carried before the raise of 2026-12-11 under decision D42, under the
+        # raised one -- the proof that raise is real. Its break:
+        # PLUGIN_TOTAL_MAX set back to 10 * 1024 * 1024 fails here.
+        parts = self._parts_totalling(10 * 1024 * 1024)
+        parts["one-more.bin"] = 1
+        self.assertEqual(SL.size_problems(self._sparse_plugin_with(parts)), [])
+
     def test_the_spec_sentences_tie_to_the_constants(self):
         # Three statements of the cap, one number: the megabyte figure of the
         # L-SIZE row and of repo-layout's size bullet equals PLUGIN_TOTAL_MAX

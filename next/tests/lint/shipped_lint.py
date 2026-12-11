@@ -975,7 +975,7 @@ def gates_table_problems(plugin: Path) -> list:
 #: ``rewrite/spec/packaging/repo-layout.md`` state the same figures; the tie
 #: test of ``TestSizeExamples`` holds each sentence to its constant, so the
 #: three statements of the cap carry one number.
-PLUGIN_TOTAL_MAX = 10 * 1024 * 1024
+PLUGIN_TOTAL_MAX = 12 * 1024 * 1024
 PLUGIN_FILE_MAX = 256 * 1024
 
 

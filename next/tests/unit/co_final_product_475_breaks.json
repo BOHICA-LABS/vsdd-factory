@@ -1,0 +1,13 @@
+[
+ {
+  "id": "total-cap-back-to-ten",
+  "file": "next/tests/lint/shipped_lint.py",
+  "old": "PLUGIN_TOTAL_MAX = 12 * 1024 * 1024",
+  "new": "PLUGIN_TOTAL_MAX = 10 * 1024 * 1024",
+  "tests": [
+   "tests/lint/test_lint_tree.py::TestSizeExamples::test_a_total_over_the_ten_mb_figure_passes",
+   "tests/lint/test_lint_tree.py::TestSizeExamples::test_the_spec_sentences_tie_to_the_constants"
+  ],
+  "why": "The total cap carried back to its figure before the raise of 2026-12-11 (decision D42, ORCH-2426): the proof-of-raise test, which puts a 10 x 1024 x 1024 plus one byte tree under the default cap, reports 'over the 10485760-byte cap' again, and the tie test finds the L-SIZE row and the repo-layout size bullet at 12 MB standing against a 10 MB constant. The real tree reads green at the ten figure (10,477,685 bytes, 8,075 under 10,485,760) and is turned red by no row of this table."
+ }
+]

@@ -70,7 +70,7 @@ Rules for the plugin directory, each enforced by a lint test ([[table:lint-check
   `${XDG_CACHE_HOME:-~/.cache}/vsdd-factory/pycache` (the launcher sets `PYTHONPYCACHEPREFIX`). Nothing prunes that
   tree: the bytecode of a version no longer installed stays behind, and no doctor row sweeps it — a stated limit
   of 1.0 (ORCH-19).
-- Total size at most 10 MB (10 × 1024 × 1024 bytes; the icon counts in the total) and no single file over 256 KB
+- Total size at most 12 MB (12 × 1024 × 1024 bytes; the icon counts in the total) and no single file over 256 KB
   (256 × 1024 bytes) except the icon. The old plugin directory was 102 MB.
 
 The Python layout (`py/launch.sh`, `py/hook.py`, `py/vsdd/`) is the packaging design's proposal for a part the

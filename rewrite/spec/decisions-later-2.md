@@ -168,7 +168,10 @@ changes" records what the other answer would have changed. A file that comes fro
   (a). The total cap is 10 MB (10 x 1024 x 1024 bytes), one named constant in the lint's own file with the two
   spec sentences tied to it by a test (the round `fix-size-cap`, built and confirmed on 2026-11-29 and landed
   first); the cap of 256 KB a file stands. Should the finished plugin need more than 10 MB, the constant is
-  raised again under this decision, and you are told the new figure when it is.
+  raised again under this decision, and you are told the new figure when it is. Raised again on 2026-12-11: the
+  constant was set to 12 MB (12 x 1024 x 1024 bytes) under this decision, when the plugin stood at 10,477,685
+  bytes on the stack's top and the next sealed unit took it over 10 MB, and the owner was told the new figure
+  (USER row 215 of the record).
 - **What the answer changes.** (b) would have had the tool shipped compressed or stripped, a change of how the
   plugin runs. (c) would have replaced one total by a table of caps by kind of file.
 - **Why.** The cap was set against what the old plugin had become, 102 MB of shipped files; 10 MB still stops
