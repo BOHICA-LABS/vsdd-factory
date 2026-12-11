@@ -1,0 +1,32 @@
+[
+  {
+    "id": "co-final-product-355-C2-1",
+    "origin": "co-final-product-355, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_fix_session_link_attribution.py",
+    "problem": "A STOP for the orchestrating session (launch notes (b): a landed assertion removed), caused by this pass. The file is outside co-final-product-355's lines: wave-3/paths.txt gives it to fix-session-link-attribution (own), and co-final-product-375 holds a hunk line in it for its third pass. The pass deleted the landed row BESIDE_PASS_ROWS[trailer-a-key-that-only-begins-alike] of ::test_the_forms_outside_the_ruling_pass. That row asserted code 0, and no session code, for `git commit --allow-empty -m x --trailer \"Claude-Sessions: 3\"`. In its place the pass added ::test_a_trailer_key_whose_leading_parts_spell_the_tool_is_refused, which asserts code 10 and ai_attribution_trailer. The account reports the change. The ruling on USER row 127 refuses a key that is an AI's name used as the first part of a hyphenated key, which makes the pinned pass wrong, so the notes' exception (the entry says the assertion is wrong) may hold. Measured: on the mark the command answers 10 bash-git/ai_attribution_trailer for both callers; on the base it answers 0. Git 2.43.0 writes the line as typed. A behavioural break of the leading-parts match turns the new test red.",
+    "proposed_resolution": "No product or test change from the confirmer. The orchestrating session rules one of two ways: (a) add the line `co-final-product-355  hunk next/tests/hooks/test_fix_session_link_attribution.py` to wave-3/paths.txt and order the join with co-final-product-375's hunk in the same file; or (b) rule the removal a stop, and have the file's holder take the change.",
+    "packages": ["H2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-355-C2-2",
+    "origin": "co-final-product-355, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/fix_commit_trailer_spellings_breaks.json",
+    "problem": "Caused by this pass: a break row that is red because the rule crashes, not because of the behaviour its why names. The `new` of row orch-1744-the-leading-hyphen-parts-of-a-key-pass drops the line `folded = token.lower().replace(\"-\", \" \").strip(\" \")` together with the return. The break therefore raises NameError in ::_key_names_the_ai, and every trailer call answers bash-git/rule_error. Measured in a scratch export of the last mark through the queue: 56 of 56 of the row's test cases fail, the pass rows among them. A behavioural twin keeps the folded line and replaces the return with `return folded in _KEY_NAMES`. It fails 15 and passes 42, with no rule_error. The failures are the six first-of-a-hyphenated-key rows and the hyphenated blank row, each for both callers, and test_fix_session_link_attribution.py::test_a_trailer_key_whose_leading_parts_spell_the_tool_is_refused. So the test does guard the part, but the row proves nothing.",
+    "proposed_resolution": "In next/tests/hooks/fix_commit_trailer_spellings_breaks.json, set the `new` of orch-1744-the-leading-hyphen-parts-of-a-key-pass to '    folded = token.lower().replace(\"-\", \" \").strip(\" \")\\n    return folded in _KEY_NAMES\\n' and keep its old, id, why and tests. Run the table whole with the breaks tool, and see that the row fails its test with no rule_error.",
+    "packages": ["H2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-355-C2-3",
+    "origin": "co-final-product-355, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+    "problem": "Open list for H2: the commit rule's binding of option values beside the cure of co-final-product-354-r2-C1-1. Both cases are measured equal on base 7aa4b8b7 and mark 66ddd955, both callers, through the real hook; neither is caused by this pass. (a) `git commit --allow-empty --fil <file>`, the file holding 'Fix the parser\\n\\nCo-authored-by: Claude <c@example.com>', answers 0 with no word on base and mark. Git 2.43.0 reads --fil as --file and writes 'Co-authored-by: Claude <c@example.com>'. The same command with `--file` answers 10 ai_attribution_coauthor. The message-file reading takes -F and --file whole; the measured _FILE_OPTION_BEGINNINGS is read by the trailer walk alone. (b) `git commit --allow-empty -t --trailer --trailer \"Co-authored-by: Claude <c@example.com>\"`, with a template file named --trailer present, answers 0 with no word on base and mark. Git writes the co-author line. The walk, like hooks/gitcmd.py's free-text parse, consumes the values of the message, file and trailer options alone. Behind -t/--template, -c/-C, --author, --date, --fixup, --squash, --cleanup or --pathspec-from-file, a --trailer binds the wrong word. (c) For case (b), the rule page's new clause 'each value bound to its own word by git's own parse of the call' says more than the code does.",
+    "proposed_resolution": "Change of approach: one walk over the verb's whole option table, measured against git 2.43.0 (every value-taking option and its unambiguous beginnings), shared by the --trailer binding in ::_trailer_words_of and the -F/--file reading. Because hooks/gitcmd.py is a stop file, the orchestrating session rules where that walk lives. Until then, name (a) and (b) as limits of 1.0 on rewrite/spec/topics/bash-git-limit.md. Narrow the rule page's clause to 'by git's own parse of the message, file and trailer options and their beginnings'. Run spec_lint.",
+    "packages": ["H2"],
+    "on_slice_path": false
+  }
+]

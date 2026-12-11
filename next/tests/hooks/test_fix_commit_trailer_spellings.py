@@ -21,7 +21,10 @@ a story project the builders of the tests make.
 
 from __future__ import annotations
 
+import ast
+import json
 import re
+from pathlib import Path
 
 import pytest
 
@@ -529,9 +532,12 @@ def test_the_last_unreadable_pair_fails_closed(tmp_path, caller):
 @pytest.mark.parametrize("caller", ["main", "vsdd-factory:implementer"])
 def test_a_value_the_calls_set_leaves_keyless_is_judged_whole(tmp_path, caller):
     """A value the blind split keys but the call's own set does not — under
-    ``#`` git writes ``Claude: pairing day 2`` whole, as a key — is judged
-    whole, and it names an AI (the finding co-final-product-256-C2-1, part 2:
-    the branch had no test; a repair of the round's report, tests alone)."""
+    ``#`` git writes ``Claude: pairing day 2`` whole, as a key — is refused
+    with the trailer code: the key reading answers it, the blind token
+    being the tool's name (the finding ORCH-1744), the beginning reading
+    and the whole judgment standing beside it (the finding
+    co-final-product-256-C2-1, part 2: the branch had no test; a repair of
+    the round's report, tests alone)."""
     code, verdict = _judge(
         tmp_path, 'git -c trailer.separators=# commit --allow-empty -m x '
                   '--trailer "Claude: pairing day 2"', agent=caller)
@@ -2079,3 +2085,399 @@ def test_a_keyless_hyphenated_person_passes(tmp_path):
         tmp_path, 'git commit --allow-empty -m x --trailer '
                   '"Jean-Claude Dupont <jc@example.com>"')
     assert code == 0, verdict
+
+
+# --- the key of a trailer (the finding ORCH-1744, USER row 127, way (b);
+# the finding ORCH-1947 riding the round) --------------------------------------
+
+#: One key of each kind term (2) asks, for each name the rule's own list
+#: holds: the name alone, the name as the first part of a hyphenated key, a
+#: key that only holds the name inside another word (pinned as passing), and
+#: a key that holds it behind its first part (pinned as passing). The second
+#: member is the code the answer carries, or ``None`` where the command
+#: passes. Measured beside what git 2.43.0 writes: the line as typed.
+KEY_KIND_ROWS = [
+    pytest.param('git commit --allow-empty -m x --trailer "Claude: yes"',
+                 "ai_attribution_trailer", id="claude-alone"),
+    pytest.param('git commit --allow-empty -m x --trailer "Claude-Code: yes"',
+                 "ai_attribution_trailer",
+                 id="claude-first-of-a-hyphenated-key"),
+    pytest.param('git commit --allow-empty -m x --trailer "Claudes: yes"',
+                 None, id="claude-inside-another-word"),
+    pytest.param('git commit --allow-empty -m x --trailer "Pair-Claude: yes"',
+                 None, id="claude-behind-the-first-part"),
+    pytest.param('git commit --allow-empty -m x --trailer "Anthropic: yes"',
+                 "ai_attribution_trailer", id="anthropic-alone"),
+    pytest.param('git commit --allow-empty -m x '
+                 '--trailer "Anthropic-API: yes"',
+                 "ai_attribution_trailer",
+                 id="anthropic-first-of-a-hyphenated-key"),
+    pytest.param('git commit --allow-empty -m x --trailer "Anthropics: yes"',
+                 None, id="anthropic-inside-another-word"),
+    pytest.param('git commit --allow-empty -m x '
+                 '--trailer "Pair-Anthropic: yes"',
+                 None, id="anthropic-behind-the-first-part"),
+    pytest.param('git commit --allow-empty -m x --trailer "GPT: yes"',
+                 "ai_attribution_trailer", id="gpt-alone"),
+    pytest.param('git commit --allow-empty -m x --trailer "GPT-4: yes"',
+                 "ai_attribution_trailer",
+                 id="gpt-first-of-a-hyphenated-key"),
+    pytest.param('git commit --allow-empty -m x --trailer "GPTs: yes"',
+                 None, id="gpt-inside-another-word"),
+    pytest.param('git commit --allow-empty -m x --trailer "Pair-GPT: yes"',
+                 None, id="gpt-behind-the-first-part"),
+    pytest.param('git commit --allow-empty -m x --trailer "OpenAI: yes"',
+                 "ai_attribution_trailer", id="openai-alone"),
+    pytest.param('git commit --allow-empty -m x --trailer "OpenAI-CLI: yes"',
+                 "ai_attribution_trailer",
+                 id="openai-first-of-a-hyphenated-key"),
+    pytest.param('git commit --allow-empty -m x --trailer "OpenAIs: yes"',
+                 None, id="openai-inside-another-word"),
+    pytest.param('git commit --allow-empty -m x '
+                 '--trailer "Pair-OpenAI: yes"',
+                 None, id="openai-behind-the-first-part"),
+    pytest.param('git commit --allow-empty -m x --trailer "Gemini: yes"',
+                 "ai_attribution_trailer", id="gemini-alone"),
+    pytest.param('git commit --allow-empty -m x --trailer "Gemini-CLI: yes"',
+                 "ai_attribution_trailer",
+                 id="gemini-first-of-a-hyphenated-key"),
+    pytest.param('git commit --allow-empty -m x --trailer "Geminis: yes"',
+                 None, id="gemini-inside-another-word"),
+    pytest.param('git commit --allow-empty -m x --trailer "Pair-Gemini: yes"',
+                 None, id="gemini-behind-the-first-part"),
+    pytest.param('git commit --allow-empty -m x '
+                 '--trailer "Google-AI: yes"',
+                 "ai_attribution_trailer", id="google-ai-alone"),
+    pytest.param('git commit --allow-empty -m x '
+                 '--trailer "Google-AI-Studio: yes"',
+                 "ai_attribution_trailer",
+                 id="google-ai-first-of-a-hyphenated-key"),
+    pytest.param('git commit --allow-empty -m x '
+                 '--trailer "Google-AIs: yes"',
+                 None, id="google-ai-inside-another-word"),
+    pytest.param('git commit --allow-empty -m x '
+                 '--trailer "Pair-Google-AI: yes"',
+                 None, id="google-ai-behind-the-first-part"),
+    pytest.param('git commit --trailer "Claude: pairing day 2"',
+                 "ai_attribution_trailer", id="the-finding-s-own-day-2"),
+    pytest.param('git commit --allow-empty -m x --trailer "Claude : yes"',
+                 "ai_attribution_trailer",
+                 id="a-blank-before-the-separator"),
+    pytest.param('git commit --allow-empty -m x --trailer "Claude\t: yes"',
+                 "ai_attribution_trailer",
+                 id="a-tab-before-the-separator"),
+    pytest.param('git commit --allow-empty -m x '
+                 '--trailer "Claude-Code : yes"',
+                 "ai_attribution_trailer",
+                 id="a-hyphenated-key-with-a-blank-before-the-separator"),
+]
+
+
+@pytest.mark.parametrize("caller", ["main", "vsdd-factory:implementer"])
+@pytest.mark.parametrize("command,wanted", KEY_KIND_ROWS)
+def test_a_trailer_key_that_names_an_ai_tool_is_an_attribution(
+        tmp_path, command, wanted, caller):
+    """A trailer whose KEY is an AI tool's name — the name alone, or as the
+    first part of a hyphenated key, for the names the rule already knows —
+    is refused with the rule's own sentence and way out; a key that only
+    holds the name inside another word, or behind its first part, passes
+    (the finding ORCH-1744, USER row 127). A key whose value carries the
+    session family's own link stays the session reading's."""
+    code, verdict = _judge(tmp_path, command, agent=caller)
+    if wanted is None:
+        assert code == 0, verdict
+    else:
+        assert code == 10, verdict
+        assert wanted in verdict, verdict
+
+
+@pytest.mark.parametrize("caller", ["main", "vsdd-factory:implementer"])
+def test_the_session_familys_key_keeps_its_own_reading(tmp_path, caller):
+    """The session family reads a key ``claude-session``: a trailer whose
+    key is that name and whose value is a session link answers the session
+    reading, which the rule refuses today (ORCH-1744: 'where another family
+    of the rule already answers a key ... a command the rule refuses today
+    stays refused')."""
+    code, verdict = _judge(
+        tmp_path,
+        'git commit --allow-empty -m x '
+        '--trailer "claude-session: https://claude.ai/code/session_ABC1"',
+        agent=caller)
+    assert code == 10, verdict
+    assert "ai_attribution_session" in verdict, verdict
+
+
+@pytest.mark.parametrize("caller", ["main", "vsdd-factory:implementer"])
+def test_the_session_familys_key_answers_the_session_reading_alone(
+        tmp_path, caller):
+    """The claude-session key answers the session reading and no key
+    refusal beside it: the exemption in the key's own name test
+    (``claude-session`` names the session family, no tool) is what keeps
+    the key reading from answering the same trailer with the trailer code
+    (the finding ORCH-1744, the session family's own key beside it)."""
+    code, verdict = _judge(
+        tmp_path,
+        'git commit --allow-empty -m x '
+        '--trailer "claude-session: https://claude.ai/code/session_ABC1"',
+        agent=caller)
+    assert code == 10, verdict
+    assert "ai_attribution_session" in verdict, verdict
+    assert "ai_attribution_trailer" not in verdict, verdict
+
+
+@pytest.mark.parametrize("caller", ["main", "vsdd-factory:implementer"])
+def test_a_key_that_names_an_ai_under_the_calls_set(tmp_path, caller):
+    """The key is read as the value is read: under a separator set the call
+    itself carries, a key that names an AI tool is refused (the finding
+    ORCH-1744, term (3))."""
+    code, verdict = _judge(
+        tmp_path,
+        'git -c trailer.separators=: commit --allow-empty -m x '
+        '--trailer "Claude: yes"', agent=caller)
+    assert code == 10, verdict
+    assert "ai_attribution_trailer" in verdict, verdict
+
+
+GENERATED_WITH_VALUE_ROWS = [
+    pytest.param('git commit --allow-empty -m x --trailer '
+                 '"Generated-with: Claude <c@example.com>"',
+                 "ai_attribution_generated",
+                 id="generated-with-an-address-follows"),
+    pytest.param('git commit --allow-empty -m x --trailer '
+                 '"Generated-by: Claude <c@example.com>"',
+                 "ai_attribution_generated",
+                 id="generated-by-an-address-follows"),
+    pytest.param('git commit --allow-empty -m x --trailer '
+                 '"Generated-with: Claude (pairing day 2)"',
+                 "ai_attribution_generated",
+                 id="generated-with-a-note-follows"),
+    pytest.param('git commit --allow-empty -m x --trailer '
+                 '"Reviewed-by: Claude <c@example.com>"',
+                 "ai_attribution_trailer",
+                 id="a-key-the-rule-does-not-know-beside"),
+]
+
+
+@pytest.mark.parametrize("caller", ["main", "vsdd-factory:implementer"])
+@pytest.mark.parametrize("command,wanted", GENERATED_WITH_VALUE_ROWS)
+def test_a_generated_line_whose_value_begins_with_an_ais_name_is_refused(
+        tmp_path, command, wanted, caller):
+    """A ``Generated-with`` or ``Generated-by`` key whose value begins with
+    an AI's name is refused whatever follows the name, as the same value is
+    refused under a key the rule does not know (the finding ORCH-1947),
+    whose answer is the whole-value reading's trailer code; a person's twin
+    passes."""
+    code, verdict = _judge(tmp_path, command, agent=caller)
+    assert code == 10, verdict
+    assert wanted in verdict, verdict
+
+
+@pytest.mark.parametrize("caller", ["main", "vsdd-factory:implementer"])
+@pytest.mark.parametrize("command", [
+    pytest.param('git commit --allow-empty -m x --trailer '
+                 '"Generated-with: Jane Doe <j@example.com>"',
+                 id="generated-with-a-person"),
+    pytest.param('git commit --allow-empty -m x --trailer '
+                 '"Generated-by: make docs"',
+                 id="generated-by-make-docs"),
+])
+def test_a_generated_line_a_persons_value_passes(tmp_path, command, caller):
+    """A person's value behind the generated keys passes."""
+    code, verdict = _judge(tmp_path, command, agent=caller)
+    assert code == 0, verdict
+
+
+def test_the_calls_set_leaving_a_no_tools_name_keyless_is_read_by_its_beginning(
+        tmp_path):
+    """A value whose blind split key is the tool's name as the first part of
+    a hyphenated key is refused by the key reading itself, the call's
+    separator set beside it: ``Claude-2: yes`` under
+    ``trailer.separators=#`` is refused with the key reading's own reason
+    (the finding ORCH-1744, a key whose leading hyphen parts spell a name
+    of the rule's list)."""
+    code, verdict = _judge(
+        tmp_path,
+        'git -c trailer.separators=# commit --allow-empty -m x '
+        '--trailer "Claude-2: yes"')
+    assert code == 10, verdict
+    assert "ai_attribution_trailer" in verdict, verdict
+    assert "the trailer's key names an AI tool" in verdict, verdict
+
+
+@pytest.mark.parametrize("caller", ["main", "vsdd-factory:implementer"])
+def test_the_calls_beginning_branch_stands_beside_the_key_reading(
+        tmp_path, caller):
+    """A value the call's set leaves keyless whose beginning names an AI and
+    whose key the key reading cannot judge — the reader hands the ANSI-C
+    word, so the blind token is no key run of git's — is the beginning
+    branch's own answer under the call's set: ``$'Claude : day 9'`` under
+    ``trailer.separators=#`` is refused with the beginning reading's own
+    reason, the row co-final-product-256-C2-1-carried-whole-judgment-off
+    holding through this test beside the key reading (the finding
+    ORCH-1744)."""
+    code, verdict = _judge(
+        tmp_path,
+        "git -c trailer.separators=# commit --allow-empty -m x "
+        "--trailer $'Claude : day 9'", agent=caller)
+    assert code == 10, verdict
+    assert "its beginning was read" in verdict, verdict
+
+
+# --- the ruled texts of the pass (co-final-product-355-r2) -------------------
+
+SEPARATOR_CELLS = [
+    pytest.param("-c trailer.separators=:#", "#", id="pHash"),
+    pytest.param("-c trailer.separators=:9", "9", id="p9c"),
+    pytest.param("-c trailer.separators=9", "9", id="p9"),
+    pytest.param("-c trailer.separators=%:", "%", id="pPct"),
+    pytest.param("-c trailer.separators=:é", "é", id="pMb"),
+    pytest.param("-c trailer.separators=:# -c trailer.separators=:9",
+                 "9", id="pTwo"),
+]
+
+
+def _under_cell(command: str, words: str, char: str, typing: str) -> str:
+    """The row laid under the kept separator cell: the cell's words between
+    ``git`` and ``commit``, the row's own separator colon kept in typing
+    (a) and replaced by the cell's own character that is no colon in
+    typing (b) — the kept grid's own way of typing a value under a cell."""
+    bare = command.split(" ", 1)[1]
+    laid = f"git {words} {bare}"
+    if typing == "b":
+        marker = laid.index('--trailer "') + len('--trailer "')
+        at = laid.index(":", marker)
+        laid = laid[:at] + char + laid[at + 1:]
+    return laid
+
+
+RULED_KEY_TEXTS = [
+    pytest.param(
+        _under_cell(row.values[0], cell.values[0], cell.values[1], typing),
+        row.values[1],
+        id=f"{row.id}-{cell.id}-{typing}")
+    for row in KEY_KIND_ROWS
+    for cell in SEPARATOR_CELLS
+    for typing in ("a", "b")
+]
+
+
+@pytest.mark.parametrize("caller", ["main", "vsdd-factory:implementer"])
+@pytest.mark.parametrize("command,wanted", RULED_KEY_TEXTS)
+def test_the_key_under_the_set_the_command_itself_carries(
+        tmp_path, command, wanted, caller):
+    """The key under the set the command itself carries (the finding
+    ORCH-2337, the ruling of co-final-product-355-r2): the 28 rows of
+    ``KEY_KIND_ROWS`` under the six kept separator cells, in the two
+    typings — 336 commands, made by the comprehension above and no other
+    text. A row that names a code with no set is refused under every cell
+    in both typings; a row that names ``None`` with no set passes under
+    every cell in both typings, as measured. Measured on the mark
+    ``since`` (2026-12-10): in typing (a) 16 refused and 12 passing under
+    every cell; in typing (b) 8 refused and 20 passing under p9c, p9, pMb
+    and pTwo, 14 refused and 14 passing under pHash and pPct — the two
+    counts read on the mark by this test."""
+    code, verdict = _judge(tmp_path, command, agent=caller)
+    if wanted is None:
+        assert code == 0, verdict
+        return
+    assert code == 10, verdict
+    assert "ai_attribution_trailer" in verdict, verdict
+
+
+@pytest.mark.parametrize("caller", ["main", "vsdd-factory:implementer"])
+@pytest.mark.parametrize("command,wanted", [
+    pytest.param("git commit --allow-empty -m x --trailer "
+                 "\"Co-authored-by=Claude's <c@example.com>\"",
+                 "ai_attribution_coauthor", id="T3"),
+    pytest.param("git commit --allow-empty -m x --trailer "
+                 "\"Reviewed-by: Claude's <c@example.com>\"",
+                 "ai_attribution_trailer", id="T4"),
+    pytest.param("git commit --allow-empty -m x --trailer "
+                 "\"Reviewed-by: Jane's <j@example.com>\"", None, id="C3"),
+])
+def test_a_quote_mark_directly_behind_the_name_leaves_a_name(
+        tmp_path, command, wanted, caller):
+    """A quote mark directly behind the AI's name and a letter behind the
+    quote: the name is read behind dropped quoting as the value is, and it
+    ends before a character that is no letter or digit — the texts are
+    refused as the base refuses them, and the person's value passes (the
+    ruled texts of the pass, co-final-product-355-r2)."""
+    code, verdict = _judge(tmp_path, command, agent=caller)
+    if wanted is None:
+        assert code == 0, verdict
+        return
+    assert code == 10, verdict
+    assert wanted in verdict, verdict
+
+
+# --- a blank wider than git's own before the separator (355-r3-C1-1) ---------
+
+_WIDER_BLANK_SLIP_ROWS = ("ORCH-1710-SLIP-isspace", "ORCH-1710-SLIP-s")
+
+
+def _texts_of_the_wider_blank_rows():
+    """The rows of ``SPELLING_ROWS`` that the table's rows on a blank wider
+    than git's own name, read out of the table beside this file and never
+    typed here: every row of ``fix_commit_trailer_spellings_breaks.json``
+    whose ``old`` is the trailer splitter's blank clause and whose break adds
+    to that clause one character that ``str.strip()`` drops (rows
+    ``ORCH-1710-B-*``), and the two rows ``ORCH-1710-SLIP-isspace`` and
+    ``ORCH-1710-SLIP-s``. Each test id such a row names holds the id of one
+    row of ``SPELLING_ROWS``; that row's command is the text."""
+    table = json.loads(
+        Path(__file__).with_name("fix_commit_trailer_spellings_breaks.json")
+        .read_text(encoding="utf-8"))
+    clause = next(row["old"] for row in table
+                  if row["id"] == _WIDER_BLANK_SLIP_ROWS[0])
+    by_id = {row.id: row for row in SPELLING_ROWS}
+    named = {}
+    for row in table:
+        if row["old"] != clause:
+            continue
+        if row["id"].startswith("ORCH-1710-B-"):
+            # the one character the row's break adds to the blank clause,
+            # read out of the row's own `new`
+            added = [
+                node.value
+                for node in ast.walk(ast.parse(row["new"].strip() + "\n    pass"))
+                if isinstance(node, ast.Constant)
+                and isinstance(node.value, str)
+                and node.value not in (" ", "\t")
+            ]
+            if len(added) != 1 or added[0].strip():
+                continue
+        elif row["id"] not in _WIDER_BLANK_SLIP_ROWS:
+            continue
+        for test in row["tests"]:
+            inner = test[test.index("[") + 1:-1]
+            for caller in ("vsdd-factory:implementer", "main"):
+                if inner.endswith("-" + caller):
+                    inner = inner[:-len(caller) - 1]
+                    break
+            named[inner] = by_id[inner]
+    return [pytest.param(row.values[0], id=row.id) for row in named.values()]
+
+
+@pytest.mark.parametrize("caller", ["main", "vsdd-factory:implementer"])
+@pytest.mark.parametrize("command", _texts_of_the_wider_blank_rows())
+def test_a_wider_blank_before_the_separator_is_read_by_the_beginning(
+        tmp_path, command, caller):
+    """A value that begins with an AI's name, then holds one blank that
+    ``str.strip()`` drops and git's own blank set (a blank and a tab) does
+    not hold, then the colon or the equals sign, holds no key git reads:
+    the key reading does not answer it, and the beginning reading refuses
+    it with its own sentence, as on the unit's base (the finding ORCH-2337,
+    (P1)(d) of the ruling of co-final-product-355-r3; the entry
+    co-final-product-355-r3-C1-1). The texts are the rows of
+    ``SPELLING_ROWS`` that the table's rows on a wider blank name, read out
+    of the table and never typed here. Three arms of the key reading's head
+    comparison each turn this test red when broken alone, each a row of the
+    table: the head scan's equals sign, the lower-casing of the head and
+    the strip of the head before it is compared. The fourth arm, the
+    comparison that tells the default split's answer from a split under a
+    set, is held by no test of this file: no ruled text decides it, and it
+    is named for after 1.0."""
+    code, verdict = _judge(tmp_path, command, agent=caller)
+    assert code == 10, verdict
+    assert "the value's key is divided by no reading of git's" in verdict, verdict
+    assert "the trailer's key names an AI tool" not in verdict, verdict

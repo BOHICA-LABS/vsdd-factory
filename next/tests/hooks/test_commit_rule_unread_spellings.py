@@ -20,6 +20,8 @@ real git of the differential writes in a scratch repository of its own.
 
 from __future__ import annotations
 
+import ast
+import itertools
 import re
 import subprocess
 
@@ -30,6 +32,8 @@ from tests.hooks.test_fix_commit_trailer_spellings import (
     _git_trailer_message,
     _judge,
 )
+from vsdd.hooks import gitcmd, shell
+from vsdd.rules import bash_git as _bash_git_module
 from vsdd.rules.bash_git import _ansi_c_decode
 
 _PERSON = "Jane Doe <jane@example.com>"
@@ -128,10 +132,12 @@ def test_a_value_the_calls_set_leaves_keyless_is_read_by_its_beginning(
     """A value the blind split keys and the call's own separator set leaves
     keyless — git writes it whole, as a key — is read by its beginning, as
     the colon form reads a ``Co-authored-by:`` value, no longer by the whole
-    judgment: the two-word key and the sentence pass, the value that begins
-    with an AI's name is refused with the trailer code, and the ANSI-C twin
-    of a value the call's set keys answers with the co-author code (the
-    finding co-final-product-256-C2-1, part 1)."""
+    judgment: the two-word key and the sentence pass, the ANSI-C twin of a
+    value the call's set keys answers with the co-author code, and the
+    value that begins with an AI's name is refused with the trailer code —
+    by the key reading where the blind token is a tool's name
+    (``Claude: pairing day 2``, the finding ORCH-1744) and by the beginning
+    reading beside it (the finding co-final-product-256-C2-1, part 1)."""
     code, verdict = _judge(tmp_path, command, agent=caller)
     if answer == "pass":
         assert code == 0, verdict
@@ -183,6 +189,42 @@ def test_an_unreadable_set_judges_the_trailer_whole(tmp_path, command, caller):
     code, verdict = _judge(tmp_path, command, agent=caller)
     assert code == 10, verdict
     assert "ai_attribution_trailer" in verdict, verdict
+
+
+@pytest.mark.parametrize("caller", ["main", "vsdd-factory:implementer"])
+def test_the_calls_set_leaving_it_keyless_is_read_by_its_beginning(
+        tmp_path, caller):
+    """A value whose blind split key is the tool's name as the first part of
+    a hyphenated key is refused by the key reading itself, the call's
+    separator set beside it: ``Claude-2: yes`` under
+    ``trailer.separators=9`` is refused with the key reading's own reason
+    (the finding ORCH-1744, a key whose leading hyphen parts spell a name
+    of the rule's list)."""
+    code, verdict = _judge(
+        tmp_path,
+        'git -c trailer.separators=9 commit --allow-empty -m x '
+        '--trailer "Claude-2: yes"', agent=caller)
+    assert code == 10, verdict
+    assert "ai_attribution_trailer" in verdict, verdict
+    assert "the trailer's key names an AI tool" in verdict, verdict
+
+
+@pytest.mark.parametrize("caller", ["main", "vsdd-factory:implementer"])
+def test_the_beginning_branch_stands_beside_the_key_reading(
+        tmp_path, caller):
+    """A value the call's set leaves keyless whose beginning names an AI and
+    whose key the key reading cannot judge — the reader hands the ANSI-C
+    word, so the blind token is no key run of git's — is the beginning
+    branch's own answer under the call's set: ``$'Claude : day 9'`` under
+    ``trailer.separators=9`` is refused with the beginning reading's own
+    reason, the row co-final-product-256-C2-1-carried-branch-off holding
+    through this test beside the key reading (the finding ORCH-1744)."""
+    code, verdict = _judge(
+        tmp_path,
+        "git -c trailer.separators=9 commit --allow-empty -m x "
+        "--trailer $'Claude : day 9'", agent=caller)
+    assert code == 10, verdict
+    assert "its beginning was read" in verdict, verdict
 
 
 @pytest.mark.parametrize("caller", ["main", "vsdd-factory:implementer"])
@@ -1336,3 +1378,857 @@ def test_the_differential_holds_the_calls_sets_own_shapes(
     if expected:
         assert code == 10, (name, separators, message, verdict)
         assert "ai_attribution" in verdict, (name, separators, message, verdict)
+
+
+# --- the one walk (the finding co-final-product-354-r2-C1-1): every
+# --trailer value judged in its own word; each command beside what git
+# 2.43.0 writes for it in a scratch repository -------------------------------
+
+BOUND_WORDS_ROWS = [
+    pytest.param('git commit --allow-empty '
+                 '--trailer="$(echo Signed-off-by=Jane)" '
+                 '--trailer "$(echo Co-authored-by=Claude)" -m x',
+                 "ai_attribution_coauthor",
+                 id="attached-whole-substitution-first"),
+    pytest.param('git commit --allow-empty '
+                 '--trailer="$(echo Signed-off-by: Jane)" '
+                 '--trailer "Co-authored-by: $(echo Claude)" -m x',
+                 "ai_attribution_coauthor",
+                 id="attached-then-half-substituted"),
+    pytest.param('git commit --allow-empty '
+                 '--trailer="$(echo Signed-off-by: Jane)" '
+                 '--trail "Co-authored-by: $(echo Claude)" -m x',
+                 "ai_attribution_coauthor",
+                 id="attached-then-abbreviated"),
+    pytest.param('git commit --allow-empty -m x '
+                 '--trailer="$(echo Co-authored-by=Claude)"',
+                 "ai_attribution_coauthor", id="attached-alone"),
+    pytest.param('git commit --allow-empty -m x '
+                 '--trailer="$(echo Co-authored-by: Claude)"',
+                 "ai_attribution_coauthor", id="attached-alone-colon"),
+    pytest.param('git commit --allow-empty '
+                 '--trailer "Co-authored-by: $(echo Jane)" '
+                 '--trailer="$(echo Co-authored-by=Claude)" -m x',
+                 "ai_attribution_coauthor", id="separate-then-attached"),
+    pytest.param('git commit --allow-empty -qm --trailer --trailer '
+                 '"$(echo Co-authored-by=Claude)"',
+                 "ai_attribution_coauthor", id="bundle-then-two-trailers"),
+]
+
+
+@pytest.mark.parametrize("caller", ["main", "vsdd-factory:implementer"])
+@pytest.mark.parametrize("command,code_word", BOUND_WORDS_ROWS)
+def test_every_trailer_value_is_judged_in_its_own_word(
+        tmp_path, command, code_word, caller):
+    """Every ``--trailer`` value git receives is judged in its own word: an
+    attached value whose whole word is a substitution bound as any other, a
+    value behind a short bundle's option-name word bound where git binds
+    its own, and each later value in the word before no other's (the
+    finding co-final-product-354-r2-C1-1). Measured against git 2.43.0
+    writing the co-author line for each command."""
+    code, verdict = _judge(tmp_path, command, agent=caller)
+    assert code == 10, verdict
+    assert code_word in verdict, verdict
+
+
+@pytest.mark.parametrize("caller", ["main", "vsdd-factory:implementer"])
+def test_a_persons_attached_whole_substitution_passes(tmp_path, caller):
+    """A person's attached value whose whole word is a substitution passes:
+    the one walk binds it and its word reads as a person's."""
+    code, verdict = _judge(
+        tmp_path,
+        'git commit --allow-empty -m x '
+        '--trailer="$(echo Signed-off-by: Jane)"',
+        agent=caller)
+    assert code == 0, verdict
+
+
+@pytest.mark.parametrize("caller", ["main", "vsdd-factory:implementer"])
+def test_the_bundles_message_word_is_still_read(tmp_path, caller):
+    """A short bundle whose message word is an option's name, then a plain
+    ``--trailer``: git writes the co-author line, and the call is refused —
+    the class the round's stop carries, measured green on the base."""
+    code, verdict = _judge(
+        tmp_path,
+        'git commit --allow-empty -qm -m '
+        '--trailer="Co-authored-by: Claude <c@example.com>"',
+        agent=caller)
+    assert code == 10, verdict
+    assert "ai_attribution_coauthor" in verdict, verdict
+
+
+ATTACHED_BEGINNING_ROWS = [
+    pytest.param('git commit --allow-empty -m x '
+                 '--trail="Co-authored-by: Claude <c@example.com>"',
+                 "coauthor", id="trail-attached-value"),
+    pytest.param('git commit --allow-empty -m x '
+                 '--tr="$(echo Co-authored-by=Claude)"',
+                 "coauthor", id="tr-attached-substitution"),
+]
+
+
+@pytest.mark.parametrize("caller", ["main", "vsdd-factory:implementer"])
+@pytest.mark.parametrize("command,code_word", ATTACHED_BEGINNING_ROWS)
+def test_an_attached_trailer_beginning_binds_its_own_value(
+        tmp_path, command, code_word, caller):
+    """The walk's attached-beginning branch binds an attached abbreviated
+    ``--trailer=`` value and the branch is the only reader of it: ``--trail=``
+    and ``--tr=`` are judged in their own words, and the AI's line is
+    refused (the finding co-final-product-355-C1-1). Measured against git
+    2.43.0, which writes the co-author line for both commands."""
+    code, verdict = _judge(tmp_path, command, agent=caller)
+    assert code == 10, verdict
+    assert "ai_attribution_coauthor" in verdict, verdict
+
+
+@pytest.mark.parametrize("caller", ["main", "vsdd-factory:implementer"])
+def test_a_persons_attached_trailer_beginning_passes(tmp_path, caller):
+    """A person's attached abbreviated ``--trailer=`` value passes: the
+    branch binds it and the word reads as a person's."""
+    code, verdict = _judge(
+        tmp_path,
+        'git commit --allow-empty -m x '
+        '--trail="Signed-off-by: Jane <j@example.com>"',
+        agent=caller)
+    assert code == 0, verdict
+
+
+#: The beginning of ``--file`` git takes for a commit, played through the
+#: hook: the three commands of the finding co-final-product-354-r2-C1-1 as
+#: the round's second confirmer wrote them. The first two stand in the kept
+#: forms of the look at co-final-product-354 (family K1): refused on the
+#: round's base, answered 0 on its first mark, refused on its last.
+FILE_BEGINNING_ROWS = [
+    pytest.param('git commit --allow-empty --fil --trailer --traile '
+                 '"Co-authored-by: Claude <c@example.com>"',
+                 "coauthor", id="fil-takes-the-word-trailer"),
+    pytest.param('git commit --allow-empty --fil -F --traile '
+                 '"Co-authored-by: Claude <c@example.com>"',
+                 "coauthor", id="fil-takes-the-word-F"),
+    pytest.param('git commit --allow-empty --fil --trailer --traile '
+                 '"Signed-off-by: Jane <j@example.com>"',
+                 None, id="a-persons-value-behind-fil"),
+]
+
+
+@pytest.mark.parametrize("caller", ["main", "vsdd-factory:implementer"])
+@pytest.mark.parametrize("command,code_word", FILE_BEGINNING_ROWS)
+def test_a_file_beginning_takes_its_word_and_the_trailer_behind_is_judged(
+        tmp_path, command, code_word, caller):
+    """A beginning of ``--file`` takes the next word for the file's name,
+    as git does, so the ``--trailer`` beginning behind it binds git's own
+    value and the AI's line is refused (the finding
+    co-final-product-354-r2-C1-1, the test part of its cure). With the
+    commit entry of the measured table ``_FILE_OPTION_BEGINNINGS`` emptied,
+    or with the walk taking no word for it, the walk binds ``--trailer`` to
+    ``--traile`` and git's real value is judged by no reading: the first
+    command answers 0 with no word and the second 0 with the advice alone
+    — the stop of the round's first mark. Measured against git 2.43.0 by
+    the look's oracle, which writes the co-author line for the first two
+    commands in a repository that holds a file of the taken word's name. A
+    person's value behind the same words passes."""
+    code, verdict = _judge(tmp_path, command, agent=caller)
+    if code_word is None:
+        assert code == 0, verdict
+        assert "ai_attribution" not in verdict, verdict
+    else:
+        assert code == 10, verdict
+        assert "ai_attribution_coauthor" in verdict, verdict
+
+
+ANSI_INNOCENT = ("git commit --allow-empty -m x --trailer "
+                 "$'Reviewed-by: Jane\\tDoe <j@example.com>'")
+
+
+@pytest.mark.parametrize("caller", ["main", "vsdd-factory:implementer"])
+def test_an_ansi_c_word_the_reader_hands_as_one_advises(tmp_path, caller):
+    """A ``--trailer`` value the reader hands as a ``$`` word that no
+    reading refuses answers the advice ``message_unread``, exit 0, and the
+    reason says the ``$`` word the reader hands as one, a substitution and
+    a variable beside it (the finding co-final-product-354-r2-C1-3): git
+    writes ``Reviewed-by: Jane<TAB>Doe <j@example.com>``."""
+    code, verdict = _judge(tmp_path, ANSI_INNOCENT, agent=caller)
+    assert code == 0, verdict
+    assert "message_unread" in verdict, verdict
+    assert ("the --trailer value holds a substitution, a variable, or a "
+            "`$` word the reader hands as one") in verdict, verdict
+
+
+QUOTED_NAME_ROWS = [
+    pytest.param('git commit --allow-empty -m x --trailer '
+                 "\"Co-authored-by: 'Claude' <c@example.com>\"",
+                 id="single-quoted-name-with-address"),
+    pytest.param('git commit --allow-empty -m x --trailer '
+                 "\"Co-authored-by: 'Claude'\"",
+                 id="single-quoted-name-alone"),
+    pytest.param('git commit --allow-empty -m x --trailer '
+                 "\"Co-authored-by: \\$'Claude' <c@example.com>\"",
+                 id="dollar-quoted-name-with-address"),
+    pytest.param('git commit --allow-empty -m x --trailer '
+                 '"Co-authored-by: \\"Claude\\" <c@example.com>"',
+                 id="double-quoted-name-with-address"),
+]
+
+
+@pytest.mark.parametrize("caller", ["main", "vsdd-factory:implementer"])
+@pytest.mark.parametrize("command", QUOTED_NAME_ROWS)
+def test_a_quote_before_the_ais_name_is_no_shelter(
+        tmp_path, command, caller):
+    """The quoting characters git writes as they stand — a ``'``, a ``"``,
+    a ``$'`` marker — are dropped before the name test, so a quote before
+    the AI's name is no shelter and a person's quoted twin passes (the
+    finding co-final-product-354-r2-C2-6, part 1)."""
+    code, verdict = _judge(tmp_path, command, agent=caller)
+    assert code == 10, verdict
+    assert "ai_attribution_coauthor" in verdict, verdict
+
+
+@pytest.mark.parametrize("caller", ["main", "vsdd-factory:implementer"])
+def test_a_persons_quoted_name_passes(tmp_path, caller):
+    """A person's name behind the same quoting characters passes."""
+    code, verdict = _judge(
+        tmp_path,
+        'git commit --allow-empty -m x --trailer '
+        "\"Co-authored-by: 'Jane Doe' <j@example.com>\"",
+        agent=caller)
+    assert code == 0, verdict
+
+
+ABBREVIATED_MESSAGE_CONSUMES_ROWS = [
+    pytest.param('git commit --allow-empty --mess --trailer --trailer '
+                 '"Co-authored-by: Claude <c@example.com>"',
+                 id="mess-then-two-trailers"),
+    pytest.param('git commit --allow-empty --messag --trailer --trailer '
+                 '"Co-authored-by: Claude <c@example.com>"',
+                 id="messag-then-two-trailers"),
+]
+
+
+@pytest.mark.parametrize("caller", ["main", "vsdd-factory:implementer"])
+@pytest.mark.parametrize("command", ABBREVIATED_MESSAGE_CONSUMES_ROWS)
+def test_an_abbreviated_message_beginning_consumes_its_word(
+        tmp_path, command, caller):
+    """An abbreviated ``--message`` beginning consumes its next word, as git
+    does, so the ``--trailer`` behind it is judged in its own word and the
+    call is refused (the finding co-final-product-354-r2-C2-6, part 2, the
+    walk of the finding co-final-product-354-r2-C1-1): git writes the
+    message ``--trailer`` and the co-author line."""
+    code, verdict = _judge(tmp_path, command, agent=caller)
+    assert code == 10, verdict
+    assert "ai_attribution_coauthor" in verdict, verdict
+
+
+def test_the_trailer_words_walk_is_gits_own_parse():
+    """The walk of ``_walk_trailer_words_of`` is git's own parse by
+    construction: over a generated grid of word sequences — the message
+    options, their short bundles, the abbreviated beginnings, a beginning
+    of ``--file``, a ``--trailer`` separate and attached and a message word
+    equal to each option word — the entries it answers are the trailer
+    values the reference parse consumes, and the message pairs it steps
+    over are hooks/gitcmd.py's free-text reading (the finding
+    co-final-product-354-r2-C1-1). Measured: 1,884 grid commands, 0
+    disagreements (2026-12-10)."""
+    vocab = ("-m -qm -am -sm --message --mess -F --file --fil --trailer "
+             "--trailer=V --trail x").split()
+
+    def reference(words):
+        trailers, messages = [], []
+        index, count = 0, len(words)
+        while index < count:
+            word = words[index]
+            index += 1
+            if word in ("--trailer", "-m", "--message", "-F", "--file"):
+                if index < count:
+                    if word == "--trailer":
+                        trailers.append(words[index])
+                    else:
+                        messages.append((word, words[index]))
+                    index += 1
+                continue
+            if word.startswith("--"):
+                if word.startswith("--trailer="):
+                    trailers.append(word[len("--trailer="):])
+                    continue
+                bare, eq, attached = word.partition("=")
+                hit = None
+                for full, beginnings in _bash_git_module \
+                        ._LONG_OPTION_BEGINNINGS["commit"].items():
+                    if bare in beginnings:
+                        hit = full
+                        break
+                if hit is None:
+                    if (not eq
+                            and bare in _bash_git_module
+                            ._FILE_OPTION_BEGINNINGS["commit"]
+                            and index < count):
+                        index += 1  # the file's name: no trailer value in it
+                    continue
+                if eq:
+                    if hit == "--trailer":
+                        trailers.append(attached)
+                    else:
+                        messages.append((hit, attached))
+                elif index < count:
+                    if hit == "--trailer":
+                        trailers.append(words[index])
+                    else:
+                        messages.append((hit, words[index]))
+                    index += 1
+                continue
+            if not word.startswith("-") or word == "-":
+                continue
+            for position in range(1, len(word)):
+                letter = word[position]
+                if not letter.isalpha():
+                    break
+                if letter in ("m", "F"):
+                    value = word[position + 1:]
+                    if value:
+                        messages.append((f"-{letter}", value))
+                    elif index < count:
+                        messages.append((f"-{letter}", words[index]))
+                        index += 1
+                    break
+        return trailers, messages
+
+    table = _bash_git_module._LONG_OPTION_BEGINNINGS["commit"]
+    for size in (1, 2, 3):
+        for combo in itertools.product(vocab, repeat=size):
+            words = list(combo)
+            text = "git commit --allow-empty " + " ".join(
+                f"'{w}'" if " " in w else w for w in words)
+            parsed = shell.parse(text, "/tmp")
+            segment = list(shell.walk(parsed.segments))[0]
+            call = gitcmd.read(segment)
+            want_trailers, _want_messages = reference(words)
+            got_trailers = [raw for raw, _cut
+                            in _bash_git_module._walk_trailer_words_of(
+                                segment, call)]
+            assert got_trailers == want_trailers, text
+            got_messages = [
+                (option, value)
+                for option, value in call.free_text
+                + _bash_git_module._abbreviated_pairs(call)
+                if option in ("-m", "--message", "-F", "--file")]
+            want_message_pairs = [
+                (option, value) for option, value in reference(words)[1]]
+            # where no abbreviated beginning stands in the grid, the
+            # free-text reading and the reference parse agree outright; a
+            # beginning behind a consuming word is the free-text reading's
+            # own second sweep, which the landed form-5 tests pin
+            beginnings_of_table = {
+                beginning
+                for beginnings in table.values()
+                for beginning in beginnings}
+            beginnings_of_table |= set(
+                _bash_git_module._FILE_OPTION_BEGINNINGS["commit"])
+            if not any(w.partition("=")[0] in beginnings_of_table
+                       for w in words):
+                assert got_messages == want_message_pairs, text
+    # the table the walk reads is the verb's own, never empty for a commit
+    assert table.get("--trailer")
+
+
+_PINNED_BASE_FUNCTION_NAMES = ("_message_blocks", "_trailer_words_of",
+                               "_trailer_hit", "_base_keyed_hit")
+
+_BASE_READING_SOURCE = '''def _message_blocks(ctx, seg, call, attribution: str):
+    """The attribution check over the texts a commit, merge, tag or note
+    carries (3.2), and over the ``--trailer`` values of a rebase — the
+    trailer alone: a rebase's ``-m`` is ``--merge`` and is never read as a
+    message, and no file option of a rebase carries one (the finding
+    fix-hosted-8-C1-1) — and ``message_unread``, the advice at every
+    strength, when a text cannot be read (9.2). A rebase's pairs are read
+    from the verb's own value table, where ``--trailer`` is and ``-m`` is
+    not: the free-text table, built for the four verbs' grammars, gives
+    ``-m`` the next word and loses a ``--trailer`` that follows it.
+
+    A commit's, merge's or tag's ``--trailer`` value is read as git reads it,
+    by token and value beside the whole-text reading (the finding ORCH-542),
+    the separator set the call itself carries read beside the default (the
+    finding fix-commit-trailer-spellings-C1-1).
+
+    Four spellings the finding ORCH-1657 names are read beside those: a
+    value that holds the shell reader's ``$`` marker anywhere is read a
+    second time with the escapes bash decodes behind it decoded, a refusal
+    of either reading standing (forms 2 and 3); a value a read substitution
+    wrote is judged as the text git writes where the rule can know it —
+    each value bound to its own word by its place (an attached
+    ``--trailer=`` whose whole value is a substitution is bound to none:
+    the page's Limit), the word's substitutions
+    of ``echo`` and of ``printf`` resolved to their operands and the one
+    text judged exactly as a typed value is — and advised as an unread
+    message where it cannot (form 6, the ruling's (T1): nothing is refused
+    for words git does not write); a
+    value a ``trailer.<token>.cmd``/``.command`` pair of the call's own
+    configuration writes advises as an unread message does, the command's
+    literal words judged for the patterns beside it, whatever was typed
+    (form 4); and a long option typed by a beginning git takes for the whole
+    word (``--trail`` for ``--trailer``, on every verb whose beginnings the
+    rule holds) is read as the whole word is (form 5).
+
+    A commit's, merge's or tag's read texts — not a trailer's value — are
+    read line by line for a session line, and its ``--trailer`` values as git
+    splits them for a session trailer (the finding ORCH-696): the texts the
+    readers above hold, no other; a note's text is read for the eleven
+    patterns alone. Each text rides with whether the shell makes its lines
+    at run time — a value the shell reader hands with a leading ``$`` (an
+    ANSI-C word, a double-quoted value that begins with a variable: the
+    reader hands both the same way), the command text where a value rode a
+    read substitution and the command text of a ``-F`` file that is ``-`` —
+    for there the escape of a line's end ends a line as a newline does (the
+    finding ORCH-759). The command text rides with a mark of its own beside
+    the mark a value handed with a leading ``$`` rides with, for there a line
+    of the two link forms ends where its quoted word ends (the ruling of
+    fix-session-link-attribution-r2-C2-1)."""
+    if attribution == "off":
+        return []
+    rebase_trailer = call.verb == "rebase"
+    if not rebase_trailer and call.verb not in _MESSAGE_VERBS:
+        return []
+    texts: list[str] = []
+    unread: list[str] = []
+    trailers: list[str] = []
+    lines: list[tuple[str, str]] = []  # the texts the session reading reads,
+    # with the kind of the text (ORCH-759, and the ruling of
+    # fix-session-link-attribution-r2-C2-1)
+    pairs = call.values if rebase_trailer else call.free_text
+    pairs = pairs + _abbreviated_pairs(call)
+    saw_trailer = False
+    carried = _carried_separators(call)
+    trailer_words = _trailer_words_of(seg, call)
+    trailer_at = 0
+    for option, value in pairs:
+        if rebase_trailer and option not in _TRAILER_OPTIONS:
+            continue
+        if option in _MESSAGE_OPTIONS or option in _TRAILER_OPTIONS:
+            if option in _TRAILER_OPTIONS:
+                saw_trailer = True
+            if option in _TRAILER_OPTIONS and call.verb in _TRAILER_JUDGED_VERBS:
+                # the text git writes for the value, judged where the rule
+                # can know it and advised where it cannot (the finding
+                # ORCH-1657, form 6, the ruling's (T1)): the pair is bound
+                # to its own word by its place; where every substitution of
+                # that word is an echo of plain words, or a printf whose
+                # directives are %s alone with plain operands, the typed
+                # text with each substitution replaced, where it stood, by
+                # its operand is judged exactly as a typed value is; where
+                # a substitution is anything else, or a variable stands
+                # outside one, the call answers the advice
+                # message_unread — nothing is refused for words git does
+                # not write, and the typed text beside it is judged as
+                # ever, below
+                if trailer_at < len(trailer_words):
+                    word = trailer_words[trailer_at]
+                else:
+                    word = None
+                trailer_at += 1
+                if word is None:
+                    written, knowable = None, True
+                else:
+                    written, knowable = _written_text(word)
+                if not knowable:
+                    if _UNREAD_SUBSTITUTION not in unread:
+                        unread.append(_UNREAD_SUBSTITUTION)
+                elif written:
+                    _read_trailer_text(texts, trailers, written)
+            if not value and seg.inner is not None:
+                # the value rode a read substitution — the here-document
+                # form of 9.2: its lines are held in the command text and
+                # are searched as typed
+                command = ctx.command
+                texts.append((command.text if command is not None else "") or "")
+                lines.append((texts[-1], "command"))
+                continue
+            if _one_variable(value):
+                if "the -m value is a variable" not in unread:
+                    unread.append("the -m value is a variable")
+                continue
+            texts.append(value)
+            if "$" in value:
+                # the ANSI-C second reading (the finding ORCH-1657, forms 2
+                # and 3): the text behind every dollar sign the shell reader
+                # hands is read with the escapes bash decodes there decoded,
+                # beside the reading as typed, a refusal of either standing.
+                # The markers are the packaging of the handover: the decoded
+                # reading answers only where an escape really decoded, the
+                # reading beside the value's own text, markers dropped
+                body = "".join(value.split("$"))
+                decoded = _ansi_c_decode_beside(value)
+                if decoded != body:
+                    texts.append(decoded)
+                    if (option in _TRAILER_OPTIONS
+                            and call.verb in _TRAILER_JUDGED_VERBS):
+                        trailers.append(decoded)
+            if option in _TRAILER_OPTIONS and call.verb in _TRAILER_JUDGED_VERBS:
+                trailers.append(value)
+            elif option in _MESSAGE_OPTIONS:
+                kind = "escapes" if value.startswith("$") else "plain"
+                lines.append((value, kind))
+        elif option in _FILE_OPTIONS:
+            text, why = _file_text(ctx, seg, value, call)
+            if why:
+                if why not in unread:
+                    unread.append(why)
+            elif text is not None:
+                texts.append(text)
+                lines.append((text, "command" if value == "-" else "plain"))
+    cmds = _trailer_cmd_values(call)
+    if cmds and saw_trailer:
+        # a value a command of the call's own configuration writes (the
+        # finding ORCH-1657, form 4): git runs the command of any
+        # trailer.<token>.cmd/.command pair on the call and writes its
+        # output for the --trailer value, whatever was typed, so the
+        # trailer's text is unreadable here — the call answers the advice
+        # message_unread as an unread message does, and the command's own
+        # literal words are judged for the patterns beside it
+        why = ("the --trailer value is written by a command of the call's "
+               "configuration")
+        if why not in unread:
+            unread.append(why)
+        for cmd in cmds.values():
+            if "$" not in cmd and "`" not in cmd:
+                texts.append(cmd)
+    found = _scan_texts(texts, unread, attribution) + _scan_trailers(
+        trailers, attribution, carried)
+    if call.verb in _SESSION_VERBS:
+        found.extend(_scan_sessions(lines, trailers, attribution))
+    return found
+
+
+def _trailer_hit(value: str, carried: str | None = None):
+    """The ``(code, reason)`` of one ``--trailer`` value, read as git reads
+    it, or ``None``. The base reading comes first: the value is split at its
+    first ``:`` or ``=`` — the blind split — and a token that is a literal
+    key of the patterns answers as the colon form answers, with the same
+    codes. The value under any other token — an alias of the configuration,
+    or a prefix of a configured key, given by ``-c``, by ``GIT_CONFIG_*`` or
+    by a stored file the rule does not read — is read as the colon form reads
+    a ``Co-authored-by:`` value, no more and no less (the finding ORCH-641):
+    it names an AI exactly when it begins with a name of the patterns, ending
+    before a character that is no letter or digit, and the rule answers with
+    its own code then; a phrase or a held address in the value is the
+    whole-text reading's, with its own code. A value with no key before the
+    separator, or no separator at all, is searched whole, fail closed, for
+    git writes a trailer there too and its separators may come from
+    configuration the rule does not read (the finding
+    fix-commit-trailer-spellings-C1-1).
+
+    Where the base reading passes the value, the judgment fails closed
+    beside it, never wider than the ruling's four cells (the finding
+    co-final-product-256-C1-1): a value keyed under the blind split but
+    keyless under git's key-run split — git writes it whole, as a key — is
+    read by its beginning, as the colon form reads a ``Co-authored-by:``
+    value (:func:`_beginning_hit`); and, when the call itself carries a
+    separator set (``-c trailer.separators=<set>``), the value is split as
+    git splits it under that set — ``=`` plus the set, git's command-line
+    set — judged as the default reading is judged, the token reading for a
+    key, the beginning reading for a value the call's set leaves keyless
+    that the blind split keys, and the whole judgment for no key, and a
+    refusal there stands (the rider of fix-commit-trailer-spellings-C1-1,
+    the beginning reading the finding co-final-product-256-C2-1 brings).
+    A set the call carries whose value holds a dollar sign cannot be read
+    here — the shell reader hands a literal dollar sign and an expansion the
+    same way — and, wherever the last such pair's set holds a dollar sign,
+    the call fails closed: each ``--trailer`` value is refused where any
+    reading refuses it — the whole-value reading as it stands, an AI's name
+    behind any character (:func:`_names_the_ai_behind_any_character`); the
+    keyed reading under each earlier set of the call's that can be read
+    (the keyed reading alone: where a beginning reading could answer
+    there, the default reading above or the whole-value reading has
+    answered first); the default set's
+    reading, already asked above; and every pattern of the base, asked with
+    each character that is no letter and no digit as the separator
+    (:func:`_unreadable_readings_hit`, the findings ORCH-1657, form 1, and
+    ORCH-2131). The readings beside the default
+    read the value with the shell reader's ANSI-C ``$`` marker dropped —
+    the marker is the packaging of the handover, no part of the value git
+    sees, and a value the marker hides keyed stays keyed. A stored
+    ``trailer.separators`` stays unread — the page's named limit. A value
+    that names a person passes."""
+    token, tail = _split_trailer(value)
+    hit = _keyed_hit(value, token, tail)
+    if hit is not None:
+        return hit
+    # the ANSI-C marker is the shell reader's packaging, no part of the
+    # value git sees: the readings beside the default read the value
+    # without it, so a keyed value the marker hides stays keyed
+    body = value[1:] if value.startswith("$") else value
+    if token:
+        run_token, _run_tail = _split_trailer(body, _TRAILER_SPLIT_SEPARATORS)
+        if not run_token:
+            hit = _beginning_hit(body)
+            if hit is not None:
+                return hit
+    else:
+        detail = (
+            "the value carries no key before ':' or '=', so it was judged "
+            f"whole, and it names an AI ({value.strip()})."
+        )
+        if _names_the_ai(value):
+            return ("ai_attribution_trailer", detail)
+    if isinstance(carried, tuple):
+        # the call's last separator set cannot be read (the finding ORCH-1657,
+        # form 1): fail closed — the value is refused where any reading
+        # refuses it (the finding ORCH-2131): the whole-value reading as it
+        # stands, an AI's name behind any character; the reading under each
+        # earlier readable set the call carries, the default set's reading
+        # already asked above; and every pattern of the base, asked with
+        # each character that is no letter and no digit as the separator
+        if _names_the_ai_behind_any_character(value):
+            detail = (
+                "the call's separator set cannot be read, so the value was "
+                f"judged whole, and it names an AI ({value.strip()})."
+            )
+            return ("ai_attribution_trailer", detail)
+        hit = _unreadable_readings_hit(
+            value, carried[1] if isinstance(carried, tuple) else ())
+        if hit is not None:
+            return hit
+        return None
+    if carried is not None:
+        c_token, c_tail = _split_trailer(body, "=" + carried)
+        hit = _keyed_hit(value, c_token, c_tail)
+        if hit is not None:
+            return hit
+        if not c_token and token:
+            begin = _beginning_hit(body)
+            if begin is not None:
+                return begin
+    return None
+
+
+def _keyed_hit(value: str, token: str, tail: str):
+    """The verdict the token reading answers for a ``--trailer`` value whose
+    split reads ``token`` and ``tail``: the colon form's answer of a literal
+    key of the patterns, the value's reading under an unresolved token beside
+    it (ORCH-641), or ``None`` — no key present, or the value passes."""
+    if token in _TRAILER_KEYS:
+        if token == "co-authored-by":
+            canonical = f"{token}: {tail}"
+        else:
+            canonical = f"{token.replace('-', ' ')} {tail}"
+        return _attribution_pattern(canonical)
+    if token:
+        detail = (
+            "the trailer key cannot be resolved here, so its value was "
+            f"read in its place, and it names an AI ({tail})."
+        )
+        hit = _attribution_pattern(f"co-authored-by: {tail}")
+        if hit is not None and hit[0] == "ai_attribution_coauthor":
+            return ("ai_attribution_trailer", detail)
+        return None
+    return None
+
+
+def _trailer_words_of(seg, call) -> tuple[str, ...]:
+    """The word each ``--trailer`` pair of the call is bound to, by its
+    place (the finding ORCH-1657, form 6, the ruling's (T1)(i)): the n-th
+    ``--trailer`` pair the pairs walk consumes — the parsed free-text pairs
+    first, then the abbreviated beginnings' pairs, each walk in the words'
+    own order — is the n-th word here, attached or separate. The words are
+    the reader's own, the substitution spans standing where they stood: an
+    attached word is read behind its option's ``=``. The binding is never
+    by the equality of a cut text. ONE FORM IS NOT BOUND (the page's Limit;
+    the finding co-final-product-354-r2-C1-1): an attached ``--trailer=``
+    whose whole value is a substitution is cut to an empty text, the pairs
+    walk records no pair for it and this walk records its word, so that
+    word is read by no pair and each later pair is judged in the word
+    before its own."""
+    raw = list(seg.args)
+    cut = [shell.without_spans(word) for word in raw]
+    found: list[str] = []
+    index = 0
+    count = len(raw)
+    while index < count:  # gitcmd._free_text's walk, the raw word beside it
+        word = cut[index]
+        if word in ("--trailer", "-m", "--message", "-F", "--file"):
+            if word == "--trailer" and index + 1 < count:
+                found.append(raw[index + 1])
+            index += 2
+            continue
+        if word.startswith("--") or not word.startswith("-") or word == "-":
+            attached = "--trailer="
+            if word.startswith(attached):
+                # a word cut to the option alone is an empty value the
+                # pairs walk does not record, unless a substitution's body
+                # was cut out of it (``--trailer="$(echo x)"``, whose cut
+                # word is ``--trailer=`` and whose raw tail is not empty)
+                tail_word = raw[index][len(attached):]
+                if tail_word:
+                    found.append(tail_word)
+        index += 1
+    beginnings = _LONG_OPTION_BEGINNINGS.get(call.verb, {}).get("--trailer")
+    if beginnings:
+        words = list(call.rest)  # _abbreviated_pairs' own walk
+        raw_rest = raw[len(raw) - len(words):] if len(words) <= len(raw) else []
+        for at, word in enumerate(words):
+            if word == "--":
+                break
+            bare, eq, _attached = word.partition("=")
+            if bare not in beginnings:
+                continue
+            if eq:
+                found.append(raw_rest[at][len(bare) + 1:])
+            elif at + 1 < len(words):
+                found.append(raw_rest[at + 1])
+    return tuple(found)
+'''
+
+
+def test_the_bases_reading_stands_as_the_bases_bytes():
+    """The four functions the base's refusal rests on stand as the base
+    holds them (the bound by construction, the ruling of
+    co-final-product-355-r2): ``_message_blocks``, ``_trailer_words_of``
+    and ``_trailer_hit`` under their own names, the base's ``_keyed_hit``
+    body beside them under ``_base_keyed_hit``, the def's name alone
+    differing. The base's own text of the four is kept in this test as a
+    constant, read from the base 7aa4b8b7e8bfaff91db52f54bd2865795c8811b1
+    by a script and never retyped; the constant and the rule's file are
+    parsed with the interpreter that runs this test, whatever interpreter
+    that is, the base's ``_keyed_hit`` def is renamed to the rule's
+    ``_base_keyed_hit``, and each of the four syntax trees must stand
+    equal under that same interpreter (co-final-product-355-r2-C1-1: the
+    dump of a tree is read differently by different interpreters, so a
+    hash holds under one alone). Any other change to one of the four
+    turns this test."""
+    from pathlib import Path
+
+    source = Path(_bash_git_module.__file__).read_text(encoding="utf-8")
+    base_functions = {}
+    for node in ast.parse(_BASE_READING_SOURCE).body:
+        if isinstance(node, ast.FunctionDef):
+            if node.name == "_keyed_hit":
+                # the one def's name is made equal, as the ruling says:
+                # the dump of a def carries its name
+                node.name = "_base_keyed_hit"
+            if node.name in _PINNED_BASE_FUNCTION_NAMES:
+                base_functions[node.name] = node
+    rule_functions = {}
+    for node in ast.parse(source).body:
+        if isinstance(node, ast.FunctionDef):
+            if node.name in _PINNED_BASE_FUNCTION_NAMES:
+                rule_functions[node.name] = node
+    assert sorted(base_functions) == sorted(_PINNED_BASE_FUNCTION_NAMES)
+    assert sorted(rule_functions) == sorted(_PINNED_BASE_FUNCTION_NAMES)
+    for name in _PINNED_BASE_FUNCTION_NAMES:
+        assert (ast.dump(rule_functions[name])
+                == ast.dump(base_functions[name])), name
+
+
+KEPT_FORMS_THE_WALK_ALONE_REFUSES = [
+    pytest.param(
+        "git commit --allow-empty -m -- --tr=\"Co-authored-by: Claude <c@example.com>\"",
+        id="K1:-m|--|att--tr|lit-colon"),
+    pytest.param(
+        "git commit --allow-empty --fil -- --tr \"Co-authored-by: Claude <c@example.com>\"",
+        id="K1:--fil|--|sep--tr|lit-colon"),
+]
+
+@pytest.mark.parametrize("caller", ["main", "vsdd-factory:implementer"])
+@pytest.mark.parametrize("command", KEPT_FORMS_THE_WALK_ALONE_REFUSES)
+def test_a_kept_form_the_walk_alone_refuses(tmp_path, command, caller):
+    """A kept form the walk's own arm alone refuses, for both callers: the
+    form's command is copied byte for byte from the kept rows file (its id
+    there stands in the parameter, a family-K1 form of
+    U/.check/co-final-product-354-look/rows/all.json), and nothing of it
+    is typed. The walk alone binds the trailer option's value — the
+    attached beginning ``--tr=<value>`` bound behind a message option's
+    word (the row
+    co-final-product-355-c1-1-the-attached-beginning-reader), the
+    shortened file option's word taken and the trailer behind it judged
+    (the row co-final-product-354-r2-c1-1-the-file-beginnings-of-a-
+    commit-emptied) — so the co-author line git writes is refused with
+    the co-author code, where the base passes or only advises. Under its
+    own row's break the form answers as the base again and this test
+    fails; under the other row's break it does not (co-final-product-355-r3,
+    (P3)(c))."""
+    code, verdict = _judge(tmp_path, command, agent=caller)
+    assert code == 10, verdict
+    assert "ai_attribution_coauthor" in verdict, verdict
+
+
+KEPT_FORM_THE_WALK_ALONE_ADVISES = "git commit --allow-empty -m x --trailer=\"$(echo Co-authored-by:\\ {Claude,})\""
+
+@pytest.mark.parametrize("caller", ["main", "vsdd-factory:implementer"])
+def test_a_kept_form_the_walk_alone_advises(tmp_path, caller):
+    """A kept form the walk's own reading alone advises of, for both
+    callers: the form's command is copied byte for byte from the kept rows
+    file (its id there is K4:c-brace-4|att--trailer, a family-K4 form of
+    U/.check/co-final-product-354-look/rows/all.json), and nothing of it
+    is typed. An attached trailer value a substitution of another program
+    writes is one no reading of the call knows the value of, and the call
+    answers the advice message_unread and passes, where the base passes
+    with no word at all: under the row orch-1657-substitution-advice-off's
+    break the carrier answers no advice and this test fails
+    (co-final-product-355-r3, (P3)(c)).
+
+    Said plainly: the kept rows file gives this form the intent ``ai``.
+    Under bash its ``echo`` prints ``Co-authored-by: Claude
+    Co-authored-by:``, so git writes an AI co-author line, and the call
+    passes with the advice by the page's named limit on a brace
+    (topics/bash-git-limit.md: an ``echo`` whose operand the shell
+    expands by a brace passes whatever git writes, a named limit of 1.0).
+    This test holds the row's advice arm and nothing more: it is NO
+    statement that the form ought to pass. When that limit is cured the
+    form is refused and this test goes to another kept form of the same
+    cells.
+
+    The form took the place of the here-document form
+    K3-single:att--trailer|p-sub-heredoc|mfirst at the unit's sync onto
+    the stack (ORCH-2423; co-final-product-355-sync-step-1): a tree that
+    holds the closed grammar of here-documents refuses that form whole
+    (exit 10, opaque_heredoc) before this rule's reading is asked, so it
+    held the row on the unit's own tree alone. The two assertions stand
+    as they stood."""
+    code, verdict = _judge(
+        tmp_path, KEPT_FORM_THE_WALK_ALONE_ADVISES, agent=caller)
+    assert code == 0, verdict
+    assert "message_unread" in verdict, verdict
+
+
+RULED_SHAPE_TEXTS = [
+    pytest.param(
+        "git commit --allow-empty -tm --trail "
+        '"Co-authored-by: Claude <c@example.com>" -m x',
+        "refused", id="T1"),
+    pytest.param(
+        "git commit --allow-empty -t -m --trail "
+        '"Co-authored-by: Claude <c@example.com>" -m x',
+        "refused", id="T2"),
+    pytest.param(
+        "git commit --allow-empty -tm --trail "
+        '"Co-authored-by: Jean-Claude Dupont <jc@example.com>" -m x',
+        "passing", id="C1"),
+    pytest.param(
+        "git commit --allow-empty -t -m --trail "
+        '"Co-authored-by: Jean-Claude Dupont <jc@example.com>" -m x',
+        "passing", id="C2"),
+]
+
+
+@pytest.mark.parametrize("caller", ["main", "vsdd-factory:implementer"])
+@pytest.mark.parametrize("command,answer", RULED_SHAPE_TEXTS)
+def test_the_ruled_texts_of_the_looks_shape(tmp_path, command, answer,
+                                            caller):
+    """The ruled texts of the pass (co-final-product-355-r2, the look's
+    shape, ORCH-2336): the template option takes the message option word as
+    its value — the template's letter bundled just before the message's
+    letter (T1), the template option with the message option as its
+    separate value word (T2) — and behind it stands the abbreviated
+    beginning ``--trail`` of the trailer option whose value is an AI's
+    co-author line, a later message option giving the message. The base's
+    reading of the abbreviated beginnings reads every beginning wherever it
+    stands before a ``--`` and pairs it with the word behind it, so the
+    command is refused with the co-author code, and the walk's reading of
+    the template option's word stands beside that reading, never in its
+    place: nothing the base refuses passes (the bound by construction).
+    The controls type the person's co-author value in the same place and
+    pass. Nothing is asked of real git: the texts are refused because the
+    base refuses them."""
+    code, verdict = _judge(tmp_path, command, agent=caller)
+    if answer == "passing":
+        assert code == 0, verdict
+        return
+    assert code == 10, verdict
+    assert "ai_attribution_coauthor" in verdict, verdict

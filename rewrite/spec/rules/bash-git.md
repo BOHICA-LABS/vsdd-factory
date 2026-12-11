@@ -46,7 +46,20 @@ Blocked:
   read) is searched whole: an AI's name as a word of the text before the first `<`, begun at its
   start, after a blank, or after a character that is no letter, digit or hyphen, so an address or a
   hyphenated person's name does not name one; a value that names an AI is refused, fail closed, under
-  the `ai_attribution_trailer` code. Beside the default, never wider than its ruling and never
+  the `ai_attribution_trailer` code. A trailer's key is read beside its value: a key whose
+  leading hyphen parts spell one of the names the rule's own list holds — hyphens and blanks
+  alike (`Claude:`, `Claude-Code:`, `Claude-Sessions:`, `GPT-4:`, `Anthropic-API:`), the blanks
+  git drops around the separator (`Claude :` — git writes `Claude: yes`) included, under the
+  default split and under a set the command itself carries, the key the reading's own split
+  answers (`Claude9 yes` under `-c trailer.separators=9`) — is refused
+  with the rule's own sentence and way out; a key that only holds such a name inside another
+  word (`Clauder:`), or that holds it behind its first part (`Pair-Claude:`), passes. A trailer
+  line typed in a message's own text is read by the patterns and by the session reading and not
+  for its key; it passes, a named limit of 1.0 beside H64. A
+  `Generated-with` or `Generated-by` key whose value begins with an AI's name is refused
+  whatever follows the name, as the same value is refused under a key the rule does not know.
+  What the readings cannot see — the host tool's calls among it — stands on
+  [[topic:bash-git-limit]]. Beside the default, never wider than its ruling and never
   weaker than its base: a value the blind split keys but git's key-run split does not — git splits
   at the separator behind the value's leading run of letters, digits and hyphens, read in ASCII, and
   writes a value whose run no separator of its set follows whole, as a key — is read by its
@@ -70,8 +83,11 @@ Blocked:
   beside the reading as typed, a refusal of either standing; the marker is handed for a pure
   ANSI-C word and for a double-quoted value that begins with a variable alike, and may stand
   beside literal text (forms 2 and 3); a value a read substitution wrote is judged as the text
-  git writes where the rule can know it — each value bound to its own word by its place (an
-  attached `--trailer=` of a whole substitution is bound to none: see Limit), every
+  git writes where the rule can know it — each value bound to its own word by the walk of the
+  call's message, file and trailer options and their beginnings (an attached `--trailer=` whose
+  whole value is a substitution among them), the walk's reading standing beside the base's own
+  reading of the option pairs and a refusal of either standing, so nothing the base's reading
+  refuses passes (the bound by construction of co-final-product-355-r2), every
   substitution of that word an `echo` of plain words, or a `printf` whose directives are `%s`
   alone with plain operands, resolved to its operand as the shell hands it, the one text judged
   exactly as a typed value is — and advised where it cannot, as where a `trailer.<token>.cmd`
@@ -140,66 +156,4 @@ scanned only the command string.
 
 ## Limit
 
-The rule blocks what it reads: a command called by its own name with literal words. A script, an
-interpreter, an alias, an unknown wrapper or a path held in a variable is not read, and nothing else
-measures these actions: commit work before a risky command. A message the rule cannot read (a `-F`
-file absent at the call, unreadable or named with an expansion; an `-m` value that is one variable)
-passes, with an advice that says so. An `-m` text that holds a variable or a substitution is judged
-as typed (the trunk's own limit, ORCH-1945): the substitutions' own words are no message reading of
-this rule in 1.0. The ANSI-C `$` marker the trailer readings drop is the shell
-reader's packaging of the handover, and the readings cannot tell the marker of an ANSI-C word from a
-literal `$` typed first in a single-quoted value: `--trailer '$Claude <c@example.com> (pairing:
-day 2)'`, whose value git writes whole, as a key, is refused as its twin without the `$` is, and a
-separator set the call carries that holds a literal `$` is read no better than an expansion — the
-call's `--trailer` values are judged under every reading for it. Three forms pass whatever git writes, as before
-this reading (a named limit of 1.0): a `--trailer=<value>` typed attached with the whole word whose
-whole value is a substitution (`--trailer="$(echo ...)"`) is read by no reading, and each later
-`--trailer` value of that command is then judged in the word before its own; a `--trailer` whose
-whole value is a substitution behind a short bundle whose message word is an option's name
-(`-qm --trailer --trailer "$(echo ...)"`); and an `echo` whose operand the shell expands by a
-brace. A `--trailer` value typed as an ANSI-C word that no reading refuses answers the advice
-`message_unread`.
-
-The session link line is read where it begins a line of a text as the rule holds it (an `-m` value
-as typed, the command text where a value rode a substitution, a `-F` file's text), and, where the
-shell makes the text's lines at run time (a value handed with a leading `$`, the command text), the
-escape of a line's end (`\n`) ends a line for it as a newline does. The reading follows the kind of
-text, not a proof that the shell makes an end there: a value the reader hands with a leading `$`
-(an ANSI-C word, a double-quoted value that begins with a variable) and the command text (a
-here-document's body among it) are read at the escape whether or not a line end is made. Five
-limits of the narrower side: a line that begins the `$` word itself (`-m $'Claude-Session: <link>'`,
-`--trailer $'Claude-Session: none'`, `--trailer $'<link>'`, `--trailer $'<link>\nfoo'`), that begins
-after a quote mark of the command text (`$(printf 'Claude-Session: <link>')` and its like), that
-follows an escape other than `\n` (a tab escape, `$'fix: x\n\n\tClaude-Session: <link>'` and its
-`echo -e` piped twin; a hex escape, `$'fix: x\x0a\x0aClaude-Session: <link>'`), a backslash the
-shell halves inside a double-quoted printf format, which printf then reads as a line end
-(`$(printf "fix: x\\n\\nClaude-Session: <link>")`, where git reads the line and the rule splits no
-further), or an ANSI-C part inside a word that does not begin with it
-(`"fix: x"$'\n\n'"Claude-Session: <link>"`) — passes; a link typed in a plain quoted value is one
-line to git and passes as typed, and a plain quoted `--trailer` value's first line is read as git
-splits it, so a typed escape before a key line whose value is the link alone is refused; a file
-read by `$(cat file)` is read neither by the patterns nor by the session reading. The cut has a
-limit of its own: a closing quote that a further word follows ends no line, for echo joins the word
-and printf may print it through a conversion — a format with no conversion prints once
-(`printf 'fix: x\n\nRefs: <link>' "$X" | git commit -F -`, `printf 'fix: x\n\nRefs: <link>' as
-typed | git commit -F -`: git reads the trailer there, and the rule passes), and a redirection
-through a named descriptor (`printf 'fix: x\n\nRefs: <link>' {fd}>/dev/null | git commit -F -`)
-ends no line either (git reads the trailer there, and the rule passes). Two limits of the
-wider side, kept for parity with the co-author reading: in the command text the escape of a line's
-end ends a line wherever it stands — also inside a here-document's body, a plain quoted
-here-string, or an `echo` without `-e`, where the shell makes no line end — so a sentence there
-that types the escape right before the key, or before a link that then stands alone on its line
-(`the rule splits at \nClaude-Session: <link> now`), is refused where the same sentence with no
-escape before it passes; and the cut reads a quote mark of the command text where the shell ends no
-word at a quote mark — in a quoted here-document's body, in a substitution's here-document, in a
-plain quoted here-string, in a double-quoted printf or echo format word piped to `-F -` or
-substituted into `-m` — so a line there that ends at a quote that the line's end or blanks and
-an operator follow (`Refs: <link>'; more words`), that a backslash that ends the line, after
-blanks or none, follows, or that at least one blank and a comment follow (`Refs: <link>' \`,
-`Refs: <link>' # words`, `printf "fix: x\n\nRefs: <link>' # words" | git commit -F -`), is
-refused where the same line with no quote at its end passes, as the line's co-author twin is. The
-eleven patterns, matched over the collapsed text, read further: a `printf` or `echo -e` format
-piped to `-F -` or substituted into `-m` is theirs wherever its phrase stands.
-
-The host tool's calls are read through the tables of the delivery host module; the rule spells the
-tool nowhere.
+The rule's limit of forms is a topic of its own: [[topic:bash-git-limit]].

@@ -1,0 +1,20 @@
+[
+ {
+  "id": "co-final-product-355-C2-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "BY THE AGENT THAT TOOK THE ROUND'S REPORT, at 11:19 on 2026-12-10, under the mark co-final-product-355-words-2, ON THE ORCHESTRATING SESSION'S WORD ON THAT REPORT (given at 11:19 on 2026-12-10; the owner's to overturn), its point (3): ONE SECOND MARK OF WORDS over the first words mark a166f938b820977391416d98a8b37017fa6e3ebb: two spec pages and this record; no byte under next/ moves. WHY: a guard's page says exactly what the rule reads and what it does not, before the seal. THE SENTENCE THE LIMIT PAGE OWED IS LAID, word for word as the entry's rider holds it, behind the sentence on the brace: `A message handed by a shortened `--file` (`--fil <file>`) is not read as `-F <file>` is, and a `--trailer` typed behind the value word of another value-taking option of the verb (`-t <file>`) is judged in the word before its own: both pass whatever git writes, a named limit of 1.0.` THE CURE IS NOT BUILT (the ruling (R4)): the two forms pass as on the round's base; the rider stands (U/.orch/co-final-product-355-join/for-leftovers/).",
+  "where": "rewrite/spec/topics/bash-git-limit.md (## Limit, behind the sentence on the brace)"
+ },
+ {
+  "id": "co-final-product-355-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "BY THE AGENT THAT TOOK THE ROUND'S REPORT, at 11:19 on 2026-12-10, under the mark co-final-product-355-words-2, ON THE ORCHESTRATING SESSION'S WORD ON THAT REPORT (given at 11:19 on 2026-12-10; the owner's to overturn), its point (3): ONE SECOND MARK OF WORDS over the first words mark a166f938b820977391416d98a8b37017fa6e3ebb: two spec pages and this record; no byte under next/ moves. WHY: a guard's page says exactly what the rule reads and what it does not, before the seal. THE CLAUSE OF THE RULE'S PAGE IS NARROWED TO WHAT THE CODE DOES, word for word as the rider of co-final-product-355-C2-3 holds it: `each value bound to its own word by the walk of the call's message, file and trailer options and their beginnings (an attached `--trailer=` whose whole value is a substitution among them)`, where the second pass's words said `by git's own parse of the call`, which was more than the walk does for the value word of another value-taking option (that entry's part (c)). No test and no row pins either wording (searched under next/).",
+  "where": "rewrite/spec/rules/bash-git.md (What it checks, the --trailer readings)"
+ },
+ {
+  "id": "ORCH-2331",
+  "outcome": "left-for-builder",
+  "what_was_done": "BY THE AGENT THAT TOOK THE ROUND'S REPORT, at 11:19 on 2026-12-10, under the mark co-final-product-355-words-2, ON THE ORCHESTRATING SESSION'S WORD ON THAT REPORT (given at 11:19 on 2026-12-10; the owner's to overturn), its point (3): ONE SECOND MARK OF WORDS over the first words mark a166f938b820977391416d98a8b37017fa6e3ebb: two spec pages and this record; no byte under next/ moves. WHY: a guard's page says exactly what the rule reads and what it does not, before the seal. THE PAGES SAY IT AS NOT READ (the director's term (2) on USER row 127: which keys are refused and which pass, as read or as not read): one sentence on the rule's page behind the sentence on a trailer's key, and its twin on the limit page behind the paragraph on the key and H64: `A trailer line typed in a message's own text is read by the patterns and by the session reading and not for its key; it passes, a named limit of 1.0 beside H64.` NOTHING IS BUILT: such a line passes as on the round's base (the landed pass row `a-key-that-only-begins-alike` of next/tests/hooks/test_fix_session_link_attribution.py pins one). WHETHER THE ANSWER ON ROW 127 REACHES A TRAILER LINE OF A MESSAGE'S OWN TEXT is asked of the director by a row of the orchestrating session's; a round that reads it would be new reading.",
+  "where": "rewrite/spec/rules/bash-git.md (behind `A trailer's key is read beside its value ...`); rewrite/spec/topics/bash-git-limit.md (behind `The key of a trailer is read where the value is read ...`)"
+ }
+]

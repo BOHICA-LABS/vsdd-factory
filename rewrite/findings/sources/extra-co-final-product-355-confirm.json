@@ -1,0 +1,52 @@
+[
+  {
+    "id": "co-final-product-355-C1-1",
+    "origin": "co-final-product-355, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py (::_trailer_words_of, the attached-beginning branch)",
+    "problem": "Caused by the fix. The new walk's attached-beginning branch for --trailer has no test that fails without it. That branch is the only reader of --trail=<v>, --tr=<v> and the like, because _message_blocks now skips every --trailer pair of the pairs walk for commit, merge and tag. Break, in a scratch export of the mark: replace `if full == \"--trailer\": found.append((raw[index - 1][start:], cut[index - 1][start:]))` with `pass`. Result: tests/hooks/test_fix_commit_trailer_spellings.py and tests/hooks/test_commit_rule_unread_spellings.py read 1700 passed. Under that break, git commit --allow-empty -m x --trail=\"Co-authored-by: Claude <c@example.com>\" and ... --tr=\"$(echo Co-authored-by=Claude)\" pass with no word for both callers. The mark refuses both with ai_attribution_coauthor. No test in tests/hooks or tests/unit spells an attached abbreviated --trailer.",
+    "proposed_resolution": "In next/tests/hooks/test_commit_rule_unread_spellings.py, add rows for both callers that refuse with ai_attribution_coauthor: --trail=\"Co-authored-by: Claude <c@example.com>\" and --tr=\"$(echo Co-authored-by=Claude)\". Add a person's --trail=\"Signed-off-by: Jane <j@example.com>\" passing. Add a break row in commit_rule_unread_spellings_breaks.json for the exact break above.",
+    "packages": ["H2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-355-C1-2",
+    "origin": "co-final-product-355, confirmation",
+    "severity": "major",
+    "where": "rewrite/spec/rules/bash-git.md (What it checks, the --trailer readings, lines 73-74)",
+    "problem": "Caused by the fix: a spec sentence the cure of co-final-product-354-r2-C1-1 made stale, and that finding is marked fixed. The page still says 'each value bound to its own word by its place (an attached `--trailer=` of a whole substitution is bound to none: see Limit)'. Since this round, ::_trailer_words_of binds that word as any other (git commit --allow-empty -m x --trailer=\"$(echo Co-authored-by=Claude)\" is refused on the mark for both callers). The Limit, now on rewrite/spec/topics/bash-git-limit.md, no longer says it.",
+    "proposed_resolution": "Reword the clause to say what the code does: each value bound to its own word by the walk of git's own parse of the call, an attached --trailer= whose whole value is a substitution among them. Run spec_lint.",
+    "packages": ["H2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-355-C1-3",
+    "origin": "co-final-product-355, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/bash-git-limit.md (## Limit)",
+    "problem": "Caused by the fix: a limit that still holds was cut from the page. The base's Limit named three forms that 'pass whatever git writes': the attached whole substitution, the bundle form, and 'an `echo` whose operand the shell expands by a brace'. The whole sentence left with the cure of co-final-product-354-r2-C1-1, which closes the first two forms only. git commit --allow-empty -m x --trailer \"Co-authored-by: $(echo C{laude,})\" passes with no word on base and mark, for both callers (the kept r2 rows). Under bash, git writes 'Co-authored-by: Claude C'.",
+    "proposed_resolution": "Put back on rewrite/spec/topics/bash-git-limit.md one clause naming the brace form as a named limit of 1.0, for example: 'an `echo` whose operand the shell expands by a brace (`$(echo C{laude,})`) passes whatever git writes'. Run spec_lint.",
+    "packages": ["H2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-355-C1-4",
+    "origin": "co-final-product-355, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py (::_message_blocks, lines 480 and 548)",
+    "problem": "The outcome says 'the trailer_at counter is gone', and it is not. `trailer_at = 0` (line 480) and `trailer_at += 1  # the n-th value, counted: no pair binds beside it` (line 548) stand, and nothing reads the counter: dead code. Line 480's text is part of the `old` of the row fix-hosted-8-C1-1-rebase-message-flag in next/tests/hooks/fix_hosted_8_breaks.json, a table outside this round's lines.",
+    "proposed_resolution": "Say it in the outcome. In a round that holds next/tests/hooks/fix_hosted_8_breaks.json, remove both lines and re-anchor that row in old and new alone. Run the table whole.",
+    "packages": ["H2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-355-C1-5",
+    "origin": "co-final-product-355, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/commit_rule_unread_spellings_breaks.json; next/tests/hooks/fix_commit_trailer_spellings_breaks.json",
+    "problem": "Not reported in the fixer's account. The `tests` lists of two landed rows grew: co-final-product-256-C2-1-carried-branch-off gained test_the_calls_set_leaving_it_keyless_is_read_by_its_beginning[main/implementer], and co-final-product-256-C2-1-carried-whole-judgment-off gained test_the_calls_set_leaving_a_no_tools_name_keyless_is_read_by_its_beginning. On each row's break the landed tests alone now pass: test_a_value_the_calls_set_leaves_keyless_is_read_by_its_beginning 8 passed; test_a_value_the_calls_set_leaves_keyless_is_judged_whole 2 passed. The key reading now answers their command (`-c trailer.separators=#` with `--trailer \"Claude: pairing day 2\"`) before the carried branch. Each row holds only through this round's new test.",
+    "proposed_resolution": "Name both rows in the outcome with their old and new test lists and this measure. Bring the two landed tests' docstrings level with the reading that now answers (no assertion changes).",
+    "packages": ["H2"],
+    "on_slice_path": false
+  }
+]

@@ -1,0 +1,32 @@
+[
+  {
+    "id": "co-final-product-355-r2-C1-1",
+    "origin": "co-final-product-355-r2, confirmation",
+    "severity": "major",
+    "where": "next/tests/hooks/test_commit_rule_unread_spellings.py::test_the_bases_reading_stands_as_the_bases_bytes (and ::_syntax_sha1)",
+    "problem": "Caused by the fix. The pin test of (W4) holds the four base functions by sha1(ast.dump(node)), and ast.dump's text differs between Python versions, so the test passes only under the worktree's interpreter, Python 3.14. Measured with the test's own computation (ast.parse of the rule file, the top-level FunctionDef by name, sha1 of ast.dump) on the mark's rule file under each interpreter uv holds on the worker: 3.14.10 all four MATCH; 3.11.17 all four DIFFER (_message_blocks 975522403f31..., _trailer_hit 466f6dfd2c13..., _base_keyed_hit 6a54414d8624..., _trailer_words_of c4e5d0272f8a...); 3.12.15 all four DIFFER; 3.15.0rc3 all four DIFFER. The product's floor is 3.11 and the hosted legs run 3.11 and 3.15: the test is red there for no change of the rule, a test that passes only on the builder's machine.",
+    "proposed_resolution": "In test_commit_rule_unread_spellings.py, hold the four functions by a comparison made under the running interpreter: keep the base 7aa4b8b7's text of ::_message_blocks, ::_trailer_words_of, ::_trailer_hit and ::_keyed_hit in the test as a constant (or a data file on the unit's lines), parse it and the rule file under the same interpreter, rename _keyed_hit to _base_keyed_hit in the parsed base, and assert ast.dump(base_node) == ast.dump(mark_node) for each of the four; no hash literal. Break: change one byte of a base function in a scratch tree (for example `if attribution == \"off\":` to `if attribution == \"of\":` in ::_message_blocks) and the test fails under 3.11, 3.14 and 3.15 alike; and the unchanged mark passes under all three in the hosted-shape legs.",
+    "packages": ["H2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-355-r2-C1-2",
+    "origin": "co-final-product-355-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py (::_git_blocks, ::_walk_trailer_blocks, ::_wider_keyed_hit)",
+    "problem": "Caused by the fix: conditions the fix added whose break turns no test, and code that is dead. (1) The join's dedup `if mine not in held:` in ::_git_blocks: broken to `if True:` in a scratch tree of the mark, the 38 tests of the ruled texts, the walk's own words and the quote mark all pass (38 passed): ::check already drops a verdict whose (code, reason or message) it has seen, so the join's set is never observable. (2) The early return `if walk_rebase_trailer or call.verb not in _MESSAGE_VERBS: return []` of ::_walk_trailer_blocks: broken to `if False:`, 32 passed; the inner condition `if not walk_rebase_trailer and call.verb in _TRAILER_JUDGED_VERBS` already decides, and its `not walk_rebase_trailer` is always true behind the early return. (3) `trailer_at` in ::_walk_trailer_blocks is counted and never read. (4) In ::_wider_keyed_hit `if token else \"\"` and `bool(key_run)` cannot decide anything under `if token:` (the token ::_split_trailer answers is already stripped).",
+    "proposed_resolution": "Remove the join's `held` set and its check in ::_git_blocks (or keep one dedup and say in its comment that ::check is the one that decides), drop `trailer_at` and the always-true `not walk_rebase_trailer` of ::_walk_trailer_blocks, and keep its early return only as a stated shortcut or remove it; in ::_wider_keyed_hit write `key_run = token` under `if token:` once the key reading's blank set is settled with the stop of ORCH-2337. Test: the unit's three test files stay green; no break row is needed for removed code.",
+    "packages": ["H2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-355-r2-C1-3",
+    "origin": "co-final-product-355-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py (::_wider_keyed_hit); rewrite/findings/outcomes/co-final-product-355-r2.json",
+    "problem": "Words, caused by the fix. (1) The docstring of ::_wider_keyed_hit is cut in two: the ORCH-2337 sentence was laid inside the sentence `or ``None`` — no key present, or the value ... passes.`, which now reads `or the value The key reading asks ... (the finding ORCH-2337). passes.` (2) The comment above the key reading in ::_wider_keyed_hit still says `the value's head before the blind separator is git's own key run`, which the ORCH-2337 change made untrue; the new comment stands below it and contradicts it. (3) The pass's record does not do what (P4)(c) and (P4)(f) ask: it names no kept command, row or ruled text beside each changed page sentence, and it gives no page bytes before and after (measured here: rewrite/spec/rules/bash-git.md 11,694 to 12,072 bytes; rewrite/spec/topics/bash-git-limit.md 6,549 to 6,806 bytes; rewrite/tools/spec_lint.py 0 problems). (4) The record names 7 rows as not held where the breaks tool reads 35 (the stops of ORCH-2336 and ORCH-2337).",
+    "proposed_resolution": "Put the ORCH-2337 sentence after `passes.` in the docstring of ::_wider_keyed_hit and delete the stale comment above the key reading; in the next record of the unit, name beside each changed sentence of the two pages the command that holds it (the limit page's `-t <file>, its bundle -tm` sentence by T1 and T2; the rule page's `Claude9 yes under -c trailer.separators=9` by test_the_key_under_the_set_the_command_itself_carries[claude-alone-p9-b-*]), give the pages' bytes, and name every row the breaks tool reads as not held. No test; words alone.",
+    "packages": ["H2"],
+    "on_slice_path": false
+  }
+]

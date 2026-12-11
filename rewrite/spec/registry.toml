@@ -185,6 +185,11 @@ summary = "Where each adopted decision is built, as links."
 group = "index"
 sources = ["BLUEPRINT.md#2.4"]
 
+[topic.bash-git-limit]
+summary = "The limit of the bash-git rule: the forms its reading follows, and what a stored separator set leaves unread for a trailer's key beside its value."
+group = "rules"
+sources = ["hooks.md#2.10", "hooks.md#2.11.6", "BLUEPRINT.md#2.1"]
+
 [topic.merge-guard-limit]
 summary = "The limit of the merge-guard rule: the forms its reading follows, and what guarantees the merge in each delivery mode."
 group = "rules"

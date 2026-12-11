@@ -19,7 +19,11 @@
     "new": "        if False:\n            begin = _beginning_hit(body)\n            if begin is not None:\n                return begin\n",
     "tests": [
       "tests/hooks/test_commit_rule_unread_spellings.py::test_a_value_the_calls_set_leaves_keyless_is_read_by_its_beginning[set-leaves-it-keyless-and-it-names-an-ai-main]",
-      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_value_the_calls_set_leaves_keyless_is_read_by_its_beginning[set-leaves-it-keyless-and-it-names-an-ai-vsdd-factory:implementer]"
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_value_the_calls_set_leaves_keyless_is_read_by_its_beginning[set-leaves-it-keyless-and-it-names-an-ai-vsdd-factory:implementer]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_the_calls_set_leaving_it_keyless_is_read_by_its_beginning[main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_the_calls_set_leaving_it_keyless_is_read_by_its_beginning[vsdd-factory:implementer]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_the_beginning_branch_stands_beside_the_key_reading[main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_the_beginning_branch_stands_beside_the_key_reading[vsdd-factory:implementer]"
     ],
     "why": "with the branch off, a value the call's set leaves keyless that begins with an AI's name passes where the round refuses it (co-final-product-256-C2-1, part 2)"
   },
@@ -72,7 +76,7 @@
       "tests/hooks/test_commit_rule_unread_spellings.py::test_the_trailer_escapes_differentially[U-three-hex-main]",
       "tests/hooks/test_commit_rule_unread_spellings.py::test_the_message_escapes_differentially[u-three-hex]"
     ],
-    "why": "reading \\u and \\U as an exact four- and eight-digit count is not what bash reads there \u2014 1 to 4 and 1 to 8 \u2014 so the co-author line behind $'\\u43laude' stands undecoded and passes (ORCH-1657, forms 2 and 3)"
+    "why": "reading \\u and \\U as an exact four- and eight-digit count is not what bash reads there — 1 to 4 and 1 to 8 — so the co-author line behind $'\\u43laude' stands undecoded and passes (ORCH-1657, forms 2 and 3)"
   },
   {
     "id": "orch-1657-ansi-c-second-reading-off",
@@ -91,7 +95,8 @@
     "old": "            if \"$\" in value:\n                # the ANSI-C second reading (the finding ORCH-1657, forms 2\n",
     "new": "            if value.startswith(\"$\"):\n                # the ANSI-C second reading (the finding ORCH-1657, forms 2\n",
     "tests": [
-      "tests/hooks/test_commit_rule_unread_spellings.py::test_the_second_reading_runs_for_a_value_that_holds_a_dollar"
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_the_second_reading_runs_for_a_value_that_holds_a_dollar",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_the_bases_reading_stands_as_the_bases_bytes"
     ],
     "why": "a reading that runs on a value that begins with the marker alone misses the word assembled of a double-quoted part and an ANSI-C part, and the co-author line git writes through its escape passes (ORCH-1657, forms 2 and 3)"
   },
@@ -106,7 +111,7 @@
       "tests/hooks/test_commit_rule_unread_spellings.py::test_the_configuration_command_advises_whatever_is_typed[typed-bare-letter-main]",
       "tests/hooks/test_commit_rule_unread_spellings.py::test_the_configuration_command_advises_whatever_is_typed[typed-key-whole-main]"
     ],
-    "why": "putting the typed value's exact match back into the gate makes the advice answer for the configured token's spelling alone, and the four commands git runs the command for \u2014 a typed value that carries a value, is shorter, or spells another token \u2014 pass with no word (ORCH-1657, form 4)"
+    "why": "putting the typed value's exact match back into the gate makes the advice answer for the configured token's spelling alone, and the four commands git runs the command for — a typed value that carries a value, is shorter, or spells another token — pass with no word (ORCH-1657, form 4)"
   },
   {
     "id": "orch-1657-configuration-command-advice-off",
@@ -142,34 +147,72 @@
   {
     "id": "orch-1657-substitution-binding",
     "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
-    "old": "                if trailer_at < len(trailer_words):\n                    word = trailer_words[trailer_at]\n                else:\n                    word = None\n",
-    "new": "                word = trailer_words[0] if trailer_words else None\n",
+    "old": "        for raw_word, cut_value in trailer_words:\n",
+    "new": "        for raw_word, cut_value in trailer_words[:1] * len(trailer_words):\n",
     "tests": [
       "tests/hooks/test_commit_rule_unread_spellings.py::test_the_text_git_writes_for_the_value_is_refused[second-of-two-trailers-main]",
-      "tests/hooks/test_commit_rule_unread_spellings.py::test_the_text_git_writes_for_the_value_is_refused[signed-off-before-it-main]"
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_the_text_git_writes_for_the_value_is_refused[signed-off-before-it-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[attached-alone-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[attached-alone-vsdd-factory:implementer]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[attached-then-abbreviated-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[attached-then-abbreviated-vsdd-factory:implementer]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[attached-whole-substitution-first-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[attached-whole-substitution-first-vsdd-factory:implementer]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[bundle-then-two-trailers-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[bundle-then-two-trailers-vsdd-factory:implementer]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_file_beginning_takes_its_word_and_the_trailer_behind_is_judged[fil-takes-the-word-trailer-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_file_beginning_takes_its_word_and_the_trailer_behind_is_judged[fil-takes-the-word-trailer-vsdd-factory:implementer]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_file_beginning_takes_its_word_and_the_trailer_behind_is_judged[fil-takes-the-word-F-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_file_beginning_takes_its_word_and_the_trailer_behind_is_judged[fil-takes-the-word-F-vsdd-factory:implementer]"
     ],
     "why": "binding every pair to the first recorded word unties the second pair from its own word, and the co-author line the second echo writes passes where the pair is judged by its place (ORCH-1657, form 6, the ruling's (T1)(i))"
   },
   {
     "id": "orch-1657-substituted-words-judged-off",
     "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
-    "old": "                elif written:\n                    _read_trailer_text(texts, trailers, written)\n",
-    "new": "                elif written:\n                    pass\n",
+    "old": "            elif written:\n                _read_trailer_text(texts, trailers, written)\n",
+    "new": "            elif written:\n                pass\n",
     "tests": [
-      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_substituted_trailer_value_is_judged_in_its_words"
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_substituted_trailer_value_is_judged_in_its_words",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[attached-alone-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[attached-alone-vsdd-factory:implementer]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[attached-then-abbreviated-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[attached-then-abbreviated-vsdd-factory:implementer]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[attached-whole-substitution-first-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[attached-whole-substitution-first-vsdd-factory:implementer]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[bundle-then-two-trailers-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[bundle-then-two-trailers-vsdd-factory:implementer]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_file_beginning_takes_its_word_and_the_trailer_behind_is_judged[fil-takes-the-word-trailer-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_file_beginning_takes_its_word_and_the_trailer_behind_is_judged[fil-takes-the-word-trailer-vsdd-factory:implementer]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_file_beginning_takes_its_word_and_the_trailer_behind_is_judged[fil-takes-the-word-F-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_file_beginning_takes_its_word_and_the_trailer_behind_is_judged[fil-takes-the-word-F-vsdd-factory:implementer]"
     ],
     "why": "without the judgment of the text git writes, a --trailer value an echo wrote passes with no word, where the rule refuses what the words name (ORCH-1657, form 6, the ruling's (T1)(ii))"
   },
   {
     "id": "orch-1657-substitution-advice-off",
     "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
-    "old": "                if not knowable:\n                    if _UNREAD_SUBSTITUTION not in unread:\n                        unread.append(_UNREAD_SUBSTITUTION)\n",
-    "new": "                if not knowable:\n                    pass\n",
+    "old": "            if not knowable:\n                if _UNREAD_SUBSTITUTION not in unread:\n                    unread.append(_UNREAD_SUBSTITUTION)\n",
+    "new": "            if not knowable:\n                pass\n",
     "tests": [
       "tests/hooks/test_commit_rule_unread_spellings.py::test_an_unknowable_trailer_value_advises[cat-of-a-file-main]",
-      "tests/hooks/test_commit_rule_unread_spellings.py::test_an_unknowable_trailer_value_advises[a-variable-main]"
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_an_unknowable_trailer_value_advises[a-variable-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[attached-alone-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[attached-alone-vsdd-factory:implementer]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[attached-then-abbreviated-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[attached-then-abbreviated-vsdd-factory:implementer]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[attached-whole-substitution-first-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[attached-whole-substitution-first-vsdd-factory:implementer]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[bundle-then-two-trailers-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[bundle-then-two-trailers-vsdd-factory:implementer]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_file_beginning_takes_its_word_and_the_trailer_behind_is_judged[fil-takes-the-word-trailer-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_file_beginning_takes_its_word_and_the_trailer_behind_is_judged[fil-takes-the-word-trailer-vsdd-factory:implementer]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_file_beginning_takes_its_word_and_the_trailer_behind_is_judged[fil-takes-the-word-F-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_file_beginning_takes_its_word_and_the_trailer_behind_is_judged[fil-takes-the-word-F-vsdd-factory:implementer]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_kept_form_the_walk_alone_advises[main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_kept_form_the_walk_alone_advises[vsdd-factory:implementer]"
     ],
-    "why": "a carrier that answers no advice lets a value no reading knows \u2014 a substitution of another program, a variable outside one \u2014 pass without a word, where the call answers the advice message_unread (ORCH-1657, form 6, the ruling's (T1)(iii))"
+    "why": "a carrier that answers no advice lets a value no reading knows — a substitution of another program, a variable outside one — pass without a word, where the call answers the advice message_unread (ORCH-1657, form 6, the ruling's (T1)(iii))"
   },
   {
     "id": "co-final-product-354-C2-2-merge-beginnings-dropped",
@@ -318,5 +361,179 @@
       "tests/hooks/test_commit_rule_unread_spellings.py::test_the_four_readings_over_the_unreadable_grid[1-earlier-first-nine-last-9-before-plain-main]"
     ],
     "why": "a refusal answered without its own reason says nothing about the call's unreadable set, and the grid's refused cells demand the reason (the check co-final-product-354-r3-C1-1, part 3)"
+  },
+  {
+    "id": "co-final-product-354-r2-c1-1-attached-word-recorded-when-its-cut-value-is-not-empty",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+    "old": "                raw_tail = raw[index - 1][len(attached):]\n                if raw_tail:\n",
+    "new": "                raw_tail = raw[index - 1][len(attached):]\n                if raw_tail and cut[index - 1][len(attached):]:\n",
+    "tests": [
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[attached-alone-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[attached-alone-vsdd-factory:implementer]"
+    ],
+    "why": "recording an attached word only when its cut value is not empty leaves the attached word whose whole value is a substitution read by no entry, and the attached-alone row passes where the one walk refuses it (the finding co-final-product-354-r2-C1-1)"
+  },
+  {
+    "id": "co-final-product-354-r2-c1-1-every-entry-bound-to-the-first-word",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+    "old": "        for raw_word, cut_value in trailer_words:\n",
+    "new": "        for raw_word, cut_value in trailer_words[:1] * len(trailer_words):\n",
+    "tests": [
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[attached-whole-substitution-first-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[attached-whole-substitution-first-vsdd-factory:implementer]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[separate-then-attached-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[separate-then-attached-vsdd-factory:implementer]"
+    ],
+    "why": "binding every entry to the first word judges a later --trailer value in the word before its own, and the attached-whole-substitution-first and separate-then-attached rows pass where git 2.43.0 writes the co-author line (the finding co-final-product-354-r2-C1-1)"
+  },
+  {
+    "id": "co-final-product-354-r2-c1-3-the-reason-names-no-dollar-word",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+    "old": "_UNREAD_SUBSTITUTION = (\n    \"the --trailer value holds a substitution, a variable, or a `$` word \"\n    \"the reader hands as one, which the rule cannot read here\"\n)\n",
+    "new": "_UNREAD_SUBSTITUTION = (\n    \"the --trailer value holds a substitution or a variable the rule \"\n    \"cannot read here\"\n)\n",
+    "tests": [
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_an_ansi_c_word_the_reader_hands_as_one_advises[main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_an_ansi_c_word_the_reader_hands_as_one_advises[vsdd-factory:implementer]"
+    ],
+    "why": "the reason 'holds a substitution or a variable' is true of neither for a person's ANSI-C word the reader hands as one, and the advice no longer says what the word is (the finding co-final-product-354-r2-C1-3)"
+  },
+  {
+    "id": "co-final-product-354-r2-c2-6-quoting-characters-shelter-the-name",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+    "old": "    return text.replace(\"$'\", \"'\").replace(\"'\", \"\").replace('\"', \"\")\n",
+    "new": "    return text\n",
+    "tests": [
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_quote_before_the_ais_name_is_no_shelter[single-quoted-name-with-address-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_quote_before_the_ais_name_is_no_shelter[single-quoted-name-with-address-vsdd-factory:implementer]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_quote_before_the_ais_name_is_no_shelter[single-quoted-name-alone-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_quote_before_the_ais_name_is_no_shelter[single-quoted-name-alone-vsdd-factory:implementer]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_quote_before_the_ais_name_is_no_shelter[dollar-quoted-name-with-address-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_quote_before_the_ais_name_is_no_shelter[dollar-quoted-name-with-address-vsdd-factory:implementer]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_quote_before_the_ais_name_is_no_shelter[double-quoted-name-with-address-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_quote_before_the_ais_name_is_no_shelter[double-quoted-name-with-address-vsdd-factory:implementer]"
+    ],
+    "why": "with the quoting characters git writes as they stand kept, a quote before the AI's name shelters it and the quoted-name rows pass where the name reading refuses them (the finding co-final-product-354-r2-C2-6, part 1)"
+  },
+  {
+    "id": "co-final-product-354-r2-c2-6-abbreviated-message-consumes-nothing",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+    "old": "            elif not end_of_options:\n                bare, eq, _attached = word.partition(\"=\")\n                for full, beginnings in beginnings_table.items():\n",
+    "new": "            elif not end_of_options:\n                bare, eq, _attached = word.partition(\"=\")\n                for full, beginnings in (\n                        {\"--trailer\": beginnings_table.get(\"--trailer\", ())}\n                        if beginnings_table else {}).items():\n",
+    "tests": [
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_an_abbreviated_message_beginning_consumes_its_word[mess-then-two-trailers-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_an_abbreviated_message_beginning_consumes_its_word[mess-then-two-trailers-vsdd-factory:implementer]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_an_abbreviated_message_beginning_consumes_its_word[messag-then-two-trailers-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_an_abbreviated_message_beginning_consumes_its_word[messag-then-two-trailers-vsdd-factory:implementer]"
+    ],
+    "why": "an abbreviated --message beginning that consumes no word leaves the real --trailer to take the abbreviated option's own place, and the mess-then-two-trailers and messag-then-two-trailers rows pass where git writes the co-author line (the finding co-final-product-354-r2-C2-6, part 2, the walk of the finding co-final-product-354-r2-C1-1)"
+  },
+  {
+    "id": "co-final-product-354-r2-c1-1-bundle-consumes-no-next-word",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+    "old": "            if letter in (\"m\", \"F\"):\n                if not word[position + 1:] and index < count:\n",
+    "new": "            if letter in (\"m\", \"F\"):\n                if False and not word[position + 1:] and index < count:\n",
+    "tests": [
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_the_bundles_message_word_is_still_read[main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_the_bundles_message_word_is_still_read[vsdd-factory:implementer]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[attached-alone-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[attached-alone-vsdd-factory:implementer]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[attached-then-abbreviated-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[attached-then-abbreviated-vsdd-factory:implementer]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[attached-whole-substitution-first-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[attached-whole-substitution-first-vsdd-factory:implementer]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[bundle-then-two-trailers-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[bundle-then-two-trailers-vsdd-factory:implementer]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_file_beginning_takes_its_word_and_the_trailer_behind_is_judged[fil-takes-the-word-trailer-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_file_beginning_takes_its_word_and_the_trailer_behind_is_judged[fil-takes-the-word-trailer-vsdd-factory:implementer]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_file_beginning_takes_its_word_and_the_trailer_behind_is_judged[fil-takes-the-word-F-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_file_beginning_takes_its_word_and_the_trailer_behind_is_judged[fil-takes-the-word-F-vsdd-factory:implementer]"
+    ],
+    "why": "a short bundle whose value-taking letter ends the word that consumes no next word leaves the message word to take the --trailer value's own place, and the class the round's stop carries (-qm -m --trailer=...) passes with no word while git 2.43.0 writes the co-author line (the finding co-final-product-354-r2-C1-1)"
+  },
+  {
+    "id": "co-final-product-355-c1-1-the-attached-beginning-reader",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+    "old": "                    if eq:\n                        start = len(bare) + 1\n                        if full == \"--trailer\":\n                            found.append((raw[index - 1][start:],\n                                          cut[index - 1][start:]))\n",
+    "new": "                    if eq:\n                        start = len(bare) + 1\n                        pass\n",
+    "tests": [
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_an_attached_trailer_beginning_binds_its_own_value[trail-attached-value-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_an_attached_trailer_beginning_binds_its_own_value[trail-attached-value-vsdd-factory:implementer]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_an_attached_trailer_beginning_binds_its_own_value[tr-attached-substitution-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_an_attached_trailer_beginning_binds_its_own_value[tr-attached-substitution-vsdd-factory:implementer]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[attached-alone-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[attached-alone-vsdd-factory:implementer]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[attached-then-abbreviated-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[attached-then-abbreviated-vsdd-factory:implementer]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[attached-whole-substitution-first-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[attached-whole-substitution-first-vsdd-factory:implementer]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[bundle-then-two-trailers-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[bundle-then-two-trailers-vsdd-factory:implementer]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_file_beginning_takes_its_word_and_the_trailer_behind_is_judged[fil-takes-the-word-trailer-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_file_beginning_takes_its_word_and_the_trailer_behind_is_judged[fil-takes-the-word-trailer-vsdd-factory:implementer]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_file_beginning_takes_its_word_and_the_trailer_behind_is_judged[fil-takes-the-word-F-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_file_beginning_takes_its_word_and_the_trailer_behind_is_judged[fil-takes-the-word-F-vsdd-factory:implementer]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_kept_form_the_walk_alone_refuses[K1:-m|--|att--tr|lit-colon-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_kept_form_the_walk_alone_refuses[K1:-m|--|att--tr|lit-colon-vsdd-factory:implementer]"
+    ],
+    "why": "the walk's attached-beginning branch is the only reader of an attached abbreviated --trailer= value; with it off --trail= and --tr= bind no word and the co-author line git writes passes (the finding co-final-product-355-C1-1)"
+  },
+  {
+    "id": "co-final-product-354-r2-c1-1-the-file-beginnings-of-a-commit-emptied",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+    "old": "    \"commit\": (\"--fil\",),\n",
+    "new": "    \"commit\": (),\n",
+    "tests": [
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_file_beginning_takes_its_word_and_the_trailer_behind_is_judged[fil-takes-the-word-trailer-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_file_beginning_takes_its_word_and_the_trailer_behind_is_judged[fil-takes-the-word-trailer-vsdd-factory:implementer]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_file_beginning_takes_its_word_and_the_trailer_behind_is_judged[fil-takes-the-word-F-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_file_beginning_takes_its_word_and_the_trailer_behind_is_judged[fil-takes-the-word-F-vsdd-factory:implementer]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[attached-alone-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[attached-alone-vsdd-factory:implementer]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[attached-then-abbreviated-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[attached-then-abbreviated-vsdd-factory:implementer]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[attached-whole-substitution-first-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[attached-whole-substitution-first-vsdd-factory:implementer]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[bundle-then-two-trailers-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[bundle-then-two-trailers-vsdd-factory:implementer]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_the_trailer_words_walk_is_gits_own_parse",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_kept_form_the_walk_alone_refuses[K1:--fil|--|sep--tr|lit-colon-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_kept_form_the_walk_alone_refuses[K1:--fil|--|sep--tr|lit-colon-vsdd-factory:implementer]"
+    ],
+    "why": "with the commit entry of the measured table of --file's beginnings emptied the walk takes no word for --fil, binds --trailer to --traile and judges git's real value by no reading: the co-author line git writes passes with no word, or with the advice alone (the stop of the round's first mark; the finding co-final-product-354-r2-C1-1, the test part of its cure)"
+  },
+  {
+    "id": "co-final-product-354-r2-c1-1-a-file-beginning-takes-no-word",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+    "old": "                    if not eq and bare in file_beginnings and index < count:\n                        index += 1\n",
+    "new": "                    if not eq and bare in file_beginnings and index < count:\n                        pass\n",
+    "tests": [
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_file_beginning_takes_its_word_and_the_trailer_behind_is_judged[fil-takes-the-word-trailer-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_file_beginning_takes_its_word_and_the_trailer_behind_is_judged[fil-takes-the-word-trailer-vsdd-factory:implementer]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_file_beginning_takes_its_word_and_the_trailer_behind_is_judged[fil-takes-the-word-F-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_a_file_beginning_takes_its_word_and_the_trailer_behind_is_judged[fil-takes-the-word-F-vsdd-factory:implementer]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[attached-alone-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[attached-alone-vsdd-factory:implementer]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[attached-then-abbreviated-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[attached-then-abbreviated-vsdd-factory:implementer]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[attached-whole-substitution-first-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[attached-whole-substitution-first-vsdd-factory:implementer]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[bundle-then-two-trailers-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_every_trailer_value_is_judged_in_its_own_word[bundle-then-two-trailers-vsdd-factory:implementer]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_the_trailer_words_walk_is_gits_own_parse"
+    ],
+    "why": "with the walk taking no word for a beginning of --file the --trailer behind it is bound to the word before git's own value, and the co-author line git writes passes (the finding co-final-product-354-r2-C1-1, the test part of its cure)"
+  },
+  {
+    "id": "co-final-product-355-r2-the-bases-reading-not-asked-at-the-join",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+    "old": "    based = _message_blocks(ctx, seg, call, attribution)\n    found.extend(based)\n",
+    "new": "    based = _message_blocks(ctx, seg, call, attribution)\n    if False:\n        found.extend(based)\n",
+    "tests": [
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_the_ruled_texts_of_the_looks_shape[T1-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_the_ruled_texts_of_the_looks_shape[T1-vsdd-factory:implementer]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_the_ruled_texts_of_the_looks_shape[T2-main]",
+      "tests/hooks/test_commit_rule_unread_spellings.py::test_the_ruled_texts_of_the_looks_shape[T2-vsdd-factory:implementer]"
+    ],
+    "why": "with the base's reading not asked at the join, the look's shape passes: the walk takes the template option's word as consuming the abbreviated beginning of the trailer option, and no verdict stands for the pair the base's reading reads, so the ruled texts T1 and T2 pass with no word (co-final-product-355-r2, (P2))"
   }
 ]

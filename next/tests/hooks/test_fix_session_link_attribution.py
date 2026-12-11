@@ -380,6 +380,21 @@ BESIDE_PASS_ROWS = [
                  id="trailer-the-link-begins-a-sentence"),
     pytest.param(f'git commit --allow-empty -m x --trailer "Refs: see {LINK}"',
                  id="trailer-a-value-that-speaks-of-the-link"),
+]
+
+# The landed row ``trailer-a-key-that-only-begins-alike`` (ORCH-696) stands
+# here again, its command and its id as landed, levelled in its expectation
+# alone by the ruling of ORCH-1744 (way (b) on USER row 127;
+# co-final-product-355-C2-1): the session reading does not read the key, as
+# before, and the key reading refuses it. The rule's page
+# (rewrite/spec/rules/bash-git.md) says: "a key whose leading hyphen parts
+# spell one of the names the rule's own list holds — hyphens and blanks
+# alike (`Claude:`, `Claude-Code:`, `Claude-Sessions:`, `GPT-4:`,
+# `Anthropic-API:`), the blanks git drops around the separator (`Claude :`
+# — git writes `Claude: yes`) included — is refused with the rule's own
+# sentence and way out". The row's twin in a message's text
+# (``a-key-that-only-begins-alike``, above) passes as on the base.
+BESIDE_KEY_REFUSED_ROWS = [
     pytest.param('git commit --allow-empty -m x --trailer '
                  '"Claude-Sessions: 3"', id="trailer-a-key-that-only-begins-alike"),
 ]
@@ -389,14 +404,34 @@ BESIDE_PASS_ROWS = [
 def test_the_forms_outside_the_ruling_pass(tmp_path, command):
     """The forms the ruling does not name pass as on the base (ORCH-696):
     a Markdown link whose text is the key, a key that only begins alike or
-    only holds the key, a URL of another host whose path or user part holds
-    ``claude.ai``, a path that ends at ``session_`` or only begins alike,
-    another scheme, the key with no colon, and a value that speaks of the
-    link in a sentence, in the text and as ``--trailer`` — also a sentence
-    that begins with the link, which is no link alone
-    (fix-session-link-attribution-C1-1)."""
+    only holds the key in a message's own text — its trailer twin, whose
+    leading hyphen parts spell the tool's name, is refused since the
+    ruling of ORCH-1744 and stands in the list beside — a URL of another
+    host whose path or user part holds ``claude.ai``, a path that ends at
+    ``session_`` or only begins alike, another scheme, the key with no
+    colon, and a value that speaks of the link in a sentence, in the text
+    and as ``--trailer`` — also a sentence that begins with the link,
+    which is no link alone (fix-session-link-attribution-C1-1)."""
     code, verdict = _judge(tmp_path, command)
     assert code == 0, verdict
+    assert NEW not in verdict, verdict
+
+
+@pytest.mark.parametrize("command", BESIDE_KEY_REFUSED_ROWS)
+def test_a_trailer_key_whose_leading_parts_spell_the_tool_is_refused(
+        tmp_path, command):
+    """The landed row of the beside-pass list whose trailer key
+    ``Claude-Sessions`` only begins as the session family's key does: the
+    session reading still does not answer it, and the key reading refuses
+    it since the ruling of ORCH-1744 (way (b) on USER row 127), for the
+    key spells the tool's name as the first part of a hyphenated key — git
+    writes the line as typed, and the ruling counts it an attribution. The
+    message twin in the beside-pass list passes still (the session family
+    reads the key ``claude-session``, no other)."""
+    code, verdict = _judge(tmp_path, command)
+    assert code == 10, verdict
+    assert "ai_attribution_trailer" in verdict, verdict
+    assert "the trailer's key names an AI tool" in verdict, verdict
     assert NEW not in verdict, verdict
 
 

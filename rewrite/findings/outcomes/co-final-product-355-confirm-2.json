@@ -1,0 +1,14 @@
+[
+  {
+    "id": "co-final-product-354-r2-C1-1",
+    "outcome": "not-fixed",
+    "what_was_done": "The STOP is cured on the last mark 66ddd955. Measured over the look's 49,946 forms (99,892 cells), with the base 7aa4b8b7, the first mark f8202d06 and the last mark each played through the real hook for both callers: 0 cells that the base refuses pass or advise on the mark. The first mark had 850 such cells, all oracle A. K1 is refused in 27,574 of 27,574 base-refused cells. The bundle class (450 rows) and the 37 confirmers have 0 such cells. The finding's commands are refused on the mark: --fil --trailer --traile \"Co-authored-by: Claude <c@example.com>\" and --fil -F --traile \"...\" answer 10 ai_attribution_coauthor. The person's twin passes. What is still wrong is the test, so the outcome 'both are pinned red-then-green' is untrue. Break the measured table in a scratch export (\"commit\": (\"--fil\",) -> \"commit\": ()): tests/hooks/test_commit_rule_unread_spellings.py and tests/hooks/test_fix_commit_trailer_spellings.py still read 1718 passed. Under that break the two commands of the finding answer 0 again, with no word and with message_unread, for both callers. The cause: the reference parse of test_the_trailer_words_walk_is_gits_own_parse reads the product's own _bash_git_module._FILE_OPTION_BEGINNINGS[\"commit\"], and no hook test plays the finding's commands. Only the consumption line has a test: index += 1 -> pass fails the differential (1 failed). No break row holds either line. The merge and tag entries (--fi, --fil) have no test.",
+    "where": "next/tests/hooks/test_commit_rule_unread_spellings.py (test_the_trailer_words_walk_is_gits_own_parse; no hook row for the finding's commands); next/tests/hooks/commit_rule_unread_spellings_breaks.json (no row for _FILE_OPTION_BEGINNINGS or for the consumption line in ::_trailer_words_of)"
+  },
+  {
+    "id": "co-final-product-355-C1-4",
+    "outcome": "not-fixed",
+    "what_was_done": "The reason for leaving it holds, and the entry stays open with its owner. The dead counter still stands in ::_message_blocks of next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py: `trailer_at = 0` at line 481 and `trailer_at += 1` at line 549, and nothing reads it. Line 481's text is inside the `old` of the row fix-hosted-8-C1-1-rebase-message-flag in next/tests/hooks/fix_hosted_8_breaks.json (15 rows). That table is outside co-final-product-355's lines; in wave-3/paths.txt it is held by fix-hosted-8 (own) and co-final-product-354 (hunk). The fixer's outcome says so, which is the part of the entry this round could do. Left for a round that holds that table: remove both lines, anchor the row again in old and new alone without the `trailer_at = 0` line, and run the table whole.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py (::_message_blocks); next/tests/hooks/fix_hosted_8_breaks.json"
+  }
+]
