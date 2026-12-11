@@ -10957,3 +10957,44 @@ co-final-product-457  hunk next/tests/unit/hand_commits_breaks.json
 co-final-product-457  hunk next/tests/unit/wf_verify_breaks.json
 co-final-product-457  hunk next/tests/workflows/verify.test.mjs
 co-final-product-457  hunk next/tests/unit/test_fix_release_decision_ref.py
+
+# The round co-final-product-468 (2026-12-10; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-468  own  rewrite/findings/outcomes/co-final-product-468*.json
+co-final-product-468  own  next/tests/unit/test_co_final_product_468_round.py
+co-final-product-468  own  next/tests/unit/co_final_product_468_breaks.json
+co-final-product-468  hunk next/plugins/vsdd-factory/py/vsdd/state/claims.py
+co-final-product-468  hunk next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py
+co-final-product-468  hunk next/tests/unit/test_co_final_product_451_round.py
+co-final-product-468  hunk next/tests/unit/co_final_product_451_breaks.json
+co-final-product-468  hunk next/plugins/vsdd-factory/py/vsdd/state/commits.py
+co-final-product-468  hunk next/plugins/vsdd-factory/py/vsdd/state/cycles.py
+
+# fix-orch-2365-hash-named-clone-folders: the path lines of the small tests-only repair of ORCH-2365 (laid by the orchestrating session at the unit's cut; one call, once: python3 -B U/.orch/add_paths.py 3 <this file>)
+fix-orch-2365-hash-named-clone-folders  hunk next/tests/hooks/test_fix_holdout_git_wall.py
+fix-orch-2365-hash-named-clone-folders  own  next/tests/unit/fix_orch_2365_hash_named_clone_folders_breaks.json
+fix-orch-2365-hash-named-clone-folders  own  rewrite/findings/outcomes/fix-orch-2365-hash-named-clone-folders*.json
+fix-orch-2365-hash-named-clone-folders  own  rewrite/findings/sources/extra-fix-orch-2365-hash-named-clone-folders*.json
+
+# fix-orch-2389-timed-hold-evidence: the path lines of the small tests-only repair of ORCH-2389 (laid by the orchestrating session at the unit's cut; one call, once: python3 -B U/.orch/add_paths.py 3 <this file>)
+fix-orch-2389-timed-hold-evidence  hunk next/tests/team/test_team_harness_remote.py
+fix-orch-2389-timed-hold-evidence  hunk next/tests/team/remote.py
+fix-orch-2389-timed-hold-evidence  own  next/tests/unit/fix_orch_2389_timed_hold_evidence_breaks.json
+fix-orch-2389-timed-hold-evidence  own  rewrite/findings/outcomes/fix-orch-2389-timed-hold-evidence*.json
+fix-orch-2389-timed-hold-evidence  own  rewrite/findings/sources/extra-fix-orch-2389-timed-hold-evidence*.json
+
+# The round co-final-spec-39 (2026-12-10; a last round of the close-out, cut from the stack's top): sentences of rewrite/spec that say what 1.0 is: the read walls' named limits, the latency bound said once, and what the riders of this hour give; no product line and no test.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-spec-39  own  rewrite/findings/outcomes/co-final-spec-39*.json
+co-final-spec-39  hunk rewrite/spec/tables/work-claim-checks.toml
+co-final-spec-39  hunk rewrite/spec/topics/team-claims.md
+co-final-spec-39  hunk rewrite/spec/topics/event-log.md
+co-final-spec-39  hunk rewrite/spec/topics/bash-destructive-limit.md
+co-final-spec-39  hunk rewrite/spec/topics/bash-destructive-fed-shells.md
+co-final-spec-39  hunk rewrite/spec/topics/human-stops.md
+co-final-spec-39  hunk rewrite/spec/rules/write-scopes.md
+co-final-spec-39  hunk rewrite/spec/topics/risks-hooks.md
+co-final-spec-39  hunk rewrite/spec/commands/gate-release.md
+co-final-spec-39  hunk rewrite/spec/tables/decision-kinds.toml
+co-final-spec-39  hunk rewrite/spec/workflows/verify.md
+co-final-spec-39  hunk rewrite/spec/workflows/wave.md
