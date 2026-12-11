@@ -1,0 +1,84 @@
+{
+ "logs": [
+  "co-final-product-487-r2, round 1: 1 of 1 fixes confirmed, 4 still open."
+ ],
+ "result": {
+  "name": "co-final-product-487-r2",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/co-final-product-487",
+  "base": "7157edefb0367f79dfd562f322535ee927cc19cc",
+  "given": 1,
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "No stops. co-final-product-487-r2 (ORCH-2446) is fixed and marked: c7ff455b9a5c4f3f8d6f024d30bef92513f7b22d. CURE, in next/plugins/vsdd-factory/py/vsdd/state/claims.py alone, per the ruling (P1/W2): ::_opening_paths takes the opening's request and appends requests/<id>.md only inside the cycle-id guard, after the cycle record's own path, and only on a full match of vsdd.state.requests.REQUEST_ID_RE (a product cycle's brief adds no path); the closing sync's one call in ::_opening passes the request; the three travel sentences of the docstrings (:::_claimed_opening, ::_opening, ::_opening_paths) say the request's file. Every statement of ::_opening before that call stands byte for byte; no other file under next/plugins changed; the 74 landed table rows anchoring on claims.py/cycles.py re-read with every old standing exactly once. LINES CHANGED: the call (1627-1628 of the base, now run_sync(root, \"open\", paths=_opening_paths(root, cycle_id, scope, request), ...) wrapped to three lines), _opening_paths whole, and the three docstring sentences. MEASURE (kept play, ten cells, one line each through the queue; base first on an export of 7157edef, then the mark; compare.py): base reproduces the preparing agent's out/base figures field for field (every cell EQUAL); mark against base differs in the request's travel alone \u2014 feature 26/109 fields, hotfix 25/78, maintenance 12/64, called_again 24/108, behind_a_kill 24/104, two_at_once 4/21 (all six matching the laying's counts), product, product_paths, push_refused, team_off EQUAL in every field. TESTS, red first: on the base export T1-T4 and U1 fail by assertion (remote reads the request queued where active is asserted; the closing sync's paths lack requests/CR-001.md), T5 and U2 green, as ruled; on the worktree all green. ROWS: next/tests/unit/co_final_product_487_breaks.json rows (a) 487-opening-request-path-left-out, (b) 487-closing-sync-call-drops-the-request, (c) 487-request-id-guard-taken-out, each red by assertion; the table ran whole, 3/3 held, and the four landed tables ran whole beside it (125: 6/6, 417: 17/17, team_claims: 74/74, team_handoff: 65/65 held). NO WORLD, RECORD, FAULT OR COMMAND OF MY OWN was laid beyond (K1)-(K5); no real claude program started; worktree status names only the pass's files. Checks (all run as commanded): build --check pass; check.py static 30/30 (after I removed a __pycache__ my own py_compile probe wrote under the plugin tree); the measured pytest set 1842 passed, 14 skipped, exit 0 (13:51); node --test 841 pass, 0 fail; spec_lint 0 problems. Kept measure artifacts: /Users/jmagady/dev2/vsdd-factory-units/.check/co-final-product-487-r2-fix (ev/, out/, tools/). P5: no page written; the spec rider stays with the owner's entry as ruled.",
+     "mark": "c7ff455b9a5c4f3f8d6f024d30bef92513f7b22d",
+     "tests_passed": 1842,
+     "tests_failed": 0,
+     "checks": "build --check: all generated copies are current (exit 0); check.py static: 30/30 PASS; measured pytest set (test_co_final_product_487_round, test_team_claims_publish, test_team_claims_hold, test_co_final_product_417_round, test_co_final_product_125_round, test_team_handoff_release, test_cycles_open, test_cycles_requests, tests/lint, one process through the queue): 1842 passed, 14 skipped, exit 0 in 13:51; node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 841 pass, 0 fail; spec_lint.py: 0 problems; run_breaks.py: own table 3/3 held, co_final_product_125_breaks 6/6, co_final_product_417_breaks 17/17, team_claims_breaks 74/74, team_handoff_breaks 65/65 held; measure on the mark: feature 26/109, hotfix 25/78, maintenance 12/64, called_again 24/108, behind_a_kill 24/104, two_at_once 4/21 fields differ (the request's travel alone), product, product_paths, push_refused, team_off EQUAL; base measure EQUAL to the preparing agent's out/base in every field of all ten cells.",
+     "not_fixed": []
+    },
+    "confirm": {
+     "checks_rerun": "NO STOP. ORCH-2446 is confirmed fixed. Four new minor problems, all on this unit's own lines, go under still_open as C1-1 to C1-4.\n\nCHECKS (each run by me; worktree = mark c7ff455b, every file checked against the mark by cmp):\n- build.py --check: 'all generated copies are current', rc 0.\n- check.py static, run after the last pytest line with my own TMPDIR: 30/30, 'check: static passed', rc 0.\n- ruff check --no-cache --select F821,F822 over claims.py, test_team_claims_publish.py and test_co_final_product_487_round.py: 'All checks passed!'. Default rule set over the same files: 'All checks passed!'.\n- node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 841 pass, 0 fail.\n- rewrite/tools/spec_lint.py: 0 problems. The pass changes no page.\n- Pytest line, the 9 targets in one process through the queue with stand-ins first on PATH: 1842 passed, 14 skipped in 840.84 s, exit 0. That is the first pass's 1835 plus the 7 new tests. Nothing was red, so nothing needed a rerun.\n- run_breaks.py by the worktree's absolute path, each table whole and one at a time: co_final_product_487 3/3, co_final_product_125 6/6, co_final_product_417 17/17, team_claims 74/74, team_handoff 65/65 held. That is 165 rows, with 0 control failures and 0 rows that did not parse.\n- The tool runs pytest with -x, so for rows (a) and (b) only the first named test was counted.\n\nBREAKS BY HAND (git archive export of refs/widen/co-final-product-487/last, each run through the queue with no -x):\n- Row (a): T1, T2, T3, T4 and U1 go red, each by an AssertionError (the remote request reads 'queued' where active is asserted; U1 is handed only the cycle record and the claim). T5 and U2 stay green.\n- Row (b): the same five tests red, the same way.\n- Row (c): U2 red, handed requests/brief.md; U1 and T5 green.\n- My own break, the request's path moved outside the cycle id's guard: 23 passed, 1 skipped. Listed as C1-1.\n- My own break, fullmatch weakened to match: 23 passed, 1 skipped. Listed as C1-1, part 2.\n- Dropping `request and` is an equivalent mutant: every caller hands a str. Not listed.\n- No assertion that stood was weakened, skipped or deleted: 0 deleted lines under next/tests. test_team_claims_publish.py is +79/-0, and no landed table or builder changed.\n\nTHE LOOK BESIDE THE FIX:\n- The diff names under next/plugins only claims.py (+23/-9): the three docstring sentences, the closing sync's call, and ::_opening_paths. Every statement of ::_opening in front of the call is byte for byte.\n- ::_opening_paths has one caller. ::_opening has one caller, ::_claimed_opening. The early returns for team use off and for no remote stand in front of the cure.\n- In ordinary use the request is either 'brief' or an id _check_request has already passed, so fullmatch cannot raise.\n- rows_on_opening.py on the mark: 147 rows in 18 tables name the two files, and every `old` stands once. 14 begin in ::_opening (the 13 landed rows and 487-closing-sync-call-drops-the-request), 2 in ::_opening_paths, and PT2-s31-queued stands on cycles.py::_check_request.\n\nTHE FINDING'S OWN REPRODUCTION (there is no plan file, so there are no rows of 1.4):\n- I played the kept play's ten cells on the mark export, one line each through the queue, under a 4 GiB and 60 s bound. All ten passed.\n- Against the preparing agent's out/base the counts are: feature 26/109, hotfix 25/78, maintenance 12/64, called_again 24/108, behind_a_kill 24/104, two_at_once 4/21. product (47), product_paths (49), push_refused (73) and team_off (52) are EQUAL.\n- Against the preparing agent's hand laying, out/scratch, every cell is EQUAL in every field.\n- I read the moved fields, and every one is the request's travel:\n  - the remote request reads active with its cycle;\n  - the request's file is in `factory: open`;\n  - the opener's mount is clean, and the maintenance problem names only the run's own units/ folder;\n  - the other clone counts one waiting request fewer;\n  - the closing sync is handed requests/CR-N.md.\n- In two_at_once the loser's fields are all equal to the base.\n\nNOT RUN, OR NOT MINE:\n- The 3.11 and 3.15 legs: the task forbids installing and uv without --no-sync. They are left to the check branch's hosted run; python_compiles_on_the_floor passed.\n- W4, where the flush's own judgement refuses the request's file: read, not played, as the ruling says.\n- work-claim-scopes.toml: the rider is owed but not laid, as ruled.\n- next/tests/unit/__pycache__ holds two .pyc files written at 15:10 and 15:18, before my run. They are git-ignored, and next/plugins has no __pycache__.\n- Departure from the task's form: my scratch tree is a git archive export of next, rewrite/spec and rewrite/tools (58 MB), not the whole repository (525 MB). This follows the notes' disk rule.\n\nHOUSEKEEPING:\n- The stand-ins for claude were called 0 times.\n- The kept evidence is in /Users/jmagady/dev2/vsdd-factory-units/.check/co-final-product-487-r2-confirm.\n- My temp root, /tmp/co-final-product-487-confirm.llpasT (400 MB), is queued in /Users/jmagady/dev2/vsdd-factory-units/.orch/removal-queue/co-final-product-487-r2-confirm-temp-root.path.\n- Files written: rewrite/findings/outcomes/co-final-product-487-r2-confirm.json (an empty array) and rewrite/findings/sources/extra-co-final-product-487-r2-confirm.json (C1-1 to C1-4). Both parse as arrays.",
+     "checked": 1,
+     "confirmed": 1,
+     "still_open": 4
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "co-final-product-487-r2-C1-1",
+    "severity": "minor",
+    "file": "next/tests/unit/test_team_claims_publish.py; next/tests/unit/co_final_product_487_breaks.json",
+    "problem": "No test fails when either of two parts of the new guard in claims.py::_opening_paths is broken. (1) The placement inside the cycle id's own guard (the `else:` of the safe_segment try). The ruling (P1, W2) and the docstring ('named only where the cycle record's own path is named') require it. With the two lines moved to the function's level in a scratch export of the last mark, the round file and test_team_claims_publish.py, run whole through the queue, read 23 passed, 1 skipped. (2) The full match. With fullmatch weakened to match, the same files read 23 passed, 1 skipped. U2 tries only 'brief' and 'story-7', and the pattern takes neither as a prefix. Neither break can be reached through cycle_open, only through the landed spy.",
+    "proposed_fix": "In test_team_claims_publish.py add U3 through _opening_with_recording_sync: (i) cycle_id '../feature-1' (refused by safe_segment), or a record with no id, with request 'CR-001': the closing sync is handed the claim alone and no path under requests/; (ii) cycle_id 'feature-1' with request 'CR-001x': no path under requests/. Add two rows to co_final_product_487_breaks.json naming U3: the `else:` removed and the append dedented to the function's level; and `.fullmatch(request)` turned into `.match(request)`. Each must be red by an assertion, with the table run whole through run_breaks.py.",
+    "packages": [
+     "M2"
+    ]
+   },
+   {
+    "id": "co-final-product-487-r2-C1-2",
+    "severity": "minor",
+    "file": "next/tests/unit/test_co_final_product_487_round.py",
+    "problem": "T4 (test_the_recovery_opening_pushes_its_request) makes two in-process team openings in one test. So road 2's opening takes from the take budget road 1 started: one 30 s deadline a process, never renewed, and reset by the conftest only at a test's edge (ORCH-1886). The product never shares a budget between two commands. Measured: T4's call took 11.97 s, and road 2's opening starts about 10 s into road 1's budget. On a machine about three times slower it would be refused 'claim_held: the take budget of 30 s is spent' by a raise, saying nothing of the request's travel.",
+    "proposed_fix": "Split T4 into two tests, one a road (published first; behind the kill), so the conftest's reset gives each opening a fresh budget. Or set claims._budget_until to 0.0 through monkeypatch before road 2's cycle_open, as _opening_with_recording_sync does. Rows (a) and (b) then name the road tests too.",
+    "packages": [
+     "M2"
+    ]
+   },
+   {
+    "id": "co-final-product-487-r2-C1-3",
+    "severity": "minor",
+    "file": "rewrite/spec/commands/sync.md",
+    "problem": "Step 2 (lines 43 to 44) says 'a command that opens a cycle inside a run names the new cycle record and the removal of its `open` claim'. Behind the cure the opening's closing sync also names the change request's file, requests/<id>.md (measured in the cells feature, hotfix, maintenance, called_again and behind_a_kill). The prepared rider of ORCH-2446 words only tables/work-claim-scopes.toml and calls it the one such place; this sentence is a second. This pass wrote no page, as ruled.",
+    "proposed_fix": "With the rider of ORCH-2446, behind the stacking: 'names the new cycle record and the removal of its `open` claim' becomes 'names the new cycle record, the removal of its `open` claim and, where the cycle opens with a change request, that request's file'. Then spec_lint must read 0 problems and the page must stay under 16,384 bytes.",
+    "packages": [
+     "M1"
+    ]
+   },
+   {
+    "id": "co-final-product-487-r2-C1-4",
+    "severity": "minor",
+    "file": "rewrite/findings/outcomes/co-final-product-487-r2.json",
+    "problem": "The record says '74 rows anchoring on claims.py/cycles.py re-read'. On the mark, 147 rows in 18 tables name the two files (82 claims.py and 65 cycles.py: the 144 landed rows and the round's 3), and every `old` stands once. The record's other figures hold.",
+    "proposed_fix": "The unit's next record states the figure as measured: 147 rows in 18 tables, every old once; 14 begin in ::_opening, 2 in ::_opening_paths, and PT2-s31-queued stands on cycles.py::_check_request. No earlier record is edited.",
+    "packages": [
+     "M2"
+    ]
+   }
+  ],
+  "marks": {
+   "co-final-product-487-r2-1": "c7ff455b9a5c4f3f8d6f024d30bef92513f7b22d"
+  },
+  "record_files": {
+   "outcomes": [
+    "co-final-product-487-r2.json",
+    "co-final-product-487-r2-confirm.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-co-final-product-487-r2-confirm.json"
+   ]
+  }
+ }
+}
