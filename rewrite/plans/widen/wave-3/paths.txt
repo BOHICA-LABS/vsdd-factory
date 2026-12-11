@@ -11141,3 +11141,35 @@ co-final-product-476  hunk next/tests/hooks/test_fix_session_link_attribution.py
 co-final-product-476  hunk next/tests/hooks/fix_session_link_attribution_breaks.json
 co-final-product-476  hunk next/tests/hooks/test_fix_commit_trailer_spellings.py
 co-final-product-476  hunk next/tests/hooks/fix_commit_trailer_spellings_breaks.json
+
+# The round co-final-product-477 (2026-12-11; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-477  own  rewrite/findings/outcomes/co-final-product-477*.json
+co-final-product-477  own  next/tests/unit/test_co_final_product_477_round.py
+co-final-product-477  own  next/tests/unit/co_final_product_477_breaks.json
+co-final-product-477  hunk next/tests/team/test_proof_team_delivery.py
+
+# The round co-final-product-478 (2026-12-11; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-478  own  rewrite/findings/outcomes/co-final-product-478*.json
+co-final-product-478  own  next/tests/unit/test_co_final_product_478_round.py
+co-final-product-478  own  next/tests/unit/co_final_product_478_breaks.json
+co-final-product-478  hunk next/tests/team/test_proof_team_claims.py
+
+# The levelling mark of the second pass of co-final-product-471 (USER row 217, way (a), answered by the director for the owner on 2026-12-11): the one row of a landed table that the pass anchored again off the unit's lines (c190-cross-standin-drops-keyword: its anchor is the line of a landed double that the ruling moved) is taken in as anchored, its id, why and tests as landed.
+co-final-product-471  hunk next/tests/unit/co_final_product_190_breaks.json
+
+# The round co-final-product-479 (2026-12-11; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-479  own  rewrite/findings/outcomes/co-final-product-479*.json
+co-final-product-479  own  next/tests/unit/test_co_final_product_479_round.py
+co-final-product-479  own  next/tests/unit/co_final_product_479_breaks.json
+co-final-product-479  hunk next/tests/team/test_proof_team_setups.py
+
+# The round co-final-product-480 (2026-12-11; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-480  own  rewrite/findings/outcomes/co-final-product-480*.json
+co-final-product-480  own  next/tests/unit/test_co_final_product_480_round.py
+co-final-product-480  own  next/tests/unit/co_final_product_480_breaks.json
+co-final-product-480  hunk next/tests/team/test_proof_team_refs.py
+co-final-product-480  hunk next/tests/team/walk.py
