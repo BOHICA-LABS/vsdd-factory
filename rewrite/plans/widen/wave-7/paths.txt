@@ -209,3 +209,6 @@ docs-user-3  hunk  next/tests/lint/test_docs_user_pages.py
 # proof-team-2: TWO FILES THE UNIT'S BUILD CHANGED OFF THE UNIT'S LINES (sh rewrite/tools/unit.sh scope proof-team-2 names both OUTSIDE; read at 12:15 on 2026-12-07 by the fork that prepared widen-proof-team-2-r2). Both are part 1's files under the unit's base (the scenarios' registry, which gained the 36 scenarios; the run's tests, which the entry WR-proof-team-2-C2-2 names); python3 -B U/.orch/sweeps/holders_of.py names no other holder that stands or is to be cut. Add with python3 -B U/.orch/add_paths.py 7 <this file>, then rename it paths-added-r2.txt; the generator's real run refuses until both stand.
 proof-team-2  hunk  next/tests/team/scenarios.py
 proof-team-2  hunk  next/tests/team/test_proof_team_run.py
+
+# proof-team-2 at its join over level 11 (2026-12-11): one landed test of flags-duties pins the story job's matrix at seven legs (its last is behind-flag; its first six by a slice of all but one); the unit's eighth leg, team, turns it red in the join's whole suite. By the orchestrating session's ruling the two pins are brought level with the eighth leg in a tests-only step at the unit's sync; no holder, no path line of another unit on the file.
+proof-team-2  hunk  next/tests/unit/test_flags_duties_leg.py
