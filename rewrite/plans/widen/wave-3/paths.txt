@@ -11025,3 +11025,33 @@ co-final-product-471  own  rewrite/findings/outcomes/co-final-product-471*.json
 co-final-product-471  own  next/tests/unit/test_co_final_product_471_round.py
 co-final-product-471  own  next/tests/unit/co_final_product_471_breaks.json
 co-final-product-471  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py
+
+# The round co-final-spec-40 (2026-12-11; a last round of the close-out, cut from the stack's top): sentences of rewrite/spec that say what 1.0 is: the read walls' named limits, the latency bound said once, and what the riders of this hour give; no product line and no test.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-spec-40  own  rewrite/findings/outcomes/co-final-spec-40*.json
+co-final-spec-40  own  rewrite/spec/topics/verify-fix-rounds.md
+co-final-spec-40  own  rewrite/spec/registry.d/verify-fix-rounds.toml
+co-final-spec-40  hunk rewrite/spec/commands/story-new-fix.md
+co-final-spec-40  hunk rewrite/spec/workflows/verify.md
+co-final-spec-40  hunk rewrite/spec/topics/information-walls.md
+co-final-spec-40  hunk rewrite/spec/commands/gate-release.md
+co-final-spec-40  hunk rewrite/spec/topics/convergence.md
+
+# The round co-final-product-460 (2026-12-11; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-460  own  rewrite/findings/outcomes/co-final-product-460*.json
+co-final-product-460  own  next/tests/unit/test_co_final_product_460_round.py
+co-final-product-460  own  next/tests/unit/co_final_product_460_breaks.json
+co-final-product-460  hunk next/workflow-lib/prelude.js
+co-final-product-460  hunk next/plugins/vsdd-factory/workflows/*.js
+co-final-product-460  hunk next/tests/workflows/toys/*.js
+co-final-product-460  hunk next/tests/workflows/prelude.test.mjs
+co-final-product-460  hunk next/tests/workflows/plan.test.mjs
+co-final-product-460  hunk next/tests/workflows/spec.test.mjs
+co-final-product-460  hunk next/tests/workflows/feature.test.mjs
+co-final-product-460  hunk next/tests/workflows/story.test.mjs
+co-final-product-460  hunk next/tests/workflows/wave.test.mjs
+co-final-product-460  hunk next/tests/workflows/verify.test.mjs
+co-final-product-460  hunk next/tests/conformance/cases/*.json
+co-final-product-460  hunk rewrite/spec/workflows/plan.md
+co-final-product-460  hunk rewrite/spec/topics/prelude-converge.md

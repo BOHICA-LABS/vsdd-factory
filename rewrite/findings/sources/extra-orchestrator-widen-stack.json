@@ -29811,5 +29811,41 @@
   "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py::_earlier_pass_lines (the loop whose earlier passes the release decision's packet lists) and ::checkpoint_closure (the closure's stored verdicts); rewrite/spec/workflows/verify.md (the sentence on the findings of an earlier pass)",
   "problem": "READ IN THE CODE AND PLAYED BY NOBODY: BEHIND A SECOND VERIFICATION THE RELEASE DECISION'S PACKET WOULD LIST THE EARLIER PASSES OF THE FIRST VERIFICATION'S LOOP AND NOT OF THE JUDGED ONE. ::_earlier_pass_lines keeps `loop == 1` where it picks the loop whose advisory findings stand under `found in an earlier pass and not raised again:`; since co-final-product-457 the judged loop of a second verification is not 1, and the loop-1 groups replay without their rounds, so the block would read a loop with no finding in it where the tree before read the newest run's. The page says: each advisory finding of an earlier pass of the judged cycle's verify loop. A reader inside the verify frame's own packet that the unit did not move. BESIDE IT: ::checkpoint_closure overwrites the closure's top `verdict` with every later loop's summary and its per-loop map takes loops 2 and up alone, so the first loop's stored verdict stands nowhere behind a later loop's first summary. THE GRADE IS THE ORCHESTRATING SESSION'S: major is this sweep's proposal (a packet weaker than its page, if the measure shows it), to be set behind the measure.",
   "proposed_resolution": "The round of ORCH-2398, the measure first: the packet's block in a played world of a second verification with an advisory finding of an earlier pass of that loop; where the block misses it, the function picks the judged loop, and the closure keeps the first loop's stored verdict under its number; the file is held by the rounds of ORCH-2311 and ORCH-2358: the cure rides behind them."
+ },
+ {
+  "id": "ORCH-2415",
+  "origin": "the fortieth free sweep of the orchestrating session, 2026-12-11, from the two spec riders the agent that prepared the second pass of co-final-product-457 wrote on 2026-12-10",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "spec"
+  ],
+  "where": "rewrite/spec/workflows/verify.md (the five step names and the section `Checks in each round`) and rewrite/spec/commands/gate-release.md (the sentence on what `review_rounds` answers)",
+  "problem": "THE PAGES' HALF OF ORCH-1364 UNDER A NUMBER OF ITS OWN (words; the id ORCH-1364 stays with the cure that round co-final-product-457 built; taken.json holds that id for that round, and the cut tool gives an id to one round alone). TWO PAGES DO NOT SAY WHAT THE PRODUCT DOES SINCE THAT UNIT: the verify page names every review step at loop 1 and has no sentence for a verification after a close that verified (a loop of its own, its count of rounds used from 0 under the same cap; a loop that did not close verified continued under its number; a run on a unit closed and verified at the target's commit does no work and writes nothing); the release gate's page does not say which rounds `review_rounds` answers once a cycle is verified a second time (the entries of the loop the closure judges alone). The verify page stands 11 bytes under the lint's limit: the room comes first. The sentences, word for word: the two riders in U/.orch/co-final-product-457-join/for-leftovers/ (the confirmer's entry of the same sentences is co-final-product-457-C1-4).",
+  "proposed_resolution": "Spec call 40, behind the stacking of co-final-product-457: the room in the verify page first (the rider of co-final-spec-39-C1-1), then the five step names and the paragraph of six lines on the verify page, and the one sentence on the release gate's page, each read against the product on the call's base first."
+ },
+ {
+  "id": "ORCH-2416",
+  "origin": "the fortieth free sweep of the orchestrating session, 2026-12-11, from the rider of ORCH-2392 as spec call 39 took it and the orchestrating session's word at that call's stacking",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "spec"
+  ],
+  "where": "rewrite/spec/workflows/verify.md (the sentence on the findings of an earlier pass, the section Ends)",
+  "problem": "THE CLAUSE THAT SPEC CALL 39 LEFT OF ORCH-2392, UNDER A NUMBER OF ITS OWN (words; taken.json holds the id ORCH-2392 for co-final-spec-39). The verify page says that the release decision's packet lists the advisory findings of an earlier pass that were not raised again, and does not say what the packet does where those passes cannot be read: the product prints one line, `the earlier review passes could not be read`, and moves no answer. The clause, 86 bytes: `; where those passes cannot be read the packet says so in one line and no answer moves`. Spec call 39 left it for want of room (the page stood 5 bytes under the lint's limit, and stands 11 under it since).",
+  "proposed_resolution": "Spec call 40: the clause laid at that sentence's end, behind the room the same call makes in the page."
+ },
+ {
+  "id": "ORCH-2417",
+  "origin": "the fortieth free sweep of the orchestrating session, 2026-12-11, from the placed spec rider of ORCH-770 for the convergence page (the report of round co-final-product-453) and the owner entry of co-final-product-465",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "spec"
+  ],
+  "where": "rewrite/spec/topics/convergence.md (step 3 of the loop, behind the sentence on advisory findings)",
+  "problem": "THE CONVERGENCE PAGE'S SENTENCE OF ORCH-770 UNDER A NUMBER OF ITS OWN, IN THE WORDS TRUE BEHIND co-final-product-465 (words; taken.json holds the id ORCH-770 for round co-final-product-453). The page says that advisory findings are handed over once, to fix where cheap; it does not say what happens to them at a wave and at the verify, where the fixer is the fix story the tool writes: since co-final-product-465 that story lists the round's advisory findings once under a heading of their own, and since co-final-product-453 the release decision's packet names the advisory findings of an earlier pass that were not raised again; at a wave no packet names them (the named limit H95). The rider the orchestrating session placed for the page waited for round 465 and holds a first clause that is no longer true.",
+  "proposed_resolution": "Spec call 40: one sentence behind the page's sentence on advisory findings, worded from the product on the call's base, linking the new-fix command's page, which gets its own sentence in the same call (co-final-product-465-r2-C1-3)."
  }
 ]
