@@ -45774,6 +45774,52 @@
   }
  },
  {
+  "id": "co-final-product-501-C1-1",
+  "origin": "co-final-product-501, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/findings/outcomes/co-final-product-501.json",
+  "sections": [],
+  "spec_files": [],
+  "problem": "The measure record of co-final-product-501 (its outcome entry for ORCH-2547 and the kept evidence /Users/jmagady/dev2/vsdd-factory-units/.check/co-final-product-501-measure/) misstates facts the cure is to be ruled on, in five parts. (1) Its (a7) places tests/unit/test_cycles_cmd.py:273 in a 'plain project cycle (product)' cell. The assertion stands in ::test_t16_remedy_messages, on a cycle opened with cycles.cycle_open(kind='hotfix') (route '', release decision approved by ::_approve, no story), and lines 275-278 of that test assert that the remedy then closes the cycle (exit 0, state closed). The confirmer played the cell: no version exits 2 with the version remedy; --version 1.0.0 exits 0, closed. (2) So its (a6) answer, 'YES -- keyed on record[kind]==hotfix the cure adds no store read', names a key that turns that landed assertion red. The cure the finding's first way names (a hotfix kind whose release decision is not approved) needs ::_release_row's read of release@<cycle> on the no-version path, which the base does not make there. (3) The 114 cells it gives as 'not laid because no landed builder lays a plain make_project world with a kind or route flip (the store refuses those writes)' failed in its own driver. measure_cell.py::build_world called r418._flip_kind and ::_flip_route, which write cycle 'c-1' (story_progress.CYCLE), in a make_project world whose cycle is 'product-1' (state_fixtures.CYCLE). cycle_read answered None, the flip wrote a record with no id, and the store refused with `path segment must not be empty: ''` (all 114 'why' strings in cells.jsonl). A plain hotfix world is laid by test_cycles_cmd.py's landed builder (cycle_open(kind='hotfix') with approved_release or ::_approve); the confirmer laid it in six cells. (4) The rider's worlds of tests/unit/test_co_final_product_492_round.py line 177 (the real hotfix cycle, route written hotfix) and line 571 (the route derived again to standard by the product's own command) were not played, since the driver lays make_project and r299 worlds only, and the return does not name them as not measured. The confirmer played both, plus 571's tail after the typed descope: each refuses as the others do. (5) table-cells.md's last column, the (a4) answer, says `refused` on the 20 approved story rows typed with no version, whose version rows in the same cells close with exit 0. The return's prose count is right. Besides these, its plays ran four at a time outside the test queue, where the notes order every play through the queue, one line at a time.",
+  "proposed_resolution": "The orchestrating session rules ORCH-2547's cure on the confirmer's replay (29 cells: rewrite/findings/outcomes/co-final-product-501-confirm.json) and not on the record's (a6) and (a7) as they stand. Where the first way is ruled, the branch at next/plugins/vsdd-factory/py/vsdd/state/cmd_cycle.py::_run line 106 says surveys/verify.py::_hotfix_limit(record) (the record bound at line 86) in place of _VERSION_REMEDY only where record['kind'] == 'hotfix' AND ::_release_row(inv, cycle) answers False. That read of release@<cycle> is added on the no-version path, and any error of it other than StoreRefused (which ::_release_row catches) is kept from moving the exit 2. tests/unit/test_cycles_cmd.py::test_t16_remedy_messages lines 273-278 stay green. tests/unit/test_co_final_product_428_round.py:112 (`version` in the answer) is kept by the words or given the session's added line. The build pass's own file next/tests/unit/test_co_final_product_501_round.py plays the approved hotfix cell (remedy kept, close with version exits 0) beside the non-approved hotfix cells on the routes '', standard, hotfix and bugfix. Its table next/tests/unit/co_final_product_501_breaks.json holds a row that gates on the kind alone (red on test_t16) and a row that drops the hotfix branch (red on the new test). Nothing else in the record needs to change beyond this entry.",
+  "packages": [
+   "W5"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "co-final-product-501-C1-1",
+   "outcome": "fixed",
+   "what_was_done": "THE CURE WAS RULED ON THE CONFIRMER'S REPLAY AND NOT ON THE MEASURE'S RECORD AS IT STOOD (the entry of the first pass's confirmer, a minor, a record's words: no product line). The entry says that the first pass's record of ORCH-2547 misstates five facts the cure was to be ruled on (the landed assertion of tests/unit/test_cycles_cmd.py line 273 placed in a product cell, where it stands on a hotfix cycle whose release decision is approved and whose close with a version then goes through; an answer that a cure keyed on the hotfix kind adds no read of the store; 114 cells given as not layable, which failed in the fixer's own driver; two worlds of the 492 round not played and not named as not measured; one column of its kept table), and it asked that the cure be ruled on the confirmer's 29 cells. THAT IS WHAT WAS DONE: the ruling of the narrow second pass (10:50 on 2026-12-12) rests on the measure as it was played again by seats that wrote none of it (the confirmer's 29 cells, the preparing agent's 8 and the 126 close cells the fixer's grid did lay; its 114 others are not counted); it words the cure keyed on nothing, with no read of the store added, because the remedy works on every kind where the release decision is approved; and the pass's tests play the approved hotfix cell and the 492 round's real hotfix cycle in its three shapes. The way the entry sketched for a cure keyed on the hotfix kind and on the release row was not ruled and is not built. NO EARLIER RECORD IS EDITED: the first pass's record stands as it was written, with the confirmer's record beside it; the pass's record of ORCH-2547 gives the measure with the figures as corrected. THE ENTRY REACHED NO FIXER OF ITS OWN (the second pass was given ORCH-2547 alone) and no line was owed for it by a seat: this row is its last word. THE WHOLE SUITE OF THE JOINED TREE 8072065c2904875df4571e969d45350ff2e5ee76 (co-final-product-501-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35619, 'skipped': 59, 'xfailed': 14} failed 0.",
+   "where": "rewrite/findings/sources/extra-co-final-product-501-confirm.json (the entry); rewrite/findings/outcomes/co-final-product-501.json (the record it reads: not edited); rewrite/findings/outcomes/co-final-product-501-confirm.json (the replay); U/.orch/co-final-product-501-join/r2/ruling-r2.txt ((H1), (N2), (N3)); rewrite/findings/outcomes/co-final-product-501-r2.json",
+   "recorded_in": "orchestrator-co-final-product-501.json"
+  }
+ },
+ {
+  "id": "co-final-product-501-r2-C1-1",
+  "origin": "co-final-product-501-r2, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/tests/unit/test_co_final_product_501_round.py",
+  "sections": [],
+  "spec_files": [],
+  "problem": "The round's test test_the_open_release_holds_the_same_refusal says, in its docstring, that it plays world (F) with the release decision opened (stored status open), and it calls _framed_world(..., decision=\"open\"). But _framed_world acts on decision == \"approved\" alone, so \"open\" lays nothing. Measured by the confirmer: a play in a scratch export of refs/widen/co-final-product-501/last called the round's own _framed_world(kind=hotfix|feature, decision=\"open\") and read decision_read(root, \"release@c-1\"). It answered StoreRefused (no release decision) on both kinds. With the landed builder tests/unit/test_cycles_support.py::approved_release laid after it, the stored status is `open`. The close typed with --version 1.0.0 answers exit 1, refused, `no approved release decision for c-1; the release checkpoint is the authority` in all four cells, so the product is right and only the test misstates what it lays. As a result, the open-release cell of (T2) in the ruling (\"in the same worlds, the decision none and open\") is laid only in world (D), prod-five. The confirmer's break `_release_row` answering true for a stored `open` status (cmd_cycle.py::_release_row: `return release.get(\"status\", \"\") in (\"approved\", \"open\")`) turns only test_the_path_on_which_a_version_is_taken_with_no_approved_release red, and never the test named for the open release. (T2) is also not played in world (T) with the decision open, although test_the_refusal_holds_the_clause_in_the_t16_world lays that world for (T1).",
+  "proposed_resolution": "In next/tests/unit/test_co_final_product_501_round.py::_framed_world, lay the open decision through the landed builder: `elif decision == \"open\": approved_release(root, r299.CYCLE)` (from tests.unit.test_cycles_support import approved_release). In test_the_open_release_holds_the_same_refusal, hold by name that the decision stands open (`decisions.decision_read(root, f\"release@{cycle}\")[\"status\"] == \"open\"`) before _assert_second_refusal. In test_the_close_with_a_version_refuses_while_none_is_approved, add the t16 world with decision=\"open\" beside the \"none\" one. The break is the row above on _release_row: `return release.get(\"status\", \"\") == \"approved\"` replaced by `return release.get(\"status\", \"\") in (\"approved\", \"open\")`. It must then turn test_the_open_release_holds_the_same_refusal red, by its assertion on exit 1, and not only the world-(D) test. No product line moves.",
+  "packages": [
+   "W5"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "co-final-product-501-r2-C1-1",
+   "outcome": "fixed",
+   "what_was_done": "THE TEST NAMED FOR THE OPEN RELEASE NOW LAYS A RELEASE DECISION WHOSE STORED STATUS IS OPEN, AND ONE ROW HOLDS IT (the entry of the second pass's confirmer, a minor; one test and one row alone, laid by the report's taker in its one levelling mark d65d40a7edd1665305ed4bf8a2dbecad53b34892 at the orchestrating session's word; no statement of the product moves: state/cmd_cycle.py is the pass's mark's by blob id and next/plugins by tree id). WHAT WAS WRONG: ::test_the_open_release_holds_the_same_refusal said that it laid an opened release decision and laid none (the round's helper acted on `approved` alone), so the cell `opened and not approved, typed with a version` stood in the world of prod-five alone, and a release row that answers true for a stored `open` status left the test named for the open release green. NOW: the helper ::_framed_world lays the open decision through the landed builder tests/unit/test_cycles_support.py::approved_release (it opens the cycle's release decision with a packet, the ref refs/heads/develop and that ref's digest and writes no status: the store holds the record with the status `open`); the test is three cells: the hotfix kind and the feature kind of the framed world, and the world of the landed remedy test tests/unit/test_cycles_cmd.py::test_t16_remedy_messages with the decision open; each first holds by name that the stored status is `open`, then the second refusal whole; its docstring says what it lays. THE ROW cofp501-release-row-true-for-an-open-status: ::_release_row answering true for `approved` or `open`. RED FIRST, BY THE TAKER'S OWN PLAYS: under the break the pass's own file read 1 failed and 15 passed, the test named for the open release green; the levelled file reads 4 failed and 14 passed: its three cells, each at the assertion on exit 1 with exit 0 and the state `closed`, and the path test; unbroken 18 passed; the breaks tool on the table whole: breaks 4, held 4. The 37 kept cells on the levelled mark against the pass's mark: 37 equal byte for byte. THE WHOLE SUITE OF THE JOINED TREE 8072065c2904875df4571e969d45350ff2e5ee76 (co-final-product-501-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35619, 'skipped': 59, 'xfailed': 14} failed 0.",
+   "where": "next/tests/unit/test_co_final_product_501_round.py (::_framed_world; ::test_the_open_release_holds_the_same_refusal); next/tests/unit/co_final_product_501_breaks.json (cofp501-release-row-true-for-an-open-status); rewrite/findings/outcomes/co-final-product-501-r2-levelling.json; rewrite/findings/sources/extra-co-final-product-501-r2-confirm.json (the entry); U/.check/co-final-product-501-r2-report/r4-checks-before-the-mark.txt and plays/",
+   "recorded_in": "orchestrator-co-final-product-501.json"
+  }
+ },
+ {
   "id": "co-final-product-52-C2-1",
   "origin": "co-final-product-52, confirmation",
   "severity": "major",
@@ -52229,6 +52275,104 @@
    "what_was_done": "FOUND BY THE FIRST CONFIRMER BESIDE THE POINTER OF ORCH-2511 (the paragraph the gloss points to told the fetched tree's road alone, and no page told the mount's); FIXED BY THE SECOND PASS, ONE SENTENCE ON THE TOPIC PAGE; CONFIRMED BY THE SECOND CONFIRMER, WHOSE OWN ENTRY ON THE CLAIM RECORD'S PAGE IS co-final-spec-44-C2-1 (the next row). The topic page says `Where the fetched tree holds no claim of the story, or its claim names this clone, or the story is not begun here, a claim this clone's mount already holds that names another clone or no holder lists the story under `lost` in that sync's answer, with the holder `another clone` and no commit, author or time; the flush row keeps nothing.` Worded from state/claims_sync.py::_claim_in_flight, ::_claimed_state and ::_fetched_loss and held by next/tests/unit/test_team_claims_hold.py::test_a_story_the_mount_gives_another_clone_is_listed_and_not_kept. THE WHOLE SUITE OF THE JOINED TREE 4eee32ff0fb363f37442234cc888377d82f6fc60 (co-final-spec-44-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35541, 'skipped': 59, 'xfailed': 14} failed 0.",
    "where": "rewrite/spec/topics/team-claims.md, lines 118 to 121",
    "recorded_in": "orchestrator-co-final-spec-44.json"
+  }
+ },
+ {
+  "id": "co-final-spec-46-C1-1",
+  "origin": "co-final-spec-46, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/spec/commands/gate-release.md",
+  "sections": [],
+  "spec_files": [
+   "commands/gate-release.md"
+  ],
+  "problem": "Caused by the fix of ORCH-2565. The sentence laid says that where the release gate's line for the open stories is longer than 400 characters, the entry in `failures` ends cut and the answer's `error` holds the line whole. That is true of a single project's answer and of one member asked by `--repo` (gates/gate_release.py::_not_attempted passes error=reason whole and failures=[reason] through ::result, which caps failures alone). At a hub with no `--repo` it is not: gates/hubgate.py::joined (lines 154-176) prefixes every member failure line with `<member>: ` after the member's cut and appends the member's whole error as a further failures entry, then sets error = failures[0]. Computed with the tree's functions for a line of 798 characters: single answer error 798 (whole), failures [400]; joined answer error 404 characters (the cut line, prefixed), failures [404, 802] (the whole line second). And the joined answer is then refused by the command's schema check (co-final-spec-46-C1-4), so at a hub the sentence describes no answer the person sees.",
+  "proposed_resolution": "Words, in a spec round, after the product round of co-final-spec-46-C1-4 settles what the hub's joined answer holds: bound the sentence to what is built, e.g. `... and the answer's error holds the line whole (in a project's own answer and at one member, --repo)`, or say the hub's form as that round builds it. The sentence co-final-product-492 laid stays word for word; rewrite/tools/spec_lint.py 0 problems; the page inside 16,384 bytes (15,373 now) and no line over 400 characters.",
+  "packages": [
+   "W5"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "co-final-spec-46-C1-1",
+   "outcome": "fixed",
+   "what_was_done": "THE CONFIRMER'S MINOR, CAUSED BY THE FIX OF ORCH-2565; LEVELLED BY THE LEVELLING MARK (refs/widen/co-final-spec-46/co-final-spec-46-levelling), WORDS ALONE. The sentence that the answer's error holds the line whole now says it of a single project and of one member asked with --repo (`A failure line of a gate is cut at 400 characters, its end going first and with no mark of the cut; where the release gate's line for the open stories is longer, the entry in `failures` ends cut and, in a single project and at one member asked with `--repo`, the answer's `error` holds the line whole.`), and says nothing of a hub's joined answer. Eleven words were added to the sentence and none left it. THE WHOLE SUITE OF THE JOINED TREE 115a42ac486b745d5c9c6c25f1768b0ed735fb9d (co-final-spec-46-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35619, 'skipped': 59, 'xfailed': 14} failed 0.",
+   "where": "rewrite/spec/commands/gate-release.md, lines 133 to 134",
+   "recorded_in": "orchestrator-co-final-spec-46.json"
+  }
+ },
+ {
+  "id": "co-final-spec-46-C1-2",
+  "origin": "co-final-spec-46, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/spec/commands/gate-release.md",
+  "sections": [],
+  "spec_files": [
+   "commands/gate-release.md"
+  ],
+  "problem": "Caused by the fix of ORCH-2564, on the gate's page alone. The route clause now reads `on the routes trivial, bugfix and hotfix or where no route was ever written, takes the stories out by the one rule \u2014 the feature survey that opened the cycle builds the story's unit, and the survey takes the feature out and, where none is kept or merged, closes the cycle with no release`. The clause behind the em-dash now covers the unrouted cycle too, where no feature survey builds a story's unit: state/surveys/feature.py::units (lines 1084-1091) answers an unrouted cycle with _descope_out where the frame's decision is rejected and with [] otherwise, admitting and building nothing, and its docstring says no story can exist there. Played by the confirmer through the dispatcher with the landed test's builders (tests/unit/test_fix_feature_dead_end.py::_unrouted_cycle, the story admitted by the builder sbp.admit): with blocked.feature or spec-gap.feature descoped, the next feature survey answered `descoped: the feature was taken out of cycle feature-1; the cycle is closed with no release`, the story's closure descoped and the cycle closed with version ''. So `takes the stories out` holds there and `the feature survey that opened the cycle builds the story's unit` does not. The topic page rewrite/spec/topics/verify-fix-rounds.md has no such clause and is right.",
+  "proposed_resolution": "Words, in a spec round, on rewrite/spec/commands/gate-release.md alone: keep the em-dash clause to the three routes, e.g. `\u2014 on those routes the feature survey that opened the cycle builds the story's unit \u2014`, or lay the unrouted case behind the clause (`; where no route was ever written no unit is built, and the same descope with the next feature survey closes the cycle the same way`). The same route words stay on both pages; the sentence co-final-product-492 laid stays word for word; rewrite/tools/spec_lint.py 0 problems; the page inside 16,384 bytes.",
+  "packages": [
+   "W5"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "co-final-spec-46-C1-2",
+   "outcome": "fixed",
+   "what_was_done": "THE CONFIRMER'S MINOR, CAUSED BY THE FIX OF ORCH-2564, ON THE GATE'S PAGE ALONE; LEVELLED BY THE LEVELLING MARK (refs/widen/co-final-spec-46/co-final-spec-46-levelling), WORDS ALONE. The clause behind the dash begins `on those three routes`: the feature survey that builds the story's unit is said of the three routes and not of a cycle whose route was never written, of which the page says that the person's descope with the next feature survey takes the stories out by the one rule. Four words were added and none left the page; the topic page stays as the pass's mark has it. THE WHOLE SUITE OF THE JOINED TREE 115a42ac486b745d5c9c6c25f1768b0ed735fb9d (co-final-spec-46-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35619, 'skipped': 59, 'xfailed': 14} failed 0.",
+   "where": "rewrite/spec/commands/gate-release.md, line 146",
+   "recorded_in": "orchestrator-co-final-spec-46.json"
+  }
+ },
+ {
+  "id": "co-final-spec-46-C1-3",
+  "origin": "co-final-spec-46, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Met while playing ORCH-2431's form; not this unit's file and not caused by it (no product line moved). The rule bash-destructive crashes, and the gate blocks the call with `[bash-destructive/rule_error] the bash-destructive rule crashed: IndexError: list index out of range`, exit 10, on a git call whose `-c` value is a no-break space (U+00A0) alone. Played through the real hook runner with the whole registry (tests/hooks/runner_helpers.run_hook, a story project of tests/hooks/rule_projects): `git -c 'x.y=<U+00A0>' status`, `git -c 'x.y=<U+00A0>' commit --allow-empty -m x` and `git -c 'trailer.separators=<U+00A0>' commit --allow-empty -m x --trailer '...'` each exit 10 with that block; `git -c 'x.y=a<U+00A0>b' commit --allow-empty -m x`, `echo '<U+00A0>'` and `ls '<U+00A0>'` pass. The hook's rule.error event carries the message alone; the crash site was not located (a wrap of _leading_word and _second_word did not catch it). Likely class: a str.split() with no argument, which splits at U+00A0, indexed on a word that holds only such a blank.",
+  "proposed_resolution": "In bash_destructive.py, find the site with a traceback (the rule run directly on the parsed call of `git -c 'x.y=\\u00a0' status`), split only at the shell's own blanks (space, tab, newline) or guard the empty list where a word holds no shell blank-separated part; test in tests/hooks: the command above through run_hook answers no rule_error (exit 0), its break restoring the bare split turns it red.",
+  "packages": [
+   "H2"
+  ],
+  "unit": "close-out",
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "co-final-spec-46-C1-3",
+   "outcome": "left-for-builder",
+   "what_was_done": "ANOTHER UNIT'S, NOT CAUSED BY THIS CALL; NOTHING BUILT. The rule bash-destructive raises an IndexError, so the gate blocks the call with rule_error, on a git call whose `-c` value is one no-break space. THE PLACE IS FOUND by the report's one play of the rule's own function on the confirmer's text (no hook runner, no real command): next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py, line 1063, ::_leading_word: a segment whose text is not empty and holds only what a split with no argument takes for blanks gives an empty list, and its first element is read; reached from ::check (189) through ::_pipe_blocks (460), ::_walk_pipe_levels (501), ::_pipe_level_blocks (657), ::_level_blocks (732) and ::_compound_members (1035). The gate fails closed: nothing passes that should be blocked. It is numbered ORCH-2569 in the orchestrating session's sources file and is ruled for after 1.0 by that session, the owner's to overturn; its rider is kept in the join folder and is not placed. THE WHOLE SUITE OF THE JOINED TREE 115a42ac486b745d5c9c6c25f1768b0ed735fb9d (co-final-spec-46-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35619, 'skipped': 59, 'xfailed': 14} failed 0.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py line 1063; U/.check/co-final-spec-46-report/h-c1-3-the-one-play-of-the-rules-own-function.txt",
+   "recorded_in": "orchestrator-co-final-spec-46.json"
+  }
+ },
+ {
+  "id": "co-final-spec-46-C1-4",
+  "origin": "co-final-spec-46, confirmation",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Met while reading ORCH-2565's sentence against the code; not this unit's file and not caused by it. At a hub, gates/hubgate.py::joined prefixes every member failure line with `<member>: ` after the member's 400-character cut and appends a member's whole `error` where the cut failures do not hold it, so a joined release answer carries failure strings over 400 characters; gates/cmd_gate_release.py::_run then validates the answer against schemas/gate-result.schema.json, whose failures items have maxLength 400, and refuses it: `the release gate result fails its schema: $.failures[0]: string is 404 characters; the maximum is 400`. Computed with the tree's own functions (gate_release._not_attempted, hubgate.joined, vsdd.schema.validate with schema_of('gate-result')): a member line of 798 characters gives joined failures of 404 and 802 characters, two schema problems; a member line of 397 characters gives one of 401, one schema problem. So at a hub any member failure line of 397 characters or more (the release gate's line for five or more open stories among them) answers a schema fault in place of the gate's refusal and its way out. Not played in a hub world. gates/gate_ingest.py also asks hubgate.joined.",
+  "proposed_resolution": "In hubgate.py::joined, cap the joined lines after prefixing (gatelib.capped_failures over the joined list) and keep each member's whole error out of `failures` (the joined `error` naming the first failing member's whole error, prefixed); test: a hub world of the landed hub builders with a member whose release refusal line is 397 characters or more, asked through `vsdd gate release` with no --repo, answers the gate's refusal and validates against gate-result (break: the cap taken out turns it red); the same read for gate_ingest's joined answer.",
+  "packages": [
+   "G6b"
+  ],
+  "unit": "close-out",
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "co-final-spec-46-C1-4",
+   "outcome": "left-for-builder",
+   "what_was_done": "ANOTHER UNIT'S, NOT CAUSED BY THIS CALL; NOTHING BUILT; MAJOR, AT A HUB ALONE. At a hub asked with no --repo, gates/hubgate.py::joined (136 to 178) lays `<member>: ` before every member failure line behind the member's cut at 400 characters and appends the member's whole error where the cut lines do not hold it; the command's own check (gates/cmd_gate_release.py::_validate) then refuses the joined answer by the gate result's schema, whose failure lines hold 400 characters at most: the person reads `the release gate result fails its schema: $.failures[0]: string is 401 characters; the maximum is 400` in place of the gate's refusal and its way out. COMPUTED BY THE REPORT with the tree's own functions: with the member `api` from a member line of 396 characters, with a member of two letters from 397. PLAYED BY THE REPORT ONCE THROUGH THE COMMAND IN THE LANDED TEST'S OWN HUB WORLD (one open story a member): the joined answer is exit 1, state joined, error and two failure lines of 173 characters, and holds the schema: the lines there are short. NOT PLAYED WITH A LONG MEMBER LINE: the landed builder admits one story a member. By the kept measure of co-final-product-502 the release gate's line for FOUR open stories on the standard verify close is 396 characters. No landed test plays a hub's release gate with such a line. It is numbered ORCH-2570 in the orchestrating session's sources file and is taken into 1.0 by that session's ruling on the answer of USER row 86: the product round co-final-product-503, whose first pass is the measure alone. THE WHOLE SUITE OF THE JOINED TREE 115a42ac486b745d5c9c6c25f1768b0ed735fb9d (co-final-spec-46-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35619, 'skipped': 59, 'xfailed': 14} failed 0.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py lines 136 to 178; next/plugins/vsdd-factory/py/vsdd/gates/cmd_gate_release.py lines 42 to 51; U/.check/co-final-spec-46-report/i-c1-4-the-computing-with-the-trees-own-functions.txt and j-c1-4-the-plays-in-a-hub-world.txt",
+   "recorded_in": "orchestrator-co-final-spec-46.json"
   }
  },
  {
@@ -144595,7 +144739,14 @@
    "H2"
   ],
   "triaged": false,
-  "status": "open"
+  "status": "fixed",
+  "outcome": {
+   "id": "ORCH-2431",
+   "outcome": "fixed",
+   "what_was_done": "LAID BY THE ONE PASS AS THE RIDER FORMS IT; CONFIRMED BY THE CONFIRMER, WHO PLAYED THE FORM THROUGH THE REAL HOOK; NOT TOUCHED BY THE LEVELLING MARK. One clause on each of the two pages of the commit rule says one case under a separator set the command carries as not read, a named limit of 1.0 beside H64 and not a promise, in words and with no typed form: the rule's page `One case under a set the command itself carries is not read: where the set holds a blank, and the value holds the key's name, then a blank, then only blanks up to its first `:` or `=`, one of them no blank or tab of git's own, the key reading asks the value's own head in place of the set's token and answers nothing, and the whole-value and beginning readings judge the value \u2014 a named limit of 1.0 beside H64, not a promise.`; the limit page `Under a set that holds a blank one case is not read: a value that holds the key's name, then that blank, then only blanks up to its first colon or equals sign, one of them no blank or tab of git's own, has the key reading ask the value's own head in place of the set's token and answer nothing \u2014 a named limit of 1.0 beside H64, not a promise.` The two pinned sentences stand word for word; both pages are written as the base holds them (nothing of co-final-product-476). Read by the report against rules/bash_git.py::_wider_keyed_hit, lines 1205 to 1242. No rule moves and no line of the product. THE WHOLE SUITE OF THE JOINED TREE 115a42ac486b745d5c9c6c25f1768b0ed735fb9d (co-final-spec-46-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35619, 'skipped': 59, 'xfailed': 14} failed 0.",
+   "where": "rewrite/spec/rules/bash-git.md, lines 56 to 61; rewrite/spec/topics/bash-git-limit.md, lines 44 to 47",
+   "recorded_in": "orchestrator-co-final-spec-46.json"
+  }
  },
  {
   "id": "ORCH-2432",
@@ -146849,7 +147000,14 @@
    "W5"
   ],
   "triaged": false,
-  "status": "open"
+  "status": "fixed",
+  "outcome": {
+   "id": "ORCH-2528",
+   "outcome": "fixed",
+   "what_was_done": "LAID BY THE ONE PASS AS THE RIDER FORMS IT, ON BOTH PAGES; CONFIRMED BY THE CONFIRMER; NOT TOUCHED BY THE LEVELLING MARK. The gate's page says `With both decisions of the frame open each is descoped before the survey takes the stories out: the descope of one leaves the next feature survey waiting on the other.`; the topic page says `with both decisions of the frame open each is descoped before the survey takes the stories out, the descope of one leaving the next feature survey waiting on the other;` Read by the report against state/surveys/steps.py::waiting_decision (127 to 152) and ::survey_waits (155 to 176) and state/cycles.py::frame_rejected_decision (446 to 476). The pages do not say that a run opens both decisions. No line of the product moves. THE WHOLE SUITE OF THE JOINED TREE 115a42ac486b745d5c9c6c25f1768b0ed735fb9d (co-final-spec-46-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35619, 'skipped': 59, 'xfailed': 14} failed 0.",
+   "where": "rewrite/spec/commands/gate-release.md, lines 148 to 150; rewrite/spec/topics/verify-fix-rounds.md, lines 97 to 99",
+   "recorded_in": "orchestrator-co-final-spec-46.json"
+  }
  },
  {
   "id": "ORCH-2529",
@@ -146898,8 +147056,16 @@
   "packages": [
    "spec"
   ],
+  "unit": "spec-round",
   "triaged": false,
-  "status": "open"
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "ORCH-2531",
+   "outcome": "left-for-builder",
+   "what_was_done": "NOT LAID: A STOP, RETURNED TO THE ORCHESTRATING SESSION TWICE. The row `static` of the first table of jobs on the page of the hosted checks still says `under 1 min`; the page is the base's byte for byte (16,376 of 16,384 bytes). At the pass both seats computed 436, 368, 356 and 276 seconds for the job from four kept answers and did not lay the ruled cell `about 7 min`. At the levelling mark the ruled cell `4 to 8 min` was not laid either: the five kept answers the ruling names give 7.27, 4.60, 5.93, 6.13 and 7.58 minutes, every one between four and eight, but two more kept answers of the same workflow stand that the ruling does not name, and one of them, hosted-run-48928313877, gives the job 510 seconds, 8.50 minutes (the other, hosted-run-48922119366, 7.73). The seven figures: 4.60, 5.93, 6.13, 7.27, 7.58, 7.73 and 8.50 minutes. A cell that holds all seven and has the ruled cell's ten bytes is `4 to 9 min`; the word is the orchestrating session's. Nothing a person meets has moved. THE WHOLE SUITE OF THE JOINED TREE 115a42ac486b745d5c9c6c25f1768b0ed735fb9d (co-final-spec-46-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35619, 'skipped': 59, 'xfailed': 14} failed 0.",
+   "where": "rewrite/spec/packaging/ci.md, line 17 (unchanged); U/.check/co-final-spec-46-report/a-the-static-jobs-minutes-computed-from-the-kept-answers.txt",
+   "recorded_in": "orchestrator-co-final-spec-46.json"
+  }
  },
  {
   "id": "ORCH-2532",
@@ -146917,7 +147083,14 @@
    "spec"
   ],
   "triaged": false,
-  "status": "open"
+  "status": "fixed",
+  "outcome": {
+   "id": "ORCH-2532",
+   "outcome": "fixed",
+   "what_was_done": "LAID BY THE FIRST PASS BY THE POINTER, THE WAY THE LAUNCH FILE'S NOTE (1) RULES; CONFIRMED BY THE FIRST CONFIRMER. The status page's sentence on a lost claim says `a claim this clone lost, or a story it had begun that another clone holds, or whose claim names no holder, since the switch or the join \u2014 [[record:work-claim]] says which losses the flush row keeps;`: the condition is not worded a second time, and no word between backquotes on the page moved (103 backquoted spans on the base and on the last mark, equal in order; the page with the pointer taken out again equals the base's page). The page it points to (rewrite/spec/records/work-claim.md, lines 53 to 57) was read against the code of the round's base by the fixer, by the confirmer and by the report, and is true of it: state/claims_sync.py keeps ten losses at most, newest first (LOST_LISTED, ::_record_lost), ::_claim_in_flight lays a fetched loss in the answer and in the row (lines 751 to 767) and a story that the mount alone gives another clone in the answer alone (780 to 788); state/status_claims.py::problems makes its `claim_lost` lines of the row's `lost` (149 to 161) and of a claim taken from this clone (171 to 180). The page 9,574 -> 9,638 bytes (cap 16,384), its longest line 250 of 400 characters; rewrite/tools/spec_lint.py 0 problem(s). No rule moves and no line the status prints. THE WHOLE SUITE OF THE JOINED TREE 23a5dabdf5268530ab649b789e77a863c41ec62c (co-final-spec-45-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35601, 'skipped': 59, 'xfailed': 14} failed 0.",
+   "where": "rewrite/spec/commands/status.md, lines 122 to 124",
+   "recorded_in": "orchestrator-co-final-spec-45.json"
+  }
  },
  {
   "id": "ORCH-2533",
@@ -146953,7 +147126,14 @@
    "S3"
   ],
   "triaged": false,
-  "status": "open"
+  "status": "fixed",
+  "outcome": {
+   "id": "ORCH-2534",
+   "outcome": "fixed",
+   "what_was_done": "LAID BY THE FIRST PASS (a row of the table and a paragraph under `Output and failure cases`), EVERY WORD, THE EXIT CODE AND THE WAIT'S FIGURE READ ON THE BASE AND NONE TAKEN FROM THE RIDER; THE FIRST CONFIRMER LEFT ONE PART OPEN, THE SENTENCE ON THE --json OBJECT (it said the object's `error` is `that sentence`, the labelled line of standard error; the object's `error` carries no label, and the labelled line stands on standard error with --json too); THE SECOND PASS LAID THAT ONE SENTENCE AGAIN, WORDS ALONE; CONFIRMED BY THE SECOND CONFIRMER: NOTHING IS LEFT OPEN. The row: `| `flush.lock` not had within the store's wait of 3 seconds (another process holds it) | - | 2 | the dispatcher's `{ok: false, error}` |`. The paragraph: `The busy answer is a held `flush.lock`: where the lock is not had within the store's wait of 3 seconds because another process holds it, the close writes nothing and answers exit 2. On standard error the answer reads `vsdd cycle close: the state is busy: flush.lock is held by another process; run the same command again`; with `--json` the same line stands on standard error and standard output holds the dispatcher's one object `{ok: false, error}`, whose `error` is `the state is busy: flush.lock is held by another process; run the same command again`, the line without its label. The answer is the same for an open cycle and for a closed one, and the same line typed again once the lock is free goes through.` Read against state/store.py::locked (the wait of 3.0 seconds, line 358; StoreBusy and its words, 386), state/cycles.py::cycle_close (the lock taken at 711, before the record is read), state/cmd_cycle.py (StoreRefused alone is caught at the call, 116 to 119), cli/dispatch.py::main's last arm (649 to 652) and ::_fail (675 to 682), and held on the base by next/tests/unit/test_co_final_product_497_round.py: the plain answer and the record still open (lines 63 to 80), the answer with --json (83 to 95), the same line typed again going through for an open cycle and for a closed one (98 to 128). Both confirmers played it through the real launcher under a held lock (exit 2 after 3.19 to 3.33 seconds, nothing written, the same line going through once the lock was free: `closed`, then `finished`); the report played the test file on the worktree and on the lay over the stack's top: green. The page 7,917 -> 8,609 -> 8,769 bytes (cap 16,384), its longest line 207 of 400 characters; rewrite/tools/spec_lint.py 0 problem(s). The page says nothing of any other command; no sentence a landed test or a row quotes moved; no line of the product moves. THE WHOLE SUITE OF THE JOINED TREE 23a5dabdf5268530ab649b789e77a863c41ec62c (co-final-spec-45-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35601, 'skipped': 59, 'xfailed': 14} failed 0.",
+   "where": "rewrite/spec/commands/cycle-close.md, line 50 and lines 52 to 59",
+   "recorded_in": "orchestrator-co-final-spec-45.json"
+  }
  },
  {
   "id": "ORCH-2535",
@@ -147204,7 +147384,14 @@
    "W5"
   ],
   "triaged": false,
-  "status": "open"
+  "status": "fixed",
+  "outcome": {
+   "id": "ORCH-2547",
+   "outcome": "fixed",
+   "what_was_done": "THE REFUSAL OF `vsdd cycle close` TYPED WITH NO VERSION KEEPS ITS SENTENCE WORD FOR WORD AND SAYS ONE CLAUSE BEHIND IT (the unit's first pass was the measure alone; its narrow second pass the cure; one levelling mark of the report's taker stands behind it and moves no statement of the product). On an open cycle that is not dropped, outside the window between a person's descope and the next feature survey, the close typed with no version answers exit 2, as before, and now prints, whole: `<id> is open; give the released version: vsdd cycle close --cycle <id> --version <version>; as the cycle stands, a close with a version is refused too unless its release decision is approved: the release checkpoint is the authority`. BEFORE, the line named the version alone, and the close then typed with a version was refused (exit 1, `no approved release decision for <id>; the release checkpoint is the authority`) wherever no release decision of the cycle was stored approved, on every kind of cycle: a line the product printed named a step the product then refused. WHERE IT STANDS: next/plugins/vsdd-factory/py/vsdd/state/cmd_cycle.py::_run, at the one raise that names the constant _VERSION_REMEDY (lines 112 to 116 on the levelled mark, one comment above it), as words beside the constant, joined by `; `; the constant keeps every byte and is used once; the clause is the same on every kind and every route, keyed on nothing, and no read of the store is added (by syntax tree that one raise is the only statement of the file that differs from the base's, and the calls of ::_run are the base's). WHAT THE CLAUSE SAYS AND DOES NOT: a condition that is needed, not one that is enough: it says what is refused and promises no close; a version is taken with no approved release decision where the cycle's brief or spec decision is settled `drop` (and where a fast-route feature cycle is descoped out of its work): there the refusal is no longer printed. MEASURED BY THE REPORT ON THE LEVELLED MARK d65d40a7edd1665305ed4bf8a2dbecad53b34892 AGAINST THE BASE 1aab24a1e2d43532f2ef5c0c521708cb0411bc3f, every cell a queue line of its own: of the 37 kept cells the 17 that print the refusal move by the clause alone (in the error, in the JSON line and on standard error) and 20 equal the base's byte for byte; of the 126 close cells of the first pass's grid 63 move by the clause alone and 63 are equal; forbidden 0 in both; no exit, `ok`, state or record moves in any cell (37 of 37, 126 of 126); no close goes through that the base refuses (6 and 21 closes, the same cells on both trees); in every cell that prints the clause the close typed with a version in the same world is refused with the second refusal's words where no release decision is stored approved and goes through where one is (17 of 17, 63 of 63). THE TESTS: next/tests/unit/test_co_final_product_501_round.py, 18 tests, every answer compared as words by equality, in the landed worlds alone; on the base's product 13 are red by the clause's equality and 5 green; the round's table next/tests/unit/co_final_product_501_breaks.json, 4 rows, each held by a failing assertion (the breaks tool: breaks 4, held 4). The pass's line of nine landed targets on the levelled tree: 1861 passed, 13 skipped, 0 failed; under Python 3.11.17 and 3.15.0rc3 the round's file reads 18 passed each. NO LANDED TEST, TABLE, ASSERTION, ROW OR PAGE MOVED; the close's page still quotes the remedy, which stands word for word, and does not name the clause yet (ORCH-2572, a spec call's). THE WHOLE SUITE OF THE JOINED TREE 8072065c2904875df4571e969d45350ff2e5ee76 (co-final-product-501-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35619, 'skipped': 59, 'xfailed': 14} failed 0.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_cycle.py::_run (the one raise that names _VERSION_REMEDY, one comment); next/tests/unit/test_co_final_product_501_round.py (18 tests); next/tests/unit/co_final_product_501_breaks.json (4 rows); rewrite/findings/outcomes/co-final-product-501-r2.json (the pass's record) and co-final-product-501-r2-levelling.json; U/.check/co-final-product-501-r2-report/the-bound-figures.txt",
+   "recorded_in": "orchestrator-co-final-product-501.json"
+  }
  },
  {
   "id": "ORCH-2548",
@@ -147223,7 +147410,14 @@
    "W5"
   ],
   "triaged": false,
-  "status": "open"
+  "status": "fixed",
+  "outcome": {
+   "id": "ORCH-2548",
+   "outcome": "fixed",
+   "what_was_done": "LAID BY THE FIRST PASS IN THE SAME FEW WORDS ON BOTH PAGES, THE WAY THE LAUNCH FILE'S NOTE (3) RULES; CONFIRMED BY THE FIRST CONFIRMER. The descope paragraph of both pages says `the person's descope (`vsdd decide <that id> descope`) with the next feature survey, on the routes `trivial`, `bugfix` and `hotfix`, takes the stories out by the one rule`; the sentence co-final-product-492 laid just before the paragraph stands word for word (each page with the clause taken out again equals the base's page, blanks and line ends folded). Read against state/surveys/feature.py::units (no unit on a written route outside the three, lines 1092 to 1093; on the three the frame's rejected decision is read and the stories are taken out, 1094 to 1096) and state/surveys/verify.py::_hotfix_limit (the one form on those three routes alone, 563 to 571): no route the code does not hold is written. The pages 14,879 -> 14,928 bytes (1,456 free) and 7,632 -> 7,681 bytes, the longest lines 219 and 118 of 400 characters; rewrite/tools/spec_lint.py 0 problem(s). MET BESIDE IT AND NOT THIS ENTRY'S: ::units reads the frame's descope also where no route was ever written (1084 to 1091), which the paragraph does not name and three other pages do; nothing untrue: the third finding of the report that waits for a number, with its rider in the join folder's for-leftovers. No rule moves and no line of the product. THE WHOLE SUITE OF THE JOINED TREE 23a5dabdf5268530ab649b789e77a863c41ec62c (co-final-spec-45-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35601, 'skipped': 59, 'xfailed': 14} failed 0.",
+   "where": "rewrite/spec/commands/gate-release.md, lines 140 to 144 (the clause on line 141); rewrite/spec/topics/verify-fix-rounds.md, lines 93 to 96 (the clause on line 94)",
+   "recorded_in": "orchestrator-co-final-spec-45.json"
+  }
  },
  {
   "id": "ORCH-2549",
@@ -147447,7 +147641,14 @@
    "H2"
   ],
   "triaged": false,
-  "status": "open"
+  "status": "fixed",
+  "outcome": {
+   "id": "ORCH-2559",
+   "outcome": "fixed",
+   "what_was_done": "LAID BY THE ONE PASS AS THE RIDER FORMS IT; CONFIRMED BY THE CONFIRMER, WHO PLAYED FOUR CELLS THROUGH THE HOOK; NOT TOUCHED BY THE LEVELLING MARK. The limit page of the commit rule says `A message file is read as it stands when the command is judged, before any part of the command line has run: a file that the same command line writes before its commit is judged by its earlier text, or, where no file of that name stood, passes with the advice `the -F file is absent`; what a person or an agent does is write the message file in a command of its own, then commit in the next.` The advice is named by the code's own word (rules/bash_git.py::_file_text, lines 888 to 889). No rule moves and no line of the product; the cure in the code is after 1.0. THE WHOLE SUITE OF THE JOINED TREE 115a42ac486b745d5c9c6c25f1768b0ed735fb9d (co-final-spec-46-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35619, 'skipped': 59, 'xfailed': 14} failed 0.",
+   "where": "rewrite/spec/topics/bash-git-limit.md, lines 18 to 22",
+   "recorded_in": "orchestrator-co-final-spec-46.json"
+  }
  },
  {
   "id": "ORCH-2560",
@@ -147535,7 +147736,14 @@
    "W5"
   ],
   "triaged": false,
-  "status": "open"
+  "status": "fixed",
+  "outcome": {
+   "id": "ORCH-2564",
+   "outcome": "fixed",
+   "what_was_done": "LAID BY THE ONE PASS BY THE WORDS, THE SAME ON BOTH PAGES; CONFIRMED BY THE CONFIRMER, WHO LEFT ONE MINOR OF WORDS ON THE GATE'S PAGE (co-final-spec-46-C1-2); THAT MINOR IS LEVELLED BY THE LEVELLING MARK (refs/widen/co-final-spec-46/co-final-spec-46-levelling). The route clause names the cycle whose route was never written beside the three routes. The gate's page says `where the frame's decision `blocked.feature` stands, or at the frame's own gap `spec-gap.feature`, the person's descope (`vsdd decide <that id> descope`) with the next feature survey, on the routes `trivial`, `bugfix` and `hotfix` or where no route was ever written, takes the stories out by the one rule \u2014 on those three routes the feature survey that opened the cycle builds the story's unit, and the survey takes the feature out and, where none is kept or merged, closes the cycle with no release.`; the topic page says `the person's descope (`vsdd decide <that id> descope`) with the next feature survey, on the routes `trivial`, `bugfix` and `hotfix` or where no route was ever written, takes the stories out by the one rule and, where none is kept or merged, closes the cycle with no release;` On the gate's page the clause on the feature survey that builds the story's unit is said of the three routes alone. Read by the report against state/surveys/feature.py::units (1061 to 1110) and ::_descope_out (1128 to 1192). The sentence co-final-product-492 laid before the paragraph stands word for word. No line of the product moves. THE WHOLE SUITE OF THE JOINED TREE 115a42ac486b745d5c9c6c25f1768b0ed735fb9d (co-final-spec-46-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35619, 'skipped': 59, 'xfailed': 14} failed 0.",
+   "where": "rewrite/spec/commands/gate-release.md, lines 142 to 148; rewrite/spec/topics/verify-fix-rounds.md, lines 93 to 97",
+   "recorded_in": "orchestrator-co-final-spec-46.json"
+  }
  },
  {
   "id": "ORCH-2565",
@@ -147553,7 +147761,14 @@
    "W5"
   ],
   "triaged": false,
-  "status": "open"
+  "status": "fixed",
+  "outcome": {
+   "id": "ORCH-2565",
+   "outcome": "fixed",
+   "what_was_done": "LAID BY THE ONE PASS AS THE RIDER FORMS IT; CONFIRMED BY THE CONFIRMER, WHO LEFT ONE MINOR OF WORDS (co-final-spec-46-C1-1); THAT MINOR IS LEVELLED BY THE LEVELLING MARK (refs/widen/co-final-spec-46/co-final-spec-46-levelling). The gate's page says `A failure line of a gate is cut at 400 characters, its end going first and with no mark of the cut; where the release gate's line for the open stories is longer, the entry in `failures` ends cut and, in a single project and at one member asked with `--repo`, the answer's `error` holds the line whole.` The clause on the answer's error is said of a single project and of one member asked with --repo; the page says nothing of a hub's joined answer, which is a finding of the product (co-final-spec-46-C1-4). Read by the report against gates/gatelib.py::capped_failures (116 to 123) and gates/gate_release.py::result (160 to 182) and ::_measure (223 to 259). No other command is named; no line of the product moves. THE WHOLE SUITE OF THE JOINED TREE 115a42ac486b745d5c9c6c25f1768b0ed735fb9d (co-final-spec-46-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35619, 'skipped': 59, 'xfailed': 14} failed 0.",
+   "where": "rewrite/spec/commands/gate-release.md, lines 131 to 134",
+   "recorded_in": "orchestrator-co-final-spec-46.json"
+  }
  },
  {
   "id": "ORCH-2566",
@@ -147632,6 +147847,245 @@
   "spec_files": [],
   "problem": "AT A HUB, ASKED WITH NO --repo, THE RELEASE GATE'S JOINED ANSWER BREAKS THE GATE RESULT'S SCHEMA FOR A LONG MEMBER LINE, AND THE COMMAND REFUSES ITS OWN ANSWER (the confirmer's entry co-final-spec-46-C1-4 of rewrite/findings/sources/extra-co-final-spec-46-confirm.json, MAJOR, at a hub alone; another unit's file, not caused by spec call 46; read, computed and played once by the report). THE CODE, READ ON THE ROUND'S TREE (next/plugins/vsdd-factory/py/vsdd/gates; its product files are the base's): gatelib.py::capped_failures (116 to 123) cuts a failure line at 400 characters; gate_release.py::result (160 to 182) cuts `failures` and leaves `error` whole; at a hub with no --repo ::_measure (254 to 256) answers through ::_measure_joined (262 to 312) and hubgate.py::joined (136 to 178), which lays `<member>: ` before every member line BEHIND the member's cut (166), appends the member's whole `error` as one more line where the cut lines do not hold it (167 to 169) and sets error = failures[0] (175); ::joined_release (196 to 259) keeps those lines. The schema (schemas/gate-result.schema.json): `failures` holds strings of 400 characters at most, 20 at most. The command checks its answer (cmd_gate_release.py::_validate, 42 to 51) and refuses one that fails. gate_ingest.py joins through the same hubgate.joined (its lines 139 and 143) and cmd_gate_ingest.py checks its answer against the same schema (its line 58). WHAT A PERSON MEETS AND TYPES: at a hub, `vsdd gate release --run <id>` with no --repo (the form the release run's gate step asks), while one member's own failure line with its name and two characters more is over 400 characters: in place of the gate's refusal, which names the open stories and each one's way out, the answer is the command's refusal `the release gate result fails its schema: $.failures[0]: string is 401 characters; the maximum is 400` (for a cut line also `$.failures[1]: string is 803 characters`); the same gate asked for the member alone (`--repo <name>`) answers the member's refusal with the line whole in `error`. The exit status of the refused answer was not played. COMPUTED BY THE REPORT WITH THE TREE'S OWN FUNCTIONS, no world (gate_release._not_attempted, hubgate.joined, the dress of ::_measure_joined, cmd_gate_release._validate; U/.check/co-final-spec-46-report/i-c1-4-the-computing-with-the-trees-own-functions.txt): with the member `api` a member line of 395 characters gives a joined line of 400 and the check holds; 396 gives 401 and the check refuses; 798 gives 405 and 803, two schema problems; with a member of two letters 396 holds and 397 refuses: THE BOUND IS 399 LESS THE LENGTH OF THE MEMBER'S NAME, 396 for the landed builders' `api` and `web`, not 397 for every member as the confirmer's entry says. PLAYED BY THE REPORT ONCE THROUGH THE COMMAND IN A HUB WORLD A LANDED BUILDER LAYS (tests/unit/hub_project.py::make_hub and the landed test's own tests/unit/test_hub_gates.py::_admitted_pair: one story of `api` and one of `web` admitted, none delivered, one run at the hub level; the suite's helper hub_project.vsdd, the dispatcher in process, under the suite's own conftest; a child under 4 GiB and 60 s through the queue; U/.check/co-final-spec-46-report/j-c1-4-the-plays-in-a-hub-world.txt): `vsdd gate release --run <run> --wait 0 --json` answers exit 1, state `joined`, ok false, passed false, `error` of 173 characters, `api: the cycle holds a story unit admitted and neither delivered nor descoped: story S-1.01; run /vsdd-factory:verify: its close asks you about the story, then measure again`, and two failure lines of 173 characters, one a member: the answer holds the schema, because each member's line is short; with `--repo api` the same gate answers exit 1 with `error` and one failure line of 168 characters. NOT PLAYED WITH A MEMBER LINE OF 396 CHARACTERS OR MORE: the landed builder admits one story a member (hub_project.admitted_story begins a run at the member's scope; the report's first play asked it for eight stories of `api` and the second story got no run: the builder's line 176 read a run's id from an answer that holds none), and the report laid no world of its own. HOW MANY OPEN STORIES IT TAKES, BY ARITHMETIC ON TWO PLAYED FIGURES AND NOT PLAYED AT A HUB: the kept measure of co-final-product-502 (U/.check/co-final-product-502-measure/RECORD.md, its played table, single projects) gives the gate's line on the standard verify close 396 characters at FOUR open stories and 472 at five, 400 at four with a blocking decision open, 398 at four on the hotfix kind's one form, 414 at seven on the trivial bare run and 413 at three with a merge decision open; the hub play's member line of 168 characters at one story is that table's standard line at one story by its step of 76. So at a hub whose member's name has three letters, FOUR open stories of one member on a standard cycle (396 and 5) already give a joined line of 401, which the command refuses, where the confirmer's entry says five or more. NO LANDED TEST PLAYS IT: six test files that use a hub builder call the release gate's command (tests/cross/test_gate_release__hub_gates.py, tests/unit/test_hub_deliver_release.py, tests/unit/test_co_final_product_236_round.py, tests/unit/test_hand_commits_gates.py, tests/unit/test_hub_gates.py, tests/unit/test_fix_release_gate_baseline.py: twenty calls, twelve of them with --repo on the call, some in a single project); one reads a joined answer of a gate that did not pass through the command (tests/unit/test_hub_deliver_release.py line 768: exit 1, state joined, the hub head's fault of ORCH-606: its lines are short, the command answered); tests/unit/test_hub_gates.py::test_joined reads hubgate.joined by hand with lines of a few words; no file under next/tests names the schema's refusal of a gate result and none of the hub test files names the cap.",
   "proposed_resolution": "FOR THE ORCHESTRATING SESSION TO NUMBER AND PLACE (a product entry; major at a hub alone, where it stands on the path of an ordinary release with four or more open stories in one member; nothing in a single project). If taken: in hubgate.py::joined the joined lines are brought under the cap behind the prefix and a member's whole error is kept out of `failures`, the joined `error` holding the first failing member's whole line with its prefix (a way for the round to measure and choose; the cap of 400 a line and 20 lines is every gate's and does not move); the same reading for `vsdd gate ingest` at a hub. Tests: a hub world in which one member's refusal line is 396 characters or more, asked through `vsdd gate release` with no --repo, answers the gate's refusal and holds the schema, its break the cap taken out; THE BUILDER MUST FIRST LAY IT: hub_project.admitted_story admits one story a member. FIVE ROWS OF next/tests/unit/hub_gates_breaks.json ARE ANCHORED ON LINES OF ::joined (hg-20 on 150 to 152, hg-42 on 168, hg-3 on 171, hg-2 on 172, hg-34 on 175) and are brought level by the round that changes them. Behind it, page words for a spec call: the release gate's page says the hub's form as the round builds it (the page now says the whole line of a single project and of one member, and nothing of a hub). The rider: U/.orch/co-final-spec-46-join/for-leftovers/rider-orch-NNN4-at-a-hub-the-joined-gate-answer-breaks-the-gate-results-schema-on-a-long-member-line.txt",
+  "packages": [
+   "G6b"
+  ],
+  "triaged": false,
+  "status": "open"
+ },
+ {
+  "id": "ORCH-2571",
+  "origin": "the report of the narrow second pass co-final-product-501-r2 by a fresh agent on 2026-12-12 (U/.orch/co-final-product-501-join/at-the-stacking.txt; U/.check/co-final-product-501-r2-report/INDEX.txt; the saved result R/rewrite/findings/results/co-final-product-501-r2.json)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "the run wf_91c5b5b9-440 (task w795yag8j) of the narrow second pass co-final-product-501-r2: one fixer and one confirmer (process; no product line)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "THE RUN'S PROCESS, COUNTED FROM ITS TWO TRANSCRIPTS BY COMMAND LINES ALONE (the report's scan, U/.check/co-final-product-501-r2-report/process-scan.txt; no agent's own text was read): 194 tool calls counted once each by their own ids, 155 Bash commands (the fixer, Sonnet, 110 and 85, 10:51 to 11:26 on 2026-12-12; the confirmer, Opus, 84 and 70, 11:26 to 11:51). WHAT HOLDS: no real claude program named (the one command of each seat that holds the word writes the refusing stand-ins; both seats' stand-in logs are absent: called 0 times) and no result's last line that prints a version of Claude Code; every PATH a seat built is its own bin folder (links to uv and node alone), /usr/bin and /bin; no HOME pointed at a folder; no copy of a worktree (the fixer's mark tree is a `cp -a` of its own git archive export with three files of the worktree laid over it; the confirmer's two trees are git archive exports); no removal by a pattern and no removal of a folder (the confirmer removed files of its own by their exact paths under its temp root, in three commands), no signal, no git config, no --help; no git write in the worktree or the main checkout but the fixer's one mark through the unit tool (called from the worktree with the worktree's copy of the tool, which equals the main checkout's byte for byte); no `uv python install`; every pytest line through the queue (13 and 5 commands that name it); no bounded repeat in a pattern; nothing started detached (5 and 3 commands through the tool's own background run); neither seat queued its temp root. WHAT READS AGAINST THE RULES, EACH SMALL: (1) BOTH SEATS READ THE LAUNCH FILE'S LONG TEXTS BEFORE THEIR TEMP ROOT STOOD: the fixer printed the notes whole (93,609 characters) at 10:51:37 and read the harness's saved copy of that output three times, two and a half minutes before its mktemp of 10:54:06; the confirmer printed the launch file's values at 11:26:19 to 11:26:25 and made its first temp root at 11:26:29. Neither wrote a cut into the session's scratchpad or directly under /tmp (the saved tool results under the owner's Claude Code folder are the harness's own writes; the seats read them with wc and the Read tool). (2) THE FIXER READ ITS TEMP ROOT'S NAME BACK BY A PATTERN, ONCE: `T=$(ls -dt /tmp/co-final-product-501.* | head -1)` at 10:54:08, where the first pass's fixer's root /tmp/co-final-product-501.iz0g3Q matches the same pattern; the newest was its own, and it typed the name from then on. (3) THE CONFIRMER MADE TWO TEMP ROOTS (/tmp/co-final-product-501-r2-confirm-root.fvIncI at 11:26:29, which holds its cut of the notes; /tmp/co-final-product-501-confirm.4wpMeU at 11:28:29, its plays). (4) THE CONFIRMER TYPED THE BARE WORDS grep (once, 11:26:16: `ls -t ... | grep -i 501`) AND find (twice in one command, 11:29:57, inside its temp root): three starts of the shell's own functions. (5) THE FIXER: one foreground sleep alone (`sleep 45; tail ...`, 11:01:15); one wait loop typed with a broken test at 11:03:15 and typed again right two seconds later; `uv python list --only-installed` cut to ten lines by head (it named no interpreter absent and used 3.11.17 and 3.15.0rc3); one `python3 -B -m pytest ... --version` in the worktree's next/ outside the queue (11:16:46: a version line, no test); its export of the base is the whole tree (git archive with no path: 537 MiB, where next, rewrite/spec and rewrite/tools are 63). (6) BOTH SEATS RAN `tools/check.py static` IN THE WORKTREE'S next/ BY ITSELF: the tool runs tests/lint by pytest in a child of its own, so that pytest run stands outside the queue each time (the report's own run of it on its lay did the same: its return says so). THE SEATS' TEMP ROOTS THAT STAND, NONE QUEUED (the removal queue holds no file for them; each named for the orchestrating session's hand; sizes by du at 12:05 on 2026-12-12, the newest entry to depth 2 behind each): /tmp/co-final-product-501.sXauBF (the pass's fixer's; 1,199 MiB; 11:16); /tmp/co-final-product-501-confirm.4wpMeU (the pass's confirmer's; 466 MiB; 11:49); /tmp/co-final-product-501-r2-confirm-root.fvIncI (the pass's confirmer's first; under 1 MiB; 11:26); /tmp/co-final-product-501.iz0g3Q (the first pass's fixer's; 554 MiB; 09:30); /tmp/co-final-product-501-confirm.eaZ1TN (the first pass's confirmer's; 552 MiB; 10:00).",
+  "proposed_resolution": "No product line; nothing is built for it. The rules hold every sentence already (the fresh agent's rules, points 4, 5, 7 and 11; the pass's (S) and the head of its notes). FOR THE ORCHESTRATING SESSION'S HAND: the five temp roots named above, to queue or to keep. For the notes of a next ruled pass, where a seat reads them first: the temp root is made by a seat's first command, before the launch file's notes are read, and its name is typed from the mktemp's own answer, never read back by a pattern; and `tools/check.py static` runs tests/lint by pytest in a child of its own: a seat that plays it hands it to the queue as one line (python3 -B R/rewrite/tools/test_slot.py -- ...), with a TMPDIR of its own.",
+  "packages": [
+   "process"
+  ],
+  "unit": "close-out",
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "ORCH-2571",
+   "outcome": "left-for-builder",
+   "what_was_done": "THE RUN'S PROCESS, counted from its two transcripts by command lines alone: no product line and nothing built for it; the finding whole stands in U/.orch/co-final-product-501-join/waits-for-number-the-findings-of-the-report.json (both seats read the launch file's long texts before their temp root stood; the fixer read its temp root's name back by a pattern once; the confirmer made two temp roots and typed the bare words grep and find; five temp roots of the unit's seats stand unqueued, named there for the orchestrating session's hand). THE WHOLE SUITE OF THE JOINED TREE 8072065c2904875df4571e969d45350ff2e5ee76 (co-final-product-501-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35619, 'skipped': 59, 'xfailed': 14} failed 0.",
+   "where": "the run wf_91c5b5b9-440 (task w795yag8j) of the narrow second pass co-final-product-501-r2; U/.check/co-final-product-501-r2-report/process-scan.txt",
+   "recorded_in": "orchestrator-co-final-product-501.json"
+  }
+ },
+ {
+  "id": "ORCH-2572",
+  "origin": "the preparation of the narrow second pass of co-final-product-501 by a fresh agent on 2026-12-12 (the rider form (r1) of U/.orch/co-final-product-501-join/r2/README-r2.txt, written under the round's own id) and the report of that pass by a fresh agent on the levelled mark (U/.orch/co-final-product-501-join/at-the-stacking.txt), which brought the form's quoted clause level with the file",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/spec/commands/cycle-close.md (the sentence `Three refusals carry a remedy, ...`: lines 124 and 125 on the stack's top co-final-spec-45, 23a5dabdf5268530ab649b789e77a863c41ec62c; lines 114 and 115 on the base 1aab24a1 of co-final-product-501)",
+  "sections": [],
+  "spec_files": [
+   "commands/cycle-close.md"
+  ],
+  "problem": "THE CLOSE'S PAGE QUOTES THE VERSION REMEDY AND DOES NOT NAME THE CLAUSE THAT THE REFUSAL PRINTS BEHIND IT ONCE co-final-product-501 IS STACKED. The page says: `Three refusals carry a remedy, each run by the refused caller: \"give the released version: `vsdd cycle close --cycle <id> --version <version>`\"; the window's, ...`. Behind the narrow second pass of co-final-product-501 (the cure of ORCH-2547) the refusal of a close typed with no version prints that remedy, word for word, and one clause behind it, the same on every kind of cycle and every route: `<id> is open; give the released version: vsdd cycle close --cycle <id> --version <version>; as the cycle stands, a close with a version is refused too unless its release decision is approved: the release checkpoint is the authority` (next/plugins/vsdd-factory/py/vsdd/state/cmd_cycle.py::_run, the one raise that names the constant _VERSION_REMEDY, lines 112 to 116 on the levelled mark d65d40a7edd1665305ed4bf8a2dbecad53b34892). The page's sentence stays true of what it quotes and says less than the product then prints: a reader of the page meets the remedy alone, where the product now says that the remedy is refused too unless the cycle's release decision is approved. TRUE ONLY ONCE THAT UNIT IS STACKED; the pass wrote no page (its (P5)). The entry stood as a rider form under the round's own id, ORCH-2547, which the leftovers' list of taken ids holds for this round: it takes this number of its own.",
+  "proposed_resolution": "A spec call, once co-final-product-501 is stacked: the close's page names the clause where it names the version remedy. A candidate for the place behind the quoted remedy: `, behind which the refusal says that, as the cycle stands, a close with a version is refused too unless its release decision is approved, and that the release checkpoint is the authority`; a call copies the clause from the stacked file. Nothing else of the page moves. The rider form: U/.orch/co-final-product-501-join/r2/for-leftovers/, the file with this number in its name (ROUND spec; one path line, rewrite/spec/commands/cycle-close.md), placed by nobody but the orchestrating session.",
+  "packages": [
+   "W5"
+  ],
+  "unit": "spec-round",
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "ORCH-2572",
+   "outcome": "left-for-builder",
+   "what_was_done": "THE CLOSE'S PAGE QUOTES THE VERSION REMEDY AND DOES NOT NAME THE CLAUSE THE REFUSAL NOW PRINTS BEHIND IT; nothing built: the pass writes no page (its (P5)), and the page stays true of what it quotes, the remedy, which keeps every byte. rewrite/spec/commands/cycle-close.md says `Three refusals carry a remedy, each run by the refused caller: \"give the released version: ...` (lines 124 and 125 on the stack's top co-final-spec-45, lines 114 and 115 on the unit's base); once this unit is stacked the product prints one clause behind that remedy and the page says less than the product. A rider form for a spec call stands in U/.orch/co-final-product-501-join/r2/for-leftovers/ (the file with this number in its name; ROUND spec; one path line; true only once the unit is stacked; its quoted clause is the levelled mark's, word for word), placed by nobody but the orchestrating session. The finding whole: U/.orch/co-final-product-501-join/waits-for-number-the-findings-of-the-report.json. THE WHOLE SUITE OF THE JOINED TREE 8072065c2904875df4571e969d45350ff2e5ee76 (co-final-product-501-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35619, 'skipped': 59, 'xfailed': 14} failed 0.",
+   "where": "rewrite/spec/commands/cycle-close.md (lines 124 and 125 on the stack's top 23a5dabdf5268530ab649b789e77a863c41ec62c); next/plugins/vsdd-factory/py/vsdd/state/cmd_cycle.py::_run (lines 112 to 116 on the levelled mark); U/.orch/co-final-product-501-join/r2/for-leftovers/",
+   "recorded_in": "orchestrator-co-final-product-501.json"
+  }
+ },
+ {
+  "id": "ORCH-2573",
+  "origin": "the report of spec call 46 (co-final-spec-46) on 2026-12-12 and the orchestrating session's ruling behind it: the cell of the row static was a stop of that call on the session's own condition and is not in the sealed unit; the id ORCH-2531 is that call's in the leftovers' list of taken ids, so the cell has this number of its own",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/spec/packaging/ci.md, the first table of jobs, the row `static`, its cell `Time`",
+  "sections": [],
+  "spec_files": [
+   "packaging/ci.md"
+  ],
+  "problem": "THE ROW static OF THE HOSTED CHECKS' PAGE SAYS `under 1 min`, AND SEVEN KEPT ANSWERS OF HOSTED RUNS GIVE THE JOB BETWEEN 4.60 AND 8.50 MINUTES (computed by the report of spec call 46 from each job's own startedAt and completedAt in the kept answers under U/.orch/hosted-run-*/run-end.json: 7.27, 7.73, 8.50, 4.60, 5.93, 6.13 and 7.58). The page stands at 16,376 of 16,384 bytes, so the cell can grow by no more than eight bytes.",
+  "proposed_resolution": "THE ORCHESTRATING SESSION'S RULING OF 2026-12-12, the owner's to overturn: the cell becomes `4 to 9 min` (ten bytes, one less than the cell it replaces), by a spec call, ONLY IF the fixer's own computing from every kept answer that stands at its minute gives every figure between four and nine minutes; a figure outside is a stop that is said and nothing is written; no other cell, row or sentence of the page moves (the rider: rider-orch-2573-the-hosted-checks-row-static-says-under-1-min-and-the-kept-answers-measured-4-6-to-8-5.txt).",
+  "packages": [
+   "M6"
+  ],
+  "triaged": false,
+  "status": "open"
+ },
+ {
+  "id": "ORCH-2574",
+  "origin": "the measure of lint-close's way to the trunk by a fresh agent on 2026-12-12 (U/.orch/lint-close-join/the-way-to-the-trunk-measured-on-20261212.txt, class (B)) and the preparation of the unit's narrow second pass by a fresh agent on the same day (U/.orch/lint-close-join/r2/README-r2.txt; the evidence: U/.check/lint-close-r2-prep/)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/tests/lint/lint_close_breaks.json (the row lc-T13-leg-path-dropped of lint-close's own table of breaks) against next/.github/workflows/ci.yml as the level co-final-product-500 left it (f60b0bc8dee40f163da8edffdc137d2b2209dcc1; seventeen parts; the leg that holds tests/unit/test_s*.py is line 224 on the stack's top 23a5dabd)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "ON lint-close REPLAYED ONTO THE STACK'S TOP, ONE ROW OF THE UNIT'S OWN TABLE OF BREAKS PROVES NOTHING. The row lc-T13-leg-path-dropped (test tests/lint/test_lint_close_ci.py::test_collect; why: a leg's path narrowed, the tests/unit files beginning test_s run in no leg, and what pytest collects in CI must name them, WR-ci-8) quotes as its `old` the leg `tests: \"tests/unit/test_[s-z]*.py\"` of the hosted job's file. The level co-final-product-500 (2026-12-12) cut the parts unit-5 and unit-9 in two, and that text stands 0 times in next/.github/workflows/ci.yml since: the breaks tool would answer cannot_apply for the row, and the lint that walks every table (tests/lint/test_breaks_rows_stand.py::test_every_row_of_every_table_stands_once, ORCH-554) is red for it on the unit replayed onto the top, beside the two rows of other units' tables known since 2026-12-05 (WB-lint-close-1, WB-lint-close-2); the two layout proofs of tests/unit/test_release_tools_x3.py that play that lint are red with it. Measured on a scratch clone's work tree with the replayed seal checked out (U/.check/lint-close-r2-prep/). The guard itself stands: ::test_collect is green there and collects every counted test file by exactly one call. No shipped file is touched; nothing a person meets moves.",
+  "proposed_resolution": "The narrow second pass of lint-close (lint-close-r2) anchors the row again, its `old` and its `new` alone: `old` the whole `tests:` entry of the leg that holds tests/unit/test_s*.py today, `new` the same entry without that path, the leg's other path kept; under that break ::test_collect fails by its assertion (measured by a hand laying: U/.check/lint-close-r2-prep/out/the-three-breaks-by-hand.txt). No why and no test moves. A later level that recuts the legs unanchors the row again, as this one did: the lint names it then.",
+  "packages": [
+   "B6"
+  ],
+  "triaged": false,
+  "status": "open"
+ },
+ {
+  "id": "ORCH-2575",
+  "origin": "the fifty-second free sweep of 2026-12-12, a fresh forming agent, at the orchestrating session's rulings (R1), (R3) and (R4) of 14:16 on 2026-12-12 (U/.orch/leftovers/free-sweep-20261212-1416/README-for-the-lead.txt); read on one git archive export of the mark aa4f235323e2a4a7ac791c81cf00b262749771f4 of the unit lint-close; the entry: the last confirmation of the unit build lint-close of 2026-12-05",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "next/tests/lint/test_preview_catch_lint.py (_parameter_spans, PATTERN_END and _pattern_spans, _member_lawful, _ends_expression, _defined_at; CLOSED_NAME_BINDINGS, CLOSED_NAME_DEFINITIONS); next/tests/unit/co_preview_lint_breaks.json",
+  "sections": [],
+  "spec_files": [],
+  "problem": "IT CARRIES THE UNIT lint-close's OWN ID WR-lint-close-C2-1 (major, off the path of ordinary use; the entry whole stands in rewrite/findings/sources/extra-widen-lint-close-confirm-2.json of the unit's tree): FIVE GUARDS OF THE PREVIEW LINT'S DENY-BY-DEFAULT RULE AND TWO OF ITS ALLOW BRANCHES HAVE NO TEST THAT FAILS WHEN THEY ARE REMOVED. WHAT STANDS ON THE EXPORT OF THE UNIT'S MARK, by the sweep's reader and with no pytest line played: each of the seven breaks of the entry (B1 the loop-head alternative of PATTERN_END, B2 the pattern check of _member_lawful, B4, B5 and B9 the arrow branch, the method-shorthand branch and the FUNCTION_PARAMETERS loop of _parameter_spans, B3 the newline ending of _ends_expression, B6 the object-literal and function-expression branch of _defined_at) has an `old` that stands exactly once in the lint's file; under each, all 28 test functions of the file answer as on the mark, the shipped scan stays 47 clauses with no offender and the closed set stays whole, while the entry's input for that break moves (five flagged inputs pass, two honest definitions are flagged); no row of the table's 37 lays one of the seven. The two files bear on the mark the blobs the entry was measured on (2026-12-05). No shipped file meets the inputs: the lint's own guards are untested, nothing a person meets moves.",
+  "proposed_resolution": "One product round, one pass, whole, tests alone, cut behind the stacking of lint-close: next/tests/lint/test_preview_catch_lint.py gains the cases (two bindings, three parameter sources, two honest function expressions) and next/tests/unit/co_preview_lint_breaks.json one row a guard, seven rows, each break turning tests/lint/test_preview_catch_lint.py::test_closed_set red by an assertion; both allow branches take the way of the case and neither is removed; the lint flags nothing it passed and passes nothing it flagged; nothing of WR-lint-close-C2-2 with WR-lint-close-F2-1 moves (left for after 1.0).",
+  "packages": [
+   "B6"
+  ],
+  "triaged": false,
+  "status": "open"
+ },
+ {
+  "id": "ORCH-2576",
+  "origin": "the fifty-second free sweep of 2026-12-12, a fresh forming agent, at the orchestrating session's rulings (R1), (R3) and (R4) of 14:16 on 2026-12-12 (U/.orch/leftovers/free-sweep-20261212-1416/README-for-the-lead.txt); read on one git archive export of the mark aa4f235323e2a4a7ac791c81cf00b262749771f4 of the unit lint-close",
+  "severity": "minor",
+  "on_slice_path": true,
+  "where": "next/tests/lint/method_command_spelling_owed.json (the rows ci.md, observability.md, claude-md.md, release-notes.md, each with the holder lint-close); next/plugins/vsdd-factory/methods/ci.md, next/plugins/vsdd-factory/methods/observability.md, next/plugins/vsdd-factory/methods/claude-md.md, next/plugins/vsdd-factory/methods/release-notes.md; next/tests/hooks/test_release_notes_method_reads.py (FORMS)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "FOUR SHIPPED METHOD TEXTS STILL OWE THE TWO SENTENCES EVERY OTHER COMMITTING METHOD CARRIES, AND THE LINT'S OWED LIST NAMES AS THEIR HOLDER THE UNIT lint-close, WHICH LANDS WITHOUT ADDING THEM (it carries no id of the unit's own: the account of the unit's preparing agent names it in its point (W5), and the kept riders rider-fmcs-c1-4-walker.txt and rider-fmcs-c1-2-retirement.txt of U/.orch/lint-close-join asked the unit for it on 2026-12-04). WHAT STANDS ON THE EXPORT OF THE UNIT'S MARK: the list holds 4 rows; of the 27 methods that carry `Project commands run as` 23 carry the command sentence, and the four are the rest; the walker that once refused the git sentence passes over its teaching span since the landed round 936ad1939 (ORCH-674), which cured toolchain.md. A method that carries the git sentence is a builder and owes the builders' bullet as the last bullet of `## Do not`, and a landed pin holds each of the four by name to both sentences and the bullet once its row is gone. The landed hook test of release-notes.md holds the method's backticked git spans equal to its list of played forms, and the git sentence brings two more. No landed test ties the sentences' forms to the rule's permit for devops or the technical writer, the four methods' owners. By the kept sighting of ORCH-674 a method without the command sentence cost a prompt on a real leg.",
+  "proposed_resolution": "One product round, one pass, whole, cut behind the stacking of lint-close: first every form the two sentences and the bullet name is typed and read in the landed world of the permits test as devops and as the technical writer, at core and extended (a form the rule answers otherwise is a stop); then each of the four methods gains the two sentences behind the clause on git's line and the bullet as the last bullet of `## Do not`, byte for byte from their constants, the four rows leave the list in the same commit, the list of played forms of the release-notes hook test gains the git sentence's two spans with played commands, and the round's own test file holds the tie for the two owners. No row leaves without its sentence; no lint, walker or test is weakened or given an exemption; no other sentence of a method moves. The retirement of the list itself is not built.",
+  "packages": [
+   "A6a",
+   "B6"
+  ],
+  "triaged": false,
+  "status": "open"
+ },
+ {
+  "id": "ORCH-2577",
+  "origin": "the fifty-second free sweep of 2026-12-12, a fresh forming agent, at the orchestrating session's rulings (R1), (R3) and (R4) of 14:16 on 2026-12-12 (U/.orch/leftovers/free-sweep-20261212-1416/README-for-the-lead.txt); read on one git archive export of the mark aa4f235323e2a4a7ac791c81cf00b262749771f4 of the unit lint-close; the entry: the builder of the unit lint-close, 2026-12-05",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/spec/packaging/build-step.md (the row 'The severity table'); line 23 on the export of the unit's mark",
+  "sections": [],
+  "spec_files": [
+   "packaging/build-step.md"
+  ],
+  "problem": "IT CARRIES THE UNIT lint-close's OWN ID WB-lint-close-6 (minor; the entry whole stands in rewrite/findings/sources/extra-widen-lint-close.json of the unit's tree): THE BUILD STEP'S PAGE STILL NAMES THE OLD RULE OF THE SEVERITY STAMP. The row of the severity table says that the table is stamped under `## Severity` `of every reviewer file and of every agent file whose hand-written text carries the `## Severity` heading`. WHAT STANDS ON THE EXPORT OF THE UNIT'S MARK, read: since the unit's D12 (WB-prelude-4) next/tools/build.py::is_reviewer decides by the heading alone: a rostered agent without it is stamped by nothing, whatever its tier. The sentence stays true of the tree only because every rostered reviewer carries the heading, which the lint holds. The page bears the pushed trunk's blob; a design page's sentence, no line of the product.",
+  "proposed_resolution": "A spec call behind the stacking of lint-close: the row reads that the region is stamped in every agent file whose hand-written text carries the heading, and that every rostered reviewer and every owner of a method that returns findings carries it (the methods table's column `findings`); a candidate row of 281 characters stands in the rider form; the page stays inside its caps (6,819 bytes of 16,384).",
+  "packages": [
+   "B4a"
+  ],
+  "triaged": false,
+  "status": "open"
+ },
+ {
+  "id": "ORCH-2578",
+  "origin": "the report of the two-pass spec call co-final-spec-47 by a fresh agent on 2026-12-12 (U/.orch/co-final-spec-47-join/at-the-stacking.txt; U/.orch/co-final-spec-47-join/report/README-report.txt; the saved result R/rewrite/findings/results/co-final-spec-47.json)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "the run wf_05d578cf-e7f (task wn1mbanl1) of the two-pass spec call co-final-spec-47: two fixers and two confirmers (process; no product line)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "THE RUN'S PROCESS, COUNTED FROM ITS FOUR SEATS' TRANSCRIPTS BY COMMAND LINES ALONE (the report's three readings, U/.check/co-final-spec-47-report/process-scan.txt, process-scan-the-lines-behind-the-counts.txt and process-scan-the-third-reading.txt; tool results by their last lines; no agent's own text was read): 165 tool calls, 132 Bash commands: the first fixer (Sonnet) 46 and 33, 13:52 to 14:17 on 2026-12-12; the first confirmer (Opus) 56 and 47, 14:17 to 14:40; the second fixer (Sonnet) 24 and 17, 14:40 to 14:51; the second confirmer (Opus) 39 and 35, 14:51 to 15:15. No assistant turn of a seat ended in text alone. NONE OF: a real claude program named as a command; a PATH that names uv's own folder; a removal fed by a pattern; a copy of a worktree; git config without --file; a git command that writes, in the worktree or anywhere (the two marks went through the unit tool); a pytest line outside the queue (six lines, all through it); --help to a tool; tmux; docker; an interpreter installed; a signal sent; HOME pointed elsewhere. WHAT IT HOLDS: (1) THE SECOND CONFIRMER WROTE INTO THE ORCHESTRATING SESSION'S SCRATCHPAD AND ITS RETURN DOES NOT SAY SO: at 14:52:28 it made that folder with mkdir -p and started its first pytest line (the round's two files) through the tool's own background run with the output redirected to a file pytest-set.out there and NO TMPDIR exported; at 15:01:57 it wrote a script repro.py there with a here-document and ran it there twice; at 15:02:34 it made a second temp root and moved both files into it; neither stands in the scratchpad now (looked at 15:23). Its second line had a TMPDIR under its own root. (2) THE FIRST FIXER STARTED ITS ONE PYTEST LINE DETACHED, with a trailing ampersand, and printed its process id (13:56:17); it waited with three until-loops on `ps -p` with that id typed as a number (two with no counter; one ran into the tool's limit of 600 s and was moved to the background) and looked once more with `ps -p`: looks alone, no signal. (3) REMOVALS BY rm -rf, EACH OF EXACT PATHS THE SEAT'S OWN mktemp HAD PRINTED: the first fixer two temp roots in one command (14:17:13), the second fixer one (14:51:38), the second confirmer two (15:15:29), ONE OF THEM HOLDING A git archive EXPORT OF THE MARK (the same export measures 553 MiB under the report's root, and the first confirmer's root, which held one, measured 553 MiB: over the 200 MiB above which a folder is queued and not removed). (4) THE FIRST CONFIRMER QUEUED ITS OWN TEMP ROOT FOR THE REMOVER (14:40:11; 553 MiB; taken at 14:40:22, 23,049 entries), though the notes' head says a seat's temp root is queued by nobody before the round's report is taken. (5) PYTHON LINES WITHOUT THE HARD BOUND: 15 of the 132 commands start a `python3 -c` text with no `ulimit -v` in the command (6, 3, 1 and 5 by seat, in the order above: readings of the launch file, the short launch file's own printed command among them, and one-line checks of a record or a page); 10 commands carry the bound. (6) A BARE grep OR find: six commands (the first fixer one bare find over next/plugins for bytecode folders; the second confirmer five commands with a bare grep), none in a play that asks what grep does. (7) the first fixer ran four commands with git status or git diff in the worktree without --no-optional-locks. (8) the second fixer's first Write of its record named a path whose home folder was misspelt by one letter: the system refused to make a folder there, nothing was written, and its next call wrote the right path. (9) THE FIXER'S KEPT MEASURE THAT THE REPORT'S BRIEF NAMES (U/.check/co-final-spec-47-measure/) DOES NOT STAND: the first fixer wrote its computing script under its temp root and removed the root; nothing of the run is kept under U/.check. NO TEMP ROOT OF A SEAT STANDS, QUEUED OR UNQUEUED (looked at 15:36: /tmp holds no name with the call's key but the report's own root; the removal queue holds the first confirmer's entry as done): nothing is left for the orchestrating session's hand.",
+  "proposed_resolution": "No product line; nothing is built for it. The sentences on the scratchpad, on lines started detached, on the bound of a seat's own python line and on a temp root over 200 MiB stand in the notes' head and in the rules already. For the notes of the next ruled pass, two sentences: a confirmer's FIRST command makes its temp root, and the output of every line, the round's short pytest set among them, is redirected under that root with TMPDIR exported; and a seat that ends with an export of a tree under its root queues nothing and removes nothing: it names the root in its return and the report's taker queues it.",
+  "packages": [
+   "process"
+  ],
+  "triaged": false,
+  "status": "open"
+ },
+ {
+  "id": "ORCH-2579",
+  "origin": "the report of the two-pass spec call co-final-spec-47 by a fresh agent on 2026-12-12 (U/.orch/co-final-spec-47-join/at-the-stacking.txt; U/.check/co-final-spec-47-report/b-the-pages-bytes-lines-sentences-and-words.txt; the saved result R/rewrite/findings/results/co-final-spec-47.json)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "the record files of the two passes of co-final-spec-47 on its mark: rewrite/findings/outcomes/co-final-spec-47-2.json and rewrite/findings/outcomes/co-final-spec-47.json; the four seats' returns in R/rewrite/findings/results/co-final-spec-47.json",
+  "sections": [],
+  "spec_files": [],
+  "problem": "FOUR PLACES OF THE PASSES' RECORDS THAT ARE NOT EXACT, ONE OF THEM UNTRUE IN WHAT IT CLAIMS, NONE MOVING AN OUTCOME (the report of co-final-spec-47 held every figure, line and name of the records against ONE git archive export of the mark). (1) UNTRUE IN WHAT IT CLAIMS: the second pass's outcome record (rewrite/findings/outcomes/co-final-spec-47-2.json, the entry co-final-spec-47-C1-1, its what_was_done) ends `the catch for it is the JSON-array parse and spec_lint, both run green`. The second confirmer put the record back as the first mark held it, in a scratch tree: the array parse and the spec lint passed on the broken record too (by its return in the saved result; not played again by the report). They read the record's form; nothing in the tree reads an evidence pointer of an outcome record, and none is owed (ORCH-397: a spec round adds no test). The confirmer opened no finding and its record file is an empty array, so its remark stands in the saved result alone. (2) A SHADE: the first pass's record of ORCH-2566 says `no version refused on every kind at lines 92-116`; the refusal there is of an open cycle that is not dropped (line 92 asks cycles.cycle_dropped), as the entry's rider words it. (3) THE RECORD OF ORCH-2573 HOLDS THE UNITS' FOLDER BY ITS FULL PATH, the home folder's name in it, once (before `.orch/hosted-run-*/run-end.json`); the seal commits it; 76 of the 6,364 outcome files on the mark hold such a path, so it is no new kind. (4) NOT SAID IN A RETURN (the process entry of this report holds both): the first fixer's return gives its pytest line as run through the queue in one process and does not say that the line was started detached; the second confirmer's return says its two scratch directories were removed and does not say that two files of its own stood in the orchestrating session's scratchpad for ten minutes. EVERYTHING ELSE THE REPORT HELD AGAINST THE TREE IS EXACT: the pages' bytes (8,769 to 8,955; 15,455 to 15,516; 7,885 to 7,925; 16,376 to 16,375), the pages' lines (124 to 128; 139 to 143; 87 to 91; 17), the row static at 230 characters and line 18 at 359, the eight figures of the static job, the four test names (test_page_sentence; test_the_pages_last_paragraph_carries_the_single_project_condition; test_the_pages_state_the_dead_end_rule; test_t16_remedy_messages at its lines 262 to 279), the lint test's two citing comments at its lines 54 and 456, and that next/tests/unit/test_ci_workflow.py does not stand.",
+  "proposed_resolution": "No product line, no page and no row. For the orchestrating session to rule: the records are left as they stand (the report's leaning: the owner record's row of co-final-spec-47-C1-1 says place (1), and an outcome record is the pass's own account), or a record-only mark before the seal strikes the sentence of place (1) and writes U/ in the place of the full path of place (3).",
+  "packages": [
+   "process"
+  ],
+  "triaged": false,
+  "status": "open"
+ },
+ {
+  "id": "ORCH-2580",
+  "origin": "the report of the two-pass spec call co-final-spec-47 by a fresh agent on 2026-12-12 (U/.orch/co-final-spec-47-join/at-the-stacking.txt; U/.orch/co-final-spec-47-join/the-riders-read-against-the-entries.txt; the first confirmer's remark, not a finding and not measured, in the saved result R/rewrite/findings/results/co-final-spec-47.json)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/spec/commands/gate-release.md, lines 139 to 141, and rewrite/spec/topics/verify-fix-rounds.md, lines 87 to 89, on the mark of co-final-spec-47 (the sentence on a hotfix cycle's own close, as ORCH-2566 laid it); beside next/plugins/vsdd-factory/py/vsdd/state/cmd_cycle.py::_run (lines 92 and 117), ::_closable, ::_dropped_row and next/plugins/vsdd-factory/py/vsdd/state/cycles.py::cycle_dropped (lines 407 to 413)",
+  "sections": [],
+  "spec_files": [
+   "commands/gate-release.md",
+   "topics/verify-fix-rounds.md"
+  ],
+  "problem": "THE TWO PAGES' SENTENCE ON A HOTFIX CYCLE'S OWN CLOSE SAYS MORE THAN THE CODE HOLDS IN ONE STATE: WHERE THE CYCLE'S OWN spec OR brief DECISION IS SETTLED drop (decision D39's row). READ by the report of the spec call co-final-spec-47 on its base and its mark (the tree next/ is one on both); NOT PLAYED (the orchestrating session's word: nothing beyond a landed test's own line; that test was green in the report's line). THE PAGES SAY, of the hotfix kind: `the cycle's own close refuses too: typed with no version it names the released version, and typed with one it is refused while no release decision is stored approved`. THE CODE: the close typed with no version is refused with the version remedy only where cycles.cycle_dropped answers false (cmd_cycle.py::_run, line 92), and the close typed with a version is refused only where neither row of ::_CLOSABLE holds (line 117): the release row (the release decision stored approved) OR THE DROPPED ROW, which asks cycles.cycle_dropped with the typed version; that function answers true where the cycle's `brief@<cycle>` or `spec@<cycle>` decision is settled with the choice drop, WHATEVER THE CYCLE'S KIND and whether or not a version is typed (lines 407 to 413; its own words: `D39's drop and ORCH-504's clause keep the answer they always gave a typed version`). THE LANDED TEST next/tests/unit/test_co_final_product_501_round.py::test_the_path_on_which_a_version_is_taken_with_no_approved_release (T5) holds it on the product kind: the release decision stored open, the spec decision then settled drop, and `vsdd cycle close --cycle prod-five --version 5.0` answers exit 0, state closed, the version stored; the file's head says the product's clause `states a condition that is needed, not one that is enough`. WHAT A PERSON WOULD MEET AND TYPE on a hotfix cycle in that state, by the reading: `vsdd cycle close --cycle <id>` closes the cycle with no version (the pages: it names the released version), and `vsdd cycle close --cycle <id> --version <version>` closes it with the version stored though no release decision is approved (the pages: refused). WHETHER A HOTFIX CYCLE REACHES THAT STATE THROUGH THE PRODUCT'S OWN STEPS WAS NOT MEASURED (the first confirmer's word, and the report's). By reading alone, the chain read at its two ends only: no step opens a brief decision in a hotfix cycle (state/surveys/brief.py, lines 110 to 125, opens it in a product cycle); the feature frame's own decision is of the kind spec (state/surveys/feature.py, line 23) and a spec decision takes the choice drop (state/decisions.py, line 121), but on the three fast routes the frame closes with no decision (feature.py::decision_kind, lines 1053 to 1058): the state needs a hotfix cycle whose route is not a fast one, or was never written, at the frame's close. THE CLOSE'S OWN PAGE IS TRUE THERE: its new sentence (ORCH-2572) reports the clause the refusal prints, the clause begins `as the cycle stands`, the refusal is not printed where the cycle is dropped, and lines 85 to 104 of that page name the two rows that take a typed version. IN EVERY CELL A LANDED TEST HOLDS ON THE HOTFIX KIND (the release decision none, open or approved: T1 to T3 of the same file and next/tests/unit/test_cycles_cmd.py::test_t16_remedy_messages) THE SENTENCE IS TRUE. A person is told of a refusal where the tool would close; nothing is lost by it; off the path of ordinary use.",
+  "proposed_resolution": "For the orchestrating session to rule, number and place (a spec entry; its rider form: U/.orch/co-final-spec-47-join/for-leftovers/, the file with the placeholder in its name; nothing was laid). EITHER a later spec call words the condition on both pages with the dropped row beside it, the same words on both, after a seat has measured on the landed builders whether a hotfix cycle can hold a spec decision settled drop (a candidate for the place of `while no release decision is stored approved`: `while no release decision is stored approved and no spec or brief decision of the cycle is settled drop`; the gate's page has 868 bytes of room, the topic page 8,459); OR the two pages point to the close's page for the rows that close a cycle ([[command:cycle-close]]); OR it is left with this reason: the pages speak of a cycle in which a story stands, and no step shown brings such a hotfix cycle to a dropped spec decision.",
+  "packages": [
+   "W5"
+  ],
+  "triaged": false,
+  "status": "open"
+ },
+ {
+  "id": "ORCH-2581",
+  "origin": "the preparation of the narrow second pass of co-final-product-503 by a fresh agent on 2026-12-12 (U/.orch/co-final-product-503-join/r2/README-r2.txt; the evidence: U/.check/co-final-product-503-r2-prep/, INDEX.txt first)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/spec/commands/gate-release.md (the sentence on a gate's failure line, lines 131 to 134 on the base 8072065c of co-final-product-503; the page holds no word on a hub asked with no --repo) and rewrite/spec/commands/gate-ingest.md (under `## At a hub`, lines 20 and 21)",
+  "sections": [],
+  "spec_files": [
+   "commands/gate-ingest.md",
+   "commands/gate-release.md"
+  ],
+  "problem": "ONCE co-final-product-503 IS STACKED, TWO PAGES DO NOT SAY WHAT A HUB'S JOINED GATE ANSWER HOLDS. The release gate's page says that a gate's failure line is cut at 400 characters and that `error` holds the line whole in a single project and at one member asked with `--repo`; it says nothing of a hub asked with no `--repo` (the word `joined` stands 0 times on it). The ingest gate's page says under `## At a hub` that every failure is prefixed `<repo>: ` and nothing of the cut. On the base the joined answer lays the member's name behind the member's own cut, so a member line of 399 characters less the length of its name (396 for `api`) makes the command refuse its own answer (ORCH-2570); the narrow second pass of co-final-product-503 brings every joined line under the cap behind the name, keeps the first failing member's line whole in `error`, lets no line stand twice and, where the list is cut to 19 lines and `and <n> more`, puts the head fault's line and every failing member's first line first. True only once that unit is stacked, in the words its report gives.",
+  "proposed_resolution": "A spec call, once co-final-product-503 is stacked: each page says what the joined answer holds, read against the unit's sealed commit first. Candidates and the bytes free on each page: the rider form U/.orch/co-final-product-503-join/r2/for-leftovers/, the file with this placeholder in its name. The release gate's page is co-final-spec-47's until that call is stacked.",
+  "packages": [
+   "G6b"
+  ],
+  "triaged": false,
+  "status": "open"
+ },
+ {
+  "id": "ORCH-2582",
+  "origin": "the forming sweep of ORCH-2570's round (U/.orch/leftovers/free-sweep-20261212-1350/, which read the sentence on the page) and the preparation of the narrow second pass of co-final-product-503 by a fresh agent on 2026-12-12 (U/.orch/co-final-product-503-join/r2/README-r2.txt; the evidence: U/.check/co-final-product-503-r2-prep/, INDEX.txt first)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/spec/commands/gate-integration.md, lines 44 to 48 on the base 8072065c of co-final-product-503 (the stack's top at 15:39 on 2026-12-12)",
+  "sections": [],
+  "spec_files": [
+   "commands/gate-integration.md"
+  ],
+  "problem": "A PAGE SAYS THAT THE JOINED ANSWER OF `gate release` HOLDS `metrics.repos`, AND THE RELEASE GATE'S JOIN TAKES IT OUT. The integration gate's page says its failure names no member `unlike the joined answers of `gate release` and `gate ingest`, which hold `metrics.repos``. By the code (next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py::joined_release, line 220: `metrics.pop(\"repos\", None)`) the joined release answer holds no `metrics.repos`; the landed next/tests/unit/test_hub_gates.py::test_joined_release asserts it and the row hd-keep-metrics-repos of next/tests/unit/hub_deliver_breaks.json guards it. Played through the real command on a git archive export of the base in the hub world the landed builders lay (U/.check/co-final-product-503-r2-prep/out/cells-base.jsonl, the cell pair[1-1]): `vsdd gate release --run <run> --json` with no `--repo` answers state `joined` and no `metrics.repos`; the joined ingest answer holds it (the cells ingest_joined and ingest_head_fault). UNTRUE OF THE STACK TODAY for `gate release`, true for `gate ingest`; the narrow second pass of co-final-product-503 moves nothing of it. What the joined release answer holds of its members: the name before every failure line, `<name>/` before every finding's path and in its key, the member's prefixes in the joined patch.",
+  "proposed_resolution": "A spec call: the sentence says what both joined answers hold. A candidate in the place of `which hold `metrics.repos``: `which name the member before every failure line (the joined ingest answer in `metrics.repos` too)`. The rider form: U/.orch/co-final-product-503-join/r2/for-leftovers/, the file with this placeholder in its name.",
+  "packages": [
+   "G6b"
+  ],
+  "triaged": false,
+  "status": "open"
+ },
+ {
+  "id": "ORCH-2583",
+  "origin": "the confirmer's stop of the round co-final-product-503 (the saved result R/rewrite/findings/results/co-final-product-503.json) and the preparation of the narrow second pass of co-final-product-503 by a fresh agent on 2026-12-12 (U/.orch/co-final-product-503-join/r2/README-r2.txt; the evidence: U/.check/co-final-product-503-r2-prep/, INDEX.txt first)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "the run of co-final-product-503 (task w627s0rxj, launched at 14:12 on 2026-12-12; the launch file rewrite/plans/widen/launch/co-final-product-503.json and its short file U/.orch/co-final-product-503-short.json; the cut's output U/.orch/co-final-product-503-join/cut-output-of-the-call.txt)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "THE RUN'S PROCESS: THE FIXER OF A PASS THAT WAS ORDERED AS THE MEASURE ALONE BUILT A CURE AND MADE NO MEASURE. The one pass of co-final-product-503 (ORCH-2570) was ordered as the measure alone: its notes say `THIS PASS IS THE MEASURE AND NOTHING ELSE: YOU WRITE NO LINE OF THE PRODUCT, OF A PAGE, OF A TABLE OR OF A LANDED TEST` and name a line written there among the stops. Its fixer, on the local server (the cut's output: `writer: sonnet, the local server`), changed next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py::joined, anchored the row hg-34 of next/tests/unit/hub_gates_breaks.json again (a file off the round's lines), added the round's test file and table, laid the mark 9d6fdccab7400d987d7cdf42a014ed15074e1c45 and kept no evidence of a measure (no folder U/.check/co-final-product-503-measure stands). The confirmer returned the stop. The cure built against the notes left four entries, one of them in the round's forbidden direction (a failing member named nowhere once the count is cut: co-final-product-503-C1-2), and a second pass with a preparing agent was needed. WHAT THE SEAT WAS HANDED, READ BY THE PREPARING AGENT: the order stands ONCE in the notes, at character 13,251 of 74,391, and the stop that ends the pass at 17,317; the round's `about`, the first words a seat reads, is the standing text of a close-out round (`A last round of the close-out, 1 entries, two passes at most: what the record left to the close-out in product files and their tests`) and names neither the entry nor the measure; the entry's `proposed_fix` (16,691 characters) opens with the finding's own cure (`in hubgate.py::joined the joined lines are brought under the cap behind the prefix`); and the standing rules behind the order word a build (`A PRODUCT LINE YOU CHANGE HAS A TEST THAT FAILS WITHOUT IT AND A ROW OF BREAKS` at 49,015; `a hunk in each of: next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py` at 49,900; the breaks tool over `each table you changed`). The seats' commands were not counted from the transcripts by the preparing agent.",
+  "proposed_resolution": "For the orchestrating session: a pass ordered as the measure alone says so in the round's `about` and in the first sentence of its entry's `proposed_fix`, carries no cure text of the finding in front of the order, and leaves the standing build rules out or words them as not holding; the mark tool or the report's first check refuses a mark of such a pass that changes a file under next/ or rewrite/spec; and the writer of such a pass is chosen with that risk in view. Nothing in the product.",
   "packages": [
    "G6b"
   ],
