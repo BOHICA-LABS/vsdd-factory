@@ -1,0 +1,54 @@
+{
+ "logs": [
+  "co-final-product-491-r3, round 1: 2 of 2 fixes confirmed, 1 still open."
+ ],
+ "result": {
+  "name": "co-final-product-491-r3",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/co-final-product-491",
+  "base": "62c72fb5472e0e4269937a47373f65a6a1397552",
+  "given": 2,
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "Third narrow pass of co-final-product-491 (ORCH-2453, ORCH-2491) built as ruled. CURE (next/plugins/vsdd-factory/py/vsdd/state/status_checks.py::_check_uncommitted, the laying alone): (a) a printed line is laid to a record of its own paths, counted \u2014 as many lines of one path as the second listing holds records of that path \u2014 so two entries of one path (a staged deletion whose file is kept, ORCH-2497) each take a record of their own where the mark answered keyed callers closed; (b) no record is taken by two lines; (c) a path field is read by the ASCII blank alone \u2014 no strip, and the pattern's plain field ends at an ASCII blank \u2014 so a blank outside ASCII inside, before or behind a raw name is part of the name (ORCH-2498/ORCH-2491); the closed arm, the hold-back, the split at line 501 and every other statement stand byte for byte. Comments reworded; nothing outside the function. TESTS: five new cells in next/tests/unit/test_co_final_product_473_round.py (T6 K-A staged deletion; T7 K-B raw no-break-space name; T8 K-C holdout-link twin pair in both orders; T9 K-D quoted folder; plus the ruled (W2) stubbed cell, a record taken never taken again), each call under its own marker, second listing never stubbed, each asserting the base's answer word for word; T6, T7, T8 measured red on the levelled mark's tree first, T9 green as ruled; never a record typed by hand. Five new rows in next/tests/unit/co_final_product_491_breaks.json, each red by an assertion; the two second-pass rows on the old records statement (co-final-product-491-r2-laying-by-path-out, -number-half-out) re-anchored on the cured statement, why and tests untouched. MEASURE FIGURES (N3) read exactly as worded on the worktree and on git-archive exports of base 62c72fb5 and mark 70e7a676: the look's two paths play; with the cure every caller reads the base's answer in all four worlds; m4 reads the mark's answers (the keyed product-owner's count of (P7), ORCH-2499 said and not built). CHECKS, all green: the pass's pytest line whole through the queue \u2014 1863 passed, 13 skipped in 861.93 s (the mark's 1858 plus the five new cells, no reds); breaks tool whole \u2014 unit table 11 of 11, 473 14 of 14, 275 53 of 54 (the one not held co-final-product-275-r2-name-arm-out, not held on the base either), 459 21 of 21; build.py --check current; check.py static 30 of 30; node --test 841 passed; spec_lint 0 problems (no page written or changed); ruff F821/F822 clean; changed round file 34 passed under Python 3.11 and 3.15 in the export (hosted shape held; the check branch's hosted run reads it); no __pycache__ under next/plugins. SAID AND NOT BUILT: ORCH-2499; (P1)(b) held by no row of its own (the W2 cell holds its world); the except arm of the C-quoting read, reached by no admitted world; the look's second form of Path A, laid by no seat. No stops; no world beyond the four admitted and the ruled W2 cell; no page; no earlier record edited. The 1.2 GiB temp root was queued for the bounded remover (nothing of mine runs in it); the real claude program was never started; every git-writing command ran in scratch clones/exports only. MARK: a4b1599addd13a7cef66581a76d1cdebd2aa7446.",
+     "mark": "a4b1599addd13a7cef66581a76d1cdebd2aa7446",
+     "tests_passed": 1863,
+     "tests_failed": 0,
+     "checks": "pytest line through the queue: 1863 passed, 13 skipped in 861.93 s; breaks tool: unit table 11/11 held, co_final_product_473_breaks 14/14, co_final_product_275_breaks 53/54 (the one not held co-final-product-275-r2-name-arm-out, not held on the base either), co_final_product_459_breaks 21/21; tools/build.py --check: all generated copies current; tools/check.py static: 30/30 passed; node --test tests/workflows tests/conformance: 841 pass, 0 fail; rewrite/tools/spec_lint.py: 0 problems; ruff --select F821,F822 clean on both changed files; changed round file under Python 3.11 and 3.15 in the export: 34 passed each; no __pycache__ under next/plugins after the last test line; record file parses as an array.",
+     "not_fixed": []
+    },
+    "confirm": {
+     "checks_rerun": "NO STOP. Worktree = mark a4b1599a (refs/widen/co-final-product-491/last). git diff 70e7a676..a4b1599a: 4 files.\n- status_checks.py: 20 lines added, 11 removed, all inside ::_check_uncommitted's laying (comment, pattern, own, fullmatch, pool, records condition).\n- test_co_final_product_473_round.py: 235 added, 0 removed. No standing assertion weakened, skipped or deleted.\n- co_final_product_491_breaks.json: 5 new rows, 2 rows re-anchored (only their `old` changed).\n- The pass's record.\n- No byte of the 473, 459 or 275 tables, cmd_status.py, line 501, ::_porcelain_records or rewrite/spec.\n\nCHECKS, as printed:\n- build.py --check: \"all generated copies are current\", rc 0.\n- pytest line (7 targets, one process, through the queue, TMPDIR an empty own folder, refusing claude stand-ins first on PATH): \"1863 passed, 13 skipped in 813.42s\", rc 0.\n- node --test: tests 841, pass 841, fail 0.\n- spec_lint: \"0 problem(s)\".\n- ruff --select F821,F822 and default rules over both changed .py files: \"All checks passed!\".\n- check.py static, run after the last pytest line: \"30/30 checks passed\".\n- No __pycache__ under next/plugins; stand-ins called 0 times.\n\nBREAKS TOOL (through the queue): unit table 11/11 held; 473 table 14/14; 459 table 21/21; 275 table 53/54. The one not held is co-final-product-275-r2-name-arm-out (ORCH-2351), the same as on the levelled mark and the base.\n\nBY HAND, in a git-archive export of refs/widen/co-final-product-491/last (file put back and compared to the worktree after each):\n- The 5 new rows and the 2 re-anchored rows: every named test red by an AssertionError.\n- 7 breaks of my own, each red by an AssertionError:\n  - one record per path (last wins): T6 red\n  - pool[-1] with no pop: W2 red\n  - .rstrip() and, separately, .lstrip() of the field: T8 red (end order and front order)\n  - plain class refusing U+00A0: T7 and T8 red\n  - plain class taking the ASCII blank: three rename cells red\n  - len(records) >= len(printed): the one-record-longer cell red\n\nNEW CELLS ON OTHER TREES:\n- Levelled product: T6, T7 and T8 red by assertion. T8's front order, run alone, shows \"?? \\xa0pair.md\" to the keyed implementer (the leak). T9 and W2 green.\n- Base product: T6 to T9 green; W2 red, because the base lays records by place.\n\nFINDINGS' REPRODUCTION (no plan, so no rows of 1.4): the kept play test_zz_cfp491r3_worlds.py on the base, the levelled mark and the mark, compared with read_worlds.py.\n- Worlds A, B, C-end, C-front, D: mark equal to base for all six callers. The link's line is walled for impl, person and notty.\n- m4: mark equal to the levelled mark; it differs from the base only for the keyed owner (ORCH-2499, as P2 names).\n\nNOT RUN:\n- The Python 3.11/3.15 hosted-shape legs: they need uv run --frozen, which syncs, and this task forbids installing. Both changed files parse under 3.11.17 and 3.15.0rc3; the check branch's hosted run reads the legs.\n- The kept 473 cells and stubbed plays (bound B, the report-taker's and the second look's).\n- tools/build.py: I changed no source.\n\nBY READING, NOT LAID:\n- The look's second form of Path A (` D x` beside `?? x/`) now counts two records of one path and reads the base's answer.\n- The plain class also refuses control bytes, DEL, `\"` and `\\`. Git quotes all of these, so no git listing reaches the difference.\n- The unreadable-field arm (found is None) and the except arm are reached by no admitted world.\n- co-final-product-491-r3-C1-2 (minor, S2): the base's own hold-back strip (keep list, ::_lost_claim_held) reads away a Unicode blank at a raw name's end. Closed direction only; not this unit's change. Written to the sources file, not to still_open.\n\nFILES:\n- Written: outcomes/co-final-product-491-r3-confirm.json ([]) and sources/extra-co-final-product-491-r3-confirm.json (C1-1 and C1-2). Both parse as arrays.\n- Small evidence kept in /Users/jmagady/dev2/vsdd-factory-units/.check/co-final-product-491-r3-kept/confirm (92K).\n- Temp roots /tmp/co-final-product-491.v7yQIe (338M) and /tmp/co-final-product-491-confirm.x9JaLh (187M) queued for the remover.\n- At the start I wrote three copies of launch-file text straight into the session scratchpad and moved them into my temp root at once. Nothing of mine is left there.",
+     "checked": 2,
+     "confirmed": 2,
+     "still_open": 1
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "co-final-product-491-r3-C1-1",
+    "severity": "minor",
+    "file": "rewrite/findings/outcomes/co-final-product-491-r3.json",
+    "problem": "The pass's record (entry ORCH-2453.record, under SAID AND NOT BUILT) says the statement that no record is taken by two lines ((P1)(b): status_checks.py::_check_uncommitted `laid.append(pool.pop(0) if pool else None)`) is 'held by no row of its own'. The statement is built, and the unit's table holds the row co-final-product-491-r3-w2-record-taken-once-out (pool.pop(0) -> pool[0]). That row is held by an AssertionError in tests/unit/test_co_final_product_473_round.py::test_a_taken_record_is_never_taken_twice: 11 of 11 by the breaks tool, and '1 failed' by hand in a scratch export of the mark. The same record's ORCH-2453 entry names that row, so the record contradicts itself. Under (H3)(W2), the words 'held by no row' were owed only if the cell and the row could not be laid. Caused by this pass; a record's words only, no code.",
+    "proposed_fix": "At the report or the levelling mark, write the record anew (no earlier record is edited): (P1)(b) is built and held by its own row co-final-product-491-r3-w2-record-taken-once-out, red by an assertion in the (W2) cell. SAID AND NOT BUILT then names ORCH-2499, the except arm of git's C-quoting read and the look's second form of Path A. No code or test change.",
+    "packages": [
+     "S2"
+    ]
+   }
+  ],
+  "marks": {
+   "co-final-product-491-r3-1": "a4b1599addd13a7cef66581a76d1cdebd2aa7446"
+  },
+  "record_files": {
+   "outcomes": [
+    "co-final-product-491-r3.json",
+    "co-final-product-491-r3-confirm.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-co-final-product-491-r3-confirm.json"
+   ]
+  }
+ }
+}
