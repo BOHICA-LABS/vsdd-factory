@@ -120,9 +120,15 @@ decision `reject` — the story's own run takes the story out, and the line name
 what its first step does: `run /vsdd-factory:story <story>: its first step takes the story
 out`; typed, the run takes the story out through the one rule the verification's admission
 uses, and the story closure's `descoped` names the decision. On a cycle whose kind is
-`hotfix` no story run is built, and the line says the limit in plain words — the product's
-own words are `the hotfix cycle is not built yet, and no step of it takes the story out; the
-story stands where it is` — and it offers no descope there. The gate
+`hotfix` no story run is built, and the line says the limit in plain words: the frame's
+two roads in words, and no command — `the hotfix cycle is not built yet, and the
+feature survey builds the story's unit; where the frame's decision stands, its descope
+with the next feature survey takes the stories out and, where none is kept or merged,
+closes the cycle with no release`. These words print while the cycle's record holds one of
+the routes the feature survey acts on — `trivial`, `bugfix` or `hotfix`, the routes on
+which the survey builds the story's unit and reads the frame's descope; on any other route,
+and where the record writes no route, the line says instead `the hotfix cycle is not built
+yet, and no step of it takes the story out; the story stands where it is`. The gate
 and the release frame's close keep refusing until the story is out of the cycle: on a
 standard cycle a typed descope settles the decision and the next verification's first step
 takes the story out; on a fast route the story's own run takes a descoped story out; on

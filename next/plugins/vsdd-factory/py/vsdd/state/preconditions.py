@@ -1025,7 +1025,8 @@ def _open_story_clause(root, cycle: str, story: str) -> str:
     story's own run, whose first step takes the story out by the one
     taking-out rule (co-final-product-418-C2-1); and on a cycle whose kind
     is ``hotfix`` no story run is built, and the clause says the limit in
-    plain words, offering no descope (co-final-product-418-C2-2). The
+    plain words, the frame's two roads on the survey's own routes
+    (ORCH-2358; co-final-product-418-C2-2). The
     row's verdict moves in no world: the survey is refused on, the line
     only says where to go."""
     from .cycles import cycle_read
@@ -1033,14 +1034,20 @@ def _open_story_clause(root, cycle: str, story: str) -> str:
 
     head = (f"story {story} is admitted to the cycle and neither delivered "
             f"nor descoped: ")
-    if str((cycle_read(root, cycle) or {}).get("kind", "") or "") == "hotfix":
+    record = cycle_read(root, cycle) or {}
+    if str(record.get("kind", "") or "") == "hotfix":
         # the story survey refuses a hotfix cycle outright: no run is named
-        # where none runs, and no descope is offered where no step of the
-        # cycle takes the story out (co-final-product-418-C2-2; the
-        # differential's hotfix legs hold the whole line)
-        return head + ("the hotfix cycle is not built yet, and no step of"
-                       " it takes the story out; the story stands where"
-                       " it is")
+        # where none runs — the clause says the limit and names what works,
+        # the frame's two roads the pages hold since spec call 38
+        # (ORCH-2358), the one limit the way-out line names
+        # (co-final-product-418-C2-2; the differential's hotfix legs hold
+        # the whole line); which of the two sentences it answers the
+        # record's route says, read as the survey reads it
+        # (co-final-product-492-r4: the home takes this record, which this
+        # one read has already bound)
+        from .surveys.verify import _hotfix_limit
+
+        return head + _hotfix_limit(record)
     blocking = unit_decisions(root, cycle, story)["blocking"]
     if blocking is not None and blocking["status"] == "rejected":
         # the person's answer is settled: the story's own run takes the

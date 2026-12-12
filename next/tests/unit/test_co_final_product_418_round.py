@@ -13,8 +13,14 @@ Q1 to Q3): the story's own run takes a story out whose blocking decision
 is stored rejected, so the settled cell's line on a fast route names that
 run and what its first step does; with a decision of the story standing
 open the refusal names that decision's own commands and no story run; and
-on a hotfix kind the line offers no descope, whose close the measure of
-tests/unit/test_co_final_product_428_round.py played. The r3 entry's
+on a hotfix kind the line offered no descope, whose close the measure of
+tests/unit/test_co_final_product_428_round.py played — since ORCH-2358's
+cure (co-final-product-492, its fourth pass co-final-product-492-r4) the
+lines name the frame's two roads only while the cycle's route is
+``trivial``, ``bugfix`` or ``hotfix``; this file's hotfix cells flip the
+kind alone, stand on the route ``standard`` and hold the base's sentence
+there (``the hotfix cycle is not built yet, and no step of it takes the
+story out; the story stands where it is``). The r3 entry's
 cells — the close reading the story's blocking decision alone
 (co-final-product-299-r3-C2-1) — are measured in
 tests/unit/test_co_final_product_299_round.py, the file the rider names.
@@ -65,6 +71,13 @@ _SHAPES = (
 
 SETTLED_RUN_LINE = (f"run /vsdd-factory:story {FIX}: its first step takes"
                     " the story out")
+# The hotfix kind's sentence on this file's hotfix cells — every one of
+# them stands in the flipped world whose record holds the route
+# `standard`, where the product prints the base's sentence again since the
+# round's fourth pass (co-final-product-492-r4): the one form prints only
+# on the routes the feature survey acts on (`trivial`, `bugfix`,
+# `hotfix`); the sentence names no ``vsdd decide`` command and no decision
+# id
 HOTFIX_LIMIT = ("the hotfix cycle is not built yet, and no step of it"
                 " takes the story out; the story stands where it is")
 
@@ -222,11 +235,20 @@ def test_every_named_step_answers(tmp_path, monkeypatch):
     release close passing (T1, T5); and on a hotfix kind every line of
     every state says the limit in plain words, naming no step and offering
     no descope (Q3), the gate's whole line and the release frame's close's
-    whole line among them (T4). Red before the second round: the settled
-    and the hotfix cells named the story's own run, whose survey refuses
-    there (exit 1 ``was descoped``, exit 2 ``a hotfix cycle is not built
-    yet``); red before the third: the open cell named the run beside the
-    descope, and the settled cell named no step."""
+    whole line among them (T4): the hotfix shape flips the kind alone, so
+    its cells stand on the route ``standard`` and hold the base's sentence
+    (``the hotfix cycle is not built yet, and no step of it takes the
+    story out; the story stands where it is``); since
+    co-final-product-492-r4 (ORCH-2358) the frame's two roads — the
+    feature survey that builds the story's unit and the frame's descope
+    with the next feature survey behind it — print only while the cycle's
+    route is ``trivial``, ``bugfix`` or ``hotfix``, which the cells of
+    tests/unit/test_co_final_product_492_round.py hold. Red before the
+    second round: the settled and the hotfix cells named the story's own
+    run, whose survey refuses there (exit 1 ``was descoped``, exit 2 ``a
+    hotfix cycle is not built yet``); red before the third: the open cell
+    named the run beside the descope, and the settled cell named no
+    step."""
     for name, flip in _SHAPES:
         root = r299._prepare(tmp_path / name, monkeypatch)
         r299._ended_verify_run(root)
@@ -267,7 +289,8 @@ def test_every_named_step_answers(tmp_path, monkeypatch):
         assert code == 1, (name, code, survey, err)
         line = str(survey.get("error", ""))
         # (Q2) the decision's own commands and no story run; on a hotfix
-        # kind the clause says the limit and offers no descope (Q3)
+        # kind the clause says the limit and names no ``vsdd decide``
+        # command (co-final-product-492-r3; Q3; ORCH-2358)
         if name == "hotfix":
             assert HOTFIX_LIMIT in line, (name, line)
             assert "vsdd decide" not in line, (name, line)

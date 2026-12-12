@@ -357,6 +357,23 @@ def _measure_one(root, run: str, *, wait, retry, only, session_id, repo="") -> d
     # names no command the same tree answers unknown or not_open.
     open_units = _open_admitted(root, cycle, repo=repo, run=run)
     if open_units:
+        if str(record_cycles.get("kind", "") or "") == "hotfix":
+            # on the hotfix kind the sentence is said once behind the list
+            # of the open stories (co-final-product-492-r2, (P2)): the
+            # cap's 400 characters hold every story's id and the last
+            # words with one, two and three open stories, where one
+            # sentence a story cut the line's end from two stories on; the
+            # sentence — one of the two the record's route says — comes
+            # from the home, handed this record (co-final-product-492-r4)
+            from ..state.surveys.verify import _hotfix_limit
+
+            raise _Refused(_not_attempted(
+                cycle_for_subject,
+                "the cycle holds a story unit admitted and neither delivered "
+                "nor descoped: "
+                + ", ".join(f"story {story}" for story in open_units)
+                + "; " + _hotfix_limit(record_cycles)
+                + ", then measure again"))
         from ..state.surveys.verify import _story_way_out
 
         raise _Refused(_not_attempted(

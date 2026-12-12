@@ -75,8 +75,16 @@ descoped by that decision has left the cycle at its first typing; where the firs
 could not remove the story's worktree, the run typed again takes the story out again and
 says what it could not do;
 on a cycle whose kind is `hotfix` no story run is built, and the refusal says the limit in
-plain words, offering no descope; and no verify survey
-begins on those routes while the story stands. On a hotfix kind the cycle's own close
+plain words: the frame's two roads in words, and no command — `the hotfix cycle is not
+built yet, and the feature survey builds the story's unit; where the frame's decision
+stands, its descope with the next feature survey takes the stories out and, where none is
+kept or merged, closes the cycle with no release`; and no verify survey
+begins on those routes while the story stands. These words print while the cycle's record
+holds one of the routes the feature survey acts on — `trivial`, `bugfix` or `hotfix`, the
+routes on which the survey builds the story's unit and reads the frame's descope; on any
+other route, and where the record writes no route, the refusal says instead `the hotfix
+cycle is not built yet, and no step of it takes the story out; the story stands where it
+is`. On a hotfix kind the cycle's own close
 refuses too, with and without a version — no release decision is approved, so no version can
 be given, and the close's line between the person's descope and the next feature survey names
 the feature survey with the change request. On a hotfix kind neither the story's own run

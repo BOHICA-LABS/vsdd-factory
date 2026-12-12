@@ -511,19 +511,64 @@ _WAY_OUT_VERIFY = "run /vsdd-factory:verify: its close asks you about the story"
 #: handed.
 _WAY_OUT_FIRST_STEP = "run /vsdd-factory:verify: its first step takes the story out"
 
-#: The hotfix kind's limit (ORCH-1834, cell 2): the story survey refuses a
-#: hotfix cycle outright and the verify survey is refused at its first row
-#: while the story stands, so no step of the cycle takes the story out and
-#: the line names none: the close of the cycle itself refuses there (an
-#: open cycle not dropped needs the released version, played through the
-#: real command by tests/unit/test_co_final_product_428_round.py::
-#: test_the_cycle_close_refuses_in_the_hotfix_cell), so the page says the
-#: limit in plain words. Held by the round's differential test
-#: (tests/unit/test_co_final_product_418_round.py::
+#: The hotfix kind's limit (ORCH-1834, cell 2), naming what works there as
+#: the pages hold it since spec call 38 (ORCH-2358): the story survey
+#: refuses a hotfix cycle outright and the verify survey is refused at its
+#: first row while the story stands, so no story run and no verify step is
+#: named — the line says the way out in words: the feature survey builds
+#: the story's unit, and, where the frame's decision stands, its descope
+#: with the next feature survey takes the stories out and, where none is
+#: kept or merged, closes the cycle with no release (the close of the
+#: cycle itself refuses there, an open cycle not dropped needing the
+#: released version, played through the real command by tests/unit/
+#: test_co_final_product_428_round.py::
+#: test_the_cycle_close_refuses_in_the_hotfix_cell). Since the round's
+#: fourth pass (co-final-product-492-r4) the sentence has two forms by
+#: the cycle's record's route: the one form on the routes the feature
+#: survey acts on (`trivial`, `bugfix`, `hotfix`, the routes on which it
+#: builds the story's unit and reads the frame's descope), the base's
+#: sentence everywhere else, and it names no `vsdd decide` command and no
+#: other command and no decision id: whatever decisions the store holds, the
+#: words stand. The line rides the gate's failure line and its 400-character
+#: cap, so the words are the pages' in short. Held by the round's
+#: differential test (tests/unit/test_co_final_product_418_round.py::
 #: test_every_named_step_answers), whose hotfix legs assert the whole
-#: lines.
-_HOTFIX_LIMIT = ("the hotfix cycle is not built yet, and no step of it"
-                 " takes the story out; the story stands where it is")
+#: lines, and by tests/unit/test_co_final_product_492_round.py.
+
+
+def _hotfix_limit(record) -> str:
+    """The hotfix kind's one shared sentence, the same on every surface
+    that prints it, in two forms by the cycle's route
+    (co-final-product-492-r4): on the routes the feature survey acts on
+    — ``trivial``, ``bugfix`` and ``hotfix``, the routes on which it
+    builds the story's unit and reads the frame's descope — the one form:
+    the feature survey builds the story's unit, and where the frame's
+    decision stands, its descope with the next feature survey takes the
+    stories out and, where none is kept or merged, closes the cycle with
+    no release; on every other route, and where no route is written, the
+    base's sentence: no step of the cycle takes the story out, and the
+    story stands where it is — where the home cannot tell, the base's
+    words. The sentence names no ``vsdd decide`` command and no other
+    command, and it names no decision id: whatever decisions the store holds,
+    the words stand, so no line names a step the product refuses where a
+    decision of the frame is answered and not yet published, where one id
+    of the frame stands open on two open cycles, or where a record cannot
+    be read. The home takes the cycle's record its three callers already
+    hold and reads the route as the survey reads it; it reads no store,
+    imports nothing, raises nothing and catches nothing, so no read of
+    the store on the hotfix kind's paths can move an exit, a verdict or a
+    gate's answer against the base. The one stubbed cell of
+    tests/unit/test_co_final_product_492_round.py holds the one form with
+    the store's reader of decisions made to raise."""
+    if str(record.get("route", "") or "") not in (
+            "trivial", "bugfix", "hotfix"):
+        return ("the hotfix cycle is not built yet, and no step of it"
+                " takes the story out; the story stands where it is")
+    return ("the hotfix cycle is not built yet, and the feature survey"
+            " builds the story's unit; where the frame's decision stands,"
+            " its descope with the next feature survey takes the stories"
+            " out and, where none is kept or merged, closes the cycle"
+            " with no release")
 
 
 def _story_way_out(root, cycle: str, story: str, *, opens: bool) -> str:
@@ -573,11 +618,13 @@ def _story_way_out(root, cycle: str, story: str, *, opens: bool) -> str:
     if fast and kind == "hotfix":
         # the hotfix kind's limit before any decision-state branch, as the
         # verify_ready clause reads it (co-final-product-418-C2-2, T3): the
-        # story survey refuses a hotfix cycle outright, so no decision's
-        # commands — open or settled — name a step that answers there, and
-        # no descope is offered where no step takes the story out; this
-        # early return alone holds the hotfix kind (co-final-product-428-C2-4)
-        return _HOTFIX_LIMIT
+        # story survey refuses a hotfix cycle outright, so the limit says
+        # the way out in words and names no step; this early return alone
+        # holds the hotfix kind (co-final-product-428-C2-4), and which of
+        # the two sentences it answers the record's route says
+        # (co-final-product-492-r4: the home takes this record, which this
+        # path has already read)
+        return _hotfix_limit(record)
 
     def step_line(verify_line: str) -> str:
         if not fast:

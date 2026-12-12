@@ -11,14 +11,18 @@ through the one taking-out rule the verification's admission uses
 admission calls it), and answers the taking-out; the settled line on a
 fast route names that run; with a decision of the story open the refusal
 names that decision's own commands and no story run (Q2, T2); on a hotfix
-kind the line offers no descope (Q3, T3).
+kind the line names no ``vsdd decide`` command (Q3, T3;
+co-final-product-492-r3).
 
-The hotfix kind's line names no step: the close-out's ruler asked for the
-measure first, and the measure (:func:`test_the_cycle_close_refuses_in_the_
-hotfix_cell`) plays `vsdd cycle close` through the real command in the
+The hotfix kind's line named no step when the close-out's ruler asked for
+the measure first, and the measure (:func:`test_the_cycle_close_refuses_in_
+the_hotfix_cell`) plays `vsdd cycle close` through the real command in the
 cell's own world — the close refuses there (an open cycle not dropped
-needs the released version), so the line names nothing and the page says
-the limit in plain words.
+needs the released version), so the line named nothing and the page said
+the limit in plain words; since ORCH-2358 (co-final-product-492) the line
+names the frame's two roads in the words the pages hold, on the routes the
+feature survey acts on, and off them says the base's sentence again
+(co-final-product-492-r4).
 
 The product lines' landed reds are held by
 next/tests/unit/co_final_product_418_breaks.json beside the differential
@@ -46,6 +50,21 @@ from tests.unit import test_co_final_product_418_round as r418
 
 CYCLE = r299.CYCLE
 FIX = r299.FIX
+
+#: The one form of the hotfix kind's sentence, word for word as the
+#: product prints it on a route the feature survey acts on (``trivial``,
+#: ``bugfix`` or ``hotfix``; co-final-product-492-r4): the shapes test's
+#: hotfix shape reads the way out on the route ``trivial``, which the
+#: second shape wrote and the kind's own flip leaves standing, so this
+#: one reading keeps the one form where the file's other hotfix cells —
+#: built by the kind's flip alone, on the route ``standard`` — read the
+#: base's sentence the 418 file's pin holds.
+HOTFIX_FAST_ROUTE_LIMIT = (
+    "the hotfix cycle is not built yet, and the feature survey"
+    " builds the story's unit; where the frame's decision stands,"
+    " its descope with the next feature survey takes the stories"
+    " out and, where none is kept or merged, closes the cycle with"
+    " no release")
 
 
 def _flip_kind(root, kind: str) -> None:
@@ -92,9 +111,11 @@ def test_the_cycle_close_refuses_in_the_hotfix_cell(tmp_path, monkeypatch):
     answer = (out + err).lower()
     assert "version" in answer, (out, err)
 
-    # the hotfix cell's verify-ready refusal says the limit in plain words
-    # and offers no descope (T3): the whole clause is asserted in the
-    # differential's hotfix leg beside this file
+    # the hotfix cell's verify-ready refusal says the limit in plain
+    # words and names no ``vsdd decide`` command (T3; ORCH-2358;
+    # co-final-product-492-r3): the
+    # whole clause is asserted in the differential's hotfix leg beside
+    # this file
     code, survey, err = r299._survey(root)
     assert code == 1, (code, survey, err)
     line = str(survey.get("error", ""))
@@ -432,16 +453,17 @@ def test_the_spike_cells_lines_name_the_holds_step(tmp_path, monkeypatch):
 def test_the_hotfix_merge_open_cell_names_no_step(tmp_path, monkeypatch):
     """(co-final-product-428-C2-3, T3) on the hotfix kind with the story's
     merge decision opened and pointed, the gate's whole line and the
-    release frame's close's whole line are the hotfix limit — no step, no
-    ``vsdd decide`` command. Red before the row: the lines offered the
-    merge decision's own two verbs there."""
+    release frame's close's whole line are the hotfix limit — the lines
+    name no ``vsdd decide`` command, the merge decision's own two verbs
+    among them (co-final-product-492-r3; the words the limit holds since
+    ORCH-2358). Red before the row: the lines offered the merge decision's
+    own two verbs there."""
     root = r299._prepare(tmp_path, monkeypatch)
     r299._ended_verify_run(root)
     r299._write_fix_story(root)
     _flip_kind(root, "hotfix")
     from vsdd.state.cycles import closure_update
     from vsdd.state.surveys.packet import open_unit_decision
-    from vsdd.state.surveys.verify import _HOTFIX_LIMIT
 
     open_unit_decision(
         root, cycle=CYCLE, kind="merge", unit=FIX,
@@ -455,12 +477,14 @@ def test_the_hotfix_merge_open_cell_names_no_step(tmp_path, monkeypatch):
     gate_line, close_line = _whole_lines(root)
     assert gate_line == (
         "the cycle holds a story unit admitted and neither delivered"
-        f" nor descoped: story {FIX}; {_HOTFIX_LIMIT}, then measure"
+        f" nor descoped: story {FIX}; {r418.HOTFIX_LIMIT}, then measure"
         " again"), gate_line
     assert close_line == (
         f"story {FIX} is admitted to the cycle and neither delivered"
-        f" nor descoped: {_HOTFIX_LIMIT} before the cycle is closed"), \
+        f" nor descoped: {r418.HOTFIX_LIMIT} before the cycle is closed"), \
         close_line
+    assert "vsdd decide merge." not in gate_line, gate_line
+    assert "vsdd decide merge." not in close_line, close_line
     assert "vsdd decide" not in gate_line, gate_line
     assert "vsdd decide" not in close_line, close_line
     assert "/vsdd-factory:story" not in gate_line, gate_line
@@ -663,13 +687,15 @@ def test_the_fast_route_readings_agree_on_the_five_shapes(
         else:
             assert detail == "", (name, detail)
         # the way-out helper's answer: the story's own run on the fast
-        # shapes (the hotfix kind its limit), the verification's first step
-        # on the standard one
+        # shapes (the hotfix kind its one form on the route `trivial` the
+        # second shape wrote — the kind's own flip moves no route,
+        # co-final-product-492-r4), the verification's first step on the
+        # standard one
         line = verify_frame._story_way_out(root, CYCLE, FIX, opens=False)
         if not want:
             assert "/vsdd-factory:story" not in line, (name, line)
         elif name == "hotfix":
-            assert line == verify_frame._HOTFIX_LIMIT, (name, line)
+            assert line == HOTFIX_FAST_ROUTE_LIMIT, (name, line)
         else:
             assert line == (f"run /vsdd-factory:story {FIX}: its first step"
                             " takes the story out"), (name, line)

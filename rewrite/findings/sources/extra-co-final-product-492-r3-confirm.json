@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-492-r3-C1-1",
+  "origin": "co-final-product-492-r3, confirmation",
+  "severity": "minor",
+  "where": "rewrite/findings/outcomes/co-final-product-492-r3.json",
+  "problem": "Three sentences of the pass's own record (its what_was_done) are not true of the tree or of the pass's ruling. Not caused by product code; words of the record only. (1) It says 'A stop of the confirmer or a NOT CONFIRMED of the look ends the unit for 1.0; this pass is the one pass under the answer of USER row 228.' Neither the launch file nor its ruling says this. The ruling ((N1), (P9), (H4), (S)) says every stop of the confirmer or of the look returns to the orchestrating session and is never an ordinary open entry. (2) It says 'four rows are anchored again' and then names five: hotfix-limit-drops-the-plain-words, hotfix-line-names-the-story-run and the-hotfix-line-offers-the-open-decisions-commands (418 table), hotfix-merge-open-cell-names-no-step (428 table) and the-hotfix-line-denies-the-roads (the round's table). (P6) also rules five: one by the statement and four by the comment. The fixer's account repeats the count of four. (3) It says 'the 3.11 leg is left, no 3.11 interpreter being installed on this worker'. That is false: `uv python list --only-installed` lists cpython-3.11.17 at /Users/jmagady/.local/share/uv/python/cpython-3.11-linux-x86_64-gnu/bin/python3.11. The confirmer ran the three changed test files under it and under 3.15.0rc3, in an export of the mark 4e9e9546 through the queue, with pytest taken from the worktree venv's site-packages by PYTHONPATH and nothing installed: 29 passed under each.",
+  "proposed_resolution": "At the levelling mark the report's taker lays (the notes: where the pass ends with no stop and only entries of words are left), edit only rewrite/findings/outcomes/co-final-product-492-r3.json's what_was_done: (1) strike the USER row 228 sentence; (2) write 'five rows are anchored again: one by the statement (hotfix-limit-drops-the-plain-words) and four by the early return's comment'; (3) replace the 3.11 sentence with 'the three changed test files: 29 passed under Python 3.11.17 and under 3.15.0rc3, held by the confirmer in an export through the queue; the hosted run of the check branch reads the container shape'. No product file, test or row moves. Check: the record still parses as a JSON array, and spec_lint still reports 0 problems.",
+  "packages": ["W5"],
+  "on_slice_path": false
+ }
+]

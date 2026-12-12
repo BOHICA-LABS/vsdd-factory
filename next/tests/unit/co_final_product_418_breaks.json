@@ -1,125 +1,127 @@
 [
- {
-  "id": "verify-ready-names-no-story",
-  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
-  "old": "            if units and not met:\n                detail = \"; \".join(\n                    _open_story_clause(root, cycle, story)\n                    for story in units\n                    if not _done_or_descoped(root, cycle, story))\n",
-  "new": "            if units and not met:\n                detail = (\"a story admitted to the cycle is neither delivered \"\n                          \"nor descoped\")\n",
-  "tests": [
-   "tests/unit/test_co_final_product_418_round.py::test_the_fast_route_refusal_names_the_story_and_its_run"
-  ],
-  "why": "the fast routes' refusal names no story and no step again (ORCH-1695): a person stopped by it is sent nowhere, and no command of the answer exits 0"
- },
- {
-  "id": "fast-route-line-names-the-verify-step",
-  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
-  "old": "    def step_line(verify_line: str) -> str:\n        if not fast:\n            return verify_line\n        from ..store import StoreError as _StoreError\n        from .settle import held_by\n        from .story import hold_words\n\n        try:\n            held = held_by(root, cycle, story)\n        except _StoreError:\n            held = None\n        if held:\n            # the story waits on the request — an amendment's or a\n            # spike's: the line names the hold's step as the story survey\n            # words it (co-final-product-418-C2-1, T2; one wording,\n            # co-final-product-428-C1-3), no run, which would answer the\n            # wait\n            return f\"the story {hold_words(root, held)}\"\n        return f\"run /vsdd-factory:story {story}\"\n",
-  "new": "    def step_line(verify_line: str) -> str:\n        return verify_line\n",
-  "tests": [
-   "tests/unit/test_co_final_product_418_round.py::test_the_fast_routes_line_names_the_storys_own_run"
-  ],
-  "why": "on a fast route the line names the verify step again (ORCH-1834): its first command, vsdd survey verify, is refused at the verify_ready row on that route, so the step the line names stops before anybody is asked"
- },
- {
-  "id": "settled-line-names-the-close-asks",
-  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
-  "old": "        if not fast:\n            return _WAY_OUT_FIRST_STEP\n        return (f\"run /vsdd-factory:story {story}: its first step takes\"\n                \" the story out\")\n",
-  "new": "        return _WAY_OUT_VERIFY\n",
-  "tests": [
-   "tests/unit/test_co_final_product_418_round.py::test_the_settled_lines_say_what_the_first_step_does"
-  ],
-  "why": "the line for a settled decision names the close's asking again (r2-C1-2, 3a): the close hands nothing there and asks nobody — the verification's first step is what takes the story out"
- },
- {
-  "id": "fast-drops-the-maintenance-kind",
-  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
-  "old": "    fast = fast_route(record)\n",
-  "new": "    fast = fast_route(record) and kind != \"maintenance\"\n",
-  "tests": [
-   "tests/unit/test_co_final_product_418_round.py::test_every_named_step_answers"
-  ],
-  "why": "the maintenance kind dropped from the fast routes again (ORCH-1834, cell 3): in a maintenance cycle the way-out line names the verify step, whose survey is refused at the verify_ready row there, so the step the line names stops before anybody is asked"
- },
- {
-  "id": "settled-fast-line-names-the-story-run",
-  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
-  "old": "        if not fast:\n            return _WAY_OUT_FIRST_STEP\n        return (f\"run /vsdd-factory:story {story}: its first step takes\"\n                \" the story out\")\n",
-  "new": "        if fast:\n            return (f\"its decision {blocking['id']} is settled, and no step\"\n                    \" of this cycle takes the story out\")\n        return _WAY_OUT_FIRST_STEP\n",
-  "tests": [
-   "tests/unit/test_co_final_product_418_round.py::test_every_named_step_answers",
-   "tests/unit/test_co_final_product_428_round.py::test_the_typed_descope_leaves_by_the_storys_run"
-  ],
-  "why": "the settled cell names the story's own run again (ORCH-1834, cell 1): its survey refuses a descoped story (exit 1, was descoped), so on a fast route no step the line names answers, and the gate and the release close refuse in a loop"
- },
- {
-  "id": "hotfix-line-names-the-story-run",
-  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
-  "old": "    if fast and kind == \"hotfix\":\n        # the hotfix kind's limit before any decision-state branch, as the\n        # verify_ready clause reads it (co-final-product-418-C2-2, T3): the\n        # story survey refuses a hotfix cycle outright, so no decision's\n        # commands — open or settled — name a step that answers there, and\n        # no descope is offered where no step takes the story out; this\n        # early return alone holds the hotfix kind (co-final-product-428-C2-4)\n        return _HOTFIX_LIMIT\n",
-  "new": "    if fast and kind == \"hotfix\":\n        return f\"run /vsdd-factory:story {story}\"\n",
-  "tests": [
-   "tests/unit/test_co_final_product_418_round.py::test_every_named_step_answers"
-  ],
-  "why": "the hotfix kind's lines name the story's own run again (ORCH-1834, cell 2): its survey refuses a hotfix cycle outright (exit 2, a hotfix cycle is not built yet), so no step the line names answers"
- },
- {
-  "id": "hotfix-limit-drops-the-plain-words",
-  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
-  "old": "_HOTFIX_LIMIT = (\"the hotfix cycle is not built yet, and no step of it\"\n                 \" takes the story out; the story stands where it is\")\n",
-  "new": "_HOTFIX_LIMIT = (\"the hotfix cycle is not built yet, and no step of it\"\n                 \" takes the story out\")\n",
-  "tests": [
-   "tests/unit/test_co_final_product_418_round.py::test_every_named_step_answers"
-  ],
-  "why": "the hotfix limit ends its sentence badly again (co-final-product-418-C2-2): the gate's tail , then measure again and the release frame's close's tail ' before the cycle is closed' stand behind a line that names no step and ends mid-thought"
- },
- {
-  "id": "settled-clause-names-the-story-run",
-  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
-  "old": "        return head + (f\"run /vsdd-factory:story {story}: its first step\"\n                       \" takes the story out\")\n",
-  "new": "        return head + (f\"its decision {blocking['id']} is settled, and no\"\n                       \" step of this cycle takes the story out\")\n",
-  "tests": [
-   "tests/unit/test_co_final_product_418_round.py::test_every_named_step_answers"
-  ],
-  "why": "the verify-ready clause names the story's own run where its blocking decision is settled (ORCH-1695, cell 1): the descope the clause's own offer took is settled by the person's typed command and the named run refuses the story it descoped, so nothing on the route takes the story out"
- },
- {
-  "id": "hotfix-clause-names-the-story-run",
-  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
-  "old": "        return head + (\"the hotfix cycle is not built yet, and no step of\"\n                       \" it takes the story out; the story stands where\"\n                       \" it is\")\n",
-  "new": "        return head + (\"the hotfix cycle is not built yet, and no step of\"\n                       \" it takes the story out, or descope it (vsdd decide\"\n                       f\" blocked.{story} descope)\")\n",
-  "tests": [
-   "tests/unit/test_co_final_product_418_round.py::test_every_named_step_answers",
-   "tests/unit/test_co_final_product_428_round.py::test_the_cycle_close_refuses_in_the_hotfix_cell"
-  ],
-  "why": "the verify-ready clause offers a descope on a hotfix kind again (co-final-product-418-C2-2): the sentence says that no step of the cycle takes the story out and then offers one, and the offered descope takes nothing out there"
- },
- {
-  "id": "story-clause-names-a-merge-descope",
-  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
-  "old": "        ident = str(blocking.get(\"id\", \"\") or \"\")\n        if str(blocking.get(\"kind\", \"\") or \"\") == \"merge\":\n            return head + (f\"merge it (vsdd decide {ident} approve) or\"\n                           f\" descope it (vsdd decide {ident} reject)\")\n        return head + f\"descope it (vsdd decide {ident} descope)\"\n",
-  "new": "        return head + (f\"run /vsdd-factory:story {story}, or descope it \"\n                       f\"(vsdd decide {blocking['id']} descope)\")\n",
-  "tests": [
-   "tests/unit/test_co_final_product_418_round.py::test_the_open_merge_cell_names_no_descope_verb"
-  ],
-  "why": "the kind filter of the clause taken out again (ORCH-1695, cell 3): where the story's merge decision reads open the clause offers vsdd decide merge.<story> descope, a verb the merge decision does not have, and the command typed as printed answers bad_choice"
- },
- {
-  "id": "story-waits-keeps-the-descoped-story",
-  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py",
-  "old": "        if blocking[\"status\"] == \"rejected\":\n            # the person's answer is settled: the story leaves the cycle by\n            # the one rule (surveys/units.py::descope, as the verification's\n            # admission calls it) and the survey answers the descope, in the\n            # base's own words, with the closure's ``descoped`` naming the\n            # decision (co-final-product-418-C2-1, co-final-product-428-C1-1);\n            # a taking-out that is kept stops with the kept answer's own\n            # sentence, as the admission does. What the taking-out gathered —\n            # a worktree the removal could not take (WR-survey-build-14), the\n            # dependents' sentence of ORCH-1467 D2 — rides the stop's\n            # ``errors`` key, the key the feature survey's close path fills,\n            # for the notes step is never reached (co-final-product-428-C1-4,\n            # as verify.py::_admit_into_run's kept branch gathers it)\n            from ...config import load\n            from .units import descope\n\n            answer = descope(ctx.root, ctx.cycle, ctx.subject, blocking,\n                             config=load(ctx.root / \".factory\" / \"factory.toml\"))\n            if answer.get(\"state\") != \"descoped\":\n                raise Stop(answer.get(\"error\")\n                           or f\"story {ctx.subject} was kept\",\n                           fields={\"errors\": list(ctx.errors)})\n            if answer.get(\"error\"):\n                ctx.errors.append(answer[\"error\"])\n            if answer.get(\"note\"):\n                ctx.errors.append(answer[\"note\"])\n            raise Stop(f\"story {ctx.subject} was descoped by decision {ident}\",\n                       fields={\"errors\": list(ctx.errors)})\n",
-  "new": "        raise Stop(f\"story {ctx.subject} was descoped by decision {ident}\")\n",
-  "tests": [
-   "tests/unit/test_co_final_product_418_round.py::test_every_named_step_answers",
-   "tests/unit/test_co_final_product_428_round.py::test_the_typed_descope_leaves_by_the_storys_run"
-  ],
-  "why": "the story's own run refuses the descoped story again (co-final-product-418-C2-1): the descope the product's own lines offer is typed, and no step of the fast route takes the story out — the verify survey stays refused and only vsdd cycle close ends the cycle"
- },
- {
-  "id": "the-hotfix-line-offers-the-open-decisions-commands",
-  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
-  "old": "    if fast and kind == \"hotfix\":\n        # the hotfix kind's limit before any decision-state branch, as the\n        # verify_ready clause reads it (co-final-product-418-C2-2, T3): the\n        # story survey refuses a hotfix cycle outright, so no decision's\n        # commands — open or settled — name a step that answers there, and\n        # no descope is offered where no step takes the story out; this\n        # early return alone holds the hotfix kind (co-final-product-428-C2-4)\n        return _HOTFIX_LIMIT\n",
-  "new": "    if fast and kind == \"hotfix\":\n        pass\n",
-  "tests": [
-   "tests/unit/test_co_final_product_418_round.py::test_every_named_step_answers"
-  ],
-  "why": "on a hotfix kind the gate's line and the release frame's close's line offer the open decision's commands again (co-final-product-418-C2-2 (1), as T3 extends it): typed, the command exits 0 and the line becomes the limit, so the offered step takes nothing out"
- }
+  {
+    "id": "verify-ready-names-no-story",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+    "old": "            if units and not met:\n                detail = \"; \".join(\n                    _open_story_clause(root, cycle, story)\n                    for story in units\n                    if not _done_or_descoped(root, cycle, story))\n",
+    "new": "            if units and not met:\n                detail = (\"a story admitted to the cycle is neither delivered \"\n                          \"nor descoped\")\n",
+    "tests": [
+      "tests/unit/test_co_final_product_418_round.py::test_the_fast_route_refusal_names_the_story_and_its_run"
+    ],
+    "why": "the fast routes' refusal names no story and no step again (ORCH-1695): a person stopped by it is sent nowhere, and no command of the answer exits 0"
+  },
+  {
+    "id": "fast-route-line-names-the-verify-step",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+    "old": "    def step_line(verify_line: str) -> str:\n        if not fast:\n            return verify_line\n        from ..store import StoreError as _StoreError\n        from .settle import held_by\n        from .story import hold_words\n\n        try:\n            held = held_by(root, cycle, story)\n        except _StoreError:\n            held = None\n        if held:\n            # the story waits on the request — an amendment's or a\n            # spike's: the line names the hold's step as the story survey\n            # words it (co-final-product-418-C2-1, T2; one wording,\n            # co-final-product-428-C1-3), no run, which would answer the\n            # wait\n            return f\"the story {hold_words(root, held)}\"\n        return f\"run /vsdd-factory:story {story}\"\n",
+    "new": "    def step_line(verify_line: str) -> str:\n        return verify_line\n",
+    "tests": [
+      "tests/unit/test_co_final_product_418_round.py::test_the_fast_routes_line_names_the_storys_own_run"
+    ],
+    "why": "on a fast route the line names the verify step again (ORCH-1834): its first command, vsdd survey verify, is refused at the verify_ready row on that route, so the step the line names stops before anybody is asked"
+  },
+  {
+    "id": "settled-line-names-the-close-asks",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+    "old": "        if not fast:\n            return _WAY_OUT_FIRST_STEP\n        return (f\"run /vsdd-factory:story {story}: its first step takes\"\n                \" the story out\")\n",
+    "new": "        return _WAY_OUT_VERIFY\n",
+    "tests": [
+      "tests/unit/test_co_final_product_418_round.py::test_the_settled_lines_say_what_the_first_step_does"
+    ],
+    "why": "the line for a settled decision names the close's asking again (r2-C1-2, 3a): the close hands nothing there and asks nobody — the verification's first step is what takes the story out"
+  },
+  {
+    "id": "fast-drops-the-maintenance-kind",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+    "old": "    fast = fast_route(record)\n",
+    "new": "    fast = fast_route(record) and kind != \"maintenance\"\n",
+    "tests": [
+      "tests/unit/test_co_final_product_418_round.py::test_every_named_step_answers"
+    ],
+    "why": "the maintenance kind dropped from the fast routes again (ORCH-1834, cell 3): in a maintenance cycle the way-out line names the verify step, whose survey is refused at the verify_ready row there, so the step the line names stops before anybody is asked"
+  },
+  {
+    "id": "settled-fast-line-names-the-story-run",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+    "old": "        if not fast:\n            return _WAY_OUT_FIRST_STEP\n        return (f\"run /vsdd-factory:story {story}: its first step takes\"\n                \" the story out\")\n",
+    "new": "        if fast:\n            return (f\"its decision {blocking['id']} is settled, and no step\"\n                    \" of this cycle takes the story out\")\n        return _WAY_OUT_FIRST_STEP\n",
+    "tests": [
+      "tests/unit/test_co_final_product_418_round.py::test_every_named_step_answers",
+      "tests/unit/test_co_final_product_428_round.py::test_the_typed_descope_leaves_by_the_storys_run"
+    ],
+    "why": "the settled cell names the story's own run again (ORCH-1834, cell 1): its survey refuses a descoped story (exit 1, was descoped), so on a fast route no step the line names answers, and the gate and the release close refuse in a loop"
+  },
+  {
+    "id": "hotfix-line-names-the-story-run",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+    "old": "    if fast and kind == \"hotfix\":\n        # the hotfix kind's limit before any decision-state branch, as the\n        # verify_ready clause reads it (co-final-product-418-C2-2, T3): the\n        # story survey refuses a hotfix cycle outright, so the limit says\n        # the way out in words and names no step; this early return alone\n        # holds the hotfix kind (co-final-product-428-C2-4), and which of\n        # the two sentences it answers the record's route says\n        # (co-final-product-492-r4: the home takes this record, which this\n        # path has already read)\n        return _hotfix_limit(record)\n",
+    "new": "    if fast and kind == \"hotfix\":\n        return f\"run /vsdd-factory:story {story}\"\n",
+    "tests": [
+      "tests/unit/test_co_final_product_418_round.py::test_every_named_step_answers"
+    ],
+    "why": "the hotfix kind's lines name the story's own run again (ORCH-1834, cell 2): its survey refuses a hotfix cycle outright (exit 2, a hotfix cycle is not built yet), so no step the line names answers"
+  },
+  {
+    "id": "hotfix-limit-drops-the-plain-words",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+    "old": "    return (\"the hotfix cycle is not built yet, and the feature survey\"\n            \" builds the story's unit; where the frame's decision stands,\"\n            \" its descope with the next feature survey takes the stories\"\n            \" out and, where none is kept or merged, closes the cycle\"\n            \" with no release\")\n",
+    "new": "    return (\"the hotfix cycle is not built yet, and the feature survey\"\n            \" builds the story's unit; where the frame's decision stands,\"\n            \" its descope with the next feature survey takes the stories\"\n            \" out and, where none is kept or merged\")\n",
+    "tests": [
+      "tests/unit/test_co_final_product_418_round.py::test_every_named_step_answers",
+      "tests/unit/test_co_final_product_492_round.py::test_the_home_answers_by_the_records_route",
+      "tests/unit/test_co_final_product_492_round.py::test_the_surveys_other_routes_print_the_one_form"
+    ],
+    "why": "the hotfix limit ends its sentence badly again (co-final-product-418-C2-2): the gate's tail , then measure again and the release frame's close's tail ' before the cycle is closed' stand behind a line that names no step and ends mid-thought"
+  },
+  {
+    "id": "settled-clause-names-the-story-run",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+    "old": "        return head + (f\"run /vsdd-factory:story {story}: its first step\"\n                       \" takes the story out\")\n",
+    "new": "        return head + (f\"its decision {blocking['id']} is settled, and no\"\n                       \" step of this cycle takes the story out\")\n",
+    "tests": [
+      "tests/unit/test_co_final_product_418_round.py::test_every_named_step_answers"
+    ],
+    "why": "the verify-ready clause names the story's own run where its blocking decision is settled (ORCH-1695, cell 1): the descope the clause's own offer took is settled by the person's typed command and the named run refuses the story it descoped, so nothing on the route takes the story out"
+  },
+  {
+    "id": "hotfix-clause-names-the-story-run",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+    "old": "        from .surveys.verify import _hotfix_limit\n\n        return head + _hotfix_limit(record)\n",
+    "new": "        return head + (\"the hotfix cycle is not built yet, and no step of\"\n                       \" it takes the story out, or descope it (vsdd decide\"\n                       f\" blocked.{story} descope)\")\n",
+    "tests": [
+      "tests/unit/test_co_final_product_418_round.py::test_every_named_step_answers",
+      "tests/unit/test_co_final_product_428_round.py::test_the_cycle_close_refuses_in_the_hotfix_cell"
+    ],
+    "why": "the verify-ready clause offers a descope on a hotfix kind again (co-final-product-418-C2-2): the sentence says that no step of the cycle takes the story out and then offers one, and the offered descope takes nothing out there"
+  },
+  {
+    "id": "story-clause-names-a-merge-descope",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+    "old": "        ident = str(blocking.get(\"id\", \"\") or \"\")\n        if str(blocking.get(\"kind\", \"\") or \"\") == \"merge\":\n            return head + (f\"merge it (vsdd decide {ident} approve) or\"\n                           f\" descope it (vsdd decide {ident} reject)\")\n        return head + f\"descope it (vsdd decide {ident} descope)\"\n",
+    "new": "        return head + (f\"run /vsdd-factory:story {story}, or descope it \"\n                       f\"(vsdd decide {blocking['id']} descope)\")\n",
+    "tests": [
+      "tests/unit/test_co_final_product_418_round.py::test_the_open_merge_cell_names_no_descope_verb"
+    ],
+    "why": "the kind filter of the clause taken out again (ORCH-1695, cell 3): where the story's merge decision reads open the clause offers vsdd decide merge.<story> descope, a verb the merge decision does not have, and the command typed as printed answers bad_choice"
+  },
+  {
+    "id": "story-waits-keeps-the-descoped-story",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py",
+    "old": "        if blocking[\"status\"] == \"rejected\":\n            # the person's answer is settled: the story leaves the cycle by\n            # the one rule (surveys/units.py::descope, as the verification's\n            # admission calls it) and the survey answers the descope, in the\n            # base's own words, with the closure's ``descoped`` naming the\n            # decision (co-final-product-418-C2-1, co-final-product-428-C1-1);\n            # a taking-out that is kept stops with the kept answer's own\n            # sentence, as the admission does. What the taking-out gathered —\n            # a worktree the removal could not take (WR-survey-build-14), the\n            # dependents' sentence of ORCH-1467 D2 — rides the stop's\n            # ``errors`` key, the key the feature survey's close path fills,\n            # for the notes step is never reached (co-final-product-428-C1-4,\n            # as verify.py::_admit_into_run's kept branch gathers it)\n            from ...config import load\n            from .units import descope\n\n            answer = descope(ctx.root, ctx.cycle, ctx.subject, blocking,\n                             config=load(ctx.root / \".factory\" / \"factory.toml\"))\n            if answer.get(\"state\") != \"descoped\":\n                raise Stop(answer.get(\"error\")\n                           or f\"story {ctx.subject} was kept\",\n                           fields={\"errors\": list(ctx.errors)})\n            if answer.get(\"error\"):\n                ctx.errors.append(answer[\"error\"])\n            if answer.get(\"note\"):\n                ctx.errors.append(answer[\"note\"])\n            raise Stop(f\"story {ctx.subject} was descoped by decision {ident}\",\n                       fields={\"errors\": list(ctx.errors)})\n",
+    "new": "        raise Stop(f\"story {ctx.subject} was descoped by decision {ident}\")\n",
+    "tests": [
+      "tests/unit/test_co_final_product_418_round.py::test_every_named_step_answers",
+      "tests/unit/test_co_final_product_428_round.py::test_the_typed_descope_leaves_by_the_storys_run"
+    ],
+    "why": "the story's own run refuses the descoped story again (co-final-product-418-C2-1): the descope the product's own lines offer is typed, and no step of the fast route takes the story out — the verify survey stays refused and only vsdd cycle close ends the cycle"
+  },
+  {
+    "id": "the-hotfix-line-offers-the-open-decisions-commands",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+    "old": "    if fast and kind == \"hotfix\":\n        # the hotfix kind's limit before any decision-state branch, as the\n        # verify_ready clause reads it (co-final-product-418-C2-2, T3): the\n        # story survey refuses a hotfix cycle outright, so the limit says\n        # the way out in words and names no step; this early return alone\n        # holds the hotfix kind (co-final-product-428-C2-4), and which of\n        # the two sentences it answers the record's route says\n        # (co-final-product-492-r4: the home takes this record, which this\n        # path has already read)\n        return _hotfix_limit(record)\n",
+    "new": "    if fast and kind == \"hotfix\":\n        pass\n",
+    "tests": [
+      "tests/unit/test_co_final_product_418_round.py::test_every_named_step_answers"
+    ],
+    "why": "on a hotfix kind the gate's line and the release frame's close's line offer the open decision's commands again (co-final-product-418-C2-2 (1), as T3 extends it): typed, the command exits 0 and the line becomes the limit, so the offered step takes nothing out"
+  }
 ]

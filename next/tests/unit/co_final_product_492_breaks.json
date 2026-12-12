@@ -1,0 +1,77 @@
+[
+  {
+    "id": "the-hotfix-line-denies-the-roads",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+    "old": "    if fast and kind == \"hotfix\":\n        # the hotfix kind's limit before any decision-state branch, as the\n        # verify_ready clause reads it (co-final-product-418-C2-2, T3): the\n        # story survey refuses a hotfix cycle outright, so the limit says\n        # the way out in words and names no step; this early return alone\n        # holds the hotfix kind (co-final-product-428-C2-4), and which of\n        # the two sentences it answers the record's route says\n        # (co-final-product-492-r4: the home takes this record, which this\n        # path has already read)\n        return _hotfix_limit(record)\n",
+    "new": "    if fast and kind == \"hotfix\":\n        return (\"the hotfix cycle is not built yet, and no step of it\"\n                \" takes the story out; the story stands where it is\")\n",
+    "tests": [
+      "tests/unit/test_co_final_product_492_round.py::test_the_hotfix_lines_name_the_frames_roads"
+    ],
+    "why": "the hotfix kind's line denies the roads again (ORCH-2358): it says that no step of the cycle takes the story out, where the frame's descope with the next feature survey takes the stories out and, where none is kept or merged, closes the cycle with no release (co-final-product-492-r3)"
+  },
+  {
+    "id": "the-hotfix-clause-denies-the-roads",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+    "old": "        from .surveys.verify import _hotfix_limit\n\n        return head + _hotfix_limit(record)\n",
+    "new": "        return head + (\"the hotfix cycle is not built yet, and no step of\"\n                       \" it takes the story out; the story stands where\"\n                       \" it is\")\n",
+    "tests": [
+      "tests/unit/test_co_final_product_492_round.py::test_the_hotfix_lines_name_the_frames_roads"
+    ],
+    "why": "the hotfix kind's clause denies the roads again (ORCH-2358): it offers no descope and says that no step of the cycle takes the story out, where the frame's descope with the next feature survey takes the stories out and, where none is kept or merged, closes the cycle with no release"
+  },
+  {
+    "id": "the-gate-says-the-sentence-once-a-story",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+    "old": "            raise _Refused(_not_attempted(\n                cycle_for_subject,\n                \"the cycle holds a story unit admitted and neither delivered \"\n                \"nor descoped: \"\n                + \", \".join(f\"story {story}\" for story in open_units)\n                + \"; \" + _hotfix_limit(record_cycles)\n                + \", then measure again\"))\n",
+    "new": "            raise _Refused(_not_attempted(\n                cycle_for_subject,\n                \"the cycle holds a story unit admitted and neither \"\n                \"delivered nor descoped: \"\n                + \", \".join(f\"story {story}; \"\n                            + _hotfix_limit(record_cycles)\n                            for story in open_units)\n                + \", then measure again\"))\n",
+    "tests": [
+      "tests/unit/test_co_final_product_492_round.py::test_the_gate_line_holds_three_open_stories_under_the_cap",
+      "tests/unit/test_co_final_product_492_round.py::test_the_gate_line_holds_two_open_stories_under_the_cap"
+    ],
+    "why": "the gate's hotfix line says the sentence once a story again (co-final-product-492-r2, (P2)): with two and three open stories the cap of 400 characters cuts the line's end, the ids and the last words then measure again among them"
+  },
+  {
+    "id": "the-storys-descope-fronts-the-limit",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+    "old": "        return _hotfix_limit(record)\n",
+    "new": "        if unit_decisions(root, cycle, story)[\"blocking\"] is not None:\n            return (f\"descope it (vsdd decide blocked.{story} descope)\"\n                    \" or deliver it; \" + _hotfix_limit(record))\n        return _hotfix_limit(record)\n",
+    "tests": [
+      "tests/unit/test_co_final_product_418_round.py::test_every_named_step_answers",
+      "tests/unit/test_co_final_product_428_round.py::test_the_hotfix_merge_open_cell_names_no_step",
+      "tests/unit/test_co_final_product_428_round.py::test_the_fast_route_readings_agree_on_the_five_shapes"
+    ],
+    "why": "the story's own descope fronts the limit in the way-out line on a hotfix kind again (co-final-product-492-r2, (P1)): a story's descope takes nothing out there and its survey is refused. What this row holds is the whole close-line pins: the release frame's close's and the verify close's lines, asserted word for word, read the way-out line. The restored negatives (no vsdd decide command in the verify-ready refusal where no decision of the frame stands open) read the clause of state/preconditions.py and are held by the row the-storys-descope-fronts-the-clause (co-final-product-492-C1-3, the levelling)"
+  },
+  {
+    "id": "the-storys-descope-fronts-the-clause",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+    "old": "        return head + _hotfix_limit(record)\n",
+    "new": "        return head + (f\"descope it (vsdd decide blocked.{story} descope)\"\n                       \" or deliver it; \") + _hotfix_limit(record)\n",
+    "tests": [
+      "tests/unit/test_co_final_product_418_round.py::test_every_named_step_answers",
+      "tests/unit/test_co_final_product_428_round.py::test_the_cycle_close_refuses_in_the_hotfix_cell"
+    ],
+    "why": "the story's own descope fronts the limit in the verify-ready refusal's clause on a hotfix kind again (co-final-product-492-C1-3, part 3; the levelling): in worlds where no decision of the frame stands open the restored negatives assert that the refusal names no vsdd decide command, as on the base"
+  },
+  {
+    "id": "the-home-names-the-open-decisions-command",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+    "old": "    return (\"the hotfix cycle is not built yet, and the feature survey\"\n            \" builds the story's unit; where the frame's decision stands,\"\n            \" its descope with the next feature survey takes the stories\"\n            \" out and, where none is kept or merged, closes the cycle\"\n            \" with no release\")\n",
+    "new": "    from ..decisions import decision_read\n    from ..store import StoreRefused\n\n    try:\n        frame = decision_read(root, f\"blocked.feature@{cycle}\")\n    except StoreRefused:\n        frame = None\n    if frame is not None and frame.get(\"status\") == \"open\":\n        return (\"the hotfix cycle is not built yet, and the feature\"\n                \" survey builds the story's unit; the frame's descope\"\n                \" (vsdd decide blocked.feature descope) with the next\"\n                \" feature survey takes the stories out and, where none\"\n                \" is kept or merged, closes the cycle with no release\")\n    return (\"the hotfix cycle is not built yet, and the feature survey\"\n            \" builds the story's unit; where the frame's decision stands,\"\n            \" its descope with the next feature survey takes the stories\"\n            \" out and, where none is kept or merged, closes the cycle\"\n            \" with no release\")\n",
+    "tests": [
+      "tests/unit/test_co_final_product_492_round.py::test_the_home_answers_the_form_when_a_record_does_not_parse",
+      "tests/unit/test_co_final_product_492_round.py::test_the_hotfix_lines_name_the_frames_roads"
+    ],
+    "why": "the sentence's home reads the frame's decision and names vsdd decide blocked.feature descope again (co-final-product-492-r3): the read of the store moves the home's answer by the store's state, where a line that says the way out in words names no step the product refuses"
+  },
+  {
+    "id": "the-home-answers-the-one-form-whatever-the-route",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+    "old": "    if str(record.get(\"route\", \"\") or \"\") not in (\n            \"trivial\", \"bugfix\", \"hotfix\"):\n        return (\"the hotfix cycle is not built yet, and no step of it\"\n                \" takes the story out; the story stands where it is\")\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_co_final_product_492_round.py::test_the_state_prints_the_bases_sentence_off_the_fast_routes"
+    ],
+    "why": "the home answers the one form whatever the record's route again (co-final-product-492-r4): the sentence's words are untrue on a route the feature survey does not act on, where it builds no unit and reads no descope"
+  }
+]

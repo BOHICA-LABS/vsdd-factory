@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-492-r2-C1-1",
+  "origin": "co-final-product-492-r2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py::_hotfix_limit",
+  "problem": "The fix added a condition that no test turns: the reader's order in _hotfix_limit, `blocked.feature` first and `spec-gap.feature` beside it. (P1) asks for this order, which is state/cycles.py::frame_rejected_decision's. The confirmer's break M4, `for frame_kind in (\"spec-gap\", \"blocked\"):`, leaves the three round files green (27 passed over test_co_final_product_492_round.py, test_co_final_product_418_round.py and test_co_final_product_428_round.py). The order matters only where both decisions of the frame stand open. That is a kept cell of the preparing agent's play, on which the ruling ((N2), (W5)) builds no test. The fix caused no wrong line; the condition simply has no guard.",
+  "proposed_resolution": "The orchestrating session's word on (W5) decides between two ways. Either add a both-open cell in world H to tests/unit/test_co_final_product_492_round.py: open blocked.feature with state/surveys/packet.py::open_unit_decision, call tests/unit/test_co_final_product_441_round.py::_gap on the same cycle, and assert `_story_way_out(root, hot, \"S-9.01\", opens=False) == BLOCKED_OPEN` and `_open_story_clause(...) == clause + BLOCKED_OPEN`, with a row in next/tests/unit/co_final_product_492_breaks.json that swaps the tuple's order and is red by that cell. Or let the record say that the order stands untested, as (W5) rules.",
+  "packages": ["W5"],
+  "on_slice_path": false
+ }
+]
