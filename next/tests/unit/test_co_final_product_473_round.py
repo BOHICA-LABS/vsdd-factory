@@ -1323,3 +1323,107 @@ def test_a_taken_record_is_never_taken_twice(tmp_path: Path,
         assert problem.get("text", "") == text, (who, problem)
         assert problem.get("fix", "") == _MIDWAY_FIX, (who, problem)
         assert "factory.toml" not in problem.get("text", ""), (who, problem)
+
+
+# ---- the close-out round co-final-product-498: the split and the strips ---
+#
+# ORCH-2499 with ORCH-2515: the printed listing of `git status --porcelain`
+# is split at the line feed alone (str.splitlines cuts a line at a raw
+# U+0085, U+2028 or U+2029 too), and the hold-back of ORCH-2393 reads the
+# path field with no strip — the keep list here and the `changed` list of
+# ``_lost_claim_held``, which move together. The three states were measured
+# on an export of the base 91dd23d5 (states (S1), (S2), (S3) of the
+# round's notes): base and cure, caller by caller. RED first on the base.
+_R498_CHARS = (("0085", "\x85"), ("2028", " "), ("2029", " "))
+
+
+def _r498_named(base_line: str, sessions: str, root: Path):
+    """The one line every caller of the round's cells reads behind the
+    cure, the base's text and fix word for word."""
+    for session, who, inv in (
+            (sessions + "-impl", "vsdd-factory:implementer", None),
+            (sessions + "-person", "", None),
+            (sessions + "-owner", "vsdd-factory:product-owner", None),
+            (sessions + "-notty", None, _notty_inv(root))):
+        problem = _keyed_line(
+            root, (inv if inv is not None
+                   else _invocation(root, session, who)))
+        assert problem.get("text", "") == base_line, (session, problem)
+        assert problem.get("fix", "") == _MIDWAY_FIX, (session, problem)
+
+
+def test_a_raw_character_inside_a_name_is_one_entry(tmp_path: Path):
+    """The state (S1) of ORCH-2499: under core.quotePath false one
+    untracked entry whose name holds a raw U+0085, U+2028 or U+2029 INSIDE
+    is one entry for every caller, laid to the record of its own paths and
+    named. On the base the printed listing is split by str.splitlines,
+    which cuts the line at the character: the keyed implementer, the keyed
+    main session and the call with no key and no terminal read `2 path(s)
+    inside the holdout wall ...`, the keyed product-owner `2 path(s) hold
+    uncommitted changes; ...` (measured on the export, world s1). RED
+    first on the base."""
+    from tests.unit.test_co_final_product_275_round import _mounted
+
+    for mark, char in _R498_CHARS:
+        root = _mounted(tmp_path, "r498-s1-" + mark)
+        _raw_names_config(root, tmp_path)
+        name = f"line{char}{mark}.md"
+        (root / ".factory" / name).write_text("a note\n", encoding="utf-8")
+        _r498_named(_FOLDER_TEXT + " ?? " + name, "cfp498-s1-" + mark, root)
+
+
+def test_a_raw_character_at_a_name_s_end_is_laid_to_its_record(
+        tmp_path: Path):
+    """The state (S2): under core.quotePath false one untracked entry
+    whose name ENDS with a raw U+0085, U+2028 or U+2029 is laid to the
+    record of its own paths and named — the shown name with the character
+    cut by the shown-entry strip, which this round does not move. On the
+    base the line loses the character in the split, no record holds the
+    cut name, and every caller reads the closed count of one (measured on
+    the export, world s2). RED first on the base."""
+    from tests.unit.test_co_final_product_275_round import _mounted
+
+    for mark, char in _R498_CHARS:
+        root = _mounted(tmp_path, "r498-s2-" + mark)
+        _raw_names_config(root, tmp_path)
+        name = f"end{char}"
+        (root / ".factory" / name).write_text("a note\n", encoding="utf-8")
+        _r498_named(_FOLDER_TEXT + " ?? end", "cfp498-s2-" + mark, root)
+
+
+def test_the_team_s_nbsp_record_beside_a_loss_is_asked_under_its_own_name(
+        tmp_path: Path):
+    """The state (S3) of ORCH-2515: team use on, a lost claim standing,
+    core.quotePath false, and one untracked entry named as the covered
+    record with a no-break space behind it. The hold-back asks the
+    lost-claim selection under the name as git wrote it, with no strip —
+    the entry's own name — and the entry stands in the uncommitted_state
+    line (its shown name cut by the shown-entry strip), while the covered
+    record itself stays held for the ``claim_lost`` line. On the base the
+    selection is asked under the name without the blank, the covered name
+    is never committed, and the entry is held: no uncommitted_state line
+    stands at all (measured on the export, world s3-nbsp). RED first on
+    the base."""
+    root, _unit = _team_project(tmp_path)
+    _raw_names_config(root, tmp_path)
+    name = "cycles/c-1/units/story.S-1.01.json\xa0"
+    (root / ".factory" / name).write_text("{\"schema\": 1}\n", encoding="utf-8")
+    _r498_named(_FOLDER_TEXT + " ?? " + name.rstrip(),
+                "cfp498-s3", root)
+
+
+def test_a_quoted_byte_above_the_ascii_keeps_the_base_s_line(tmp_path: Path):
+    """The state the cure must not move: under git's default quoting a
+    name whose bytes lie above 0x7f is printed quoted, no printed line
+    holds a raw character the split could cut, and every caller reads the
+    base's line word for word (green on the base)."""
+    from tests.unit.test_co_final_product_275_round import _mounted
+    from tests.unit.state_fixtures import git_out as state_git
+
+    root = _mounted(tmp_path, "r498-quoted")
+    (root / ".factory" / "résumé.md").write_text("a note\n",
+                                                           encoding="utf-8")
+    printed = state_git(root / ".factory", "status", "--porcelain")
+    assert printed == '?? "r\\303\\251sum\\303\\251.md"\n', printed
+    _r498_named(_FOLDER_TEXT + ' ?? "r\\303\\251sum\\303\\251.md"',
+                "cfp498-quoted", root)

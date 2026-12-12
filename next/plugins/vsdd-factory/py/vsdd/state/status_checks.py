@@ -498,7 +498,12 @@ def _check_uncommitted(root, obj, inv) -> list[dict]:
     # a git fault raises and the check's one handler answers check_failed
     # (finding WR-status-6: a fault is never a clean answer)
     status = git(root / ".factory", "status", "--porcelain", check=True, timeout=CHECK_SECONDS)
-    lines = [line for line in status.splitlines() if line.strip()]
+    # ORCH-2499: the listing is split at the line feed alone — git ends each
+    # line of `git status --porcelain` with a line feed and quotes a name
+    # that holds one, so one entry is one line for every caller; where
+    # core.quotePath is false and a printed name holds a raw U+0085, U+2028
+    # or U+2029, str.splitlines' wider bounds would read one entry as two.
+    lines = [line for line in status.split("\n") if line.strip()]
     # ORCH-2393: the paths the flush's own lost-claim selection holds back
     # (state/commits.py::_lost_claim_paths — read, not changed) stay off
     # this line: the repair the line names is the flush, and the flush
@@ -520,8 +525,12 @@ def _check_uncommitted(root, obj, inv) -> list[dict]:
     keep: list[int] | None = None
     held = _lost_claim_held(root, lines)
     if held:
+        # ORCH-2515: the path field is read as the laying reads it, with no
+        # strip — a name with a blank outside ASCII at either end is asked
+        # of the held set under its own name. It moves with the `changed`
+        # list of ::_lost_claim_held, which asks the same selection.
         keep = [i for i, line in enumerate(lines)
-                if _porcelain_path(line).strip() not in held]
+                if _porcelain_path(line) not in held]
         if len(keep) < total:
             lines = [lines[i] for i in keep]
         else:
@@ -792,7 +801,7 @@ def _lost_claim_held(root, lines: list[str]) -> frozenset[str]:
     from .gitrun import GitError
     from .store import StoreCorrupt
 
-    changed = [".factory/" + _porcelain_path(line).strip() for line in lines]
+    changed = [".factory/" + _porcelain_path(line) for line in lines]
     folders = [rel[len(".factory/"):] for rel in changed if rel.endswith("/")]
     if not folders:
         held, _fault = _lost_claim_paths(root, root / ".factory", changed)

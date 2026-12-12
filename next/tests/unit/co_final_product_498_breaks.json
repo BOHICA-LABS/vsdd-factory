@@ -1,0 +1,34 @@
+[
+ {
+  "id": "co-final-product-498-split-at-more-than-the-line-feed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "    lines = [line for line in status.split(\"\\n\") if line.strip()]",
+  "new": "    lines = [line for line in status.splitlines() if line.strip()]",
+  "tests": [
+   "tests/unit/test_co_final_product_473_round.py::test_a_raw_character_inside_a_name_is_one_entry",
+   "tests/unit/test_co_final_product_473_round.py::test_a_raw_character_at_a_name_s_end_is_laid_to_its_record",
+   "tests/unit/test_co_final_product_498_round.py::test_the_printed_listing_is_split_at_the_line_feed_alone"
+  ],
+  "why": "ORCH-2499's split taken back to str.splitlines, which cuts a line at a raw U+0085, U+2028 or U+2029 too: where core.quotePath is false and a printed name holds the character, one entry is read as two lines, the listings cannot be laid, and the keyed implementer, the keyed main session and the call with no key and no terminal read a count of two where the cure names the one entry, the keyed product-owner the classless count of two. RED by an assertion in the cells of the states (S1) and (S2) and in the split cell of the round's own file."
+ },
+ {
+  "id": "co-final-product-498-keep-list-strips-the-path-field",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "        keep = [i for i, line in enumerate(lines)\n                if _porcelain_path(line) not in held]",
+  "new": "        keep = [i for i, line in enumerate(lines)\n                if _porcelain_path(line).strip() not in held]",
+  "tests": [
+   "tests/unit/test_co_final_product_473_round.py::test_the_team_s_nbsp_record_beside_a_loss_is_asked_under_its_own_name"
+  ],
+  "why": "ORCH-2515's half of the hold-back in ::_check_uncommitted: the keep list strips the path field again, so a name whose blank outside ASCII stands at either end is laid to the held set under the name without the blank, and the entry the cure names is held back and left to the claim_lost line. RED by an assertion in the cell of the state (S3)."
+ },
+ {
+  "id": "co-final-product-498-lost-claim-ask-strips-the-path-field",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "    changed = [\".factory/\" + _porcelain_path(line) for line in lines]",
+  "new": "    changed = [\".factory/\" + _porcelain_path(line).strip() for line in lines]",
+  "tests": [
+   "tests/unit/test_co_final_product_498_round.py::test_the_hold_back_asks_the_selection_under_the_true_name"
+  ],
+  "why": "ORCH-2515's other half, the `changed` list of ::_lost_claim_held: the lost-claim selection is asked under the names with the blanks taken away, so a raw name with a blank outside ASCII at its start or its end is asked under another name than its own (in the state (S3) world, under the covered record's name). It moves with the keep list's read, which alone would name an entry the base leaves to the claim_lost line. RED by an assertion in the round's ask cell."
+ }
+]
