@@ -112,10 +112,14 @@ has in flight (T-SWITCH), so those claims are on the remote before any other clo
 the team. A clone that was mounted before the team was formed has work in flight too, so it claims in
 the same way at the sync in which it joins (T-SOLO in [[table:sync-checks]]); otherwise another clone
 would take its story as free and build it a second time. A story begun here that another clone already
-holds is not taken: the sync that finds it lists it once under `lost`, with the clone that holds the
+holds, or whose claim stands and names no holder, is not taken: the sync that finds it lists it once under `lost`, with the clone that holds the
 claim, the commit that wrote it, its author and its time, as T-HOLD words a loss, and keeps it in
 `.factory/local/claims.json`, so `vsdd status` names it (`claim_lost`) until `vsdd claim take` or the
-close of the cycle clears it. Where a sync cannot read whether another clone already claimed the story
+close of the cycle clears it. Where the fetched tree holds no claim of the story, or its claim names
+this clone, or the story is not begun here, a claim this clone's mount already holds that names
+another clone or no holder lists the story under `lost` in that sync's answer, with the holder
+`another clone` and no commit, author or time; the flush row keeps nothing. Where a sync cannot read
+whether another clone already claimed the story
 (git fails at that question, or this clone's record of the story cannot be read), it takes nothing and
 reports nothing for that story, and the next sync asks again; its report then names the clone that
 holds the story and the claim's time, and no commit or author.

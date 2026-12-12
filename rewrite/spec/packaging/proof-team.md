@@ -74,40 +74,26 @@ Every check of the four tables is run by at least one scenario; its name is in b
    sync goes on [T-HISTORY].
 9. *A claim removed by hand.* C deletes A's claim. A's sync reports it lost with C's commit, and A's
    run writes nothing more to the unit [T-INCOMING, T-HOLD].
-10. *A record edited by hand.* A commit that breaks a closure stops its unit on both clones, with the
-    path, commit and author, until a repair arrives; a valid one is listed as made outside the factory
-    [T-INCOMING].
-11. *One record changed on two clones*, in lines far apart. The remote's version stands whole, the
-    other is set aside and named, and no record exists that neither clone wrote [T-COMBINE].
-12. *Text edited on both sides.* Different parts of `conventions.md` combine; the same line ends
-    `diverged` with nothing pushed or lost, and after a merge by hand `vsdd sync` publishes [T-COMBINE].
+10. *A record edited by hand.* A commit that breaks a closure stops its unit on both clones, with the path, commit and author, until a repair arrives; a valid one is listed as made outside the factory [T-INCOMING].
+11. *One record changed on two clones*, in lines far apart. The remote's version stands whole, the other is set aside and named, and no record exists that neither clone wrote [T-COMBINE].
+12. *Text edited on both sides.* Different parts of `conventions.md` combine; the same line ends `diverged` with nothing pushed or lost, and after a merge by hand `vsdd sync` publishes [T-COMBINE].
 13. *Two notes.* Each clone adds one; both are in `notes.json` on both clones [T-COMBINE].
-14. *A slow remote.* While a sync's fetch is held open, a decision is settled inside the hook's deadline
-    and a record write in a live run does not fail busy [[command:sync]].
-15. *A long history.* On a state branch of 50,000 commits, their files spread over folders and no
-    longer in one growing folder, the sync's time is measured, reported, and inside the survey's
-    budget [T-FRESH, T-INCOMING].
-16. *Prompts.* A fetch over ssh to a local sshd with an unknown host key, started from a
-    pseudo-terminal, fails at once and leaves no process [T-REMOTE].
+14. *A slow remote.* While a sync's fetch is held open, a decision is settled inside the hook's deadline and a record write in a live run does not fail busy [[command:sync]].
+15. *A long history.* On a state branch of 50,000 commits, their files spread over folders and no longer in one growing folder, the sync's time is measured, reported, and inside the survey's budget [T-FRESH, T-INCOMING].
+16. *Prompts.* A fetch over ssh to a local sshd with an unknown host key, started from a pseudo-terminal, fails at once and leaves no process [T-REMOTE].
 
 **Setups**
 
-17. *Joining.* With team use off B mounts and is given the notice, and its first push after A pushed
-    stops. A turns team use on and syncs: the story A had in flight is claimed by A, and B's next push
-    joins it with a clone record. The story B had in flight is claimed by B in that same sync, so A's
-    next survey lists it under `elsewhere` and does not start it; a story both had begun is reported
-    for a person and stays A's [T-JOIN, T-SOLO, T-SWITCH]. A record that fails its check is on the
-    remote when B joins at its push: B's sync reports it through T-INCOMING.
-18. *Two remotes.* `vsdd init` on a clone whose two remotes both hold the state branch mounts nothing
-    until `--remote` names one; where B's remote is a mirror, `vsdd doctor` on A and B prints two
-    addresses [T-JOIN, T-REMOTE].
+17. *Joining.* With team use off B mounts and is given the notice, and its first push after A pushed stops. A turns team use on and syncs: the story A had in flight is claimed by A, and B's next push joins it with a clone record. The story B had in flight is claimed by B in that same sync, so A's next survey lists it under `elsewhere` and does not start it; a story both had begun is reported
+    for a person and stays A's [T-JOIN, T-SOLO, T-SWITCH]. A record that fails its check is on the remote when B joins at its push: B's sync reports it through T-INCOMING.
+18. *Two remotes.* `vsdd init` on a clone whose two remotes both hold the state branch mounts nothing until `--remote` names one; where B's remote is a mirror, `vsdd doctor` on A and B prints two addresses [T-JOIN, T-REMOTE].
 19. *What must not be on.* Turning team use on is refused in `local` mode, with `delivery.ci = "none"`,
     with a `[[repo]]` entry, in a shallow clone and with a host the delivery double says it cannot
     serve [T-SWITCH, T-REMOTE].
 20. *Versions.* With `team.min_plugin` above B's version, or a git below the floor, B's survey and push
     are refused with both versions and state untouched; a file from a newer plugin stops its unit with
     "upgrade" as the cause; an unknown `schema` in the fetched `factory.toml` refuses the sync and
-    the survey [T-VERSION, T-INCOMING].
+    the survey, and `vsdd status` answers and names it [T-VERSION, T-INCOMING].
 21. *Identity.* With none, the flush, a claim and a settlement are refused; with one in the environment
     only, they succeed and the records name that person [T-WHO].
 22. *One machine's data.* The newest `factory.toml` of what is pushed holds no absolute path and the
@@ -135,7 +121,7 @@ Every check of the four tables is run by at least one scenario; its name is in b
 **Hand-off**
 
 28. *A clone that is gone.* A checkpoints a story after its green gate and stops. B's survey is refused
-    and names A; `vsdd claim take` from a tool call is refused; a person takes the claim. B's
+    and names A; `vsdd claim take` from a tool call is refused; a person takes the claim. The full sync of B's
     `vsdd status --fix` and the opening sync of B's survey leave that claim in place, also where A
     had pushed nothing; it carries its `taken_from` and names no run until B's survey enters it,
     which holds it under B's run [T-RELEASE]. B continues from A's pushed branch, reads the red record's tracked copy and measures green again. When A

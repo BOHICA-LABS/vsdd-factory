@@ -110,7 +110,8 @@ never touches a product branch.
 `ok`, `state`, `remote`, `head`, `pulled` (the commits a fast-forward took in; where the sync combined,
 the paths it took and staged), `pushed` (1 where the sync pushed, else 0), `aside` (what was set aside,
 with whose version stands), `lost` (claims this clone no longer holds and, at a switch or a join, stories
-of an open cycle that another clone holds or whose claim names no holder, and a commit whose push got no
+of an open cycle that another clone holds or whose claim names no holder — [[topic:team-claims]], at
+`A story begun here`, tells when such a story is listed — and a commit whose push got no
 answer that the remote does not hold), `hand_edits` (what T-INCOMING reports), `settled` and `error`.
 `settled` lists each commit whose push had got no answer and that this sync measured: the claim or the
 minted file it carried, and whether the remote had taken it. The clone record keeps the list, so

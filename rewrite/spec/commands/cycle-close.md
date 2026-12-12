@@ -48,6 +48,12 @@ Exits 0 and 1 print one object with `cycle`, `state`, `closed`, `version`, `arch
 | `release@<cycle>` not closable (D6); a live lock entry; `flush_failed` | false | 1 | `refused` |
 | Not a person; a hub; `--cycle` unknown; several candidates and no `--cycle`; an open cycle not dropped (D39, the clauses below included) and no `--version` | - | 2 | the dispatcher's `{ok: false, error}` |
 
+A last flush that does not go through is not the `flush_failed` refusal — that row is the opening
+flush's and, where a lost claim is forgotten, the one more flush's: the answer keeps exit 0, `ok` true
+and `state` `closed` or `finished`, the flush's state and message standing in `flush` and `error`, the
+close fields written by then and the record and the deletions left uncommitted until the next whole
+flush or full sync commits them.
+
 The close itself follows the write order of [[topic:cycles]]: the opening flush is committed first and
 its `HEAD` — 40 hex digits — is recorded as `archive_commit` (decision D5); where this clone's own sync
 has reported a claim of the cycle lost, the close then asks the claim guard for `cycle.json`, forgets
@@ -56,8 +62,8 @@ close fields, the requests, the tree directories, the local runs and the evidenc
 commits the deletions. A cycle already closed is finished: its record stays byte for byte and the rest of
 the order is completed, which is the recovery of a kill in the middle.
 Where team use is on and this clone's flush row holds a lost claim of that cycle, such a close also
-forgets the cycle's losses, and its last flush commits the record the lost-claim selection held back;
-with team use off, or with no such entry, it does nothing more.
+forgets the cycle's losses, and its last flush commits the record the lost-claim selection held back, which the next sync
+publishes; with team use off, or with no such entry, it does nothing more.
 `state.prune_closed_cycles = false` keeps the detail.
 
 A closed cycle is listed as unfinished — and is a candidate without `--cycle` — only while a request of

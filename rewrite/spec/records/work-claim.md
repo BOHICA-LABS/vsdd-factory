@@ -49,10 +49,12 @@ Beside the claim files, the claim store keeps `.factory/local/claims.json`
 (cap 4,000 bytes, written under `flush.lock`), the record of what a killed
 command must not lose: `in_flight`, empty or `claimed` — the claims a
 switch or a join made for work already begun here, settled once, by the
-sync that found nothing owed and by nothing else (D6): the checkpoint of
+sync that found nothing owed and by nothing else (D6) — a sync that cannot read whether another clone already claimed a story settles nothing, and the next sync asks again: the checkpoint of
 the run that entered them runs mid-work and settles nothing — and `lost`,
-the last ten losses a sync reported — a claim this clone held, or a story begun here that another
-clone already held at a switch or a join — each `{scope, cycle, commit, by, holder, at}`. A file that
+the last ten losses a sync reported of the kinds the row keeps — a claim this clone held, or a story begun
+here that the fetched tree gave another clone, or whose fetched claim named no holder, at a switch or a
+join — each `{scope, cycle, commit, by, holder, at}`; a story that this clone's mount alone gives another
+clone is listed in that sync's answer and is not kept in the row ([[topic:team-claims]]). A file that
 does not read is a
 loud row: the sync's next run answers `failed` naming the row (5.1), and
 the checkpoint's rows never stop for it. Status reads the losses
