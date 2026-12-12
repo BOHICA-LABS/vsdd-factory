@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-489-r2-C1-1",
+  "origin": "co-final-product-489-r2, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_team_sync_outcomes.py (the six new functions); next/plugins/vsdd-factory/py/vsdd/state/commits.py::_push (the join's branch); next/plugins/vsdd-factory/py/vsdd/state/sync.py::_sync (the team-off answer)",
+  "problem": "Two limits of the cure have no test that fails when they are broken. The fixer caused this gap, because both conditions are new in this pass. (1) No sixth field at place one. I added `joined[\"settled\"] = list(answer.get(\"settled\", []))` after the built_on line of the join's branch, in an archive export of the mark. The six new tests, test_records_locks_push.py::test_push_paths, ::test_the_checkpoint_push_hands_its_budget_to_the_join and ::test_solo_join_when_the_team_forms_remotely gave 9 passed. (T6) checks `settled` only on the answer of sync(), which place two never fills. When place two also forwarded it, (T6) was red. (2) No answer moves where no join was made. I set place two's default to `pulled=int(answer.get(\"pulled\", 1))`, so every team-off sync answers pulled 1. tests/unit/test_team_sync_outcomes.py, tests/unit/test_team_sync_cmd.py and tests/team/test_proof_team_setups.py gave 88 passed. A second form, `answer.get(\"pulled\", int(bool(answer.get(\"pushed\"))))`, gave 174 passed over the six unit files of the line that read a push or a sync answer. No test asserts what a team-off sync that did not join answers in the five fields. Today both limits are measured only by reading and by the plays of the bound (B), where team-off-plain and init-join are equal to the base in every field. The code is right on the mark. This is not on the path of ordinary use.",
+  "proposed_resolution": "Add two assertions to next/tests/unit/test_team_sync_outcomes.py, as new functions or in (T6) and the landed solo-join world. (a) In (T6)'s stubbed join, assert `set(push_answer) == {ok, pushed, state, remote, branch, head, remote_head, error, authors, pulled, hand_edits, aside, lost, built_on}`, so that `settled` is absent from the push's answer. (b) In the world of test_team_off_is_the_state_push, with a flush so that the push pushes, assert that the answer of sync(root, \"sync\") reads pulled 0, aside [], lost [], hand_edits [] and built_on ''. Add two rows to next/tests/unit/co_final_product_489_breaks.json: the `settled` line added at place one, which (a) turns red, and place two's pulled default set to 1, which (b) turns red.",
+  "packages": ["M6"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-489-r2-C1-2",
+  "origin": "co-final-product-489-r2, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/proof_team_2_breaks.json (row PT2-s23-no-fetch-solo)",
+  "problem": "The landed row PT2-s23-no-fetch-solo is held by a raise, not by the fetch it says it measures. Its `new` adds `git(root, \"fetch\", \"upstream\", timeout=call_limit())` to the team-off branch of state/sync.py::_sync. `call_limit` is defined only inside ::_sync_under_lock, at line 561 on the base 7157edef. When the row is laid, the branch raises NameError, and sync()'s catch-all turns it into `failed`. tests/team/test_proof_team_setups.py::test_s23_one_clone then fails on `assert 'failed' == 'synced'`. The message is `sync failed unexpectedly: NameError(\"name 'call_limit' is not defined\")`, measured by hand in an archive export of the co-final-product-489 mark: 1 failed in 6.92s. The base has the same names, so co-final-product-489 did not cause this. The row's `why` (the ready window counts the fetch and the no-fetch elision fails) is not what turns the test red.",
+  "proposed_resolution": "In the row's `new`, give the fetch a timeout that _sync can see, for example `timeout=CALL_SECONDS` or the `call_seconds` argument. Then lay the row again and read that test_s23_one_clone fails on the fetch's count, with no NameError in the answer's error.",
+  "packages": ["M5"],
+  "on_slice_path": false
+ }
+]

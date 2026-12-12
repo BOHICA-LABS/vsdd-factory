@@ -1367,7 +1367,15 @@ def _push(root, *, budget: float, started: float) -> dict:
                 from .sync import sync as run_sync
 
                 answer = run_sync(root, "join", budget=budget)
-                return _push_result(
+                # The joining answer carries the inner sync's five person
+                # facing fields beside the helper's nine: pulled (what it
+                # pulled), hand_edits (what the incoming check reported),
+                # aside (what it set aside), lost (the claims this clone
+                # lost) and built_on (the head the clone had built on, which
+                # the remedy of a rewritten answer reads). The helper's nine
+                # keys stay the helper's: only a push that joined answers
+                # with the five more.
+                joined = _push_result(
                     state=str(answer.get("state", "failed")),
                     pushed=bool(answer.get("pushed")),
                     remote=str(answer.get("remote", "")),
@@ -1376,6 +1384,12 @@ def _push(root, *, budget: float, started: float) -> dict:
                     remote_head=str(answer.get("remote_head", "")),
                     error=str(answer.get("error", "")),
                 )
+                joined["pulled"] = int(answer.get("pulled", 0))
+                joined["hand_edits"] = list(answer.get("hand_edits", []))
+                joined["aside"] = list(answer.get("aside", []))
+                joined["lost"] = list(answer.get("lost", []))
+                joined["built_on"] = str(answer.get("built_on", ""))
+                return joined
             if not merge_base:
                 command = shlex.join(_rc_push_command(remote))
                 after = f"After vsdd init --fresh, run: {command}" if command else (

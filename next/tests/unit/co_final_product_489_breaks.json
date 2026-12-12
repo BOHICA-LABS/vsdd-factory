@@ -1,0 +1,134 @@
+[
+ {
+  "id": "cf489r2-place-one-pulled",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "                joined[\"pulled\"] = int(answer.get(\"pulled\", 0))",
+  "new": "                joined[\"pulled\"] = 0",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_the_joining_answer_carries_the_made_fields",
+   "tests/unit/test_team_sync_outcomes.py::test_a_joining_sync_reports_the_racers_records",
+   "tests/unit/test_team_sync_outcomes.py::test_a_joining_push_answer_holds_the_reports",
+   "tests/unit/test_team_sync_outcomes.py::test_a_joining_push_pulls_the_forming_commit"
+  ],
+  "why": "Place one drops the inner sync's pulled: the joining push's answer reads pulled 0 where the inner sync pulled (T6, T1, T2, T3)."
+ },
+ {
+  "id": "cf489r2-place-one-hand_edits",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "                joined[\"hand_edits\"] = list(answer.get(\"hand_edits\", []))",
+  "new": "                joined[\"hand_edits\"] = []",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_the_joining_answer_carries_the_made_fields",
+   "tests/unit/test_team_sync_outcomes.py::test_a_joining_sync_reports_the_racers_records",
+   "tests/unit/test_team_sync_outcomes.py::test_a_joining_push_answer_holds_the_reports"
+  ],
+  "why": "Place one drops the incoming check's report: the joining push's answer reads hand_edits [] where the inner sync reported (T6, T1, T2)."
+ },
+ {
+  "id": "cf489r2-place-one-aside",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "                joined[\"aside\"] = list(answer.get(\"aside\", []))",
+  "new": "                joined[\"aside\"] = []",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_the_joining_answer_carries_the_made_fields",
+   "tests/unit/test_team_sync_outcomes.py::test_a_joining_sync_sets_the_double_changed_record_aside",
+   "tests/unit/test_team_sync_outcomes.py::test_the_plain_join_prints_one_aside_line"
+  ],
+  "why": "Place one drops what the join set aside: the joining push's answer reads aside [] (T6, T4, T5)."
+ },
+ {
+  "id": "cf489r2-place-one-lost",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "                joined[\"lost\"] = list(answer.get(\"lost\", []))",
+  "new": "                joined[\"lost\"] = []",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_the_joining_answer_carries_the_made_fields"
+  ],
+  "why": "Place one drops the claims the join lost: the joining push's answer reads lost [] whatever the inner sync lost (T6)."
+ },
+ {
+  "id": "cf489r2-place-one-built_on",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "                joined[\"built_on\"] = str(answer.get(\"built_on\", \"\"))",
+  "new": "                joined[\"built_on\"] = \"\"",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_the_joining_answer_carries_the_made_fields"
+  ],
+  "why": "Place one drops the head the clone had built on: the joining push's answer reads built_on empty (T6)."
+ },
+ {
+  "id": "cf489r2-place-two-pulled",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "            pulled=int(answer.get(\"pulled\", 0)),",
+  "new": "            pulled=0,",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_the_joining_answer_carries_the_made_fields",
+   "tests/unit/test_team_sync_outcomes.py::test_a_joining_sync_reports_the_racers_records",
+   "tests/unit/test_team_sync_outcomes.py::test_a_joining_push_pulls_the_forming_commit"
+  ],
+  "why": "Place two drops the joining push's pulled: the answer of the sync reads pulled 0 at a join, while the push's own answer still carries it (T6, T1, T3)."
+ },
+ {
+  "id": "cf489r2-place-two-hand_edits",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "            hand_edits=list(answer.get(\"hand_edits\", [])),",
+  "new": "            hand_edits=[],",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_the_joining_answer_carries_the_made_fields",
+   "tests/unit/test_team_sync_outcomes.py::test_a_joining_sync_reports_the_racers_records"
+  ],
+  "why": "Place two drops the joining push's hand_edits: the sync's answer reports nothing at a join (T6, T1)."
+ },
+ {
+  "id": "cf489r2-place-two-aside",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "            aside=list(answer.get(\"aside\", [])),",
+  "new": "            aside=[],",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_the_joining_answer_carries_the_made_fields",
+   "tests/unit/test_team_sync_outcomes.py::test_a_joining_sync_sets_the_double_changed_record_aside",
+   "tests/unit/test_team_sync_outcomes.py::test_the_plain_join_prints_one_aside_line"
+  ],
+  "why": "Place two drops the joining push's aside: the sync's answer and the plain command's aside: line vanish (T6, T4, T5)."
+ },
+ {
+  "id": "cf489r2-place-two-lost",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "            lost=list(answer.get(\"lost\", [])),",
+  "new": "            lost=[],",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_the_joining_answer_carries_the_made_fields"
+  ],
+  "why": "Place two drops the joining push's lost: the sync's answer reads lost [] at a join (T6)."
+ },
+ {
+  "id": "cf489r2-place-two-built_on",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "            built_on=str(answer.get(\"built_on\", \"\")),",
+  "new": "            built_on=\"\",",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_the_joining_answer_carries_the_made_fields"
+  ],
+  "why": "Place two drops the joining push's built_on: the remedy of a rewritten join names the mount's head again (T6)."
+ },
+ {
+  "id": "cf489r2-place-one-settled-forwarded",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "                return joined",
+  "new": "                joined[\"settled\"] = list(answer.get(\"settled\", []))\n                return joined",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_the_joining_push_answer_holds_the_nine_keys_and_the_five"
+  ],
+  "why": "Place one forwards a sixth field: the joining push's answer carries the inner sync's settled beside the nine keys and the five (co-final-product-489-r2-C1-1 (a))."
+ },
+ {
+  "id": "cf489r2-place-two-pulled-default-one",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "            pulled=int(answer.get(\"pulled\", 0)),",
+  "new": "            pulled=int(answer.get(\"pulled\", 1)),",
+  "tests": [
+   "tests/unit/test_team_sync_outcomes.py::test_a_push_that_joins_nothing_answers_no_carried_field"
+  ],
+  "why": "Place two's default moves an answer where no join was made: a push that joined nothing carries no pulled and the sync's answer reads pulled 1 (co-final-product-489-r2-C1-1 (b))."
+ }
+]

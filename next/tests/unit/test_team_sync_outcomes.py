@@ -2105,3 +2105,466 @@ def test_a_combine_meets_the_uncommitted_file(tmp_path, monkeypatch):
         encoding="utf-8"
     ) == "B's own uncommitted work\n"
     assert _git(ns.bare, "rev-parse", F) == remote_before
+
+
+# ---- co-final-product-489-r2 ------------------------------------------------
+# The joining answer carries the inner team sync's five person-facing
+# fields (place one: the join's branch of the push, state/commits.py;
+# place two: the team-off answer of _sync, state/sync.py). The six tests
+# of that pass stand here, each red on the unit's base by an assertion on
+# the answer, never by a raise (ORCH-2449, ORCH-2469).
+
+def test_a_joining_sync_reports_the_racers_records(tmp_path):
+    """co-final-product-489-r2 (T1) — the admitted world (A1), the landed
+    solo-join world with a teammate's hand commit of a broken record
+    between the team's forming and the joining push: the answer of the
+    joining push, read through ``sync(root, "sync")``, carries the reports
+    of the records that arrived behind the head the clone mounted, each
+    with its commit and its author (ORCH-2449: the answer a person sees
+    dropped them)."""
+    from tests.unit._repo import set_keys
+
+    ns = pair(tmp_path, enable_team=False)
+    assert sync(ns.origin, "sync")["state"] == "synced"
+    (ns.origin / ".factory" / "solo.txt").write_text("solo work\n", encoding="utf-8")
+    # the team forms on the remote while this clone is mounted, team-off:
+    # B init's (the mount with the notice), switches on and pushes the team
+    import io
+
+    from vsdd.cli import dispatch
+
+    out, err = io.StringIO(), io.StringIO()
+    code = dispatch.main(
+        ["-C", str(ns.clone), "init"], stdout=out, stderr=err,
+        stdin_tty=True, environ={"HOME": str(ns.clone)},
+    )
+    assert code == 0, err.getvalue()
+    set_keys(ns.clone, "team", enabled=True)
+    _git(ns.clone / ".factory", "add", "-A")
+    _git(ns.clone / ".factory", "-c", "user.email=j@t", "-c", "user.name=j",
+         "commit", "-qm", "the team forms")
+    _git(ns.clone / ".factory", "push", "-q", "upstream", f"{F}:{F}")
+    # the hand commit of test_the_racers_failing_record_is_reported,
+    # statement for statement, pushed behind the team's forming
+    work = tmp_path / "racer"
+    _git(tmp_path, "clone", "-q", str(ns.bare), str(work))
+    _git(work, "config", "user.email", "r@t")
+    _git(work, "config", "user.name", "R")
+    _git(work, "fetch", "-q", "origin", f"{F}:{F}")
+    _git(work, "checkout", "-q", F)
+    (work / "cycles" / "c9").mkdir(parents=True, exist_ok=True)
+    (work / "cycles" / "c9" / "cycle.json").write_text("{oops", encoding="utf-8")
+    _git(work, "add", "-A")
+    _git(work, "commit", "-qm", "a broken record slips in")
+    _git(work, "push", "-q", "origin", f"{F}:{F}")
+    racer = _git(ns.bare, "rev-parse", F)
+    # the origin's state push finds the team formed remotely, joins, and
+    # its answer reports what arrived behind the head the clone mounted
+    answer = sync(ns.origin, "sync")
+    assert answer["state"] == "synced", answer["error"]
+    assert answer.get("pulled", 0) > 0, answer
+    reports = answer.get("hand_edits") or []
+    outside = [one for one in reports if one.get("kind") == "outside_factory"]
+    failed = [one for one in reports if one.get("kind") == "fails_check"]
+    assert outside and failed, reports
+    for one in outside + failed:
+        assert one.get("path", "").endswith("c9/cycle.json"), one
+        assert one.get("commit") == racer, (one, racer)
+        assert one.get("author") == "R", one
+    record = _record(ns.origin)
+    assert record is not None and record["how"] == "joined", record
+
+
+def test_a_joining_push_answer_holds_the_reports(tmp_path):
+    """co-final-product-489-r2 (T2) — the same world through the joining
+    call ``commits.push(root)``: the push's answer holds its nine keys
+    with state synced and, beside them, the two reports with their commit
+    and their author and a pulled above nought."""
+    from tests.unit._repo import set_keys
+
+    ns = pair(tmp_path, enable_team=False)
+    assert sync(ns.origin, "sync")["state"] == "synced"
+    (ns.origin / ".factory" / "solo.txt").write_text("solo work\n", encoding="utf-8")
+    import io
+
+    from vsdd.cli import dispatch
+
+    out, err = io.StringIO(), io.StringIO()
+    code = dispatch.main(
+        ["-C", str(ns.clone), "init"], stdout=out, stderr=err,
+        stdin_tty=True, environ={"HOME": str(ns.clone)},
+    )
+    assert code == 0, err.getvalue()
+    set_keys(ns.clone, "team", enabled=True)
+    _git(ns.clone / ".factory", "add", "-A")
+    _git(ns.clone / ".factory", "-c", "user.email=j@t", "-c", "user.name=j",
+         "commit", "-qm", "the team forms")
+    _git(ns.clone / ".factory", "push", "-q", "upstream", f"{F}:{F}")
+    work = tmp_path / "racer"
+    _git(tmp_path, "clone", "-q", str(ns.bare), str(work))
+    _git(work, "config", "user.email", "r@t")
+    _git(work, "config", "user.name", "R")
+    _git(work, "fetch", "-q", "origin", f"{F}:{F}")
+    _git(work, "checkout", "-q", F)
+    (work / "cycles" / "c9").mkdir(parents=True, exist_ok=True)
+    (work / "cycles" / "c9" / "cycle.json").write_text("{oops", encoding="utf-8")
+    _git(work, "add", "-A")
+    _git(work, "commit", "-qm", "a broken record slips in")
+    _git(work, "push", "-q", "origin", f"{F}:{F}")
+    racer = _git(ns.bare, "rev-parse", F)
+    # the joining call itself, as the checkpoint's push step makes it
+    from vsdd.state import commits
+
+    answer = commits.push(ns.origin)
+    assert answer["state"] == "synced", answer["error"]
+    for key in ("authors", "branch", "error", "head", "ok", "pushed",
+                "remote", "remote_head", "state"):
+        assert key in answer, (key, answer)
+    assert answer.get("pulled", 0) > 0, answer
+    reports = answer.get("hand_edits") or []
+    outside = [one for one in reports if one.get("kind") == "outside_factory"]
+    failed = [one for one in reports if one.get("kind") == "fails_check"]
+    assert outside and failed, reports
+    for one in outside + failed:
+        assert one.get("path", "").endswith("c9/cycle.json"), one
+        assert one.get("commit") == racer, (one, racer)
+        assert one.get("author") == "R", one
+
+
+def test_a_joining_push_pulls_the_forming_commit(tmp_path):
+    """co-final-product-489-r2 (T3) — the landed solo-join world, statement
+    for statement and nothing added: the joining push's answer reads a
+    pulled above nought (the inner sync pulled the commit that formed the
+    team) and its hand_edits is the empty list."""
+    from tests.unit._repo import set_keys
+
+    ns = pair(tmp_path, enable_team=False)
+    assert sync(ns.origin, "sync")["state"] == "synced"
+    (ns.origin / ".factory" / "solo.txt").write_text("solo work\n", encoding="utf-8")
+    import io
+
+    from vsdd.cli import dispatch
+
+    out, err = io.StringIO(), io.StringIO()
+    code = dispatch.main(
+        ["-C", str(ns.clone), "init"], stdout=out, stderr=err,
+        stdin_tty=True, environ={"HOME": str(ns.clone)},
+    )
+    assert code == 0, err.getvalue()
+    set_keys(ns.clone, "team", enabled=True)
+    _git(ns.clone / ".factory", "add", "-A")
+    _git(ns.clone / ".factory", "-c", "user.email=j@t", "-c", "user.name=j",
+         "commit", "-qm", "the team forms")
+    _git(ns.clone / ".factory", "push", "-q", "upstream", f"{F}:{F}")
+    answer = sync(ns.origin, "sync")
+    assert answer["state"] == "synced", answer["error"]
+    assert answer.get("pulled", 0) > 0, answer
+    assert answer.get("hand_edits") == [], answer
+
+
+def test_a_joining_sync_sets_the_double_changed_record_aside(tmp_path):
+    """co-final-product-489-r2 (T4) — the admitted world (A2), the landed
+    _join_b world in which both sides write the cycle record c1 before
+    the join: the joining push's answer carries the one entry the inner
+    sync set aside, the clone record lists the entry, its kept copy stands
+    under the state directory and the remote's title stands in the
+    mount (ORCH-2469: the answer read aside [])."""
+    from vsdd.state import cycles
+    from vsdd.state.store import state_dir_of
+
+    ns = pair(tmp_path)
+    assert sync(ns.origin, "sync")["state"] == "synced"
+    cycles.cycle_write(
+        ns.origin,
+        {
+            "id": "c1",
+            "kind": "product",
+            "title": "the seeded title",
+            "route": "standard",
+            "opened": "2026-11-29T08:00:00Z",
+            "baseline": "",
+            "request": "brief",
+        },
+    )
+    assert sync(ns.origin, "sync")["state"] == "synced", _record(ns.origin)
+    # the other clone, mounted before the team formed, init's; between its
+    # init and its first sync it writes its own c1 and commits it by its
+    # flush (the landed statement of
+    # test_an_unreadable_class_table_is_failed_with_nothing_moved)
+    import io
+
+    from vsdd.cli import dispatch
+    from vsdd.state.commits import flush
+
+    out, err = io.StringIO(), io.StringIO()
+    code = dispatch.main(
+        ["-C", str(ns.clone), "init"], stdout=out, stderr=err,
+        stdin_tty=True, environ={"HOME": str(ns.clone)},
+    )
+    assert code == 0, err.getvalue()
+    cycles.cycle_write(
+        ns.clone,
+        {
+            "id": "c1",
+            "kind": "product",
+            "title": "B's word for it",
+            "route": "standard",
+            "opened": "2026-11-29T09:00:00Z",
+            "baseline": "",
+            "request": "brief",
+        },
+    )
+    flushed = flush(ns.clone, "sync", run="test")
+    assert flushed["state"] == "committed", flushed
+    answer = sync(ns.clone, "sync")
+    assert answer["state"] == "synced", answer["error"]
+    aside = answer.get("aside") or []
+    assert len(aside) == 1, aside
+    entry = aside[0]
+    assert entry.get("path") == "cycles/c1/cycle.json", entry
+    assert entry.get("reason") == "record_changed_on_both", entry
+    record = _record(ns.clone)
+    assert record is not None and record["how"] == "joined", record
+    listed = record.get("aside") or []
+    assert listed and listed[0].get("path") == "cycles/c1/cycle.json", record
+    assert listed[0].get("kept") == entry.get("kept"), (listed, entry)
+    kept = entry.get("kept", "")
+    assert kept and (Path(state_dir_of(ns.clone)) / kept).is_file(), (entry, kept)
+    mounted = json.loads(
+        (ns.clone / ".factory" / "cycles" / "c1" / "cycle.json")
+        .read_text(encoding="utf-8")
+    )
+    assert mounted["title"] == "the seeded title", mounted
+
+
+def test_the_plain_join_prints_one_aside_line(tmp_path):
+    """co-final-product-489-r2 (T5) — the same world through the command,
+    plain: exit 0, the synced line and ONE ``aside:`` line for the entry
+    the join set aside, with the reason in words and where the kept copy
+    lies, as the command's page promises of every sync."""
+    from tests.unit.test_team_sync_cmd import _run
+    from vsdd.state import cycles
+    from vsdd.state.commits import flush
+
+    ns = pair(tmp_path)
+    assert sync(ns.origin, "sync")["state"] == "synced"
+    cycles.cycle_write(
+        ns.origin,
+        {
+            "id": "c1",
+            "kind": "product",
+            "title": "the seeded title",
+            "route": "standard",
+            "opened": "2026-11-29T08:00:00Z",
+            "baseline": "",
+            "request": "brief",
+        },
+    )
+    assert sync(ns.origin, "sync")["state"] == "synced", _record(ns.origin)
+    import io
+
+    from vsdd.cli import dispatch
+
+    out, err = io.StringIO(), io.StringIO()
+    code = dispatch.main(
+        ["-C", str(ns.clone), "init"], stdout=out, stderr=err,
+        stdin_tty=True, environ={"HOME": str(ns.clone)},
+    )
+    assert code == 0, err.getvalue()
+    cycles.cycle_write(
+        ns.clone,
+        {
+            "id": "c1",
+            "kind": "product",
+            "title": "B's word for it",
+            "route": "standard",
+            "opened": "2026-11-29T09:00:00Z",
+            "baseline": "",
+            "request": "brief",
+        },
+    )
+    flushed = flush(ns.clone, "sync", run="test")
+    assert flushed["state"] == "committed", flushed
+    code, out, err = _run(ns.clone, "sync")
+    assert code == 0, err
+    assert "sync: synced" in out, out
+    lines = [one for one in out.splitlines() if one.startswith("aside:")]
+    assert len(lines) == 1, out
+    assert "aside: cycles/c1/cycle.json" in lines[0], out
+    assert "(changed on both sides)" in lines[0], out
+    record = _record(ns.clone)
+    listed = (record or {}).get("aside") or []
+    kept = listed[0].get("kept", "") if listed else ""
+    assert kept and f"kept at .factory/{kept}" in lines[0], (out, kept)
+
+
+def test_the_joining_answer_carries_the_made_fields(tmp_path, monkeypatch):
+    """co-final-product-489-r2 (T6) — the assembly alone, in the world and
+    the form of test_the_checkpoint_push_hands_its_budget_to_the_join, the
+    join stubbed with an answer of ``_result`` this test makes: of a
+    synced inner answer the push and the sync each carry the made count
+    and the made lists, and the sync's ``settled`` stays empty (the field
+    that is not carried); of a rewritten inner answer both carry
+    ``built_on`` and the sync's remedy names the head the clone had built
+    on, not the mount's."""
+    import vsdd.state.sync as sync_module
+    from tests.unit._repo import set_keys
+
+    ns = pair(tmp_path, enable_team=False)
+    assert sync(ns.origin, "sync")["state"] == "synced"
+    import io
+
+    from vsdd.cli import dispatch
+
+    out, err = io.StringIO(), io.StringIO()
+    code = dispatch.main(
+        ["-C", str(ns.clone), "init"], stdout=out, stderr=err,
+        stdin_tty=True, environ={"HOME": str(ns.clone)},
+    )
+    assert code == 0, err.getvalue()
+    set_keys(ns.clone, "team", enabled=True)
+    _git(ns.clone / ".factory", "add", "-A")
+    _git(ns.clone / ".factory", "-c", "user.email=j@t", "-c", "user.name=j",
+         "commit", "-qm", "the team forms")
+    _git(ns.clone / ".factory", "push", "-q", "upstream", f"{F}:{F}")
+
+    made = {
+        "hand_edits": [{
+            "kind": "outside_factory", "path": "cycles/c9/cycle.json",
+            "commit": "0" * 40, "author": "R", "detail": "made by the test",
+        }],
+        "aside": [{
+            "path": "cycles/c9/cycle.json", "reason": "record_changed_on_both",
+            "who": "the remote's",
+            "kept": "local/aside/made/00-cycles_c9_cycle.json",
+        }],
+        "lost": [{"story": "story.S-1.01", "cycle": "c-1"}],
+        "settled": [{"story": "story.S-2.01", "cycle": "c-2"}],
+    }
+    stub = {"answer": sync_module._result(
+        "synced", ok=True, pulled=3, pushed=1,
+        aside=made["aside"], settled=made["settled"],
+        lost=made["lost"], hand_edits=made["hand_edits"],
+    )}
+    real = sync_module.sync
+
+    def recording(root, reason, *args, **kwargs):
+        if reason == "join":
+            return stub["answer"]
+        return real(root, reason, *args, **kwargs)
+
+    monkeypatch.setattr(sync_module, "sync", recording)
+    from vsdd.state import commits
+
+    push_answer = commits.push(ns.origin)
+    sync_answer = sync(ns.origin, "sync")
+    assert push_answer.get("pulled") == 3, push_answer
+    assert push_answer.get("hand_edits") == made["hand_edits"], push_answer
+    assert push_answer.get("aside") == made["aside"], push_answer
+    assert push_answer.get("lost") == made["lost"], push_answer
+    assert sync_answer.get("pulled") == 3, sync_answer
+    assert sync_answer.get("hand_edits") == made["hand_edits"], sync_answer
+    assert sync_answer.get("aside") == made["aside"], sync_answer
+    assert sync_answer.get("lost") == made["lost"], sync_answer
+    # settled is not carried: the sync's own answer reads it empty
+    assert sync_answer.get("settled") == [], sync_answer
+
+    made_head = "1" * 40
+    stub["answer"] = sync_module._result(
+        "rewritten", ok=False, built_on=made_head,
+        remote="shared", head="2" * 40, remote_head="3" * 40,
+        error="made by the test: the remote lost commits this clone built on",
+    )
+    push_answer = commits.push(ns.origin)
+    sync_answer = sync(ns.origin, "sync")
+    assert push_answer.get("built_on") == made_head, push_answer
+    assert sync_answer.get("built_on") == made_head, sync_answer
+    assert made_head in sync_answer.get("remedy", ""), sync_answer
+
+
+def test_the_joining_push_answer_holds_the_nine_keys_and_the_five(tmp_path, monkeypatch):
+    """co-final-product-489-r2-C1-1 (a) — no sixth field at place one, in
+    the stubbed-join form of
+    test_the_joining_answer_carries_the_made_fields: of an inner answer
+    that holds an entry under ``settled`` the joining push's answer holds
+    exactly the helper's nine keys and the five carried ones (pulled,
+    hand_edits, aside, lost, built_on), and no ``settled``."""
+    import vsdd.state.sync as sync_module
+    from tests.unit._repo import set_keys
+
+    ns = pair(tmp_path, enable_team=False)
+    assert sync(ns.origin, "sync")["state"] == "synced"
+    import io
+
+    from vsdd.cli import dispatch
+
+    out, err = io.StringIO(), io.StringIO()
+    code = dispatch.main(
+        ["-C", str(ns.clone), "init"], stdout=out, stderr=err,
+        stdin_tty=True, environ={"HOME": str(ns.clone)},
+    )
+    assert code == 0, err.getvalue()
+    set_keys(ns.clone, "team", enabled=True)
+    _git(ns.clone / ".factory", "add", "-A")
+    _git(ns.clone / ".factory", "-c", "user.email=j@t", "-c", "user.name=j",
+         "commit", "-qm", "the team forms")
+    _git(ns.clone / ".factory", "push", "-q", "upstream", f"{F}:{F}")
+
+    made_settled = [{"story": "story.S-2.01", "cycle": "c-2"}]
+    stub = sync_module._result(
+        "synced", ok=True, pulled=3, pushed=1,
+        aside=[{
+            "path": "cycles/c9/cycle.json", "reason": "record_changed_on_both",
+            "who": "the remote's",
+            "kept": "local/aside/made/00-cycles_c9_cycle.json",
+        }],
+        settled=made_settled,
+        lost=[{"story": "story.S-1.01", "cycle": "c-1"}],
+        hand_edits=[{
+            "kind": "outside_factory", "path": "cycles/c9/cycle.json",
+            "commit": "0" * 40, "author": "R", "detail": "made by the test",
+        }],
+    )
+    real = sync_module.sync
+
+    def recording(root, reason, *args, **kwargs):
+        if reason == "join":
+            return stub
+        return real(root, reason, *args, **kwargs)
+
+    monkeypatch.setattr(sync_module, "sync", recording)
+    from vsdd.state import commits
+
+    push_answer = commits.push(ns.origin)
+    # the inner answer does hold the entry that must not be forwarded
+    assert stub["settled"] == made_settled, stub
+    assert "settled" not in push_answer, sorted(push_answer)
+    assert set(push_answer) == {
+        "ok", "pushed", "state", "remote", "branch", "head", "remote_head",
+        "error", "authors",
+        "pulled", "hand_edits", "aside", "lost", "built_on",
+    }, sorted(push_answer)
+
+
+def test_a_push_that_joins_nothing_answers_no_carried_field(tmp_path):
+    """co-final-product-489-r2-C1-1 (b) — no answer moves where no join is
+    made, in the world of test_team_off_is_the_state_push with a flush,
+    so that the push pushes: the answer of the sync reads pulled 0,
+    aside, lost and hand_edits empty and built_on empty."""
+    from vsdd.state.commits import flush
+
+    ns = pair(tmp_path, enable_team=False)
+    _git(ns.origin / ".factory", "push", "shared", f"{F}:{F}")  # the branch is there
+    (ns.origin / ".factory" / "notes-kept").write_text("x", encoding="utf-8")
+    flushed = flush(ns.origin, "sync", run="test")
+    assert flushed["state"] == "committed", flushed
+    result = sync(ns.origin, "sync")
+    assert result["state"] == "synced" and result["ok"] is True, result
+    # the push pushed: this is a push that made no join, not one with
+    # nothing to do
+    assert result["pushed"] == 1, result
+    assert result["pulled"] == 0, result
+    assert result["aside"] == [], result
+    assert result["lost"] == [], result
+    assert result["hand_edits"] == [], result
+    assert result["built_on"] == "", result

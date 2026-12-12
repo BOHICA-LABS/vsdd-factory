@@ -1,0 +1,8 @@
+[
+ {
+  "id": "co-final-product-489-C1-1",
+  "outcome": "not-fixed",
+  "what_was_done": "Class not closed, in this pass's own record. The part the entry asked for holds. The baseline was laid again, and its figures are written into rewrite/findings/outcomes/co-final-product-489-r2.json. The preparing agent's U/.check/co-final-product-489-r2-prep/ still exists. My own replay on fresh exports of the base and of the mark matched every figure: the eight cells and the three launcher plays, all green on both; team-off-plain 78 levelled fields equal and init-join 113 equal; the two kept plays equal to their co-final-product-479 records, 192 and 453 fields. But the same record makes the same mistake a second time. Its ORCH-2449 'where' says 'The measure folders of this pass stand under /tmp/co-final-product-489.fixer.vS6Ybm (ev/base.*, ev/mark.*, ev/compare-base-against-mark.txt)'. That folder does not exist. /Users/jmagady/dev2/vsdd-factory-units/.orch/removal-queue/co-final-product-489-fixer-temp-root.done reads '16:20:08 done: 106341 entries, 1.6 GiB', 59 s after the mark dd00c83a (16:19:09), and before the pass's report was taken. So the C1-1 entry's own sentence, 'this pass queued no folder it names as kept for removal while its report is being taken', is untrue. Both cases: /tmp/co-final-product-489.dXLGTKS (the first record) and /tmp/co-final-product-489.fixer.vS6Ybm (the r2 record). Not on the path of ordinary use; nothing in the product is affected.",
+  "where": "rewrite/findings/outcomes/co-final-product-489-r2.json (the ORCH-2449 entry's 'where'; the co-final-product-489-C1-1 entry's last sentence)"
+ }
+]

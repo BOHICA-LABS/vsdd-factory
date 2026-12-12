@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-489-C1-1",
+  "origin": "co-final-product-489, confirmation",
+  "severity": "minor",
+  "where": "rewrite/findings/outcomes/co-final-product-489.json",
+  "problem": "The round's outcome record says its evidence and tools are kept at /tmp/co-final-product-489.dXLGTKS: the measure files, the play file export/next/tests/team/test_zz_cf489_measure.py, ev/anchors.out and anchors_of_489.py. That folder no longer exists. The fixer queued its own temp root for the bounded remover, and /Users/jmagady/dev2/vsdd-factory-units/.orch/removal-queue/co-final-product-489-temp-root.done reads '13:48:45 done: 22592 entries, 0.5 GiB', 24 seconds after the mark 88eafff3 (13:48:21). The notes ask in (y7) for the baseline of a build's bound to be kept as files in the folder named. That baseline is gone, so a build pass, if one is ruled, cannot show against it that only the joining sync's report moved. This pass caused the problem. It is not on the path of ordinary use: nothing in the product changes.",
+  "proposed_resolution": "The orchestrating session reads the record's 'kept at' sentence as gone. If a build pass is ruled, it first lays the baseline again, which takes about 7 s. It copies test_play_s17_a_record_that_fails_its_check_at_the_join from U/.check/co-final-product-479-report/tools/test_zz_report_479_plays.py into its export with OUT pointed at its own temp root, and runs it through the queue. The baseline the confirmer measured on the last mark is as follows. B's joining push (1): ok true, synced, pulled 0, pushed 0, hand_edits [], lost [], head = remote_head = the hand commit; push (2): the same. B's clone record: how joined, sync.state synced, remote_head = the hand commit, ahead 0, unpublished [], unknown [], aside [], settled []. B's status: section_failed, survey_build_corrupt and records_corrupt, each with 'fails closure-record: $.schema: value 99 is not one of [1]'. A's sync of the arrival: pulled 1, pushed 0, hand_edits [outside_factory, cycles/c-1/units/plan.json, the hand commit, author Hand]. With the inner answer's pulled and hand_edits forwarded at commits.py:1369-1378 and sync.py:506-517, only B's push (1) moves, to pulled 2 with that report. Kept figures belong in a folder the remover does not take, or are written into the outcome record itself.",
+  "packages": ["M6"],
+  "on_slice_path": false
+ }
+]

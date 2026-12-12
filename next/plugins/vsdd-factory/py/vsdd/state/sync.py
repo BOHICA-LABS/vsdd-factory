@@ -504,6 +504,14 @@ def _sync(root, reason, paths, *, run: str, budget, call_seconds: int, started: 
         from .commits import push as push_state
 
         answer = push_state(root, budget=budget if budget is not None else JOB_BUDGET)
+        # A push that joined carries five person-facing fields of the inner
+        # team sync's answer, handed on here to the answer a person reads:
+        # pulled (what it pulled), hand_edits (what the incoming check
+        # reported), aside (what it set aside), lost (the claims this clone
+        # lost) and built_on (the head the clone had built on, which the
+        # remedy of a rewritten answer reads). A push that did not join
+        # carries none of the keys and the answer reads pulled 0, the three
+        # lists empty and built_on empty, as before.
         out = _result(
             str(answer.get("state", "failed")),
             remote=str(answer.get("remote", "")),
@@ -511,6 +519,11 @@ def _sync(root, reason, paths, *, run: str, budget, call_seconds: int, started: 
             remote_head=str(answer.get("remote_head", "")),
             error=str(answer.get("error", "")),
             pushed=int(bool(answer.get("pushed"))),
+            pulled=int(answer.get("pulled", 0)),
+            aside=list(answer.get("aside", [])),
+            lost=list(answer.get("lost", [])),
+            hand_edits=list(answer.get("hand_edits", [])),
+            built_on=str(answer.get("built_on", "")),
         )
         out["ok"] = bool(answer.get("ok"))
         out["remedy"] = remedy(out)
