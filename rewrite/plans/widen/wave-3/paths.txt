@@ -11488,4 +11488,4 @@ co-final-product-501  hunk next/plugins/vsdd-factory/py/vsdd/state/cmd_cycle.py
 co-final-product-502  own  rewrite/findings/outcomes/co-final-product-502*.json
 co-final-product-502  own  next/tests/unit/test_co_final_product_502_round.py
 co-final-product-502  own  next/tests/unit/co_final_product_502_breaks.json
-co-final-product-502  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py
+# STRUCK BY THE ORCHESTRATING SESSION AT 10:17 on 2026-12-12 (the round ended as a measure alone: ORCH-2526 is page words for a spec call and ORCH-2527 is not built, both by my ruling, and the unit changes no file of the product: the line held the file for nothing): co-final-product-502  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py
