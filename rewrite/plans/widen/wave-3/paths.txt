@@ -11328,3 +11328,6 @@ co-final-spec-42  hunk rewrite/spec/topics/cycles.md
 
 # THE ONE PATH LINE OF THE STEP OF (P5) OF co-final-product-486-r2 (part 4 (g) of README-r2.txt beside this file): NOT A LINE OF THE PASS AND NOT TO BE ADDED BEFORE THE UNIT STANDS ON THE LEVEL THAT HOLDS co-final-product-480. At that step, by the orchestrating session's hand: python3 -B U/.orch/add_paths.py 3 <this file>. The file is co-final-product-480's by a hunk line and proof-team-2's own (wave 7); read U/.orch/sweeps/holders_of.py for it at that minute (written at 15:07 on 2026-12-11 by the fresh agent that prepared the pass).
 co-final-product-486  hunk next/tests/team/test_proof_team_refs.py
+
+# co-final-product-489: the sources file its second pass's confirmer wrote (rewrite/findings/sources/extra-co-final-product-489-r2-confirm.json; the first pass's stands beside it) stands on no line of the unit (wave-3/paths.txt 11266 to 11270 and 11308 hold the outcomes records, the round's test file, its table and the three hunk files; the unit tool's scope and slip are silent, read at 17:07 on 2026-12-11; for co-final-product-469, 474, 477, 478, 479 and 481 such a line was added by the orchestrating session's hand). A line for the add_paths call, the orchestrating session's to add or to leave before the seal:
+co-final-product-489  own  rewrite/findings/sources/extra-co-final-product-489*.json
