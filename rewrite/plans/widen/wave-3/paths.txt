@@ -11331,3 +11331,18 @@ co-final-product-486  hunk next/tests/team/test_proof_team_refs.py
 
 # co-final-product-489: the sources file its second pass's confirmer wrote (rewrite/findings/sources/extra-co-final-product-489-r2-confirm.json; the first pass's stands beside it) stands on no line of the unit (wave-3/paths.txt 11266 to 11270 and 11308 hold the outcomes records, the round's test file, its table and the three hunk files; the unit tool's scope and slip are silent, read at 17:07 on 2026-12-11; for co-final-product-469, 474, 477, 478, 479 and 481 such a line was added by the orchestrating session's hand). A line for the add_paths call, the orchestrating session's to add or to leave before the seal:
 co-final-product-489  own  rewrite/findings/sources/extra-co-final-product-489*.json
+
+# The round co-final-product-492 (2026-12-11; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-492  own  rewrite/findings/outcomes/co-final-product-492*.json
+co-final-product-492  own  next/tests/unit/test_co_final_product_492_round.py
+co-final-product-492  own  next/tests/unit/co_final_product_492_breaks.json
+co-final-product-492  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py
+co-final-product-492  hunk next/plugins/vsdd-factory/py/vsdd/state/preconditions.py
+co-final-product-492  hunk next/tests/unit/test_co_final_product_418_round.py
+co-final-product-492  hunk next/tests/unit/co_final_product_418_breaks.json
+co-final-product-492  hunk next/tests/unit/test_co_final_product_428_round.py
+co-final-product-492  hunk next/tests/unit/co_final_product_428_breaks.json
+co-final-product-492  hunk rewrite/spec/commands/gate-release.md
+co-final-product-492  hunk rewrite/spec/workflows/verify.md
+co-final-product-492  hunk rewrite/spec/topics/verify-fix-rounds.md

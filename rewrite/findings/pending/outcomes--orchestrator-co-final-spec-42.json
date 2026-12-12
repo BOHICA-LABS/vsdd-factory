@@ -1,0 +1,80 @@
+[
+ {
+  "id": "co-final-product-471-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "LAID BY THE FIRST PASS; THE VERDICTS PAGE'S CLAUSE BROUGHT TO THE CODE'S REACH BY THE SECOND PASS (co-final-spec-42-C1-1) AND BY THE LEVELLING MARK (co-final-spec-42-C2-1). The release gate's page says `Where the caller names the judged cycle (`cycle`) the closure read is that cycle's own; with none named, the one the open cycles hold (ORCH-2311).`; the verdicts page says, under `What the tool rebuilds`, `and the release row's measured rounds and the hand items of a wave's or the cycle's listing are read from that cycle's own closure, the wave row's rounds and the story row's hand items from the one closure the open cycles and `_standing` hold (ORCH-2311),`. Read by the report against gates/gate_release.py::review_rounds, gates/gate_wave.py::review_rounds, state/verdicts.py::_rounds_from_sources and state/handcommits.py::review_items on the round's tree: each half is true of the code. The verify page takes no byte, as the rider says. THE WHOLE SUITE OF THE JOINED TREE bdd81fef9c5d44278e4935b3b73fb2900affe319 (co-final-spec-42-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35496, 'skipped': 59, 'xfailed': 14} failed 0.",
+  "where": "rewrite/spec/commands/gate-release.md, line 85; rewrite/spec/topics/verdicts.md, lines 80 to 82 (the line behind holds `with these inputs:`)"
+ },
+ {
+  "id": "co-final-product-485-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "LAID BY THE FIRST PASS AS THE LAUNCH FILE'S NOTE (2) RULES; CONFIRMED BY THE FIRST CONFIRMER: the row `team` of the second table of jobs reads `| `team` | Ubuntu with git 2.34 in a container, and macOS, on both Pythons; Node from `.nvmrc` on every leg | `pytest tests/team` | limit 90 (ORCH-2432) |`: the job's limit of 90 minutes and Node on every leg, and no minutes of a run (`2 to 6 min` is gone; the rider's estimates are not written). Read by the fixer from next/.github/workflows/ci.yml (timeout-minutes: 90; the setup-node step with node-version-file: .nvmrc). THE WHOLE SUITE OF THE JOINED TREE bdd81fef9c5d44278e4935b3b73fb2900affe319 (co-final-spec-42-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35496, 'skipped': 59, 'xfailed': 14} failed 0.",
+  "where": "rewrite/spec/packaging/ci.md, line 161"
+ },
+ {
+  "id": "ORCH-2483",
+  "outcome": "fixed",
+  "what_was_done": "LAID BY THE FIRST PASS; CONFIRMED BY THE FIRST CONFIRMER: the page of `vsdd review show` says `One case is no failure: for a unit of the release perimeter whose verification after a verified close has begun and holds no round yet, the command answers exit 0 with the empty verdict and the notice \"verification <n> of the cycle was begun and holds no round yet: the rounds of the verifications before it are not shown\".` and, of the answer's key `notice`, `the line the plain output prints after the findings (M1, or the line of a verification begun).`. The notice's letter is state/cmd_review.py::_M4's. THE WHOLE SUITE OF THE JOINED TREE bdd81fef9c5d44278e4935b3b73fb2900affe319 (co-final-spec-42-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35496, 'skipped': 59, 'xfailed': 14} failed 0.",
+  "where": "rewrite/spec/commands/review-show.md, lines 56 to 59; lines 62 to 63"
+ },
+ {
+  "id": "ORCH-2484",
+  "outcome": "fixed",
+  "what_was_done": "LAID BY THE FIRST PASS; CONFIRMED BY THE FIRST CONFIRMER: one sentence at the end of `## Writes` of the delivery page: `A record that holds `merged_sha` stays the merge's: an outcome a later call answers over it — a refusal in another clone of a team — is returned to its caller and not recorded.` The release page and the checkpoint page take nothing, as the rider says. THE WHOLE SUITE OF THE JOINED TREE bdd81fef9c5d44278e4935b3b73fb2900affe319 (co-final-spec-42-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35496, 'skipped': 59, 'xfailed': 14} failed 0.",
+  "where": "rewrite/spec/commands/story-deliver.md, lines 192 to 193"
+ },
+ {
+  "id": "ORCH-2445",
+  "outcome": "fixed",
+  "what_was_done": "LAID BY THE FIRST PASS IN THE SHORT WORDING THE LAUNCH FILE'S NOTE (1) RULES; CONFIRMED BY THE FIRST CONFIRMER: scenario 28 of the team proof's page says ``vsdd status --fix` and the opening sync of B's survey leave that claim in place, also where A had pushed nothing; it carries its `taken_from` and names no run until B's survey enters it, which holds it under B's run [T-RELEASE].`; the scenario's brackets are the base's. The scenario's test passed on the lay over the stack's top (the report). THE WHOLE SUITE OF THE JOINED TREE bdd81fef9c5d44278e4935b3b73fb2900affe319 (co-final-spec-42-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35496, 'skipped': 59, 'xfailed': 14} failed 0.",
+  "where": "rewrite/spec/packaging/proof-team.md, lines 139 to 141"
+ },
+ {
+  "id": "ORCH-2450",
+  "outcome": "fixed",
+  "what_was_done": "LAID BY THE FIRST PASS; CONFIRMED BY THE FIRST CONFIRMER: scenario 20 of the team proof's page says `an unknown `schema` in the fetched `factory.toml` refuses the sync and the survey [T-VERSION, T-INCOMING].`; the cell `refuses` of T-VERSION says `Taking a fetched `factory.toml` whose `schema` this plugin does not know: the loader's own check refuses it, so every sync, and every command that syncs first, refuses with the loader's reason and state untouched, and `vsdd status` answers and names it.` The scenario's test passed on the lay over the stack's top (the report). THE WHOLE SUITE OF THE JOINED TREE bdd81fef9c5d44278e4935b3b73fb2900affe319 (co-final-spec-42-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35496, 'skipped': 59, 'xfailed': 14} failed 0.",
+  "where": "rewrite/spec/packaging/proof-team.md, lines 109 to 110; rewrite/spec/tables/team-checks.toml, lines 88 to 90"
+ },
+ {
+  "id": "ORCH-2459",
+  "outcome": "fixed",
+  "what_was_done": "LAID BY THE FIRST PASS; CONFIRMED BY THE FIRST CONFIRMER: scenario 34 of the team proof's page says `The wave gate lists it, fails on the new failure and offers a fix unit for that failure;`; the rest of the scenario and its brackets are the base's. THE WHOLE SUITE OF THE JOINED TREE bdd81fef9c5d44278e4935b3b73fb2900affe319 (co-final-spec-42-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35496, 'skipped': 59, 'xfailed': 14} failed 0.",
+  "where": "rewrite/spec/packaging/proof-team.md, lines 162 to 163"
+ },
+ {
+  "id": "ORCH-2462",
+  "outcome": "fixed",
+  "what_was_done": "LAID BY THE FIRST PASS; CONFIRMED BY THE FIRST CONFIRMER: scenario 15 of the team proof's page says `15. *A long history.* On a state branch of 50,000 commits, their files spread over folders and no longer in one growing folder, the sync's time is measured, reported, and inside the survey's budget [T-FRESH, T-INCOMING].`; the page stays inside its cap (16,381 of 16,384 bytes) by the rider's two shorter wordings of the harness's paragraph and by six places of words that left (W1 to W6 of the launch file's note (1)); every other scenario is the base's word for word and every bracket of the page stands in its order (the report, E/b-the-proof-page-against-the-base.txt). THE WHOLE SUITE OF THE JOINED TREE bdd81fef9c5d44278e4935b3b73fb2900affe319 (co-final-spec-42-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35496, 'skipped': 59, 'xfailed': 14} failed 0.",
+  "where": "rewrite/spec/packaging/proof-team.md, lines 87 to 89; the harness's paragraph, lines 25 to 27 and lines 29 to 30; line 39 (W6)"
+ },
+ {
+  "id": "ORCH-2471",
+  "outcome": "fixed",
+  "what_was_done": "LAID BY THE FIRST PASS; CONFIRMED BY THE FIRST CONFIRMER: the cycle-close page says `Where team use is on and this clone's flush row holds a lost claim of that cycle, such a close also forgets the cycle's losses, and its last flush commits the record the lost-claim selection held back; with team use off, or with no such entry, it does nothing more.`; the cycles page says `A close of a cycle already closed forgets the cycle's losses where team use holds an entry of the cycle in the flush row's lost list, and its last flush commits the record the lost-claim selection held back.` The clause on the next sync is not written, as the rider orders. THE WHOLE SUITE OF THE JOINED TREE bdd81fef9c5d44278e4935b3b73fb2900affe319 (co-final-spec-42-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35496, 'skipped': 59, 'xfailed': 14} failed 0.",
+  "where": "rewrite/spec/commands/cycle-close.md, lines 58 to 60; rewrite/spec/topics/cycles.md, lines 101 to 102"
+ },
+ {
+  "id": "ORCH-2472",
+  "outcome": "fixed",
+  "what_was_done": "LAID BY THE FIRST PASS, ITS TWO OPEN PLACES BY THE SECOND; CONFIRMED BY THE SECOND CONFIRMER: the hosted checks' page counts fifteen parts and forty-five legs of the job `unit` (fifteen on macOS), says the words of hooks-1, hooks-5 and hooks-6, tells the split of 2026-12-11 with its figures as projected and not measured, and counts forty-nine check names, the count the lint's own reading gives over the four package jobs. The limit of 75 stands in its words. THE WHOLE SUITE OF THE JOINED TREE bdd81fef9c5d44278e4935b3b73fb2900affe319 (co-final-spec-42-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35496, 'skipped': 59, 'xfailed': 14} failed 0.",
+  "where": "rewrite/spec/packaging/ci.md: the row `unit` (line 18), the parts' words (line 25; line 32), the paragraph of the split (lines 112 to 116), the growth and the stopgap sentences (lines 120 to 121; lines 122 to 123), the count of names (line 166)"
+ },
+ {
+  "id": "co-final-spec-42-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "LAID BY THE SECOND PASS; CONFIRMED BY THE SECOND CONFIRMER: the verdicts page's clause limits the hand items read from the judged cycle's closure to those of a wave's or the cycle's listing; the words stand inside the clause as the levelling mark leaves it. THE WHOLE SUITE OF THE JOINED TREE bdd81fef9c5d44278e4935b3b73fb2900affe319 (co-final-spec-42-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35496, 'skipped': 59, 'xfailed': 14} failed 0.",
+  "where": "rewrite/spec/topics/verdicts.md, lines 80 to 82"
+ },
+ {
+  "id": "co-final-spec-42-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "LAID BY THE SECOND PASS; CONFIRMED BY THE SECOND CONFIRMER: behind `hooks-5` about 41.4 the paragraph of the split of 2026-12-11 says `(over half the bound by one file, `test_fix_commit_trailer_spellings.py`, that no cut by file name goes inside)`; the bytes came from words that became needless in the paragraphs of the earlier cuts; every figure stands. THE WHOLE SUITE OF THE JOINED TREE bdd81fef9c5d44278e4935b3b73fb2900affe319 (co-final-spec-42-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35496, 'skipped': 59, 'xfailed': 14} failed 0.",
+  "where": "rewrite/spec/packaging/ci.md, line 115"
+ },
+ {
+  "id": "co-final-spec-42-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "LAID BY THE LEVELLING MARK (the report's taker, on the orchestrating session's word; no pass and no look follow by kind): the one clause under `What the tool rebuilds`, as the second confirmer's entry words it, each half read against the code of the round's tree before it was written and true of it; the line wrapped to the page's width; the page 12,809 -> 12,935 bytes; the record rewrite/findings/outcomes/co-final-spec-42-levelling.json. THE WHOLE SUITE OF THE JOINED TREE bdd81fef9c5d44278e4935b3b73fb2900affe319 (co-final-spec-42-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35496, 'skipped': 59, 'xfailed': 14} failed 0.",
+  "where": "rewrite/spec/topics/verdicts.md, lines 80 to 82"
+ }
+]
