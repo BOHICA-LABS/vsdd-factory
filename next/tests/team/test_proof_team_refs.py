@@ -6,7 +6,6 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-import pytest
 import time
 
 from tests.team import gitread as GR
@@ -473,8 +472,8 @@ def test_the_branch_recovery(tmp_path: Path):
     side, and the three counts of subjects below pass because the helper
     renames the amended copy. The clause as the page words it -- the
     branch put back, each of A's commits once, on the tool's own rebase
-    that the remote never took -- is another test's (and NOT PROVED while
-    ORCH-2444 stands); the delivery here answers `conflict`, names the
+    that the remote never took -- is another test's (PROVED since the cure of
+    ORCH-2444); the delivery here answers `conflict`, names the
     commit brought in and never reverted, lists its hand item, and the
     closure's delivery records the hand commit: the answer the r4 report's
     play measured, the walk reading no merged_sha because none is owed
@@ -559,12 +558,6 @@ def test_the_branch_recovery(tmp_path: Path):
         team.close()
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "ORCH-2444: where the target moved on the remote alone the product "
-        "answers `drop` -- `git cherry shows a commit whose patch the pushed "
-        "head lacks` -- and does not put the branch back"))
 def test_the_put_back_where_the_target_moved_on_the_remote_alone(
         tmp_path: Path):
     """Scenario 44's last clause as the page words it, in the team's world
@@ -573,16 +566,13 @@ def test_the_put_back_where_the_target_moved_on_the_remote_alone(
     answers `conflict` with the hand item of C's commit, A's branch is put
     back at the remote's head, takes C's commit in, and holds each of A's
     commits once, counted by commit and by patch and never by a subject.
-    NOT PROVED: a strict expected failure that names the product's answer
-    (ORCH-2444). The builder's own assertions of its world stand in front
-    of the first failing assertion, which is the answer's state: the
-    failure is the product's answer and never the world's."""
+    PROVED since the cure of ORCH-2444 (co-final-product-486): the
+    put-back's proof reads its limit from the fetched target."""
     world = W.own_rebase(tmp_path, local_target_forward=False)
     team = world["team"]
     try:
         answer = world["answer"]
-        # the clause's first word: the delivery answers `conflict` -- the
-        # first failing assertion, the state of the product's answer
+        # the clause's first word: the delivery answers `conflict`
         assert answer.get("state") == "conflict", answer
         assert answer.get("ok") is True, answer
         assert "hand:" + world["c_commit"][:12] \
@@ -599,10 +589,9 @@ def test_the_put_back_in_the_control_world(tmp_path: Path):
     base, and the product puts the branch back and brings what arrived in
     (each of A's commits once, C's taken in, the hand commits holding
     C's alone). This holds the put-back where the clone's local target
-    holds the rebase's base; it does NOT prove the page's clause for a
-    team, where the target moves on the remote alone -- there the
-    delivery is refused with `drop` (ORCH-2444, the strict expected
-    failure beside this test)."""
+    holds the rebase's base; the page's clause for a team, where the
+    target moves on the remote alone, is proved by the test beside this
+    one since the cure of ORCH-2444."""
     world = W.own_rebase(tmp_path, local_target_forward=True)
     team = world["team"]
     try:

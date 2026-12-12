@@ -1,0 +1,32 @@
+[
+  {
+    "id": "co-final-product-486-r2-C1-1",
+    "origin": "co-final-product-486-r2, confirmation",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/co-final-product-486-r2.json",
+    "problem": "The pass's record falls short of (P6) in two places; the fixer's own record caused both. (1) (P6) asks the record to say the step owed by (P5). The record does not say it. That step: co-final-product-480 lays a strict expected failure naming ORCH-2444 in next/tests/team/test_proof_team_refs.py, for scenario 44's clause in the world where the target moved on the remote alone. Above this cure that test passes, so its strict mark reads red, and one small step of tests alone must take the mark out once this unit is moved onto the level that holds co-final-product-480. A search of the record for 480, test_proof_team_refs, expected failure, scenario 44 and owed finds nothing; the only hits for `strict` are `the strictest reading`. (2) The `where` of co-final-product-486-C1-2 says the figures stand `in the ev records of the temp root until the look returns`. That temp root, /tmp/co-final-product-486.8cEg1Z, was queued by the fixer and removed: U/.orch/removal-queue/co-final-product-486-r2-fix-temp-root.done reads `16:41:50 done: 52221 entries, 0.6 GiB`. The records survive only as copies in the kept folder U/.check/co-final-product-486-r2-fix/ev/. Nothing is lost.",
+    "proposed_resolution": "When the report is taken, the orchestrating session adds one sentence to the ORCH-2444 entry of rewrite/findings/outcomes/co-final-product-486-r2.json. The sentence says the step is owed: after this unit is moved onto the level that holds co-final-product-480, one step of tests alone takes the strict expected failure that names ORCH-2444 out of next/tests/team/test_proof_team_refs.py, because above this cure that test passes and its strict mark reads red. In the same file, the `where` of co-final-product-486-C1-2 names U/.check/co-final-product-486-r2-fix/ev/ alone and drops the removed temp root. No product line, test or table changes. Check: a search of the record finds test_proof_team_refs, and the path it names stands.",
+    "packages": ["M4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-486-r2-C1-2",
+    "origin": "co-final-product-486-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_team_delivery_branch.py; next/tests/unit/test_co_final_product_486_round.py",
+    "problem": "Some added cells assert less than (P3) rules. The fixer caused this. (1) (P3) asks (T2), test_team_delivery_branch.py::test_put_back_with_no_local_branch_of_the_target, for `the same assertions` as (T1). It leaves out (T1)'s last two: delivery[\"branch\"] == the target and delivery[\"base\"] == the rebase's base. So record_base's write in the world with no local branch of the target is not pinned there. (2) (P3) says each cell first asserts its own world by git: where the local target, the fetched target and the onto stand. The two (T4) cells, test_co_final_product_486_round.py::test_drop_when_the_fetched_target_holds_the_head and ::test_drop_when_the_fetched_target_holds_the_head_behind_a_repair, assert only the fetched target and never where the local target stands. Every answer the ruling bounds is still pinned: each cell is red on the base's lines (R1) or under its own row, as measured.",
+    "proposed_resolution": "Tests only, behind the cells that stand, with no product line changed. In test_put_back_with_no_local_branch_of_the_target, add `assert delivery[\"branch\"] == _TARGET` and `assert delivery[\"base\"] == base` after its hand-commits assertion. In both (T4) cells, add `assert _tip(world, f\"refs/heads/{_TARGET}\") == onto` before the answer. Break, in a scratch export: the landed row BR-put-back-records-story-branch, which records `branch` in place of `record_to` in record_base's call. The amended (T2) must then fail by its assertion, as (T1) does.",
+    "packages": ["M4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-486-r2-C1-3",
+    "origin": "co-final-product-486-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_486_round.py",
+    "problem": "The pass's two test files hold second definitions of the same helpers, which agree today. The fixer caused this. The round's own file defines _TARGET, _REMOTE, _probe, _tip and _record_rebase again, word for word as the pass adds them to next/tests/unit/test_team_delivery_branch.py. Its two (T5) cells, test_drop_in_the_finding_world_behind_a_repair and test_drop_with_no_local_target_behind_a_repair, also inline the bodies of the landed file's new _local_target_back and _local_target_gone instead of calling them. A later change to one copy leaves the other world laid differently.",
+    "proposed_resolution": "In next/tests/unit/test_co_final_product_486_round.py, import _TARGET, _REMOTE, _probe, _tip, _record_rebase, _local_target_back and _local_target_gone from tests.unit.test_team_delivery_branch, beside the landed builders it already imports. Delete its own copies. In the two (T5) cells, call _local_target_back(world, base) and _local_target_gone(world) in place of the inlined lines. No assertion changes. Check: the round's file passes as a line of its own, and rows R1 to R4 stay held through run_breaks.",
+    "packages": ["M4"],
+    "on_slice_path": false
+  }
+]

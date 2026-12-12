@@ -572,8 +572,16 @@ def _put_back_or_drop(git_at, root, cycle, story, branch, tree, has_tree,
 
     limit = ""
     try:
-        limit = gitrun.git(git_at, "merge-base", f"refs/heads/{target}", head).strip()
+        # 5.3: the limit is the merge base of the head and the fetched
+        # target, the remote's branch as this clone last fetched it. A
+        # merge base that is the head itself would examine nothing, so
+        # then the cherry runs with no limit; where the ref cannot be
+        # read, the cherry runs with no limit too (the strictest reading).
+        limit = gitrun.git(git_at, "merge-base",
+                           f"refs/remotes/{remote_name}/{target}", head).strip()
     except gitrun.GitError:
+        limit = ""
+    if limit == head:
         limit = ""
     argv = ["cherry", pushed, head] + ([limit] if limit else [])
     try:

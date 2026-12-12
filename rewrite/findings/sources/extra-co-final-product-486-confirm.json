@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-486-C1-1",
+    "origin": "co-final-product-486, confirmation",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/co-final-product-486.json",
+    "problem": "The measure's record gets one world of (n3)/(n4) wrong, and with it one open point of (n5). The record says: `no local target branch -> today limit='' and the no-limit cherry examines HEAD..head = empty (head is the worktree's HEAD at row 9), proven, put back; under both readings put back`. Of the open point `fetched target missing / record without onto` it says that `by the no-limit arithmetic an empty limit reads proven without examining anything, head==HEAD: flagged`. By the code, when `git merge-base refs/heads/<target> <head>` fails (branch.py lines 574-577), the argv is [\"cherry\", pushed, head], so the cherry examines P..head. By git's own answer, measured by the confirmer in a scratch repository (base; P = base+A1+A2; onto = base+T; head = A1',A2' rebased onto onto), `git cherry P head` prints `+ <T> - <A1'> - <A2'>`, the same as with the stale limit `base`; only the limit `onto` prints `- -`. So today a clone with no local branch of the target answers drop, the same refusal as the finding's world, and that cell moves to put back under both shapes. It lies inside the finding's world (the tool's own untaken rebase, a commit of C on the old head, a target that moved on the remote alone), and scenario 44's last sentence says put back, so it is not a stop. An empty limit is the strictest reading and refuses; it is not a permissive one.",
+    "proposed_resolution": "Before it rules the shape of ORCH-2444, the orchestrating session corrects two readings of the record. The row `no local target` is today drop, and it moves to put back under the fetched target and under the onto. The open point `fetched target missing / record without onto` is a fallback to the no-limit cherry, which answers drop in the finding's world. The build pass counts the no-local-target cell among the cells that move in its bound. It holds that cell in a test of its own in next/tests/unit/test_team_delivery_branch.py: the arrangement of _own_rebase_world, with the clone holding no local branch of the target at the proof, answers put_back after the cure and drop with the local read restored, as the break of its row. Where the chosen ref or onto is absent, it keeps the no-limit cherry as the fallback and never puts back without the proof.",
+    "packages": ["M4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-486-C1-2",
+    "origin": "co-final-product-486, confirmation",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/co-final-product-486.json",
+    "problem": "The measure's record names its evidence and tools as kept: `census records (v1 census-a.census/, v2 census-b.census/) and play records (play-m2.play/*.json) under /tmp/co-final-product-486.3LZxSnH/ev/, kept with the round's tools there (line486.sh, probe_census.py, test_zz_c486_m2_own_rebase.py)`. Its `where` repeats this. That temp root was written to the removal queue by the fixer itself: /Users/jmagady/dev2/vsdd-factory-units/.orch/removal-queue/co-final-product-486-measure-temp-root.done reads `/tmp/co-final-product-486.3LZxSnH`, `13:56:37 done: 22745 entries, 0.5 GiB`. It was gone before the confirmation, so the field-for-field baseline of (n7), against which the build pass is to hold its bound, no longer stands anywhere. A file of the fixer's run also stands outside its root, /tmp/co-final-product-486.root.txt, and the record does not name it.",
+    "proposed_resolution": "The `where` of the record is read as history. The build pass lays the (n7) baseline again on its own base before it writes a line, with the tools the confirmer used. First, a recorder of readings alone at the entry of _put_back_or_drop and before the limit's line, which runs git by subprocess and never through gitrun, over tests/unit/test_team_delivery_branch.py, test_team_delivery_deliver.py, test_team_delivery_survey.py and test_delivery_pr_update.py; at the confirmation that run gave 95 passed, seven entries and two cells at the limit. Second, the kept play's cells remote-alone, control and remedy-run, which gave 3 passed. Their records are kept in a folder that the pass names and does not queue for removal before the round's look. The orchestrating session decides what becomes of /tmp/co-final-product-486.root.txt.",
+    "packages": ["M4"],
+    "on_slice_path": false
+  }
+]

@@ -1,0 +1,46 @@
+[
+ {
+  "id": "R1-local-read-restored",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py",
+  "old": "    limit = \"\"\n    try:\n        # 5.3: the limit is the merge base of the head and the fetched\n        # target, the remote's branch as this clone last fetched it. A\n        # merge base that is the head itself would examine nothing, so\n        # then the cherry runs with no limit; where the ref cannot be\n        # read, the cherry runs with no limit too (the strictest reading).\n        limit = gitrun.git(git_at, \"merge-base\",\n                           f\"refs/remotes/{remote_name}/{target}\", head).strip()\n    except gitrun.GitError:\n        limit = \"\"\n    if limit == head:\n        limit = \"\"\n",
+  "new": "    limit = \"\"\n    try:\n        limit = gitrun.git(git_at, \"merge-base\", f\"refs/heads/{target}\", head).strip()\n    except gitrun.GitError:\n        limit = \"\"\n",
+  "tests": [
+   "tests/unit/test_team_delivery_branch.py::test_put_back_when_the_target_moved_on_the_remote_alone",
+   "tests/unit/test_team_delivery_branch.py::test_put_back_with_no_local_branch_of_the_target",
+   "tests/unit/test_co_final_product_486_round.py::test_drop_when_the_local_target_holds_the_head_behind_a_repair",
+   "tests/team/test_proof_team_refs.py::test_the_put_back_where_the_target_moved_on_the_remote_alone"
+  ],
+  "why": "ORCH-2444: the proof's limit is the merge base of the head and the fetched target; restoring the clone's local read refuses the finding's world and puts a branch back that a commit made upon the rebase would lose"
+ },
+ {
+  "id": "R2-head-taken-as-the-limit",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py",
+  "old": "    if limit == head:\n        limit = \"\"\n",
+  "new": "    if False and limit == head:\n        limit = \"\"\n",
+  "tests": [
+   "tests/unit/test_co_final_product_486_round.py::test_drop_when_the_fetched_target_holds_the_head_behind_a_repair"
+  ],
+  "why": "ORCH-2444: a merge base that is the head itself examines nothing and proves no put-back; taking the head as a limit hides the commit made upon the rebase"
+ },
+ {
+  "id": "R3-local-target-second-choice",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py",
+  "old": "    except gitrun.GitError:\n        limit = \"\"\n",
+  "new": "    except gitrun.GitError:\n        limit = gitrun.git(git_at, \"merge-base\", f\"refs/heads/{target}\",\n                           head).strip()\n",
+  "tests": [
+   "tests/unit/test_team_delivery_branch.py::test_drop_with_the_fetched_target_unreadable_local_target_at_the_onto"
+  ],
+  "why": "ORCH-2444: where the fetched target cannot be read the fallback is the cherry with no limit; a second choice of the local target would put a branch back the strictest reading refuses"
+ },
+ {
+  "id": "R4-marks-unread",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py",
+  "old": "    proven = all(not line.strip() or line.startswith(\"-\") for line in marks)\n",
+  "new": "    proven = True\n",
+  "tests": [
+   "tests/unit/test_co_final_product_486_round.py::test_drop_in_the_finding_world_behind_a_repair",
+   "tests/unit/test_co_final_product_486_round.py::test_drop_with_no_local_target_behind_a_repair"
+  ],
+  "why": "ORCH-2444: the put-back is proven only while every cherry line the worlds that move print begins with '-'; ignoring the marks drops a commit made upon the rebase"
+ }
+]

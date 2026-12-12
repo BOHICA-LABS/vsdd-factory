@@ -1573,3 +1573,153 @@ def test_through_a_delivery_push_arrived(world):
     finally:
         remote_mod.fetch = saved
     assert got == (remote.ACCEPTED, ours), got
+
+
+# ------------------------------------------------------------------------
+# The second pass of co-final-product-486 (ORCH-2444): the put-back's proof
+# reads its limit from the fetched target, the remote's branch as this clone
+# last fetched it. The cells stand on the landed builders, by the forms the
+# landed cells use; each asserts its own world by git before the answer.
+
+_TARGET = "develop"
+_REMOTE = "up"
+
+
+def _probe(world, *args: str):
+    """(code, stdout) of a git command in the project checkout: for the
+    probes that may fail (a ref that does not resolve)."""
+    done = subprocess.run(["git", *args], cwd=str(world.root),
+                          capture_output=True, text=True)
+    return done.returncode, done.stdout.strip()
+
+
+def _tip(world, ref: str) -> str:
+    code, out = _probe(world, "rev-parse", "-q", "--verify", ref)
+    return out if code == 0 else ""
+
+
+def _record_rebase(world, pushed: str, rebased: str, base: str, onto: str) -> None:
+    closure_update(world.root, world.cycle, "story", world.story,
+                   lambda record: record.setdefault("delivery", {})
+                   .update({"rebased": {"from": pushed, "to": rebased,
+                                        "base": base, "onto": onto}}))
+
+
+def _local_target_back(world, base: str) -> None:
+    """The finding's world: the clone's local target put back at the old
+    base behind the push of the target (the target moved on the remote
+    alone). The project checkout stands on the target."""
+    code, on = _probe(world, "symbolic-ref", "-q", "HEAD")
+    if code == 0 and on == f"refs/heads/{_TARGET}":
+        _probe(world, "reset", "-q", "--hard", base)
+    else:
+        _probe(world, "update-ref", f"refs/heads/{_TARGET}", base)
+
+
+def _local_target_gone(world) -> None:
+    """No local branch of the target: the checkout detached, the branch's
+    ref taken away."""
+    code, on = _probe(world, "symbolic-ref", "-q", "HEAD")
+    if code == 0 and on == f"refs/heads/{_TARGET}":
+        _probe(world, "checkout", "-q", "--detach")
+    _probe(world, "update-ref", "-d", f"refs/heads/{_TARGET}")
+
+
+def test_put_back_when_the_target_moved_on_the_remote_alone(world):
+    """ORCH-2444 (T1): the target moved on the remote alone and the clone's
+    local target stayed at the old base behind the tool's own rebase. The
+    proof's limit reads the fetched target: the branch is put back at the
+    pushed head, the teammate's commit is taken in under its own id, and
+    each of the holder's commits stands once."""
+    base = world.head
+    pushed, rebased, onto = _own_rebase_world(world, base)
+    _record_rebase(world, pushed, rebased, base, onto)
+    teammate = _teammate_commit(world, [pushed])
+    _local_target_back(world, base)
+    # the cell's own world, by git
+    assert _tip(world, f"refs/heads/{_TARGET}") == base
+    assert _tip(world, f"refs/remotes/{_REMOTE}/{_TARGET}") == onto
+    answer = _bring(world, fetched=_remote_head(world))
+    assert answer.state == "put_back", answer.detail
+    heads = _git(world, "rev-list", f"refs/heads/story/{STORY}").splitlines()
+    assert heads.count(pushed) == 1, heads
+    assert heads.count(rebased) == 0, heads
+    assert heads.count(teammate) == 1, heads
+    assert _branch_head(world) == _remote_head(world)
+    delivery = fx.closure_of(world.root, world.story)["delivery"]
+    assert "rebased" not in delivery, delivery
+    assert [one["commit"] for one in delivery["hand_commits"]] == [teammate], delivery
+    assert delivery["branch"] == _TARGET, delivery
+    assert delivery["base"] == base, delivery
+
+
+def test_put_back_with_no_local_branch_of_the_target(world):
+    """ORCH-2444, co-final-product-486-C1-1 (T2): the world where the clone
+    holds no local branch of the target at all: the put-back still reads the
+    fetched target and answers as it answers in (T1)."""
+    base = world.head
+    pushed, rebased, onto = _own_rebase_world(world, base)
+    _record_rebase(world, pushed, rebased, base, onto)
+    teammate = _teammate_commit(world, [pushed])
+    _local_target_gone(world)
+    assert _tip(world, f"refs/heads/{_TARGET}") == ""
+    assert _tip(world, f"refs/remotes/{_REMOTE}/{_TARGET}") == onto
+    answer = _bring(world, fetched=_remote_head(world))
+    assert answer.state == "put_back", answer.detail
+    heads = _git(world, "rev-list", f"refs/heads/story/{STORY}").splitlines()
+    assert heads.count(pushed) == 1, heads
+    assert heads.count(rebased) == 0, heads
+    assert heads.count(teammate) == 1, heads
+    assert _branch_head(world) == _remote_head(world)
+    delivery = fx.closure_of(world.root, world.story)["delivery"]
+    assert "rebased" not in delivery, delivery
+    assert [one["commit"] for one in delivery["hand_commits"]] == [teammate], delivery
+    assert delivery["branch"] == _TARGET, delivery
+    assert delivery["base"] == base, delivery
+
+
+def test_drop_with_the_fetched_target_unreadable_local_target_at_the_onto(world):
+    """ORCH-2444 (T3): the fetched target's ref cannot be read (the merge
+    base raises) while the local target stands at the onto: the cherry runs
+    with no limit and refuses, where the base's local read put back."""
+    base = world.head
+    pushed, rebased, onto = _own_rebase_world(world, base)
+    _record_rebase(world, pushed, rebased, base, onto)
+    _teammate_commit(world, [pushed])
+    _probe(world, "fetch", "-q", _REMOTE)
+    _probe(world, "update-ref", "-d", f"refs/remotes/{_REMOTE}/{_TARGET}")
+    assert _tip(world, f"refs/heads/{_TARGET}") == onto
+    assert _tip(world, f"refs/remotes/{_REMOTE}/{_TARGET}") == ""
+    answer = branch.bring_in(world.root, world.cycle, world.story,
+                             remote=_REMOTE, fetched=_remote_head(world),
+                             target=_TARGET)
+    assert answer.state == "drop", answer.detail
+    assert _branch_head(world) == rebased
+    assert _hand_commits(world) == []
+    delivery = fx.closure_of(world.root, world.story)["delivery"]
+    assert "rebased" in delivery
+    assert _pushed_of(world) == pushed
+
+
+def test_drop_with_the_fetched_target_unreadable_local_target_at_the_old_base(world):
+    """ORCH-2444 (T3): the fetched target's ref cannot be read while the
+    local target stayed at the old base: the cherry with no limit examines
+    the target's own commit and refuses, as it refused on the base."""
+    base = world.head
+    pushed, rebased, onto = _own_rebase_world(world, base)
+    _record_rebase(world, pushed, rebased, base, onto)
+    _teammate_commit(world, [pushed])
+    _probe(world, "fetch", "-q", _REMOTE)
+    _probe(world, "update-ref", "-d", f"refs/remotes/{_REMOTE}/{_TARGET}")
+    _local_target_back(world, base)
+    assert _tip(world, f"refs/heads/{_TARGET}") == base
+    assert _tip(world, f"refs/remotes/{_REMOTE}/{_TARGET}") == ""
+    answer = branch.bring_in(world.root, world.cycle, world.story,
+                             remote=_REMOTE, fetched=_remote_head(world),
+                             target=_TARGET)
+    assert answer.state == "drop", answer.detail
+    assert _branch_head(world) == rebased
+    assert _hand_commits(world) == []
+    delivery = fx.closure_of(world.root, world.story)["delivery"]
+    assert "rebased" in delivery
+    assert _pushed_of(world) == pushed
