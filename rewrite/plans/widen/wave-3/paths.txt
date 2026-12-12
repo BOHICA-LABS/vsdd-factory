@@ -11461,3 +11461,11 @@ co-final-product-500  hunk next/tests/unit/test_fix_hosted_17.py
 co-final-product-500  hunk next/tests/unit/fix_hosted_17_breaks.json
 co-final-product-500  hunk next/tests/unit/fix_ci_unit_8_split_breaks.json
 co-final-product-500  hunk rewrite/spec/packaging/ci.md
+
+# The round co-final-spec-45 (2026-12-12; a last round of the close-out, cut from the stack's top): sentences of rewrite/spec that say what 1.0 is: the read walls' named limits, the latency bound said once, and what the riders of this hour give; no product line and no test.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-spec-45  own  rewrite/findings/outcomes/co-final-spec-45*.json
+co-final-spec-45  hunk rewrite/spec/commands/status.md
+co-final-spec-45  hunk rewrite/spec/commands/cycle-close.md
+co-final-spec-45  hunk rewrite/spec/commands/gate-release.md
+co-final-spec-45  hunk rewrite/spec/topics/verify-fix-rounds.md

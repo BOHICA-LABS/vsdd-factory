@@ -31429,5 +31429,44 @@
   "where": "rewrite/spec/commands/gate-release.md (lines 139 to 143 on the joined tree 63639873db1a9ec3a95b909e2810451732e2ec5a; 14,879 bytes) and rewrite/spec/topics/verify-fix-rounds.md (lines 92 to 95; 7,632 bytes): the paragraph `where the frame's decision blocked.feature stands, or at the frame's own gap spec-gap.feature, the person's descope with the next feature survey takes the stories out by the one rule`, the base's own, kept byte for byte by the fourth pass of co-final-product-492",
   "problem": "THE TWO PAGES' PARAGRAPH ON THE PERSON'S DESCOPE NAMES NO ROUTE, AND ON A HOTFIX CYCLE WHOSE ROUTE WAS DERIVED AGAIN TO STANDARD IT SAYS MORE THAN THE PRODUCT DOES. Since co-final-product-492 the product's lines say that way only where the cycle's route is trivial, bugfix or hotfix, the routes on which the feature survey builds the story's unit and reads the frame's descope, and each page says so in the one new sentence just before the paragraph; the paragraph itself still reads as if the descope with the next feature survey took the stories out on every route. On a cycle of the hotfix kind whose route is standard the descope answers and the next survey takes nothing out (read by two looks and played by the pass's preparing agent and the third look). No line of the product is untrue; a reader of the page alone is told more than holds.",
   "proposed_resolution": "WORDS ALONE, ON THE TWO PAGES, BY THE NEXT SPEC CALL, ONCE co-final-product-492 IS STACKED: the paragraph says the route as the new sentence before it does (on the routes trivial, bugfix and hotfix), or points to that sentence; inside the pages' caps (16,384 bytes a file, 400 characters a line); spec_lint at 0 problems. No line of the product moves. The rider: U/.orch/leftovers/, under this id."
+ },
+ {
+  "id": "ORCH-2549",
+  "origin": "the one independent look at the levelled mark of co-final-product-499 on 2026-12-12 (U/.check/co-final-product-499-r2-look/verdict.txt, the paragraphs O1 to O3: read on the tree, not played; each stands on the unit's base byte for byte and is no part of the three reads the ruling named)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "S2",
+   "M2"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py::_theirs_claim_releasable (lines 1306 to 1320 on the levelled mark of co-final-product-499) with its use in the carried loop of the combine road (lines 1603 to 1621), and next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py::_claim_at (lines 576 to 586)",
+  "problem": "A FULL SYNC READS A FAILED READ OF A FETCHED CLAIM AS `THE FETCHED TREE HAS NO SUCH CLAIM` AND COULD PUBLISH THE REMOVAL OF ANOTHER CLONE'S CLAIM. Read by the look, not played. ::_theirs_claim_releasable reads the fetched claim through ::_claim_at, which asks git with the check off and answers None for every failure (a timeout, no git, a failed child); None is taken as absent, so a claim file among the plan's removals stays a removal and the build removes it over the fetched tree. Duty (c) of a full sync removes a claim this clone holds in its mount whose run is releasable; where the fetched tree holds another clone's take-over of that claim and the read of it fails, the combine would publish the removal of the other clone's claim. With the read answering, ::releasable answers nothing for another clone's claim and the path is taken from the fetched tree. It is the same unchecked reading as ORCH-2518, in the half of the sync the round of ORCH-2517 to ORCH-2519 carried unchanged. Whether the decision step can put such a path among the removals on other roads the look did not follow. Graded as ORCH-2518 is: a read of git that fails in the middle of a sync, on a team's road.",
+  "proposed_resolution": "RULED BY THE ORCHESTRATING SESSION ON 2026-12-12, the owner's to overturn: after 1.0, and a condition for team use beside ORCH-2467 and ORCH-2537: before team use is offered, one structural round reads every call of git in the sync and its helpers and holds each to the one rule of the ruling on ORCH-2517 to ORCH-2519 (where git fails instead of answering, the failure rises, the sync answers `failed`, and nothing is merged, set aside, removed or pushed), with a kept cell for each read. Nothing is built for it in 1.0: team use is withheld in 1.0 while next/tests/team/PASSED does not stand, and the row of the cut names this finding."
+ },
+ {
+  "id": "ORCH-2550",
+  "origin": "the one independent look at the levelled mark of co-final-product-499 on 2026-12-12 (U/.check/co-final-product-499-r2-look/verdict.txt, the paragraphs O1 to O3: read on the tree, not played; each stands on the unit's base byte for byte and is no part of the three reads the ruling named)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "S2",
+   "M2"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py::_write_aside_files (lines 1850 to 1869 on the levelled mark of co-final-product-499; the read at line 1862)",
+  "problem": "WHERE THE READ OF THIS CLONE'S VERSION FAILS, THE KEPT COPY IS WRITTEN EMPTY, THE ENTRY NAMES IT AS KEPT, AND THE SYNC ANSWERS OK. Read by the look, not played. ::_write_aside_files asks git for this clone's version of a set-aside path; a failure of git (a timeout, no git, a failed child) writes the kept copy with no bytes, and the entry names that copy without the word `removed`. For a set-aside modification the kept copy then holds none of this clone's version while the answer says it was kept. Nothing is published under the other clone's claim (the remote's version stands) and this clone's version stays in the mount's history at its own head, so nothing is lost; a person who opens the kept copy is misled. An OSError at the same place is not caught and answers `failed`.",
+  "proposed_resolution": "RULED BY THE ORCHESTRATING SESSION ON 2026-12-12, the owner's to overturn: after 1.0, and a condition for team use beside ORCH-2467 and ORCH-2537: before team use is offered, one structural round reads every call of git in the sync and its helpers and holds each to the one rule of the ruling on ORCH-2517 to ORCH-2519 (where git fails instead of answering, the failure rises, the sync answers `failed`, and nothing is merged, set aside, removed or pushed), with a kept cell for each read. Nothing is built for it in 1.0: team use is withheld in 1.0 while next/tests/team/PASSED does not stand, and the row of the cut names this finding."
+ },
+ {
+  "id": "ORCH-2551",
+  "origin": "the one independent look at the levelled mark of co-final-product-499 on 2026-12-12 (U/.check/co-final-product-499-r2-look/verdict.txt, the paragraphs O1 to O3: read on the tree, not played; each stands on the unit's base byte for byte and is no part of the three reads the ruling named)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "S2",
+   "M2"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py::_claims_span (lines 533 to 573 on the levelled mark of co-final-product-499)",
+  "problem": "THE REPORT OF LOST CLAIMS DROPS OR BLANKS A LOSS WHERE ITS READS OF GIT FAIL. Read by the look, not played. In ::_claims_span the read of what changed between the base and the fetched head answers an empty list where git fails, so duty (a) reports no loss; and where its read of the fetched claim fails, a loss is recorded with an empty holder in the flush row. Reports alone: nothing is published and no claim is written or removed. The first half is already said by the round's own point (P3).",
+  "proposed_resolution": "RULED BY THE ORCHESTRATING SESSION ON 2026-12-12, the owner's to overturn: after 1.0, and a condition for team use beside ORCH-2467 and ORCH-2537: before team use is offered, one structural round reads every call of git in the sync and its helpers and holds each to the one rule of the ruling on ORCH-2517 to ORCH-2519 (where git fails instead of answering, the failure rises, the sync answers `failed`, and nothing is merged, set aside, removed or pushed), with a kept cell for each read. Nothing is built for it in 1.0: team use is withheld in 1.0 while next/tests/team/PASSED does not stand, and the row of the cut names this finding."
  }
 ]
