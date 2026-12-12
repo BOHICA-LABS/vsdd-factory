@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-488-r2-C1-1",
+    "origin": "co-final-product-488-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py (::_fetched_loss and the said-once reading in ::_claim_in_flight); next/tests/unit/test_team_claims_hold.py",
+    "problem": "Four conditions the cure added fail no test when broken. The confirmer broke each one in a scratch export of refs/widen/co-final-product-488/last (7f2c077e) and ran the whole hold file through the queue: 29 passed every time. (1) In ::_fetched_loss, `if isinstance(record, dict) and not record.get(\"unreadable\"):` changed to `if isinstance(record, dict):`. No test lays a fetched claim that stands but names no holder or does not read, so the ruling's second case has no test: such a story is left untaken, said under `lost` with holder \"\" and kept. (2) In ::_claim_in_flight, the said-once reading changed to read the flush row alone: `said = [e for e in (*row.get(\"lost\", ()),)`. The `*plan.lost` half is redundant in every world the pass lays, because duty (a) of ::local writes its entries into the flush row through ::_record_lost before the step reads the row. (3) In ::_fetched_loss, the `if not theirs: return None` guard removed. It cannot be reached, because ::local returns before every duty when `theirs` is empty. (4) In ::_fetched_loss, the except branch's `return None` changed to `raise`. When git or ::rel cannot answer, the step goes the base's way and reads the mount; no test reaches that. The ruling (N2) of co-final-product-488-r2 bars the worlds (1) and (2) need in this pass: a fetched claim that does not read or names no holder, and a takeover between a clone's first and second sync.",
+    "proposed_resolution": "In the tests step the orchestrating session names (not this pass, by (N2)), in next/tests/unit/test_team_claims_hold.py on the landed _pair builder: (1) one cell in U-switch's order where the first clone's claim on the bare is rewritten by a commit on the bare's state branch to name no holder, and one where it does not parse. Assert that the second clone's sync leaves the bare's file as it stood, lists story.<id> under `lost` with holder \"\", and keeps the entry in the flush row so status names claim_lost. The break that drops `and not record.get(\"unreadable\")` must turn it red. (2) Either drop `*plan.lost` from the said-once reading in ::_claim_in_flight, since the row half covers duty (a), or hold it with a cell of a takeover between the second clone's first and second sync, asserting the loss is listed once in that answer. (3) Drop the `if not theirs` guard of ::_fetched_loss, or give it a comment naming ::local's early return. (4) Either add a cell where git cannot answer the rev-parse (a failing git stand-in on the clone's PATH) and assert the base's behaviour, or say in ::_fetched_loss's docstring that a git that cannot answer leaves the mount's reading to decide, as on the base.",
+    "packages": ["M2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-488-r2-C1-2",
+    "origin": "co-final-product-488-r2, confirmation",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/co-final-product-488-r2.json (ORCH-2451's what_was_done; ORCH-2448's what_was_done)",
+    "problem": "The pass's record says T4 (::test_the_loss_is_said_once_and_the_free_story_still_claimed) is red on the measure's export \"by its nothing-again and kept-entry assertions\" (ORCH-2451). ORCH-2448 says T2 and T4 are red there \"by assertions on the joining answer and the kept entry\". The replay disagrees. The confirmer put the measure's claims_sync.py (f8433727, the base's product) into a scratch export of the mark and ran the hold file through the queue: 3 failed, 26 passed. T4 failed at its first assertion on the joining sync's own answer, `assert lost, joined` (AssertionError: {'aside': [], ...} / assert []). The loss is not said at all on the measure's mark, so no nothing-again or kept-entry assertion is reached. T1 failed by its holder assertion and T2 by `assert lost, joined`, as the ruling says.",
+    "proposed_resolution": "The report's levelling mark corrects the record's sentence to what was measured: on the measure's export T4 is red by its assertion on the joining sync's `lost` (`assert lost, joined`), and its said-once and kept-entry assertions are held by row R4 and by the confirmer's break of the said-once `continue`. No earlier record is edited.",
+    "packages": ["M2"],
+    "on_slice_path": false
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "id": "co-final-product-488-r3-C1-1",
+    "origin": "co-final-product-488-r3, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py::_fetched_loss (the clause `except OSError: return \"cannot tell\"`); next/tests/unit/test_team_claims_hold.py",
+    "problem": "No test fails for one part of ORCH-2451's cure. The ruling's (P1) case (1) names an OSError of the runner, beside a GitError, as `cannot tell`. The cure builds that as its own except clause, and nothing reaches it: the fault cells lay GitError 124 (fault (i)) and GitError 128 (fault (ii)) and never an OSError. The confirmer's break O1 put the clause back to the answer an absent claim gets (`except OSError:\\n        return None\\n`), and every test still passed: 11 of 11 in-flight cells, and 148 of 148 over the four landed claim files plus tests/team/test_proof_team_setups.py::test_s17_joining. On that break the step would go the mount's road again on such a fault and lay this clone's claim over another clone's. The road is the fault's only, and git() raises OSError only for a spawn error that is not FileNotFoundError (PermissionError, NotADirectoryError for the cwd, EAGAIN). The fixer could not lay this fault without a stop, because (N2) of the ruling admits faults (i) to (iv) alone. The fix itself caused nothing here: the branch is right by reading and has no test.",
+    "proposed_resolution": "The orchestrating session admits a fault (v) on the same call as (i), laid the same way: `claims_sync.git` raises OSError (for example PermissionError(13, 'Permission denied')) for the one `rev-parse` whose last word is `<theirs>:<the claim's path>`, through monkeypatch.context(), and answers every other call as the product does. Then add one cell, test_a_sync_whose_git_cannot_start_takes_nothing, in the switch's order of (F1), behind the standing tests of next/tests/unit/test_team_claims_hold.py, holding the shared assertions of ::_takes_nothing_then_says_the_loss. Add a row R10 to next/tests/unit/co_final_product_488_breaks.json: old `    except OSError:\\n        return \"cannot tell\"  # the step cannot tell\\n`, new `    except OSError:\\n        return None\\n`. The row turns the cell red by its assertion on the claim's holder.",
+    "packages": ["M2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-488-r3-C1-2",
+    "origin": "co-final-product-488-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_team_claims_hold.py::_begun_first_answer, ::test_a_begun_reading_that_cannot_answer_takes_nothing, ::test_a_begun_reading_answered_false_once_stages_nothing",
+    "problem": "An assertion that can never fail, added by this pass. ::_begun_first_answer appends to `asks` only under `if not asks and ...`, so `asks` holds at most one entry. The assertion `assert len(asks) == 1, \"the begun reading was asked twice in the sync\"` in F3 and F5 therefore holds whatever the step does. The confirmer's break O7 added a second ask of ::begun in the cannot-tell branch of ::_claim_in_flight: F3 stayed green, 11 of 11, and 148 of 148 over the wider set. A second ask that changes the outcome is still caught by the holder assertions (rows R6 and R9, and the confirmer's O8). Only the message's claim, that the reading is asked once, is unheld.",
+    "proposed_resolution": "In ::_begun_first_answer, append to `asks` on every ask of `story` in CYCLE by `whose`, and give `answer` at the first of them alone (`first = not asks; asks.append(subject); return answer if first else real(root, cycle, subject)`). Keep `assert len(asks) == 1` in F3 and F5. Add a row to next/tests/unit/co_final_product_488_breaks.json with O7's text: old `                owed = True\\n                continue\\n            if loss == \"not begun here\":\\n`, new `                begun(root, cycle, story)\\n                owed = True\\n                continue\\n            if loss == \"not begun here\":\\n`. The row turns F3 red by that assertion.",
+    "packages": ["M2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-488-r3-C1-3",
+    "origin": "co-final-product-488-r3, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py::_claim_in_flight (the `not begun here` branch going on to the mount's reading; the mount's `elsewhere` listing)",
+    "problem": "One clause of the ruling (P1) has no test. Where the begun reading answers false, the story must go on to the mount's reading as on the levelled mark: \"a story the mount's claim gives another clone is listed as today\". The confirmer's break O6 made the `not begun here` branch `continue` and skip the mount's reading, and no test failed: 11 of 11, and 148 of 148 over the four landed claim files plus s17_joining. The cause is older than this pass. The mount's `elsewhere` listing (the entry with holder `another clone`) has no test on the levelled mark either: break P1 there, the listing taken out, left 143 of 143 green over the same set. So the new branch's road onward is observable only through a branch that no test reaches. The world is reachable: for example, the sync behind a cannot-tell sync, whose mount already holds the other clone's claim. This pass's fix did not cause it.",
+    "proposed_resolution": "Pick one of two. (a) Add a cell on the hold file's landed builders: the second clone's mount already holds the first clone's claim of a story that is not begun here, the begun reading answers False (fault (iv)) at the sync behind a cannot-tell sync, and the cell asserts that sync's `lost` entry for the story, holder `another clone`, not kept in the flush row. Add a row that takes the `elsewhere` listing out of ::_claim_in_flight (old `                plan.lost.append({\\n                    \"scope\": f\"story.{story}\", \"cycle\": cycle,\\n                    \"commit\": \"\", \"by\": \"\", \"holder\": \"another clone\", \"at\": \"\",\\n                })\\n                continue\\n`, new `                continue\\n`), which turns the cell red. The world and the fault's timing need the orchestrating session's word under (N2). (b) The orchestrating session rules that such a listing for a story not begun here is no loss, and the spec and the branch are narrowed to match.",
+    "packages": ["M2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-488-r3-C1-4",
+    "origin": "co-final-product-488-r3, confirmation",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/co-final-product-488-r3.json",
+    "problem": "The pass's record says two things its own run did not measure. (1) It says \"the Python 3.11 leg is left - this worker holds no 3.11 interpreter and none was downloaded\". In fact `uv python list --only-installed` lists cpython-3.11.17 (installed 2026-12-03). The confirmer ran the hold file under it in an export of the last mark: 34 passed, the same as under 3.15.0rc3. (2) It gives the nine kept cells and plays as \"the preparation's measure\", which (N3) asked the fixer to measure on its own mark. The confirmer measured them on exports of 62514bd2 and 4117d6ca: 590, 477, 699, 493 and 641 levelled fields of the five plays and 141, 147, 124 and 164 of the four unit cells, 0 differ. So the figure stands, though the record does not say who measured it.",
+    "proposed_resolution": "Edit no earlier record (the notes forbid it). The report's taker carries the confirmer's figures into its report: the 3.11 leg held (34 passed under 3.11.17 and under 3.15.0rc3), and the nine kept cells and plays equal on the last mark (0 of 2,900 plays fields and 0 of 576 unit-cell fields differ). Evidence: /Users/jmagady/dev2/vsdd-factory-units/.check/co-final-product-488-r3-confirm/ (leg-3.11.out, leg-3.15.out, compare-since-and-last.txt).",
+    "packages": ["M2"],
+    "on_slice_path": false
+  }
+]

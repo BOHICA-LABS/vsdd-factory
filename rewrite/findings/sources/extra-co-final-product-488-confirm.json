@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-488-C1-1",
+    "origin": "co-final-product-488, confirmation",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/co-final-product-488.json (the `where` of both entries)",
+    "problem": "NOT A PRODUCT DEFECT: a defect of the round's record, made in this pass. Both entries of the fixer's outcome record name /tmp/co-final-product-488.EJWOG4A as the place the measure is kept: the play file export/next/tests/team/test_zz488_round_plays.py, the recorder plays/recsite/sitecustomize.py, the evidence plays/ev/*.jsonl and plays/rec/rec-log.jsonl, and logs/pytest-baseline.txt. That is the baseline that (x7) of the notes keeps for the build pass, which must show from it that only the two plays' cells moved. The folder does not exist. /Users/jmagady/dev2/vsdd-factory-units/.orch/removal-queue/co-final-product-488-measure-tools.done reads '/tmp/co-final-product-488.EJWOG4A' and '13:51:50 done: 22597 entries, 0.5 GiB, 7 s', sixteen seconds after the mark f8433727 (13:51:34). The recorder's readings, which only the measure made (mount_has_claim, theirs_has_claim, the stage and take lists at each claim step), can no longer be checked by anyone. The confirmer replayed the plain plays from the kept U/.check/co-final-product-479-report/tools/test_zz_report_479_plays.py, and they agree with the record field for field; it could not replay the recorder. The cause reading agrees with the code: claims_sync.py lines 728-742 and sync.py lines 1479/1500/1508 and 1590-1608.",
+    "proposed_resolution": "The orchestrating session reads the `where` of rewrite/findings/outcomes/co-final-product-488.json as history: what stands of the measure is its text, the kept play file under U/.check/co-final-product-479-report/tools/, and the confirmer's replay in rewrite/findings/outcomes/co-final-product-488-confirm.json. The build pass of the cure, before its first line, copies that play file into its own export again and plays its two s17 plays through the queue as its baseline (about 35 s). It also runs its pytest line on the base as the bound (1875 passed, 13 skipped, measured twice on 7157edef). Where its brief needs the recorder's figures, the brief asks for them again. A later measure pass keeps the evidence it names in a folder outside the removal queue, such as U/.check/<round>-measure/.",
+    "packages": ["M2"],
+    "on_slice_path": false
+  }
+]

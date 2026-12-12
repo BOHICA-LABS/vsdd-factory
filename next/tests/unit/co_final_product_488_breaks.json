@@ -1,0 +1,126 @@
+[
+  {
+    "id": "R1-fetched-tree-read-taken-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py",
+    "old": "            loss = _fetched_loss(root, plan, cycle, story)\n",
+    "new": "            loss = None\n",
+    "tests": [
+      "tests/unit/test_team_claims_hold.py::test_a_switched_clone_leaves_a_claimed_story_with_its_holder",
+      "tests/unit/test_team_claims_hold.py::test_a_joined_clone_is_told_behind_its_join_and_keeps_the_loss"
+    ],
+    "why": "the claim step that reads only the mount takes a story the fetched head already holds for another clone, and the loss is said by nobody's sync (the cure of ORCH-2451 with ORCH-2448, the read of the fetched tree)"
+  },
+  {
+    "id": "R2-loss-recording-taken-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py",
+    "old": "                if not said:\n                    plan.lost.append(loss)\n                    _record_lost(root, loss)\n",
+    "new": "                if not said:\n                    plan.lost.append(loss)\n",
+    "tests": [
+      "tests/unit/test_team_claims_hold.py::test_a_switched_clone_leaves_a_claimed_story_with_its_holder",
+      "tests/unit/test_team_claims_hold.py::test_a_joined_clone_is_told_behind_its_join_and_keeps_the_loss"
+    ],
+    "why": "a loss said in the sync's own answer but never given to the flush row leaves no lasting word: the status names no claim_lost from that sync on (the cure's keeping through ::_record_lost)"
+  },
+  {
+    "id": "R3-begun-here-condition-taken-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py",
+    "old": "    if not ask:\n        return \"not begun here\"  # a story not begun here goes the base's road\n",
+    "new": "    if not True:\n        return \"not begun here\"  # a story not begun here goes the base's road\n",
+    "tests": [
+      "tests/unit/test_team_claims_hold.py::test_a_story_not_begun_here_goes_the_bases_road"
+    ],
+    "why": "the fetched reading taken for every admitted story saddles a clone that joined a team at work with a loss and a claim_lost line for a story it never began (the cure's gate on ::begun)"
+  },
+  {
+    "id": "R4-said-once-reading-taken-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py",
+    "old": "                said = [e for e in (*plan.lost, *row.get(\"lost\", ()))\n                        if e.get(\"scope\") == loss[\"scope\"]\n                        and e.get(\"cycle\") == loss[\"cycle\"]]\n",
+    "new": "                said = []\n",
+    "tests": [
+      "tests/unit/test_team_claims_hold.py::test_the_loss_is_said_once_and_the_free_story_still_claimed"
+    ],
+    "why": "without the said-once reading the step's second run says the loss again with an empty commit and author and writes that poorer entry over the kept one (the cure's said once and kept)"
+  },
+  {
+    "id": "R5-raise-read-absent-again",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py",
+    "old": "    except GitError as err:\n        if err.returncode == 1:\n            return None  # git's own answer: the tree holds no such path\n        return \"cannot tell\"  # any other failure: the step cannot tell\n",
+    "new": "    except GitError:\n        return None\n",
+    "tests": [
+      "tests/unit/test_team_claims_hold.py::test_a_sync_that_cannot_read_the_fetched_claim_takes_nothing"
+    ],
+    "why": "a read of the fetched tree that raises is taken for the answer an absent claim gets and the step goes the mount's road, staging this clone's claim over the fetched one on a tree it could not read (the cure's distinction of git's own no-such-path from every other failure, fault (i))"
+  },
+  {
+    "id": "R6-begun-none-absent-again",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py",
+    "old": "    if ask is None:\n        return \"cannot tell\"  # the measure cannot answer: the next sync asks again\n",
+    "new": "    if ask is None:\n        return None\n",
+    "tests": [
+      "tests/unit/test_team_claims_hold.py::test_a_begun_reading_that_cannot_answer_takes_nothing"
+    ],
+    "why": "a begun reading that cannot answer is taken for a story not begun here and the mount's road asks it again, staging the claim where the second ask answers true (the cure's withheld answer of the reading, fault (iii))"
+  },
+  {
+    "id": "R7-owed-mark-taken-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py",
+    "old": "            if loss == \"cannot tell\":\n                # The step cannot tell whether another clone's claim\n                # stands on the fetched tree: it takes nothing this\n                # sync, says nothing and stays owed, so the next sync\n                # asks again.\n                owed = True\n                continue\n",
+    "new": "            if loss == \"cannot tell\":\n                continue\n",
+    "tests": [
+      "tests/unit/test_team_claims_hold.py::test_a_sync_that_cannot_read_the_fetched_claim_takes_nothing",
+      "tests/unit/test_team_claims_hold.py::test_a_joining_clone_that_cannot_read_the_fetched_claim_takes_nothing",
+      "tests/unit/test_team_claims_hold.py::test_a_begun_reading_that_cannot_answer_takes_nothing"
+    ],
+    "why": "a story the step cannot tell is not kept owed, the flush row's in_flight settles claimed and the next sync never asks again, so the loss is said by nobody's sync (the cure's owed mark)"
+  },
+  {
+    "id": "R8-read-unchecked-again",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py",
+    "old": "        stands = bool(git(Path(root) / \".factory\", \"rev-parse\", \"--verify\",\n                          \"--quiet\", f\"{theirs}:{path}\", check=True).strip())\n",
+    "new": "        stands = bool(git(Path(root) / \".factory\", \"rev-parse\", \"--verify\",\n                          \"--quiet\", f\"{theirs}:{path}\", check=False).strip())\n",
+    "tests": [
+      "tests/unit/test_team_claims_hold.py::test_a_failing_git_child_reads_as_cannot_tell"
+    ],
+    "why": "the one read is asked without its check again and its status is no longer read, so a git child that starts and fails reads as the empty output an absent claim gets and the claim is staged over the fetched one (the cure's check and status reading, fault (ii))"
+  },
+  {
+    "id": "R9-carried-answer-taken-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py",
+    "old": "            if loss == \"not begun here\":\n                # The step's one reading of the story answered false: the\n                # mount's road decides below, and nothing is staged for\n                # the story in this sync.\n                stage = False\n",
+    "new": "            if loss == \"not begun here\":\n                pass\n",
+    "tests": [
+      "tests/unit/test_team_claims_hold.py::test_a_begun_reading_answered_false_once_stages_nothing"
+    ],
+    "why": "the carried answer of the begun reading taken out: the mount's road asks the reading a second time and stages the claim where the second ask answers true (the cure's stage gate, fault (iv))"
+  },
+  {
+    "id": "R10-oserror-read-absent-again",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py",
+    "old": "    except OSError:\n        return \"cannot tell\"  # the step cannot tell\n",
+    "new": "    except OSError:\n        return None\n",
+    "tests": [
+      "tests/unit/test_team_claims_hold.py::test_a_runner_that_raises_an_oserror_takes_nothing"
+    ],
+    "why": "an OSError of the runner at the one read of the fetched tree is taken for the answer an absent claim gets and the step goes the mount's road, staging this clone's claim over the fetched one on a tree it could not read (the cure's cannot-tell answer for an OSError, the fifth fault; the confirmer's entry co-final-product-488-r3-C1-1)"
+  },
+  {
+    "id": "R11-begun-asked-a-second-time",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py",
+    "old": "                owed = True\n                continue\n            if loss == \"not begun here\":\n",
+    "new": "                begun(root, cycle, story)\n                owed = True\n                continue\n            if loss == \"not begun here\":\n",
+    "tests": [
+      "tests/unit/test_team_claims_hold.py::test_a_begun_reading_that_cannot_answer_takes_nothing"
+    ],
+    "why": "the begun reading asked a second time in the cannot-tell branch: the one ask whose one answer decides in that sync is one no longer (the cell's assertion on the number of asks; the confirmer's entry co-final-product-488-r3-C1-2)"
+  },
+  {
+    "id": "R12-elsewhere-listing-taken-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py",
+    "old": "            if state == \"elsewhere\":\n                plan.lost.append({\n                    \"scope\": f\"story.{story}\", \"cycle\": cycle,\n                    \"commit\": \"\", \"by\": \"\", \"holder\": \"another clone\", \"at\": \"\",\n                })\n                continue\n",
+    "new": "            if state == \"elsewhere\":\n                continue\n",
+    "tests": [
+      "tests/unit/test_team_claims_hold.py::test_a_story_the_mount_gives_another_clone_is_listed_and_not_kept"
+    ],
+    "why": "a story whose begun reading answered false and whose claim in the mount names another clone is passed over in silence: the listing under lost that the levelled mark gives on the mount's road is gone (the mount's road behind the not-begun answer; the confirmer's entry co-final-product-488-r3-C1-3)"
+  }
+]

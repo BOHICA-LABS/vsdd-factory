@@ -10,7 +10,9 @@ naming it, and a corrupt ``local/claims.json`` is that failure's subject
 ``local/claims.json`` (the flush row, cap 4,000 bytes) remembers two
 things a killed command must not lose: whether the claims a switch or a
 join made are settled (``in_flight``), and the last ten losses a sync
-reported (``lost``).
+reported (``lost``) — the departures the span base..theirs holds, and
+the begun stories of a switch or a join that the fetched tree already
+holds for another clone or holds unnamed, said once and kept.
 """
 
 from __future__ import annotations
@@ -709,7 +711,22 @@ def _claim_in_flight(root, plan) -> None:
     story of an open cycle begun here and unclaimed in the tree gets a
     claim, workflow ``story``, run empty — in the commit the combine
     builds. One held elsewhere joins ``lost``; none owed, ``in_flight``
-    becomes ``claimed`` (D6)."""
+    becomes ``claimed`` (D6).
+
+    The step reads the story's claim on the tree the sync fetched — the
+    plan's ``theirs`` — before the mount and before it stages this
+    clone's own claim (the ruling (P1) of co-final-product-488-r2): a
+    story begun here whose fetched claim names another clone, or stands
+    and names no holder, is left with that clone, said once under
+    ``lost`` in this sync's own answer and kept in the flush row, so
+    ``vsdd status`` names it (``claim_lost``) from that sync on. A story
+    not begun here goes the base's road: the fetched reading says
+    nothing, keeps nothing and stages nothing for it. Where the fetched
+    tree holds no claim of the story, or its claim names this clone, the
+    step goes on to the mount's reading as before. Where the step cannot
+    tell whether another clone's claim stands on the fetched tree
+    (:func:`_fetched_loss`), it takes nothing for the story, says nothing
+    and stays owed, so the next sync asks again."""
     from .clone import clone_read
     from .store import StoreCorrupt
 
@@ -725,6 +742,36 @@ def _claim_in_flight(root, plan) -> None:
     owed = False
     for cycle in _open_cycles(root):
         for story in _admitted_stories(root, cycle):
+            stage = True
+            loss = _fetched_loss(root, plan, cycle, story)
+            if isinstance(loss, dict):
+                # Said once and kept: an entry of the same scope and
+                # cycle that duty (a) laid in this answer, or that the
+                # flush row already keeps, is not laid again — the story
+                # stays untaken either way. The plan's half
+                # (``*plan.lost``) is covered by the flush row in every
+                # world the tests lay: duty (a) of :func:`local` gives
+                # each entry it lays to the row through
+                # :func:`_record_lost` before this step reads the row.
+                said = [e for e in (*plan.lost, *row.get("lost", ()))
+                        if e.get("scope") == loss["scope"]
+                        and e.get("cycle") == loss["cycle"]]
+                if not said:
+                    plan.lost.append(loss)
+                    _record_lost(root, loss)
+                continue
+            if loss == "cannot tell":
+                # The step cannot tell whether another clone's claim
+                # stands on the fetched tree: it takes nothing this
+                # sync, says nothing and stays owed, so the next sync
+                # asks again.
+                owed = True
+                continue
+            if loss == "not begun here":
+                # The step's one reading of the story answered false: the
+                # mount's road decides below, and nothing is staged for
+                # the story in this sync.
+                stage = False
             state = _claimed_state(root, cycle, story)
             if state == "here":
                 continue
@@ -734,10 +781,11 @@ def _claim_in_flight(root, plan) -> None:
                     "commit": "", "by": "", "holder": "another clone", "at": "",
                 })
                 continue
-            if not begun(root, cycle, story):
-                continue
-            owed = True
-            _plan_add(root, plan, "story", cycle, story)
+            if stage:
+                if not begun(root, cycle, story):
+                    continue
+                owed = True
+                _plan_add(root, plan, "story", cycle, story)
     if not owed:
         write_flush_row(root, lambda record: record.update({"in_flight": "claimed"}))
 
@@ -755,7 +803,11 @@ def _plan_add(root, plan, scope: str, cycle: str, story: str) -> None:
 
 def _claimed_state(root, cycle: str, story: str) -> str:
     """``here``, ``elsewhere`` or ``free`` for one story's claim, reading
-    the mount with the store's never-raising read."""
+    the mount with the store's never-raising read — the mount's reading
+    stands after the fetched tree's: the claim step consults it where the
+    fetched head holds no claim of the story or names this clone, and for
+    a story not begun here it is the whole reading (the ruling (P1) of
+    co-final-product-488-r2)."""
     from .claims import clone_id, read
 
     claim = read(root, cycle, f"story.{story}")
@@ -765,6 +817,76 @@ def _claimed_state(root, cycle: str, story: str) -> str:
     if not holder:
         return "elsewhere"
     return "here" if holder.get("clone", "") == clone_id(root) else "elsewhere"
+
+
+def _fetched_loss(root, plan, cycle: str, story: str):
+    """The loss the story's claim on the tree the sync fetched makes —
+    ``None`` where it makes none. The plan's ``theirs``, the fetched head
+    at hand at every call of the step (:func:`local` returns before every
+    duty where it is empty), is read before the mount and before this
+    clone stages its own claim (the ruling (P1) of
+    co-final-product-488-r2). Where the fetched claim names another
+    clone, or stands and names no holder — a claim file of the fetched
+    tree that stands and does not read is such a claim, told from one
+    that is absent as :func:`_set_asides` asks the fetched tree for a
+    path — and the story is begun here (:func:`begun`, T-RELEASE's
+    measure), the story is left untaken and the entry carries the six
+    keys every loss has: ``scope`` and ``cycle``, ``holder`` the clone
+    the fetched claim names (empty where it names none), ``commit`` and
+    ``by`` the last change of ``base..theirs`` on the claim's path, and
+    ``at`` the fetched claim's. Where the step cannot tell — the read of
+    the fetched tree fails otherwise than by git's own answer that the
+    tree holds no such path (its exit 1), or :func:`begun` cannot answer
+    — the answer is the string ``"cannot tell"`` and the story is left
+    untaken in that sync, nothing staged, nothing said, the step staying
+    owed for it so the next sync asks again; where the claim's path
+    cannot be formed the answer is ``None`` and the mount's reading
+    decides, as on the base; where the fetched claim stands and names
+    another clone or no holder and :func:`begun` answers false, the
+    answer is the string ``"not begun here"``: the mount's road decides
+    and nothing is staged for the story in that sync."""
+    from .claims import ClaimError, clone_id, rel
+
+    base = str(getattr(plan, "base", "") or "")
+    theirs = str(getattr(plan, "theirs", "") or "")
+    # The caller's early return: :func:`local` leaves at its own
+    # ``if not theirs`` before every duty, the claim step among them,
+    # so through it this guard is met with a fetched head at hand; it
+    # holds the same reading for a call that comes another way.
+    if not theirs:
+        return None
+    scope = f"story.{story}"
+    try:
+        path = rel(scope, cycle)
+        stands = bool(git(Path(root) / ".factory", "rev-parse", "--verify",
+                          "--quiet", f"{theirs}:{path}", check=True).strip())
+    except (ClaimError, ValueError, TypeError):
+        return None
+    except GitError as err:
+        if err.returncode == 1:
+            return None  # git's own answer: the tree holds no such path
+        return "cannot tell"  # any other failure: the step cannot tell
+    except OSError:
+        return "cannot tell"  # the step cannot tell
+    if not stands:
+        return None
+    record = _claim_at(root, theirs, path)
+    holder = ""
+    if isinstance(record, dict) and not record.get("unreadable"):
+        holder = str((record.get("holder") or {}).get("clone", "") or "")
+    if holder and holder == clone_id(root):
+        return None  # this clone's own fetched claim: the mount decides
+    ask = begun(root, cycle, story)
+    if ask is None:
+        return "cannot tell"  # the measure cannot answer: the next sync asks again
+    if not ask:
+        return "not begun here"  # a story not begun here goes the base's road
+    commit, author = _last_change(root, base, theirs, path)
+    return {
+        "scope": scope, "cycle": cycle, "commit": commit, "by": author,
+        "holder": holder,
+        "at": str(record.get("at", "")) if isinstance(record, dict) else "",
+    }
 
 
 def _open_cycles(root) -> list[str]:
