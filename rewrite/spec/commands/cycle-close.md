@@ -47,6 +47,16 @@ Exits 0 and 1 print one object with `cycle`, `state`, `closed`, `version`, `arch
 | No `--cycle` and no candidate | false | 1 | `none` |
 | `release@<cycle>` not closable (D6); a live lock entry; `flush_failed` | false | 1 | `refused` |
 | Not a person; a hub; `--cycle` unknown; several candidates and no `--cycle`; an open cycle not dropped (D39, the clauses below included) and no `--version` | - | 2 | the dispatcher's `{ok: false, error}` |
+| `flush.lock` not had within the store's wait of 3 seconds (another process holds it) | - | 2 | the dispatcher's `{ok: false, error}` |
+
+The busy answer is a held `flush.lock`: where the lock is not had within the store's wait of 3
+seconds because another process holds it, the close writes nothing and answers exit 2. On standard
+error the answer reads `vsdd cycle close: the state is busy: flush.lock is held by another process;
+run the same command again`; with `--json` the same line stands on standard error and standard
+output holds the dispatcher's one object `{ok: false, error}`, whose `error` is `the state is busy:
+flush.lock is held by another process; run the same command again`, the line without its label. The
+answer is the same for an open cycle and for a closed one, and the same line typed again once the
+lock is free goes through.
 
 A last flush that does not go through is not the `flush_failed` refusal — that row is the opening
 flush's and, where a lost claim is forgotten, the one more flush's: the answer keeps exit 0, `ok` true

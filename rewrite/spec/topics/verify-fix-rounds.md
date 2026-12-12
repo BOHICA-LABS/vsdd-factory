@@ -91,6 +91,7 @@ the feature survey with the change request. On a hotfix kind neither the story's
 (refused at its usage) nor the verify survey (refused at its first row) takes the story out;
 where the frame's decision `blocked.feature` stands, or at the frame's own gap
 `spec-gap.feature`, the person's descope (`vsdd decide <that id> descope`) with the next
-feature survey takes the stories out by the one rule and, where none is kept or merged,
+feature survey, on the routes `trivial`, `bugfix` and `hotfix`, takes the stories out by
+the one rule and, where none is kept or merged,
 closes the cycle with no release;
 whether a person's own run opens `blocked.feature` there is not shown.

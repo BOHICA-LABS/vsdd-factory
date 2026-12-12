@@ -138,7 +138,8 @@ with and without a version, for no release decision is approved, and its line be
 person's descope and the next feature survey names the feature survey with the change
 request; where the frame's decision `blocked.feature` stands, or at the frame's own gap
 `spec-gap.feature`, the person's descope (`vsdd decide <that id> descope`) with the next
-feature survey takes the stories out by the one rule — the feature survey that opened the
+feature survey, on the routes `trivial`, `bugfix` and `hotfix`, takes the stories out by
+the one rule — the feature survey that opened the
 cycle builds the story's unit, and the survey takes the feature out and, where none is kept
 or merged, closes the cycle with no release. Whether a person's own run opens
 `blocked.feature` there is not shown. The plan's own wave stories

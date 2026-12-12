@@ -120,7 +120,8 @@ Not on the thin slice path. The report gains: every work claim with its person, 
 which are this clone's (`work_claims`); the outcome of the last sync, with what is unpublished, unknown,
 settled after a lost answer and set aside (`sync`); decisions settled here and not yet published, shown apart from those waiting
 for an answer; a claim this clone lost, or a story it had begun that another clone holds, or whose
-claim names no holder, since the switch or the join; the hand commits noticed on the target branch; the lines of the preflight; and a
+claim names no holder, since the switch or the join — [[record:work-claim]] says which losses the
+flush row keeps; the hand commits noticed on the target branch; the lines of the preflight; and a
 plugin older than the one that last wrote state. All of it is read from files
 ([[record:clone]], [[record:work-claim]]). With team use on, `--fix` also runs the sync
 ([[command:sync]]).
