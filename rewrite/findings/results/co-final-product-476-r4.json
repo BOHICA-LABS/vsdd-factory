@@ -1,0 +1,104 @@
+{
+ "logs": [
+  "co-final-product-476-r4, round 1: 1 of 1 fixes confirmed, 6 still open."
+ ],
+ "result": {
+  "name": "co-final-product-476-r4",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/co-final-product-476",
+  "base": "3644f21db4cccf1f27336e45ba2a038cb7b6a972",
+  "given": 1,
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "No stop was met in any seat's sense; the pass ran to its mark. ORCH-2331 is fixed by reading less, exactly as the ruling (N1)-(N3), (P1)-(P9) and (B) word it. THE LIST (short and closed): the block of a message's own text is read for its key for a commit alone, and only where every word beside the message stands on the list (--allow-empty; -q/--quiet; -a/--all, the letters a and q also bundled and ending in m or F; -m/--message/-F/--file with attached or next-word values and the beginnings the rule's tables hold for a commit), with -C <path> alone in front of the verb and no assignment in front of the program; no configuration option stands on the list (USER row 230, way (b)). THE GUARDS: an empty message value among several (::_typed_text_of, place (S1)) and a file text at or over the 65,536-byte cap (::_file_text_placed, place (S2)) leave the text unplaced in ::_block_message_texts; the text's conditions (::_block_stored_as_typed) leave unread a text that begins with a blank line, holds a zero byte, a line of conflicts however it ends, a scissors line, a comment line, white space at a line's end, two blank lines in a row or a blank last line. A carried separator set needed no guard (closed by the list); a merge's and a tag's message are not read (the verb's test). NO NEW READING: ::_trailer_block_keys, ::_block_text_end, ::_block_start_at, ::_block_separator_at, ::_block_separator_sets stand byte for byte (two docstrings reworded as ruled); the four pinned functions and ::_file_text are equal by syntax tree; hooks/shell.py and hooks/gitcmd.py untouched; no landed test, row, assertion or builder moved; one row anchored again (the-typed-values-source-kept), one row leaves (the-carried-separator-sets), five rows come. THE THREE ADMITTED TEXTS hold neutral keys alone, were handed to the reader's functions (never typed as commands) and stand each with the machine's git's own recorded answer (out/git-answers.json). THE FIGURES ((B), measured on git archive exports of the base, the levelled mark and the mark, both callers, through the real hook): of the 99,892 kept cells none moved against the base or against the levelled mark; of the 1,878 key-row cells exactly 32 moved against the levelled mark, each from refused to the base's whole answer (the 16 rows of the kept carrier K2-msg:commit|sm for both callers); 836 cells stayed refused; no row the levelled mark refuses was refused on the mark; the unit's own 336 rows under the kept separator cells each answered the base's whole answer (384 cells, R->P); the callers never differ; (f) of the 432 refused key rows 416 stay refused and 16 answer as on the base, and all 336 separator-cell rows answer as on the base. Checks: mark pytest line 6,966 passed/13 skipped/0 failed through the queue (baseline on since: 6,961/13/0 - the +5 are the pass's own tests, no other name moved); both breaks tables whole (217/217 and 73/73 held, each by an assertion, one row's test ids corrected to pytest's bracket form after a control-failure reading); build.py --check current; check.py static 30/30; node --test 841 pass/0 fail; spec_lint 0 problems (pages 14,092 and 10,211 bytes, no line over 400 characters); ruff green (default and F821,F822); hosted-shape legs green under 3.11 and 3.15 (commit 2,709 and session 1,758 each) and the pin green under 3.11, 3.12, 3.15 and the worktree's 3.14; git diff --stat against c2f352fd names the pass's files only; no __pycache__ under next/plugins. Measure kept at /Users/jmagady/dev2/vsdd-factory-units/.check/co-final-product-476-r4-measure/; the temp root /tmp/co-final-product-476.bf1iNP (~1 GiB) is queued for the bounded remover. The one residual to name: the queue's cover stood over every line (stand-ins were never invoked), and the record file rewrite/findings/outcomes/co-final-product-476-r4.json parses as an array. Mark: 3e9894e437c56229882e5fcf5d199e472089dc4e.",
+     "mark": "3e9894e437c56229882e5fcf5d199e472089dc4e",
+     "tests_passed": 9670,
+     "tests_failed": 0,
+     "checks": "(1) pytest line through the queue on the mark: 6,966 passed, 13 skipped, 0 failed (tests/hooks/test_fix_session_link_attribution.py, test_fix_commit_trailer_spellings.py, test_commit_rule_unread_spellings.py, test_rules_bash_git.py, tests/lint); baseline on since before any change: 6,961 passed, 13 skipped, 0 failed - the +5 are the pass's own tests, the same names green on both. (2) breaks tool: fix_commit_trailer_spellings_breaks.json {breaks 217, held 216, not_held 0, control_failed 1 before the id fix, then the fixed row re-run: held 1, control_failed 0} and fix_session_link_attribution_breaks.json {breaks 73, held 73, not_held 0, control_failed 0}; every row held by an assertion. (3) hosted shape (no containers, markexp export, uv, through the queue): commit file 2,709 passed under 3.11 and 2,709 under 3.15; session file 1,758 passed under 3.11 and 1,758 under 3.15; the pin test_the_bases_reading_stands_as_the_bases_bytes 1 passed under 3.11, 3.12, 3.15, and 3.14 (the worktree's own venv, the builder's own, inside the mark line). (4) tools/build.py --check: all generated copies are current. (5) tools/check.py static: 30/30 checks passed, run after the last pytest line. (6) rewrite/tools/spec_lint.py: 0 problems; pages at 14,092 and 10,211 bytes (caps 16,384), no line over 400 characters. (7) ruff --no-cache over the changed files: green, default rules and --select F821,F822. (8) node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 841 pass, 0 fail. (9) git diff --stat against c2f352fd: exactly the pass's five changed files plus the record; no __pycache__ under next/plugins; the measure folder /Users/jmagady/dev2/vsdd-factory-units/.check/co-final-product-476-r4-measure/ keeps the plays, git's recorded answers and the compare; the temp root (~1 GiB) queued at /Users/jmagady/dev2/vsdd-factory-units/.orch/removal-queue/co-final-product-476-r4-temp-root.path. The measure's verdicts: of the 99,892 kept cells none moved against the base or the levelled mark; exactly 32 key-row cells moved (refused -> the base's whole answer, the 16 rows of K2-msg:commit|sm both callers); 384 separator-cell cells moved R->P and all 192 code-naming rows answer the base's whole answer; forbidden cells 0; callers never differ; the four figures of (f) stand: 416 of 432 key rows stay refused, 16 answer as on the base, all 336 separator-cell rows answer as on the base.",
+     "not_fixed": []
+    },
+    "confirm": {
+     "checks_rerun": "NO STOP OF THE RULING WAS MEASURED, BY MY READING. One place I found by reading (no form typed) is returned FIRST for the orchestrating session to rule: co-final-product-476-r4-C1-5.\n- What it is: the hook judges before the command runs, and the file branch of ::_block_message_texts reads the -F file as it stands at the call, as the base's own reading does. So a command line that rewrites the message file before its git commit -F has the file's earlier text judged.\n- Why it could matter: read literally, stop (4) (\"a refusal for a line that git's own block of the message does not hold\") fits it.\n- Why I do not call it a stop: on the placed text the reader equals git, and the bound measures (4) on the placed text. The class is the base's own reading of the file at the call and stood on `since`, so this pass neither causes nor widens it. A guard for it would need a new reading, so its cure in this pass is words.\n\nTHE CHECKS, run by me on the worktree, which equals mark 3e9894e4 (git diff of the mark against the worktree is empty but for the untracked records). Every pytest line went through the main checkout's queue with TMPDIR an empty folder of my temp root. PATH was refusing stand-ins named claude and claude-code, links to uv and node alone, then /usr/bin and /bin; the stand-ins were called 0 times.\n- tools/build.py --check: \"all generated copies are current\", exit 0.\n- The round's pytest line, whole, in one process (5 targets, -rfX): 6966 passed, 13 skipped, 0 failed in 2699.97 s, exit 0. Same counts as the fixer's. No test failed, so none was rerun as a load case.\n- node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 841 pass, 0 fail.\n- rewrite/tools/spec_lint.py: 0 problems. The pages are 14,092 and 10,211 bytes (12,951 and 8,293 on `since`; cap 16,384); the longest lines are 112 and 151 characters.\n- ruff check --no-cache --select F821,F822 and ruff check --no-cache (default rules), over bash_git.py and test_fix_commit_trailer_spellings.py: \"All checks passed!\". These are the round's only changed Python files.\n- tools/check.py static, after my last pytest line: 30/30 checks passed.\n- No __pycache__ under next/plugins, in the worktree or in my export.\n- Not run:\n  - The 3.11/3.15 legs and the pin under further interpreters: they need uv to build environments, which my task forbids. Left to the check branch's hosted run.\n  - The kept 99,892-cell play: not among my checks. I read the fixer's kept measure (U/.check/co-final-product-476-r4-measure/out/compare-full2.txt): no forbidden cell; key rows since->mark R->P 32, all the carrier K2-msg:commit|sm; cell rows R->P 384; base->mark 0 on the kept forms.\n  - The breaks tool over the two tables: it clones the worktree with --local, which my task and ORCHESTRATION.md section 3 rule out for a confirmer's breaks. In its place:\n    - All 338 rows of the six tables anchored on bash_git.py stand exactly once on the mark (static count).\n    - Each new row was applied by hand in a git archive export of refs/widen/co-final-product-476/last.\n\nDIFF c2f352fd..3e9894e4, read whole: 6 files (bash_git.py, the trailer-spellings test file and its table, the r4 record, the two pages).\n- By syntax tree, ::_message_blocks, ::_trailer_words_of, ::_trailer_hit, ::_base_keyed_hit and ::_file_text equal the base. ::_trailer_block_keys, ::_block_text_end, ::_block_start_at, ::_block_separator_at, ::_block_separator_sets, ::_block_joined, ::_carried_separators, ::_git_blocks and ::_walk_trailer_blocks have their statements unchanged since `since` (only two docstrings moved).\n- Changed: ::_message_block_verdicts and ::_block_message_texts. New: ::_typed_text_of, ::_file_text_placed, ::_block_front_words_listed, ::_block_options_listed and ::_block_stored_as_typed.\n- hooks/shell.py and hooks/gitcmd.py: no byte against the base.\n- The kept cell the new test copies equals keyrows.json's command for KR:K2-msg:commit|sm|block|claude-alone.\n- No landed assertion, row or builder was weakened, skipped or removed. The unit's own ::test_a_key_row_in_the_text_under_the_calls_set was re-levelled to exit 0 with no ai_attribution_trailer, as (P7)(ii) rules. Row -r3-the-carried-separator-sets leaves, as ruled; row -r2-the-typed-values-source-kept is anchored again.\n\nBREAKS. Control, unbroken: 679 passed. Held (exit 1):\n- r4-the-list-of-options: 2 failed.\n- r4-the-configuration-option-in-front-of-the-verb (-x): failed.\n- r4-the-empty-value-among-several: 1 failed.\n- r4-the-file-text-at-the-cap: 1 failed.\n- r4-the-cleanups-white-space: 1 failed.\n- r2-the-typed-values-source-kept: 2 failed.\n- My bundle-letter break: 2 failed.\n- My front-words break: failed.\n\nNOT held:\n- My cap-boundary break, `<` to `<=`: 1 passed. That is C1-1.\n- My combined run of 15 breaks over the four hook files: 5229 passed, 0 failed. That is C1-2.\n\nTHE FINDING'S OWN REPRODUCTION (there is no plan file, so no rows of 1.4): test_a_trailer_key_whose_leading_parts_spell_the_tool_is_refused[a-key-that-only-begins-alike] passed in the line, so the message's own key row stays refused under --allow-empty.\n\nORCH-2331 is confirmed: the ten places and the eleventh are closed as the ruling words them. The six new entries are minors and one major, none on the path of ordinary use. All are for H2 and written to rewrite/findings/sources/extra-co-final-product-476-r4-confirm.json; rewrite/findings/outcomes/co-final-product-476-r4-confirm.json is [].\n\nLEFTOVERS AND CLEAN-UP:\n- Not this round's: an ignored next/tests/hooks/__pycache__ (3.12 bytecode of the two test files, dated 2026-12-11 13:24, before this pass), left standing.\n- My temp root /tmp/co-final-product-476-confirm.P0C8qR grew to 877 MB. It is queued for the bounded remover at /Users/jmagady/dev2/vsdd-factory-units/.orch/removal-queue/co-final-product-476-r4-confirm-temp-root.path.\n- Early in the run I wrote extracted launch texts into the session's scratchpad. I moved them under my temp root and removed that one folder by its exact path.",
+     "checked": 1,
+     "confirmed": 1,
+     "still_open": 6
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "co-final-product-476-r4-C1-1",
+    "severity": "major",
+    "file": "next/tests/hooks/test_fix_commit_trailer_spellings.py",
+    "problem": "The (S2) test does not hold the cap's boundary. It hands ::_file_text_placed the whole 65,648-byte admitted text. ::_file_text never hands that guard more than 65,536 bytes: for a file of that text it hands exactly 65,536 (measured). The break `< _MAX_FILE_BYTES` -> `<= _MAX_FILE_BYTES` keeps the test green (1 passed) while it places every cut file text again, so (S2) reopens whole. The fix caused it: the guard is new. It is not on the path of ordinary use (a message file over 64 KiB).",
+    "proposed_fix": "In test_a_file_text_at_or_over_the_cap_is_not_placed, beside the present assertion, hand the guard the text the real path hands. Either write the admitted text to a file under tmp_path and take bash_git._file_text(None, types.SimpleNamespace(where=str(tmp_path)), str(path))[0], or cut the admitted text to its first 65,536 bytes. Assert that _file_text_placed(that, \"file\") is False. Add a break row for `<` -> `<=` naming the test; it must turn red. No new text: it is the admitted text (g).",
+    "packages": [
+     "H2"
+    ]
+   },
+   {
+    "id": "co-final-product-476-r4-C1-2",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+    "problem": "Fifteen guard breaks applied together turn no test red (5229 passed). The record's list of guards held by no test leaves out four of them:\n- two blank lines in a row;\n- a blank last line;\n- a carriage return at a line's end;\n- the three call sites in the reading: _block_stored_as_typed in ::_message_block_verdicts, and _file_text_placed and _typed_text_of in ::_block_message_texts. The admitted texts' tests call the guard functions directly.\nThe record's line on the cleanup's white space reads as if one row held all the cleanup's conditions. Dead arms the record does not name:\n- the scissors arm of ::_block_stored_as_typed (every scissors line begins with #, and the comment arm answers first);\n- the kind != \"file\" arm of ::_file_text_placed;\n- the non-commit arms of ::_block_message_texts.",
+    "proposed_fix": "The record (or the report's levelling record) names each guard above as held by no test, and each arm as reached by no call. For the call sites, if the session admits it as a world: in-process, the unit's own key row with the guard stubbed to leave its text unread answers no ai_attribution_trailer, and the break that drops the call turns it red. Optional: put the scissors test before the comment test, or drop it with a comment. No new text is typed.",
+    "packages": [
+     "H2"
+    ]
+   },
+   {
+    "id": "co-final-product-476-r4-C1-3",
+    "severity": "minor",
+    "file": "next/tests/hooks/test_fix_commit_trailer_spellings.py",
+    "problem": "The admitted eleventh-place text is a single paragraph, so git and the reader both take it for the title. ::_trailer_block_keys answers 0 keys on it as typed and as stored (measured on the test's own text), so it holds the guard function but does not show the place. The fixer's measure note 'the reader on the typed text answers two keys' (git-answers.json, P2_8) is untrue. The (S2) docstring says 'a file of 65,649 bytes'; the text is 65,648 bytes.",
+    "proposed_fix": "Make the (h) text a title line, a blank line, then the same paragraph: still the one text of (h)'s description, neutral keys alone. Ask git again in a scratch repository and record its answer, keeping the assertion that _block_stored_as_typed is False. Correct the docstring to 65,648 bytes.",
+    "packages": [
+     "H2"
+    ]
+   },
+   {
+    "id": "co-final-product-476-r4-C1-4",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+    "problem": "Found by reading; no form typed. ::_block_options_listed takes for a path to commit every word behind the verb that has no leading hyphen as handed. That includes a word holding a parameter expansion, a backquote, a substitution the reader hands empty, or a brace word bash expands, any of which can become an off-list option. The -F file and stdin branches do not look at such words, so their text is still read. By git's documentation no such option removes a key from git's block beside -F (they append to it, store the text, make git refuse, or hand the message to an editor), so no forbidden cell is shown. The class: the list is not closed over what the command shows.",
+    "proposed_fix": "In ::_block_options_listed, leave the message unread when a word behind the verb that is not taken as a message value holds $, a backquote or { in seg.args, or is handed empty. That reads less; measure as (B) does. Its test needs a form not yet admitted, so it goes back to the director in one line first. Meanwhile name it on the limit page beside H64.",
+    "packages": [
+     "H2"
+    ]
+   },
+   {
+    "id": "co-final-product-476-r4-C1-5",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+    "problem": "Found by reading; no form typed; returned first in checks_rerun. The block reading takes the -F file as it stands at the call, as the base's reading does. A command line that rewrites the message file before its commit -F has the earlier text judged, so a stale AI-named key in that text refuses a commit whose stored message does not hold it. It stood on `since` and is shared with the base's own lines; the placed text agrees with git. The limit page says only 'a -F file absent at the call'.",
+    "proposed_fix": "In this pass, words alone, since a guard needs a new reading ((N1)(7)): the limit page names beside H64 that a message file is read as it stands at the call, so a file the same command writes before its commit is judged by its earlier text. After the cut, or in the close-out if ruled: in the file branch of ::_block_message_texts, leave the file unread where an earlier segment of the same command redirects into the same path. Its test needs a form the director admits first.",
+    "packages": [
+     "H2"
+    ]
+   },
+   {
+    "id": "co-final-product-476-r4-C1-6",
+    "severity": "minor",
+    "file": "rewrite/spec/topics/bash-git-limit.md",
+    "problem": "The pages are not quite exact. The rule page names only 'a bundle of short letters of a and q that ends in m or F'; the code also reads beside -aq and -qa alone and beside -amx, as the ruling's (P1)(3) admits. The limit page lists 'a long option typed by a beginning' among the options off the list, while the beginnings of --message and --file are on the list.",
+    "proposed_fix": "Rule page: '... and a bundle of the short letters a and q, alone or ending in m or F with the value attached or in the next word'. Limit page: 'a long option typed by a beginning, other than the beginnings of --message and of --file the rule's tables hold'. Keep both inside their caps and spec_lint at 0 problems.",
+    "packages": [
+     "H2"
+    ]
+   }
+  ],
+  "marks": {
+   "co-final-product-476-r4-1": "3e9894e437c56229882e5fcf5d199e472089dc4e"
+  },
+  "record_files": {
+   "outcomes": [
+    "co-final-product-476-r4.json",
+    "co-final-product-476-r4-confirm.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-co-final-product-476-r4-confirm.json"
+   ]
+  }
+ }
+}
