@@ -11472,3 +11472,20 @@ co-final-spec-45  hunk rewrite/spec/topics/verify-fix-rounds.md
 
 # co-final-product-499: the sources file its second pass's confirmer wrote (rewrite/findings/sources/extra-co-final-product-499-r2-confirm.json: two entries, co-final-product-499-r2-C1-1 and co-final-product-499-r2-C1-2, both settled by the levelling mark's record; held by the levelled mark and by the sealed commit) stands on no line of the unit (the unit's seven lines are 11431 to 11436 and 11451 of rewrite/plans/widen/wave-3/paths.txt; the unit tool's scope and slip are silent of it, each exit 0 with no line, before the seal and behind it; for co-final-product-497 and co-final-product-498 the same kind of line was given). A line for the add_paths call, the orchestrating session's to add or to leave:
 co-final-product-499  own  rewrite/findings/sources/extra-co-final-product-499*.json
+
+# co-final-product-500: the sources file its confirmer wrote (rewrite/findings/sources/extra-co-final-product-500-confirm.json: two entries, co-final-product-500-C1-1 and co-final-product-500-C1-2; untracked in the worktree, held by the levelled mark f8b14cb52ada9af095e8355cfb79591cfbb25f68, taken by the seal) stands on no line of the unit (the unit tool's scope and slip are silent of it; the unit's nine lines are 11455 to 11463 of rewrite/plans/widen/wave-3/paths.txt; for co-final-product-474, co-final-product-491, co-final-product-494 and co-final-product-498 the same line was given and left to the orchestrating session). A line for the add_paths call, the orchestrating session's to add or to leave before the seal:
+co-final-product-500  own  rewrite/findings/sources/extra-co-final-product-500*.json
+
+# The round co-final-product-501 (2026-12-12; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-501  own  rewrite/findings/outcomes/co-final-product-501*.json
+co-final-product-501  own  next/tests/unit/test_co_final_product_501_round.py
+co-final-product-501  own  next/tests/unit/co_final_product_501_breaks.json
+co-final-product-501  hunk next/plugins/vsdd-factory/py/vsdd/state/cmd_cycle.py
+
+# The round co-final-product-502 (2026-12-12; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-502  own  rewrite/findings/outcomes/co-final-product-502*.json
+co-final-product-502  own  next/tests/unit/test_co_final_product_502_round.py
+co-final-product-502  own  next/tests/unit/co_final_product_502_breaks.json
+co-final-product-502  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py
