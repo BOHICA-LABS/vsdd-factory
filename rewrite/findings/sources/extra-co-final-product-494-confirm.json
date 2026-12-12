@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-494-C1-1",
+    "origin": "co-final-product-494, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/co_final_product_479_breaks.json",
+    "problem": "The class of ORCH-2493 is not closed. A fourth place under next/tests still quotes, as the team proof page's words, the clause that spec call 42 changed: the `why` of the row COFP479-s20-unknown-schema (line 33 of next/tests/unit/co_final_product_479_breaks.json) says `this row holds no part of PT 20's clause `an unknown schema refuses every command`, whose own row is COFP479-s20-fetched-schema`. Since spec call 42, rewrite/spec/packaging/proof-team.md, scenario 20 (lines 109 to 110), says `an unknown `schema` in the fetched `factory.toml` refuses the sync and the survey [T-VERSION, T-INCOMING].` The fix brought the three places the finding named to the page's words (the two docstrings of next/tests/team/test_proof_team_setups.py and the why of c477-s34-fix-unit-names-no-failure) and added three rows to this same table, but it left this why. Measured on the unit's mark df18cf68: `/usr/bin/grep -rn 'refuses every command' next/tests next/plugins` answers this one line. A why is not an assertion and no test reads it. The fix did not cause it; the line stood on the base d007353a.",
+    "proposed_resolution": "In next/tests/unit/co_final_product_479_breaks.json, change only the `why` of the row COFP479-s20-unknown-schema so that it quotes the page's present clause, for example `... this row holds no part of PT 20's clause `an unknown `schema` in the fetched `factory.toml` refuses the sync and the survey`, whose own rows are COFP479-s20-fetched-schema and COFP479-s20-status-names`. The row's id, file, old, new and tests stay byte for byte, and `git diff` of the table shows that one value alone. Check: `/usr/bin/grep -rn 'refuses every command' next/tests` answers nothing, and tests/unit/test_co_final_product_479_round.py and tests/lint/test_breaks_rows_stand.py stay green. No break is needed, because a why is text.",
+    "packages": ["M5"],
+    "on_slice_path": false
+  }
+]

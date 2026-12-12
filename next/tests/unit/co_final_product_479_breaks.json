@@ -30,7 +30,7 @@
       "tests/team/test_proof_team_setups.py::test_pt20_a_closure_record_that_fails_its_check_stops_the_survey"
     ],
     "runner": "pytest",
-    "why": "the record's read no longer validates its schema: the closure record whose schema no shipped form names reads whole, the survey's read answers and the test's refusal asserts fail (the store's closure-record check, T-INCOMING's world: a record that fails its check; this row holds no part of PT 20's clause `an unknown schema refuses every command`, whose own row is COFP479-s20-fetched-schema)"
+    "why": "the record's read no longer validates its schema: the closure record whose schema no shipped form names reads whole, the survey's read answers and the test's refusal asserts fail (the store's closure-record check, T-INCOMING's world: a record that fails its check; this row holds no part of PT 20's clause `an unknown `schema` in the fetched `factory.toml` refuses the sync and the survey`, whose own row is COFP479-s20-fetched-schema)"
   },
   {
     "id": "COFP479-s20-fetched-schema",
@@ -53,5 +53,38 @@
     ],
     "runner": "pytest",
     "why": "the environment's identity is taken out where the product builds git's environment (gitrun._environment): the configuration world stands whole (the opening syncs, the finding's opening and the three refusals with no identity pass), and with one in the environment only the flush stays refused, so s21's own assert that the flush then succeeds fails (the clause's own row, by the confirmer's measured break; it supersedes PT2-s21-identity of proof_team_2_breaks.json, whose break fails at the opening sync's assert and not by this clause)"
+  },
+  {
+    "id": "COFP479-s20-status-names",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_team.py",
+    "old": "                    + (f\": {key.get('error', '')}\" if key.get(\"error\") else \"\")",
+    "new": "                    + \"\"  # the cause of the refusal, unnamed",
+    "tests": [
+      "tests/team/test_proof_team_setups.py::test_pt20_a_fetched_configuration_of_an_unknown_schema"
+    ],
+    "runner": "pytest",
+    "why": "the status's line of the refused sync names no cause: `vsdd status` still answers exit 0 and still says that the last sync ended refused, and the test's own assert that the sync_refused problem's text carries the loader's reason fails (T-VERSION's `vsdd status` answers and names it, the line of the refused sync)"
+  },
+  {
+    "id": "COFP479-s17-join-reports",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+    "old": "                joined[\"hand_edits\"] = list(answer.get(\"hand_edits\", []))",
+    "new": "                joined[\"hand_edits\"] = []  # the joining answer carries no report",
+    "tests": [
+      "tests/team/test_proof_team_setups.py::test_pt17_a_record_outside_the_factory_is_reported_at_the_join"
+    ],
+    "runner": "pytest",
+    "why": "the joining push's answer carries none of the arrival's reports: B's sync still answers synced with pulled above nought, and the test's own assert that hand_edits hold the outside_factory report of the hand commit with its author fails (PT 17's last clause, the report through T-INCOMING at the join)"
+  },
+  {
+    "id": "COFP479-s17-join-lost",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py",
+    "old": "    ask = begun(root, cycle, story)",
+    "new": "    ask = False  # the fetched reading never says the story begun here",
+    "tests": [
+      "tests/team/test_proof_team_setups.py::test_pt17_a_story_both_had_begun_is_reported_and_stays_a_s"
+    ],
+    "runner": "pytest",
+    "why": "the fetched reading of _claim_in_flight takes every story for not begun here: B's joining answer's `lost` holds nothing at all, the story is not reported, and the test's own assert that the answer lists it under `lost` fails, the entry with A's clone, the commit, its author and the time beside it (PT 17's `a story both had begun is reported for a person and stays A's`, measured red on the round's scratch clone)"
   }
 ]

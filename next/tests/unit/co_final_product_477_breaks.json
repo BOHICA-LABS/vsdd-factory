@@ -67,6 +67,6 @@
     "tests": [
       "tests/team/test_proof_team_delivery.py::test_the_gate_fails_on_the_new_failure"
     ],
-    "why": "PT 34's `offers a fix unit that names it`, the page's `it` read as the new failure (the confirmer's own break, which left the test green on the pass's mark): the fix unit names no finding, and the test's assert that the unit's fixes hold the key of the gate's own finding for the broken file fails."
+    "why": "PT 34's `offers a fix unit for that failure`, the failure read as the gate's own new failure (the confirmer's own break, which left the test green on the pass's mark): the fix unit names no finding, and the test's assert that the unit's fixes hold the key of the gate's own finding for the broken file fails."
   }
 ]

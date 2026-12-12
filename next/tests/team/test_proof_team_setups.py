@@ -270,8 +270,8 @@ def test_s19_what_must_not_be_on(tmp_path: Path):
 def test_s20_versions(tmp_path: Path):
     """With `team.min_plugin` above B's version, B's survey and push are
     refused with both versions and state untouched; a newer-plugin record
-    stops its unit with `upgrade`; an unknown `schema` refuses every
-    command [T-VERSION, T-INCOMING]."""
+    stops its unit with `upgrade`; an unknown `schema` in the fetched
+    `factory.toml` refuses the sync and the survey [T-VERSION, T-INCOMING]."""
     team = _team(tmp_path)
     try:
         raised = team.b.vsdd("config", "set", "team.min_plugin", "99.0.0", "--json",
@@ -683,7 +683,8 @@ def test_pt20_a_closure_record_that_fails_its_check_stops_the_survey(
     beyond it refuses: a wave survey answers no run and names the record's
     path and its failed closure-record check, `$.schema: value 99 is not
     one of [1]` (measured on this tree). THIS TEST PROVES NO PART OF PT
-    20's CLAUSE `an unknown `schema` refuses every command`: that clause's
+    20's CLAUSE `an unknown `schema` in the fetched `factory.toml`
+    refuses the sync and the survey`: that clause's
     world is a fetched `factory.toml` whose `schema` the plugin does not
     know (T-VERSION; the loader's own check), which
     test_pt20_a_fetched_configuration_of_an_unknown_schema lays. Its row
@@ -736,12 +737,14 @@ def test_pt20_a_fetched_configuration_of_an_unknown_schema(tmp_path: Path):
     clone's own `factory.toml` stands byte for byte and the remote's head
     is the hand commit still (state untouched); A's wave survey and B's
     story survey answer no run, `no run starts: the opening sync ended
-    refused`, with the same reason. THIS TEST PROVES THE SYNC AND THE
-    SURVEY, NOT `refuses every command`: `vsdd status` answers in this
-    world and names the refused sync as a problem, which the round's
-    levelling record tells as a gap between the page and the product; no
-    assertion here stands on `every command` and none is made plain to
-    pass (co-final-product-479-C1-1)."""
+    refused`, with the same reason; and `vsdd status` answers exit 0 and
+    names the refused sync with the same reason (T-VERSION's line of
+    `vsdd status`, `vsdd status` answers and names it, measured on this
+    tree; the row COFP479-s20-status-names breaks that line). THIS TEST
+    PROVES THE PAGE'S CLAUSE `an unknown `schema` in the fetched
+    `factory.toml` refuses the sync and the survey`, the sync and the
+    survey by the refusals above and the status by its own assert
+    (co-final-product-479-C1-1; the round of ORCH-2493)."""
     from tests.team.test_proof_team_claims import _hand_state_edit
 
     team = _team(tmp_path)
@@ -787,10 +790,168 @@ def test_pt20_a_fetched_configuration_of_an_unknown_schema(tmp_path: Path):
             assert "no run starts: the opening sync ended refused" in error, \
                 survey_body[:400]
             assert reason in error, survey_body[:400]
+        # THE STATUS: the form answers exit 0 and names the refused sync
+        # with the loader's own reason (T-VERSION's line of `vsdd
+        # status`, the clause's `and `vsdd status` answers and names it`)
+        for clone in (team.a, team.b):
+            seen = clone.vsdd("status", "--json", who="person", timeout=120)
+            assert seen.code == 0, (seen.err or seen.out)[:400]
+            problems = (seen.data or {}).get("problems") or []
+            named = [str(one.get("text") or "") for one in problems
+                     if one.get("code") == "sync_refused"]
+            assert named, problems[:8]
+            assert any("the last sync ended refused" in text
+                       and reason in text for text in named), named
         # state untouched: the remote's head is the hand commit still and
         # no claim of the story stands
         assert W.bare_git(team.bare, "rev-parse", F).strip() == head
         left = W.claims(team, CYCLE_OF)
         assert f"story.{STORY}" not in left, left
+    finally:
+        team.close()
+
+
+# --------------------------------------------------------------- s17 again,
+# the two last clauses in the team proof's own harness (ORCH-2493, ORCH-2506)
+
+
+def _begun(clone, story: str) -> None:
+    """The kept play's begun step (the preparation of
+    co-final-product-488, tests_zz488_prep_plays._begin_and_end): the
+    story surveyed into a run, one commit in the story's own worktree and
+    the run laid before the checkpoint."""
+    started = W.survey(clone, "story", story)
+    run = str((started.data or {}).get("run_id") or "")
+    tree = clone.root / ".worktrees" / story
+    if tree.is_dir():
+        (tree / "tally" / f"note_{clone.name}.py").write_text(
+            "value = 1\n", encoding="utf-8")
+        clone.run(["git", "-C", str(tree), "add", "-A"],
+                  who="none", timeout=120)
+        clone.run(["git", "-C", str(tree), "commit", "-qm",
+                   f"begun on {clone.name}"], who="none", timeout=120)
+    if run:
+        clone.vsdd("checkpoint", "story", "--run", run, "--json",
+                   who="none", timeout=600, extra=SC.caller(clone))
+
+
+def test_pt17_a_record_outside_the_factory_is_reported_at_the_join(
+        tmp_path: Path):
+    """PT 17's last clause in its own world: `A record that fails its
+    check is on the remote when B joins at its push: B's sync reports it
+    through T-INCOMING.` C's hand commit puts the plan unit's closure
+    record on the state branch with `schema` 99, whole besides (the
+    arrival check judges of a record under cycles/ only that it parses,
+    commands/sync.md step 4, and the record parses whole), and B's next
+    push joins: the answer is `synced`, `pulled` above nought, and its
+    `hand_edits` hold one report of kind `outside_factory` for
+    `cycles/c-1/units/plan.json` with the hand commit and the author
+    `Hand` (measured on this tree, the kept play
+    play-s17-failing-record-at-the-join of co-final-product-489-r2's
+    preparation played on this base). The row COFP479-s17-join-reports
+    breaks the joining answer's carriage of the arrival's reports
+    (state/commits.py) and the test reads red at its own `hand_edits`
+    assert."""
+    from tests.team.test_proof_team_claims import _hand_state_edit
+
+    team = _team(tmp_path, team=False)
+    try:
+        turned = team.a.vsdd("config", "set", "team.enabled", "true",
+                             "--json", who="person")
+        assert turned.code == 0, turned.err or turned.out
+        W.synced(team.a)
+        record = W.bare_git(team.bare, "show",
+                            f"{F}:cycles/{CYCLE_OF}/units/plan.json")
+        newer = json.loads(record)
+        assert newer.get("schema") == 1, newer.get("schema")
+        newer["schema"] = 99
+        head = _hand_state_edit(
+            team,
+            add={f"cycles/{CYCLE_OF}/units/plan.json": json.dumps(newer)},
+            message="hand: a record that fails its check",
+        )
+        # B joins at its push: the answer carries the arrival's reports
+        joined = W.synced(team.b)
+        assert joined.get("state") == "synced", joined
+        assert joined.get("pulled", 0) > 0, joined
+        reports = joined.get("hand_edits") or []
+        outside = [one for one in reports
+                   if one.get("kind") == "outside_factory"
+                   and one.get("path") == f"cycles/{CYCLE_OF}/units/plan.json"]
+        assert outside, joined
+        assert outside[0].get("commit") == head, (head, outside)
+        assert outside[0].get("author") == "Hand", outside
+    finally:
+        team.close()
+
+
+def test_pt17_a_story_both_had_begun_is_reported_and_stays_a_s(
+        tmp_path: Path):
+    """PT 17's clause `a story both had begun is reported for a person
+    and stays A's`, in the join play's order (the kept cell
+    test_play_s17_both_begun_and_the_switch_published of
+    co-final-product-488-r2's preparation, played on this base): both
+    clones have begun the story; A turns team use on, syncs and the
+    switch is published; B's next push joins. The claim names A at every
+    read, B's joining push's answer lists the story under `lost` with
+    A's clone, the commit, its author and the time, B's flush row keeps
+    the entry and B's `vsdd status` names `claim_lost` with A's clone
+    (measured on this tree). The row COFP479-s17-join-lost breaks the
+    fetched reading of state/claims_sync.py::_claim_in_flight and the
+    test reads red at its own `lost` holder assert."""
+    team = _team(tmp_path, team=False)
+    try:
+        _begun(team.a, STORY)
+        W.synced(team.a)
+        _begun(team.b, STORY)
+        first = W.synced(team.b)
+        assert not first.get("pushed"), first
+        turned = team.a.vsdd("config", "set", "team.enabled", "true",
+                             "--json", who="person")
+        assert turned.code == 0, turned.err or turned.out
+        W.synced(team.a)
+        a_id = json.loads((team.a.root / ".factory" / "local" / "clone.json")
+                          .read_text(encoding="utf-8")).get("id")
+        held = W.claims(team, CYCLE_OF)
+        a_claim = held.get(f"story.{STORY}") or {}
+        assert (a_claim.get("holder") or {}).get("clone") == a_id, held
+        # B's next push joins: the story both had begun is reported for a
+        # person and stays A's
+        joined = W.synced(team.b)
+        assert joined.get("state") == "synced", joined
+        lost = [entry for entry in (joined.get("lost") or [])
+                if entry.get("scope") == f"story.{STORY}"]
+        assert lost, joined
+        assert lost[0].get("holder") == a_id, (a_id, lost)
+        assert lost[0].get("commit"), lost
+        assert lost[0].get("by"), lost
+        assert lost[0].get("at"), lost
+        # the claim names A still: B's join took nothing of it
+        held = W.claims(team, CYCLE_OF)
+        a_claim = held.get(f"story.{STORY}") or {}
+        assert (a_claim.get("holder") or {}).get("clone") == a_id, held
+        # B's flush row keeps the entry, so the status names the loss
+        row = json.loads((team.b.root / ".factory" / "local" / "claims.json")
+                         .read_text(encoding="utf-8"))
+        kept = [entry for entry in row.get("lost", [])
+                if entry.get("scope") == f"story.{STORY}"]
+        assert kept, row
+        assert kept[0].get("holder") == a_id, (a_id, row)
+        seen = team.b.vsdd("status", "--json", who="person", timeout=120)
+        assert seen.code == 0, seen.err or seen.out
+        problems = (seen.data or {}).get("problems") or []
+        named = [str(one.get("text") or "") for one in problems
+                 if one.get("code") == "claim_lost"]
+        assert any(f"story.{STORY}" in text and a_id in text
+                   for text in named), problems[:8]
+        # B's next push lists nothing again, and the claim names A still
+        again = W.synced(team.b)
+        assert again.get("state") == "synced", again
+        late = [entry for entry in (again.get("lost") or [])
+                if entry.get("scope") == f"story.{STORY}"]
+        assert not late, again
+        held = W.claims(team, CYCLE_OF)
+        a_claim = held.get(f"story.{STORY}") or {}
+        assert (a_claim.get("holder") or {}).get("clone") == a_id, held
     finally:
         team.close()
