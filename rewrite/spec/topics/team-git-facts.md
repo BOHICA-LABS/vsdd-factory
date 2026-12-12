@@ -139,8 +139,8 @@ the loopback for fact 10's sshd leg, and fails when the run reports a skip.
     commit onto P, the listing of fact 13 gives that commit alone, but merging it into the rebased
     branch exits 0 and leaves each of the holder's commits in the history twice. Putting the branch
     back at P first and then fast-forwarding gives each once, with the teammate's commit under its own
-    id. `git cherry <P> <local head> <merge base of the local head and the target>` marks each rebased
-    copy `-` and a commit made after the rebase `+`.
+    id. `git cherry <P> <local head> <merge base of the local head and the target as fetched from the remote>`
+    marks each rebased copy `-` and a commit made after the rebase `+`.
 18. **The ref rule, walked.** One full sync, one claim taken by two clones at the same moment and one
     hand-off of a story between them were run command by command, with the two forms of T-REMOTE
     ([[table:sync-checks]]) and the push of fact 16 and no other fetch or push, three times on each

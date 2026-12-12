@@ -107,13 +107,14 @@ products, and the new part `unit-9` takes `test_co_final_product_[4-9r]*.py` —
 products and the seed r — with `test_d*.py`, so the two words take together what the one
 word of the split of 2026-12-09 took. Measured on the two runs' progress lines: the 3* products
 about 41 minutes of the leg, the 4* to 9* products about 16, the `test_d` names 17 or more —
-about 41 minutes for `unit-8` and, an estimate until a hosted run measures it, about 33 for
-`unit-9`; in both runs one stretch of 1,214 seconds, a case of `unit-8` that waits about twenty
+about 41 minutes for `unit-8` and, estimated, about 33 for `unit-9`, which run 48901719802
+measured at 54.7; in both runs one stretch of 1,214 seconds, a case of `unit-8` that waits about twenty
 minutes on macOS and passes. The split of 2026-12-11 (ORCH-2460) answered the part `hooks-1`: its
 hosted macOS leg of run 48820006179 (job 150105978033) was cancelled at the bound of 75 with its
 pytest line at 42 per cent, no failure printed. The cut stands behind the letter c in the `test_fix_`
-names: `hooks-5` takes `test_fix_c*.py` and `hooks-6` the rest, `test_fix_[!cs]*.py`. Projected, not measured: `hooks-1` about 22.0 minutes, `hooks-5` about 41.4 (over half the bound by one file, `test_fix_commit_trailer_spellings.py`, that no cut by file name goes inside), `hooks-6` about 32.9,
-15.0 of them a gap holding the module setup of `tests/hooks/test_fix_holdout_git_wall.py`. The matrix grew from twelve legs to
+names: `hooks-5` takes `test_fix_c*.py` and `hooks-6` the rest, `test_fix_[!cs]*.py`. Measured on macOS by run 48901719802 (check/32): `hooks-1` 21.5 minutes, `hooks-5` 37.6 (over half the
+bound by one file, `test_fix_commit_trailer_spellings.py`, that no cut by file name goes inside),
+`hooks-6` 25.7. The matrix grew from twelve legs to
 eighteen, macOS from four to six, the split of 2026-12-07 to twenty-one legs, macOS to seven,
 the split of 2026-12-08 (ORCH-1634) to thirty legs, macOS to ten, the split of 2026-12-09
 (ORCH-1969) to thirty-six legs, macOS to twelve, and the split of 2026-12-10 (ORCH-2269) to
@@ -158,7 +159,7 @@ with M5). Neither needs a secret, and each runs a directory of `tests/` that is 
 | Job | Runner | Does | Time |
 |---|---|---|---|
 | `git-floor` | `ubuntu:22.04` in a container, git 2.34.1 | `uv run pytest -q tests/gitfloor` | under 2 min |
-| `team` | Ubuntu with git 2.34 in a container, and macOS, on both Pythons; Node from `.nvmrc` on every leg | `pytest tests/team` | limit 90 (ORCH-2432) |
+| `team` | Ubuntu with git 2.34 in a container, and macOS, on both Pythons; Node from `.nvmrc` on every leg | `pytest tests/team` | 32 to 35 min on Linux, 58 to 62 on macOS (run 48901719802); limit 90 (ORCH-2432) |
 
 A human step at cutover: if branch protection names the old jobs as required checks, the required list must be
 changed to the check names `static`; `unit (<os>, py<v>, <part>)` for each leg of the `unit` matrix, which is each

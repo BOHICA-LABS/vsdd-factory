@@ -38,9 +38,14 @@ this was not measured.
 
 Six legs over the one driver, one leg the default: `plain` (the sample's own spike limits and one holdout
 scenario laid over the fixture), `boundary`, `midstep`, `pr`, `ciwait`, `gate11` (the eleven-minute gate,
-`--slow-gate 660`). `tests/e2e/tier.py` runs every leg a command, one retry a leg (`--within MINUTES` sizes the
-attempts — 12 minutes an attempt, 24 for `gate11` — and starts a second try only when the time left covers two
-attempts). `e2e.yml` ([[packaging:ci]]) runs the tier as one job a leg, `story (<leg>)`, weekly, on dispatch, and
+`--slow-gate 660`). `tests/e2e/tier.py` runs every leg a command, one retry a leg (`--within MINUTES` sizes the attempts and
+starts a second try only when the time left covers two attempts. An attempt is 12 minutes, 24 for `gate11`
+and 20 for the leg `team`, its own window; where the caller names a tier it is, for every leg but `team`,
+the larger of that and the driver's own default for the tier; `--attempt-minutes` and
+`--gate-attempt-minutes` set the caller's own. Where the caller names a tier or a flag and passes a
+limit, a first try that failed, whose every attempt ended at its limit before the leg's point with no
+run record of the platform, is not tried again: `timeout_before_point`). `e2e.yml` ([[packaging:ci]])
+runs the tier as one job a leg, `story (<leg>)`, weekly, on dispatch, and
 on `workflow_call` with the secret `ANTHROPIC_API_KEY`; each uploads its tier directory as `e2e-story-<leg>`.
 
 ## What the story tier asserts

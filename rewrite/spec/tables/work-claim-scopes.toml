@@ -17,8 +17,9 @@
 # - `workflows`: the workflows whose survey takes the scope for its run. `when` narrows it in words.
 # - `held`: `unit` is from the claim until the story is delivered, descoped, released or taken over;
 #   `run` is from the survey to the checkpoint of one run; `act` is from the command that opens a cycle
-#   until the push, made by that command, that carries the new cycle record and removes the claim. If
-#   that push fails the claim stays, and the next sync publishes both; if the command ends before it has
+#   until the push, made by that command, that carries the new cycle record (and, where the cycle opens
+#   with a change request, that request made active) and removes the claim. If that push fails the
+#   claim stays, and the next sync publishes them; if the command ends before it has
 #   written the record, the first full sync whose mount holds the claim removes it, so one the command never
 #   took in goes at the full sync after the one that pulls it in (T-RELEASE). Nothing else defines "held".
 # - `covers_paths`: globs, relative to `.factory/`, that only the holder may add, change or remove while

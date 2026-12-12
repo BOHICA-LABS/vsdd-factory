@@ -41,9 +41,9 @@ In order:
    is live on this clone. Every other sync is **partial**: its flush commits only the paths its caller
    names, and may name none. A settlement names the decision's record; `vsdd claim release` names the
    claim and every changed path its scope covers; a command that opens a cycle inside a run names the
-   new cycle record and the removal of its `open` claim; the sync the `decisions` rule starts names
-   the record of the decision it settled. The half-written work of a live run is therefore published
-   only by that run's checkpoint.
+   new cycle record, the removal of its `open` claim and, where the cycle opens with a change request,
+   that request's file; the sync the `decisions` rule starts names the record of the decision it
+   settled. The half-written work of a live run is therefore published only by that run's checkpoint.
 3. List the remote's state branch. The sync ends `synced` here, without a fetch, only when the later
    steps have nothing to do: the listed head is `sync.remote_head`, the mount's head is that commit
    too, `sync.unknown` is empty and, in a full sync, this clone holds no claim that T-RELEASE has a
@@ -107,11 +107,14 @@ never touches a product branch.
 
 ## Output and failure cases
 
-`ok`, `state`, `remote`, `head`, `pulled` and `pushed` (counts of commits), `aside` (what was set aside,
-with whose version stands), `lost` (claims this clone no longer holds), `hand_edits` (what T-INCOMING
-reports), `settled` and `error`. `settled` lists each commit whose push had got no answer and that this
-sync measured: the claim or the minted file it carried, and whether the remote had taken it. The clone
-record keeps the list, so `vsdd status` and the briefing show it too ([[record:clone]]).
+`ok`, `state`, `remote`, `head`, `pulled` (the commits a fast-forward took in; where the sync combined,
+the paths it took and staged), `pushed` (1 where the sync pushed, else 0), `aside` (what was set aside,
+with whose version stands), `lost` (claims this clone no longer holds and, at a switch or a join, stories
+of an open cycle that another clone holds or whose claim names no holder, and a commit whose push got no
+answer that the remote does not hold), `hand_edits` (what T-INCOMING reports), `settled` and `error`.
+`settled` lists each commit whose push had got no answer and that this sync measured: the claim or the
+minted file it carried, and whether the remote had taken it. The clone record keeps the list, so
+`vsdd status` and the briefing show it too ([[record:clone]]).
 
 The answer that is not `--json` names what the sync set aside: one line each set-aside entry of that
 sync, with the path, the reason in words (`held by <clone>` where another clone's claim held the path,

@@ -41,7 +41,8 @@ checked. When something arrived, the remote head does not contain this clone's h
 branch does not contain `delivery.pushed`, that branch holds a rebase of the tool that the remote never
 took (T-NEVER). It is put back at `delivery.pushed` before anything is brought in, since a merge into
 it would leave each of the holder's commits in the history twice ([[topic:team-git-facts]], fact 17),
-and only when `git cherry` shows that every commit this drops has its patch in `delivery.pushed`. The
+and only when `git cherry` shows that every commit this drops above the target as fetched from the
+remote has its patch in `delivery.pushed`. The
 story's position then falls back as it does for any new commit
 ([[topic:story-life]]): green is measured again, and a hand commit that changed a frozen test fails it
 with the test and the commit named, which sends the test to the test-writer's `test-defects` step and

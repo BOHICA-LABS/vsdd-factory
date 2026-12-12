@@ -1,0 +1,14 @@
+[
+  {
+    "id": "co-final-spec-43-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Words only, no limit moving. The figure was computed again from the job's own startedAt/completedAt in the kept answer /Users/jmagady/dev2/vsdd-factory-units/.orch/hosted-run-48901719802/run-end.json: job 'unit (macos-latest, py3.11, unit-9)' measures 54.68 minutes, the longest macOS leg of the job unit (consistent with the page's other figures of the same run, 21.5/37.6/25.7). The stale estimate clause 'about 41 minutes for `unit-8` and, an estimate until a hosted run measures it, about 33 for `unit-9`;' became 'about 41 minutes for `unit-8` and, estimated, about 33 for `unit-9`, which run 48901719802 measured at 54.7;', as the finding words it. Page 16,349 -> 16,356 bytes (+7, as measured in the finding), rewrite/tools/spec_lint.py 0 problems, longest line 398 of 400. The paragraph's last sentence on the limit of 75 returning once a hosted run has measured the fifteen macOS legs is left worded as it stands: whether the limit returns is a line of the workflow and the owner's call, no page word owed. Spec round: no file under next/ and no test.",
+    "where": "rewrite/spec/packaging/ci.md, the paragraph of the split of 2026-12-10 (former lines 110-111 on the mark 9b6fdf11)"
+  },
+  {
+    "id": "co-final-spec-43-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "First read every filler of the answer's `lost`: state/claims_sync.py duty (a) 508-512 (a claim that named this clone at the base and, at the fetched head, is gone or names another); ::_claim_in_flight 756-761 (a story begun here whose fetched claim names another clone or stands and names no holder, six keys via ::_fetched_loss 884-889); the mount's road 778-783 (a story the mount gives another clone, holder 'another clone'); and state/sync.py 1457, 1496, 1558, 1596 gathering claim_losses, joined at 1690 as list(unknown) + claim_losses, where unknown is the residue of _settle_unknown (1808-1829): a commit whose push got no answer and that the remote's fetched head does not contain. The gloss '`lost` (claims this clone no longer holds)' became '`lost` (claims this clone no longer holds and, at a switch or a join, stories of an open cycle that another clone holds or that name no holder, and a commit whose push got no answer that the remote does not hold)'. Beyond the finding's candidate wording it adds the 'or that name no holder' half of the numbered part (1) and the unknown pushes joined at line 1690, stated rather than left out. Page 13,923 -> 14,093 bytes, rewrite/tools/spec_lint.py 0 problems. Whether `lost` is the right word for a claim this clone never held stays the orchestrating session's wording point (the rider of ORCH-2500). No product line and no test.",
+    "where": "rewrite/spec/commands/sync.md, ## Output and failure cases, the gloss of `lost` (line 112 on the mark 9b6fdf11)"
+  }
+]

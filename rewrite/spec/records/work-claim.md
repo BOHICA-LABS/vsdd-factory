@@ -51,8 +51,9 @@ command must not lose: `in_flight`, empty or `claimed` — the claims a
 switch or a join made for work already begun here, settled once, by the
 sync that found nothing owed and by nothing else (D6): the checkpoint of
 the run that entered them runs mid-work and settles nothing — and `lost`,
-the last ten losses a sync reported, each
-`{scope, cycle, commit, by, holder, at}`. A file that does not read is a
+the last ten losses a sync reported — a claim this clone held, or a story begun here that another
+clone already held at a switch or a join — each `{scope, cycle, commit, by, holder, at}`. A file that
+does not read is a
 loud row: the sync's next run answers `failed` naming the row (5.1), and
 the checkpoint's rows never stop for it. Status reads the losses
 (`claim_lost`); the briefing does not name them twice.

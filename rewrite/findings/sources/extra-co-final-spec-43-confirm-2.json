@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-spec-43-C2-1",
+    "origin": "co-final-spec-43, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/sync.md",
+    "problem": "THE FIX OF co-final-spec-43-C1-2 WORDS ONE CASE OF `lost` SO THAT IT CAN BE READ AS ITS OPPOSITE. This pass caused it. The gloss in `## Output and failure cases` (lines 112 to 114 on the mark 9bb5f705) now reads '`lost` (claims this clone no longer holds and, at a switch or a join, stories of an open cycle that another clone holds or that name no holder, and a commit whose push got no answer that the remote does not hold)'. A story does not name a holder; its claim does. So 'stories ... that name no holder' can be read as stories that nobody holds, that is, stories with no claim. A begun story with no claim on the fetched tree or on the mount is claimed by this clone and is not listed under `lost`: claims_sync.py::_fetched_loss answers None where the fetched tree holds no such path (lines 865 to 867 and 871 to 872), ::_claimed_state answers `free` where the mount holds no claim (lines 813 to 815), and ::_claim_in_flight then stages this clone's own claim (lines 784 to 788). The case the code lists is a claim that stands and names no holder: on the fetched tree, holder empty and an unreadable claim file counted as such (::_fetched_loss lines 873 to 889); on the mount, a claim with no holder answered `elsewhere` (::_claimed_state lines 816 to 818, listed at ::_claim_in_flight lines 778 to 783). The rest of the new gloss is true of the tree: duty (a) at claims_sync.py lines 506 to 512, the fetched reading at lines 756 to 761, the mount's reading at lines 778 to 783, and state/sync.py line 1690 `lost=list(unknown) + claim_losses`, where `unknown` is what ::_settle_unknown leaves (lines 1808 to 1829: a commit whose push got no answer and that the fetched head does not contain).",
+    "proposed_resolution": "Words only, on rewrite/spec/commands/sync.md: 'or that name no holder,' becomes 'or whose claim names no holder,'. Measured on a git archive export of the mark refs/widen/co-final-spec-43/last: 14,093 -> 14,101 bytes, longest line 296, rewrite/tools/spec_lint.py at 0 problems. No other word of the gloss moves. Whether `lost` is the right word for a claim this clone never held stays the orchestrating session's wording point (the rider of ORCH-2500). This is a spec round: no file under next/ and no test.",
+    "packages": ["spec"],
+    "on_slice_path": false
+  }
+]
