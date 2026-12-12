@@ -103,7 +103,17 @@ def _run(inv, args: argparse.Namespace) -> Reply:
         request = feature_survey_pending(inv.root, cycle)
         if request:
             raise Refuse(f"{cycle} is open; {_SURVEY_REMEDY} {request}")
-        raise Refuse(f"{cycle} is open; {_VERSION_REMEDY}")
+        # ORCH-2547 (co-final-product-501-r2): the version remedy this
+        # sentence names is refused too while no release decision of the
+        # cycle is stored approved — the close typed with a version then
+        # answers the second refusal below — and the release checkpoint is
+        # the authority. Held by the round's test
+        # next/tests/unit/test_co_final_product_501_round.py.
+        raise Refuse(
+            f"{cycle} is open; {_VERSION_REMEDY}; as the cycle stands, "
+            "a close with a version is refused too unless its release "
+            "decision is approved: the release checkpoint is the authority"
+        )
     if not _closable(inv, cycle, record, version=args.version or ""):
         return _refused(
             "refused",

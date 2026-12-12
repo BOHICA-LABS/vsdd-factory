@@ -1,0 +1,42 @@
+[
+  {
+    "id": "cofp501-clause-out-of-the-refusal",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_cycle.py",
+    "old": "        raise Refuse(\n            f\"{cycle} is open; {_VERSION_REMEDY}; as the cycle stands, \"\n            \"a close with a version is refused too unless its release \"\n            \"decision is approved: the release checkpoint is the authority\"\n        )\n",
+    "new": "        raise Refuse(f\"{cycle} is open; {_VERSION_REMEDY}\")\n",
+    "tests": [
+      "tests/unit/test_co_final_product_501_round.py::test_the_refusal_holds_the_clause_in_the_t16_world"
+    ],
+    "why": "the clause taken out of the refusal (the raise as the base holds it): the close typed with no version prints today's sentence with nothing behind it, and the round's own equality assertion fails"
+  },
+  {
+    "id": "cofp501-clause-keyed-on-the-hotfix-kind",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_cycle.py",
+    "old": "        raise Refuse(\n            f\"{cycle} is open; {_VERSION_REMEDY}; as the cycle stands, \"\n            \"a close with a version is refused too unless its release \"\n            \"decision is approved: the release checkpoint is the authority\"\n        )\n",
+    "new": "        clause = \"\"\n        if record.get(\"kind\") == \"hotfix\":\n            clause = (\n                \"; as the cycle stands, a close with a version is \"\n                \"refused too unless its release decision is approved: \"\n                \"the release checkpoint is the authority\"\n            )\n        raise Refuse(\n            f\"{cycle} is open; {_VERSION_REMEDY}\" + clause\n        )\n",
+    "tests": [
+      "tests/unit/test_co_final_product_501_round.py::test_the_refusal_holds_the_clause_in_the_framed_world"
+    ],
+    "why": "the clause keyed on the hotfix kind, printed for that kind alone: on the feature and the maintenance kind the refusal loses the clause, and the round's own equality assertion fails on those cells — the clause is the same on every kind"
+  },
+  {
+    "id": "cofp501-clause-in-the-windows-refusal",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_cycle.py",
+    "old": "        request = feature_survey_pending(inv.root, cycle)\n        if request:\n            raise Refuse(f\"{cycle} is open; {_SURVEY_REMEDY} {request}\")\n",
+    "new": "        request = feature_survey_pending(inv.root, cycle)\n        if request:\n            raise Refuse(\n                f\"{cycle} is open; {_SURVEY_REMEDY} {request}; as the \"\n                \"cycle stands, a close with a version is refused too \"\n                \"unless its release decision is approved: the release \"\n                \"checkpoint is the authority\"\n            )\n",
+    "tests": [
+      "tests/unit/test_co_final_product_501_round.py::test_the_window_and_the_second_refusal_hold_no_word_of_the_clause"
+    ],
+    "why": "the clause laid into the window's refusal, the one answer of the close that names the feature survey instead: the round's window test holds the clause out of that answer and fails"
+  },
+  {
+    "id": "cofp501-release-row-true-for-an-open-status",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_cycle.py",
+    "old": "    return release.get(\"status\", \"\") == \"approved\"\n",
+    "new": "    return release.get(\"status\", \"\") in (\"approved\", \"open\")\n",
+    "tests": [
+      "tests/unit/test_co_final_product_501_round.py::test_the_open_release_holds_the_same_refusal"
+    ],
+    "why": "the release row answering true for a release decision whose stored status is open: a close typed with a version then goes through on a decision that is opened and not approved, which the clause says is refused, and the round's test of the open release fails on the close's exit in each of its cells — the hotfix and the feature kind of the framed world and the world of the landed remedy test"
+  }
+]
