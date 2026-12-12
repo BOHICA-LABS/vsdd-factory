@@ -516,6 +516,7 @@ def _check_uncommitted(root, obj, inv) -> list[dict]:
     # cut below, with its record, so a keyed caller reads one entry fewer
     # and never one more).
     total = len(lines)
+    printed = lines  # the printed listing whole, before the hold-back cuts it
     keep: list[int] | None = None
     held = _lost_claim_held(root, lines)
     if held:
@@ -538,8 +539,9 @@ def _check_uncommitted(root, obj, inv) -> list[dict]:
     # shown is today's text (the printed v1 line), so a caller the wall
     # admits — and every caller in a state with no holdout entry — reads
     # the base's line byte for byte: the records are asked for every call
-    # that carries a caller key, paired with the printed lines by order
-    # (one entry is one record in both listings). The count is of entries.
+    # that carries a caller key, laid to the printed lines by their paths
+    # (ORCH-2453: one line to the record of its own paths). The count is
+    # of entries.
     fold = not reads_holdout(inv)
     records = _porcelain_records(root) if fold else None
     # ORCH-2288, line 1 (the confirming check's first part): a row may admit
@@ -548,17 +550,77 @@ def _check_uncommitted(root, obj, inv) -> list[dict]:
     # A call with no caller key reads none, byte for byte the base's answer.
     if records is None and getattr(inv, "caller_key", ""):
         records = _porcelain_records(root)
-    # the held-back entries are gone from ``lines``: the records are cut by
-    # the same indices, so one record answers one line still, in one order
-    # (the base's own alignment condition decides: a listing that disagrees
-    # is degraded as the base degrades it)
+    # ORCH-2453: the records are laid to the printed lines by their paths,
+    # never by their place. Every line of the printed listing kept whole in
+    # ``printed`` — the held entries among them — has its paths read from
+    # the path field (one field, or the two round `` -> `` for a rename or
+    # a copy, the new one first as the record holds them; a field in
+    # double quotes read by git's C quoting; the trailing slash stripped as
+    # the helper strips it; ``.factory/`` in front) and is laid to the
+    # record that holds exactly those paths. The laying is counted: as
+    # many lines of one path as the second listing holds records of that
+    # path, each line to a record of its own and no record taken by two
+    # lines — two entries of one path in one state are no mismatch (a
+    # staged deletion whose file is kept, ORCH-2497). A field is read by
+    # the ASCII blank alone (ORCH-2498, ORCH-2491): the path field is
+    # taken as git wrote it, nothing of a name stripped away, and the
+    # pattern's plain field ends at an ASCII blank — a blank outside ASCII
+    # inside, before or behind a raw name is part of the name. Where a
+    # field cannot be read, no record of the line's paths is left, or the
+    # second listing holds another number of records than the printed
+    # listing's lines, the laying is given up (the empty list) and the
+    # alignment check below answers closed, as the base does where the
+    # numbers disagree.
+    if records is not None:
+        import re
+
+        shaped = re.compile(
+            r'(?:"((?:[^"\\]|\\.)*)"|([^\x00-\x20\x7f"\\]+))'
+            r'(?: -> (?:"((?:[^"\\]|\\.)*)"|([^\x00-\x20\x7f"\\]+)))?\Z')
+        own: dict[tuple, list] = {}
+        for record in records:
+            own.setdefault(tuple(record), []).append(record)
+        laid: list = []
+        for line in printed:
+            found = shaped.fullmatch(_porcelain_path(line))
+            paths: list[str] | None = [] if found else None
+            for quoted, plain in (
+                    ((found.group(1), found.group(2)),
+                     (found.group(3), found.group(4)))
+                    if found else ()):
+                if quoted is None and plain is None:
+                    continue
+                if quoted is None:
+                    paths.append(".factory/" + plain.rstrip("/"))
+                    continue
+                try:
+                    # git's C quoting: the escapes \a \b \f \n \r \t \v,
+                    # \" and \\, and every byte above 127 as \NNN
+                    paths.append(".factory/" + (
+                        quoted.encode("utf-8", "surrogateescape")
+                        .decode("unicode_escape")
+                        .encode("latin-1")
+                        .decode("utf-8", "surrogateescape")).rstrip("/"))
+                except (UnicodeError, ValueError):
+                    paths = None
+                    break
+            pool = (own.get(tuple(reversed(paths)))
+                    if paths is not None else None)
+            laid.append(pool.pop(0) if pool else None)
+        records = (laid if len(records) == len(printed)
+                   and None not in laid else [])
+    # the held-back entries are gone from ``lines``: the laid records are
+    # cut by the same indices, so one record answers one line still (the
+    # base's own alignment condition decides: a listing that disagrees is
+    # degraded as the base degrades it)
     if keep is not None and records is not None and len(records) == total:
         records = [records[i] for i in keep]
     # Fail closed (the pass's (G2), the residual check's part 1): the
-    # printed listing and the -z stream answer one record a line, in one
-    # order; where their numbers ever disagree, no entry is judged by the
-    # wrong record — a keyed caller the holdout admits is shown every
-    # entry there, as on the base, and the count is of entries.
+    # printed listing and the -z stream answer one record a line, laid by
+    # the paths above; where the listings disagree in any way the laying
+    # cannot pair, no entry is judged by the wrong record — a keyed caller
+    # the holdout admits reads no name either (ORCH-2480, below), and the
+    # count is of entries.
     aligned = records is not None and len(records) == len(lines)
     shown: list[str] = []
     walled: list[str] = []
@@ -594,6 +656,20 @@ def _check_uncommitted(root, obj, inv) -> list[dict]:
             uncommitted_class_word(cls, len({rec.entry for rec in items}))
             for cls, items in buckets
         ]
+    # ORCH-2480: where the two listings could not be laid, a call that
+    # carries a caller key and whose row admits the holdout reads no entry
+    # by name either — every entry goes to the walls' word that names no
+    # class (:func:`artifacts.uncommitted_class_word` with no class, the
+    # answer the fold already gives where it holds a key and cannot judge,
+    # ORCH-2289), the count of the entries left behind the hold-back. A
+    # call with no caller key reads the base's line, as before, and a
+    # caller whose row denies the holdout reads the closed answer the
+    # alignment check above already gives.
+    if not aligned and not fold and getattr(inv, "caller_key", ""):
+        from .artifacts import uncommitted_class_word
+
+        denied.update(range(len(lines)))
+        class_words = [uncommitted_class_word("", len(lines))]
     for index, line in enumerate(lines):
         entry = line.strip()
         if fold and (not aligned or any(resolves_behind_holdout(root, path)
@@ -702,10 +778,13 @@ def _lost_claim_held(root, lines: list[str]) -> frozenset[str]:
     that itself ends with a slash is a nested repository, which the flush
     refuses under ``nested_repository``, so a folder that holds one is
     never held. The reader is asked only where a folder entry stands and a
-    loss stands (team use on and the flush row's lost list not empty), and
-    a reader or a flush row that cannot answer holds no folder back: the
-    check then answers as without the folder's judgement and raises nowhere
-    it does not."""
+    loss stands (team use on and the flush row's lost list not empty); a
+    reader that cannot answer holds nothing back in that call, no folder
+    and no full record: the check answers as the base answers, and raises
+    nowhere it does not. A flush row that cannot answer stands the whole
+    selection down for the call, so nothing at all is held back, the
+    entries git spelled in full among them, as the flush commits: the
+    check answers as the base answers, and raises nowhere it does not."""
     from .artifacts import changed_paths
     from .claims import team_on
     from .claims_sync import flush_row as claims_flush_row

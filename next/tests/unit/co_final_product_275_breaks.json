@@ -173,7 +173,8 @@
   "old": "    fold = not reads_holdout(inv)\n    records = _porcelain_records(root) if fold else None",
   "new": "    fold = not reads_holdout(inv)\n    records = ([[\".factory/\" + _porcelain_path(line).rstrip(\"/\")] for line in lines]\n               if fold else None)",
   "tests": [
-   "tests/unit/test_co_final_product_275_round.py::test_the_quoted_names_and_renames_fold_in_the_uncommitted_line"
+   "tests/unit/test_co_final_product_275_round.py::test_the_quoted_names_and_renames_fold_in_the_uncommitted_line",
+   "tests/unit/test_co_final_product_275_round.py::test_the_worktree_rename_and_the_copy_fold_in_the_uncommitted_line"
   ],
   "why": "The pass's (G2), the record's paths read from the C-quoted porcelain line again: a quoted name is judged at '.factory/\"holdout/...' and shown -- the report's world (c2) stands again. RED with the quoted paths back, through the real bin/vsdd."
  },

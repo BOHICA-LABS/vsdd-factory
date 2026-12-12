@@ -1,0 +1,115 @@
+[
+ {
+  "id": "co-final-product-491-r2-laying-by-path-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "        records = (laid if len(records) == len(printed)\n                   and None not in laid else [])",
+  "new": "        pass  # ORCH-2453's laying put back: the records stand as they were read",
+  "tests": [
+   "tests/unit/test_co_final_product_473_round.py::test_the_second_listing_laid_short_reads_closed",
+   "tests/unit/test_co_final_product_473_round.py::test_a_record_of_another_path_in_place_reads_closed",
+   "tests/unit/test_co_final_product_473_round.py::test_the_quoted_root_entries_are_laid_by_their_own_records"
+  ],
+  "why": "The laying by path put back to the base's pairing by place (the records left as the second listing gave them): a listing that is one record short or holds another path in an entry's place is paired by place again, and the keyed implementer and the keyed main session read both entries by name where the cure answers closed. RED by an assertion in the race cells (T1, T2) and in the reordered half of the quoted cell (T4)."
+ },
+ {
+  "id": "co-final-product-491-r2-quoted-name-strict",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "                try:\n                    # git's C quoting: the escapes \\a \\b \\f \\n \\r \\t \\v,\n                    # \\\" and \\\\, and every byte above 127 as \\NNN\n                    paths.append(\".factory/\" + (\n                        quoted.encode(\"utf-8\", \"surrogateescape\")\n                        .decode(\"unicode_escape\")\n                        .encode(\"latin-1\")\n                        .decode(\"utf-8\", \"surrogateescape\")).rstrip(\"/\"))\n                except (UnicodeError, ValueError):\n                    paths = None\n                    break",
+  "new": "                if quoted is not None:\n                    paths = None  # the quoted field is read no more\n                    break",
+  "tests": [
+   "tests/unit/test_co_final_product_473_round.py::test_the_quoted_root_entries_are_laid_by_their_own_records"
+  ],
+  "why": "The reading of a quoted field taken out (a quoted entry counted as a mismatch, ORCH-2453 (a)): a state whose names git prints quoted answers every keyed caller closed with no race at all, where the cure names the four quoted root entries beside the count of seven. RED by an assertion in the quoted cell (T4)."
+ },
+ {
+  "id": "co-final-product-491-r2-number-half-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "        records = (laid if len(records) == len(printed)\n                   and None not in laid else [])",
+  "new": "        records = (laid if None not in laid else [])",
+  "tests": [
+   "tests/unit/test_co_final_product_473_round.py::test_a_second_listing_one_record_longer_still_reads_closed"
+  ],
+  "why": "The number's half of the laying taken out: a listing with one record more is laid all the same, the extra record silently dropped, where the cure gives the records up when the listings' numbers differ. RED by an assertion in the one-record-longer cell (T3)."
+ },
+ {
+  "id": "co-final-product-491-r2-closed-arm-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "    if not aligned and not fold and getattr(inv, \"caller_key\", \"\"):\n        from .artifacts import uncommitted_class_word\n\n        denied.update(range(len(lines)))\n        class_words = [uncommitted_class_word(\"\", len(lines))]",
+  "new": "    if not aligned and not fold and getattr(inv, \"caller_key\", \"\"):\n        pass",
+  "tests": [
+   "tests/unit/test_co_final_product_473_round.py::test_a_reviewer_the_holdout_admits_reads_a_count_when_not_laid"
+  ],
+  "why": "The arm of a keyed caller the holdout admits taken out (ORCH-2480): where the listings cannot be laid such a caller is shown the changed analysis file by name, the entries of a class its row denies among them, where the cure reads the walls' word that names no class. RED by an assertion in the reviewer's cell (T5)."
+ },
+ {
+  "id": "co-final-product-491-r2-C1-1-kept-lines-alone-laid",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "        for line in printed:",
+  "new": "        for line in lines:",
+  "tests": [
+   "tests/unit/test_co_final_product_473_round.py::test_a_held_lines_record_of_another_path_reads_closed"
+  ],
+  "why": "The laying turned to the kept lines alone (the loop over the printed listing turned to a loop over the lines left behind the hold-back): a held line is no longer asked for a record of its own paths, so a second listing in which the held entry's record is replaced by a record of another path, the numbers still agreeing, is laid all the same, and the keyed implementer and the keyed main session read both entries by name where the cure answers closed. RED by an assertion in the held line's cell (co-final-product-491-r2-C1-1, the first condition)."
+ },
+ {
+  "id": "co-final-product-491-r2-C1-1-count-over-the-total",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "        class_words = [uncommitted_class_word(\"\", len(lines))]",
+  "new": "        class_words = [uncommitted_class_word(\"\", total)]",
+  "tests": [
+   "tests/unit/test_co_final_product_473_round.py::test_the_owners_count_is_of_the_lines_left_behind_the_hold_back"
+  ],
+  "why": "The count of the closed arm (ORCH-2480) taken over the printed total and no longer over the lines left behind the hold-back: in the kept keyed loss world, where git prints three lines and the check holds one back, the keyed product-owner reads a count of three where the cure reads two, a count grown by the held entry. RED by an assertion in the owner's cell (co-final-product-491-r2-C1-1, the second condition)."
+ },
+ {
+  "id": "co-final-product-491-r3-one-path-folded-again",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "        for record in records:\n            own.setdefault(tuple(record), []).append(record)",
+  "new": "        for record in records:\n            own.setdefault(tuple(record), [])[:] = [record]",
+  "tests": [
+   "tests/unit/test_co_final_product_473_round.py::test_a_staged_deletion_whose_file_is_kept_names_both_entries"
+  ],
+  "why": "The records of one path folded into one again, the counted laying taken back to one record a path (ORCH-2497): the second line of the path finds no record left and the keyed implementer, the keyed main session, the keyed product-owner and the call with no caller key and no terminal read the closed answer where the base names both entries. RED by an assertion in the cell of (K-A), (T6)."
+ },
+ {
+  "id": "co-final-product-491-r3-plain-field-unicode-classes",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "        shaped = re.compile(\n            r'(?:\"((?:[^\"\\\\]|\\\\.)*)\"|([^\\x00-\\x20\\x7f\"\\\\]+))'\n            r'(?: -> (?:\"((?:[^\"\\\\]|\\\\.)*)\"|([^\\x00-\\x20\\x7f\"\\\\]+)))?\\Z')",
+  "new": "        shaped = re.compile(\n            r'(?:\"((?:[^\"\\\\]|\\\\.)*)\"|([^\"\\s]\\S*))'\n            r'(?: -> (?:\"((?:[^\"\\\\]|\\\\.)*)\"|([^\"\\s]\\S*)))?\\Z')",
+  "tests": [
+   "tests/unit/test_co_final_product_473_round.py::test_a_raw_name_with_a_no_break_space_inside_is_named",
+   "tests/unit/test_co_final_product_473_round.py::test_the_links_line_stands_behind_the_wall_and_the_twin_by_name"
+  ],
+  "why": "The plain field read by the Unicode classes again (ORCH-2491, the pattern's half of ORCH-2498): a raw name that holds a blank outside ASCII inside, before or behind it is refused by the field's own classes, the listings cannot be laid and the keyed callers read the closed answer where the base names the entries. RED by an assertion in the cell of (K-B), (T7), and in the cell of (K-C), (T8), in both orders."
+ },
+ {
+  "id": "co-final-product-491-r3-path-field-stripped-again",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "            found = shaped.fullmatch(_porcelain_path(line))",
+  "new": "            found = shaped.fullmatch(_porcelain_path(line).strip())",
+  "tests": [
+   "tests/unit/test_co_final_product_473_round.py::test_the_links_line_stands_behind_the_wall_and_the_twin_by_name"
+  ],
+  "why": "The path field stripped again, the strip that takes every Unicode blank at either end (ORCH-2498, the strip's half): with a record taken once standing, the twin lines of the pair cannot both be laid, the listings cannot be laid and the cell reads the closed sentence, which is not the base's. RED by an assertion in the cell of (K-C), (T8), in both orders."
+ },
+ {
+  "id": "co-final-product-491-r3-quoted-trailing-slash-left-on",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "                    paths.append(\".factory/\" + (\n                        quoted.encode(\"utf-8\", \"surrogateescape\")\n                        .decode(\"unicode_escape\")\n                        .encode(\"latin-1\")\n                        .decode(\"utf-8\", \"surrogateescape\")).rstrip(\"/\"))",
+  "new": "                    paths.append(\".factory/\" + (\n                        quoted.encode(\"utf-8\", \"surrogateescape\")\n                        .decode(\"unicode_escape\")\n                        .encode(\"latin-1\")\n                        .decode(\"utf-8\", \"surrogateescape\")))",
+  "tests": [
+   "tests/unit/test_co_final_product_473_round.py::test_a_quoted_folder_is_laid_with_its_trailing_slash_stripped"
+  ],
+  "why": "The trailing slash of a quoted field left on: the record the helper holds strips it, the quoted folder's line finds no record of its paths and the keyed callers read the closed answer where the base names the quoted folder. RED by an assertion in the cell of (K-D), (T9)."
+ },
+ {
+  "id": "co-final-product-491-r3-w2-record-taken-once-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py",
+  "old": "            laid.append(pool.pop(0) if pool else None)",
+  "new": "            laid.append(pool[0] if pool else None)",
+  "tests": [
+   "tests/unit/test_co_final_product_473_round.py::test_a_taken_record_is_never_taken_twice"
+  ],
+  "why": "The taking of a record once taken out — a record read where it is left, never taken (the word of the second ruling's (W2)): in the stubbed world of the staged deletion whose file is kept with one further untracked entry, the second line of the one path is laid to the record the first line took, the listings answer laid and every caller that carries a key reads the three entries by name where the cure reads the closed answer and no name. RED by an assertion in the cell of (W2)."
+ }
+]

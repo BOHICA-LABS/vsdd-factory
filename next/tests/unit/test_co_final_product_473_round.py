@@ -22,6 +22,24 @@ answers ``no product was stopped`` and the record stays running). The cure
 names what the code does: the command typed again joins the same job; the
 worker ends when its work ends or its limit passes; ``vsdd status --fix``
 prunes the records. ``env stop`` itself is not changed.
+
+The narrow build pass co-final-product-491-r2 adds the cells behind those:
+the status's uncommitted_state check lays the records of its second git
+listing (``git status --porcelain=v1 -z``) to the printed lines by their
+paths, never by their place (ORCH-2453), and where the two listings cannot
+be laid the call reads the closed answer for every caller that carries a
+key, the row that admits the holdout included (ORCH-2480).
+
+The narrow third pass co-final-product-491-r3 adds the last cells: the
+laying takes a record of its own paths for every printed line, counted
+(two lines of one path each take a record of their own, ORCH-2497), and
+a path field is read by the ASCII blank alone, nothing of a name taken
+away but what git itself wrote round the field (ORCH-2498, ORCH-2491).
+Cells T6 to T9 below play the four admitted worlds on the landed
+builders, the second listing never stubbed, and hold the base's answer
+word for word for the keyed callers and the call with no key and no
+terminal; the cell of the second ruling's (W2) holds, in the stubbed
+world of the staged deletion, that a record taken is never taken again.
 """
 
 from __future__ import annotations
@@ -767,3 +785,541 @@ def test_the_kept_keyed_callers_read_the_bases_line_on_the_readers_fault(
         problem = _uncommitted(_check_uncommitted(root, dict(_OBJ), inv))
         assert problem.get("text", "") == _BASE_RED_LINE, (who, problem)
         assert problem.get("fix", "") == _MIDWAY_FIX, (who, problem)
+
+
+# ---- the second listing laid to the printed lines by paths (ORCH-2453) ---
+#
+# The cells of the narrow build pass co-final-product-491-r2, each in a
+# landed or kept world of the pass, the second listing stubbed as the
+# landed round 275 stubs it: a monkeypatch of
+# ``status_checks._porcelain_records``, its answer made of the unstubbed
+# records of the same world, never typed by hand. On the base every
+# printed line is judged by the record at its place; with the laying each
+# line is judged by the record of its own paths, and a listing the check
+# cannot lay reads the closed answer for the call, for every caller that
+# carries a key. RED first on the base's tree.
+_HOLDOFF_WORD = ("2 path(s) inside the holdout wall hold uncommitted "
+                 "changes; the product-owner runs: vsdd status")
+_CLASSLESS_WORD = ("1 path(s) hold uncommitted changes; a call with no "
+                   "caller key runs: vsdd status")
+
+
+def _invocation(root: Path, session: str, who: str = ""):
+    """A keyed invocation under a marker of its own: a keyed
+    ``vsdd-factory:implementer`` where no other agent type is named, a keyed
+    main-session marker where none is."""
+    from types import SimpleNamespace
+
+    from tests.unit.caller_markers import write as marker_write
+
+    key = (marker_write(root, session_id=session, agent_type=who) if who
+           else marker_write(root, session_id=session))
+    return SimpleNamespace(root=root, caller_key=key, stdin_tty=False)
+
+
+def _stubbed(monkeypatch, listing: list) -> None:
+    from vsdd.state import status_checks
+
+    monkeypatch.setattr(status_checks, "_porcelain_records",
+                        lambda _root: [list(paths) for paths in listing])
+
+
+def _keyed_line(root: Path, inv) -> dict:
+    """The uncommitted_state line the check answers one keyed invocation,
+    as the standing keyed cells read it."""
+    from vsdd.state.status_checks import _check_uncommitted
+
+    return _uncommitted(_check_uncommitted(root, dict(_OBJ), inv))
+
+
+def _loss_world(tmp_path: Path):
+    """The kept keyed loss world (K-L): the landed ``_team_project`` with
+    the keyed cell's two unheld changes, ``cycles/c-1/decisions/note.json``
+    and ``zz-note.md``; team use on, a loss standing, the held record
+    ``cycles/c-1/units/story.S-1.01.json``. Git prints three lines and the
+    check holds one back."""
+    root, _unit = _team_project(tmp_path)
+    decision = root / ".factory" / "cycles" / "c-1" / "decisions" / "note.json"
+    decision.parent.mkdir(parents=True, exist_ok=True)
+    decision.write_text("{}", encoding="utf-8")
+    stray = root / ".factory" / "zz-note.md"
+    stray.write_text("a note\n", encoding="utf-8")
+    return root
+
+
+def test_the_second_listing_laid_short_reads_closed(tmp_path: Path,
+                                                    monkeypatch):
+    """The race cells (T1): in the kept keyed loss world (K-L) the second
+    listing is one record short — the held entry's record standing and
+    ``note.json``'s gone, and with the held entry's own gone. On the base
+    the keyed implementer and the keyed main session read both entries by
+    name, each line judged by the record at its place; with the laying the
+    two listings cannot be paired and the call reads the closed answer, the
+    count and no name of an entry (ORCH-2453). RED first on the base. A
+    call with no caller key and the terminal's call read the base's line
+    under the stub."""
+    from vsdd.state import status_checks
+
+    root = _loss_world(tmp_path)
+    true = status_checks._porcelain_records(root)
+    note = ".factory/cycles/c-1/decisions/note.json"
+    unit = ".factory/cycles/c-1/units/story.S-1.01.json"
+    stubs = (
+        ("the-held-standing-note-gone",
+         [r for r in true if r != [note]]),
+        ("the-held-gone",
+         [r for r in true if r != [unit]]),
+    )
+    for name, listing in stubs:
+        for who, mark in (("vsdd-factory:implementer", "impl"),
+                          ("", "person")):
+            _stubbed(monkeypatch, listing)
+            problem = _keyed_line(
+                root, _invocation(root, f"cfp491r2-t1-{name}-{mark}", who))
+            assert problem.get("text", "") == _HOLDOFF_WORD, (name, problem)
+            assert problem.get("fix", "") == _MIDWAY_FIX, (name, problem)
+    _stubbed(monkeypatch, [r for r in true if r != [note]])
+    base_line = (_FOLDER_TEXT + " ?? cycles/c-1/decisions/note.json, "
+                 "?? zz-note.md")
+    assert _uncommitted(_read_lines(root)).get("text", "") == base_line
+    from types import SimpleNamespace
+
+    terminal = SimpleNamespace(root=root, caller_key="", stdin_tty=True)
+    problem = _keyed_line(root, terminal)
+    assert problem.get("text", "") == base_line, problem
+
+
+def test_a_record_of_another_path_in_place_reads_closed(tmp_path: Path,
+                                                        monkeypatch):
+    """The race cell (T2): in the kept keyed loss world (K-L) the second
+    listing holds a record of another path — ``cycles/c-1/red/S-1.01.json``
+    of the kept cells — in ``note.json``'s place, the numbers agreeing. On
+    the base the keyed implementer and the keyed main session read both
+    entries by name; with the laying no record holds ``note.json``'s paths
+    and the call reads the closed answer (ORCH-2453). RED first on the
+    base."""
+    from vsdd.state import status_checks
+
+    root = _loss_world(tmp_path)
+    true = status_checks._porcelain_records(root)
+    note = ".factory/cycles/c-1/decisions/note.json"
+    other = ".factory/cycles/c-1/red/S-1.01.json"
+    listing = [[other] if r == [note] else r for r in true]
+    for session, who in (("cfp491r2-t2-impl", "vsdd-factory:implementer"),
+                         ("cfp491r2-t2-person", "")):
+        _stubbed(monkeypatch, listing)
+        problem = _keyed_line(
+            root, _invocation(root, session, who))
+        assert problem.get("text", "") == _HOLDOFF_WORD, (session, problem)
+        assert problem.get("fix", "") == _MIDWAY_FIX, (session, problem)
+
+
+def test_a_second_listing_one_record_longer_still_reads_closed(
+        tmp_path: Path, monkeypatch):
+    """The race cell (T3): in the kept keyed loss world (K-L) the second
+    listing holds one record more than the printed listing's lines. The
+    closed answer stands on the base (green there: the cell holds the
+    number's half of the laying) and stands with the laying, which gives
+    the records up when the numbers differ (ORCH-2453)."""
+    from vsdd.state import status_checks
+
+    root = _loss_world(tmp_path)
+    true = status_checks._porcelain_records(root)
+    other = ".factory/cycles/c-1/red/S-1.01.json"
+    listing = true + [[other]]
+    for session, who in (("cfp491r2-t3-impl", "vsdd-factory:implementer"),
+                         ("cfp491r2-t3-person", "")):
+        _stubbed(monkeypatch, listing)
+        problem = _keyed_line(
+            root, _invocation(root, session, who))
+        assert problem.get("text", "") == _HOLDOFF_WORD, (session, problem)
+        assert problem.get("fix", "") == _MIDWAY_FIX, (session, problem)
+
+
+def test_the_quoted_root_entries_are_laid_by_their_own_records(
+        tmp_path: Path, monkeypatch):
+    """The world admitted for the laying (K-Q), the landed quoted world of
+    the round 275 with its own four names written once more at the state
+    directory's root. Unstubbed, the keyed implementer and the keyed main
+    session read the four quoted entries of the root by name beside the
+    count of seven, the base's sentence word for word (green on the base:
+    it holds that a quoted name is read, ORCH-2453). With the same records
+    in another order the answer is still the unstubbed one, each line
+    judged by its own record, and no name of the holdout stands in it —
+    RED first on the base, which shows ``holdout/HS - a -> b.md`` and
+    counts an admitted entry behind the wall."""
+    from tests.unit.test_co_final_product_275_round import (
+        HOLDOUT, _skip_if_root, _world)
+    from tests.unit.state_fixtures import git as state_git
+    from vsdd.state import status_checks
+
+    _skip_if_root()
+    root, _home, _run_id = _world(tmp_path)
+    who = ("-c", "user.name=Factory Test",
+           "-c", "user.email=factory@example.test")
+    state_git(root / ".factory", "add", "-A", "--", "holdout")
+    state_git(root / ".factory", *who, "commit", "-qm",
+              "factory: the holdout scenario")
+    notes = root / ".factory" / "notes"
+    notes.mkdir(exist_ok=True)
+    (notes / "draft.md").write_text("draft\n", encoding="utf-8")
+    state_git(root / ".factory", "add", "notes/draft.md")
+    state_git(root / ".factory", *who, "commit", "-qm",
+              "factory: the draft")
+    names = ["HS-79é.md", "HS-80 copy.md", "HS - a -> b.md", 'HS-"q".md']
+    for name in names:
+        (root / HOLDOUT / name).write_text(
+            "---\nid: HS-77\ntitle: t\n---\n# t\n", encoding="utf-8")
+    (root / HOLDOUT / "HS-86.md").write_text(
+        "---\nid: HS-77\ntitle: t\n---\n# t\n", encoding="utf-8")
+    state_git(root / ".factory", "add", "holdout/HS-86.md")
+    state_git(root / ".factory", "mv", "notes/draft.md", "holdout/HS-81.md")
+    state_git(root / ".factory", "mv", "holdout/HS-77.md", "fromhold.md")
+    for name in names:
+        (root / ".factory" / name).write_text("a note\n", encoding="utf-8")
+    true = status_checks._porcelain_records(root)
+    assert len(true) == 11, true
+    laid = (_FOLDER_TEXT + ' ?? "HS - a -> b.md", ?? "HS-\\"q\\".md", '
+            '?? "HS-79\\303\\251.md", ?? "HS-80 copy.md". '
+            + _HOLDOFF_WORD.replace("2 path(s)", "7 path(s)"))
+    for mark, listing in (("unstubbed", None), ("reordered", list(reversed(true)))):
+        for caller, suffix in (("vsdd-factory:implementer", "impl"),
+                               ("", "person")):
+            session = f"cfp491r2-t4-{mark}-{suffix}"
+            if listing is None:
+                monkeypatch.undo()
+            else:
+                _stubbed(monkeypatch, listing)
+            problem = _keyed_line(
+                root, _invocation(root, session, caller))
+            assert problem.get("text", "") == laid, (mark, problem)
+            assert "holdout/" not in problem.get("text", ""), (mark, problem)
+
+
+def test_a_reviewer_the_holdout_admits_reads_a_count_when_not_laid(
+        tmp_path: Path, monkeypatch):
+    """The cell of the closed arm (T5, ORCH-2480): in the landed world of
+    the round 459 (the keyed ``vsdd-factory:scenario-reviewer``, whose row
+    admits the holdout and denies the analysis class) the second listing is
+    the landed stub, the empty list, and one record short. On the base the
+    reviewer reads the changed analysis file by name where the listings
+    cannot be laid; with the arm closed the reviewer reads the walls' word
+    that names no class, the count of the entries left and no name
+    (ORCH-2453). RED first on the base. A call with no caller key reads the
+    base's line under the stub."""
+    from tests.unit.test_co_final_product_459_round import (
+        ANALYSIS, _broken, _mounted, _tracked_then_changed)
+    from vsdd.state import status_checks
+
+    root = _mounted(tmp_path)
+    _broken(root, ANALYSIS, "analysis")
+    _tracked_then_changed(root)
+    true = status_checks._porcelain_records(root)
+    base_line = _FOLDER_TEXT + " M analysis/codebase/auth.md"
+    for mark, listing in (("landed-empty-stub", []),
+                          ("one-record-short", true[1:])):
+        _stubbed(monkeypatch, listing)
+        inv = _invocation(root, f"cfp491r2-t5-{mark}",
+                          "vsdd-factory:scenario-reviewer")
+        problem = _keyed_line(root, inv)
+        assert problem.get("text", "") == _CLASSLESS_WORD, (mark, problem)
+        assert problem.get("fix", "") == _MIDWAY_FIX, (mark, problem)
+    # a call with no caller key reads the base's line under the stub
+    _stubbed(monkeypatch, [])
+    assert _uncommitted(_read_lines(root)).get("text", "") == base_line
+    # the control: unstubbed, the reviewer reads the analysis class's word
+    monkeypatch.undo()
+    problem = _keyed_line(
+        root, _invocation(root, "cfp491r2-t5-control",
+                          "vsdd-factory:scenario-reviewer"))
+    assert problem.get("text", "") == (
+        "1 path(s) of the analysis class hold uncommitted changes; "
+        "a caller whose row admits the class runs: vsdd status"), problem
+
+
+# ---- the levelling mark of the pass (co-final-product-491-r2-C1-1) -------
+#
+# Two conditions of the cure that a break of the confirmer's left green
+# over every landed test, each held here by one cell in the kept keyed loss
+# world (K-L), the second listing stubbed as above and never typed by hand:
+# every printed line is laid, the held ones among them; and the count of
+# the closed arm (ORCH-2480) is of the lines left behind the hold-back.
+def test_a_held_lines_record_of_another_path_reads_closed(tmp_path: Path,
+                                                          monkeypatch):
+    """Every printed line is laid, the held ones among them (C1-1, the
+    first condition): in the kept keyed loss world (K-L) the HELD entry's
+    record is replaced in the second listing by a record of another path —
+    ``cycles/c-1/red/S-1.01.json`` of the kept cells — so that the listing
+    still holds as many records as git printed lines. The held line finds
+    no record of its own paths, the laying is given up, and the keyed
+    implementer and the keyed main session read the closed answer and
+    neither of the two names (ORCH-2453). A laying of the kept lines alone
+    finds a record for each of the two and names both."""
+    from vsdd.state import status_checks
+
+    root = _loss_world(tmp_path)
+    true = status_checks._porcelain_records(root)
+    unit = ".factory/cycles/c-1/units/story.S-1.01.json"
+    other = ".factory/cycles/c-1/red/S-1.01.json"
+    assert [unit] in true and [other] not in true, true
+    listing = [[other] if r == [unit] else r for r in true]
+    assert len(listing) == len(true) == 3, listing
+    for session, who in (("cfp491r2-c11a-impl", "vsdd-factory:implementer"),
+                         ("cfp491r2-c11a-person", "")):
+        _stubbed(monkeypatch, listing)
+        problem = _keyed_line(root, _invocation(root, session, who))
+        assert problem.get("text", "") == _HOLDOFF_WORD, (session, problem)
+        assert problem.get("fix", "") == _MIDWAY_FIX, (session, problem)
+        assert "note.json" not in problem.get("text", ""), (session, problem)
+        assert "zz-note.md" not in problem.get("text", ""), (session, problem)
+
+
+def test_the_owners_count_is_of_the_lines_left_behind_the_hold_back(
+        tmp_path: Path, monkeypatch):
+    """The count of the closed arm is of the entries left behind the
+    hold-back (C1-1, the second condition; ORCH-2480): in the kept keyed
+    loss world (K-L) git prints three lines and the check holds one back;
+    under the race cell's stub (``note.json``'s record gone) the laying is
+    given up, and the keyed product-owner, whose row admits the holdout,
+    reads the walls' word that names no class with the count of the two
+    entries left, and no name. A count over the printed total reads
+    three."""
+    from vsdd.state import status_checks
+
+    root = _loss_world(tmp_path)
+    true = status_checks._porcelain_records(root)
+    note = ".factory/cycles/c-1/decisions/note.json"
+    assert len(true) == 3 and [note] in true, true
+    _stubbed(monkeypatch, [r for r in true if r != [note]])
+    problem = _keyed_line(
+        root, _invocation(root, "cfp491r2-c11b-owner",
+                          "vsdd-factory:product-owner"))
+    assert problem.get("text", "") == _CLASSLESS_WORD.replace(
+        "1 path(s)", "2 path(s)"), problem
+    assert problem.get("fix", "") == _MIDWAY_FIX, problem
+    assert "note.json" not in problem.get("text", ""), problem
+    assert "zz-note.md" not in problem.get("text", ""), problem
+
+
+# ---- the third pass (co-final-product-491-r3): the four admitted worlds ---
+#
+# Cells (T6) to (T9): each world is made by git's own commands in the
+# landed builder's project (``tests/unit/test_co_final_product_275_round.py
+# ::_mounted``), the second listing never stubbed, and each call runs under
+# a marker of its own. Every cell asserts the base's own answer word for
+# word, text and fix, measured on an export of the base 62c72fb5.
+NBSP = " "
+
+_NO_KEY_NO_TERMINAL = "the call with no caller key and no terminal"
+
+
+def _notty_inv(root: Path):
+    """The call with no caller key and no terminal, the invocation the
+    landed rounds build (gates/planlib.py::reads_holdout answers by the
+    terminal for a call with no key)."""
+    from types import SimpleNamespace
+
+    return SimpleNamespace(root=root, caller_key="", stdin_tty=False)
+
+
+def _raw_names_config(root: Path, tmp_path: Path) -> str:
+    """core.quotePath false in the world's own repository, by
+    ``git config --file`` on that repository's own config file and never
+    anywhere else: the file's path is asked of git in that repository and
+    is held to lie under the test's own temporary folder before a byte is
+    written."""
+    from tests.unit.state_fixtures import git_out as state_git
+
+    config = Path(state_git(
+        root / ".factory", "rev-parse", "--path-format=absolute",
+        "--git-path", "config").strip()).resolve()
+    assert str(config).startswith(str(tmp_path.resolve()) + os.sep), config
+    assert config.is_file(), config
+    state_git(root / ".factory", "config", "--file", str(config),
+              "core.quotePath", "false")
+    return str(config)
+
+
+def test_a_staged_deletion_whose_file_is_kept_names_both_entries(
+        tmp_path: Path):
+    """The world (K-A), the cell (T6): a staged deletion whose file is
+    kept — ``git rm --cached factory.toml``, typed as a person types it.
+    Git prints ``D  factory.toml`` beside ``?? factory.toml`` and the
+    second listing holds two records of the one path. Every caller reads
+    the base's line with both entries, each line judged by a record of
+    its own (ORCH-2497). RED on the levelled mark: the keyed callers read
+    a count there."""
+    from tests.unit.state_fixtures import git_out as state_git
+    from tests.unit.test_co_final_product_275_round import _mounted
+
+    root = _mounted(tmp_path, "r3-ka")
+    tracked = state_git(root / ".factory", "ls-files").split("\n")
+    assert "factory.toml" in tracked, tracked
+    state_git(root / ".factory", "rm", "--cached", "factory.toml")
+    assert (root / ".factory" / "factory.toml").is_file()
+    base_line = _FOLDER_TEXT + " D  factory.toml, ?? factory.toml"
+    for session, who, inv in (
+            ("cfp491r3-t6-impl", "vsdd-factory:implementer", None),
+            ("cfp491r3-t6-person", "", None),
+            ("cfp491r3-t6-owner", "vsdd-factory:product-owner", None),
+            ("cfp491r3-t6-notty", None, _notty_inv(root))):
+        problem = _keyed_line(
+            root, (inv if inv is not None
+                   else _invocation(root, session, who)))
+        assert problem.get("text", "") == base_line, (session, problem)
+        assert problem.get("fix", "") == _MIDWAY_FIX, (session, problem)
+
+
+def test_a_raw_name_with_a_no_break_space_inside_is_named(tmp_path: Path):
+    """The world (K-B), the cell (T7): core.quotePath false and one
+    uncommitted entry whose name holds a no-break space (U+00A0) inside.
+    Every caller reads the one entry by its name as git prints it raw,
+    the base's answer word for word (ORCH-2491). RED on the levelled
+    mark: the keyed callers read a count there."""
+    from tests.unit.test_co_final_product_275_round import _mounted
+
+    root = _mounted(tmp_path, "r3-kb")
+    _raw_names_config(root, tmp_path)
+    name = f"note{NBSP}one.md"
+    (root / ".factory" / name).write_text("a note\n", encoding="utf-8")
+    base_line = _FOLDER_TEXT + " ?? " + name
+    for session, who, inv in (
+            ("cfp491r3-t7-impl", "vsdd-factory:implementer", None),
+            ("cfp491r3-t7-person", "", None),
+            ("cfp491r3-t7-owner", "vsdd-factory:product-owner", None),
+            ("cfp491r3-t7-notty", None, _notty_inv(root))):
+        problem = _keyed_line(
+            root, (inv if inv is not None
+                   else _invocation(root, session, who)))
+        assert problem.get("text", "") == base_line, (session, problem)
+        assert problem.get("fix", "") == _MIDWAY_FIX, (session, problem)
+
+
+def test_the_links_line_stands_behind_the_wall_and_the_twin_by_name(
+        tmp_path: Path):
+    """The world (K-C), the cell (T8), in both orders: under
+    core.quotePath false, an entry whose name ends (the first order) or
+    begins (the second) with a no-break space and is a link whose target
+    stands under the holdout, beside a plain entry of the same name
+    without the blank. The walled callers read the link's line as a count
+    behind the wall and the plain entry by name, the base's answer word
+    for word — the link's own name stands nowhere in the text (ORCH-2498).
+    RED on the levelled mark: the walled callers read all three entries
+    by name there. The keyed product-owner, whose row admits the holdout,
+    reads the three entries by name on both trees."""
+    from tests.unit.test_co_final_product_275_round import (
+        HOLDOUT, _mounted)
+    from tests.unit.state_fixtures import git_out as state_git
+
+    for order, link_name in (("end", "pair.md" + NBSP),
+                             ("front", NBSP + "pair.md")):
+        root = _mounted(tmp_path, "r3-kc-" + order)
+        _raw_names_config(root, tmp_path)
+        hold = root / HOLDOUT
+        hold.mkdir(exist_ok=True)
+        (hold / "HS-9.md").write_text("---\nid: HS-9\n---\n# HS-9\n",
+                                      encoding="utf-8")
+        (root / ".factory" / "pair.md").write_text("a note\n",
+                                                   encoding="utf-8")
+        os.symlink(os.path.join("holdout", "HS-9.md"),
+                   root / ".factory" / link_name)
+        printed = state_git(root / ".factory", "status", "--porcelain")
+        assert printed == "?? holdout/\n?? pair.md\n?? " + link_name + "\n", \
+            printed
+        walled_line = (_FOLDER_TEXT + " ?? holdout/, ?? pair.md. "
+                       + _HOLDOFF_WORD.replace("2 path(s)", "1 path(s)"))
+        for session, who in (("cfp491r3-t8-impl-" + order,
+                              "vsdd-factory:implementer"),
+                             ("cfp491r3-t8-person-" + order, ""),
+                             ("cfp491r3-t8-notty-" + order, None)):
+            inv = (_notty_inv(root) if who is None
+                   else _invocation(root, session, who))
+            problem = _keyed_line(root, inv)
+            assert problem.get("text", "") == walled_line, (order, problem)
+            assert problem.get("fix", "") == _MIDWAY_FIX, (order, problem)
+            if order == "front":
+                assert link_name not in problem.get("text", ""), problem
+        owner = _keyed_line(
+            root, _invocation(root, "cfp491r3-t8-owner-" + order,
+                              "vsdd-factory:product-owner"))
+        assert owner.get("text", "") == (_FOLDER_TEXT + " ?? holdout/, "
+                                         "?? pair.md, ?? "
+                                         + link_name.rstrip())
+        assert link_name.rstrip() in owner.get("text", ""), (order, owner)
+        assert owner.get("fix", "") == _MIDWAY_FIX, (order, owner)
+
+
+def test_a_quoted_folder_is_laid_with_its_trailing_slash_stripped(
+        tmp_path: Path):
+    """The world (K-D), the cell (T9): an untracked folder whose name git
+    quotes (a blank in it), under git's default quoting. Every caller
+    reads the base's line with the quoted name (green on the levelled
+    mark: it holds that a quoted folder is laid with its trailing slash
+    stripped)."""
+    from tests.unit.test_co_final_product_275_round import _mounted
+
+    root = _mounted(tmp_path, "r3-kd")
+    folder = root / ".factory" / "new dir"
+    folder.mkdir()
+    (folder / "a.md").write_text("a note\n", encoding="utf-8")
+    base_line = _FOLDER_TEXT + ' ?? "new dir/"'
+    for session, who, inv in (
+            ("cfp491r3-t9-impl", "vsdd-factory:implementer", None),
+            ("cfp491r3-t9-person", "", None),
+            ("cfp491r3-t9-owner", "vsdd-factory:product-owner", None),
+            ("cfp491r3-t9-notty", None, _notty_inv(root))):
+        problem = _keyed_line(
+            root, (inv if inv is not None
+                   else _invocation(root, session, who)))
+        assert problem.get("text", "") == base_line, (session, problem)
+        assert problem.get("fix", "") == _MIDWAY_FIX, (session, problem)
+
+
+def test_a_taken_record_is_never_taken_twice(tmp_path: Path,
+                                             monkeypatch):
+    """The cell of the second ruling's (W2), the stubbed world of the
+    staged deletion whose file is kept with one further untracked entry
+    at the state directory's root: three printed lines, and the second
+    listing stubbed as the landed test of the round 275 stubs it, one of
+    the two records of the one path replaced by a copy of the other
+    entry's record, made of the world's own unstubbed records and none
+    typed by hand. The second line of the one path finds no record left,
+    the laying is given up, and every caller that carries a key reads the
+    closed answer and no name (ORCH-2453 (b))."""
+    from tests.unit.state_fixtures import git_out as state_git
+    from tests.unit.test_co_final_product_275_round import _mounted
+    from vsdd.state import status_checks
+
+    root = _mounted(tmp_path, "r3-w2")
+    tracked = state_git(root / ".factory", "ls-files").split("\n")
+    assert "factory.toml" in tracked, tracked
+    state_git(root / ".factory", "rm", "--cached", "factory.toml")
+    assert (root / ".factory" / "factory.toml").is_file()
+    (root / ".factory" / "extra.md").write_text("extra\n", encoding="utf-8")
+    printed = state_git(root / ".factory", "status", "--porcelain")
+    assert printed == "D  factory.toml\n?? extra.md\n?? factory.toml\n", \
+        printed
+    true = status_checks._porcelain_records(root)
+    x = ".factory/factory.toml"
+    y = ".factory/extra.md"
+    assert true.count([x]) == 2 and true.count([y]) == 1, true
+    listing = [list(r) for r in true]
+    x_lines = [i for i, r in enumerate(listing) if r == [x]]
+    listing[x_lines[-1]] = [y]
+    assert listing == [[x], [y], [y]], listing
+    closed = {"vsdd-factory:implementer":
+              "3 path(s) inside the holdout wall hold uncommitted "
+              "changes; the product-owner runs: vsdd status",
+              "": "3 path(s) inside the holdout wall hold uncommitted "
+                  "changes; the product-owner runs: vsdd status",
+              "vsdd-factory:product-owner":
+              "3 path(s) hold uncommitted changes; a call with no "
+              "caller key runs: vsdd status"}
+    for who, text in closed.items():
+        _stubbed(monkeypatch, listing)
+        session = "cfp491r3-w2-" + (who or "person").replace(
+            "vsdd-factory:", "")
+        problem = _keyed_line(root, _invocation(root, session, who))
+        assert problem.get("text", "") == text, (who, problem)
+        assert problem.get("fix", "") == _MIDWAY_FIX, (who, problem)
+        assert "factory.toml" not in problem.get("text", ""), (who, problem)

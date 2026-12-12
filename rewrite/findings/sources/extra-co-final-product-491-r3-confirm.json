@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-491-r3-C1-1",
+  "origin": "co-final-product-491-r3, confirmation",
+  "severity": "minor",
+  "where": "rewrite/findings/outcomes/co-final-product-491-r3.json (entry ORCH-2453.record, the sentence under SAID AND NOT BUILT)",
+  "problem": "The pass's record says that the statement by which no record is taken by two lines (status_checks.py::_check_uncommitted, `laid.append(pool.pop(0) if pool else None)`, (P1)(b)) is 'held by no row of its own' and lists it under SAID AND NOT BUILT. Neither is true of the tree: the statement is built, and the unit's table holds the row co-final-product-491-r3-w2-record-taken-once-out, which takes exactly that statement out (pool.pop(0) -> pool[0]) and is held by an AssertionError in tests/unit/test_co_final_product_473_round.py::test_a_taken_record_is_never_taken_twice. The confirmer measured it twice: the breaks tool over next/tests/unit/co_final_product_491_breaks.json read 11 of 11 held, that row among them, and the row applied by hand in a scratch export of refs/widen/co-final-product-491/last read '1 failed' with an AssertionError. The same record's ORCH-2453 entry names that row in its `where`, so the record contradicts itself. Under the ruling's (H3)(W2) the words 'held by no row of its own' were owed only if the (W2) cell and its row could not be laid, and both were laid. A person or a report-taker who reads the record is told that a guard has no break row when it has one.",
+  "proposed_resolution": "Whoever takes the report words the record anew (no earlier record is edited, so the words go into the report's own record or the levelling mark's record): (P1)(b) is built and held by its own row, co-final-product-491-r3-w2-record-taken-once-out, red by an assertion in the (W2) cell test_a_taken_record_is_never_taken_twice. SAID AND NOT BUILT then holds ORCH-2499, the except arm of the read of git's C quoting (reached by no admitted world), and the look's second form of Path A. No code or test changes.",
+  "packages": ["S2"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-491-r3-C1-2",
+  "origin": "co-final-product-491-r3, confirmation (found by reading; the base's own statements, not caused by this unit's change; not in still_open)",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py::_check_uncommitted (the hold-back's `keep = [i for i, line in enumerate(lines) if _porcelain_path(line).strip() not in held]`) and ::_lost_claim_held (`changed = [\".factory/\" + _porcelain_path(line).strip() for line in lines]`); both stand on the base 62c72fb5",
+  "problem": "Found by reading and not played: no world was laid, because the ruling admits none beyond its four. The hold-back of ORCH-2393 reads a printed line's path with str.strip(), which removes every Unicode blank at either end. That is the same reading of a field that this pass cured in the laying ((P1)(c), ORCH-2498). Where core.quotePath is false, team use is on and a lost claim stands, a raw name with a no-break space (or another blank outside ASCII) at its start or end is asked of the lost-claim selection (commits._lost_claim_paths, through claims.bound_covering) under its stripped twin's name, not its own. If the twin's name is covered and not committed, the line is held back from the uncommitted_state line, while the flush's own selection reads the true name and would commit the file. The effect, by reading, is in the closed direction only: an entry left out of the line (no name shown that the base would hide, no count grown). No landed or admitted world holds this state.",
+  "proposed_resolution": "For the package that owns the status check, in a round of its own and with the measure first: read the hold-back's path field the way the laying now reads it. In ::_check_uncommitted's keep list and in ::_lost_claim_held's changed list, use _porcelain_path(line) with no strip; leave a quoted field quoted, as the base does today. Add one cell on the landed team builder (tests/unit/test_co_final_product_473_round.py::_team_project) with core.quotePath false set by git config --file on the world's own repository, and an entry named as a covered record with a no-break space behind it. The cell holds that the entry is named in the uncommitted_state line. Add one row that puts the .strip() back, red by an assertion in that cell. Until then the limit is the base's and needs no page sentence.",
+  "packages": ["S2"],
+  "on_slice_path": false
+ }
+]
