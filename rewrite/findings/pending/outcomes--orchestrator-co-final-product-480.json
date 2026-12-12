@@ -1,0 +1,50 @@
+[
+ {
+  "id": "ORCH-2406",
+  "outcome": "fixed",
+  "what_was_done": "MADE AS THE RULING OF THE SECOND PASS WORDS IT, TESTS ALONE, on the levelled mark 1f4c42e27007bdcaa8d32f037625ccb5f1f20d08; no line of the product and no page moved. SCENARIO 43'S LOCK CLAUSE (the owner's list's wording, its half for scenario 43) IS PROVED: test_s43_an_old_sync_result on the builder walk.hold_job_fetch (the hold of the sync job's fetch alone) reads the lock held with the settlement in flight and free when the case is over; its two rows fail at the clause's own assertions (C480-s43-clause-break at `assert hold.waiting() >= 1, hold.waiting()`; C480-s43-lock-free at `assert freed is None, freed`). THE ROWS SAY WHICH CLAUSE EACH HOLDS: C480-s43-lock-take holds the base's own assertion and no clause; C480-s43-publication holds the settlement on the remote when `vsdd decide` has returned while a sync job holds the lock (T-SETTLE), fails at `assert remote_record.get(\"settled\"), remote_record` and at no assertion in front of it, and supersedes the judge's row PT2-s43-sync-command for the publication clause (the judge's table unedited). The round's table whole: 5 of 5 held; each row red at an assert statement by the report's own play. WHAT STAYS NOT PROVED OF THE MODULE AND WHO CARRIES IT: scenario 44's last clause (ORCH-2444, a fault of the product; the strict expected failure stands); the page's words `published by a job of its own` (ORCH-2475); scenario 43's first sentence (ORCH-2476, met on the way). THE WHOLE SUITE OF THE JOINED TREE 9dbf7cf7a1e6a835fda056e7432f03a277106bef (co-final-product-480-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35446, 'skipped': 59, 'xfailed': 15} failed 0.",
+  "where": "next/tests/team/test_proof_team_refs.py (test_s43_an_old_sync_result); next/tests/team/walk.py (hold_job_fetch, sync_lock_free); next/tests/unit/co_final_product_480_breaks.json (C480-s43-clause-break, C480-s43-lock-free, C480-s43-lock-take, C480-s43-publication); rewrite/findings/outcomes/co-final-product-480-r2-levelling.json"
+ },
+ {
+  "id": "WR-proof-team-2-F2-9",
+  "outcome": "fixed",
+  "what_was_done": "THE FINDING, A CLAUSE TOLD AS PROVED THAT IS NOT, IS CURED on the levelled mark 1f4c42e27007bdcaa8d32f037625ccb5f1f20d08; THE CLAUSE ITSELF, SCENARIO 44'S LAST, STAYS NOT PROVED AND EVERY TEXT SAYS SO. The builder walk.own_rebase lays the tool's own rebase that the remote never takes; test_the_put_back_where_the_target_moved_on_the_remote_alone is a strict expected failure that names ORCH-2444 (where the target moved on the remote alone the product refuses with `drop` and does not put the branch back); test_the_put_back_in_the_control_world holds the put-back plainly where the clone's local target holds the rebase's base, with the row C480-s44-put-back, which fails at `assert answer.get(\"state\") == \"conflict\", answer`; test_the_branch_recovery says in its docstring what it plays. The clause needs the cure of ORCH-2444, a product round (co-final-product-486 takes the strict mark out in a step of its own). No line of the product moved. THE WHOLE SUITE OF THE JOINED TREE 9dbf7cf7a1e6a835fda056e7432f03a277106bef (co-final-product-480-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35446, 'skipped': 59, 'xfailed': 15} failed 0.",
+  "where": "next/tests/team/walk.py (own_rebase); next/tests/team/test_proof_team_refs.py (test_the_put_back_where_the_target_moved_on_the_remote_alone, test_the_put_back_in_the_control_world, test_the_branch_recovery); next/tests/unit/co_final_product_480_breaks.json (C480-s44-put-back)"
+ },
+ {
+  "id": "co-final-product-480-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "HELD AS THE SECOND PASS MADE IT, on the levelled mark 1f4c42e27007bdcaa8d32f037625ccb5f1f20d08: the round's test that pinned a row of the judge's table is gone with the two constants it alone read; test_the_rounds_row_stands_in_its_file stands level with the round's own table and is green. The judge's table is unedited (the diff of the base against the tree over next/tests/unit/proof_team_2_breaks.json is empty). THE WHOLE SUITE OF THE JOINED TREE 9dbf7cf7a1e6a835fda056e7432f03a277106bef (co-final-product-480-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35446, 'skipped': 59, 'xfailed': 15} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_480_round.py"
+ },
+ {
+  "id": "co-final-product-480-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "THE THREE TEXTS STAND CORRECTED AS THE SECOND PASS MADE THEM AND THE CLASS IS CLOSED BY THE LEVELLING, on the levelled mark 1f4c42e27007bdcaa8d32f037625ccb5f1f20d08: the docstring of walk.sync_lock_free names the owner's list for the lock clause; the comments and the docstring of test_s43_an_old_sync_result name the decide's foreground closing sync and say which clause each row holds; no text of the test says any more that a job publishes the settlement. THE WHOLE SUITE OF THE JOINED TREE 9dbf7cf7a1e6a835fda056e7432f03a277106bef (co-final-product-480-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35446, 'skipped': 59, 'xfailed': 15} failed 0.",
+  "where": "next/tests/team/walk.py (sync_lock_free); next/tests/team/test_proof_team_refs.py (test_s43_an_old_sync_result)"
+ },
+ {
+  "id": "co-final-product-480-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "LEVELLED AS THE CONFIRMER WORDS IT, WORDS ALONE, on the levelled mark 1f4c42e27007bdcaa8d32f037625ccb5f1f20d08: inside test_s43_an_old_sync_result the comment above W.hold_job_fetch, the comment above the bounded wait on remote_record and the docstring's sentence say what the test does (the decide publishes by its own foreground closing sync while the sync job holds the lock, and the settlement is on the remote when the command has returned) and that the page's `by a job of its own` is held by no test and no row of the module. No assertion and no statement moved (the syntax trees with the docstrings taken out equal the pass's mark's); the round's table whole, 5 of 5 held. THE WHOLE SUITE OF THE JOINED TREE 9dbf7cf7a1e6a835fda056e7432f03a277106bef (co-final-product-480-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35446, 'skipped': 59, 'xfailed': 15} failed 0.",
+  "where": "next/tests/team/test_proof_team_refs.py (test_s43_an_old_sync_result: two comments and the docstring)"
+ },
+ {
+  "id": "co-final-product-480-r2-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "LEVELLED AS THE CONFIRMER WORDS IT, WORDS ALONE, on the levelled mark 1f4c42e27007bdcaa8d32f037625ccb5f1f20d08: the docstring of test_s43_an_old_sync_result and the levelling record say that the judge's row PT2-s43-sync-command, whose row in next/tests/unit/proof_team_2_breaks.json stays unedited, is superseded for the publication clause by the row C480-s43-publication, by both ids, and for nothing more. The pass's record is not edited. THE WHOLE SUITE OF THE JOINED TREE 9dbf7cf7a1e6a835fda056e7432f03a277106bef (co-final-product-480-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35446, 'skipped': 59, 'xfailed': 15} failed 0.",
+  "where": "next/tests/team/test_proof_team_refs.py (test_s43_an_old_sync_result: the docstring); rewrite/findings/outcomes/co-final-product-480-r2-levelling.json"
+ },
+ {
+  "id": "ORCH-2475",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOTHING BUILT; an entry of the report, waiting for its number and the orchestrating session's ruling. The team proof's scenario 43, `published by a job of its own`: the words name the sync that the `decisions` rule starts after a settlement; the pages and the code agree on it and no fault of the product is read; no test of the team proof starts that job. Proved in its place: a settlement typed with `vsdd decide` in a terminal while a sync job holds the lock is on the remote when the command has returned. A tests-only step would prove it; until then the clause is told NOT PROVED wherever the team proof is named. THE WHOLE SUITE OF THE JOINED TREE 9dbf7cf7a1e6a835fda056e7432f03a277106bef (co-final-product-480-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35446, 'skipped': 59, 'xfailed': 15} failed 0.",
+  "where": "U/.orch/co-final-product-480-join/r2/waits-for-number-the-findings-of-the-levelling.json; next/tests/team/test_proof_team_refs.py::test_s43_an_old_sync_result (its docstring says so)"
+ },
+ {
+  "id": "ORCH-2476",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOTHING BUILT; an entry of the report met on the way, waiting for its number and the orchestrating session's ruling; it stood on the round's base. The team proof's scenario 43, first sentence (a sync the `decisions` rule started ends and nobody collects it; the next `vsdd sync` runs a sync of its own): the test starts and collects that first sync itself, and it stays green under the report's own break of the product's line (`self_collect=False` in state/sync.py::job_spec: 1 passed, twice). The line has a landed row and two tests in the unit tier (read, not played); the product is not read as wrong. Tests or words alone would settle it. THE WHOLE SUITE OF THE JOINED TREE 9dbf7cf7a1e6a835fda056e7432f03a277106bef (co-final-product-480-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35446, 'skipped': 59, 'xfailed': 15} failed 0.",
+  "where": "U/.orch/co-final-product-480-join/r2/waits-for-number-the-findings-of-the-levelling.json; U/.check/co-final-product-480-r2-report/own-break-on-the-lay.txt; U/.check/co-final-product-480-r2-report/own-break-the-first-sentence-of-scenario-43.txt"
+ }
+]
