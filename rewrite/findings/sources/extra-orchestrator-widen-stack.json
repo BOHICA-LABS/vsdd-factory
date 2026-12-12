@@ -30835,5 +30835,89 @@
   "where": "next/plugins/vsdd-factory/py/vsdd/state/status_checks.py::_check_uncommitted, line 501 on the base 62c72fb5472e0e4269937a47373f65a6a1397552 and on the levelled mark of co-final-product-491 alike (`lines = [line for line in status.splitlines() if line.strip()]`): the base's own statement, older than the unit; state/gitrun.py passes no core.quotePath",
   "problem": "THE BASE'S OWN, MEASURED BY THE AGENT THAT PREPARED THE THIRD PASS OF co-final-product-491 AT THE ORCHESTRATING SESSION'S WORD (the look named it in its reading of ORCH-2491): THE STATUS'S uncommitted_state CHECK SPLITS git's PRINTED LISTING WITH str.splitlines, WHICH CUTS A LINE AT MORE THAN THE LINE FEED; WHERE core.quotePath IS false GIT PRINTS A NAME THAT HOLDS U+0085, U+2028 OR U+2029 RAW, AND ONE ENTRY IS READ AS TWO LINES. MEASURED on a git archive export of the base, in the landed builder's project (tests/unit/test_co_final_product_275_round.py::_mounted), core.quotePath false set in the play world's own repository by `git config --file`, one untracked file whose name holds the character, three small worlds, one for each character: git prints one line (the name raw) and the second listing holds one record; the check reads two lines (`?? line` and the rest of the name). A call with no caller and the terminal read `the state directory holds uncommitted changes: ?? line, 0085.md`: two pieces shown as two entries; the keyed implementer, the keyed main session and a call with no caller key and no terminal read `2 path(s) inside the holdout wall hold uncommitted changes; the product-owner runs: vsdd status`: a count of two for one entry, said to stand inside the holdout wall where it does not; the keyed product-owner reads the two pieces by name (U/.check/co-final-product-491-r3-prep/out/read-worlds.txt, worlds m4-0085, m4-2028, m4-2029). ON THE LEVELLED MARK OF co-final-product-491 every caller reads the same but the keyed product-owner, which reads `2 path(s) hold uncommitted changes; a call with no caller key runs: vsdd status` (the arm of ORCH-2480: the two listings cannot be laid). No name behind a wall is shown and nothing leaks; the count is one too many and the sentence names the wrong wall. What it needs in a real project: core.quotePath false and a file name with one of the three characters in it.",
   "proposed_resolution": "A SMALL ROUND OF ITS OWN ON ::_check_uncommitted, THE MEASURE FIRST, behind the stacking of co-final-product-491; NOT MOVED IN THAT UNIT'S THIRD PASS BY THE ORCHESTRATING SESSION'S WORD ((P1)(d) and (P2) of its ruling name it): the printed listing is split at the line feed alone (git ends each line of `git status --porcelain` with a line feed and quotes a name that holds one), so that one entry is one line for every caller; one cell in the landed builder's project with core.quotePath false set by `git config --file` in the play world's own repository and one name for each of the three characters: every caller reads one entry, named or counted as its record says; one row that puts the split back, red by an assertion. It moves the base's answer for every caller in that state, a call with no caller key among them, which is why it is a round of its own with its own ruling. The rider: U/.orch/co-final-product-491-join/r3/for-leftovers/."
+ },
+ {
+  "id": "ORCH-2500",
+  "origin": "the orchestrating session's forty-seventh free sweep on 2026-12-11, at the forming of spec call 43 (U/.orch/leftovers/free-sweep-20261211-2204/README-for-the-lead.txt): the pages' sentences owed behind the cure of ORCH-2451 with ORCH-2448 (co-final-product-488, stacked); the prepared rider U/.orch/co-final-product-488-join/r2/for-leftovers/rider-orch-2451-orch-2448-the-pages-say-how-a-story-another-clone-holds-is-reported.txt carried the cured findings' ids, which the product round has taken, so the pages' sentences get an id of their own",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "spec"
+  ],
+  "where": "rewrite/spec/topics/team-claims.md (`Turning team use on`), rewrite/spec/records/work-claim.md (`The flush row`) and rewrite/spec/commands/status.md (`Team use`), against next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py::_claim_in_flight and ::_fetched_loss on the stack since co-final-product-488",
+  "problem": "THE PAGES DO NOT SAY HOW A STORY THAT ANOTHER CLONE ALREADY HOLDS IS REPORTED AT A SWITCH OR A JOIN. Since co-final-product-488 a story begun here whose claim on the fetched tree names another clone is not taken: the sync that finds it lists it once under `lost`, with the clone that holds the claim, the commit that wrote it, its author and its time, and keeps it in `.factory/local/claims.json`, so that `vsdd status` names it (`claim_lost`) until `vsdd claim take` or the close of the cycle clears it. T-SWITCH says only that such a story `is reported for a person and not taken`; the claim record's page says that `lost` holds the losses a sync reported; the status page names `a claim this clone lost`. No line of the product is wrong; the pages say less than the code holds. The table rewrite/spec/tables/work-claim-checks.toml has 21 bytes of room on the stack's top, so the sentence cannot stand in T-SWITCH itself.",
+  "proposed_resolution": "A spec rider, words alone: one sentence on the topic page of the team's claims, one clause on the claim record's page and one on the status page, as the form U/.orch/leftovers/free-sweep-20261211-2204/forms/rider-orch-nnn1-the-pages-say-how-a-story-another-clone-holds-is-reported.txt words them, placed in U/.orch/leftovers under this id. spec_lint at 0 problems and each page inside its byte cap (7,400 to 7,777, 2,707 to 2,815 and 9,462 to 9,541 bytes by the forming agent's count)."
+ },
+ {
+  "id": "ORCH-2501",
+  "origin": "the orchestrating session's forty-seventh free sweep on 2026-12-11, at the forming of spec call 43 (U/.orch/leftovers/free-sweep-20261211-2204/README-for-the-lead.txt): the sentence owed behind the narrow third pass of co-final-product-488 (stacked); the prepared rider U/.orch/co-final-product-488-join/r3/for-leftovers/rider-orch-2451-the-pages-say-what-a-sync-does-where-it-cannot-read-the-fetched-claim.txt carried ORCH-2451, which the product round has taken",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "spec"
+  ],
+  "where": "rewrite/spec/topics/team-claims.md (`Turning team use on`), against next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py::_fetched_loss (the answer `cannot tell`) and ::_claim_in_flight on the stack since co-final-product-488",
+  "problem": "THE PAGES DO NOT SAY WHAT A SYNC DOES WHERE IT CANNOT READ WHETHER ANOTHER CLONE ALREADY CLAIMED A STORY. Since the third pass of co-final-product-488, where git fails at that question otherwise than by its own answer that the fetched tree holds no such path, or this clone's record of the story cannot be read, the sync takes nothing and reports nothing for that story and the step stays owed, so the next sync asks again; its report then names the holder and the claim's time and no commit or author. No page says it. No line of the product is wrong.",
+  "proposed_resolution": "A spec rider, words alone: one sentence behind the sentence of ORCH-NNN1 on the same page, as the form U/.orch/leftovers/free-sweep-20261211-2204/forms/rider-orch-nnn2-the-pages-say-what-a-sync-does-where-it-cannot-read-the-fetched-claim.txt words it, placed in U/.orch/leftovers under this id. spec_lint at 0 problems (the page 8,115 bytes with both sentences)."
+ },
+ {
+  "id": "ORCH-2502",
+  "origin": "the orchestrating session's forty-seventh free sweep on 2026-12-11, at the forming of spec call 43 (U/.orch/leftovers/free-sweep-20261211-2204/README-for-the-lead.txt): the two clauses offered behind the cure of ORCH-2444 (co-final-product-486, stacked); the placed rider U/.orch/leftovers/rider-orch-2444-fact-17-and-the-table-name-the-fetched-target.txt carries the cured finding's id, which the product round has taken, so the cut tool gives it no entry",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "spec"
+  ],
+  "where": "rewrite/spec/topics/team-git-facts.md (fact 17, its last sentence) and rewrite/spec/tables/team-branch-checks.toml (the paragraph on a rebase of the tool that the remote never took), against next/plugins/vsdd-factory/py/vsdd/delivery/branch.py::_put_back_or_drop on the stack since co-final-product-486",
+  "problem": "FACT 17 AND THE BRANCH TABLE DO NOT SAY WHICH COPY OF THE TARGET THE PUT-BACK'S PROOF READS. Since co-final-product-486 the limit of the proof is the merge base of the head and the target AS FETCHED FROM THE REMOTE (refs/remotes/<remote>/<target>), no longer the clone's local branch of that name; the fault cured there was a reading of the wrong copy. The fact's sentence says `the target` and the table's paragraph says `every commit this drops`. No page is untrue of the cure; the two clauses name the copy.",
+  "proposed_resolution": "A spec rider, words alone: the words `as fetched from the remote` in fact 17 (the page stands at 16,187 of 16,384 bytes: the short wording leaves 170 free) and `above the target as fetched from the remote` in the table's paragraph, as the form U/.orch/leftovers/free-sweep-20261211-2204/forms/rider-orch-2444-fact-17-and-the-table-name-the-fetched-target.txt words them; that form carries the placed rider's file name and replaces it under this id. spec_lint at 0 problems."
+ },
+ {
+  "id": "ORCH-2503",
+  "origin": "the orchestrating session's forty-seventh free sweep on 2026-12-11, at the forming of spec call 43 (U/.orch/leftovers/free-sweep-20261211-2204/README-for-the-lead.txt): the clause offered behind the cure of ORCH-2446 (co-final-product-487, stacked); the placed rider U/.orch/leftovers/rider-orch-2446-the-held-cell-says-what-the-openings-push-carries.txt carries the cured finding's id, which the product round has taken, so the cut tool gives it no entry",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "spec"
+  ],
+  "where": "rewrite/spec/tables/work-claim-scopes.toml (the comment that words the field `held`), against next/plugins/vsdd-factory/py/vsdd/state/claims.py::_opening_paths on the stack since co-final-product-487",
+  "problem": "THE CELL `held` SAYS LESS THAN AN OPENING'S PUSH CARRIES ON A TEAM. Since co-final-product-487 the push made by a command that opens a cycle carries, beside the new cycle record and the claim's removal, the change request the cycle opens with (requests/<id>.md; a product cycle opens with the brief and carries none). The comment says the push `carries the new cycle record and removes the claim` and that the next sync `publishes both`. The sentence stays true and names two of the three; the sync page's step 2 is the other place (the placed rider of co-final-product-487-r2-C1-3).",
+  "proposed_resolution": "A spec rider, words alone: the clause `(and, where the cycle opens with a change request, that request made active)` and `publishes them`, as the form U/.orch/leftovers/free-sweep-20261211-2204/forms/rider-orch-2446-the-held-cell-says-what-the-openings-push-carries.txt words them; that form carries the placed rider's file name and replaces it under this id. A comment's words: no field a program reads. spec_lint at 0 problems (7,506 to 7,587 bytes). Dropped with nothing owed if the session holds that the sentence is about the claim's life alone."
+ },
+ {
+  "id": "ORCH-2504",
+  "origin": "the orchestrating session's forty-seventh free sweep on 2026-12-11, at the forming of spec call 43 (U/.orch/leftovers/free-sweep-20261211-2204/README-for-the-lead.txt): the page sentence owed behind the second pass of co-final-product-482 (ORCH-376 with ORCH-2407, stacked); the prepared rider U/.orch/co-final-product-482-join/r2/for-leftovers/rider-orch-376-the-story-tiers-page-sentence-on-an-attempts-minutes.txt carried ORCH-376, which the product round has taken, and was written for a window of 30 minutes that was not ruled",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "spec"
+  ],
+  "where": "rewrite/spec/packaging/e2e-story-tier.md (`The legs`, lines 41 to 43), against next/tests/e2e/tier.py::_run_leg and next/tests/e2e/legs.py (MINUTES) on the stack since co-final-product-482",
+  "problem": "THE STORY TIER'S PAGE SAYS THAT AN ATTEMPT IS 12 MINUTES, 24 FOR gate11, AND THE DRIVER NOW SIZES AN ATTEMPT OTHERWISE WHERE THE CALLER ASKS. Since co-final-product-482: the caller's `--attempt-minutes` and `--gate-attempt-minutes` set the attempt; where the caller names a tier the attempt is, for every leg but `team`, the larger of the constant and the story probe's default for the tier (45 minutes at the cheap tier, 120 otherwise); the leg `team` takes its own window of 20 minutes; and where the caller names a tier or a flag and passes a limit, a first try that failed, whose every attempt ended at its limit before the leg's point with no run record of the platform, is not tried again (`timeout_before_point`). The page's sentence is true of the hosted story job's call alone, which names neither.",
+  "proposed_resolution": "A spec rider, words alone: the sentence in parentheses reworded as the form U/.orch/leftovers/free-sweep-20261211-2204/forms/rider-orch-nnn5-the-story-tiers-page-sentence-on-an-attempts-minutes.txt words it (the window read from the tree: 20), placed in U/.orch/leftovers under this id. spec_lint at 0 problems (12,242 to 12,703 bytes)."
+ },
+ {
+  "id": "ORCH-2505",
+  "origin": "the orchestrating session's forty-seventh free sweep on 2026-12-11, at the forming of spec call 43 (U/.orch/leftovers/free-sweep-20261211-2204/README-for-the-lead.txt): the minutes a hosted run measured, owed by spec call 42 to this call (U/.orch/co-final-spec-42-join/at-the-stacking.txt, point 3 (d)(i)); the entries the clauses belonged to, co-final-product-485-C1-3 and ORCH-2472, were taken by co-final-spec-42",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "spec"
+  ],
+  "where": "rewrite/spec/packaging/ci.md (the row `team` of the second table of jobs, line 161; the paragraph of the split of 2026-12-11, lines 115 to 116), against the kept answer of run 48901719802 of check/32 (U/.orch/hosted-run-48901719802/run-end.json)",
+  "problem": "THE HOSTED CHECKS' PAGE STILL GIVES A PROJECTION WHERE A HOSTED RUN HAS MEASURED, AND ITS ROW `team` GIVES NO MINUTES. The paragraph of the split of 2026-12-11 says `Projected, not measured: `hooks-1` about 22.0 minutes, `hooks-5` about 41.4 ..., `hooks-6` about 32.9`; run 48901719802 (success) measured the three macOS legs at 21.5, 37.6 and 25.7 minutes against the bound of 75, and the job team's legs at 32.1 and 35.1 minutes on Linux at the git floor and 57.8 and 61.9 on macOS against the limit of 90 (each computed from the job's own started and completed times). The row `team` says `limit 90 (ORCH-2432)` and no minutes.",
+  "proposed_resolution": "A spec rider, words alone: the measured minutes in the place of the projection, paid for by the projection's own words (the page has 10 bytes of room; the candidate brings it from 16,374 to 16,349), and the minutes in the row `team`, as the form U/.orch/leftovers/free-sweep-20261211-2204/forms/rider-orch-nnn6-the-hosted-checks-page-gives-the-minutes-that-run-48901719802-measured.txt words them, placed in U/.orch/leftovers under this id. spec_lint at 0 problems; no figure of a limit moves."
+ },
+ {
+  "id": "ORCH-2506",
+  "origin": "the orchestrating session's forty-seventh free sweep on 2026-12-11, at the forming of spec call 43 (U/.orch/leftovers/free-sweep-20261211-2204/README-for-the-lead.txt): the plain tests of scenario 17 that the stacking of co-final-product-489 and co-final-product-488 made possible; the placed rider U/.orch/leftovers/rider-orch-2449-the-plain-test-of-scenario-17s-clause-at-the-join.txt carries ORCH-2449, which co-final-product-489 took and cured, so the cut tool gives it no entry; U/.orch/co-final-product-488-join/r3/at-the-stacking.txt, point 6, names the same step for scenario 17's first clause",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "M5"
+  ],
+  "where": "next/tests/team/test_proof_team_setups.py (scenario 17: ::test_s17_joining and ::test_pt17_elsewhere_listed), against rewrite/spec/packaging/proof-team.md, scenario 17 (lines 95 to 100)",
+  "problem": "THE TEAM PROOF'S OWN MODULE HOLDS NO PLAIN TEST OF SCENARIO 17'S TWO LAST CLAUSES, WHICH THE STACK NOW MAKES TRUE. `a story both had begun is reported for a person and stays A's` (cured by co-final-product-488) and `A record that fails its check is on the remote when B joins at its push: B's sync reports it through T-INCOMING.` (cured by co-final-product-489) are each asserted by a plain test of the product's unit folder in a two-clone unit world (next/tests/unit/test_team_claims_hold.py::test_a_joined_clone_is_told_behind_its_join_and_keeps_the_loss; next/tests/unit/test_team_sync_outcomes.py::test_a_joining_push_answer_holds_the_reports) and by kept plays of the two units' reports; no test under next/tests/team plays either through the proof's harness in the page's order. Tests alone; no line of the product is wrong.",
+  "proposed_resolution": "A round of tests alone: one plain test of each clause in the setups module, on the landed builders, each with a row of next/tests/unit/co_final_product_479_breaks.json that turns it red at the clause's own assertion; formed with ORCH-2493 as round Ta (the form U/.orch/leftovers/free-sweep-20261211-2204/forms/rider-orch-2493-orch-nnn8-the-tests-behind-spec-call-42-and-the-plain-tests-of-scenario-17.txt). A clause the product does not hold in the proof's order is a stop and never an expected failure."
  }
 ]
