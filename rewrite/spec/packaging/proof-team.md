@@ -13,21 +13,21 @@ Built when the build widens past the thin slice ([[packaging:build-plan]]). Deci
 ## The harness
 
 One bare repository and two clones of it, A and B, made by a fixture from the sample project
-([[packaging:sample-project]]). The remotes are named `shared` in A and `upstream` in B, so no test
-passes by a remote being called `origin`. The clones have different git identities and their own clone
-records, and B's clock runs three hours behind A's in every scenario. The real commands run in a Python process of each clone's own, started by the harness on the
-plugin's `py/cli.py` with that clone's environment; the launcher, which clears the variable that
-carries the clock, is left out. Pull requests go through the delivery double, which both clones
+([[packaging:sample-project]]). The remotes are `shared` in A and `upstream` in B, so no test
+passes by a remote called `origin`. The clones have different git identities and their own clone
+records, and B's clock runs three hours behind A's in every scenario. The real commands run in each clone's own Python process, started by the harness on the
+plugin's `py/cli.py` with that clone's environment; the launcher, which clears the clock's variable,
+is left out. Pull requests go through the delivery double, which both clones
 share: its store is a directory beside the bare repository. A third working copy,
 C, has no plugin and commits with plain git. The clock is shifted in every Python process a clone
 starts and in the dates git stamps there, not in file times, a shell's `date` or the double; only a
-clock that runs behind is built. A Python process started isolated with `-I` keeps the host's clock — the
-tree-job and flag-scanner workers do; no scenario counts on the shift there. The harness can put a hook on the bare repository that
-delays, declines or outlasts a push, which is what makes a race, a declined push and a lost answer
-happen every time and not by luck. It can also hold a clone's fetch open and cut one clone off from
+clock that runs behind is built. A Python process started with `-I` keeps the host's clock — the
+tree-job and flag-scanner workers do; no scenario counts on the shift there. A hook the harness puts
+on the bare repository delays, declines or outlasts a push: a race, a declined push and a lost answer
+happen every time, not by luck. It can also hold a clone's fetch open and cut one clone off from
 the remote. A hold waits for a signal from the test, and one that nobody releases fails its
-scenario after 120 seconds; the bound is carried by the variable `TEAM_HOLD_BOUND`, 120 seconds
-by default, which a scenario may set shorter. C's pushes pass the hooks unless the scenario says
+scenario after 120 seconds, the default of the variable `TEAM_HOLD_BOUND`, which a scenario may set
+shorter. C's pushes pass the hooks unless the scenario says
 otherwise. No
 scenario needs a model: what is proved is the tool.
 
@@ -36,8 +36,7 @@ network commands; a call it cannot read, and any other git command that may cont
 the scenario. A mirror is a second bare repository that follows the first.
 
 The suite lives in `tests/team/`, a directory of the Python test layer ([[packaging:tests-python]])
-that a bare `pytest` does not collect. CI runs it in the job `team` ([[packaging:ci]]): on Linux
-with git 2.34, the floor, and on macOS, on both Pythons of the `unit` job.
+that a bare `pytest` does not collect. CI runs it in the job `team` ([[packaging:ci]]).
 
 ## Scenarios, each with what must be true at the end
 
@@ -85,8 +84,9 @@ Every check of the four tables is run by at least one scenario; its name is in b
 13. *Two notes.* Each clone adds one; both are in `notes.json` on both clones [T-COMBINE].
 14. *A slow remote.* While a sync's fetch is held open, a decision is settled inside the hook's deadline
     and a record write in a live run does not fail busy [[command:sync]].
-15. *A long history.* On a state branch of 50,000 commits the sync's time is measured, reported, and
-    inside the survey's budget [T-FRESH, T-INCOMING].
+15. *A long history.* On a state branch of 50,000 commits, their files spread over folders and no
+    longer in one growing folder, the sync's time is measured, reported, and inside the survey's
+    budget [T-FRESH, T-INCOMING].
 16. *Prompts.* A fetch over ssh to a local sshd with an unknown host key, started from a
     pseudo-terminal, fails at once and leaves no process [T-REMOTE].
 
@@ -106,7 +106,8 @@ Every check of the four tables is run by at least one scenario; its name is in b
     serve [T-SWITCH, T-REMOTE].
 20. *Versions.* With `team.min_plugin` above B's version, or a git below the floor, B's survey and push
     are refused with both versions and state untouched; a file from a newer plugin stops its unit with
-    "upgrade" as the cause; an unknown `schema` refuses every command [T-VERSION, T-INCOMING].
+    "upgrade" as the cause; an unknown `schema` in the fetched `factory.toml` refuses the sync and
+    the survey [T-VERSION, T-INCOMING].
 21. *Identity.* With none, the flush, a claim and a settlement are refused; with one in the environment
     only, they succeed and the records name that person [T-WHO].
 22. *One machine's data.* The newest `factory.toml` of what is pushed holds no absolute path and the
@@ -135,8 +136,9 @@ Every check of the four tables is run by at least one scenario; its name is in b
 
 28. *A clone that is gone.* A checkpoints a story after its green gate and stops. B's survey is refused
     and names A; `vsdd claim take` from a tool call is refused; a person takes the claim. B's
-    `vsdd status --fix` and the opening sync of B's survey leave that claim in place with its
-    `taken_from`, also where A had pushed nothing [T-RELEASE]. B continues from A's pushed branch, reads the red record's tracked copy and measures green again. When A
+    `vsdd status --fix` and the opening sync of B's survey leave that claim in place, also where A
+    had pushed nothing; it carries its `taken_from` and names no run until B's survey enters it,
+    which holds it under B's run [T-RELEASE]. B continues from A's pushed branch, reads the red record's tracked copy and measures green again. When A
     returns, its sync reports the claim lost, its write to the unit is refused, and its push of the
     story branch is refused by git with nothing forced [T-TAKEOVER, T-HOLD, T-HANDOFF].
 29. *A hand-over.* `vsdd claim release` in the middle of a story is refused while the worktree holds an
@@ -158,7 +160,7 @@ Every check of the four tables is run by at least one scenario; its name is in b
     the others; with the agent budget set so that one story fits, A claims one and starts that one; a run with nothing left but stories held elsewhere returns `partial` and names the
     holder; the clone that holds the cycle claim when all are in runs the gate [T-WAVE].
 34. *A hand commit on the integration branch.* C pushes one that breaks a test. The wave gate lists it,
-    fails on the new failure and offers a fix unit that names it; the verdict stays open until
+    fails on the new failure and offers a fix unit for that failure; the verdict stays open until
     `hand:<sha>` is checked, and the reviewer was given its patch; the release packet lists it; the
     commit is on the branch under its own id and nothing reverts it. A second one adds behaviour no
     contract covers, and `spec-gap` opens [T-NOTICE, T-ITEMS, T-GAP, T-NEVER].

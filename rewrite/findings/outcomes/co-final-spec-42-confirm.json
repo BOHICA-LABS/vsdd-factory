@@ -1,0 +1,8 @@
+[
+  {
+    "id": "ORCH-2472",
+    "outcome": "not-fixed",
+    "what_was_done": "Fixed in every place but one, and one figure says more than the workflow. (1) rewrite/spec/packaging/ci.md line 25 still reads 'The `unit` job's pytest runs thirteen parts (' while the list behind it (lines 25 to 32) now holds fifteen entries and the workflow's matrix fifteen parts (next/.github/workflows/ci.yml line 47: unit-1 to unit-9, hooks-1 to hooks-6). The finding's WHERE names this place word for word ('lines 25 to 31, the words of the parts: `runs thirteen parts`'); the outcome says fixed. Every other count is right: the row `unit` (fifteen parts, forty-five legs), the growth sentence (forty-five legs, macOS fifteen), the stopgap sentence (fifteen parts, fifteen macOS legs), and the check-name sentence (forty-nine, the count check_names of tests/lint/test_ci_workflow.py gives over the four package jobs on this tree; 55 over all jobs). (2) Line 120 says hooks-6 is about 32.9 minutes, '15.0 of them the module setup of `tests/hooks/test_fix_holdout_git_wall.py`'. The workflow comment it was read from says '15.0 of them the gap that holds the module setup', and it puts the setup itself at 713 to 876 seconds on every macOS leg that ended (ci.yml lines 156 to 176).",
+    "where": "rewrite/spec/packaging/ci.md"
+  }
+]

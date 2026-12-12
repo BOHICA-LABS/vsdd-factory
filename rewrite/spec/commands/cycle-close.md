@@ -55,6 +55,9 @@ those losses and runs one more flush, and that flush's `HEAD` is recorded as `ar
 close fields, the requests, the tree directories, the local runs and the evidence, then a last flush that
 commits the deletions. A cycle already closed is finished: its record stays byte for byte and the rest of
 the order is completed, which is the recovery of a kill in the middle.
+Where team use is on and this clone's flush row holds a lost claim of that cycle, such a close also
+forgets the cycle's losses, and its last flush commits the record the lost-claim selection held back;
+with team use off, or with no such entry, it does nothing more.
 `state.prune_closed_cycles = false` keeps the detail.
 
 A closed cycle is listed as unfinished — and is a candidate without `--cycle` — only while a request of

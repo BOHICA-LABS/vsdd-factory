@@ -53,7 +53,11 @@ says so with the line "vsdd review show: --include-walled shows walled findings 
 allows holdout, or in a terminal. In a terminal run: vsdd review show <unit> --include-walled".
 
 With no counted record for the unit the command answers exit 1 with the line "vsdd review show: no review
-pass is stored here for <unit> (a story id, or <workflow>[.<subject>])." A corrupt record or an unsafe
+pass is stored here for <unit> (a story id, or <workflow>[.<subject>])." One case is no failure: for a unit
+of the release perimeter whose verification after a verified close has begun and holds no round yet, the
+command answers exit 0 with the empty verdict and the notice "verification <n> of the cycle was begun and
+holds no round yet: the rounds of the verifications before it are not shown". A corrupt record or an unsafe
 `<unit>` exits 2. Every answer carries the keys `unit`, `workflow`, `subject`, `perimeter`, `verdict`,
 `walled`, `walled_shown`, `skipped`, `problems`, `notice` and `error`; `notice` repeats, for a caller that
-reads the JSON, the M1 line the plain output prints after the findings.
+reads the JSON, the line the plain output prints after the findings (M1, or the line of a verification
+begun).

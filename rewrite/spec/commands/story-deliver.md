@@ -189,7 +189,8 @@ merge would overwrite and one it does not touch, checked out nowhere, a move bet
 "The pull request (with the story trailer), the merge with the head-commit match, the `pr.created` and
 `pr.merged` events, the story's delivery closure, which is what makes the story done"
 ([[record:closure]], [[topic:event-log]]); worktree removal via the worktree library
-([[topic:worktrees]]).
+([[topic:worktrees]]). A record that holds `merged_sha` stays the merge's: an outcome a later call
+answers over it — a refusal in another clone of a team — is returned to its caller and not recorded.
 
 ## Output, exit behaviour and messages
 

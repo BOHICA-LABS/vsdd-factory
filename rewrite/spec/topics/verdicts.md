@@ -77,7 +77,10 @@ replays `converge()` ([[topic:prelude-converge]]) over each loop; where a cycle 
 read are those of runs whose run record names that cycle, and a record whose run record names no cycle
 or cannot be read is read as before only while no run record names another cycle, else it holds the
 verdict and the hold names it (ORCH-1906); its waivers are those settled in that cycle, in a closed
-cycle or in `_standing`, never in another open one, with these inputs:
+cycle or in `_standing`, never in another open one, and the release row's measured rounds and the hand
+items of a wave's or the cycle's listing are read from that cycle's own closure, the wave row's rounds
+and the story row's hand items from the one closure the open cycles and `_standing` hold (ORCH-2311),
+with these inputs:
 
 - **A pass** is the review records that share a run, a loop and a pass number. Its findings, claim checks
   and coverage are theirs joined in the row's method order; its head is their `reviewed_sha`, which must be

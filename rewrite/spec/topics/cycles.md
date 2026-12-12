@@ -98,6 +98,8 @@ flush's `HEAD` is the `archive_commit`; then the close fields of `cycle.json`; t
 request `cycle.json` names becomes `done` and any other active one of the cycle `dropped` (decision D7);
 then the prunes of the working tree, the local runs and the evidence; then a last flush that commits the
 deletions. A kill in the middle leaves the cycle listed as unfinished and the next close finishes it.
+A close of a cycle already closed forgets the cycle's losses where team use holds an entry of the cycle
+in the flush row's lost list, and its last flush commits the record the lost-claim selection held back.
 
 The standing cycle never closes. Its decision records and packets are pruned (decision D8) when the
 decision settled more than 90 days ago, the kind is not `spec`, and both files are committed and

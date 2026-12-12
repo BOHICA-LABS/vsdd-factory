@@ -85,8 +85,9 @@ versions = "A version is three numbers and an optional pre-release, ordered as s
 refuses = """
 Team use on a git older than 2.34: every sync refuses with both versions. The facts of
 [[topic:team-git-facts]] were run on that version, and the sync uses no command newer than it.
-Loading a `factory.toml` whose `schema` this plugin does not know, which the loader already does, so
-every command refuses. With `min_plugin` set and this plugin older: starting a run and pushing anything,
+Taking a fetched `factory.toml` whose `schema` this plugin does not know: the loader's own check
+refuses it, so every sync, and every command that syncs first, refuses with the loader's reason and
+state untouched, and `vsdd status` answers and names it. With `min_plugin` set and this plugin older: starting a run and pushing anything,
 with both versions in the message; state already fetched is left as it is. Every state commit the tool
 makes carries `Plugin: <version>` and `Clone: <id>`. When a commit that arrived was written by a newer
 version than this one and no floor is set, `vsdd status` and the briefing say so; that is a report, and

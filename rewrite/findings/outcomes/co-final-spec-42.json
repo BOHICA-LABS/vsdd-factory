@@ -1,0 +1,62 @@
+[
+  {
+    "id": "co-final-product-471-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "Laid the rider's two clauses. (1) rewrite/spec/commands/gate-release.md, behind the sentence on the loop the closure judges: 'Where the caller names the judged cycle (`cycle`) the closure read is that cycle's own; with none named, the one the open cycles hold (ORCH-2311).' (2) rewrite/spec/topics/verdicts.md, in the 'What the tool rebuilds' sentence: '...never in another open one, and its measured rounds and hand items are read from that cycle's own closure (ORCH-2311), with these inputs:'. Both clauses hold 'and hand items' because P6 is on this tree. No product line and no test, per the rider.",
+    "where": "rewrite/spec/commands/gate-release.md (14,198->14,345 bytes) and rewrite/spec/topics/verdicts.md (12,679->12,770 bytes). Sentences read from next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py::review_rounds (line 1637, the `cycle` keyword and the closure_read/closure_find branch), next/plugins/vsdd-factory/py/vsdd/state/verdicts.py::_rounds_from_sources (line 1322, _takes_cycle hands the cycle) and next/plugins/vsdd-factory/py/vsdd/state/handcommits.py::_range_review_items (line 1417, the `cycle` keyword). Held by the round's pytest line (tests/lint whole, 1739 passed)."
+  },
+  {
+    "id": "co-final-product-485-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "Rewrote the `team` row of the second table of jobs in rewrite/spec/packaging/ci.md per the round's note (2): the Runner cell keeps the legs and adds '; Node from `.nvmrc` on every leg'; the Time cell now says 'limit 90 (ORCH-2432)' and names no minutes of a run. '2 to 6 min' is gone. No other row moved.",
+    "where": "rewrite/spec/packaging/ci.md (row `team`). Facts read from next/.github/workflows/ci.yml: team job `timeout-minutes: 90` (line 340) and the job's setup-node step with `node-version-file: .nvmrc` for every leg (lines 373-378, the comment naming ORCH-2432). Page held by tests/lint/test_ci_workflow.py in the round's pytest line."
+  },
+  {
+    "id": "ORCH-2483",
+    "outcome": "fixed",
+    "what_was_done": "Laid the rider of ORCH-2413 on rewrite/spec/commands/review-show.md: behind the no-counted-record sentence, the case 'One case is no failure: for a unit of the release perimeter whose verification after a verified close has begun and holds no round yet, the command answers exit 0 with the empty verdict and the notice \"verification <n> of the cycle was begun and holds no round yet: the rounds of the verifications before it are not shown\".'; and the notice-key sentence now ends '(M1, or the line of a verification begun)'. No product line and no test, per the rider.",
+    "where": "rewrite/spec/commands/review-show.md (3,479->3,842 bytes). Notice letter read word for word from next/plugins/vsdd-factory/py/vsdd/state/cmd_review.py::_M4 (lines 47-50). Page held by tests/lint/test_lint_tree.py in the round's pytest line."
+  },
+  {
+    "id": "ORCH-2484",
+    "outcome": "fixed",
+    "what_was_done": "Laid the rider of ORCH-2434: one sentence at the end of `## Writes` of rewrite/spec/commands/story-deliver.md, behind the worktree-removal sentence: 'A record that holds `merged_sha` stays the merge's: an outcome a later call answers over it — a refusal in another clone of a team — is returned to its caller and not recorded.' The other two pages the rider names take nothing (checkpoint.md at 16,335 bytes has no room; release.md holds the rule already). No product line and no test, per the rider.",
+    "where": "rewrite/spec/commands/story-deliver.md (15,958->16,139 bytes). Rule read from next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py::_remembered (line 525, docstring 'A record whose delivery already holds `merged_sha` ... nothing of it is stored over the merge (ORCH-2434)')."
+  },
+  {
+    "id": "ORCH-2445",
+    "outcome": "fixed",
+    "what_was_done": "Scenario 28's sentence brought to the claim-take page's ruled reading: the full sync of B's `vsdd status --fix` and the opening sync of B's survey leave the claim in place, also where A had pushed nothing; it carries its `taken_from` and names no run until B's survey enters it, which holds it under B's run. Brackets untouched. Laid in the short wording so the page fits its cap with the three other riders on it.",
+    "where": "rewrite/spec/packaging/proof-team.md, scenario 28. Read from tests/team/test_proof_team_handoff.py::test_pt28_taken_claim_survives_fix_and_opening_sync (line 500), next/plugins/vsdd-factory/py/vsdd/state/claims.py::_record (taken_from=None on the survey's entry) and rewrite/spec/commands/claim-take.md. Bracket set held by tests/lint/test_proof_team_page.py in the round's pytest line."
+  },
+  {
+    "id": "ORCH-2450",
+    "outcome": "fixed",
+    "what_was_done": "Laid the rider's two wordings. (1) proof-team.md, scenario 20: 'an unknown `schema` in the fetched `factory.toml` refuses the sync and the survey [T-VERSION, T-INCOMING].' (2) tables/team-checks.toml, the T-VERSION `refuses` cell: 'Taking a fetched `factory.toml` whose `schema` this plugin does not know: the loader's own check refuses it, so every sync, and every command that syncs first, refuses with the loader's reason and state untouched, and `vsdd status` answers and names it.' The table-head sentence about the loader's own refusal stays. No line of the product moves, per the finding's leaning.",
+    "where": "rewrite/spec/packaging/proof-team.md (scenario 20) and rewrite/spec/tables/team-checks.toml (12,446->12,576 bytes). Behaviour read from tests/team/test_proof_team_setups.py::test_pt20_a_fetched_configuration_of_an_unknown_schema (line 725) and next/plugins/vsdd-factory/py/vsdd/state/sync.py::_does_not_load_refusal."
+  },
+  {
+    "id": "ORCH-2459",
+    "outcome": "fixed",
+    "what_was_done": "Scenario 34's clause now reads 'The wave gate lists it, fails on the new failure and offers a fix unit for that failure;' — the second reading (a fix unit that names the hand commit) is met by no line of the product. The rest of the scenario and its brackets stay as they are.",
+    "where": "rewrite/spec/packaging/proof-team.md, scenario 34. Read from tests/team/test_proof_team_delivery.py::test_the_gate_fails_on_the_new_failure (line 1500, the fix unit's `fixes` is the finding's key, `review_items` empty), T-NOTICE of rewrite/spec/tables/team-delivery-checks.toml and rewrite/spec/commands/gate-wave.md."
+  },
+  {
+    "id": "ORCH-2462",
+    "outcome": "fixed",
+    "what_was_done": "Scenario 15 now reads 'On a state branch of 50,000 commits, their files spread over folders and no longer in one growing folder, the sync's time is measured, reported, and inside the survey's budget' (term (9) of the director's answer on USER row 221), paid for by the rider's two harness shortenings (the hook sentence and the TEAM_HOLD_BOUND sentence, words alone). No scenario touched otherwise, no fact lost.",
+    "where": "rewrite/spec/packaging/proof-team.md, scenario 15 and the harness paragraph. Spread history read from tests/team/test_proof_team_claims.py lines 1694-1711 (the `spread` file function, 250 files a folder, 50,000 commits)."
+  },
+  {
+    "id": "ORCH-2471",
+    "outcome": "fixed",
+    "what_was_done": "Laid the rider's two sentences. (1) rewrite/spec/commands/cycle-close.md, behind the sentence on a cycle already closed: 'Where team use is on and this clone's flush row holds a lost claim of that cycle, such a close also forgets the cycle's losses, and its last flush commits the record the lost-claim selection held back; with team use off, or with no such entry, it does nothing more.' (2) rewrite/spec/topics/cycles.md, behind the kill-in-the-middle sentence: 'A close of a cycle already closed forgets the cycle's losses where team use holds an entry of the cycle in the flush row's lost list, and its last flush commits the record the lost-claim selection held back.' The clause 'which the next sync publishes' is left out on purpose (co-final-product-490 is not stacked; its measure is not on this tree). No product line moves.",
+    "where": "rewrite/spec/commands/cycle-close.md (7,180->7,446 bytes) and rewrite/spec/topics/cycles.md (7,083->7,291 bytes). Behaviour read from next/plugins/vsdd-factory/py/vsdd/state/cycles.py::cycle_close, the `if record.get(\"closed\")` branch and its comment, held by tests/unit/test_co_final_product_474_round.py::test_the_measure_of_a_close_called_on_a_closed_cycle (line 178)."
+  },
+  {
+    "id": "ORCH-2472",
+    "outcome": "fixed",
+    "what_was_done": "Brought rewrite/spec/packaging/ci.md to the workflow this tree holds: the `unit` row reads fifteen parts and forty-five legs; the part list's hooks-1 keeps its three words and the words of hooks-5 (`tests/hooks/test_fix_c*.py`) and hooks-6 (`tests/hooks/test_fix_[!cs]*.py`) are said; one paragraph for the cut of 2026-12-11 in the form of the earlier cuts' paragraphs (run 48820006179, job 150105978033, cancelled at the bound of 75 with the pytest line at 42 per cent, no failure printed; the cut behind the letter c inside the `test_fix_` names; projected on that leg, not measured: hooks-1 about 22.0, hooks-5 about 41.4, hooks-6 about 32.9 minutes, 15.0 of them the module setup of tests/hooks/test_fix_holdout_git_wall.py); the growth sentence extends to 'the split of 2026-12-11 (ORCH-2460) to forty-five legs, macOS to fifteen'; the stopgap sentence counts the fifteen parts and the fifteen macOS legs. The limit of 75 stays as the page words it. Neighbour per the round's note (3): the check-name sentence reads forty-nine names, the count check_names of tests/lint/test_ci_workflow.py computes over the four package jobs of this tree's workflow (static 1, unit 45, workflows 1, validate 2 = 49).",
+    "where": "rewrite/spec/packaging/ci.md (15,670->16,368 bytes of the 16,384 cap). Fifteen parts, the globs and every figure read from next/.github/workflows/ci.yml (the matrix's includes: hooks-1 line 197, hooks-5 line 205, hooks-6 line 207; the split comment naming ORCH-2460, run 48820006179 and job 150105978033 with the projections); the count computed on this tree by tests/lint/test_ci_workflow.py::check_names (55 over all jobs, 49 over the four package jobs)."
+  }
+]
