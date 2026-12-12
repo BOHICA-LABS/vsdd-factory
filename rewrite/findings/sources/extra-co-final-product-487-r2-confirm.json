@@ -1,0 +1,42 @@
+[
+ {
+  "id": "co-final-product-487-r2-C1-1",
+  "origin": "co-final-product-487-r2, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_team_claims_publish.py; next/tests/unit/co_final_product_487_breaks.json (the guard of next/plugins/vsdd-factory/py/vsdd/state/claims.py::_opening_paths)",
+  "problem": "No test fails when either of two parts of the new guard in ::_opening_paths is broken. (1) THE PLACEMENT INSIDE THE CYCLE ID'S OWN GUARD (the `else:` of the safe_segment try). The ruling requires it (P1, W2), and so does the docstring ('named only where the cycle record's own path is named'): a request's file is never handed to a sync that is not handed its cycle record. The confirmer moved the two lines out of the `else:` to the function's level, so the request's path is named even where cycle_id is empty or safe_segment refuses it. This was done in a git archive export of refs/widen/co-final-product-487/last. tests/unit/test_co_final_product_487_round.py and tests/unit/test_team_claims_publish.py, run whole through the queue: 23 passed, 1 skipped, exit 0. (2) THE FULL MATCH. With `REQUEST_ID_RE.fullmatch(request)` weakened to `REQUEST_ID_RE.match(request)`, the same two files read 23 passed, 1 skipped, exit 0. U2 claims 'any word the requests' own pattern does not take', but it tries only `brief` and `story-7`, and the pattern takes neither of them as a prefix. Neither break shows through cycle_open: cycle_open always returns a record whose id passed _check_cycle_id, and _check_request refuses a request id that does not fully match before the function runs. So both breaks can be reached only through the landed spy. The round's rows (a) to (c) are held: (a) and (b) turn T1, T2, T3, T4 and U1 red by assertion, and (c) turns U2 red.",
+  "proposed_resolution": "In next/tests/unit/test_team_claims_publish.py add a test (U3) on the landed pair and spy, through _opening_with_recording_sync. (i) cycle_id '../feature-1' (a segment safe_segment refuses), or a record with no id, with request 'CR-001': the closing sync is handed the claim's path and no path under requests/. (ii) cycle_id 'feature-1' with request 'CR-001x' (a word REQUEST_ID_RE takes only as a prefix): the closing sync is handed no path under requests/. Add two rows to next/tests/unit/co_final_product_487_breaks.json, each naming U3. First row: old = the five lines from '        except StoreRefused:\\n            pass\\n        else:\\n' through the append; new = the `else:` gone and the two lines dedented to the function's level behind the try. Second row: old = the line '            if request and REQUEST_ID_RE.fullmatch(request):\\n'; new = the same line with `.match(request)`. Each must be red by an assertion, with the table run whole through run_breaks.py.",
+  "packages": ["M2"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-487-r2-C1-2",
+  "origin": "co-final-product-487-r2, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_487_round.py::test_the_recovery_opening_pushes_its_request",
+  "problem": "T4 plays both roads in one test: two in-process openings (cycles.cycle_open on B's root) in one pytest process. So road 2's opening takes from the take budget that road 1's opening started. claims._budget is one 30 s deadline a process, started at the first take and never renewed. The suite's conftest resets it only at each test's edge (ORCH-1886, whose docstring names this very hazard). The product runs one command a process and never shares a budget between two openings. Measured on the mark export with --durations=0: T4's call took 11.97 s (setup 0.49 s), and road 2's opening starts about ten seconds into road 1's budget. On a machine about three times slower, road 2's opening would be refused 'claim_held: the take budget of 30 s is spent' before its function runs. That red would be a raise and would say nothing of the request's travel. The file has no reset of its own (_fresh_take_budget) for the second road.",
+  "proposed_resolution": "Split T4 into two tests, one a road: test_the_recovery_opening_pushes_its_request_published_first and test_the_recovery_opening_pushes_its_request_behind_the_kill. The conftest's reset then gives each opening a fresh budget, as a fresh process has. Or, inside T4, take the monkeypatch fixture and set claims._budget_until to 0.0 before road 2's cycle_open, as _opening_with_recording_sync does in the hunk file. Rows (a) and (b) of next/tests/unit/co_final_product_487_breaks.json then name the road tests too, and each stays red by an assertion on the break.",
+  "packages": ["M2"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-487-r2-C1-3",
+  "origin": "co-final-product-487-r2, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/commands/sync.md (step 2, lines 43 to 44)",
+  "problem": "The page says what an opening's partial flush names: 'a command that opens a cycle inside a run names the new cycle record and the removal of its `open` claim'. Behind the cure of ORCH-2446 the opening's closing sync also names the file of the opening's change request, requests/<id>.md (claims.py::_opening_paths). Measured on the mark: the cells feature, hotfix, maintenance, called_again and behind_a_kill hand the closing sync requests/CR-N.md, and the commit `factory: open` holds that file. The prepared rider (/Users/jmagady/dev2/vsdd-factory-units/.orch/co-final-product-487-join/r2/for-leftovers/rider-orch-2446-the-held-cell-says-what-the-openings-push-carries.txt) words only rewrite/spec/tables/work-claim-scopes.toml, and calls it 'the one place of the pages that words what an opening's push carries on a team'. This sentence is a second such place. The pass wrote no page, as ruled (P5).",
+  "proposed_resolution": "With the rider of ORCH-2446, behind the stacking of the pass, change step 2 of rewrite/spec/commands/sync.md: 'names the new cycle record and the removal of its `open` claim' becomes 'names the new cycle record, the removal of its `open` claim and, where the cycle opens with a change request, that request's file'. Then rewrite/tools/spec_lint.py must read 0 problems and the page's wc -c must stay under 16,384 bytes.",
+  "packages": ["M1"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-487-r2-C1-4",
+  "origin": "co-final-product-487-r2, confirmation",
+  "severity": "minor",
+  "where": "rewrite/findings/outcomes/co-final-product-487-r2.json",
+  "problem": "The pass's record says '74 rows anchoring on claims.py/cycles.py re-read, every `old` exactly once'. On the mark, 147 rows in 18 tables name state/claims.py or state/cycles.py (82 and 65 respectively), and every `old` stands exactly once. That is the 144 rows of 17 landed tables the preparing agent read, plus the round's own 3. It was measured with the kept tool rows_on_opening.py and a direct count, on a git archive export of refs/widen/co-final-product-487/last. So the figure the record gives is not the tree's. Its other figures hold: the ten cells read 26/109, 25/78, 12/64, 24/108, 24/104 and 4/21, and four cells are EQUAL; the tables read 3/3, 6/6, 17/17, 74/74 and 65/65.",
+  "proposed_resolution": "The unit's next record (the report, or the next pass's outcome file) states the figure as measured: 147 rows in 18 tables name the two files, every `old` exactly once; 14 begin in ::_opening (the 13 landed rows and 487-closing-sync-call-drops-the-request); 2 begin in ::_opening_paths; PT2-s31-queued stands on cycles.py::_check_request. No earlier record is edited.",
+  "packages": ["M2"],
+  "on_slice_path": false
+ }
+]

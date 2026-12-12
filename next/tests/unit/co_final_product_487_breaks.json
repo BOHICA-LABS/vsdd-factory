@@ -1,0 +1,58 @@
+[
+ {
+  "id": "487-opening-request-path-left-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+  "old": "            if request and REQUEST_ID_RE.fullmatch(request):\n                paths.append(f\"requests/{request}.md\")\n",
+  "new": "            if request and REQUEST_ID_RE.fullmatch(request):\n                pass\n",
+  "tests": [
+   "tests/unit/test_co_final_product_487_round.py::test_the_feature_opening_pushes_its_request",
+   "tests/unit/test_team_claims_publish.py::test_the_opening_closing_sync_is_handed_the_request",
+   "tests/unit/test_co_final_product_487_round.py::test_the_recovery_opening_pushes_its_request_the_record_published_first",
+   "tests/unit/test_co_final_product_487_round.py::test_the_recovery_opening_pushes_its_request_behind_the_kill"
+  ],
+  "why": "ORCH-2446 row (a): the request's path left out of the opening's paths — the remote reads the request queued where the tests assert active, and the closing sync is handed no request."
+ },
+ {
+  "id": "487-closing-sync-call-drops-the-request",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+  "old": "                 paths=_opening_paths(root, cycle_id, scope, request),\n",
+  "new": "                 paths=_opening_paths(root, cycle_id, scope),\n",
+  "tests": [
+   "tests/unit/test_co_final_product_487_round.py::test_the_feature_opening_pushes_its_request",
+   "tests/unit/test_team_claims_publish.py::test_the_opening_closing_sync_is_handed_the_request",
+   "tests/unit/test_co_final_product_487_round.py::test_the_recovery_opening_pushes_its_request_the_record_published_first",
+   "tests/unit/test_co_final_product_487_round.py::test_the_recovery_opening_pushes_its_request_behind_the_kill"
+  ],
+  "why": "ORCH-2446 row (b): the closing sync's call no longer hands the request, so the opening's push carries the cycle record and the claim alone — the same tests read the request queued."
+ },
+ {
+  "id": "487-request-id-guard-taken-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+  "old": "            if request and REQUEST_ID_RE.fullmatch(request):\n",
+  "new": "            if request:\n",
+  "tests": [
+   "tests/unit/test_team_claims_publish.py::test_the_product_opening_adds_no_request_path"
+  ],
+  "why": "ORCH-2446 row (c): the guard on the request's id taken out — a product cycle's opening then names requests/brief.md, a file that does not stand; the test that reads what the closing sync is handed catches it, no play of the product does."
+ },
+ {
+  "id": "487-request-path-moved-out-of-the-cycle-guard",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+  "old": "        else:\n            if request and REQUEST_ID_RE.fullmatch(request):\n                paths.append(f\"requests/{request}.md\")\n",
+  "new": "    if request and REQUEST_ID_RE.fullmatch(request):\n        paths.append(f\"requests/{request}.md\")\n",
+  "tests": [
+   "tests/unit/test_team_claims_publish.py::test_the_request_path_is_named_inside_the_cycle_guard_and_for_a_whole_id"
+  ],
+  "why": "co-final-product-487-r2-C1-1, part 1: the append moved out of the cycle id's own guard, to the function's level — for a cycle id the segment check refuses the closing sync is then handed requests/CR-001.md with no cycle record's path, where the test reads the claim alone."
+ },
+ {
+  "id": "487-request-id-whole-match-turned-into-a-match-at-the-start",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+  "old": "request and REQUEST_ID_RE.fullmatch(request)",
+  "new": "request and REQUEST_ID_RE.match(request)",
+  "tests": [
+   "tests/unit/test_team_claims_publish.py::test_the_request_path_is_named_inside_the_cycle_guard_and_for_a_whole_id"
+  ],
+  "why": "co-final-product-487-r2-C1-1, part 2: the whole match of the request's id turned into a match at the start — an id that only begins as a request's id (CR-001x) then names requests/CR-001x.md, where the test reads no path under requests/."
+ }
+]

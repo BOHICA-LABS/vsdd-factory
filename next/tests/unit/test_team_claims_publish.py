@@ -431,3 +431,110 @@ def test_a_take_whose_push_gets_no_verdict_answers_unpushed(
     unknown = ((clone_read(ns.origin) or {}).get("sync") or {}).get("unknown", [])
     assert any((entry.get("commit") if isinstance(entry, dict) else entry)
                == taken["commit"] for entry in unknown), (taken, unknown)
+
+
+def _opening_with_recording_sync(tmp_path, monkeypatch, request_id,
+                                 cycle_id):
+    """The landed pair and the landed spy: an opening whose syncs are
+    recorded and stubbed, so the test reads what the closing sync is
+    handed (the landed form of
+    test_each_sync_inside_the_take_spends_the_remaining_budget, whose
+    fake opening answers instead of raising). Answers the list of the
+    sync calls' ``paths`` tuples, in order."""
+    import vsdd.state.sync as sync_module
+    from vsdd.state import sync_push
+
+    ns = pair(tmp_path)
+    set_keys(ns.origin, "delivery", mode="pr", ci="required")
+    _mounted(ns.clone)
+    # D6's budget is one per process; every opening takes from a fresh
+    # one, as a fresh process would (the _fresh_take_budget fixture's
+    # own reset, spelled for a helper a fixture cannot ride)
+    monkeypatch.setattr(claims, "_budget_until", 0.0)
+    seen = []
+
+    def spying_sync(root, reason, paths=(), *, run="", budget=None, **kw):
+        seen.append({"reason": reason, "paths": list(paths)})
+        return {"ok": True, "state": "synced", "error": "", "remedy": "",
+                "remote": "r", "head": "h", "remote_head": "rh",
+                "aside": [], "hand_edits": [], "lost": [], "settled": [],
+                "unknown": []}
+
+    monkeypatch.setattr(sync_module, "sync", spying_sync)
+
+    class FakePush:
+        @staticmethod
+        def push_commit(root, commit, *, built_on, remote, timeout=30):
+            return {"verdict": "accepted", "remote_head": commit, "error": ""}
+
+    monkeypatch.setattr(sync_push, "push_commit", FakePush.push_commit)
+
+    def opening(root, **kw):
+        return {"id": cycle_id}
+
+    record = claims._opening(ns.origin, opening, scope="open",
+                             kind="feature", title="probe",
+                             request=request_id)
+    assert (record or {}).get("id") == cycle_id, record
+    return [one["paths"] for one in seen]
+
+
+def test_the_opening_closing_sync_is_handed_the_request(tmp_path, monkeypatch):
+    # ORCH-2446 (U1): on a team, the opening's closing sync is handed the
+    # opening's request -- requests/<id>.md beside the cycle record and
+    # the claim -- so the request travels in the opening's own push.
+    paths_seen = _opening_with_recording_sync(tmp_path, monkeypatch,
+                                              "CR-001", "feature-1")
+    closing = [one for one in paths_seen if one]
+    assert closing, paths_seen
+    paths = closing[-1]
+    assert "cycles/feature-1/cycle.json" in paths, paths
+    assert claims.rel("open", claims.STANDING) in paths, paths
+    assert "requests/CR-001.md" in paths, paths
+
+
+def test_the_product_opening_adds_no_request_path(tmp_path, monkeypatch):
+    # ORCH-2446 (U2): a product cycle's opening -- whose request is
+    # `brief`, or any word the requests' own pattern does not take -- is
+    # handed the cycle record and the claim alone; the closing sync's
+    # paths name no file under requests/.
+    for number, (request_id, cycle_id) in enumerate(
+            (("brief", "1.0"), ("story-7", "feature-9"))):
+        paths_seen = _opening_with_recording_sync(
+            tmp_path / f"case-{number}", monkeypatch, request_id, cycle_id)
+        closing = [one for one in paths_seen if one]
+        assert closing, (request_id, paths_seen)
+        paths = closing[-1]
+        assert "cycles/%s/cycle.json" % cycle_id in paths, (request_id, paths)
+        assert claims.rel("open", claims.STANDING) in paths, paths
+        under_requests = [one for one in paths if one.startswith("requests/")]
+        assert under_requests == [], (request_id, paths)
+
+
+def test_the_request_path_is_named_inside_the_cycle_guard_and_for_a_whole_id(
+        tmp_path, monkeypatch):
+    # ORCH-2446 (U3, co-final-product-487-r2-C1-1): the two parts of the
+    # guard on the request's path that U1 and U2 leave unheld.
+    # (i) a cycle id the segment check refuses, with a request's id: the
+    # request's path is named only where the cycle record's own path is
+    # named, so the closing sync is handed the claim alone -- no cycle
+    # record and no path under requests/.
+    paths_seen = _opening_with_recording_sync(
+        tmp_path / "case-0", monkeypatch, "CR-001", "../feature-1")
+    closing = [one for one in paths_seen if one]
+    assert closing, paths_seen
+    paths = closing[-1]
+    assert paths == [claims.rel("open", claims.STANDING)], paths
+    # (ii) a good cycle id with an id that only begins as a request's
+    # id: the requests' own pattern takes an id whole or not at all, so
+    # the closing sync is handed the cycle record and the claim and no
+    # path under requests/.
+    paths_seen = _opening_with_recording_sync(
+        tmp_path / "case-1", monkeypatch, "CR-001x", "feature-1")
+    closing = [one for one in paths_seen if one]
+    assert closing, paths_seen
+    paths = closing[-1]
+    assert "cycles/feature-1/cycle.json" in paths, paths
+    assert claims.rel("open", claims.STANDING) in paths, paths
+    under_requests = [one for one in paths if one.startswith("requests/")]
+    assert under_requests == [], paths

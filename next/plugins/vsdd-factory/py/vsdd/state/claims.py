@@ -1508,8 +1508,9 @@ def _claimed_opening(function):
     """The decorator of ``cycles.cycle_open`` (T-OPEN, plan 3.4): with
     team use on, the opening holds ``sync.lock``, takes the ``open``
     scope its ``kind`` argument names, calls the opening, unlinks the
-    claim and syncs, so the claim's removal and the new cycle record
-    reach the remote in the opening's own push (5.2)."""
+    claim and syncs, so the claim's removal, the new cycle record and
+    the opening's change request reach the remote in the opening's own
+    push (5.2)."""
 
     import functools
 
@@ -1531,9 +1532,10 @@ def _opening(root, function, *, scope: str, kind: str, title: str, request: str,
              id=None, baseline: str = "", now=None, **rest):
     """The opening under a claim of ``scope``: sync, take the claim
     (build and push, one round), open, then unlink the claim and sync —
-    the cycle record and the claim's removal travel in the opening's own
-    push (5.2: an opening killed before its record leaves a claim the
-    next full sync removes, after it a record that sync publishes)."""
+    the cycle record, the claim's removal and the opening's change
+    request travel in the opening's own push (5.2: an opening killed
+    before its record leaves a claim the next full sync removes, after
+    it a record that sync publishes)."""
     from .sync import DEFAULT_BUDGET, hold, sync as run_sync
     from .sync_push import push_commit
     from .commits import state_message
@@ -1624,14 +1626,23 @@ def _opening(root, function, *, scope: str, kind: str, title: str, request: str,
         # it asks for no more than what remains (finding
         # WR-team-claims-10), at least the one second the lock's wait has.
         remaining = max(_budget(), 1.0)
-        run_sync(root, "open", paths=_opening_paths(root, cycle_id, scope),
+        run_sync(root, "open",
+                 paths=_opening_paths(root, cycle_id, scope, request),
                  budget=min(remaining, DEFAULT_BUDGET))
         return record
 
 
-def _opening_paths(root, cycle_id: str, scope: str) -> tuple:
-    """The paths the opening's closing sync flushes: the cycle record and
-    the claim (plan 3.4); the record's, when the opening wrote none."""
+def _opening_paths(root, cycle_id: str, scope: str, request: str = "") -> tuple:
+    """The paths the opening's closing sync flushes: the cycle record, the
+    claim and — where the opening's request's id is one the requests' own
+    pattern takes (``vsdd.state.requests.REQUEST_ID_RE``, a full match: a
+    product cycle's ``brief`` names no file and adds no path) — the
+    request's file ``requests/<id>.md``, named only where the cycle
+    record's own path is named, so the opening's change request travels
+    in the opening's own push (plan 3.4, ORCH-2446); the record's, when
+    the opening wrote none."""
+    from .requests import REQUEST_ID_RE
+
     paths = []
     if cycle_id:
         try:
@@ -1639,6 +1650,9 @@ def _opening_paths(root, cycle_id: str, scope: str) -> tuple:
             paths.append(f"cycles/{cycle_id}/cycle.json")
         except StoreRefused:
             pass
+        else:
+            if request and REQUEST_ID_RE.fullmatch(request):
+                paths.append(f"requests/{request}.md")
     try:
         paths.append(rel(scope, STANDING))
     except ClaimError:
