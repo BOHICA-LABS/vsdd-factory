@@ -36,7 +36,7 @@
   {
     "id": "ci-legs-b04",
     "file": "next/.github/workflows/ci.yml",
-    "old": "        exclude:\n          # macOS runs the fifteen parts on the floor Python only (CI-10): a\n          # second Python there is fifteen more legs of about 34 to 43 minutes\n          # (the macOS legs of check/10), and ubuntu already holds the newest\n          # stable CPython.\n          - os: macos-latest\n            python: \"3.15\"",
+    "old": "        exclude:\n          # macOS runs the seventeen parts on the floor Python only (CI-10): a\n          # second Python there is seventeen more legs of about 34 to 43 minutes\n          # (the macOS legs of check/10), and ubuntu already holds the newest\n          # stable CPython.\n          - os: macos-latest\n            python: \"3.15\"",
     "new": "        exclude: []",
     "tests": [
       "tests/lint/test_ci_legs_split.py::test_L4_the_ruled_matrix",

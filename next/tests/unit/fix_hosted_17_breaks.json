@@ -56,8 +56,8 @@
   {
     "id": "fix-hosted-17-b06",
     "file": "next/.github/workflows/ci.yml",
-    "old": "            tests: \"tests/unit/test_co_final_product_[4-9r]*.py tests/unit/test_d*.py\"",
-    "new": "            tests: \"tests/unit/test_co_final_product_[04-9r]*.py tests/unit/test_d*.py\"",
+    "old": "            tests: \"tests/unit/test_co_final_product_[46-9r]*.py\"",
+    "new": "            tests: \"tests/unit/test_co_final_product_[046-9r]*.py\"",
     "tests": [
       "tests/unit/test_fix_hosted_17.py::test_the_edge_families_of_the_2026_12_09_cut_fall_in_one_part_each"
     ],
@@ -72,5 +72,69 @@
       "tests/unit/test_fix_hosted_17.py::test_the_edge_families_of_the_2026_12_09_cut_fall_in_one_part_each"
     ],
     "why": "the f put back behind the underscore in unit-1's narrowing: the test pins unit-1's words exactly, so it turns red at that pin (`exactly one part holds the words`) before its family loop is reached; with the pinned words brought level with the break as well, test_cof.py, a name the edge family holds with unit-1 (EDGE_OF_TEST_CO_WITHOUT_UNDERSCORE), falls in no part and the family loop turns red; L1 stays green both times (measured on an export of the mark on 2026-12-09)"
+  },
+  {
+    "id": "fix-hosted-17-b08",
+    "file": "next/.github/workflows/ci.yml",
+    "old": "            tests: \"tests/unit/test_s*.py tests/unit/test_team_[!e-z]*.py\"",
+    "new": "            tests: \"tests/unit/test_s*.py tests/unit/test_team_[!i-z]*.py\"",
+    "tests": [
+      "tests/unit/test_fix_hosted_17.py::test_every_test_file_is_in_exactly_one_part",
+      "tests/lint/test_ci_legs_split.py::test_L1_every_collected_file_in_exactly_one_part"
+    ],
+    "why": "a word of unit-5's half widened by four letters, e to h: the five test_team_handoff files fall in unit-5 and in unit-10, two parts for one file, and the coverage of the parts names the first of them"
+  },
+  {
+    "id": "fix-hosted-17-b09",
+    "file": "next/.github/workflows/ci.yml",
+    "old": "            tests: \"tests/unit/test_team_[e-z]*.py tests/unit/test_[u-z]*.py\"",
+    "new": "            tests: \"tests/unit/test_team_[i-z]*.py tests/unit/test_[u-z]*.py\"",
+    "tests": [
+      "tests/unit/test_fix_hosted_17.py::test_every_test_file_is_in_exactly_one_part",
+      "tests/lint/test_ci_legs_split.py::test_L1_every_collected_file_in_exactly_one_part"
+    ],
+    "why": "a character narrowed out of the word unit-10 keeps: the test_team_h names (the handoff files) fall in no part, and the coverage of the parts names the first of them"
+  },
+  {
+    "id": "fix-hosted-17-b10",
+    "file": "next/.github/workflows/ci.yml",
+    "old": "          - part: unit-5\n            tests: \"tests/unit/test_s*.py tests/unit/test_team_[!e-z]*.py\"\n          - part: unit-6\n            tests: \"tests/unit/test_fi*.py\"\n          - part: unit-7\n            tests: \"tests/unit/test_co_final_product_2*.py\"\n          - part: unit-8\n            tests: \"tests/unit/test_co_final_product_3*.py\"\n          - part: unit-9\n            tests: \"tests/unit/test_co_final_product_[46-9r]*.py\"\n          - part: unit-10\n            tests: \"tests/unit/test_team_[e-z]*.py tests/unit/test_[u-z]*.py\"",
+    "new": "          - part: unit-5\n            tests: \"tests/unit/test_s*.py tests/unit/test_team_[!i-z]*.py\"\n          - part: unit-6\n            tests: \"tests/unit/test_fi*.py\"\n          - part: unit-7\n            tests: \"tests/unit/test_co_final_product_2*.py\"\n          - part: unit-8\n            tests: \"tests/unit/test_co_final_product_3*.py\"\n          - part: unit-9\n            tests: \"tests/unit/test_co_final_product_[46-9r]*.py\"\n          - part: unit-10\n            tests: \"tests/unit/test_team_[i-z]*.py tests/unit/test_[u-z]*.py\"",
+    "tests": [
+      "tests/unit/test_fix_hosted_17.py::test_the_cut_of_2026_12_12_splits_unit_5_and_unit_9"
+    ],
+    "why": "the cut moved four letters up, from e to i, from behind the delivery names to behind the handoff names, whose five files change part: every file still falls in exactly one part, so the coverage stays green, and the test of the cut turns red at its pin of the words (`exactly one part holds the words`): the cut stands where the leg's log of run 48952535521 measured it"
+  },
+  {
+    "id": "fix-hosted-17-b11",
+    "file": "next/.github/workflows/ci.yml",
+    "old": "            tests: \"tests/unit/test_co_final_product_[46-9r]*.py\"",
+    "new": "            tests: \"tests/unit/test_co_final_product_[4-9r]*.py\"",
+    "tests": [
+      "tests/unit/test_fix_hosted_17.py::test_every_test_file_is_in_exactly_one_part",
+      "tests/lint/test_ci_legs_split.py::test_L1_every_collected_file_in_exactly_one_part"
+    ],
+    "why": "the digit 5 widened back into unit-9's class: the 5* products fall in unit-9 and in unit-11, two parts for one file, and the coverage of the parts names the first of them"
+  },
+  {
+    "id": "fix-hosted-17-b12",
+    "file": "next/.github/workflows/ci.yml",
+    "old": "            tests: \"tests/unit/test_co_final_product_5*.py tests/unit/test_d*.py\"",
+    "new": "            tests: \"tests/unit/test_co_final_product_5*.py tests/unit/test_da*.py\"",
+    "tests": [
+      "tests/unit/test_fix_hosted_17.py::test_every_test_file_is_in_exactly_one_part",
+      "tests/lint/test_ci_legs_split.py::test_L1_every_collected_file_in_exactly_one_part"
+    ],
+    "why": "a letter narrowed out of the test_d word unit-11 keeps: test_d.py, test_delivery_*, test_dispatch.py and the test_doctor names fall in no part, and the coverage of the parts names the first of them"
+  },
+  {
+    "id": "fix-hosted-17-b13",
+    "file": "next/.github/workflows/ci.yml",
+    "old": "          - part: unit-9\n            tests: \"tests/unit/test_co_final_product_[46-9r]*.py\"\n          - part: unit-10\n            tests: \"tests/unit/test_team_[e-z]*.py tests/unit/test_[u-z]*.py\"\n          - part: unit-11\n            tests: \"tests/unit/test_co_final_product_5*.py tests/unit/test_d*.py\"",
+    "new": "          - part: unit-9\n            tests: \"tests/unit/test_co_final_product_[47-9r]*.py\"\n          - part: unit-10\n            tests: \"tests/unit/test_team_[e-z]*.py tests/unit/test_[u-z]*.py\"\n          - part: unit-11\n            tests: \"tests/unit/test_co_final_product_[56]*.py tests/unit/test_d*.py\"",
+    "tests": [
+      "tests/unit/test_fix_hosted_17.py::test_the_cut_of_2026_12_12_splits_unit_5_and_unit_9"
+    ],
+    "why": "the cut moved one digit up, from behind 4 to behind 6: every file still falls in exactly one part, so the coverage stays green, and the test of the cut turns red at its pin of the words (`exactly one part holds the words`): the part that grows with every round starts at the smaller figure"
   }
 ]

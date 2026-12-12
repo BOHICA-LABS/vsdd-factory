@@ -44,10 +44,10 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest]
         python: ["3.11", "3.15"]   # the roster's floor; the newest stable CPython
-        part: [unit-1, unit-2, unit-3, unit-4, unit-5, unit-6, unit-7, unit-8, unit-9, hooks-1, hooks-2, hooks-3, hooks-4, hooks-5, hooks-6]
+        part: [unit-1, unit-2, unit-3, unit-4, unit-5, unit-6, unit-7, unit-8, unit-9, unit-10, unit-11, hooks-1, hooks-2, hooks-3, hooks-4, hooks-5, hooks-6]
         exclude:
-          # macOS runs the fifteen parts on the floor Python only (CI-10): a
-          # second Python there is fifteen more legs of about 34 to 43 minutes
+          # macOS runs the seventeen parts on the floor Python only (CI-10): a
+          # second Python there is seventeen more legs of about 34 to 43 minutes
           # (the macOS legs of check/10), and ubuntu already holds the newest
           # stable CPython.
           - os: macos-latest
@@ -175,6 +175,43 @@ jobs:
           # 8.2 for hooks-1, 9.6 and 11.3 for hooks-5 and 22.5 and 31.9 for
           # hooks-6. A check run with no cut reads whether the leg then ends
           # inside the bound.
+          #
+          # The split of unit-5 and unit-9 (ORCH-2543, 2026-12-12): their
+          # macOS legs stood nearest the bound on run 48952535521 (check/34),
+          # unit-5 at 62.3 minutes and unit-9 at 56.0, the same tests having
+          # differed by up to fifteen minutes from run to run, and unit-9
+          # grows with every round, each round's own test file being a
+          # test_co_final_product_ file. The cut of unit-5 stands at the
+          # letter behind test_team_, between the delivery and the handoff
+          # names: unit-5 keeps tests/unit/test_s*.py and
+          # tests/unit/test_team_[!e-z]*.py; the new part unit-10 takes
+          # tests/unit/test_team_[e-z]*.py and tests/unit/test_[u-z]*.py.
+          # The cut of unit-9 stands at the digit behind test_co_final_
+          # product_ between 4 and 5: unit-9 keeps
+          # tests/unit/test_co_final_product_[46-9r]*.py; the new part
+          # unit-11 takes tests/unit/test_co_final_product_5*.py with
+          # tests/unit/test_d*.py, so the part that grows with every round
+          # starts at the smaller figure. Each new pair takes together
+          # exactly the names the one word list took, each name once: the
+          # classes 46-9r of unit-9 and 5 of unit-11 take the characters 4 to
+          # 9 and r each once and test_d*.py stays one word, and on the
+          # tree's names the four words of unit-5 and unit-10 take what
+          # test_[s-z]*.py took. Measured on the two legs' own logs of that
+          # run, read against the collection order of the tree it built
+          # (unit-5 1,982 cases in 134 files: 1,369 and 613 behind; unit-9
+          # 2,351 in 136: 1,885 and 466), the parts project on macOS, an
+          # estimate until a hosted run measures them: unit-5 about 30.5
+          # minutes, unit-10 about 33.1, unit-9 about 35.0, unit-11 about
+          # 22.3, each inside half the bound (37.5). The cut of unit-5
+          # leaves tests/unit/test_t.py and every test_t name that does not
+          # go on with eam_ and one more character — test_tools.py,
+          # test_te.py, test_tea.py, test_team.py, test_teams.py and
+          # test_team_.py among them — in no part until a word is added, as
+          # test_f.py is for the cut of 2026-12-07; the cut of unit-9 leaves
+          # no name newly in no part, and the names the cuts of 2026-12-07
+          # and 2026-12-09 leave in no part stay in no part. L1 refuses a
+          # file of such a name the day it is added (`falls in no part`):
+          # none runs in no leg unseen.
           - part: unit-1
             tests: "tests/unit/test_[!c-z]*.py tests/unit/test_c[!o]*.py tests/unit/test_co[!_]*.py tests/unit/test_co_[!f]*.py tests/unit/test_co_final_product_1*.py"
           - part: unit-2
@@ -184,7 +221,7 @@ jobs:
           - part: unit-4
             tests: "tests/unit/test_[j-r]*.py"
           - part: unit-5
-            tests: "tests/unit/test_[s-z]*.py"
+            tests: "tests/unit/test_s*.py tests/unit/test_team_[!e-z]*.py"
           - part: unit-6
             tests: "tests/unit/test_fi*.py"
           - part: unit-7
@@ -192,7 +229,11 @@ jobs:
           - part: unit-8
             tests: "tests/unit/test_co_final_product_3*.py"
           - part: unit-9
-            tests: "tests/unit/test_co_final_product_[4-9r]*.py tests/unit/test_d*.py"
+            tests: "tests/unit/test_co_final_product_[46-9r]*.py"
+          - part: unit-10
+            tests: "tests/unit/test_team_[e-z]*.py tests/unit/test_[u-z]*.py"
+          - part: unit-11
+            tests: "tests/unit/test_co_final_product_5*.py tests/unit/test_d*.py"
           - part: hooks-1
             tests: "tests/hooks/test_[!f-z]*.py tests/hooks/test_f[!i]*.py tests/hooks/test_fi[!x]*.py"
           - part: hooks-2

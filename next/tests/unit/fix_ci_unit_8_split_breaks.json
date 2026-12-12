@@ -2,8 +2,8 @@
   {
     "id": "fix-ci-unit-8-split-b01",
     "file": "next/.github/workflows/ci.yml",
-    "old": "            tests: \"tests/unit/test_co_final_product_[4-9r]*.py tests/unit/test_d*.py\"",
-    "new": "            tests: \"tests/unit/test_co_final_product_[3-9r]*.py tests/unit/test_d*.py\"",
+    "old": "            tests: \"tests/unit/test_co_final_product_[46-9r]*.py\"",
+    "new": "            tests: \"tests/unit/test_co_final_product_[346-9r]*.py\"",
     "tests": [
       "tests/unit/test_fix_hosted_17.py::test_every_test_file_is_in_exactly_one_part",
       "tests/lint/test_ci_legs_split.py::test_L1_every_collected_file_in_exactly_one_part"
@@ -24,8 +24,8 @@
   {
     "id": "fix-ci-unit-8-split-b03",
     "file": "next/.github/workflows/ci.yml",
-    "old": "          - part: unit-8\n            tests: \"tests/unit/test_co_final_product_3*.py\"\n          - part: unit-9\n            tests: \"tests/unit/test_co_final_product_[4-9r]*.py tests/unit/test_d*.py\"",
-    "new": "          - part: unit-8\n            tests: \"tests/unit/test_co_final_product_[3-4]*.py\"\n          - part: unit-9\n            tests: \"tests/unit/test_co_final_product_[5-9r]*.py tests/unit/test_d*.py\"",
+    "old": "          - part: unit-8\n            tests: \"tests/unit/test_co_final_product_3*.py\"\n          - part: unit-9\n            tests: \"tests/unit/test_co_final_product_[46-9r]*.py\"",
+    "new": "          - part: unit-8\n            tests: \"tests/unit/test_co_final_product_[3-4]*.py\"\n          - part: unit-9\n            tests: \"tests/unit/test_co_final_product_[6-9r]*.py\"",
     "tests": [
       "tests/unit/test_fix_hosted_17.py::test_unit_8_is_split_at_the_third_product_digit"
     ],
