@@ -1,7 +1,10 @@
 """The status section ``claims`` (plan widen/wave-4/team-claims.md 3.6).
 
 Everything reads the mounted state and the clone record with no fetch;
-nothing writes. The key's compact JSON is bounded by
+nothing writes. A loss whose cycle the mount's own record shows closed is
+told with the close typed again for its fix (ORCH-2436): the record is
+read once a distinct cycle, every fault of the read answering as not
+known closed. The key's compact JSON is bounded by
 :data:`CLAIMS_BYTES` (RS P7, ``status_team.SYNC_BYTES``'s twin), cut
 under the ``work_claims`` / ``work_claims_more`` convention the wave's
 one schema editor declares. With team use off the section answers
@@ -34,11 +37,53 @@ _CLAIM_LOST_HELD_FIX = "vsdd status --json lists the holders; vsdd claim take ta
 #: line.
 _CLAIM_LOST_FREE_FIX = "start the workflow that takes the scope; vsdd status"
 
+#: The lost-claim line's fix when the entry's cycle is already closed on
+#: this clone's mount (ORCH-2436): the close typed again — a person's step
+#: in the person's own terminal, as the take also is — forgets the loss
+#: and commits the record the lost-claim selection held back, and the
+#: next ``vsdd sync`` publishes it. The two standing texts above stand for
+#: a cycle not known closed.
+_CLAIM_LOST_CLOSED_FIX = ("in your own terminal: vsdd cycle close --cycle {cycle} "
+                          "(the cycle is closed: the close typed again forgets "
+                          "the loss and commits what it held back; the next "
+                          "vsdd sync publishes it)")
+
 
 def _team_on(root) -> bool:
     from .claims import team_on
 
     return team_on(root)
+
+
+def _known_closed(base, entry, seen: dict) -> bool:
+    """True only where the mount's own record of ``entry``'s cycle reads
+    closed (ORCH-2436) — the tell is the cycle record's ``closed`` field
+    and never a field of the entry. The record is read with
+    :func:`.cycles.cycle_read`, the mounted file alone: no fetch, no git
+    call, nothing written, once a distinct cycle in one call of
+    :func:`problems` (``seen`` is the call's memo). An entry whose cycle
+    is no string, a cycle the mount does not hold, and every fault of the
+    read — a file that does not parse, fails its schema or is no regular
+    file (:class:`.store.StoreCorrupt`), a name that is no safe segment
+    (:class:`.store.StoreRefused`), whatever else the read raises —
+    answers as not known closed, so the claims section never fails where
+    the base's answers (held by the round's rows (b) and (c), tests (T1)
+    and (T5) of test_co_final_product_490_round.py)."""
+    cycle = entry.get("cycle")
+    if not isinstance(cycle, str):
+        return False
+    if cycle in seen:
+        return seen[cycle]
+    from .cycles import cycle_read
+
+    try:
+        record = cycle_read(base, cycle)
+    except Exception:
+        answer = False
+    else:
+        answer = isinstance(record, dict) and bool(record.get("closed"))
+    seen[cycle] = answer
+    return answer
 
 
 def collect(root, obj: dict) -> dict:
@@ -91,7 +136,9 @@ def problems(root, obj: dict) -> list[dict]:
     holds the claim again, co-final-product-79-C2-2), or a claim whose
     ``taken_from`` names this clone; ``claim_unreadable``; and
     ``claims_old_record``, the claims of a clone whose record was remade
-    (plan 3.6)."""
+    (plan 3.6). A loss whose cycle the mount's own record reads closed is
+    told with the close typed again in the person's own terminal for its
+    fix, whatever the holder (ORCH-2436)."""
     _ = obj
     base = root_of(root)
     if not _team_on(base):
@@ -100,6 +147,7 @@ def problems(root, obj: dict) -> list[dict]:
     from .claims_sync import flush_row
 
     row = flush_row(base)
+    closed_seen: dict[str, bool] = {}
     for entry in row.get("lost", []):
         if _held_here(base, entry):
             continue
@@ -109,6 +157,8 @@ def problems(root, obj: dict) -> list[dict]:
                      f"is held by another clone ({entry.get('holder', '') or 'no clone'})"),
             "fix": (_CLAIM_LOST_FREE_FIX if not str(entry.get("holder", "") or "") else _CLAIM_LOST_HELD_FIX),
         })
+        if _known_closed(base, entry, closed_seen):
+            out[-1]["fix"] = _CLAIM_LOST_CLOSED_FIX.format(cycle=entry["cycle"])
     for record in _rows(base):
         if record.get("unreadable"):
             out.append({

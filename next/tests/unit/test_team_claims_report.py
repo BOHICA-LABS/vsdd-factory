@@ -164,6 +164,36 @@ def _head(root) -> str:
     return git(root / ".factory", "rev-parse", "HEAD").strip()
 
 
+def test_lost_entry_of_a_cycle_the_mount_does_not_hold_keeps_the_held_fix(project):
+    """(U1) co-final-product-490-r2: the landed entry names the cycle c1,
+    of which this mount holds no record, and a named holder — the fix is
+    the held text word for word, not the close."""
+    from vsdd.state.claims_sync import write_flush_row
+
+    write_flush_row(project, lambda record: record["lost"].append(
+        {"scope": "story.S-9.01", "cycle": "c1", "commit": "0" * 40,
+         "by": "Bob", "holder": "ffffffffffffffff", "at": ""}))
+    problems = status_claims.problems(project, {})
+    lost = [p for p in problems if p["code"] == "claim_lost"]
+    assert len(lost) == 1, problems
+    assert lost[0]["fix"] == (
+        "vsdd status --json lists the holders; vsdd claim take takes one over")
+
+
+def test_lost_entry_of_a_cycle_the_mount_does_not_hold_keeps_the_free_fix(project):
+    """(U2) The same entry with an empty holder — the fix is the free
+    text word for word, not the close."""
+    from vsdd.state.claims_sync import write_flush_row
+
+    write_flush_row(project, lambda record: record["lost"].append(
+        {"scope": "story.S-9.01", "cycle": "c1", "commit": "0" * 40,
+         "by": "Bob", "holder": "", "at": ""}))
+    problems = status_claims.problems(project, {})
+    lost = [p for p in problems if p["code"] == "claim_lost"]
+    assert len(lost) == 1, problems
+    assert lost[0]["fix"] == "start the workflow that takes the scope; vsdd status"
+
+
 def test_claims_old_record_matches_the_label_and_person(
         project, monkeypatch):
     # finding WR-team-claims-13: on a remade clone, claims_old_record

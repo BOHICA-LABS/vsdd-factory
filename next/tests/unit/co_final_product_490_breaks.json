@@ -1,0 +1,72 @@
+[
+ {
+  "id": "orch2436-closed-cycle-arm-taken-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_claims.py",
+  "old": "        if _known_closed(base, entry, closed_seen):\n            out[-1][\"fix\"] = _CLAIM_LOST_CLOSED_FIX.format(cycle=entry[\"cycle\"])",
+  "new": "        pass",
+  "tests": [
+   "tests/unit/test_co_final_product_490_round.py::test_the_close_typed_again_is_named_for_a_closed_cycle"
+  ],
+  "why": "With the closed-cycle arm gone the claim_lost line reads one of the two standing texts for a cycle the mount shows closed, and the cell of (T1) reads the base's text where the ruling names the close typed again: red by its word-for-word assertion on the fix (ORCH-2436)."
+ },
+ {
+  "id": "orch2436-entry-field-read-in-place-of-the-record",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_claims.py",
+  "old": "        answer = isinstance(record, dict) and bool(record.get(\"closed\"))",
+  "new": "        answer = bool(entry.get(\"closed\"))",
+  "tests": [
+   "tests/unit/test_co_final_product_490_round.py::test_the_close_typed_again_is_named_for_a_closed_cycle"
+  ],
+  "why": "The tell is the cycle record's ``closed`` field and never a field of the entry: read from the entry's own fields the closed cycle is not known closed, and (T1) reads the base's text — red by the same assertion (ORCH-2436)."
+ },
+ {
+  "id": "orch2436-read-faults-no-longer-caught",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_claims.py",
+  "old": "    try:\n        record = cycle_read(base, cycle)\n    except Exception:\n        answer = False\n    else:\n        answer = isinstance(record, dict) and bool(record.get(\"closed\"))",
+  "new": "    record = cycle_read(base, cycle)\n    answer = isinstance(record, dict) and bool(record.get(\"closed\"))",
+  "tests": [
+   "tests/unit/test_co_final_product_490_round.py::test_a_record_that_does_not_read_keeps_todays_arm"
+  ],
+  "why": "With the faults of the read no longer caught a damaged cycle record raises out of ::problems, the claims section fails and its claim_lost line is lost: (T5) reads a status whose claims section failed instead of the line with today's arm — red by its assertion (ORCH-2436)."
+ },
+ {
+  "id": "orch2436-memo-answer-inverted",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_claims.py",
+  "old": "        return seen[cycle]",
+  "new": "        return not seen[cycle]",
+  "tests": [
+   "tests/unit/test_co_final_product_490_round.py::test_two_losses_of_a_closed_cycle_read_its_record_once"
+  ],
+  "why": "The memo of one call of ::problems answers a second entry of a cycle as the first was answered: with the memo's answer inverted the second loss of a closed cycle reads one of the two standing texts where the first reads the close typed again, and the cell reads the held text for its second entry: red by its word-for-word assertion on that entry's fix (co-final-product-490-r2-C1-1)."
+ },
+ {
+  "id": "orch2436-memo-turned-off",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_claims.py",
+  "old": "    if cycle in seen:",
+  "new": "    if False:",
+  "tests": [
+   "tests/unit/test_co_final_product_490_round.py::test_two_losses_of_a_closed_cycle_read_its_record_once"
+  ],
+  "why": "The cycle record is read once a distinct cycle in one call of ::problems: with the memo's test turned off every entry reads the record, both entries still read the close typed again, and the cell counts two reads of product-0 where the ruling names one: red by its assertion on the reads (co-final-product-490-r2-C1-1)."
+ },
+ {
+  "id": "orch2436-no-string-cycle-guard-taken-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_claims.py",
+  "old": "    if not isinstance(cycle, str):",
+  "new": "    if False:",
+  "tests": [
+   "tests/unit/test_co_final_product_490_round.py::test_a_cycle_that_is_no_string_keeps_its_line_and_todays_fix"
+  ],
+  "why": "An entry whose cycle is no string answers as not known closed in front of the memo and of the read: with the guard taken out a cycle that is a list is asked of the memo outside the try, the fault leaves ::problems, the claims section fails and the entry's line is lost where the base answers: the cell reads a section_failed for the claims: red by its assertion on the answer (co-final-product-490-r2-C1-1)."
+ },
+ {
+  "id": "orch2436-catch-narrowed-to-store-corrupt",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_claims.py",
+  "old": "    from .cycles import cycle_read\n\n    try:\n        record = cycle_read(base, cycle)\n    except Exception:",
+  "new": "    from .cycles import cycle_read\n    from .store import StoreCorrupt\n\n    try:\n        record = cycle_read(base, cycle)\n    except StoreCorrupt:",
+  "tests": [
+   "tests/unit/test_co_final_product_490_round.py::test_a_cycle_that_is_no_safe_segment_is_not_known_closed"
+  ],
+  "why": "Every fault of the read is caught and answers as not known closed, the path check's refusal among them: with the catch narrowed to StoreCorrupt an entry whose cycle is no safe segment makes the read raise StoreRefused out of ::problems, the claims section fails and the entry's line is lost where the base answers: the cell reads a section_failed for the claims: red by its assertion on the answer (co-final-product-490-r2-C1-1)."
+ }
+]
