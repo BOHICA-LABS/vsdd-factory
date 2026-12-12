@@ -1,0 +1,23 @@
+[
+ {
+  "id": "cofp497-arm-taken-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/dispatch.py",
+  "old": "        _busy_kind = getattr(sys.modules.get(\"vsdd.state.store\"), \"StoreBusy\", None)\n        if _busy_kind is not None and isinstance(exc, _busy_kind):\n            message = f\"the state is busy: {exc}; run the same command again\"\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_co_final_product_497_round.py::test_busy_close_of_an_open_cycle_names_the_busy_state",
+   "tests/unit/test_co_final_product_497_round.py::test_a_store_busy_raised_by_any_command_takes_the_arm"
+  ],
+  "why": "the arm's own test of a busy store taken out again: a StoreBusy falls through to the fault's words, so the close under a held lock and a command whose run raises StoreBusy answer `internal error: StoreBusy: ...` with the sentence for a fault of the factory's own code, and both tests' word-for-word assertions go red"
+ },
+ {
+  "id": "cofp497-arm-widened",
+  "file": "next/plugins/vsdd-factory/py/vsdd/cli/dispatch.py",
+  "old": "        if _busy_kind is not None and isinstance(exc, _busy_kind):\n",
+  "new": "        if _busy_kind is not None:\n",
+  "tests": [
+   "tests/unit/test_co_final_product_497_round.py::test_a_real_fault_still_answers_the_last_arms_words"
+  ],
+  "why": "the arm widened past the store's busy class: once the store's module stands loaded every exception of the run takes the busy words, so a RuntimeError, a StoreCorrupt, a StoreRefused and a ConfigError answer `the state is busy: ...` instead of their own words, and the guard test's word-for-word assertions go red"
+ }
+]

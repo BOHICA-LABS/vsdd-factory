@@ -16,7 +16,10 @@ plugin is enabled.
 Output. Every command prints one JSON object with `ok` under `--json`.
 
 Exit codes. 0 for success or "yes", 1 for a negative answer (a check failed, a lock is held, a verdict is
-stale), 2 for a usage or environment error, including a missing `uv`. There is no exit code 3.
+stale), 2 for a usage or environment error, including a missing `uv`. There is no exit code 3. A lock of the
+store that another process holds past the store's wait, where the command does not answer it on its own way,
+leaves through the dispatcher at exit 2 with the words `the state is busy: `, the store's words and `; run the
+same command again`, and is never an internal error.
 
 Outside an initialised project. "Outside an initialised project every command exits 2 except `init`,
 `import`, `doctor`, `obs`, `hooks selftest` and `--version`."

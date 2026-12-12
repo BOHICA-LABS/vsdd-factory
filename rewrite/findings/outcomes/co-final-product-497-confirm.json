@@ -1,0 +1,8 @@
+[
+  {
+    "id": "ORCH-2508",
+    "outcome": "not-fixed",
+    "what_was_done": "Confirmer's check: no product line was written (git status: the round's outcome record alone; git diff HEAD 35641d8e adds only rewrite/findings/outcomes/co-final-product-497.json), as the round's ruling orders for its one pass (the measure, then the stop that returns; the cure is the orchestrating session's to rule). The problem stands on the unit's last mark, played again by the confirmer through the real launcher bin/vsdd with a pty on standard input and no VSDD_CALLER, while one thread of the play's own process held flush.lock (the landed holder of tests/unit/test_cycles_close.py:630-648): `vsdd cycle close --cycle product-1 --version 0.5.0` exit 2 after 3.58 s, stdout empty, stderr whole `vsdd cycle close: internal error: StoreBusy: flush.lock is held by another process. This is a fault of the factory's own code: report it as it stands and stop; change nothing of the plugin, its installed copy or its repository.`; with --json the same stderr and stdout {\"ok\": false, \"error\": \"internal error: StoreBusy: ... repository.\"}; the same line typed again once the holder let go: exit 0, state closed; on the closed cycle `vsdd cycle close --cycle product-1` under the held lock: the same exit-2 line (3.42 s), and without the holder exit 0, state finished. The fixer's kept play (a5) replayed in the confirmer's export: the same answers, both cells. Code read: cmd_cycle.py:116-119 calls cycle_close under `except StoreRefused` alone; cycles.py:711 `with locked(project, \"flush.lock\")` (wait 3.0 default); store.py:386 raises StoreBusy; dispatch.py:632-643 words it with _FAULT_WORD and exits 2.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_cycle.py"
+  }
+]

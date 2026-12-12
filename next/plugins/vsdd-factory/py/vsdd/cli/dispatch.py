@@ -632,6 +632,12 @@ def main(
     except Exception as exc:  # a crash never exits 1
         # A ConfigError from Invocation.config carries its own message (it
         # names the key); any other crash is labelled an internal error.
+        # A StoreBusy off the state's locks is no crash of that kind either
+        # (ORCH-2508): the state is busy, the lock named as the store names
+        # it, and the way on is the same command typed again. The class is
+        # read from the store's module as it stands loaded, so where that
+        # module cannot be loaded no busy test is made and the words above
+        # stand; only a StoreBusy takes them, no other StoreError.
         # Either way: stderr, exit 2, and with --json one JSON object.
         from ..config import ConfigError
 
@@ -640,6 +646,9 @@ def main(
             if isinstance(exc, ConfigError)
             else f"internal error: {type(exc).__name__}: {exc}. {_FAULT_WORD}"
         )
+        _busy_kind = getattr(sys.modules.get("vsdd.state.store"), "StoreBusy", None)
+        if _busy_kind is not None and isinstance(exc, _busy_kind):
+            message = f"the state is busy: {exc}; run the same command again"
         return _fail(command, message, _labelled_words(command, candidates), json_requested, stdout, stderr)
 
 
