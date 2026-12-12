@@ -11509,3 +11509,22 @@ co-final-spec-47  hunk rewrite/spec/topics/verify-fix-rounds.md
 co-final-spec-47  hunk rewrite/spec/commands/gate-release.md
 co-final-spec-47  hunk rewrite/spec/commands/cycle-close.md
 co-final-spec-47  hunk rewrite/spec/packaging/ci.md
+
+# SIX PATH LINES ARE OWED BY lint-close AND ITS NARROW SECOND PASS (lint-close-r2), written behind 12:53 on 2026-12-12 (the clock read then) by the fresh agent that prepared the pass. This file is made for `python3 -B U/.orch/add_paths.py 3 <this file>` from the main checkout: comment lines and path lines alone.
+# WHERE THE UNIT'S LINES STAND: 26 lines in rewrite/plans/widen/wave-6/paths.txt (lines 111 to 155 and line 493, read at 12:34 on 2026-12-12) and none in any other wave's file. THESE SIX GO INTO WAVE 3'S FILE because the shared module of the small ruled passes (U/.orch/small_ruled_pass.py) reads a pass's lines from wave 3's file alone and refuses a real run until they stand there; the scope tool (rewrite/tools/unit_scope.py) reads every wave's file, so the unit's scope is the same wherever a line stands. The notes of 2026-12-05 (paths-owed.txt, paths-owed-sync.txt of the join folder) say `wave 6` for the same six: if they are to stand there, the generator's WANTED_PATHS is emptied by the session's word first ((W3) of README-r2.txt).
+# FOUR OF THE UNIT'S OWN, OWED SINCE 2026-12-05 (U/.orch/lint-close-join/paths-owed.txt; WB-lint-close-5 of the builder, WR-lint-close-10 of the reviewer): D12's tier-pin tests of is_reviewer (test_build.py, test_prelude_build.py); co-skills-lint-C1-1 and widen-skills-authoring-r4-C1-2 parts (a) and (c) (test_skills_authoring_files.py, test_co_skills_lint_round.py). Each is changed in the worktree of lint-close alone and no other unit holds a line on it (python3 -B U/.orch/sweeps/holders_of.py at 12:34 on 2026-12-12: U/.check/lint-close-r2-prep/out/holders.txt). The pass does not touch them; the unit's seal needs them.
+# TWO TABLES OF OTHER UNITS THAT THE PASS WRITES, EACH IN ONE ROW ((P2) of the entry; owed since 2026-12-05 as U/.orch/lint-close-join/paths-owed-sync.txt): next/tests/unit/docs_user_1_breaks.json (the row B32-open-clause-restored; held beside docs-user-3, sealed 48ee4894 and parked, by its hunk line of wave 7: it changes the next row, lines 338 to 343, and the preparing agent's hand laying meets that change three-way clean) and next/tests/unit/release_tools_breaks.json (the row rt-x3-xfail-marker-off; no other unit holds the file today: co-final-product-8, which appended a row, is landed).
+# NOT OWED: next/tests/lint/lint_close_breaks.json stands on the unit's lines (wave 6, line 116). next/.github/workflows/ci.yml, next/tests/lint/checks.toml, next/tools/check.py and next/tests/unit/test_release_tools_x3.py are quoted by the rows and not written by the pass. The pass's record rewrite/findings/outcomes/lint-close-r2*.json needs no line (the scope tool gives every unit its own record files).
+lint-close  hunk next/tests/lint/test_build.py
+lint-close  hunk next/tests/lint/test_prelude_build.py
+lint-close  hunk next/tests/lint/test_skills_authoring_files.py
+lint-close  hunk next/tests/unit/test_co_skills_lint_round.py
+lint-close  hunk next/tests/unit/docs_user_1_breaks.json
+lint-close  hunk next/tests/unit/release_tools_breaks.json
+
+# The round co-final-product-503 (2026-12-12; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-503  own  rewrite/findings/outcomes/co-final-product-503*.json
+co-final-product-503  own  next/tests/unit/test_co_final_product_503_round.py
+co-final-product-503  own  next/tests/unit/co_final_product_503_breaks.json
+co-final-product-503  hunk next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py
