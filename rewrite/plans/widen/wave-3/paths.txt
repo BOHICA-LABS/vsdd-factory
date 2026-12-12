@@ -11498,3 +11498,6 @@ co-final-spec-46  hunk rewrite/spec/topics/bash-git-limit.md
 co-final-spec-46  hunk rewrite/spec/commands/gate-release.md
 co-final-spec-46  hunk rewrite/spec/topics/verify-fix-rounds.md
 co-final-spec-46  hunk rewrite/spec/packaging/ci.md
+
+# co-final-product-501: the sources files its two confirmers wrote (rewrite/findings/sources/extra-co-final-product-501-confirm.json: one entry, co-final-product-501-C1-1, held by the pass's mark and by the levelled mark; rewrite/findings/sources/extra-co-final-product-501-r2-confirm.json: one entry, co-final-product-501-r2-C1-1, settled by the levelling mark's record and held by the levelled mark) stand on no line of the unit (the unit's four lines are 11481 to 11484 of rewrite/plans/widen/wave-3/paths.txt; the unit tool's scope and slip are silent of them, each exit 0 with no line, before the mark and behind it: the scope tool takes a unit's own sources files by their name; for co-final-product-497, co-final-product-498 and co-final-product-499 the same kind of line was given). A line for the add_paths call, the orchestrating session's to add or to leave:
+co-final-product-501  own  rewrite/findings/sources/extra-co-final-product-501*.json
