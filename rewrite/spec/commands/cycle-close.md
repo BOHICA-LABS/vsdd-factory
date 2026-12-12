@@ -122,7 +122,9 @@ base's refusal (exit 1), or the release row's close where a release decision is
 approved.
 
 Three refusals carry a remedy, each run by the refused caller: "give the released version: `vsdd cycle
-close --cycle <id> --version <version>`"; the window's, in a single project, between the person's
+close --cycle <id> --version <version>`", behind which the refusal says that, as the cycle
+stands, a close with a version is refused too unless its release decision is approved, and
+that the release checkpoint is the authority; the window's, in a single project, between the person's
 `descope` and the next feature survey, where no story of the cycle is merged: "the descope is settled;
 the feature survey takes the stories out and closes the cycle, or names what still stands in its way:
 `/vsdd-factory:feature <request>`", `<request>` the change request the cycle record names; and "a run

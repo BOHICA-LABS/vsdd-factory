@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-final-spec-47-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "In rewrite/findings/outcomes/co-final-spec-47.json, entry ORCH-2573, field `where`: replaced `(the row 359 of 400 characters)` with `(the row static, line 17, 230 of 400 characters; the page's longest line, 18, 359)`, and replaced `next/tests/unit/test_ci_workflow.py` with `next/tests/lint/test_ci_workflow.py`. Both corrections were measured on the tree before writing: rewrite/spec/packaging/ci.md line 17, the row `static`, is 230 characters in the worktree and 231 on the base 8072065c (the round's cell `under 1 min`->`4 to 9 min` is one byte shorter), line 18, the row `unit`, is 359 characters and is the page's longest line; next/tests/unit/test_ci_workflow.py does not exist and next/tests/lint/test_ci_workflow.py's comments cite the page at its lines 54 and 456. Nothing else of the record, of any page, or under next/ moved (the two edits were the only change). No test added: a record-only correction, and the round's standing ruling (ORCH-397, a spec round, no test) holds; the catch for it is the JSON-array parse and spec_lint, both run green.",
+    "where": "rewrite/findings/outcomes/co-final-spec-47.json, entry ORCH-2573, field `where`; checks: the file parses as a JSON array of 3 entries (ORCH-2566, ORCH-2572, ORCH-2573) and python3 -B rewrite/tools/spec_lint.py reports 0 problems."
+  }
+]

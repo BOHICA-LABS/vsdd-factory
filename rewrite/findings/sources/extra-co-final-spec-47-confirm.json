@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-spec-47-C1-1",
+    "origin": "co-final-spec-47, confirmation",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/co-final-spec-47.json",
+    "problem": "The outcome record of ORCH-2573 gets two of its evidence pointers wrong. (1) Its `where` says `rewrite/tools/spec_lint.py 0 problems (the row 359 of 400 characters)`. Measured on the tree: the row `static` (rewrite/spec/packaging/ci.md line 17) is 230 characters, 231 on the base 8072065c. 359 is line 18, the row `unit`, the page's longest line. (2) It names `next/tests/unit/test_ci_workflow.py`, a file that does not exist. The test whose comment cites the page is next/tests/lint/test_ci_workflow.py (lines 54 and 456). The page change itself is right; only the record misreports the evidence.",
+    "proposed_resolution": "In rewrite/findings/outcomes/co-final-spec-47.json, entry ORCH-2573, field `where`: replace `(the row 359 of 400 characters)` with `(the row static, line 17, 230 of 400 characters; the page's longest line, 18, 359)`, and replace `next/tests/unit/test_ci_workflow.py` with `next/tests/lint/test_ci_workflow.py`. Nothing else of the record or of any page moves. Check: the JSON parses as an array and rewrite/tools/spec_lint.py still reports 0 problems.",
+    "packages": ["M6"],
+    "on_slice_path": false
+  }
+]

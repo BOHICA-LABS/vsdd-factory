@@ -14,7 +14,7 @@ plugin, the story tier at each release and weekly.
 
 | Job | Runner | Does | Time |
 |---|---|---|---|
-| `static` | Ubuntu | Node from `.nvmrc` (the lint suite starts it), then `uv sync --frozen` and `uv run --no-sync python tools/check.py static`; the command and what its tiers run [[packaging:check-command]] holds. | under 1 min |
+| `static` | Ubuntu | Node from `.nvmrc` (the lint suite starts it), then `uv sync --frozen` and `uv run --no-sync python tools/check.py static`; the command and what its tiers run [[packaging:check-command]] holds. | 4 to 9 min |
 | `unit` | Ubuntu on the floor Python and newest stable CPython, macOS on the floor | seventeen parts, their words under the table | fifty-one legs; ubuntu under 30 min, macOS 6.7 to 54.7 on run 48901719802 (check/32), 9 of its fifteen legs over 30, unit-9 the largest, the two new parts projected from run 48952535521's logs; limit 75 (a stopgap, ORCH-325) |
 | `workflows` | Ubuntu, Node from `.nvmrc` | `node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs` under `failglob`: Node 24 fails on a directory argument and passes a pattern that matches nothing. | under 1 min |
 | `validate` | Ubuntu, Claude Code at the floor and at latest | the validator runs once, `claude plugin validate --strict --json plugins/vsdd-factory`, its own exit kept in a file instead of ending the job, and the roster step judges the answer's content as described below. `--profile directory` runs as a non-blocking report. | under 1 min |
