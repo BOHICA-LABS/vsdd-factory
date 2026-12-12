@@ -47,7 +47,7 @@
  {
   "id": "fcrs-unread-fetched-head-published",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py",
-  "old": "                theirs_holds = True  # git cannot answer: the removal is withheld\n",
+  "old": "                theirs_holds = err.returncode != 1  # 1 is git's own answer: the tree lacks the path\n",
   "new": "                continue  # the fallback publishes the removal\n",
   "tests": [
    "tests/unit/test_fix_claims_removal_switch.py::test_a_git_that_cannot_read_the_fetched_head_withholds_the_removal"
@@ -57,12 +57,33 @@
  {
   "id": "fcrs-base-read-put-back",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py",
-  "old": "            try:\n                theirs_holds = bool(git(Path(root) / \".factory\", \"rev-parse\", \"--verify\",\n                                        \"--quiet\", f\"{theirs}:{path}\", check=False).strip())\n            except (GitError, OSError):\n                theirs_holds = True  # git cannot answer: the removal is withheld\n            if not theirs_holds:\n",
-  "new": "            try:\n                state = Path(root) / \".factory\"\n                at_base = git(state, \"rev-parse\", \"--verify\", \"--quiet\",\n                              f\"{base}:{path}\", check=False).strip()\n                at_theirs = git(state, \"rev-parse\", \"--verify\", \"--quiet\",\n                                f\"{theirs}:{path}\", check=False).strip()\n            except (GitError, OSError):\n                at_base = at_theirs = \"\"\n            if at_base and not at_theirs:\n",
+  "old": "            try:\n                theirs_holds = bool(git(Path(root) / \".factory\", \"rev-parse\", \"--verify\",\n                                        \"--quiet\", f\"{theirs}:{path}\", check=True).strip())\n            except GitError as err:\n                theirs_holds = err.returncode != 1  # 1 is git's own answer: the tree lacks the path\n            except OSError:\n                theirs_holds = True  # git cannot answer: the removal is withheld\n            if not theirs_holds:\n",
+  "new": "            try:\n                state = Path(root) / \".factory\"\n                at_base = git(state, \"rev-parse\", \"--verify\", \"--quiet\",\n                              f\"{base}:{path}\", check=True).strip()\n                at_theirs = git(state, \"rev-parse\", \"--verify\", \"--quiet\",\n                                f\"{theirs}:{path}\", check=True).strip()\n            except (GitError, OSError):\n                at_base = at_theirs = \"\"\n            if at_base and not at_theirs:\n",
   "tests": [
    "tests/unit/test_fix_claims_removal_switch.py::test_the_fetched_head_alone_decides_a_removal_both_sides_made"
   ],
   "why": "Finding fix-claims-removal-switch-C1-2: the first pass's check, which read the base beside the fetched head and fell back to a set-aside when either read failed: with a base git cannot read, a path the fetched head lacks (both sides removed it) is set aside, an entry for a file neither side holds."
+ },
+ {
+  "id": "fcrs-every-failure-read-as-lacks",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py",
+  "old": "            except GitError as err:\n                theirs_holds = err.returncode != 1  # 1 is git's own answer: the tree lacks the path\n            except OSError:\n                theirs_holds = True  # git cannot answer: the removal is withheld\n",
+  "new": "            except (GitError, OSError):\n                theirs_holds = False  # every failure read as `lacks`\n",
+  "tests": [
+   "tests/unit/test_fix_claims_removal_switch.py::test_a_git_that_cannot_read_the_fetched_head_withholds_the_removal",
+   "tests/unit/test_fix_claims_removal_switch.py::test_a_git_child_that_fails_with_a_status_withholds_the_removal"
+  ],
+  "why": "Finding ORCH-2482: with the status's reading taken out (every failure of the read read as `lacks`, the unchecked question's answer on the base) the removal under B's claim is published for a timeout, a missing git and a failed child alike, so the remote would lose the unit."
+ },
+ {
+  "id": "fcrs-oserror-read-as-lacks",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py",
+  "old": "            except OSError:\n                theirs_holds = True  # git cannot answer: the removal is withheld\n",
+  "new": "            except OSError:\n                theirs_holds = False  # an OSError read as `lacks`\n",
+  "tests": [
+   "tests/unit/test_fix_claims_removal_switch.py::test_a_git_that_raises_an_oserror_withholds_the_removal"
+  ],
+  "why": "Entry co-final-product-493-C1-1 (the cure of ORCH-2482 made the base's one except two, and no test reached the second): a git that raises an OSError at the both-sides question is no answer of git's and the removal is withheld; with the clause's answer made `lacks` (removed on both sides) the removal under B's claim stays among the plan's removals and nothing is set aside, so the remote would lose the unit."
  },
  {
   "id": "fcrs-switch-state-push-dropped",

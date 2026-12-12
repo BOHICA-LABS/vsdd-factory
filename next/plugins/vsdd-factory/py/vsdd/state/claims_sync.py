@@ -640,13 +640,18 @@ def _set_asides(root, plan, base: str, ours: str, theirs: str) -> None:
                 continue  # a covers_new path's removal is the combine's
             # A ``D`` of base..ours stood at the base, so the one question is
             # whether the fetched head still holds the path (finding
-            # fix-claims-removal-switch-C1-2). A git that cannot answer (a
-            # timeout, no git) sets the removal aside: it is withheld, never
-            # published under another clone's claim.
+            # fix-claims-removal-switch-C1-2). The question is asked with its
+            # check and its status read, as :func:`_fetched_loss` asks its
+            # read: git's exit 1 is git's own answer that the fetched tree
+            # lacks the path; a git that cannot answer otherwise (a timeout,
+            # no git, a failed child) sets the removal aside: it is withheld,
+            # never published under another clone's claim (finding ORCH-2482).
             try:
                 theirs_holds = bool(git(Path(root) / ".factory", "rev-parse", "--verify",
-                                        "--quiet", f"{theirs}:{path}", check=False).strip())
-            except (GitError, OSError):
+                                        "--quiet", f"{theirs}:{path}", check=True).strip())
+            except GitError as err:
+                theirs_holds = err.returncode != 1  # 1 is git's own answer: the tree lacks the path
+            except OSError:
                 theirs_holds = True  # git cannot answer: the removal is withheld
             if not theirs_holds:
                 continue  # removed on both sides: the fetched tree lacks it already

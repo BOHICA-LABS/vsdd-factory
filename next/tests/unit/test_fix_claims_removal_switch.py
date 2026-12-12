@@ -16,7 +16,10 @@ never sets its own removal aside; a removal under no claim publishes; a path
 both sides removed stands removed, as the combine's both-sides rule has it.
 The second pass (finding fix-claims-removal-switch-C1-2): that check reads
 the fetched head alone, and a git that cannot answer it withholds the
-removal.
+removal. The question is asked with its check and its status read, as
+``_fetched_loss`` asks its read (ORCH-2482): only git's exit 1 is git's own
+answer that the fetched tree lacks the path — every other failure of the
+read, a failed child included, withholds the removal as a timeout does.
 
 Measured on the base this round is cut from (925ac88a, 2026-12-06, the
 fork's probes through the queue): the old holder's removal of a held
@@ -593,6 +596,115 @@ def test_the_fetched_head_alone_decides_a_removal_both_sides_made(tmp_path, monk
     claims_sync._set_asides(ns.origin, plan, base, ours, theirs)
     assert [entry for entry in plan.aside if entry.get("path") == unit] == [], plan.aside
     assert plan.removals == [unit], plan.removals
+
+
+def _git_failed_child(monkeypatch, spec: str, status: int) -> list:
+    """``claims_sync.git`` answering every call as the runner does for a git
+    child that starts and fails with ``status`` (ORCH-2482): a GitError that
+    carries the status where the call asks with a check, the empty output
+    where it asks without one. Answers the list of the refused calls."""
+    from vsdd.state import claims_sync
+    from vsdd.state.gitrun import GitError
+
+    real = claims_sync.git
+    refused: list = []
+
+    def git(cwd, *args, **kwargs):
+        if args and args[0] == "rev-parse" and args[-1] == spec:
+            refused.append(args)
+            if kwargs.get("check", True):
+                raise GitError(f"git {' '.join(args)} exited {status}: ", status, "")
+            # this layer is the text wrapper: the runner's CompletedProcess
+            # under check=False carried the status and empty streams, decoded
+            # and newline-stripped to the empty string
+            return ""
+        return real(cwd, *args, **kwargs)
+
+    monkeypatch.setattr(claims_sync, "git", git)
+    return refused
+
+
+@pytest.mark.parametrize("status", [128, -15])
+def test_a_git_child_that_fails_with_a_status_withholds_the_removal(tmp_path, monkeypatch, status):
+    """(ORCH-2482) A git child that starts and fails with a status at the
+    both-sides question is no answer of git's: only the exit 1 is (a signal's
+    death answers negative, a fatal error of the repository 128). The removal
+    is withheld as at a timeout — set aside ``claim_held_elsewhere`` with
+    ``removed: true``, out of the plan's removals, the remote's version
+    standing (``plan.take``). B took A's story over, A removed the story's
+    unit, and ``_set_asides`` on the plan the combine built sets the unit
+    aside under B's claim. Break fcrs-unread-fetched-head-published (the
+    fallback made ``continue``): the removal is published."""
+    from vsdd.state import claims_sync
+    from vsdd.state.sync_combine import Plan
+
+    ns, _made, unit = _a_held_then_b_took_over(tmp_path)
+    base, ours, theirs = _spans_of_a_removal(ns, unit)
+    refused = _git_failed_child(monkeypatch, f"{theirs}:{unit}", status)
+    plan = Plan()
+    plan.root = ns.origin
+    plan.remove(unit)  # the combine's listing: a path only this clone changed
+    claims_sync._set_asides(ns.origin, plan, base, ours, theirs)
+    assert refused, "the fetched head's read of the removed path was never asked"
+    entries = [entry for entry in plan.aside if entry.get("path") == unit]
+    assert len(entries) == 1, plan.aside
+    assert entries[0]["reason"] == "claim_held_elsewhere", entries[0]
+    assert entries[0]["who"] == claims.clone_id(ns.clone), entries[0]
+    assert entries[0]["removed"] is True, entries[0]
+    assert unit not in plan.removals, plan.removals
+    assert unit in plan.take, "the remote's version does not stand"
+
+
+def _git_that_raises_an_oserror(monkeypatch, spec: str) -> list:
+    """``claims_sync.git`` answering every call as git does, but raising an
+    :class:`OSError` (``PermissionError(13, "Permission denied")``) for a
+    ``rev-parse`` of ``spec`` (entry co-final-product-493-C1-1: the same one
+    call as ``_git_that_cannot_read`` refuses, laid in the form of the landed
+    helper ``test_team_claims_hold._git_that_raises_an_oserror``). Answers
+    the list of the refused calls."""
+    from vsdd.state import claims_sync
+
+    real = claims_sync.git
+    refused: list = []
+
+    def git(cwd, *args, **kwargs):
+        if args and args[0] == "rev-parse" and args[-1] == spec:
+            refused.append(args)
+            raise PermissionError(13, "Permission denied")
+        return real(cwd, *args, **kwargs)
+
+    monkeypatch.setattr(claims_sync, "git", git)
+    return refused
+
+
+def test_a_git_that_raises_an_oserror_withholds_the_removal(tmp_path, monkeypatch):
+    """(co-final-product-493-C1-1) A git that raises an OSError at the
+    both-sides question is no answer of git's either: the removal is
+    withheld as at a timeout — set aside ``claim_held_elsewhere`` with
+    ``removed: true``, out of the plan's removals, the remote's version
+    standing (``plan.take``). B took A's story over, A removed the story's
+    unit, and ``_set_asides`` on the plan the combine built sets the unit
+    aside under B's claim. Break fcrs-oserror-read-as-lacks (the clause's
+    answer made ``lacks``): the removal stays in the plan and is
+    published."""
+    from vsdd.state import claims_sync
+    from vsdd.state.sync_combine import Plan
+
+    ns, _made, unit = _a_held_then_b_took_over(tmp_path)
+    base, ours, theirs = _spans_of_a_removal(ns, unit)
+    refused = _git_that_raises_an_oserror(monkeypatch, f"{theirs}:{unit}")
+    plan = Plan()
+    plan.root = ns.origin
+    plan.remove(unit)  # the combine's listing: a path only this clone changed
+    claims_sync._set_asides(ns.origin, plan, base, ours, theirs)
+    assert refused, "the fetched head's read of the removed path was never asked"
+    entries = [entry for entry in plan.aside if entry.get("path") == unit]
+    assert len(entries) == 1, plan.aside
+    assert entries[0]["reason"] == "claim_held_elsewhere", entries[0]
+    assert entries[0]["who"] == claims.clone_id(ns.clone), entries[0]
+    assert entries[0]["removed"] is True, entries[0]
+    assert unit not in plan.removals, plan.removals
+    assert unit in plan.take, "the remote's version does not stand"
 
 
 # ------------------------- ORCH-817: the close under a standing claim ----
