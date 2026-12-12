@@ -10,6 +10,7 @@
   "commands/render-diagram.md",
   "decisions.md",
   "rules/bash-git.md",
+  "topics/bash-git-limit.md",
   "topics/importer-caps.md",
   "topics/importer.md",
   "topics/rule-tuning.md",
@@ -117,6 +118,7 @@
   "skills/setup.md",
   "skills/status.md",
   "topics/hotfix-cycle.md",
+  "topics/verify-fix-rounds.md",
   "topics/workflow-arguments.md",
   "workflows/discover.md",
   "workflows/feature.md",
@@ -297,6 +299,7 @@
   "topics/convergence.md",
   "topics/multi-repo.md",
   "topics/story-admission.md",
+  "topics/verify-fix-rounds.md",
   "topics/workflow-shape.md",
   "workflows/discover.md",
   "workflows/feature.md",
@@ -514,6 +517,7 @@
   "topics/trust-layers.md"
  ],
  "pipeline.md#2.3": [
+  "topics/verify-fix-rounds.md",
   "topics/workflow-arguments.md",
   "topics/workflow-shape.md",
   "workflows/discover.md",
@@ -544,6 +548,7 @@
   "topics/prelude-run-stories.md",
   "topics/resume.md",
   "topics/survey-leftovers.md",
+  "topics/verify-fix-rounds.md",
   "topics/workflow-shape.md",
   "workflows/discover.md",
   "workflows/feature.md",
@@ -614,6 +619,7 @@
  ],
  "pipeline.md#2.9.6": [
   "commands/gate-release.md",
+  "topics/verify-fix-rounds.md",
   "workflows/verify.md"
  ],
  "pipeline.md#2.9.7": [
@@ -648,6 +654,7 @@
   "workflows/spike.md"
  ],
  "pipeline.md#2.9.13": [
+  "topics/verify-fix-rounds.md",
   "workflows/discover.md",
   "workflows/feature.md",
   "workflows/ingest.md",
@@ -1221,6 +1228,7 @@
   "topics/ancestor-searches.md",
   "topics/bash-destructive-fed-shells.md",
   "topics/bash-destructive-limit.md",
+  "topics/bash-git-limit.md",
   "topics/bash-read-grammar.md",
   "topics/grep-glob-readings.md",
   "topics/merge-guard-limit.md"
@@ -1258,7 +1266,8 @@
  "hooks.md#2.11.6": [
   "records/spike-admission.md",
   "rules/bash-git.md",
-  "rules/spike-bounds.md"
+  "rules/spike-bounds.md",
+  "topics/bash-git-limit.md"
  ],
  "hooks.md#2.11.7": [
   "records/step.md",
