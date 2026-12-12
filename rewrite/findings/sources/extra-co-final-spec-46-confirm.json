@@ -1,0 +1,42 @@
+[
+  {
+    "id": "co-final-spec-46-C1-1",
+    "origin": "co-final-spec-46, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/gate-release.md",
+    "problem": "Caused by the fix of ORCH-2565. The sentence laid says that where the release gate's line for the open stories is longer than 400 characters, the entry in `failures` ends cut and the answer's `error` holds the line whole. That is true of a single project's answer and of one member asked by `--repo` (gates/gate_release.py::_not_attempted passes error=reason whole and failures=[reason] through ::result, which caps failures alone). At a hub with no `--repo` it is not: gates/hubgate.py::joined (lines 154-176) prefixes every member failure line with `<member>: ` after the member's cut and appends the member's whole error as a further failures entry, then sets error = failures[0]. Computed with the tree's functions for a line of 798 characters: single answer error 798 (whole), failures [400]; joined answer error 404 characters (the cut line, prefixed), failures [404, 802] (the whole line second). And the joined answer is then refused by the command's schema check (co-final-spec-46-C1-4), so at a hub the sentence describes no answer the person sees.",
+    "proposed_resolution": "Words, in a spec round, after the product round of co-final-spec-46-C1-4 settles what the hub's joined answer holds: bound the sentence to what is built, e.g. `... and the answer's error holds the line whole (in a project's own answer and at one member, --repo)`, or say the hub's form as that round builds it. The sentence co-final-product-492 laid stays word for word; rewrite/tools/spec_lint.py 0 problems; the page inside 16,384 bytes (15,373 now) and no line over 400 characters.",
+    "packages": ["W5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-spec-46-C1-2",
+    "origin": "co-final-spec-46, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/gate-release.md",
+    "problem": "Caused by the fix of ORCH-2564, on the gate's page alone. The route clause now reads `on the routes trivial, bugfix and hotfix or where no route was ever written, takes the stories out by the one rule — the feature survey that opened the cycle builds the story's unit, and the survey takes the feature out and, where none is kept or merged, closes the cycle with no release`. The clause behind the em-dash now covers the unrouted cycle too, where no feature survey builds a story's unit: state/surveys/feature.py::units (lines 1084-1091) answers an unrouted cycle with _descope_out where the frame's decision is rejected and with [] otherwise, admitting and building nothing, and its docstring says no story can exist there. Played by the confirmer through the dispatcher with the landed test's builders (tests/unit/test_fix_feature_dead_end.py::_unrouted_cycle, the story admitted by the builder sbp.admit): with blocked.feature or spec-gap.feature descoped, the next feature survey answered `descoped: the feature was taken out of cycle feature-1; the cycle is closed with no release`, the story's closure descoped and the cycle closed with version ''. So `takes the stories out` holds there and `the feature survey that opened the cycle builds the story's unit` does not. The topic page rewrite/spec/topics/verify-fix-rounds.md has no such clause and is right.",
+    "proposed_resolution": "Words, in a spec round, on rewrite/spec/commands/gate-release.md alone: keep the em-dash clause to the three routes, e.g. `— on those routes the feature survey that opened the cycle builds the story's unit —`, or lay the unrouted case behind the clause (`; where no route was ever written no unit is built, and the same descope with the next feature survey closes the cycle the same way`). The same route words stay on both pages; the sentence co-final-product-492 laid stays word for word; rewrite/tools/spec_lint.py 0 problems; the page inside 16,384 bytes.",
+    "packages": ["W5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-spec-46-C1-3",
+    "origin": "co-final-spec-46, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "problem": "Met while playing ORCH-2431's form; not this unit's file and not caused by it (no product line moved). The rule bash-destructive crashes, and the gate blocks the call with `[bash-destructive/rule_error] the bash-destructive rule crashed: IndexError: list index out of range`, exit 10, on a git call whose `-c` value is a no-break space (U+00A0) alone. Played through the real hook runner with the whole registry (tests/hooks/runner_helpers.run_hook, a story project of tests/hooks/rule_projects): `git -c 'x.y=<U+00A0>' status`, `git -c 'x.y=<U+00A0>' commit --allow-empty -m x` and `git -c 'trailer.separators=<U+00A0>' commit --allow-empty -m x --trailer '...'` each exit 10 with that block; `git -c 'x.y=a<U+00A0>b' commit --allow-empty -m x`, `echo '<U+00A0>'` and `ls '<U+00A0>'` pass. The hook's rule.error event carries the message alone; the crash site was not located (a wrap of _leading_word and _second_word did not catch it). Likely class: a str.split() with no argument, which splits at U+00A0, indexed on a word that holds only such a blank.",
+    "proposed_resolution": "In bash_destructive.py, find the site with a traceback (the rule run directly on the parsed call of `git -c 'x.y=\\u00a0' status`), split only at the shell's own blanks (space, tab, newline) or guard the empty list where a word holds no shell blank-separated part; test in tests/hooks: the command above through run_hook answers no rule_error (exit 0), its break restoring the bare split turns it red.",
+    "packages": ["H2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-spec-46-C1-4",
+    "origin": "co-final-spec-46, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py",
+    "problem": "Met while reading ORCH-2565's sentence against the code; not this unit's file and not caused by it. At a hub, gates/hubgate.py::joined prefixes every member failure line with `<member>: ` after the member's 400-character cut and appends a member's whole `error` where the cut failures do not hold it, so a joined release answer carries failure strings over 400 characters; gates/cmd_gate_release.py::_run then validates the answer against schemas/gate-result.schema.json, whose failures items have maxLength 400, and refuses it: `the release gate result fails its schema: $.failures[0]: string is 404 characters; the maximum is 400`. Computed with the tree's own functions (gate_release._not_attempted, hubgate.joined, vsdd.schema.validate with schema_of('gate-result')): a member line of 798 characters gives joined failures of 404 and 802 characters, two schema problems; a member line of 397 characters gives one of 401, one schema problem. So at a hub any member failure line of 397 characters or more (the release gate's line for five or more open stories among them) answers a schema fault in place of the gate's refusal and its way out. Not played in a hub world. gates/gate_ingest.py also asks hubgate.joined.",
+    "proposed_resolution": "In hubgate.py::joined, cap the joined lines after prefixing (gatelib.capped_failures over the joined list) and keep each member's whole error out of `failures` (the joined `error` naming the first failing member's whole error, prefixed); test: a hub world of the landed hub builders with a member whose release refusal line is 397 characters or more, asked through `vsdd gate release` with no --repo, answers the gate's refusal and validates against gate-result (break: the cap taken out turns it red); the same read for gate_ingest's joined answer.",
+    "packages": ["G6b"],
+    "on_slice_path": false
+  }
+]

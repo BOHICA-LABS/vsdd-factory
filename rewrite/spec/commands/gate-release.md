@@ -128,7 +128,10 @@ closes the cycle with no release`. These words print while the cycle's record ho
 the routes the feature survey acts on — `trivial`, `bugfix` or `hotfix`, the routes on
 which the survey builds the story's unit and reads the frame's descope; on any other route,
 and where the record writes no route, the line says instead `the hotfix cycle is not built
-yet, and no step of it takes the story out; the story stands where it is`. The gate
+yet, and no step of it takes the story out; the story stands where it is`. A failure line of a
+gate is cut at 400 characters, its end going first and with no mark of the cut; where the release
+gate's line for the open stories is longer, the entry in `failures` ends cut and, in a single
+project and at one member asked with `--repo`, the answer's `error` holds the line whole. The gate
 and the release frame's close keep refusing until the story is out of the cycle: on a
 standard cycle a typed descope settles the decision and the next verification's first step
 takes the story out; on a fast route the story's own run takes a descoped story out; on
@@ -138,10 +141,13 @@ with and without a version, for no release decision is approved, and its line be
 person's descope and the next feature survey names the feature survey with the change
 request; where the frame's decision `blocked.feature` stands, or at the frame's own gap
 `spec-gap.feature`, the person's descope (`vsdd decide <that id> descope`) with the next
-feature survey, on the routes `trivial`, `bugfix` and `hotfix`, takes the stories out by
-the one rule — the feature survey that opened the
+feature survey, on the routes `trivial`, `bugfix` and `hotfix` or where no route was ever written,
+takes the stories out by
+the one rule — on those three routes the feature survey that opened the
 cycle builds the story's unit, and the survey takes the feature out and, where none is kept
-or merged, closes the cycle with no release. Whether a person's own run opens
+or merged, closes the cycle with no release. With both decisions of the frame open each is
+descoped before the survey takes the stories out: the descope of one leaves the next feature
+survey waiting on the other. Whether a person's own run opens
 `blocked.feature` there is not shown. The plan's own wave stories
 stay the wave gate's police. At a member, that member's stories alone are judged.
 

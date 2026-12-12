@@ -53,7 +53,12 @@ Blocked:
   default split and under a set the command itself carries, the key the reading's own split
   answers (`Claude9 yes` under `-c trailer.separators=9`) — is refused
   with the rule's own sentence and way out; a key that only holds such a name inside another
-  word (`Clauder:`), or that holds it behind its first part (`Pair-Claude:`), passes. A trailer
+  word (`Clauder:`), or that holds it behind its first part (`Pair-Claude:`), passes. One case
+  under a set the command itself carries is not read: where the set holds a blank, and the value
+  holds the key's name, then a blank, then only blanks up to its first `:` or `=`, one of them no
+  blank or tab of git's own, the key reading asks the value's own head in place of the set's token
+  and answers nothing, and the whole-value and beginning readings judge the value — a named limit
+  of 1.0 beside H64, not a promise. A trailer
   line typed in a message's own text is read by the patterns and by the session reading and not
   for its key; it passes, a named limit of 1.0 beside H64. A
   `Generated-with` or `Generated-by` key whose value begins with an AI's name is refused

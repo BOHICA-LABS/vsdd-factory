@@ -15,7 +15,11 @@ The rule blocks what it reads: a command called by its own name with literal wor
 interpreter, an alias, an unknown wrapper or a path held in a variable is not read, and nothing else
 measures these actions: commit work before a risky command. A message the rule cannot read (a `-F`
 file absent at the call, unreadable or named with an expansion; an `-m` value that is one variable)
-passes, with an advice that says so. An `-m` text that holds a variable or a substitution is judged
+passes, with an advice that says so. A message file is read as it stands when the command is
+judged, before any part of the command line has run: a file that the same command line writes
+before its commit is judged by its earlier text, or, where no file of that name stood, passes with
+the advice `the -F file is absent`; what a person or an agent does is write the message file in a
+command of its own, then commit in the next. An `-m` text that holds a variable or a substitution is judged
 as typed (the trunk's own limit, ORCH-1945): the substitutions' own words are no message reading of
 this rule in 1.0. The ANSI-C `$` marker the trailer readings drop is the shell
 reader's packaging of the handover, and the readings cannot tell the marker of an ANSI-C word from a
@@ -37,7 +41,11 @@ stands, and what both leave unread alone stays a named limit of 1.0.
 The key of a trailer is read where the value is read: under git's own separators and under
 a set the command itself carries (`-c trailer.separators=<set>`); what a stored
 `trailer.separators` or an environment-given set leaves unread stays unread for the key
-beside the value's (the named limit H64). A trailer line typed in a message's own text is read
+beside the value's (the named limit H64). Under a set that holds a blank one case is not read: a
+value that holds the key's name, then that blank, then only blanks up to its first colon or equals
+sign, one of them no blank or tab of git's own, has the key reading ask the value's own head in
+place of the set's token and answer nothing — a named limit of 1.0 beside H64, not a promise. A
+trailer line typed in a message's own text is read
 by the patterns and by the session reading and not for its key; it passes, a named limit of
 1.0 beside H64.
 
