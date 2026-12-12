@@ -620,16 +620,25 @@ def _set_asides(root, plan, base: str, ours: str, theirs: str) -> None:
     work aside. A set-aside removal's entry carries ``removed: true``
     (finding fix-claims-removal-switch-C1-1): the clone held no version of
     the file, so its kept copy holds no bytes, and nothing else in the
-    entry says the set-aside version was a removal."""
+    entry says the set-aside version was a removal.
+
+    Two reads of git behind the guard answer or fail whole (ORCH-2518,
+    ORCH-2519): the read of what changed between the base and this
+    clone's head, and the read of each covering candidate's claim for the
+    path being judged. Where one of the two ends without git's own
+    answer the failure rises — the local row's refusal answers ``failed``
+    before anything is merged or pushed, nothing is set aside and nothing
+    is published. A claim that stands on the fetched head and cannot be
+    read is such a failure, and the person runs the sync again. The one
+    question for a removal — whether the fetched head still holds the
+    path — keeps its own reading: a git that cannot answer it withholds
+    the removal (finding ORCH-2482)."""
     from .claims import clone_id
     from .sync_combine import changed_between
 
     if not base or not ours or ours == base:
         return
-    try:
-        pairs = changed_between(root / ".factory", base, ours)
-    except (GitError, OSError, ValueError):
-        return
+    pairs = changed_between(root / ".factory", base, ours)
     mine = clone_id(root)
     for status, path in pairs:
         holder, kind = _holder_covering(root, theirs, path)
@@ -698,6 +707,17 @@ def covering_candidates(path: str) -> list[tuple]:
 
 
 def _claim_at_covering(root, at: str, scope_id: str, cycle: str):
+    """The claim record of one covering candidate at ``at``, ``None``
+    where the fetched head holds no such claim. The read of the claim
+    stands first, as on the base, and a record it answers is used as on
+    the base; only where the read gives nothing does the reader ask the
+    fetched head whether the claim's path stands — git's own exit 1 is no
+    claim, and an exit 0 with an empty output reads as no claim, as
+    :func:`_fetched_loss` reads its question. A claim that stands on the
+    fetched head and yet reads not, or answers no record, is a read of
+    git that did not answer: the failure rises, the sync answers
+    ``failed`` with nothing set aside and nothing published, and the
+    person runs the sync again (ORCH-2518)."""
     from .claims import ClaimError, rel
 
     try:
@@ -707,7 +727,26 @@ def _claim_at_covering(root, at: str, scope_id: str, cycle: str):
     record = _claim_at(root, at, path)
     if record and not record.get("unreadable"):
         return record
-    return None
+    if record is not None:
+        return None  # a record that marks itself unreadable: passed over, as on the base
+    try:
+        theirs_holds = bool(git(Path(root) / ".factory", "rev-parse", "--verify",
+                                "--quiet", f"{at}:{path}", check=True).strip())
+    except GitError as err:
+        if err.returncode == 1:
+            return None  # git's own answer: the fetched head holds no such claim
+        raise  # a read of git that did not answer is no answer: it rises
+    if theirs_holds:
+        # The claim stands and its read gave nothing or no record: the
+        # guard cannot tell whose claim the path is under, so the sync
+        # says so by `failed` and publishes nothing (ORCH-2518).
+        raise GitError(
+            f"the claim {path} stands on the fetched head {at} but could not be read;"
+            " this sync set nothing aside and published nothing",
+            128,
+            "",
+        )
+    return None  # an answered question with an empty output: no claim there
 
 
 def _claim_in_flight(root, plan) -> None:

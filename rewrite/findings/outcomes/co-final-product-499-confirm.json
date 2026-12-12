@@ -1,0 +1,20 @@
+[
+  {
+    "id": "ORCH-2517",
+    "outcome": "not-fixed",
+    "what_was_done": "Not built: this pass was the measure alone (ruling of 01:31 on 2026-12-12). The measure is confirmed by the confirmer's own run. Replay: the kept cells, unchanged, in a git archive export of refs/widen/co-final-product-499/last (91d58917), through the queue: 33 passed, figures identical 33/33 to figures-all.jsonl. Own cells, with the fault confined by the caller's frame to the one call (one refused call each): on the road where only this clone moved (sync.py 1540-1588, call at 1561), the read at sync.py 1916-1919 (rev-parse --verify --quiet <theirs>:<path>, check=False; except (GitError, OSError): blob = '') failed in five forms (failed child 128 and -15, timeout 124, no git 127, OSError). Each time plan.remove(path) at 1923 runs and the whole sync answers ok, synced, no error. Its aside still lists the path as claim_held_elsewhere with removed: true, yet the push publishes the removal: git show of the path on the bare exits 128 and A's mount lacks the file. Control with no fault: the remote keeps the file (rc 0). The answer and the clone record say the removal was withheld while the remote lost the file. With team use off this code is not reached.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py::_restore_their_versions (lines 1915-1923), not on this round's lines"
+  },
+  {
+    "id": "ORCH-2518",
+    "outcome": "not-fixed",
+    "what_was_done": "Not built: this pass was the measure alone. The measure is confirmed by replay (kept cells 33/33 identical) and by own cells with the fault confined to the guard's one call (_claim_at called from _claim_at_covering, one refused call; the kept full-sync cells refused 3 calls on the combine road, and the outcome is the same). Six forms: failed child (empty output), timeout 124, no git 127, OSError, and two the fixer recorded as not measured: a claim file that stands and does not read, laid in process as git's exit-0 output that is no JSON record, and as a JSON list. On both roads (combine, and only this clone moved) _holder_covering answers ('', ''), _set_asides continues at 636-637, the sync answers ok and synced with no aside entry, and the push publishes the removal (bare rc 128). Readers of the shared _claim_at, confirmed by grep (no others in plugins/): claims_sync.py 551-552 (_claims_span), 707 (_claim_at_covering), 878 (_fetched_loss), and sync.py 1315 (_theirs_claim_releasable, through claim_at). On git 2.43.0 a show of a missing path exits 128, the same code as a fatal error, while rev-parse --verify --quiet exits 1. So show's exit code alone cannot tell a missing claim from a failed read.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py::_claim_at (576-586), ::_claim_at_covering (700-710), ::_holder_covering (670-680), _set_asides 635-637"
+  },
+  {
+    "id": "ORCH-2519",
+    "outcome": "not-fixed",
+    "what_was_done": "Not built: this pass was the measure alone. Confirmed: the push IS reached. Kept cells replayed (GitError, OSError, ValueError raised by changed_between at its call from _set_asides) and own cells (the runner's diff-tree failing, confined to changed_between called from _set_asides: GitError 128, timeout 124, OSError) on both roads. Each time the sync answers ok and synced with no error and nothing set aside, and the push publishes the removal under the other clone's claim (bare rc 128). So the entry is of the row-86 kind.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py::_set_asides (lines 629-632)"
+  }
+]

@@ -1906,17 +1906,31 @@ def _restore_their_versions(root: Path, plan, theirs: str) -> None:
     with its fetched blob; one this clone added is removed from the tree.
     Without it, the commit over the mount's own head would withhold
     nothing and the push would publish this clone's version under the
-    other clone's claim."""
+    other clone's claim. The read of the fetched blob is asked with its
+    check, and git's own exit 1 is the fetched tree lacking the path — the
+    removal goes on, as for a path this clone added — and an exit 0 with
+    an empty output reads as ``lacks``; every other way the read ends
+    without git's answer, another status, a death by a signal, a timeout,
+    a git that cannot be started, an OSError, rises from here
+    (ORCH-2517): the sync's standing handlers answer ``failed``, nothing
+    is merged and nothing is pushed, and the next sync, git answering,
+    sets the removal aside and puts the file back."""
     base = root / ".factory"
     for entry in plan.aside:
         path = str(entry.get("path", ""))
         if not path:
             continue
+        # Only a read of git that answered reads the path out of the
+        # set-asides: where git fails instead of answering, the failure
+        # rises and nothing of this sync is published (ORCH-2517).
         try:
             blob = git(base, "rev-parse", "--verify", "--quiet",
-                       f"{theirs}:{path}", check=False).strip()
-        except (GitError, OSError):
-            blob = ""
+                       f"{theirs}:{path}", check=True).strip()
+        except GitError as err:
+            if err.returncode == 1:
+                blob = ""  # git's own answer: the fetched tree lacks the path
+            else:
+                raise
         if blob:
             plan.stage[path] = blob
         else:

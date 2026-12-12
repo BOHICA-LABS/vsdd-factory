@@ -21,6 +21,19 @@ removal. The question is asked with its check and its status read, as
 answer that the fetched tree lacks the path — every other failure of the
 read, a failed child included, withholds the removal as a timeout does.
 
+The narrow second pass of the unit (ORCH-2517, ORCH-2518, ORCH-2519), one
+uniform rule over the three reads of git the removal guard rests on: where
+git fails instead of answering — the restore's read of the fetched blob
+(``_restore_their_versions``, on the road where only this clone moved), the
+guard's own read of the claim and the read of what changed between the base
+and this clone's head (both in ``_set_asides``) — the failure rises, the
+sync answers ``failed``, and nothing is merged, set aside or pushed by that
+sync; the person runs the sync again, and once git answers the removal is
+held back. In the guard alone the read of the claim stands first, as on the
+base: only where the read gives nothing is the checked question asked, git's
+own exit 1 is no claim, and a claim that stands on the fetched head and yet
+reads not, or answers no record, raises. No answer moves where git answers.
+
 Measured on the base this round is cut from (925ac88a, 2026-12-06, the
 fork's probes through the queue): the old holder's removal of a held
 story's unit published (``aside: []``, the remote answers exit 128 for the
@@ -40,6 +53,7 @@ from __future__ import annotations
 
 import json
 import subprocess as sp
+import sys
 from pathlib import Path
 
 import pytest
@@ -51,6 +65,7 @@ from tests.unit._team_repo import no_person_environment  # noqa: F401 - autouse
 from tests.unit.test_team_claims_hold import _pair
 from vsdd.state import claims
 from vsdd.state.clone import clone_read
+from vsdd.state.gitrun import GitError
 from vsdd.state.sync import sync as run_sync
 
 
@@ -707,7 +722,516 @@ def test_a_git_that_raises_an_oserror_withholds_the_removal(tmp_path, monkeypatc
     assert unit in plan.take, "the remote's version does not stand"
 
 
+# -------------------- ORCH-2517/2518/2519: the three reads of the guard ----
+
+#: The forms of a read of git that ends without git's answer, as the
+#: measure of the unit's first pass laid them: a timeout, a git child that
+#: starts and fails with a status (128 a fatal error of the repository, -15
+#: a death by a signal), and an OSError. The claim's read is faulted in two
+#: forms beside them whose output is no record: a JSON list, and a text
+#: that does not parse — a claim file that stands on the fetched head and
+#: gives no record.
+FORMS = [("giterror", 124), ("child", 128), ("child", -15), ("oserror", 0)]
+FORM_IDS = ["timeout-124", "child-128", "child--15", "oserror"]
+CLAIM_READ_FORMS = FORMS + [("output", "[]"), ("output", "{ no record")]
+CLAIM_READ_IDS = FORM_IDS + ["a-list", "no-json"]
+ERROR_PREFIX_LOCAL_ROW = "the local row vsdd.state.claims_sync:local failed: "
+
+
+def _git_call_fails(monkeypatch, module, *, word: str, spec, form: tuple, caller: str) -> list:
+    """A stand-in for ``module.git`` that answers every call as the runner
+    does and, at the one named call — ``word`` of ``spec`` (one spec or a
+    set of them), asked from ``caller`` — lays one fault: a timeout
+    (GitError 124), a git child that starts and fails with a status (raised
+    where the call asks with a check, the empty output where it asks
+    without one), an OSError, or an output that answers instead of git.
+    The fault is taken away when the monkeypatch ends, before a next sync.
+    Answers the list of the refused calls."""
+    from vsdd.state.gitrun import GitError
+
+    real = module.git
+    refused: list = []
+    hit = (lambda last: last == spec) if isinstance(spec, str) else (lambda last: last in spec)
+
+    def git(cwd, *args, **kwargs):
+        if (args and args[0] == word and hit(args[-1])
+                and sys._getframe(1).f_code.co_name == caller):
+            refused.append(args)
+            if form[0] == "giterror":
+                raise GitError(f"git {' '.join(map(str, args))} timed out after 30 s: ", 124, "")
+            if form[0] == "child":
+                if kwargs.get("check", True):
+                    raise GitError(f"git {' '.join(map(str, args))} exited {form[1]}: ", form[1], "")
+                return ""
+            if form[0] == "oserror":
+                raise PermissionError(13, "Permission denied")
+            return form[1]
+        return real(cwd, *args, **kwargs)
+
+    monkeypatch.setattr(module, "git", git)
+    return refused
+
+
+def _changed_between_raises(monkeypatch, exc) -> list:
+    """A bridge over ``sync_combine.changed_between`` that answers every
+    caller as the function does and raises ``exc`` at its one call from
+    ``_set_asides`` and from no other caller. Answers the refused calls."""
+    from vsdd.state import sync_combine
+
+    real = sync_combine.changed_between
+    refused: list = []
+
+    def bridge(repo, old, new):
+        frame = sys._getframe(1)
+        if (frame is not None and frame.f_code.co_name == "_set_asides"
+                and frame.f_globals.get("__name__") == "vsdd.state.claims_sync"):
+            refused.append(f"{old}..{new}")
+            raise exc
+        return real(repo, old, new)
+
+    monkeypatch.setattr(sync_combine, "changed_between", bridge)
+    return refused
+
+
+def _removal_world(tmp_path, road: str):
+    """The landed world of the removal under the teammate's claim, walked
+    as the kept cells of the measure walk it: B took A's story over and A
+    has not fetched; on the road where only this clone moved A fetches B's
+    take-over first, so the remote sits at A's base and the sync reaches
+    ``_restore_their_versions``; then A removes the unit by hand."""
+    ns, _made, unit = _a_held_then_b_took_over(tmp_path)
+    if road == "only-this-clone-moved":
+        caught = catch_up(ns.origin)
+        assert caught["ok"] is True, caught["error"]
+    _remove_by_hand(ns.origin, unit)
+    return ns, unit, _remote_head(ns.bare)
+
+
+def _claim_specs(theirs: str, unit: str) -> set:
+    """The fetched head's claim paths of the unit's covering candidates."""
+    from vsdd.state import claims_sync
+
+    return {f"{theirs}:{claims.rel(scope_id, cycle)}"
+            for scope_id, cycle, _kind in claims_sync.covering_candidates(unit)}
+
+
+def _assert_nothing_published(ns, unit: str, answer, error_starts: str) -> None:
+    """The uniform rule's answer behind a read of git that did not answer:
+    the sync failed and pushed nothing, the remote keeps the file, and no
+    entry of the unit stands in the answer or in the clone record."""
+    assert answer["state"] == "failed", (answer.get("state"), answer.get("error"))
+    assert answer["ok"] is False, (answer.get("state"), answer.get("error"))
+    assert answer.get("pushed", 0) == 0, answer.get("pushed")
+    assert _remote_show(ns.bare, unit).returncode == 0, "the remote lost the file"
+    assert _aside_for(answer, unit) == [], answer.get("aside")
+    record = clone_read(ns.origin) or {}
+    assert [entry for entry in record.get("aside") or []
+            if entry.get("path") == unit] == [], record.get("aside")
+    assert str(answer.get("error", "")).startswith(error_starts), answer.get("error")
+
+
+def _assert_no_kept_copy(ns) -> None:
+    """No kept copy stands under the aside folder: behind the claim's read,
+    the question and the read of what changed, the set-aside's writer runs
+    behind the step that failed. (The road where only this clone moved
+    writes its kept copies one line before the restore runs, so the
+    restore's read is the one fault behind which one kept copy stands.)"""
+    aside_dir = ns.origin / ".factory" / "local" / "aside"
+    kept = [p for p in aside_dir.rglob("*") if p.is_file()] if aside_dir.is_dir() else []
+    assert kept == [], kept
+
+
+@pytest.mark.parametrize("form", FORMS, ids=FORM_IDS)
+def test_the_restores_read_failing_fails_the_whole_sync(tmp_path, monkeypatch, form):
+    """(ORCH-2517) On the road where only this clone moved, a read of git
+    that ends without git's answer at the restore — the read that puts the
+    fetched version of a set-aside path back — rises: the sync answers
+    ``failed`` with git's own words (an OSError under the standing
+    unexpected-failure words), nothing is merged and nothing is pushed, and
+    the remote keeps the file. No entry stands in the answer or in the
+    clone record, for the record's entries are written behind the restore.
+    One kept copy of the path stands under the aside folder, for the road
+    writes its copies before the restore runs. Red on the mark the unit is
+    cut from (91d58917) by the assertion on the state: there the sync
+    answered ok and synced and the push published the removal."""
+    from vsdd.state import sync as sync_module
+
+    ns, unit, theirs = _removal_world(tmp_path, "only-this-clone-moved")
+    with pytest.MonkeyPatch.context() as patch:
+        refused = _git_call_fails(patch, sync_module, word="rev-parse",
+                                  spec=f"{theirs}:{unit}", form=form,
+                                  caller="_restore_their_versions")
+        answer = run_sync(ns.origin, "sync")
+    _assert_nothing_published(
+        ns, unit, answer,
+        "the combine failed unexpectedly" if form[0] == "oserror" else "git ")
+    assert refused, "the restore's read of the fetched blob was never asked"
+
+
+def test_the_restores_read_failing_raises_at_the_plans_level(tmp_path, monkeypatch):
+    """(ORCH-2517) On the plan the guard made by real git — the unit set
+    aside under B's claim, out of the plan's removals — a restore's read
+    that ends without git's answer raises what the read raised, and the
+    unit joins neither list: it is staged from no blob and stays out of the
+    plan's removals."""
+    from vsdd.state import claims_sync
+    from vsdd.state import sync as sync_module
+    from vsdd.state.gitrun import GitError
+    from vsdd.state.sync_combine import Plan
+
+    ns, _made, unit = _a_held_then_b_took_over(tmp_path)
+    base, ours, theirs = _spans_of_a_removal(ns, unit)
+    plan = Plan()
+    plan.root = ns.origin
+    plan.remove(unit)  # the combine's listing: a path only this clone changed
+    claims_sync._set_asides(ns.origin, plan, base, ours, theirs)
+    assert [entry for entry in plan.aside if entry.get("path") == unit], plan.aside
+    with pytest.MonkeyPatch.context() as patch:
+        refused = _git_call_fails(patch, sync_module, word="rev-parse",
+                                  spec=f"{theirs}:{unit}", form=("giterror", 124),
+                                  caller="_restore_their_versions")
+        with pytest.raises(GitError):
+            sync_module._restore_their_versions(ns.origin, plan, theirs)
+    assert refused, "the restore's read of the fetched blob was never asked"
+    assert unit not in plan.stage, plan.stage
+    assert unit not in plan.removals, plan.removals
+
+
+@pytest.mark.parametrize("form", CLAIM_READ_FORMS, ids=CLAIM_READ_IDS)
+@pytest.mark.parametrize("road", ["combine", "only-this-clone-moved"])
+def test_the_claims_read_failing_fails_the_whole_sync(tmp_path, monkeypatch, form, road):
+    """(ORCH-2518) Where the guard's own read of the claim answers nothing,
+    or answers a text that is no record, the guard's reader asks the fetched
+    head whether the claim's path stands, and a claim that stands is a read
+    that did not answer: the failure rises through the local row's refusal
+    and the sync answers ``failed`` before anything is merged or pushed.
+    Nothing is set aside — no entry of the answer, none of the clone
+    record — and no kept copy stands under the aside folder, for the
+    set-aside's writer runs behind the step that failed. Red on the mark
+    the unit is cut from (91d58917) by the assertion on the state: there
+    the guard saw no holder and the removal was published."""
+    from vsdd.state import claims_sync
+
+    ns, unit, theirs = _removal_world(tmp_path, road)
+    with pytest.MonkeyPatch.context() as patch:
+        refused = _git_call_fails(patch, claims_sync, word="show",
+                                  spec=_claim_specs(theirs, unit), form=form,
+                                  caller="_claim_at")
+        answer = run_sync(ns.origin, "sync")
+    _assert_nothing_published(ns, unit, answer, ERROR_PREFIX_LOCAL_ROW)
+    _assert_no_kept_copy(ns)
+    assert refused, "the claim's read was never asked"
+
+
+def test_the_claims_read_failing_raises_before_any_set_aside(tmp_path, monkeypatch):
+    """(ORCH-2518) On a plan as the combine lists it — the removal among the
+    plan's removals, a path only this clone changed — a guard's read of the
+    claim that answers nothing raises where a claim stands on the fetched
+    head, and nothing is set aside."""
+    from vsdd.state import claims_sync
+    from vsdd.state.gitrun import GitError
+    from vsdd.state.sync_combine import Plan
+
+    ns, _made, unit = _a_held_then_b_took_over(tmp_path)
+    base, ours, theirs = _spans_of_a_removal(ns, unit)
+    plan = Plan()
+    plan.root = ns.origin
+    plan.remove(unit)  # the combine's listing: a path only this clone changed
+    with pytest.MonkeyPatch.context() as patch:
+        refused = _git_call_fails(patch, claims_sync, word="show",
+                                  spec=_claim_specs(theirs, unit),
+                                  form=("giterror", 124), caller="_claim_at")
+        with pytest.raises(GitError):
+            claims_sync._set_asides(ns.origin, plan, base, ours, theirs)
+    assert refused, "the claim's read was never asked"
+    assert [entry for entry in plan.aside if entry.get("path") == unit] == [], plan.aside
+
+
+@pytest.mark.parametrize("form", FORMS, ids=FORM_IDS)
+def test_the_guards_question_failing_for_an_absent_claim_fails_the_sync(tmp_path, monkeypatch, form):
+    """(ORCH-2518) Under no claim, the guard's read of the absent claim's
+    path gives nothing, and the checked question it then asks is the one
+    call at which a read of git can fail alone: where that question ends
+    without git's answer, the failure rises and the sync answers ``failed``
+    where the base published the path by its unread answer. The next sync,
+    git answering, publishes the removal as the landed cell says."""
+    from vsdd.state import claims_sync
+
+    ns, made = _ready(tmp_path, how_many=2)
+    held, free = made
+    _write_unit(ns.origin, free, "nobody's")
+    first = run_sync(ns.origin, "sync")
+    assert first["ok"] is True, first["error"]
+    unit = f"cycles/{CYCLE}/units/story.{free}.json"
+    assert _remote_show(ns.bare, unit).returncode == 0
+    caught = catch_up(ns.clone)
+    assert caught["ok"] is True, caught["error"]
+    claims._budget_until = 0.0  # B is another process
+    taken = claims.take(ns.clone, [(f"story.{held}", CYCLE)], run="r-B", workflow="story",
+                        subject=held)
+    assert taken["ok"] is True, taken["error"]
+    _remove_by_hand(ns.origin, unit)
+    theirs = _remote_head(ns.bare)
+    with pytest.MonkeyPatch.context() as patch:
+        refused = _git_call_fails(patch, claims_sync, word="rev-parse",
+                                  spec=_claim_specs(theirs, unit), form=form,
+                                  caller="_claim_at_covering")
+        answer = run_sync(ns.origin, "sync")
+    _assert_nothing_published(ns, unit, answer, ERROR_PREFIX_LOCAL_ROW)
+    _assert_no_kept_copy(ns)
+    assert refused, "the guard's checked question for the absent claim was never asked"
+
+
+def test_a_removal_under_no_claim_publishes_while_git_answers(tmp_path):
+    """(ORCH-2518, control) git answering, the removal of a unit no claim
+    covers publishes as the landed cell ``test_a_removal_under_no_claim_
+    publishes`` says: the guard's read of the absent claim gives nothing,
+    its checked question answers exit 1 — no claim — and the step goes
+    on."""
+    ns, made = _ready(tmp_path, how_many=2)
+    held, free = made
+    _write_unit(ns.origin, free, "nobody's")
+    first = run_sync(ns.origin, "sync")
+    assert first["ok"] is True, first["error"]
+    unit = f"cycles/{CYCLE}/units/story.{free}.json"
+    assert _remote_show(ns.bare, unit).returncode == 0
+    caught = catch_up(ns.clone)
+    assert caught["ok"] is True, caught["error"]
+    claims._budget_until = 0.0  # B is another process
+    taken = claims.take(ns.clone, [(f"story.{held}", CYCLE)], run="r-B", workflow="story",
+                        subject=held)
+    assert taken["ok"] is True, taken["error"]
+    _remove_by_hand(ns.origin, unit)
+    answer = run_sync(ns.origin, "sync")
+    assert answer["ok"] is True, (answer.get("error"), answer.get("rejected"))
+    assert answer["state"] == "synced", answer
+    assert _aside_for(answer, unit) == [], answer.get("aside")
+    assert _remote_show(ns.bare, unit).returncode != 0, "a removal under no claim was withheld"
+
+
+@pytest.mark.parametrize("record", ["{}", '{"unreadable": "x"}'],
+                         ids=["an-empty-record", "marks-itself-unreadable"])
+@pytest.mark.parametrize("road", ["combine", "only-this-clone-moved"])
+def test_a_claims_read_that_answers_a_passed_over_record_fails_no_sync(tmp_path, road, record):
+    """(ORCH-2518, finding co-final-product-499-r2-C1-1) Where the guard's
+    own read of the claim answers a record — an empty one, or one that
+    marks itself unreadable — the guard's reader passes it over as on the
+    base and asks no question of the fetched head: the read answered, and
+    the sync answers ok and synced, nothing raised. Under the break row
+    that drops the pass-over, such a record goes on to the checked
+    question, the claim stands, the reader raises and the sync answers
+    ``failed`` where the base passed over."""
+    from vsdd.state import claims_sync
+
+    ns, unit, theirs = _removal_world(tmp_path, road)
+    with pytest.MonkeyPatch.context() as patch:
+        answered = _git_call_fails(patch, claims_sync, word="show",
+                                   spec=_claim_specs(theirs, unit),
+                                   form=("output", record), caller="_claim_at")
+        answer = run_sync(ns.origin, "sync")
+    assert answer["ok"] is True, (answer.get("state"), answer.get("error"))
+    assert answer["state"] == "synced", answer
+    assert answered, "the claim's read was never asked"
+
+
+def test_the_guards_question_answering_nothing_reads_as_no_claim(tmp_path):
+    """(ORCH-2518, finding co-final-product-499-r2-C1-1) In the world of a
+    removal under no claim, the guard's checked question for the absent
+    claim's path answering exit 0 with an empty output reads as no claim,
+    as the question's exit 1 does: the step goes on, the sync answers ok
+    and synced and the removal publishes. Under the break row that raises
+    there, the sync answers ``failed`` instead."""
+    from vsdd.state import claims_sync
+
+    ns, made = _ready(tmp_path, how_many=2)
+    held, free = made
+    _write_unit(ns.origin, free, "nobody's")
+    first = run_sync(ns.origin, "sync")
+    assert first["ok"] is True, first["error"]
+    unit = f"cycles/{CYCLE}/units/story.{free}.json"
+    assert _remote_show(ns.bare, unit).returncode == 0
+    caught = catch_up(ns.clone)
+    assert caught["ok"] is True, caught["error"]
+    claims._budget_until = 0.0  # B is another process
+    taken = claims.take(ns.clone, [(f"story.{held}", CYCLE)], run="r-B", workflow="story",
+                        subject=held)
+    assert taken["ok"] is True, taken["error"]
+    _remove_by_hand(ns.origin, unit)
+    theirs = _remote_head(ns.bare)
+    with pytest.MonkeyPatch.context() as patch:
+        answered = _git_call_fails(patch, claims_sync, word="rev-parse",
+                                   spec=_claim_specs(theirs, unit), form=("output", ""),
+                                   caller="_claim_at_covering")
+        answer = run_sync(ns.origin, "sync")
+    assert answer["ok"] is True, (answer.get("state"), answer.get("error"))
+    assert answer["state"] == "synced", answer
+    assert _aside_for(answer, unit) == [], answer.get("aside")
+    assert _remote_show(ns.bare, unit).returncode != 0, "a removal under no claim was withheld"
+    assert answered, "the guard's checked question for the absent claim was never asked"
+
+
+@pytest.mark.parametrize("road", ["combine", "only-this-clone-moved"])
+@pytest.mark.parametrize("kind, exc", [
+    ("giterror", lambda: GitError("git diff exited 128: ", 128, "")),
+    ("oserror", lambda: PermissionError(13, "Permission denied")),
+    ("valueerror", lambda: ValueError("no record")),
+], ids=["giterror", "oserror", "valueerror"])
+def test_the_read_of_what_changed_failing_fails_the_whole_sync(tmp_path, monkeypatch, road, kind, exc):
+    """(ORCH-2519) Where the list of what changed between the base and this
+    clone's head cannot be read, the step cannot judge any path, and the
+    failure rises: the local row's refusal answers ``failed`` before
+    anything is merged or pushed, the remote keeps the file, no entry of
+    the unit stands anywhere and no kept copy is written. Red on the mark
+    the unit is cut from (91d58917) by the assertion on the state: there
+    the step returned with nothing set aside and the sync answered ok and
+    synced, publishing every removal."""
+    ns, unit, _theirs = _removal_world(tmp_path, road)
+    with pytest.MonkeyPatch.context() as patch:
+        refused = _changed_between_raises(patch, exc())
+        answer = run_sync(ns.origin, "sync")
+    _assert_nothing_published(ns, unit, answer, ERROR_PREFIX_LOCAL_ROW)
+    _assert_no_kept_copy(ns)
+    assert refused, "the read of what changed was never asked"
+
+
+@pytest.mark.parametrize("kind, exc", [
+    ("giterror", lambda: GitError("git diff exited 128: ", 128, "")),
+    ("oserror", lambda: PermissionError(13, "Permission denied")),
+    ("valueerror", lambda: ValueError("no record")),
+], ids=["giterror", "oserror", "valueerror"])
+def test_the_read_of_what_changed_failing_raises_at_the_plans_level(tmp_path, monkeypatch, kind, exc):
+    """(ORCH-2519) On a plan as the combine lists it, a read of what changed
+    that raises at its one call from ``_set_asides`` raises what it raised:
+    the step judges no path and sets nothing aside."""
+    from vsdd.state import claims_sync
+    from vsdd.state.gitrun import GitError
+    from vsdd.state.sync_combine import Plan
+
+    ns, _made, unit = _a_held_then_b_took_over(tmp_path)
+    base, ours, theirs = _spans_of_a_removal(ns, unit)
+    plan = Plan()
+    plan.root = ns.origin
+    plan.remove(unit)  # the combine's listing: a path only this clone changed
+    _changed_between_raises(monkeypatch, exc())
+    with pytest.raises((GitError, OSError, ValueError)):
+        claims_sync._set_asides(ns.origin, plan, base, ours, theirs)
+    assert [entry for entry in plan.aside if entry.get("path") == unit] == [], plan.aside
+
+
+@pytest.mark.parametrize("fault", ["claims-read", "changed-list"], ids=["claims-read", "changed-list"])
+def test_a_failing_read_leaves_a_modification_unpublished(tmp_path, monkeypatch, fault):
+    """(ORCH-2519, with ORCH-2518; the world of a modification) A writes the
+    story's unit again under B's claim, and the combine road carries the
+    change: where the claim's read or the read of what changed ends without
+    git's answer, the sync answers ``failed`` and the remote holds the
+    version it held — not A's new one. Red on the mark the unit is cut from
+    (91d58917) by the assertion on the state."""
+    from vsdd.state import claims_sync
+
+    ns, made, unit = _a_held_then_b_took_over(tmp_path)
+    story = made[0]
+    _write_unit(ns.origin, story, "A second")
+    with pytest.MonkeyPatch.context() as patch:
+        if fault == "claims-read":
+            _git_call_fails(patch, claims_sync, word="show",
+                            spec=_claim_specs(_remote_head(ns.bare), unit),
+                            form=("giterror", 124), caller="_claim_at")
+        else:
+            _changed_between_raises(patch, ValueError("no record"))
+        answer = run_sync(ns.origin, "sync")
+    assert answer["state"] == "failed", (answer.get("state"), answer.get("error"))
+    assert answer["ok"] is False, (answer.get("state"), answer.get("error"))
+    assert answer.get("pushed", 0) == 0, answer.get("pushed")
+    shown = _remote_show(ns.bare, unit)
+    assert shown.returncode == 0, "the remote lost the file"
+    assert _probe_of(shown.stdout) == "A first", shown.stdout
+
+
+def _first_sync_fails_then_git_answers(ns, unit, lay):
+    """The faulted sync of the kept measure, then the next sync with git
+    answering, on the world the caller built: the pair the next-sync cells
+    are written from."""
+    with pytest.MonkeyPatch.context() as patch:
+        lay(patch)
+        failed = run_sync(ns.origin, "sync")
+    assert failed["state"] == "failed", (failed.get("state"), failed.get("error"))
+    claims._budget_until = 0.0  # the next command: a fresh process
+    second = run_sync(ns.origin, "sync")
+    assert second["ok"] is True, (second.get("error"), second.get("rejected"))
+    assert second["state"] == "synced", second
+    _assert_set_aside_and_standing(ns, second, unit, claims.clone_id(ns.clone))
+
+
+def test_after_a_failing_restore_read_the_next_sync_sets_the_removal_aside(tmp_path):
+    """(ORCH-2517) The restore's read failing once, the next sync with git
+    answering sets the removal aside under B — ``claim_held_elsewhere``,
+    ``removed`` true — the remote keeping the file and A's mount holding it
+    again."""
+    from vsdd.state import sync as sync_module
+
+    ns, unit, theirs = _removal_world(tmp_path, "only-this-clone-moved")
+
+    def lay_bound(patch):
+        _git_call_fails(patch, sync_module, word="rev-parse",
+                        spec=f"{theirs}:{unit}", form=("giterror", 124),
+                        caller="_restore_their_versions")
+
+    _first_sync_fails_then_git_answers(ns, unit, lay_bound)
+
+
+def test_after_a_failing_claims_read_the_next_sync_sets_the_removal_aside(tmp_path):
+    """(ORCH-2518) The claim's read failing once, the next sync with git
+    answering sets the removal aside under B, the remote keeping the file
+    and A's mount holding it again."""
+    from vsdd.state import claims_sync
+
+    ns, unit, theirs = _removal_world(tmp_path, "combine")
+
+    def lay_bound(patch):
+        _git_call_fails(patch, claims_sync, word="show",
+                        spec=_claim_specs(theirs, unit), form=("giterror", 124),
+                        caller="_claim_at")
+
+    _first_sync_fails_then_git_answers(ns, unit, lay_bound)
+
+
+def test_after_a_failing_changed_read_the_next_sync_sets_the_removal_aside(tmp_path):
+    """(ORCH-2519) The read of what changed failing once, the next sync with
+    git answering sets the removal aside under B, the remote keeping the
+    file and A's mount holding it again."""
+    ns, unit, _theirs = _removal_world(tmp_path, "combine")
+
+    def lay_bound(patch):
+        _changed_between_raises(patch, ValueError("no record"))
+
+    _first_sync_fails_then_git_answers(ns, unit, lay_bound)
+
+
+def test_the_guards_question_stands_behind_the_claims_read(tmp_path, monkeypatch):
+    """(ORCH-2518) The order the guard reads in, held by an answer: the
+    claim's read answers and is used as on the base, so the checked
+    question of the claim's path is never asked — and a git that cannot
+    answer that rev-parse at all moves nothing: the sync answers ok and
+    sets the removal aside under B, as on the base. Under the break row
+    that asks the question before the read, the fault at the rev-parse is
+    met and the sync answers ``failed`` instead."""
+    ns, unit, theirs = _removal_world(tmp_path, "combine")
+    story = unit.rpartition("/")[2][len("story."):-len(".json")]
+    claim_spec = f"{theirs}:{claims.rel(f'story.{story}', CYCLE)}"
+    _git_that_cannot_read(monkeypatch, claim_spec)
+    answer = run_sync(ns.origin, "sync")
+    assert answer["ok"] is True, (answer.get("error"), answer.get("rejected"))
+    assert answer["state"] == "synced", answer
+    entries = _aside_for(answer, unit)
+    assert len(entries) == 1, answer.get("aside")
+    assert entries[0]["reason"] == "claim_held_elsewhere", entries[0]
+    assert entries[0]["theirs_by"] == claims.clone_id(ns.clone), entries[0]
+    assert entries[0].get("removed") is True, entries[0]
+    assert _remote_show(ns.bare, unit).returncode == 0, "the remote lost the file"
+
+
 # ------------------------- ORCH-817: the close under a standing claim ----
+
 
 
 def test_the_cycles_close_under_a_standing_story_claim(tmp_path):

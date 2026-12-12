@@ -119,5 +119,68 @@
    "tests/unit/test_fix_claims_removal_switch.py::test_a_modification_the_walk_meets_first_keeps_no_removed_key"
   ],
   "why": "ORCH-1021: only the entry of the removed path may take `removed` — with the path condition of the key's write out, the walk marks every aside entry of the plan, and the modification the walk met first is told as a removal (the play w13 of co-final-product-112's report, measured on the mark 4ee9c400 and by hand on the base cf572ac6, 2026-12-06)."
+ },
+ {
+  "id": "fcrs-restores-failure-read-as-lacks",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "        except GitError as err:\n            if err.returncode == 1:\n                blob = \"\"  # git's own answer: the fetched tree lacks the path\n            else:\n                raise\n",
+  "new": "        except (GitError, OSError):\n            blob = \"\"  # every failure read as `lacks`: the removal goes on\n",
+  "tests": [
+   "tests/unit/test_fix_claims_removal_switch.py::test_the_restores_read_failing_fails_the_whole_sync",
+   "tests/unit/test_fix_claims_removal_switch.py::test_the_restores_read_failing_raises_at_the_plans_level"
+  ],
+  "why": "ORCH-2517: the restore's read is asked with its check and only git's own exit 1 is the answer that the fetched tree lacks the path; with every other failure read as `lacks` again, the set-aside removal is put back among the plan's removals and the push publishes it — the remote loses the file while the sync answers ok and synced — and at the plan's level the restore raises no more."
+ },
+ {
+  "id": "fcrs-unread-claim-answered-no-claim",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py",
+  "old": "    if theirs_holds:\n        # The claim stands and its read gave nothing or no record: the\n        # guard cannot tell whose claim the path is under, so the sync\n        # says so by `failed` and publishes nothing (ORCH-2518).\n        raise GitError(\n            f\"the claim {path} stands on the fetched head {at} but could not be read;\"\n            \" this sync set nothing aside and published nothing\",\n            128,\n            \"\",\n        )\n",
+  "new": "    if theirs_holds:\n        return None  # the guard answers no claim for a claim that stands\n",
+  "tests": [
+   "tests/unit/test_fix_claims_removal_switch.py::test_the_claims_read_failing_fails_the_whole_sync",
+   "tests/unit/test_fix_claims_removal_switch.py::test_the_claims_read_failing_raises_before_any_set_aside"
+  ],
+  "why": "ORCH-2518: a claim that stands on the fetched head and reads not, or answers no record, is a read of git that did not answer, and the failure rises; with the reader answering no claim instead, the guard sees no holder and goes on, the removal is published with nothing set aside, and at the plan's level the step raises no more."
+ },
+ {
+  "id": "fcrs-changed-list-bare-return",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py",
+  "old": "    pairs = changed_between(root / \".factory\", base, ours)\n",
+  "new": "    try:\n        pairs = changed_between(root / \".factory\", base, ours)\n    except (GitError, OSError, ValueError):\n        return  # the step cannot judge a path: it judges none\n",
+  "tests": [
+   "tests/unit/test_fix_claims_removal_switch.py::test_the_read_of_what_changed_failing_fails_the_whole_sync",
+   "tests/unit/test_fix_claims_removal_switch.py::test_the_read_of_what_changed_failing_raises_at_the_plans_level"
+  ],
+  "why": "ORCH-2519: the read of what changed is read before the step judges a path, and where it raises the failure rises into the local row's refusal; with the bare return put back, the step returns with nothing set aside, the sync answers ok and synced, and every removal the combine listed is published, the one under the teammate's claim among them."
+ },
+ {
+  "id": "fcrs-question-before-the-read",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py",
+  "old": "    record = _claim_at(root, at, path)\n    if record and not record.get(\"unreadable\"):\n        return record\n",
+  "new": "    try:\n        theirs_holds = bool(git(Path(root) / \".factory\", \"rev-parse\", \"--verify\",\n                                \"--quiet\", f\"{at}:{path}\", check=True).strip())\n    except GitError as err:\n        if err.returncode == 1:\n            theirs_holds = False\n        else:\n            raise\n    record = _claim_at(root, at, path)\n    if record and not record.get(\"unreadable\"):\n        return record\n",
+  "tests": [
+   "tests/unit/test_fix_claims_removal_switch.py::test_the_guards_question_stands_behind_the_claims_read"
+  ],
+  "why": "ORCH-2518: the guard's own read stands first and the checked question is asked only where the read gave nothing, so a failure of the question never fails a sync whose read of the claim answers (the pin of co-final-product-488); with the question asked before the read, the question's rev-parse is met where the read would have answered, and the sync answers failed instead of setting the removal aside."
+ },
+ {
+  "id": "fcrs-passed-over-record-sent-to-the-question",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py",
+  "old": "    if record is not None:\n        return None  # a record that marks itself unreadable: passed over, as on the base\n",
+  "new": "    if record is not None:\n        pass  # the pass-over dropped: the record goes on to the question\n",
+  "tests": [
+   "tests/unit/test_fix_claims_removal_switch.py::test_a_claims_read_that_answers_a_passed_over_record_fails_no_sync"
+  ],
+  "why": "ORCH-2518 (co-final-product-499-r2-C1-1): a claim's read that answers a record, an empty one or one that marks itself unreadable, is passed over as on the base and no question is asked; with the pass-over's return dropped, such a record goes on to the checked question, the claim stands on the fetched head, the reader raises, and the sync answers failed where the base passed over and answered ok and synced."
+ },
+ {
+  "id": "fcrs-empty-answer-of-the-question-raised",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py",
+  "old": "    return None  # an answered question with an empty output: no claim there\n",
+  "new": "    raise GitError(f\"the question of {at}:{path} answered nothing\", 128, \"\")\n",
+  "tests": [
+   "tests/unit/test_fix_claims_removal_switch.py::test_the_guards_question_answering_nothing_reads_as_no_claim"
+  ],
+  "why": "ORCH-2518 (co-final-product-499-r2-C1-1): the guard's checked question answering exit 0 with an empty output reads as no claim, as the question's exit 1 does, and the step goes on; with a raise in the place of that last return, a removal under no claim fails the sync where it publishes."
  }
 ]
