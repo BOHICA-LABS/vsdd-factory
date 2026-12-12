@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-482-C1-1",
+  "origin": "co-final-product-482, confirmation",
+  "severity": "major",
+  "where": "next/tests/e2e/tier.py (_run_leg: the floor under --within) and its caller next/.github/workflows/e2e.yml (the job story: tier.py --legs <leg> --within 50, timeout-minutes 60)",
+  "problem": "Caused by this round's fix. The floor ORCH-376 asked for also changes the hosted job's own call, and the fixer did not report it. e2e.yml runs tier.py --legs <leg> --within 50 with no --tier (cheap) under timeout-minutes 60, and release.yml runs e2e.yml as its gate. On the mark, every story leg now gets --timeout 45 (the base gave 12, and 24 for gate11). A second try needs 2 x 45 = 90 minutes left out of 50, so no story leg of the hosted job can ever be retried. I played it over a stood-in driver whose first try fails after 5 minutes. Base: plain and midstep each 2 calls (12, 12), the leg passing on its retry. Mark: 1 call (45), then a no_time entry, the leg failing. gate11 goes from 24 to 45. A kill leg's one driver call holds two attempts (the kill and the restart, run.py), each now bounded at 45 minutes, which can pass the job's 60 minutes. The ruled team window has the same effect on team: base 20 and retried; mark 30, no_time, because 60 minutes are needed. The landed test that pinned this call's retry sizing, test_the_within_window_sizes_the_retry (--within 50 alone, the RE 4.2 table), now carries --attempt-minutes 12 / --gate-attempt-minutes 24. Nothing pins the hosted call's own answer any more. Neither e2e.yml's header ('The job's minute budget is the tier's --within 50 under this job's timeout of 60') nor the page's 'one retry a leg' (packaging/e2e-story-tier.md) holds for it now.",
+  "proposed_resolution": "The orchestrating session rules the hosted call's sizing, since e2e.yml is off this round's lines. Either way, a test in tests/unit/test_e2e_story_tier.py reads e2e.yml's own tier argv and plays the RE 4.2 table against it (a first try at 26 minutes is retried, at 27 it is no_time), and a break row guards that test. (a) e2e.yml keeps the base's hosted sizing explicitly by passing --attempt-minutes 12 --gate-attempt-minutes 24 for the six story legs. Then tier.py's --attempt-minutes must not override a runner leg's legs.MINUTES (today it does: --legs team --attempt-minutes 12 passes --timeout 12), or the flags are passed only to story legs. The job's --within and timeout-minutes are then set from team's 30 (two attempts, 60, plus a margin). (b) The floor stands only where the caller asks for it, and the hosted call keeps 12/24. The page sentence follows in the spec round that holds WB-proof-team-2-4.",
+  "packages": ["E2"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-482-C1-2",
+  "origin": "co-final-product-482, confirmation",
+  "severity": "minor",
+  "where": "next/tests/e2e/tier.py (_run_leg: the line 'if limited and number == 1 and _timeout_before_point(directory, leg)')",
+  "problem": "Caused by this round's fix. A first try's cause is replaced with timeout_before_point whatever the try's exit was. Measured on the mark over a stood-in driver, --legs plain --within 500, with every attempt of run.json timed out. A try that passed (exit 0) is recorded as {exit: 0, cause: timeout_before_point}, so a passing leg's record names a timeout before the point. A refused try (exit 2) loses its own cause the same way. No test covers either case.",
+  "proposed_resolution": "In _run_leg, apply the suppression and the cause only to a try that failed and was not refused: 'if limited and number == 1 and code == 1 and _timeout_before_point(directory, leg)'. Add a test in tests/unit/test_e2e_story_tier.py: a passing try with every attempt timed out keeps its cause '' and a refused one keeps its own. Add a break row (the code == 1 condition dropped) in next/tests/unit/co_final_product_482_breaks.json.",
+  "packages": ["E2"],
+  "on_slice_path": false
+ }
+]

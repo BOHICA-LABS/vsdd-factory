@@ -1,0 +1,102 @@
+[
+ {
+  "id": "CFP482-timeout-before-point-row",
+  "file": "next/tests/e2e/tier.py",
+  "old": "        withheld = (\n            limited\n            and asked\n            and number == 1\n            and code == 1\n            and _timeout_before_point(directory, leg)\n        )",
+  "new": "        withheld = False",
+  "tests": [
+   "tests/unit/test_e2e_story_tier.py::test_a_timed_out_try_before_the_point_is_not_tried_again"
+  ],
+  "why": "ORCH-376: the suppression gone, the timed-out first try is retried into the same limit and the test's one call reads two"
+ },
+ {
+  "id": "CFP482-floor-gated-on-the-tier-row",
+  "file": "next/tests/e2e/tier.py",
+  "old": "    elif args.tier:\n",
+  "new": "    elif True:\n",
+  "tests": [
+   "tests/unit/test_e2e_story_tier.py::test_the_within_window_sizes_the_retry"
+  ],
+  "why": "the second pass's ruling: the floor is asked for by naming the tier; ungated, `--within` alone floors the window at 45, no second try fits the 50 minutes, and the landed pin reads red at its first assertion, the exit of its play at 26 minutes spent (`assert code == 0`: 1)"
+ },
+ {
+  "id": "CFP482-suppression-gated-on-the-ask-row",
+  "file": "next/tests/e2e/tier.py",
+  "old": "    asked = flagged is not None or bool(args.tier)",
+  "new": "    asked = True",
+  "tests": [
+   "tests/unit/test_e2e_story_tier.py::test_the_story_job_s_call_answers_as_the_base"
+  ],
+  "why": "the second pass's ruling: the suppression is asked for by the leg's flag or a named tier; ungated, the hosted call's timed-out first try is withheld its second where the base and the cured tree make two calls, and the leg-by-leg test reads red at the exit of that play (`assert tier.main(_filled(words, leg, tmp_path, \"timed\")) == 0, leg`: 1 for plain), the line before its count of two calls"
+ },
+ {
+  "id": "CFP482-record-unread-row",
+  "file": "next/tests/e2e/tier.py",
+  "old": "    if _platform_recorded(attempts):",
+  "new": "    if False and _platform_recorded(attempts):",
+  "tests": [
+   "tests/unit/test_e2e_story_tier.py::test_a_try_whose_platform_record_stands_is_tried_again"
+  ],
+  "why": "ORCH-376: the platform's run record unread, a try whose entry carries the key is named timeout_before_point and withheld its second where the cure retried it"
+ },
+ {
+  "id": "CFP482-any-not-all-attempts-row",
+  "file": "next/tests/e2e/tier.py",
+  "old": "    if not attempts or not all(",
+  "new": "    if not attempts or not any(",
+  "tests": [
+   "tests/unit/test_e2e_story_tier.py::test_a_partly_timed_out_try_is_tried_again"
+  ],
+  "why": "ORCH-376, the every-attempt clause: judged by any attempt, a try of which one attempt did not time out reads suppressed where the cure tried it again"
+ },
+ {
+  "id": "CFP482-limit-unheard-row",
+  "file": "next/tests/e2e/tier.py",
+  "old": "        withheld = (\n            limited\n",
+  "new": "        withheld = (\n            True\n",
+  "tests": [
+   "tests/unit/test_e2e_story_tier.py::test_a_tier_named_with_no_limit_retries_a_timed_out_first_try"
+  ],
+  "why": "ORCH-376, the limit clause alone: the limit unheard, the suppression reaches a call that names a tier and passes neither `--within` nor the flag, and its two calls read one at the test's count of calls"
+ },
+ {
+  "id": "CFP482-exit-not-guarded-row",
+  "file": "next/tests/e2e/tier.py",
+  "old": "            and number == 1\n            and code == 1\n",
+  "new": "            and number == 1\n",
+  "tests": [
+   "tests/unit/test_e2e_story_tier.py::test_the_suppression_leaves_a_passing_and_a_refused_try_alone"
+  ],
+  "why": "co-final-product-482-C1-2: the exit not guarded, a passing and a refused try lose their own cause to timeout_before_point and the cause assertions read red"
+ },
+ {
+  "id": "CFP482-tier-ask-unheard-row",
+  "file": "next/tests/e2e/tier.py",
+  "old": "    asked = flagged is not None or bool(args.tier)",
+  "new": "    asked = flagged is not None",
+  "tests": [
+   "tests/unit/test_e2e_story_tier.py::test_naming_a_tier_asks_for_the_suppression"
+  ],
+  "why": "ORCH-376, the tier half of the ask: a named tier unheard, the finding's own call (`--legs midstep,ciwait,gate11 --tier cheap --within 240`) tries its timed-out tries again into the same limit and the test's three calls read five at its count of calls"
+ },
+ {
+  "id": "CFP482-record-any-attempt-row",
+  "file": "next/tests/e2e/tier.py",
+  "old": "    return any(RUN_RECORD_KEY in one for one in attempts if isinstance(one, dict))",
+  "new": "    return all(RUN_RECORD_KEY in one for one in attempts if isinstance(one, dict))",
+  "tests": [
+   "tests/unit/test_e2e_story_tier.py::test_a_try_whose_platform_record_stands_is_tried_again"
+  ],
+  "why": "ORCH-376, the record of any attempt: asked of every attempt, a try of two timed-out attempts of which the first alone carries the platform's run record reads withheld, and the record test's second case reads one call at its count of two"
+ },
+ {
+  "id": "CFP482-first-try-alone-row",
+  "file": "next/tests/e2e/tier.py",
+  "old": "            and number == 1\n            and code == 1\n",
+  "new": "            and code == 1\n",
+  "tests": [
+   "tests/unit/test_e2e_story_tier.py::test_a_second_try_keeps_its_own_cause"
+  ],
+  "why": "co-final-product-482-r2-C1-1: the try's number unheard, a second try that failed with every attempt timed out loses the cause its report named to timeout_before_point and the test's assertion on the second try's cause reads red"
+ }
+]

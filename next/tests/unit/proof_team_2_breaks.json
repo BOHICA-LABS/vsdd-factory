@@ -682,5 +682,25 @@
    "tests/unit/test_flags_duties_leg.py::test_matrix_carries_the_leg"
   ],
   "why": "the story job's matrix loses the eighth leg, team, while the tier's LEGS keeps it: the test's first assertion (the one matrix that holds behind-flag equals list(legs.LEGS)) fails; its two pins behind it then hold the last two places (behind-flag, team) and the first six"
+ },
+ {
+  "id": "PT2-orch376-floor-row",
+  "file": "next/tests/e2e/tier.py",
+  "old": "        attempt_minutes = legs.MINUTES.get(\n            leg,\n            max(\n                GATE_ATTEMPT_MINUTES if gate else ATTEMPT_MINUTES,\n                _probe_floor(args.tier),\n            ),\n        )",
+  "new": "        attempt_minutes = legs.MINUTES.get(\n            leg,\n            GATE_ATTEMPT_MINUTES if gate else ATTEMPT_MINUTES,\n        )",
+  "tests": [
+   "tests/unit/test_e2e_story_tier.py::test_the_within_floor_is_the_probe_s_own_default"
+  ],
+  "why": "ORCH-376: the floor gone, the tier hands the driver its 12-minute constant again under --within with a tier named and the floor test's 45 and 120 read 12"
+ },
+ {
+  "id": "PT2-orch376-flag-row",
+  "file": "next/tests/e2e/tier.py",
+  "old": "    flagged = args.gate_attempt_minutes if gate else args.attempt_minutes",
+  "new": "    flagged = None",
+  "tests": [
+   "tests/unit/test_e2e_story_tier.py::test_the_attempt_minutes_flag_sizes_the_attempts"
+  ],
+  "why": "ORCH-376: the caller's flag unheard, the minutes come from the floor and the constants and the flag test's 60, 9 and 30 read the floor's sizes"
  }
 ]
