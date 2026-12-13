@@ -1282,8 +1282,14 @@ def _red(ctx, spec: dict, report_rel: str, outputs: list[str]):
         # that module, read whole), or a new identity stands in it and one
         # is still unspent -- one for one here too, spent in the base
         # report's order (ORCH-1478, way (A)).
+        # An error case the base's report already holds as a build or
+        # harness error excuses no holder (co-final-product-301-C2-2): a
+        # module that did not import at the base held no test that ran at
+        # the base, so it explains no gone test.
         if any(_error_of_module(case, candidates)
-               for case in head_cases.values()):
+               for case in head_cases.values()
+               if not (case.identity in base_report
+                       and base_report[case.identity].harness_error)):
             continue
         if spare(candidates, new_in_file):
             continue

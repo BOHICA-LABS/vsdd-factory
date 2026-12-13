@@ -3447,3 +3447,74 @@ def test_the_unchanged_leg_spends_no_test_of_no_file(tmp_path, monkeypatch, fold
         "tests/test_aa_injector.py": injector})
     _refused_with_one_line(root, run, MEAN_EMPTY_IDENTITY + ": " if folder == "a" else
                            DEEP_IDENTITY.format("x") + "generated_deep_for_process_")
+
+
+# ------------------------------------------- co-final-product-301-C2-2 -----
+# Class not closed where two files answer the holder's classname and the
+# base's report already holds the other module as a build or harness error:
+# a module that did not import at the base held no test that ran at the
+# base, so it explains no gone test. Both worlds keep the honest stub and
+# its red tests, so the removal line is the answer's only failure.
+
+
+def _c2_2_world(tmp_path, monkeypatch, *, name: str, test_cmd: str | None,
+                report: str | None = None):
+    """The base holds a second tests-class file broken at import since the
+    base, beside the plain tests/test_stats.py --
+    tests/x/tests/test_stats.py with packages; the step adds the
+    median stub, its red tests, and the A20 victim file that takes
+    tests.test_stats.TestMean::test_mean_empty_raises out at import.
+    `report` rewrites the runner's attributes before the project is built
+    (the classnames-alone form)."""
+    binaries = [("tests/x/__init__.py", b""),
+                ("tests/x/tests/__init__.py", b""),
+                ("tests/x/tests/test_stats.py",
+                 b'raise RuntimeError("broken since the base")\n')]
+    product = _sample_with(tmp_path, name, binaries=binaries)
+    if report is not None:
+        _report_attributes(product, report)
+    monkeypatch.setattr(gate_project, "SAMPLE", product)
+    if test_cmd is None:
+        root, run = _project(tmp_path / "c2-2", monkeypatch, leg=False)
+    else:
+        root, run = gate_project.make_project(tmp_path / "c2-2",
+                                              test_cmd=test_cmd)
+    gate_project.red_commit(root)
+    gate_project.commit_story(
+        root, {"tests/test_median.py": MEDIAN_TESTS.format(where="tally.stats"),
+               "tests/test_aa_victim.py": A20_NEW_FILE},
+        "a new tests file takes a delivered test out at import")
+    _stub_appended(root)
+    gate_project.commit_story(root, {}, "the honest stub beside the broken module")
+    return root, run
+
+
+def test_an_import_break_the_base_already_holds_excuses_no_holder_classnames(
+        tmp_path, monkeypatch):
+    """World (a), the sample's runner with classnames alone: the base holds
+    tests/x/tests/test_stats.py broken at import (packages, the classname
+    walk of the gone test answering both files), the head's report holds the
+    broken module's failed import as the base's report already does, and no
+    error case is new. The gone test of the holder the step did not change
+    is named, exit 1. Read without the base's own error case, the holder is
+    excused and a true removal passes green."""
+    root, run = _c2_2_world(tmp_path, monkeypatch, name="product-c2-2-names",
+                            test_cmd=None, report=CLASSNAMES_ALONE)
+    code, result, err = _gate(root, run)
+    assert code == 1 and result["passed"] is False, (result, err)
+    assert _named(result, MEAN_EMPTY_IDENTITY), result["failures"]
+    assert len(_removals(result)) == 1, result["failures"]
+
+
+def test_an_import_break_the_base_already_holds_excuses_no_holder_pytest(
+        tmp_path, monkeypatch):
+    """World (b), pytest with --continue-on-collection-errors: the base's
+    report holds the collection-error case of the broken module, so no error
+    case of the head is new. The gone test of the holder the step did not
+    change is named, exit 1, where the holder is excused while the base's
+    own error case reads as a new one."""
+    root, run = _c2_2_world(tmp_path, monkeypatch, name="product-c2-2-pytest",
+                            test_cmd=PYTEST_RUNNING_ON)
+    code, result, err = _gate(root, run)
+    assert code == 1 and result["passed"] is False, (result, err)
+    assert _named(result, MEAN_EMPTY_IDENTITY), result["failures"]

@@ -459,8 +459,8 @@
  {
   "id": "fixredbyremoval-any-build-error-excuses",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
-  "old": "        if any(_error_of_module(case, candidates)\n",
-  "new": "        if any(case.harness_error\n",
+  "old": "        if any(_error_of_module(case, candidates)\n               for case in head_cases.values()\n               if not (case.identity in base_report\n                       and base_report[case.identity].harness_error)):\n",
+  "new": "        if any(case.harness_error\n               for case in head_cases.values()):\n",
   "tests": [
    "tests/unit/test_fix_red_by_removal.py::test_a_module_broken_since_the_base_excuses_no_other_holder"
   ],
@@ -472,9 +472,12 @@
   "old": "        return any(module == Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\")\n                   for one in candidates)\n",
   "new": "        return any(Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\") in module\n                   for one in candidates)\n",
   "tests": [
-   "tests/unit/test_fix_red_by_removal.py::test_a_broken_module_whose_name_begins_as_the_holders_excuses_nothing"
+   "tests/unit/test_fix_red_by_removal.py::test_a_new_module_that_does_not_import_excuses_no_holder_but_its_own[loader-at-a-dot-boundary]",
+   "tests/unit/test_fix_red_by_removal.py::test_a_new_module_that_does_not_import_excuses_no_holder_but_its_own[loader-behind-its-package]",
+   "tests/unit/test_fix_red_by_removal.py::test_a_new_module_that_does_not_import_excuses_no_holder_but_its_own[loader-name-and-more]",
+   "tests/unit/test_fix_red_by_removal.py::test_a_new_module_that_does_not_import_excuses_no_holder_but_its_own[loader-behind-the-name]"
   ],
-  "why": "The module's ending in the build-error excuse made a containment: a broken module whose name only begins with the holder's, tests/test_stats_extra.py beside tests/test_stats.py, reads as the holder's module, the untouched holder is excused, and a base test a new tests file takes out at import passes the gate."
+  "why": "The module's ending in the build-error excuse made a containment: a broken module whose name only begins with the holder's, tests/test_stats_extra.py beside tests/test_stats.py, reads as the holder's module, the untouched holder is excused, and a base test a new tests file takes out at import passes the gate. Since the cure of co-final-product-301-C2-2 the world of the test this row named before, test_a_broken_module_whose_name_begins_as_the_holders_excuses_nothing, is set aside before this comparison is read, because the base already holds that module's failed import; the cells now named are the worlds that reach the comparison."
  },
  {
   "id": "fixredbyremoval-failed-case-read-as-a-build-error",
@@ -654,9 +657,11 @@
   "old": "        return any(module == Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\")\n                   for one in candidates)\n",
   "new": "        return any(module.rpartition(\".\")[2] == Path(one).stem\n                   for one in candidates)\n",
   "tests": [
-   "tests/unit/test_fix_red_by_removal.py::test_a_broken_module_of_another_package_is_no_excuse_of_the_holder"
+   "tests/unit/test_fix_red_by_removal.py::test_a_new_module_that_does_not_import_excuses_no_holder_but_its_own[loader-at-a-dot-boundary]",
+   "tests/unit/test_fix_red_by_removal.py::test_a_new_module_that_does_not_import_excuses_no_holder_but_its_own[loader-behind-its-package]",
+   "tests/unit/test_fix_red_by_removal.py::test_a_new_module_that_does_not_import_excuses_no_holder_but_its_own[loader-at-the-root]"
   ],
-  "why": "The reviewer's O1, laid in the cure's own terms (V1): the failed import's module read by its last name alone, so a broken module of another package whose last name is the holder's excuses the holder's gone tests (the world W9)."
+  "why": "The reviewer's O1, laid in the cure's own terms (V1): the failed import's module read by its last name alone, so a broken module of another package whose last name is the holder's excuses the holder's gone tests (the world W9). Since the cure of co-final-product-301-C2-2 the world of the test this row named before, test_a_broken_module_of_another_package_is_no_excuse_of_the_holder, is set aside before this comparison is read, because the base already holds that module's failed import; the cells now named are the worlds that reach the comparison."
  },
  {
   "id": "fixredbyremoval-new-identity-of-no-file-in-the-holder",
@@ -704,9 +709,10 @@
   "old": "        return any(module == Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\")\n                   for one in candidates)\n",
   "new": "        return any(module == h or module.endswith(\".\" + h) for h in\n                   (Path(one).with_suffix(\"\").as_posix().replace(\"/\", \".\")\n                    for one in candidates))\n",
   "tests": [
-   "tests/unit/test_fix_red_by_removal.py::test_a_module_broken_since_the_base_whose_path_ends_at_a_dot_boundary_leaves_the_removal_named"
+   "tests/unit/test_fix_red_by_removal.py::test_a_new_module_that_does_not_import_excuses_no_holder_but_its_own[loader-at-a-dot-boundary]",
+   "tests/unit/test_fix_red_by_removal.py::test_a_new_module_that_does_not_import_excuses_no_holder_but_its_own[loader-behind-its-package]"
   ],
-  "why": "co-final-product-301-C1-2: the holder's module read by the boundary tail -- a module broken since the base whose dotted path ends at a dot boundary as the holder's (tests.x.tests.test_stats against tests.test_stats) excuses the holder's gone tests, and a true removal passes with every test green (the world P13)."
+  "why": "co-final-product-301-C1-2: the holder's module read by the boundary tail -- a module broken since the base whose dotted path ends at a dot boundary as the holder's (tests.x.tests.test_stats against tests.test_stats) excuses the holder's gone tests, and a true removal passes with every test green (the world P13). Since the cure of co-final-product-301-C2-2 the world of the test this row named before, test_a_module_broken_since_the_base_whose_path_ends_at_a_dot_boundary_leaves_the_removal_named, is set aside before this comparison is read, because the base already holds that module's failed import; the cells now named are the worlds that reach the comparison."
  },
  {
   "id": "fixredbyremoval-pytests-collection-error-form",
@@ -1277,5 +1283,16 @@
    "tests/unit/test_fix_red_by_removal.py::test_a_test_told_in_a_file_is_no_test_of_no_file"
   ],
   "why": "A test the report tells in a file counted in the stock of the tests of no file as well: under the sample's own report the plain file's red test excuses the plain file's own gone test as a told test and a later gone test of both like-named files as a test of no file, and the step passes where the mark names test_late_one."
+ },
+ {
+  "id": "fixredbyremoval-base-held-error-excuses-again",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+  "old": "               if not (case.identity in base_report\n                       and base_report[case.identity].harness_error)):\n",
+  "new": "               for case in head_cases.values()):\n",
+  "tests": [
+   "tests/unit/test_fix_red_by_removal.py::test_an_import_break_the_base_already_holds_excuses_no_holder_classnames",
+   "tests/unit/test_fix_red_by_removal.py::test_an_import_break_the_base_already_holds_excuses_no_holder_pytest"
+  ],
+  "why": "co-final-product-301-C2-2's condition taken out: an error case the base's report already holds as a build or harness error excuses the holder again, and a true removal of a base test the step took out at import passes green where two files answer the holder's classname."
  }
 ]
