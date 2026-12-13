@@ -1,0 +1,52 @@
+[
+  {
+    "id": "o505-command-sentence-gone-from-ci",
+    "file": "next/plugins/vsdd-factory/methods/ci.md",
+    "old": "A project command is the whole command of its own Bash call, typed exactly as `cd <worktree> && <the command as the configuration prints it>`: nothing before it, and nothing after it but ` 2>&1` and one filter the approval rule reads (`| tail -n <N>`, `| head -n <N>`, `| wc -l`, `| grep <one pattern>`); no `;`, no `||`, no `echo $?` (the exit code is in the tool's answer), no redirect to a file.",
+    "new": "",
+    "tests": [
+      "tests/lint/test_method_command_spelling.py"
+    ],
+    "why": "the command sentence taken out of one of the four methods the round retired from the owed list: the spelling lint fails, ci.md teaches a spelling no sentence holds (ORCH-2576)"
+  },
+  {
+    "id": "o505-bullet-gone-from-release-notes",
+    "file": "next/plugins/vsdd-factory/methods/release-notes.md",
+    "old": "- Make a folder with `mkdir`, check something with an interpreter one-liner (`python -c`, `node -e`), or leave a scratch file in the worktree: a folder is made by writing a file into it, a quick check is a test run by the configured command, and a scratch file goes under the temporary directory.",
+    "new": "",
+    "tests": [
+      "tests/lint/test_builder_sentence.py"
+    ],
+    "why": "the builders' bullet taken out of a method that commits: the builders' lint fails, the last bullet of `## Do not` is gone (ORCH-2576)"
+  },
+  {
+    "id": "o505-row-back-on-the-owed-list",
+    "file": "next/tests/lint/method_command_spelling_owed.json",
+    "old": "[]",
+    "new": "[\n  {\n    \"method\": \"ci.md\",\n    \"holder\": \"lint-close\",\n    \"why\": \"put back beside its sentence: the row is stale and is to be taken out\"\n  }\n]\n",
+    "tests": [
+      "tests/lint/test_method_command_spelling.py"
+    ],
+    "why": "a row put back beside its sentence: the spelling lint reports the row stale, the list cannot go stale on a carrier (ORCH-2576)"
+  },
+  {
+    "id": "o505-head-form-gone-from-forms",
+    "file": "next/tests/hooks/test_release_notes_method_reads.py",
+    "old": "    (\"git -C <worktree> log -1 --format=%H\",\n     \"git -C '{wt}' log -1 --format=%H\"),\n",
+    "new": "",
+    "tests": [
+      "tests/hooks/test_release_notes_method_reads.py::TestTheMethodReadsItsRangeInHeadForms::test_every_backticked_git_span_of_the_method_is_a_played_form"
+    ],
+    "why": "the head's id's played form taken out of FORMS while the method still names the span: the span test fails, a span without a played command is no longer loud (ORCH-2576)"
+  },
+  {
+    "id": "o505-rm-form-gone-from-forms",
+    "file": "next/tests/hooks/test_release_notes_method_reads.py",
+    "old": "    (\"git -C <worktree> <verb> ...\",\n     \"git -C '{wt}' rm src/stats.py\"),\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_co_final_product_505_round.py::test_the_teaching_span_has_one_played_form_for_every_verb_named_as_read"
+    ],
+    "why": "the played form of one verb the git sentence names as read taken out of FORMS: the span test compares sets of spans and stays green, the round's tie of the teaching span's entries to the sentence's verbs fails (co-final-product-505-C1-1)"
+  }
+]

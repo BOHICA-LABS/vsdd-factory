@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-505-C1-1",
+    "origin": "co-final-product-505, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_release_notes_method_reads.py",
+    "problem": "The round's FORMS gives the git sentence's teaching span `git -C <worktree> <verb> ...` eight entries, one per verb the sentence names as read (add, commit, status, diff, log, rm, mv, restore). The fixer's outcome says FORMS holds one concrete command for every such verb, but no test holds that. test_every_backticked_git_span_of_the_method_is_a_played_form compares sets of spans, and every one of the eight entries has the same span, so the entries are not checked one by one. Reproduction, on a scratch export of refs/widen/co-final-product-505/last: take the entry (\"git -C <worktree> <verb> ...\", \"git -C '{wt}' rm src/stats.py\") out of FORMS, then run tests/hooks/test_release_notes_method_reads.py and tests/unit/test_co_final_product_505_round.py through the queue: 206 passed, nothing red. So a verb's play through the whole registry as the technical writer, in the release-notes world, can drop out without any test noticing. The same holds for a verb added later: if the sentence gains one, FORMS is not made to gain a played command for it. The owners' tie in the round's own file plays GIT_FORMS with the auto-allow row alone, not with the whole registry, so it does not cover this.",
+    "proposed_resolution": "In next/tests/unit/test_co_final_product_505_round.py, or beside the span test in next/tests/hooks/test_release_notes_method_reads.py, add a test with a different rule from the span test. Read the verbs the git sentence names as read, the backticked words between `the approval rule reads ` and `(the head's id`, the way tests/hooks/test_method_command_spelling_permits.py::test_the_git_sentence_names_the_verbs_the_rule_reads reads them from GIT_SENTENCE. Then require that the FORMS entries whose span is `git -C <worktree> <verb> ...` name exactly that set of verbs, each one once; the verb is the word after `-C '{wt}'`. Break: take the rm entry out of FORMS and the new test is red. Add the break as a row of next/tests/unit/co_final_product_505_breaks.json.",
+    "packages": ["B6"],
+    "on_slice_path": false
+  }
+]

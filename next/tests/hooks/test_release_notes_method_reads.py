@@ -82,6 +82,29 @@ FORMS = (
      "git -C '{wt}' log --stat HEAD~5..HEAD~2"),
     ("git -C <worktree> diff --stat HEAD~<a>..HEAD~<b>",
      "git -C '{wt}' diff --stat HEAD~5..HEAD~2"),
+    # the git sentence the Inputs line carries since ORCH-2576 (round
+    # co-final-product-505): the head's id as it stands, and the teaching
+    # span's one concrete command for every verb the sentence names as read,
+    # in the spellings GIT_FORMS of test_method_command_spelling_permits
+    # holds; each is played below as the technical writer (ORCH-1537's way).
+    ("git -C <worktree> log -1 --format=%H",
+     "git -C '{wt}' log -1 --format=%H"),
+    ("git -C <worktree> <verb> ...",
+     "git -C '{wt}' add src/stats.py"),
+    ("git -C <worktree> <verb> ...",
+     "git -C '{wt}' commit -m story-leg"),
+    ("git -C <worktree> <verb> ...",
+     "git -C '{wt}' status --short"),
+    ("git -C <worktree> <verb> ...",
+     "git -C '{wt}' diff"),
+    ("git -C <worktree> <verb> ...",
+     "git -C '{wt}' log -1 --format=%H"),
+    ("git -C <worktree> <verb> ...",
+     "git -C '{wt}' rm src/stats.py"),
+    ("git -C <worktree> <verb> ...",
+     "git -C '{wt}' mv src/stats.py src/stats2.py"),
+    ("git -C <worktree> <verb> ...",
+     "git -C '{wt}' restore src/stats.py"),
 )
 
 #: The six refused spellings of the finding: on a lay of the holdout's git
