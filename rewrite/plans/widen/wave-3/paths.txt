@@ -11790,3 +11790,13 @@ co-final-product-510  hunk next/plugins/vsdd-factory/methods/ci.md
 
 co-final-product-513  hunk next/plugins/vsdd-factory/py/vsdd/state/cmd_spike.py
 co-final-product-513  hunk next/tests/unit/test_spike_walled_open.py
+
+co-final-product-520  own  rewrite/findings/sources/extra-co-final-product-520*.json
+
+co-final-product-525  own  rewrite/findings/sources/extra-co-final-product-525*.json
+
+co-final-product-519  hunk next/plugins/vsdd-factory/py/vsdd/hooks/writes.py
+co-final-product-519  hunk next/plugins/vsdd-factory/py/vsdd/project.py
+
+co-final-product-511  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py
+co-final-product-511  hunk next/tests/unit/co_final_product_196_breaks.json
