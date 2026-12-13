@@ -11805,3 +11805,13 @@ co-final-product-515  hunk next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py
 co-final-product-515  hunk next/plugins/vsdd-factory/py/vsdd/delivery/pr.py
 
 co-final-product-516  hunk next/plugins/vsdd-factory/py/vsdd/state/verdicts.py
+
+# The round co-final-product-527 (2026-12-13; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-527  own  rewrite/findings/outcomes/co-final-product-527*.json
+co-final-product-527  own  next/tests/unit/test_co_final_product_527_round.py
+co-final-product-527  own  next/tests/unit/co_final_product_527_breaks.json
+co-final-product-527  hunk next/plugins/vsdd-factory/py/vsdd/gates/junit.py
+co-final-product-527  hunk next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py
+co-final-product-527  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py
+co-final-product-527  hunk next/tests/unit/test_junit.py
