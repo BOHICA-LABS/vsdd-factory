@@ -48,6 +48,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(NEXT))
 
 from tests.e2e import probe as PR  # noqa: E402
+from tests.e2e.proofs import green_checks as GC  # noqa: E402
 from tests.e2e.proofs import record as RC  # noqa: E402
 
 PROOF = "brown"
@@ -200,8 +201,13 @@ def check_driver_ok(evidence) -> PR.Result:
 
 
 def check_hooks_healthy(evidence) -> PR.Result:
-    """B0b: ``PR.GENERAL_CHECKS``'s ``hooks_healthy``, taken by name."""
-    return _general_fn("hooks_healthy")(evidence)
+    """B0b: ``PR.GENERAL_CHECKS``'s ``hooks_healthy``, taken by name -- and,
+    on its failure, the one sparing the ruling allows (ORCH-508): the
+    greenfield judge's own function answers, from its one home, so the two
+    judges hold ``hooks_healthy`` equal on a deadline the machine's load
+    caused (ORCH-556); the ruling's count of two and its sentence stand in
+    that home alone."""
+    return GC._check_hooks_healthy(evidence)
 
 
 def check_caps(evidence) -> PR.Result:

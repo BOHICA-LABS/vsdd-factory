@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-520-C1-1",
+    "origin": "co-final-product-520, confirmation",
+    "severity": "minor",
+    "where": "next/tests/cross/test_proof_green__proof_brown.py",
+    "problem": "Caused by the ORCH-556 cure. next/tests/e2e/proofs/brown_checks.py now imports tests.e2e.proofs.green_checks at module level (line 51), and the seam test now imports LOAD_DEADLINE from tests.unit.test_proof_green_checks (which imports green_checks at its line 23) at module level (line 22). So the seam test's pytestmark skipif (lines 26-28) and its docstring sentence (lines 9-10: 'Skips, naming proof-green and RP 3.2, only while tests/e2e/proofs/green_checks.py is no file') can no longer take effect. Measured in scratch exports with green_checks.py moved away: the base b2928800 answers '3 skipped ... proof-green: tests/e2e/proofs/green_checks.py is no file (RP 3.2)'; the mark 680e2ec3 answers 'ERROR collecting tests/cross/test_proof_green__proof_brown.py ... ImportError: cannot import name 'green_checks' from 'tests.e2e.proofs'' (pytest exit 2). The guard is dead and the sentence is false. Nothing is lost today: no tree of 1.0 lacks green_checks.py.",
+    "proposed_resolution": "Keep the skip mark: the round's forbidden direction removes no skip mark. Either (a) amend the module docstring of next/tests/cross/test_proof_green__proof_brown.py to say that since ORCH-556 brown_checks.py imports green_checks.py, the one home of the hooks sparing, so a tree without that file fails at collection, and that the skipif is the landed guard kept by rule. Or (b) give the guard its reach back: import green_checks inside brown_checks.check_hooks_healthy, import LOAD_DEADLINE inside test_the_checks_agree_with_a_deadline, and add a test that collects the seam in a scratch copy with green_checks.py hidden and expects the skip. (a) is the smaller change.",
+    "packages": ["E4"],
+    "on_slice_path": false
+  }
+]

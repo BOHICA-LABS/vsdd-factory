@@ -1112,6 +1112,51 @@ def test_general_taken():
             assert taken.fn.__name__ == f"check_{name}"
 
 
+def test_hooks_load_deadline(tmp_path):
+    """ORCH-556: the judge's own ``hooks_healthy`` spares the machine's load
+    deadlines as the greenfield judge does, from the greenfield judge's one
+    home -- one or two `rule.timeout` lines of cause `load` answer ok, the
+    check's text naming each line (rule, hook event, milliseconds), and the
+    judge whole no longer fails the leg on them; three such lines fail the
+    check again, on the probe's sentence. The lines are the greenfield
+    judge's test's own constant and its variants, word for word."""
+    from tests.unit.test_proof_green_checks import LOAD_DEADLINE
+
+    second = {**LOAD_DEADLINE, "rule": "session-guard", "event": "PreToolUse",
+              "ms": 2101}
+    third = {**LOAD_DEADLINE, "rule": "lifecycle-log", "event": "PostToolUse",
+             "ms": 2400}
+
+    def judged(dirname, hook_lines):
+        w = World(tmp_path, dirname=dirname)
+        w.session_turn()
+        log = Path(w.root) / ".factory" / "local" / "events" / "run.jsonl"
+        with log.open("a", encoding="utf-8") as fh:
+            for line in hook_lines:
+                fh.write(json.dumps(line) + "\n")
+        return BC.judge(w.finish())
+
+    report = judged("run-one-load", [LOAD_DEADLINE])
+    row = _result_of(report, "hooks_healthy")
+    assert row["ok"] and row["group"] == "", row
+    for word in ("lifecycle-log", "SubagentStart", "1793"):
+        assert word in row["text"], row["text"]
+    assert "hooks_healthy" not in report["failed"], report["failed"]
+
+    report = judged("run-two-load", [LOAD_DEADLINE, second])
+    row = _result_of(report, "hooks_healthy")
+    assert row["ok"], row
+    assert "lifecycle-log on SubagentStart (1793 ms)" in row["text"], row["text"]
+    assert "session-guard on PreToolUse (2101 ms)" in row["text"], row["text"]
+    assert "hooks_healthy" not in report["failed"], report["failed"]
+
+    report = judged("run-three-load", [LOAD_DEADLINE, second, third])
+    row = _result_of(report, "hooks_healthy")
+    assert not row["ok"], row
+    assert row["text"] == "3 event line(s) of rule.timeout", row["text"]
+    assert "hooks_healthy" in report["failed"], report["failed"]
+
+
 def test_hub_checks_loud(tmp_path, monkeypatch):
     """Without the hub store the run-4 checks answer `not measurable`, never
     a pass (5.1: `vsdd.state.hub` not importable). The absence is stood in

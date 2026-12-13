@@ -53,6 +53,16 @@
   "why": "hooks_healthy and caps answer on their own instead of running the public tuple's functions"
  },
  {
+  "id": "hooks-sparing-reverted",
+  "file": "next/tests/e2e/proofs/brown_checks.py",
+  "old": "    return GC._check_hooks_healthy(evidence)",
+  "new": "    return _general_fn(\"hooks_healthy\")(evidence)",
+  "tests": [
+   "tests/cross/test_proof_green__proof_brown.py::test_the_checks_agree_with_a_deadline[one-load-deadline]"
+  ],
+  "why": "the brownfield judge takes the probe's check alone: one rule.timeout of cause load, which the ruling spares the greenfield judge, fails a brownfield leg, and the seam's case of one load deadline fails by its assertion of equality (ORCH-556)"
+ },
+ {
   "id": "origin-unread",
   "file": "next/tests/e2e/proofs/brown_checks.py",
   "old": "    if origin_state != \"passed\":",
