@@ -11569,3 +11569,19 @@ co-final-product-503  own  rewrite/findings/sources/extra-co-final-product-503*.
 
 # co-final-product-505: the sources file its confirmer wrote (rewrite/findings/sources/extra-co-final-product-505-confirm.json: one entry, co-final-product-505-C1-1; untracked in the worktree, held by the levelled mark 43c4942930d454a3406d7814d19a3d41f9281a8e, taken by the seal) stands on no line of the unit (the unit tool's scope and slip are silent of it; the unit's nine lines are 11549 to 11557 of rewrite/plans/widen/wave-3/paths.txt, which names the file 0 times at 20:06 on 2026-12-12; the holders' tool says `path line of a unit that stands or is to be cut: none`; for co-final-product-474, -491, -494, -498 and -500 the same line was given and left to the orchestrating session). A line for the add_paths call, the orchestrating session's to add or to leave before the seal:
 co-final-product-505  own  rewrite/findings/sources/extra-co-final-product-505*.json
+
+# The round co-final-spec-49 (2026-12-12; a last round of the close-out, cut from the stack's top): sentences of rewrite/spec that say what 1.0 is: the read walls' named limits, the latency bound said once, and what the riders of this hour give; no product line and no test.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-spec-49  own  rewrite/findings/outcomes/co-final-spec-49*.json
+co-final-spec-49  hunk rewrite/spec/commands/gate-release.md
+co-final-spec-49  hunk rewrite/spec/commands/gate-ingest.md
+co-final-spec-49  hunk rewrite/spec/commands/gate-integration.md
+co-final-spec-49  hunk rewrite/spec/topics/single-sources.md
+co-final-spec-49  hunk rewrite/spec/topics/agent-shared-block.md
+co-final-spec-49  hunk rewrite/spec/topics/convergence.md
+co-final-spec-49  hunk rewrite/spec/topics/result-schemas.md
+co-final-spec-49  hunk rewrite/spec/topics/agent-file.md
+co-final-spec-49  hunk rewrite/spec/tables/severity.toml
+co-final-spec-49  hunk rewrite/spec/tables/lint-checks.toml
+co-final-spec-49  hunk rewrite/spec/registry.toml
+co-final-spec-49  hunk rewrite/spec/conflicts/workflows.md
