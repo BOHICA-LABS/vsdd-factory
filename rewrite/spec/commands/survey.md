@@ -152,7 +152,7 @@ whole object in the schema's empty form ([[topic:command-conventions]]). Decisio
   none (ORCH-198); `brief` — the artifact kind `brief`'s path when its file stands on disk, and
   the empty string when it does not, read from the registry and the disk, never from the
   baseline's word (ORCH-236); `discover` `mode`, `sources`, `ideas_dir`; `ingest` `mode`, `source`,
-  `inventory`; `spike` `question`. The `spec` and `feature` frames carry `architecture` too, the
+  `inventory`; `spike` `question`; `plan` `change_analysis`. The `spec` and `feature` frames carry `architecture` too, the
   stored data of the newest done architecture step record of the unit, read the way the done list
   is read (ORCH-204); `false` — the not-established form — where no done record holds the two
   lists, and the scripts' assessment steps are told to establish the answer from the architecture

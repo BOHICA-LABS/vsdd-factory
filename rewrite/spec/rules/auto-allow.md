@@ -61,7 +61,10 @@ bare prefix ending `=` followed by one single- or double-quoted literal. Under `
 never as the `-C` folder, the value of `-n`, or a path after `--` — the one place a `~` or `^`
 stands in a word. A single-quoted literal
 holds no `'` and no character below U+0020 or U+007F; a double-quoted one none of `" $ \` \ !` and
-no such control character. A word also ends where `&&`, `|`, `;` or its quoted literal ends, so a
+no such control character. A word of quoted runs joined by `\'` is outside the grammar, so a
+command that holds one is asked; a plain `vsdd` call alone is permitted with one, by the hook
+core's own reading of the call. A word also ends where `&&`, `|`, `;` or its quoted literal ends,
+so a
 separator may stand without blanks around it; `2>&1` is a token of its own — never inside a word
 (`pytest -q2>&1`, `x 12>&1` are outside the grammar) and only after a blank (`pytest -q 'x'2>&1`
 is outside too: the shells read the word `x2` with a plain `>&1`) — and it is only the last token of
@@ -183,11 +186,7 @@ What decision D4 lists, made to work unattended.
 
 - The other configured commands (`[commands]` keys but `test_report`, each `[[component]]`'s too),
   matched as the `command` form gives them.
-- A fixed list of read-only commands inside the caller's own worktree: `ls`, `cat`, `head`, `tail`,
-  `wc`, `rg`, `grep` and `find` with the options of the read table (`READ` in
-  `py/vsdd/rules/auto_allow.py`), every operand and option value inside the worktree, `read-walls`
-  and `secrets` judging; a recursive reader (`rg`, `find`, `grep` with `r`, `ls` with `R`) only for
-  a row whose `read_deny` names no product class.
+- A fixed list of read-only commands inside the caller's own worktree, as the `read` form of "How a command is read" gives them.
 - The new reads of a builder's row: reads joined by `;`, the `2>/dev/null` token on a look call,
   the look call itself (bare `ls` or `cat`, absolute operands inside one story worktree), and the
   tool's `config --json` into `head` — G-WHO, the seven conditions, every limit:

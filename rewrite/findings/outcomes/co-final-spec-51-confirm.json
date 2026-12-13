@@ -1,0 +1,14 @@
+[
+  {
+    "id": "ORCH-2691",
+    "outcome": "not-fixed",
+    "what_was_done": "The clause names the input as the stacked code hands it, but the words `as at a hub` are not true of the stacked tree, and the director's ruling (4) keeps them only where they are read true. The outcome record reads them true from next/plugins/vsdd-factory/py/vsdd/gates/planlib.py lines 550-554 and 619-624, which speak of a hub's MEMBER measured in its own checkout and say nothing of a hub's own cycle. The hub's own cycle does store an analysis. gates/feature_route.py stores the opener's analysis for every project, a hub included: the opener's branch calls _store_delta at about line 400, and only the amendment's re-store is skipped at a hub, lines 338-353. The landed test tests/unit/test_hub_gates.py::test_cross_hold asserts closure_read(hub, 'c-1', 'feature', '')['delta']['cross_repo'] == ['web'] after the hub's feature route. state/surveys/row_hub.py:474 and gates/gate_plan.py:1020 read that same delta at the hub. state/surveys/plan.py::frame_config never asks whether the project is a hub: on a delta scope stored_delta answers that dict, so the hub's plan survey names the closure's path. So at a hub a change analysis is stored and named, not absent. This was read, not played.",
+    "where": "rewrite/spec/topics/amendments.md"
+  },
+  {
+    "id": "ORCH-2621",
+    "outcome": "not-fixed",
+    "what_was_done": "Part (3), the clause on the edges, says more than the tree holds for its first class. It names three edges, the `source` or `.` of the standard input behind `--` among them, as held by tests of the rule's own functions over reader fields built in the tests and by the kept forms. Only the second and third classes have such tests: the eval of a read and the bare shell in a fed -c string (tests/unit/test_co_final_product_524_round.py lines 322-508, nine tests over Segment objects and dataclasses.replace). No test anywhere under next/tests hands merge_guard._stdin_segment_refuses a built segment whose program is `source` or `.`. The `--` edge (merge_guard.py, the source arm, operands = seg.args[1:] if seg.args[:1] == ('--',)) is held by the twelve kept forms of _C1_FORMS through the hook alone. The other four new sentences and the third-class clause match merge_guard.py lines 363-369, 403-406 and 506-552 as written.",
+    "where": "rewrite/spec/topics/merge-guard-limit.md"
+  }
+]

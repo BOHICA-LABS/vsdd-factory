@@ -76,14 +76,15 @@ two ledger files ([[topic:worktrees]]).
 ## Output and failure cases
 
 One reply shape serves the three spike commands: `state`, `ledger_id`, `entry` (the ledger entry, or null),
-`finding` (a [[schema:spike-finding]], or null), `reason` and `error`; the refusal of `open` carries a
+`finding` (a [[schema:spike-finding]], or null), `finding_file` (the path the runner writes the finding at,
+unique to the project and the entry, on `opened`, `attached` and `cached`), `reason` and `error`; the refusal of `open` carries a
 finding with `verdict: refused` whose answer is the reason and message, for the runner to return. For a
 walled entry the reply carries the sealed entry and no finding, but on `cached`. Success
 states: `opened`, `attached`, `incremented` ([[command:spike-record]]), `cached`, `recorded`,
 `closed`. Refusals exit 1 with `state: refused` and one reason of the closed list: `no_caller run_unknown
 run_ended no_asker asker_mismatch hub_not_built spike_limit bad_ref bad_name
 worktree_not_built occupied branch_mismatch not_permitted git unknown_id not_your_entry finding_invalid
-id_mismatch already_recorded not_named named_needs_close no_open_named entry_invalid busy
+id_mismatch wrong_file already_recorded not_named named_needs_close no_open_named entry_invalid busy
 not_minted`. A usage or
 environment fault — a bad option set, an input file that is absent, over 64,000 bytes or no JSON object, a
 corrupt ledger entry, an invalid configuration or policy table — exits 2.

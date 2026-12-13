@@ -697,7 +697,7 @@ key = "coverage.min"
 type = "table (critical, high, medium, low)"
 default = "nothing; no floor until a person writes one"
 owner = "pipeline"
-meaning = "The coverage floor by module criticality; the design states no number (the planning's open question 1)."
+meaning = "The coverage floor by module criticality; the design states no number."
 
 [[config_key]]
 key = "perf.regression_pct"

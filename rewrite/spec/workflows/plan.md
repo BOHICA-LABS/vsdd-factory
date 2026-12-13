@@ -20,7 +20,10 @@ cycle is open; the specification is approved ([[table:preconditions]]).
 - Step and agent: a clerk relay named `survey`; it is asked once more when it names no `workflow`
   (nothing printed, a usage refusal), and never again when the tool was not on the path.
 - Produces: survey; preconditions: a cycle is open and the specification is approved. The scope is
-  `delta` after an amendment or on a project with a baseline.
+  `delta` after an amendment or on a project with a baseline. On a delta scope whose cycle stores a
+  change analysis the survey's config.frame.change_analysis is the path of the cycle's feature
+  closure, .factory/cycles/<cycle>/units/feature.json, which holds it; the key is absent on a full
+  scope and where the cycle stores none.
 
 ### outline
 
@@ -37,6 +40,10 @@ cycle is open; the specification is approved ([[table:preconditions]]).
   and the bare words of `metrics.lacks` where the answer holds no such finding. When the answer
   carries neither, the gate's own failure sentences that begin `the project lacks` are those words;
   `none yet` is said only when no such sentence stands either.
+- Where the survey's frame names a change analysis, every task that says where the planners work
+  carries "The change analysis is at <path>." and the outline's task says that it re-traces the
+  stories the analysis names and decomposes what the analysis adds; where the frame names none the
+  tasks name none and the outline takes the contracts the cycle added or changed.
 - Gate: `r.status == "done"`.
 
 ### write

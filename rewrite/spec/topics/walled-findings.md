@@ -114,7 +114,9 @@ exit is unchanged (whole-tree only: a `--changed` or named-path call says nothin
 that is a link to a folder that can be reached reads the same one line in `validate` and in the status's
 `validate_failed` line; every other unreadable path, a real folder among them, keeps the ordinary
 `unreadable` line with the interpreter's error, and the asks of both sites cannot raise on any Python
-([[command:validate]]).
+([[command:validate]]). The survey's own list of the files its opening flush refused folds the same way: a caller who may not read
+`holdout` reads the count and the wall's word in the place of every refused file behind the wall, and every other
+refused file by its name.
 
 ## A walled spike
 

@@ -57,14 +57,16 @@ The judge reads the released tree as the tag's own objects hold it and follows n
 The reader runs the call in a child process of a bounded wait whose streams go to the null device: a process the
 project starts in a session of its own is not ended by the judge and is not waited for. The effect's call runs the
 released tree's own code; a tree whose code writes the answer itself, in the child or from a process it starts, is
-read as it writes.
+read as it writes. One sparing the hooks check allows, the greenfield judge's own and read from its one home: a `rule.timeout` whose
+cause is `load` is a deadline the product itself marks as the machine's; it is named in the check's line, and fails
+`hooks_healthy` only above two in a leg ([[packaging:proof-greenfield]]).
 Its report carries the key `not_shown`, read from the
 run's project through its configuration: the empty list when the configuration holds a `[commands] run`, one
 sentence when the configuration does not read — whatever the way it fails to read — and otherwise the two sentences
 proof-green's report carries — no demo evidence: the product has nothing to start, and no holdout evaluation at a
 wave's gate or at verify: a product with nothing to start has no evaluated hidden scenario in 1.0.
 
-These are the routes `BLUEPRINT.md#3.4` states for existing code and finished builds — a codebase the factory did
+These are the routes [[topic:brownfield]] states for existing code and finished builds — a codebase the factory did
 not build, a project whose first build is finished, a project on the old plugin, a codebase with no tests or CI, and
 several repositories. Inherited debt does not block new work: on a project with a baseline the measured gates
 compare against it; a test that already failed, a lint or scanner finding that already existed, and a module the

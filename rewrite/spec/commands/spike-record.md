@@ -56,7 +56,8 @@ for an increment), the entry as stored and the finding as stored — null for an
 session's progress, not a verdict; a refusal names its reason and its remedy
 instead. Failure: the finding does not validate against the schema (`finding_invalid`), the ledger id is unknown or
 unsafe (`unknown_id`), the entry is another agent's (`not_your_entry`), the finding names another entry
-(`id_mismatch`), the entry is already recorded (`already_recorded`), an increment on a quick spike
+(`id_mismatch`), a finding file of the finding form that is another entry's (`wrong_file`,
+whose message names the path to write), the entry is already recorded (`already_recorded`), an increment on a quick spike
 (`not_named`), a plain record on an open named spike (`named_needs_close`, which names the two commands
 that apply), no caller marker (`no_caller`), a held `flush.lock` (`busy`, which says to run the same
 command again), or the entry would pass its size cap (`entry_invalid`, whose message says to shorten

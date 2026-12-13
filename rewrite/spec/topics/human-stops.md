@@ -152,7 +152,13 @@ tests the step wrote are merged nowhere, and what was committed stays on the sto
 red gate's removal lines stand in the packet whole, so a delivery the gate names is named there: the
 last measure's whole, an earlier measure's while the packet's budget bears them, the rest counted —
 counted by the one line while the budget bears it too: where not even that line fits, the earlier
-measures' lines stand in the step record alone. On
+measures' lines stand in the step record alone. The descope is the one choice that does not end at
+the same stop: the stories of the cycle that named the descoped one as a dependency no longer wait
+on it, and the wave survey that takes the story out names them. On a project that was imported or
+ingested this stop is the ordinary course, once for each contract a cycle sharpens where the code
+already behaves as the sharpened text says: the way on is the descope, which leaves the contract in
+the specification with no story of the cycle delivered for it; the release names it so and does not
+fail for it, and the stories that named the descoped one as a dependency no longer wait on it. On
 a fast route's feature frame the same stop of a child story opens
 `blocked.<frame>` at once; as a 1.0 limit, that frame's packet holds the blocked step's name, method
 and whole reason only — not the step's question and not the plain words of this paragraph, which are

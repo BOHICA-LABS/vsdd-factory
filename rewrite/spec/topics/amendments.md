@@ -30,9 +30,11 @@ request's receipt and the newest settled `revise`, `hold` or `direct` of a decis
 feature frame — the cycle's `spec` decision, its `blocked.feature`: a person's `revise` of the
 amended set owes the review again, and a person's `direct` on its `blocked.feature` does too. When
 the amended specification is
-approved, `plan` runs in delta scope: the
-story-writer re-traces the stories the change analysis names, the plan gate runs again, and the
-waiting stories are released into the open or a trailing wave.
+approved, `plan` runs in delta scope: where the cycle holds a stored change analysis the plan survey
+names it and the script hands its path to the story-writer, who re-traces the stories it names;
+where none is stored, the task names none and the story-writer takes the contracts the cycle added
+or changed, the plan gate runs again, and the waiting stories are released into the open or a
+trailing wave.
 
 Inside the `feature` run with `amend: true`, the survey opens nothing: it runs inside the open cycle,
 takes every `spec-gap` decision settled `amend` as its request, and marks the run as holding the

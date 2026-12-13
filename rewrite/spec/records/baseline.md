@@ -77,7 +77,10 @@ that did not run at the gate (the runners' -1, no outcome at all) and a death by
 signal named. The cost of the status rule: a tool whose exit status counts or encodes its findings
 fails a story that changes that status, one that pays the debt off included; the remedy is the report
 key. The excuse ends when the command first passes at a story's base, or the part's report key is
-configured. A command of a findings part that cannot start at the story's head (exit 126 or 127) is no
+configured. No readiness chore is asked for a part of these three that has a command and no report
+key (a limit of 1.0): the person makes the command write a SARIF file and sets the key, `vsdd config
+set commands.lint_report sarif:<path>`, and `commands.format_report` and `commands.scan_report`
+alike. A command of a findings part that cannot start at the story's head (exit 126 or 127) is no
 inherited failure, and it is judged before the recorded status, whatever the record holds: its failure
 line survives the comparison whatever the part's verdict, at every gate that judges the part with the
 excuse. A tests part in mode `exit` is judged by the same rules where the present status is judged: the green

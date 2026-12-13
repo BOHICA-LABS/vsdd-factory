@@ -32,7 +32,7 @@ command. Not who asked: the tool takes that from a hook-written record.
 
 Writes: experiment files inside its own worktree; the question file
 `/tmp/vsdd-spike-question-<six letters>.json` and the finding file
-`/tmp/vsdd-spike-finding-<ledger id>.json`, written with the Write tool. The ledger entry is written by
+at the path the opening's reply gives as finding_file, unique to the project and the entry, written with the Write tool. The ledger entry is written by
 `vsdd spike open` and `vsdd spike record`, not by a tool call.
 
 Returns: the spike-finding schema of [[schema:spike-finding]], as its whole result: `ledger_id`, `question`,

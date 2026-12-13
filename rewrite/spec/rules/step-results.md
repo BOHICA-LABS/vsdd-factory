@@ -48,7 +48,7 @@ hook does it (`pipeline.md` needs H1 and H2).
    up in the evidence store by the entry's subject, gate and commit — never by the path the entry
    carries, which an agent could forge — and blocks (`gate_result_mismatch`) unless the record exists
    and its gate, subject, commit and `passed` equal the entry's. The fix line says to run the step's
-   closing command and return its output unchanged. A gate result an agent wrote itself is therefore
+   closing command and return its output unchanged when the task names one, and otherwise to return `gates` empty. A gate result an agent wrote itself is therefore
    never stored. Where the lookup finds a record of the same gate and subject under the returned
    id's first twelve characters and its commit is another, the block names both ids whole — `the sha
    you returned (<n> characters: <as returned>) is not the stored record's (<the record's sha>).`,

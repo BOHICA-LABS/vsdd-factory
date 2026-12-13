@@ -84,7 +84,10 @@ in a file classed as `source` does not count." (Story kinds without a red gate: 
   gives one, else the module read whole from the case's identity (its name, under pytest),
   compared for equality with the holder's dotted path and never by a bare tail (ORCH-1479;
   co-final-product-301-C1-1); an erroring test of the holder's own file, the holder's other
-  tests having run, is no build error of the module (ORCH-1540). pytest's collection error
+  tests having run, is no build error of the module (ORCH-1540); an error
+  case the base's report already holds as a build or harness error excuses no holder: a module
+  that did not import at the base held no test that ran at the base (co-final-product-301-C2-2).
+  pytest's collection error
   stops its run, so the base tests of the modules that did import are named beside the build
   error, a limit of 1.0. Otherwise the gone test is
   named. A base test the
