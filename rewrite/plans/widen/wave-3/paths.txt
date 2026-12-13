@@ -11588,3 +11588,11 @@ co-final-spec-49  hunk rewrite/spec/conflicts/workflows.md
 
 # co-final-spec-49: one test file that its second pass moved with the page it pins byte for byte (the orchestrating session's ruling on co-final-spec-49-C2-1: the pin moves with the page; the holders fix-spec-severity-reading and co-final-product-190 are landed).
 co-final-spec-49  hunk next/tests/unit/test_fix_spec_severity_reading.py
+
+# The round co-final-spec-50 (2026-12-13; a last round of the close-out, cut from the stack's top): sentences of rewrite/spec that say what 1.0 is: the read walls' named limits, the latency bound said once, and what the riders of this hour give; no product line and no test.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-spec-50  own  rewrite/findings/outcomes/co-final-spec-50*.json
+co-final-spec-50  own  rewrite/spec/topics/gate-release-stories.md
+co-final-spec-50  own  rewrite/spec/registry.d/gate-release-stories.toml
+co-final-spec-50  hunk rewrite/spec/commands/gate-ingest.md
+co-final-spec-50  hunk rewrite/spec/commands/gate-release.md
