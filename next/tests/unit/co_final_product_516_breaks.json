@@ -1,0 +1,138 @@
+[
+ {
+  "id": "B1",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+  "old": "        merged, checks_of = _merged(previous)\n        cut = _cut_findings(merged)",
+  "new": "        merged, checks_of = list(findings), {}\n        cut = _cut_findings(merged)",
+  "tests": [
+   "tests/unit/test_co_final_product_516_round.py::test_a_later_only_call_keeps_the_failed_check_s_findings",
+   "tests/unit/test_co_final_product_516_round.py::test_a_failing_second_call_keeps_both_checks_findings",
+   "tests/unit/test_co_final_product_516_round.py::test_a_merged_round_stands_under_the_cut_of_eight"
+  ],
+  "runner": "pytest",
+  "why": "the entry of the same run and sha is merged check by check: replaced whole again, a later --only call empties a failed round of the findings of the failed checks it did not measure, and the verdict reads converged over them (fix-measured-verdicts-C2-1)"
+ },
+ {
+  "id": "B2",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+  "old": "            if check and check not in left:\n                continue",
+  "new": "            if False:\n                continue",
+  "tests": [
+   "tests/unit/test_co_final_product_516_round.py::test_a_rerun_that_passes_leaves_the_others_findings"
+  ],
+  "runner": "pytest",
+  "why": "a kept finding whose check this call measured is dropped, the call's own findings standing for it: when the drop is gone a stale finding of a check measured again and passing stays in the round (fix-measured-verdicts-C2-1)"
+ },
+ {
+  "id": "B3",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+  "old": "            if not check and not left:\n                continue",
+  "new": "            if not check:\n                continue",
+  "tests": [
+   "tests/unit/test_co_final_product_516_round.py::test_a_merged_round_stands_under_the_cut_of_eight"
+  ],
+  "runner": "pytest",
+  "why": "a stored entry that carries no check is kept whole while a failed check went unmeasured, the safe side: when the keep is gone the entries written before the round lose their findings to the first --only call (fix-measured-verdicts-C2-1)"
+ },
+ {
+  "id": "B4",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+  "old": "                check_of=turned,",
+  "new": "                check_of={},",
+  "tests": [
+   "tests/unit/test_co_final_product_516_round.py::test_a_failed_check_measured_again_and_passing_leaves_no_stale_key"
+  ],
+  "runner": "pytest",
+  "why": "the writer is handed the map of a finding's check: emptied, a stored finding carries no check and a check measured again and passing leaves its stale finding in the round as a guest with no check (co-final-product-516-r2)"
+ },
+ {
+  "id": "B5",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+  "old": "                one[\"check\"] = check",
+  "new": "                pass",
+  "tests": [
+   "tests/unit/test_co_final_product_516_round.py::test_a_failed_check_measured_again_and_passing_leaves_no_stale_key"
+  ],
+  "runner": "pytest",
+  "why": "the stored finding keeps its check past the cut, the tie's one home: when the keeping is gone the cut strips the check and the next merge reads the finding as one that carries none (co-final-product-516-r2)"
+ },
+ {
+  "id": "B6",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+  "old": "        left = [one for one in failed if one not in set(measured or ())]",
+  "new": "        left = list(failed)",
+  "tests": [
+   "tests/unit/test_co_final_product_516_round.py::test_two_records_at_one_head_keep_only_the_measured_check_s_new_key"
+  ],
+  "runner": "pytest",
+  "why": "every failed check taken as left unmeasured: a check measured again and still failed keeps its stale key beside the new one (co-final-product-516-r2)"
+ },
+ {
+  "id": "B7",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+  "old": "            if not check and not left:\n                continue",
+  "new": "            if not check and False:\n                continue",
+  "tests": [
+   "tests/unit/test_co_final_product_516_round.py::test_a_legacy_entry_s_findings_leave_when_every_failed_check_is_measured"
+  ],
+  "runner": "pytest",
+  "why": "a finding with no check is always kept: the findings of an entry stored before the round outlive a call that measured every failed check (co-final-product-516-r2)"
+ },
+ {
+  "id": "B8",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+  "old": "        ordered = own + [one for i, one in enumerate(kept) if i in chosen]",
+  "new": "        ordered = call + kept",
+  "tests": [
+   "tests/unit/test_co_final_product_516_round.py::test_the_stop_s_cell_keeps_the_failed_check_s_finding"
+  ],
+  "runner": "pytest",
+  "why": "the held places taken out, the plain call-first cut back as it stands without the cure: nine findings of one check fill the eight places and the kept finding of another failed check is cut away (co-final-product-516-r2)"
+ },
+ {
+  "id": "B9",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+  "old": "        own = call[:ROUND_FINDINGS - len(held)]",
+  "new": "        own = call[:ROUND_FINDINGS - len(held) + 1]",
+  "tests": [
+   "tests/unit/test_co_final_product_516_round.py::test_four_failed_checks_keep_a_place_beside_nine_of_this_call"
+  ],
+  "runner": "pytest",
+  "why": "one held place too few: a held finding of a failed, unmeasured check leaves the round and this call's next finding stands in its place (co-final-product-516-r3)"
+ },
+ {
+  "id": "B10",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+  "old": "            if not str(one.get(\"check\", \"\")):\n                held.add(i)\n                break",
+  "new": "            if False:\n                held.add(i)\n                break",
+  "tests": [
+   "tests/unit/test_co_final_product_516_round.py::test_an_entry_stored_before_the_round_keeps_its_finding"
+  ],
+  "runner": "pytest",
+  "why": "the place of the kept findings that carry no check taken together is out: nine findings of one call cut the earlier entry's finding away (co-final-product-516-r2)"
+ },
+ {
+  "id": "B11",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py",
+  "old": "        stored = list(round_entry.get(\"findings\") or [])\n        if not stored:",
+  "new": "        stored = list(round_entry.get(\"findings\") or [])\n        if False:",
+  "tests": [
+   "tests/unit/test_co_final_product_516_round.py::test_a_second_run_at_the_same_head_writes_its_own_entry",
+   "tests/unit/test_co_final_product_516_round.py::test_a_whole_call_s_cut_away_check_reads_failed_not_converged"
+  ],
+  "runner": "pytest",
+  "why": "the backstop taken out: a round that stands failed storing no finding is read as converged and clean again, and the verdict never answers it not ok (co-final-product-516-r2, way (b))"
+ },
+ {
+  "id": "B12",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+  "old": "        ordered = own + [one for i, one in enumerate(kept) if i in chosen]",
+  "new": "        ordered = own + [one for i, one in enumerate(kept) if i in held] \\\n            + [one for i, one in enumerate(kept) if i not in held]",
+  "tests": [
+   "tests/unit/test_co_final_product_516_round.py::test_the_kept_findings_stand_in_their_stored_order",
+   "tests/unit/test_co_final_product_516_round.py::test_a_merged_round_stands_under_the_cut_of_eight"
+  ],
+  "runner": "pytest",
+  "why": "the held-first order back: a stored round is reordered where nothing is cut, the held ones first and the others behind them (co-final-product-516-r3)"
+ }
+]

@@ -19,7 +19,7 @@ import pytest
 
 from tests.unit import story_ready
 from tests.unit.test_verdicts import _ready as verdict_project
-from tests.unit.test_verdicts import _review_data
+from tests.unit.test_verdicts import FINDING, _review_data
 from vsdd.state import story_unit, verdicts
 from vsdd.state.cycles import closure_update
 from vsdd.state import handcommits as HC
@@ -277,7 +277,8 @@ def test_failed_round_adds_nothing(tmp_path):
     result = verdicts.rebuild(records, subject="W-01", cap=3, waived=[],
                               acs=[], changed=lambda a, b: None,
                               rounds=[{"run": "r1", "round": 1, "passed": False,
-                                       "sha": head}],
+                                       "sha": head,
+                                       "findings": [dict(FINDING)]}],
                               perimeter="wave", hand=lambda h: (items, ""))
     assert result["verdict"]["coverage_missing"] == []
     assert not [line for line in result["problems"] if "no hand items" in line]

@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-516-r3-C1-1",
+  "origin": "co-final-product-516-r3, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+  "problem": "Caused by this pass's fix for co-final-product-516-r2-C1-3 part (2), which followed the ruling's words. The fix adds the module constant `ROUND_FINDINGS = 8` beside ::_cut_findings. Its comment says it is 'its one home (P7)'. But the same P7 count already has a public home under the same name: next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py line 64 `ROUND_FINDINGS = 8` ('Findings stored in a failed round (P7)'), exported in gate_wave.__all__ and read by tests/unit/test_gate_wave_job.py. gate_release.py already imports from .gate_wave at module level (hand_of, hand_stamp; and trim_rounds and kept_repro inside functions). So the tree now has two definitions of one name for one rule. They agree today. It is not a stop under (6) of the ruling: the base already typed the figure twice (gate_wave's constant and gate_release's `count: int = 8`), and within gate_release.py eight is typed once. Nothing a person meets moves.",
+  "proposed_resolution": "In gate_release.py, take the count from its existing home with `from .gate_wave import ROUND_FINDINGS` (beside the module-level import of hand_of and hand_stamp) and drop the module's own `ROUND_FINDINGS = 8`. ::_cut_findings keeps `count: int = ROUND_FINDINGS` and the merge keeps reading the name. Reword the comment so that it names gate_wave.ROUND_FINDINGS as P7's one home. If the release cut is meant to be a count of its own, give it a name of its own and say why in the comment, in place of 'its one home'. Test: tests/unit/test_co_final_product_516_round.py asserts `gr.ROUND_FINDINGS is gate_wave.ROUND_FINDINGS`. Break row: gate_wave.py `ROUND_FINDINGS = 8` -> `ROUND_FINDINGS = 9`, which turns ::test_nine_findings_are_cut_to_eight red.",
+  "packages": ["G6b"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-516-r3-C1-2",
+  "origin": "co-final-product-516-r3, confirmation",
+  "severity": "minor",
+  "where": "rewrite/findings/outcomes/co-final-product-516-r3.json",
+  "problem": "The pass's own record misstates a measure. Its entry for co-final-product-516-r2-C1-1 says the breaks tool 'reads next/tests/unit/hand_commits_breaks.json whole as 11 held, 0 not held, 0 control failed', and its `where` field says the same. The fixer's account says '11 held, 0 not held'. The table holds 130 rows. 11 of them name gates/gate_release.py (4) or state/verdicts.py (7). Run whole by this confirmer (run_breaks.py co-final-product-516 <worktree>/next/tests/unit/hand_commits_breaks.json --timeout 1800), it reads {\"breaks\": 130, \"held\": 130, \"not_held\": 0, \"control_failed\": 0}, hc3-no-round-guard held. The outcome itself is true (the landed row proves again, red by `assert ['hand:aaaaaaaaaaaa'] == []`). Only the figure, and the word 'whole' attached to it, are wrong.",
+  "proposed_resolution": "At landing, the orchestrating session restates the figure in the C1-1 entry of rewrite/findings/outcomes/co-final-product-516-r3.json, in what_was_done and where: 'reads next/tests/unit/hand_commits_breaks.json whole as 130 held, 0 not held, 0 control failed (11 of them the rows on gates/gate_release.py and state/verdicts.py, hc3-no-round-guard among them)'. Or it says that the 11 rows on the two files were run by id. No code or test changes.",
+  "packages": ["G6b"],
+  "on_slice_path": false
+ }
+]

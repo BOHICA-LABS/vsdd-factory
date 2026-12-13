@@ -955,11 +955,18 @@ def _measured_review(classified, row, score_keys, pass_key, round_entry, winners
         # R7, and the wave script's own review step (`if (!g.passed) return
         # { ok: true, head: g.sha, findings: g.findings, ... }`): a failed
         # round gives the pass the round's findings and head, so the replay
-        # judges them — its own reviewer records are skipped below.
+        # judges them — its own reviewer records are skipped below. A failed
+        # round that stores no finding answers not ok (the backstop of
+        # co-final-product-516-r2): the verdict never reads converged over a
+        # round that stands failed — the gate is run whole again, which
+        # measures the failed check and stores its findings.
+        stored = list(round_entry.get("findings") or [])
+        if not stored:
+            return {"ok": False}
         return {
             "ok": True,
             "head": sha,
-            "findings": list(round_entry.get("findings") or []),
+            "findings": stored,
             "claim_checks": [],
             "coverage_missing": [],
         }

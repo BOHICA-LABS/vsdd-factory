@@ -894,6 +894,9 @@ def _finish(root, cycle, route, run, head, base, output, selected, only,
     if not isinstance(output, dict) or not output.get("ok") \
             or "metrics" not in output:
         return output
+    check_of = output.pop("_check_of", None)  # the private map, stripped
+    if not isinstance(check_of, dict):
+        check_of = {}
     from ..state.store import StoreBusy, StoreCorrupt, StoreRefused
 
     subject = part or cycle
@@ -920,12 +923,19 @@ def _finish(root, cycle, route, run, head, base, output, selected, only,
         failed_required = [one for one in st.get("checks", {})
                            if st["checks"][one] == "failed"]
         if st.get("ok") and (failed_required or st.get("complete")):
+            # the gate's own table of rows turns the row a finding was raised
+            # by into its design check, the name ``failed`` carries
+            turned = {str(key): _ROW_CHECKS.get(str(value), str(value))
+                      for key, value in check_of.items()}
             record_round(
                 root, cycle, run, head,
                 state="done" if st.get("complete") else "failed",
                 failed=failed_required, needs=needs, batches=len(batches),
                 holdout=holdout, findings=list(output.get("findings") or []),
-                proven=list(st.get("proven", [])))
+                proven=list(st.get("proven", [])),
+                check_of=turned,
+                measured=[str(one) for one in
+                          (output.get("metrics") or {}).get("measured") or []])
     except (_RotationBroken, StoreRefused, StoreBusy, StoreCorrupt) as exc:
         return _not_attempted(cycle, f"the round could not be recorded: {exc}", sha=head)
     return output
@@ -1205,7 +1215,7 @@ def _measured(ctx) -> dict:
     else:
         passed = passed_complete
         subject = subject_record
-    return result(
+    out = result(
         subject,
         ok=True,
         passed=passed,
@@ -1232,6 +1242,13 @@ def _measured(ctx) -> dict:
             "proven": len(st.get("proven") or []),
         },
     )
+    # private (D7, C1-5), the wave gate's own carry: which check raised each
+    # finding. The round's merge reads it (:func:`_finish`); it never prints
+    # — watched by the `_check_of` assertions of ::_gate and ::_whole in
+    # tests/unit/test_co_final_product_516_round.py, which every cell of
+    # that file passes through.
+    out["_check_of"] = dict(check_of)
+    return out
 
 
 def _outcome_words(record: dict, selected: tuple) -> dict:
@@ -1713,14 +1730,32 @@ def review_rounds(project, subject: str, cycle: str = "") -> list:
 
 def record_round(root, cycle: str, run: str, head: str, *, state: str, failed: list,
                  needs: dict, batches: int, holdout: dict, findings: list,
-                 proven: list) -> int:
+                 proven: list, check_of: dict | None = None,
+                 measured: list | None = None) -> int:
     """One ``closure_update`` a measurement (Q1): an entry of this ``run``
-    with this ``sha`` is replaced under its number; else the key is one more
-    and ``round`` one more than the run's entries; another run's entry is
-    never rewritten. Past rounds shrink, oldest first, so the record stays
-    under the closure cap (P7). The write carries ``proven`` in the round's
-    own entry; it freezes nothing (plan 1.3 leaves the closure's ``proven``
-    to survey-build) — the closure's frozen key is never written here.
+    with this ``sha`` is merged under its number, its findings kept check by
+    check (fix-measured-verdicts-C2-1); else the key is one more and
+    ``round`` one more than the run's entries; another run's entry is never
+    rewritten. Past rounds shrink, oldest first, so the record stays under
+    the closure cap (P7). The write carries ``proven`` in the round's own
+    entry; it freezes nothing (plan 1.3 leaves the closure's ``proven`` to
+    survey-build) — the closure's frozen key is never written here.
+
+    The merge (fix-measured-verdicts-C2-1): the entry of the same run and
+    sha keeps each stored finding whose check stands failed and was not
+    measured by this call, so no later ``--only`` call at the same head
+    empties a failed round of a check it did not measure; the findings of
+    the checks this call measured are this call's own. The result is
+    deduplicated by key, this call's findings first, and cut as today. One
+    place of the cut is held for each failed, unmeasured check that has a
+    kept finding, and one for the kept findings that carry no check taken
+    together (co-final-product-516-r2): nine findings of one check cannot
+    cut the kept finding of another failed check away. The check of a
+    finding is carried, never parsed from its key: ``check_of`` is the
+    worker's own map, and the stored finding keeps its ``check`` so the next
+    call can merge again. An entry stored before the round carries no
+    check; it is kept whole while a failed check went unmeasured — the safe
+    side, no finding lost.
 
     The entry is stamped with the closure's own loop when that is not the
     first (ORCH-1364): the round belongs to the verification the survey
@@ -1737,6 +1772,66 @@ def record_round(root, cycle: str, run: str, head: str, *, state: str, failed: l
     def _size(record: dict) -> int:
         return len(json.dumps(record, indent=2, ensure_ascii=False).encode("utf-8")) + 1
 
+    def _merged(previous) -> tuple[list, dict]:
+        """The call's findings beside the stored ones this call did not
+        measure (the docstring's merge), and the check of each finding. One
+        place of the cut is held for each failed, unmeasured check that has
+        a kept finding, and one for the kept findings that carry no check
+        taken together (co-final-product-516-r2): nine findings of this call
+        cannot cut the kept finding of another failed check away."""
+        left = [one for one in failed if one not in set(measured or ())]
+        call = []
+        for one in findings:
+            if not isinstance(one, dict):
+                continue
+            made = dict(one)
+            check = str((check_of or {}).get(str(one.get("key", "")), ""))
+            if check:
+                made["check"] = check
+            call.append(made)
+        kept = []
+        seen = {str(one.get("key", "")) for one in call}
+        for one in (previous.get("findings") or []) \
+                if isinstance(previous, dict) else []:
+            if not isinstance(one, dict):
+                continue
+            check = str(one.get("check", ""))
+            if check and check not in left:
+                continue
+            if not check and not left:
+                continue
+            if str(one.get("key", "")) in seen:
+                continue
+            seen.add(str(one.get("key", "")))
+            kept.append(one)
+        # The held places: the first kept finding of each failed, unmeasured
+        # check, gathered in the order `failed` names the checks, and the
+        # first kept finding that carries no check. Behind this call's
+        # findings the kept findings stand in their stored order
+        # (co-final-product-516-r3): the held ones among them, the others as
+        # far as places are left, and no held finding moved in front of a
+        # kept finding that stood before it. The count comes from the cut's
+        # one home, ::_cut_findings — no second figure stands here.
+        held: set = set()
+        for check in left:
+            for i, one in enumerate(kept):
+                if str(one.get("check", "")) == check:
+                    held.add(i)
+                    break
+        for i, one in enumerate(kept):
+            if not str(one.get("check", "")):
+                held.add(i)
+                break
+        own = call[:ROUND_FINDINGS - len(held)]
+        chosen = set(held)
+        for i, one in enumerate(kept):
+            if len(chosen) >= ROUND_FINDINGS - len(own):
+                break
+            chosen.add(i)
+        ordered = own + [one for i, one in enumerate(kept) if i in chosen]
+        return ordered, {str(one.get("key", "")): str(one.get("check", ""))
+                         for one in ordered if one.get("check")}
+
     def mutate(record: dict) -> None:
         stages = record.setdefault("stages", {})
         numbers = sorted(
@@ -1748,16 +1843,24 @@ def record_round(root, cycle: str, run: str, head: str, *, state: str, failed: l
             if isinstance(entry, dict) and entry.get("run") == run
         ]
         round_number = len(run_entries) + 1
+        previous = None
         for key, entry in stages.items():
             if (isinstance(entry, dict) and entry.get("run") == run
                     and entry.get("sha") == head):
                 number = int(key[len("gate-r"):])
                 round_number = int(entry.get("round", round_number))
+                previous = entry
                 break
         try:
             loop = int(record.get("loop", 1) or 1)
         except (TypeError, ValueError):
             loop = 1
+        merged, checks_of = _merged(previous)
+        cut = _cut_findings(merged)
+        for one in cut:  # the stored finding keeps its check, the tie's one home
+            check = checks_of.get(str(one.get("key", "")), "")
+            if check:
+                one["check"] = check
         entry = {
             "state": state,
             "sha": head,
@@ -1769,7 +1872,7 @@ def record_round(root, cycle: str, run: str, head: str, *, state: str, failed: l
             "batches": int(batches),
             "holdout": {"seed": str(holdout.get("seed", "")),
                         "contracts": dict(holdout.get("contracts") or {})},
-            "findings": _cut_findings(findings),
+            "findings": cut,
             "proven": list(proven),
         }
         if loop != 1:
@@ -1783,7 +1886,13 @@ def record_round(root, cycle: str, run: str, head: str, *, state: str, failed: l
     return _round_of(root, cycle, run, head)
 
 
-def _cut_findings(findings: list, count: int = 8) -> list:
+#: The cut of a stored round: the count of findings the cut keeps, its one
+#: home (P7); the merge of ::record_round reads the same name — no second
+#: figure stands in this file for it.
+ROUND_FINDINGS = 8
+
+
+def _cut_findings(findings: list, count: int = ROUND_FINDINGS) -> list:
     """P7's cut of a stored finding: key, severity, category, scope, owner,
     location path and 80 characters of title; and, that the verdict's judge
     rates a stored finding as the gate raised it, what the judge reads — the
