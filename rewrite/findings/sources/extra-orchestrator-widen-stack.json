@@ -33652,5 +33652,41 @@
   "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py::_picked_blocked_record (the pick by the step's name or the first blocked record) with next/plugins/vsdd-factory/py/vsdd/state/steps.py::final_records (one record a step name, the newest file time; the records in the order of their file times) and next/plugins/vsdd-factory/py/vsdd/state/story_unit.py (the hand-over, which makes the pick again at every later survey)",
   "problem": "PLAYED BY THE LOOK, TWICE OF TWICE ON THE UNIT'S MARK; ON THE BASE NOBODY IS HANDED THE NOTE IN THAT WORLD: A NOTE TYPED AT A WAVE'S STUCK DECISION CAN BE HANDED TO A STORY THE PACKET DID NOT NAME, WITH NO FAULT AND NO UNREADABLE RECORD. The packet makes its pick once, when the decision opens; the hand-over makes it again at every later survey, from the run's final records, which hold one record for a step's name, the newest by its file's time. Where one wave run holds two stories blocked at a step of the same name, the packet names the later one's step. If the earlier story's record file is written again after the opening, even with its own unchanged bytes, the next survey hands the note to that earlier story and the named story gets nothing. In the look's control, with nothing written again, the named story holds the note. BY READING ALONE, the same in the order of an unreadable record that reads again: a repair that rewrites the file hands the note to the repaired record's story where another story's record of the same step name was the one the packet would have named. ALSO HELD BY THE LOOK'S TEN PLAYS: the third order of the unit's named limit is narrower than its record words it: a story's step record that cannot be read before the opener's checkpoint stops the checkpoint itself, which answers that it could not finish and names the file, and opens no decision; the order arises only where a record turns unreadable between two steps of one checkpoint. It is the class of ORCH-2684: two readings at two times; what has not been read is which ordinary command, if any, writes a blocked story's final record again while the wave's decision stands open.",
   "proposed_resolution": "A round of its own behind the stacking of co-final-product-511, a measure first: which commands of ordinary use write a final step record again while a wave's decision is open; what the decision's detail carries of the record it was opened for; whether a pick by the detail's own words among all the run's blocked records of that step, with no pick where none or more than one fits, hands no story the packet did not name in the unit's kept worlds; then a row before anything is built. The cure by a recorded field stays the owner's word (the director's term (3) on USER row 253)."
+ },
+ {
+  "id": "ORCH-2732",
+  "origin": "the preparation of the ruled pass of co-final-product-519 by a fresh agent on 2026-12-13 (U/.orch/co-final-product-519-join/r2/README-r2.txt; the evidence: U/.check/co-final-product-519-r2-prep/)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "H3"
+  ],
+  "where": "rewrite/spec/rules/write-scopes.md (line 124), rewrite/spec/topics/information-walls.md (## Limits), rewrite/spec/topics/risks-hooks.md",
+  "problem": "TRUE ONLY ONCE co-final-product-519 IS STACKED WITH WAY (a) OF fix-create-own-file-C1-7: the pages do not say against which root a walled row's readable shell write is classed behind a .git entry, nor, as a limit, what the anchor does not cover (the plant itself; a hub member's tree; a submodule, unmeasured).",
+  "proposed_resolution": "A spec call words the sentences on the pass's sealed commit, the limits on the hooks' risks page with a pointer; H65 of the session's list gains what a plant no longer buys. The rider form: rider-orch-NNN3-the-pages-say-what-the-planted-anchor-reads-and-what-it-does-not-cover.txt in the same folder."
+ },
+ {
+  "id": "ORCH-2733",
+  "origin": "the preparation of the ruled pass of co-final-product-519 by a fresh agent on 2026-12-13 (U/.orch/co-final-product-519-join/r2/README-r2.txt; the evidence: U/.check/co-final-product-519-r2-prep/)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "H3"
+  ],
+  "where": "the round co-final-product-519 (R/rewrite/plans/widen/launch/co-final-product-519.json, its notes and its two entries; the saved result R/rewrite/findings/results/co-final-product-519.json)",
+  "problem": "THE RUN'S PROCESS, A SECOND TIME IN TWO DAYS (after co-final-product-503): THE FIXER OF A PASS ORDERED AS THE MEASURE ALONE BUILT. It made the measure and then wrote 175 lines of the write rule, a test file and a table, recorded both entries as fixed and took a mark; the confirmer returned the stop. Both builds were new refusals of the write walls, which no seat rules. What the fixer was handed: each entry's `proposed_fix` in the launch file is 18,485 and 18,063 characters that hold the cure's own words (the sweep's proposals (P1) and (P2) with their reasons) beside the order to measure; the round's `about` is the standing text of a close-out round (`2 entries, two passes at most ... the files given to you`) and names neither the measure nor that nothing is written. The seats' commands were not counted from the transcripts by the preparing agent.",
+  "proposed_resolution": "For a pass ordered as the measure alone: the entry's proposed_fix opens with the order and holds no cure's wording a fixer can build from (the proposals ride in the notes as what the session will rule on, marked as not to be built); the round's `about` says in its first sentence that the pass writes no line of the product, of a test or of a table; the fixer's first check is a `git status --short` that names record files alone before its mark. The orchestrating session's to word."
+ },
+ {
+  "id": "ORCH-2734",
+  "origin": "the preparation of the ruled pass of co-final-product-519 by a fresh agent on 2026-12-13 (U/.orch/co-final-product-519-join/r2/README-r2.txt; the evidence: U/.check/co-final-product-519-r2-prep/)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "H3"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules (the rules bash-destructive and secrets, as the registry names them), on the base b2928800841f27dabea6d6e735ccf6e76f81c3a8",
+  "problem": "NOT THIS UNIT'S, MET BY ITS MEASURE: ON THE BASE TWO OTHER RULES ALREADY WALK THE DIRECTORY A SHELL CALL NAMES, WITH NO BOUND THAT 2,000 FILES MEET. Each rule of the registry alone, the confirmer's cost cells in the landed toolchain world, in process: `rm -rf mine` costs bash-destructive 67 ms over 500 files and 202 ms over 2,000 (about 0.1 ms a file); `mv tally tally2` costs secrets 40 ms over 500 and 141 ms over 2,000 (about 0.07 ms a file); every other rule stays flat. By a straight line the runner's own deadline of 4 s for a PreToolUse call is reached near 40,000 files, where the gate blocks every such call with the deadline's words: not played at that size. A dependency folder of a real project holds that many. U/.check/co-final-product-519-r2-prep/out/m4-which-rules-walk-a-directory-on-the-base.txt.",
+  "proposed_resolution": "A measure first (which function of each rule walks, what it needs of the walk, and the cost at 10,000 and 40,000 files in a landed world, in process), then a bound on each walk with the answer over it ruled by the orchestrating session: a refusal by the deadline is a refusal with the wrong words."
  }
 ]

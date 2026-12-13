@@ -11878,3 +11878,22 @@ co-final-product-528  hunk next/tests/unit/co_final_product_506_breaks.json
 
 # co-final-product-511, added by the orchestrating session on 2026-12-13 for the repair of the one red of its join's whole suite: the landed lint's list of reasoned broad handlers names the function the round moved the handler out of.
 co-final-product-511  hunk next/tests/unit/test_survey_plan_lint.py
+
+# The round co-final-spec-52 (2026-12-13; a last round of the close-out, cut from the stack's top): sentences of rewrite/spec that say what 1.0 is: the read walls' named limits, the latency bound said once, and what the riders of this hour give; no product line and no test.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-spec-52  own  rewrite/findings/outcomes/co-final-spec-52*.json
+co-final-spec-52  own  rewrite/spec/topics/relative-write-clause.md
+co-final-spec-52  own  rewrite/spec/registry.d/relative-write-clause.toml
+co-final-spec-52  hunk rewrite/spec/commands/feature-route.md
+co-final-spec-52  hunk rewrite/spec/config/delivery.md
+co-final-spec-52  hunk rewrite/spec/commands/story-deliver.md
+co-final-spec-52  hunk rewrite/spec/workflows/story.md
+co-final-spec-52  hunk rewrite/spec/topics/project-configuration.md
+co-final-spec-52  hunk rewrite/spec/topics/risks-hooks.md
+co-final-spec-52  hunk rewrite/spec/topics/information-walls.md
+co-final-spec-52  hunk rewrite/spec/rules/write-scopes.md
+co-final-spec-52  hunk rewrite/spec/commands/status.md
+co-final-spec-52  hunk rewrite/spec/tables/preconditions.toml
+co-final-spec-52  hunk rewrite/spec/rules/auto-allow.md
+co-final-spec-52  hunk rewrite/spec/commands/spike-close.md
+co-final-spec-52  hunk rewrite/spec/commands/gate-red.md
