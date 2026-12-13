@@ -247,6 +247,15 @@ export const SCENARIOS = {
   unknownLimit: { limits: { bogus_limit: 7 } },
   // A runner that throws: failed, closed, the error in the summary (5.1).
   throwingRunner: { finding: () => { throw new Error('exploded') } },
+  // A throw inside the finding's close (the first clerk answer is one the schema refuses):
+  // failed, closed failed with --outcome failed, the error in the summary
+  // (wf-spike-discover-r3-C1-1).
+  throwingClose: {
+    close: [
+      { ok: 'not a boolean' },
+      { ok: true, error: '', status: 'failed', progress: false, decisions: [], next: { kind: '' } },
+    ],
+  },
   // The close silent twice: no ok, no status and no error either time. The status is
   // unchanged, the summary gains the sentence.
   closeSilentTwice: { close: [{}, {}] },

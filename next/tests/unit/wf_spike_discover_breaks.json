@@ -661,5 +661,16 @@
     ],
     "runner": "node",
     "why": "di::score_range feeds a 0.5 that the later score > 0 check does not refuse and holds the idea unregistered and named; the low bound dropped registers it and fails the test (WR-wf-spike-discover-C2-2)."
+  },
+  {
+    "id": "B62-close-throw-unawaited",
+    "file": "next/plugins/vsdd-factory/workflows/spike.js",
+    "old": "  return await closeRun(out.status, true)",
+    "new": "  return closeRun(out.status, true)",
+    "tests": [
+      "tests/workflows/spike.test.mjs"
+    ],
+    "runner": "node",
+    "why": "sp::close_throws holds a throw inside the finding's close inside the one catch: the await dropped, the script rejects after one close call and the run is not closed failed (wf-spike-discover-r3-C1-1)."
   }
 ]

@@ -4842,7 +4842,7 @@ try {
 
   // --------------------------------------------------------- the close (3.1, D2)
 
-  return closeRun(out.status, true)
+  return await closeRun(out.status, true)
 } catch (e) {
   return await end('failed', 'The script stopped on an error: ' + String(e && e.message || e).slice(0, 300))
 }

@@ -252,6 +252,25 @@ test('sp::throws: a thrown runner is caught, closed failed, its error named', as
   assert.match(clerkCommands(r, 'close')[0], /--outcome failed/)
 })
 
+test('sp::close_throws: a throw inside the finding\'s close is caught, closed failed (C1-1)', async () => {
+  // The close's first clerk answer is one the schema refuses, so agent() throws inside
+  // closeRun(). Awaited, the throw falls to the one catch: the run is closed failed, a
+  // second close carries --outcome failed, and the summary names the error. Without the
+  // await (B62-close-throw-unawaited) the script rejects after one close call and the run
+  // is not closed failed.
+  const r = await runSpikeWorkflow(SCENARIOS.throwingClose)
+  assert.equal(r.error, null, String(r.error))
+  assert.equal(r.result.status, 'failed')
+  assert.ok(
+    String(r.result.summary).startsWith('The script stopped on an error:'),
+    r.result.summary,
+  )
+  assert.ok(r.result.summary.includes('close.ok: expected a boolean'), r.result.summary)
+  const closes = clerkCommands(r, 'close')
+  assert.equal(closes.length, 2)
+  assert.match(closes[1], /--outcome failed/)
+})
+
 // ---------------------------------------------------------------- R2 and 5.1
 
 test('sp::refused_survey: one clerk call, the reason and the survey next passed on', async () => {
