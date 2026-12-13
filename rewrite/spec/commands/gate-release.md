@@ -136,10 +136,12 @@ and the release frame's close keep refusing until the story is out of the cycle:
 standard cycle a typed descope settles the decision and the next verification's first step
 takes the story out; on a fast route the story's own run takes a descoped story out; on
 a hotfix kind neither the story's own run (refused at its usage) nor the verify survey
-(refused at its first row) takes the story out — the cycle's own close refuses too: typed
-with no version it names the released version, and typed with one it is refused while no
-release decision is stored approved, and its line between the person's descope and the next
-feature survey names the feature survey with the change request; where the frame's decision
+(refused at its first row) takes the story out — while no spec or brief decision of the
+cycle is settled drop the cycle's own close refuses too: typed with no version it names
+the released version, and typed with one it is refused while no release decision is stored
+approved, and its line between the person's descope and the next feature survey names the
+feature survey with the change request (where one is settled drop, the close closes, with
+the version typed or with none); where the frame's decision
 `blocked.feature` stands, or at the frame's own gap
 `spec-gap.feature`, the person's descope (`vsdd decide <that id> descope`) with the next
 feature survey, on the routes `trivial`, `bugfix` and `hotfix` or where no route was ever written,

@@ -43,9 +43,9 @@ exit 1. A run whose record names a `repository`: M3, `gate integration measures 
 object, 0; the suite's exit status holds: `true, true, 0`; else one finding (`integration`, owner
 `devops`, `repro` the command) and `test_output`, the path of the log. The suite is one, run over
 the members' trees at the parent, and its failure names no member — unlike the joined answers of
-`gate release` and `gate ingest`, which hold `metrics.repos` — so the finding grounds no fix story
-and no review unit in a member's tree, and placing the fix from the log is a person's work: a named
-limit of 1.0.
+`gate release` and `gate ingest`, which name the member before every failure line (the joined
+ingest answer in `metrics.repos` too) — so the finding grounds no fix story and no review unit in
+a member's tree, and placing the fix from the log is a person's work: a named limit of 1.0.
 
 ## What the tests hold
 

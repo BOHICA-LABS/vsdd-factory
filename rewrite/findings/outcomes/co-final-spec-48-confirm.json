@@ -1,0 +1,8 @@
+[
+  {
+    "id": "ORCH-2580",
+    "outcome": "not-fixed",
+    "what_was_done": "Part (2) of the finding is made: the clause on the close typed with a version now carries the dropped row ('refused while no release decision is stored approved and no spec or brief decision of the cycle is settled drop'), the same words on both pages, true by cmd_cycle.py::_run line 117 with ::_closable/::_dropped_row and cycles.py::cycle_dropped lines 407-413. Part (1) is not made: in the same dropped state both pages still say, with no condition, 'the cycle's own close refuses too: typed with no version it names the released version' (gate-release.md lines 139-140; verify-fix-rounds.md lines 87-88), while cmd_cycle.py::_run line 92 skips the version remedy (and the survey line) wherever cycle_dropped answers true, and the close then closes. Played by the confirmer in a scratch export of the mark through the real dispatcher (world (T) of test_co_final_product_501_round.py::_t16_world, kind hotfix, release decision none, spec decision opened and settled drop by T5's own lines): before the drop 'vsdd cycle close --cycle hotfix-1 --json' answers exit 2 with the version remedy and '--version 1.0.0' answers exit 1 refused; after the drop the close with no version answers exit 0, state closed, version '' (no refusal, no remedy named) and the close with '--version 1.0.0' answers exit 0, state closed, version 1.0.0. The fixer's own account measured the same and still left the first clause unconditioned. Off the path of ordinary use.",
+    "where": "rewrite/spec/commands/gate-release.md lines 139-143 and rewrite/spec/topics/verify-fix-rounds.md lines 87-91"
+  }
+]

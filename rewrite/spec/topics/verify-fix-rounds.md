@@ -84,11 +84,13 @@ holds one of the routes the feature survey acts on — `trivial`, `bugfix` or `h
 routes on which the survey builds the story's unit and reads the frame's descope; on any
 other route, and where the record writes no route, the refusal says instead `the hotfix
 cycle is not built yet, and no step of it takes the story out; the story stands where it
-is`. On a hotfix kind the cycle's own close
-refuses too: typed with no version it names the released version, and typed with one it is
-refused while no release decision is stored approved, and the close's line between the
-person's descope and the next feature survey names the feature survey with the change
-request. On a hotfix kind neither the story's own run
+is`. On a hotfix kind, while no spec or brief decision of the cycle is settled drop, the
+cycle's own close refuses too: typed with no version it names the released version, and
+typed with one it is refused while no release decision is stored approved, and the close's
+line between the person's descope and the next feature survey names the feature survey with
+the change request; where one is settled drop, the close closes, with the version typed or
+with none. On a hotfix kind neither
+the story's own run
 (refused at its usage) nor the verify survey (refused at its first row) takes the story out;
 where the frame's decision `blocked.feature` stands, or at the frame's own gap
 `spec-gap.feature`, the person's descope (`vsdd decide <that id> descope`) with the next

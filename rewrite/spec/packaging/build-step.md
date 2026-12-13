@@ -20,7 +20,7 @@ inside the plugin, and `tools/gen_reference.py` generates the reference pages
 | The `TIER`, `ROLE`, `OVERRIDE` tables; `CLOSE_RESERVE` | `tests/lint/roster.toml`; `py/vsdd/config.py` | A marked block inside the prelude, so a workflow cannot use a model or an agent name the roster does not have; the only step off its agent's tier is one the roster lists. The close reserve is the configuration's one value, generated |
 | The `[reveals]` table of the walls | `py/vsdd/policy/walls.toml` | Hand-written, held to `py/vsdd/policy/artifacts.toml` by `tools/check.py` and the policy tests: rows no kind derives; units add policy rows by hand |
 | The agents' shared block | `workflow-lib/agent-shared.md` | A marked region of every agent file (the clerk's region is stamped from `workflow-lib/agent-shared-clerk.md`, and the spike-runner's is derived from `agent-shared.md`: the block less the first bullet of `When you cannot proceed`) |
-| The severity table | `workflow-lib/severity.md` | A marked region, under `## Severity`, of every reviewer file and of every agent file whose hand-written text carries the `## Severity` heading |
+| The severity table | `workflow-lib/severity.md` | A marked region, under `## Severity`, of every agent file whose hand-written text carries that heading; every rostered reviewer and every owner of a method that returns findings carries it ([[table:methods]], column `findings`) |
 | `hooks/hooks.json` | `py/vsdd/hooks/registry.py` | The checked-in file, so a rule cannot be registered and left unwired. Built by package B4b, after the rule registry exists |
 
 From the workflows the build generates the workflow manifest for the hook runner ([[packaging:workflow-manifest]]), and no step names:
