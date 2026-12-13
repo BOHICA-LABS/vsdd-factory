@@ -393,8 +393,17 @@ _STDIN_C_OPTION = re.compile(r"-[A-Za-z]*c[A-Za-z]*")
 _STDIN_HEREDOC_OP = re.compile(r"\d*<<-?")
 _STDIN_INFILE_OP = re.compile(r"\d*<")
 _STDIN_NUMBERED_OP = re.compile(r"0(?:<<<|<<-?|<)")
-_STDIN_EVAL_OF_READ = re.compile(r"\$\(\s*(cat(\s+-)?|<\s*/dev/stdin)\s*\)"
-                                 r"|`\s*cat\s*`")
+#: The words a `cat` or a `$(<` read may carry inside an `eval` for the
+#: substitution to read the standard input by its name: `-` and the names
+#: of the one table the `source` arm reads (``_STDIN_SOURCE_NAMES``); no
+#: second list of names is written.
+_STDIN_INPUT_NAME = "|".join(re.escape(name)
+                             for name in sorted(_STDIN_SOURCE_NAMES))
+
+_STDIN_EVAL_OF_READ = re.compile(
+    r"\$\(\s*cat(?:\s+(?:-|" + _STDIN_INPUT_NAME + r"))*\s*\)"
+    r"|\$\(\s*<\s*(?:" + _STDIN_INPUT_NAME + r")\s*\)"
+    r"|`\s*cat(?:\s+(?:-|" + _STDIN_INPUT_NAME + r"))*\s*`")
 
 
 def _stdin_bare(word: str) -> str:
@@ -494,15 +503,50 @@ def _stdin_shell_kinds(seg, shell_args) -> bool:
                for word in shell_args)
 
 
+def _stdin_fed_shell_holds_bare_inner(seg, named) -> bool:
+    """Whether the segment is a shell whose commands stand behind ``-c``
+    (the reader's own ``shell_command_string`` gives its string, so the
+    shell does not itself read its commands from its standard input), which
+    carries a feed of its own — a here-string, a here-document, a
+    redirected file or a pipe, by the same redirect operators and the same
+    joiner :func:`_stdin_shell_kinds` reads — and whose inner level is ONE
+    segment, that one a bare shell: a shell that reads its commands, with
+    no redirect and no pipe joiner of its own. The inner shell reads what
+    the outer shell is fed. The walk gives a segment no parent, so the arm
+    asks from the outer segment down; a bare inner shell asked alone
+    answers as today."""
+    if named is None or not seg.inner or len(seg.inner) != 1:
+        return False
+    _name, shell_args = named
+    if shell_command_string(shell_args) is None:
+        return False
+    ops = [redirect.op for redirect in seg.redirects]
+    fed = (any(op.endswith("<<<") for op in ops)
+           or any(_STDIN_HEREDOC_OP.fullmatch(op) for op in ops)
+           or any(_STDIN_INFILE_OP.fullmatch(op) for op in ops)
+           or seg.joiner == "|")
+    if not fed:
+        return False
+    inner = seg.inner[0]
+    inner_shell = _stdin_shell_of(inner)
+    if inner_shell is None or not _stdin_reads_commands(inner_shell[1]):
+        return False
+    return not inner.redirects and inner.joiner != "|"
+
+
 def _stdin_segment_refuses(seg) -> bool:
-    """Whether the segment is a shell fed its commands, or a ``source``, a
-    ``.`` or an ``eval`` of the standard input's own read."""
+    """Whether the segment is a shell fed its commands, a ``source``, a
+    ``.`` or an ``eval`` of the standard input's own read, or a fed shell
+    behind ``-c`` whose one inner segment is a bare shell."""
     named = _stdin_shell_of(seg)
     if named is not None and _stdin_shell_kinds(seg, named[1]):
         return True
+    if _stdin_fed_shell_holds_bare_inner(seg, named):
+        return True
     program = _stdin_bare(seg.program) if seg.program else ""
     if program in ("source", "."):
-        return bool(seg.args) and seg.args[0].strip("'\"") in _STDIN_SOURCE_NAMES
+        operands = seg.args[1:] if seg.args[:1] == ("--",) else seg.args
+        return bool(operands) and operands[0].strip("'\"") in _STDIN_SOURCE_NAMES
     if program == "eval":
         return bool(_STDIN_EVAL_OF_READ.search(" ".join(seg.args)))
     return False

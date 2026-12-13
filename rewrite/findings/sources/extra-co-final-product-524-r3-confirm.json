@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-524-r3-C1-1",
+    "origin": "co-final-product-524-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_524_round.py (the module docstring, the paragraph the third pass added)",
+    "problem": "Caused by the fix, words alone: the paragraph says the nine tests build their objects with every word of an object a word of a kept form this file holds, and that no text beyond the kept forms is judged. That holds for the objects of conditions 1 to 6. It does not hold for the two objects of the class c2's reaches (the backticked read of one standard-input name, and the read of the table's name that no kept form holds). Each of those carries one argument word that the test derives in process from the kept form's word and, for the third reach, from the rule's own table of names. Neither derived word stands in any kept form, and the rule's predicate judges both. The two tests' own docstrings describe this correctly ('derived in process'), and the ruling's (T1) and (W1) prescribe the derivation, so this is no stop. Only the module paragraph states it too broadly. No test and no answer of the rule depends on it.",
+    "proposed_resolution": "In next/tests/unit/test_co_final_product_524_round.py, rewrite the module docstring's third-pass paragraph in words alone: the objects of conditions 1 to 6 hold only words of the file's kept forms; each of the two objects of the class c2's reaches holds one argument word that is typed nowhere, derived in process from the kept form of the class c2 behind a pipe and, for the third reach, from the rule's own table of the standard input's names, and the rule's predicate judges it. No command is written and no other line moves. No test or break row goes with it, because a docstring sentence carries no behaviour.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  }
+]

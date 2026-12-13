@@ -1,0 +1,113 @@
+[
+  {
+    "id": "cfp524r2-stdin-dash-arm",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+    "old": "        operands = seg.args[1:] if seg.args[:1] == (\"--\",) else seg.args\n        return bool(operands) and operands[0].strip(\"'\\\"\") in _STDIN_SOURCE_NAMES",
+    "new": "        return bool(seg.args) and seg.args[0].strip(\"'\\\"\") in _STDIN_SOURCE_NAMES",
+    "tests": [
+      "tests/unit/test_co_final_product_524_round.py::test_the_source_or_dot_behind_dash_of_the_standard_input_is_refused"
+    ],
+    "why": "The class c1 (ORCH-1688): the running shell's own source or dot of the standard input written behind `--` is read by the operand behind the dash, judged as the rule reads the first operand. A reader that does not pass the one `--` reads the dash itself for the operand and passes every kept form of the class, and the class's test turns red."
+  },
+  {
+    "id": "cfp524r2-stdin-eval-pattern",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+    "old": "_STDIN_EVAL_OF_READ = re.compile(\n    r\"\\$\\(\\s*cat(?:\\s+(?:-|\" + _STDIN_INPUT_NAME + r\"))*\\s*\\)\"\n    r\"|\\$\\(\\s*<\\s*(?:\" + _STDIN_INPUT_NAME + r\")\\s*\\)\"\n    r\"|`\\s*cat(?:\\s+(?:-|\" + _STDIN_INPUT_NAME + r\"))*\\s*`\")",
+    "new": "_STDIN_EVAL_OF_READ = re.compile(r\"\\$\\(\\s*(cat(\\s+-)?|<\\s*/dev/stdin)\\s*\\)\"\n                                 r\"|`\\s*cat\\s*`\")",
+    "tests": [
+      "tests/unit/test_co_final_product_524_round.py::test_the_eval_of_a_substitution_that_reads_the_standard_input_is_refused",
+      "tests/unit/test_co_final_product_524_round.py::test_the_sibling_of_orch_2340_moves_with_the_eval_class"
+    ],
+    "why": "The class c2 (ORCH-1688): the rule's pattern for an eval of a substitution that reads the standard input by its name takes a cat whose operands all name the standard input and a `$(<` read of any name of the one table, the backtick cat alike. The pattern as the base has it knows only a bare cat, a cat of `-` and a read of /dev/stdin, so an eval of `$(cat /dev/stdin)` or of `$(</dev/fd/0)` passes, and the class's test turns red."
+  },
+  {
+    "id": "cfp524r2-stdin-inner-level",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+    "old": "    if _stdin_fed_shell_holds_bare_inner(seg, named):\n        return True",
+    "new": "    if False and _stdin_fed_shell_holds_bare_inner(seg, named):\n        return True",
+    "tests": [
+      "tests/unit/test_co_final_product_524_round.py::test_a_bare_shell_inside_a_fed_command_shell_is_refused"
+    ],
+    "why": "The class c3 (ORCH-1758): a shell whose commands stand behind -c, which carries a feed of its own and whose one inner segment is a bare shell, is refused from the outer segment down, on the reader's own fields. An arm that does not ask the inner level passes every kept form of the class, and the class's test turns red."
+  },
+  {
+    "id": "cfp524r3-outer-feed-check",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+    "old": "    if not fed:\n        return False\n    inner = seg.inner[0]\n",
+    "new": "    inner = seg.inner[0]\n",
+    "tests": [
+      "tests/unit/test_co_final_product_524_round.py::test_the_outer_shell_that_nothing_feeds_is_not_refused"
+    ],
+    "why": "Condition 1: the outer shell is fed. The arm of the fed -c shell refuses only an outer shell that carries a feed of its own, by the redirect operators and the joiner the kinds test reads: a here-string, a here-document, a redirected file or the pipe as its joiner. An outer shell that carries no feed of its own is fed nothing, so its inner shell reads no standard input of the outer's, and the object stays judged as today. An arm that skips this check answers yes on the object that carries no feed, and the condition's test turns red."
+  },
+  {
+    "id": "cfp524r3-inner-reads-check",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+    "old": "    if inner_shell is None or not _stdin_reads_commands(inner_shell[1]):\n        return False\n",
+    "new": "    if inner_shell is None:\n        return False\n",
+    "tests": [
+      "tests/unit/test_co_final_product_524_round.py::test_an_inner_shell_that_reads_its_own_commands_is_not_refused"
+    ],
+    "why": "Condition 2: the inner shell reads its commands. The arm's one inner segment must be a shell that reads its own commands: a shell behind a c option and a string of its own, or a shell given a script file by name, reads no standard input. Where the check is taken out and the inner segment need only be a shell, an inner shell that reads its own commands answers yes, and the condition's test turns red."
+  },
+  {
+    "id": "cfp524r3-one-inner-check",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+    "old": "    if named is None or not seg.inner or len(seg.inner) != 1:\n        return False\n",
+    "new": "    if named is None or not seg.inner:\n        return False\n",
+    "tests": [
+      "tests/unit/test_co_final_product_524_round.py::test_an_inner_level_of_two_segments_is_not_refused"
+    ],
+    "why": "Condition 3: the inner level is one segment, and the function reads the first segment of the level. Where the count of one is taken out, the first segment of a level of two stands for the whole level, an inner level of two segments answers yes, and the condition's test turns red."
+  },
+  {
+    "id": "cfp524r3-command-string-check",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+    "old": "    if shell_command_string(shell_args) is None:\n        return False\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_co_final_product_524_round.py::test_a_fed_shell_given_a_script_by_name_is_not_refused"
+    ],
+    "why": "Condition 4: the outer shell carries a command string. The arm refuses a fed shell whose commands stand behind the c option; a fed shell that is given a script file by name, or that carries no argument word at all, is left to the arm of the base and stays as today. Where the check of the string is taken out, a fed shell with no command string answers yes from the arm of the fed -c shell, and the condition's test turns red."
+  },
+  {
+    "id": "cfp524r3-inner-clean-check",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+    "old": "    return not inner.redirects and inner.joiner != \"|\"\n",
+    "new": "    return True\n",
+    "tests": [
+      "tests/unit/test_co_final_product_524_round.py::test_an_inner_shell_with_a_feed_of_its_own_is_not_refused"
+    ],
+    "why": "Condition 5: the inner shell has no redirect and no pipe of its own. The arm's answer rests on the one inner segment being bare: no redirect of its own and a joiner other than the pipe. Where the check is replaced by a plain yes, an inner shell that carries a feed of its own answers yes, and the condition's test turns red."
+  },
+  {
+    "id": "cfp524r3-infile-feed-check",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+    "old": "\n           or any(_STDIN_INFILE_OP.fullmatch(op) for op in ops)",
+    "new": "",
+    "tests": [
+      "tests/unit/test_co_final_product_524_round.py::test_the_redirection_of_a_file_feeds_the_outer_shell"
+    ],
+    "why": "Condition 6, the first reach of the class c3: the feed by a redirected file. The plain input redirection of a file feeds the outer shell the same as a here-string or a pipe does. Where the redirected file is dropped from the feed test, a shell fed by a redirected file alone is no longer seen as fed, and the condition's test turns red."
+  },
+  {
+    "id": "cfp524r3-backtick-operands",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+    "old": "    r\"|`\\s*cat(?:\\s+(?:-|\" + _STDIN_INPUT_NAME + r\"))*\\s*`\")",
+    "new": "    r\"|`\\s*cat\\s*`\")",
+    "tests": [
+      "tests/unit/test_co_final_product_524_round.py::test_an_eval_of_a_backtick_read_of_one_standard_input_name_is_refused"
+    ],
+    "why": "Condition 8, the second reach of the class c2: the backticked read of the standard input by one name takes an operand, as the dollar-and-bracket readings of the same class do. Where the backtick alternative is put back to the bare read with no operand, a backticked read of one name of the table is no longer matched, and the condition's test turns red."
+  },
+  {
+    "id": "cfp524r3-table-names",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+    "old": "_STDIN_INPUT_NAME = \"|\".join(re.escape(name)\n                             for name in sorted(_STDIN_SOURCE_NAMES))",
+    "new": "_STDIN_INPUT_NAME = \"|\".join(re.escape(name)\n                             for name in sorted(_STDIN_SOURCE_NAMES)[:-1])",
+    "tests": [
+      "tests/unit/test_co_final_product_524_round.py::test_an_eval_of_a_read_of_the_name_no_kept_form_holds_is_refused"
+    ],
+    "why": "The third reach of the class c2, the table's third name: the eval class reads a substitution of the read program with any name of the rule's one table of the standard input's names, and the table holds one name more than the kept forms of the file's second class spell. Where the names the pattern is built from are cut to the two the kept forms hold, an eval of a read of the table's remaining name is no longer matched, and the condition's test turns red."
+  }
+]
