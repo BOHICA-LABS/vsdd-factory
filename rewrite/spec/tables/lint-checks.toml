@@ -34,7 +34,8 @@ The file name equals name. description is present. model and effort equal what t
 accepted for the clerk tier only). omitClaudeMd: true is set. None of permissionMode, hooks, mcpServers,
 initialPrompt appears, because the platform silently ignores them in plugin agents. Every entry in tools is a known
 tool. The body is within the size cap and has the sections the standard agent template requires. The shared block
-is present byte for byte, and reviewer files carry the severity table and the finding key rule byte for byte. Both
+is present byte for byte, and the files whose hand-written text carries the `## Severity` heading carry the
+severity table and the finding key rule byte for byte. Both
 are stamped by the build from workflow-lib/agent-shared.md and workflow-lib/severity.md, so the lint compares each
 file with one source and no hand-written copy exists to drift. Every agent except spike-runner and clerk lists the
 Agent tool. Every agent has a row in walls.toml and every row has an agent."""

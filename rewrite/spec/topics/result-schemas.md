@@ -56,7 +56,8 @@ Rules that apply across them:
   sentence is cut at a word's end and carries the mark ` [...]` (`withStoppedWords` in [[topic:prelude]];
   a done, failed or needs-human end carries no sentence, ORCH-765).
 - Severity has one definition and one text: the table in `workflow-lib/severity.md`, stamped into every
-  reviewer file, with the levels `critical`, `high`, `medium`, `low` ([[table:severity]]).
+  agent file whose hand-written text carries the `## Severity` heading, with the levels `critical`,
+  `high`, `medium`, `low` ([[table:severity]]).
 - Findings are grounded when stored: the tool adds `grounded` when it stores the finding
   ([[schema:finding]], [[topic:verdicts]]).
 - A walled finding is carried as its walled key and severity only, except inside the holdout class

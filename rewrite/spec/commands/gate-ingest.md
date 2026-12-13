@@ -18,7 +18,9 @@ Measures ingest coverage and the baseline record of an existing codebase.
 
 One run measures every `[[repo]]` entry, one after another in file order — a baseline precedes the
 first cycle and names no story — and answers one joined result: `passed` when all are, `sha` the hub
-head, `metrics.repos` a row a member, every failure prefixed `<repo>: `. The run's own repository
+head, `metrics.repos` a row a member, every failure prefixed `<repo>: ` and cut at 400 characters
+behind the prefix, `error` the first failing member's line whole, or the fault's whole text where
+the hub head cannot be read. The run's own repository
 measures that member alone when no `--repo` is given. `--repo <name>` measures that member alone; a
 member's baseline is D4's `ingest.<repo>` ([[record:baseline]]), and the joined answer carries an
 evidence record at the hub head and the coverage keys beside `metrics.repos`. The `flags` row makes no per-member row here: the

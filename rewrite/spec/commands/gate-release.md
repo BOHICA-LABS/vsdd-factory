@@ -131,7 +131,15 @@ and where the record writes no route, the line says instead `the hotfix cycle is
 yet, and no step of it takes the story out; the story stands where it is`. A failure line of a
 gate is cut at 400 characters, its end going first and with no mark of the cut; where the release
 gate's line for the open stories is longer, the entry in `failures` ends cut and, in a single
-project and at one member asked with `--repo`, the answer's `error` holds the line whole. The gate
+project and at one member asked with `--repo`, the answer's `error` holds the line whole. At a hub
+asked with no `--repo` the joined answer holds each member's line behind its name (`<repo>: `) cut
+at 400 characters, the answer's `error` the first failing member's line whole or the hub head's
+fault, and a list of more
+than 20 lines cut once to 19 lines and one count line `and <n> more`, the head fault's line first
+and every failing member's first line next, so that every failing member is named while at most 19
+fail, 18 under a head fault where the list is cut, and beyond that a person asks each member with
+`--repo` and its name. Where the joined `error` holds one of the phrases the release command reads
+as a caller's fault, the command answers exit 2 with that one line, long or short, as today. The gate
 and the release frame's close keep refusing until the story is out of the cycle: on a
 standard cycle a typed descope settles the decision and the next verification's first step
 takes the story out; on a fast route the story's own run takes a descoped story out; on

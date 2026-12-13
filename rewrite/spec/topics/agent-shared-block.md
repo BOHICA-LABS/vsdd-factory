@@ -12,10 +12,12 @@ it into every agent file between markers, as it stamps the prelude into workflow
 bullet of the second section, because a spike cannot start a spike: `spike-runner`. The `clerk` carries a
 three-line block of its own.
 
-Reviewer files also carry the severity table and the finding key rule
-(`<category>:<path>:<symbol or clause>`, the same in every pass). The severity table has one source too,
-`workflow-lib/severity.md`, which holds the severity table of [[table:severity]] and is stamped into
-every reviewer file under the heading `## Severity`; the table itself lives in [[table:severity]].
+The severity table and the finding key rule also stand in every agent file whose hand-written text
+carries the heading `## Severity` — every rostered reviewer and every owner of a method that returns
+findings carries them (`<category>:<path>:<symbol or clause>`, the same in every pass). The severity
+table has one source too, `workflow-lib/severity.md`, which holds the severity table of
+[[table:severity]] and is stamped into such a file under that heading; the table itself lives in
+[[table:severity]].
 
 ## The block
 

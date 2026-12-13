@@ -8,8 +8,9 @@ sources: [agents-skills.md#2.7, agents-skills.md#2.6, BLUEPRINT.md#5.3]
 
 An agent file is `<plugin>/agents/<name>.md`, flat, 20 files. It has a seven-key frontmatter and six sections:
 the opening paragraph, Rules, Inputs, Method, Result and the shared block. Lint rejects any other key and any
-file whose body is longer than 60 lines; the stamped regions (the shared block, and in reviewer files the
-severity table) are not counted in the 60. The roster budget is 70 lines for the whole file: frontmatter plus
+file whose body is longer than 60 lines; the stamped regions (the shared block, and in every file whose
+hand-written text carries the `## Severity` heading also the severity table) are not counted in the 60.
+The roster budget is 70 lines for the whole file: frontmatter plus
 a body of at most 60 ([[table:roster]]).
 
 ```markdown

@@ -12,8 +12,8 @@ code it is `judge()` and `converge()` in the prelude ([[topic:prelude-converge]]
 
 Severity. Reviewers assign one of four levels, defined so that a level can be checked against
 evidence. The four definitions are one table, [[table:severity]]; its text is the file
-`workflow-lib/severity.md`, which the build stamps into every reviewer file, so the byte-for-byte lint
-has one source.
+`workflow-lib/severity.md`, which the build stamps into every agent file whose hand-written text
+carries the `## Severity` heading, so the byte-for-byte lint has one source.
 
 ## Blocking finding
 

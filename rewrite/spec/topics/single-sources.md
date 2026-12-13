@@ -18,8 +18,9 @@ Section 4.14 of the blueprint is the authority on which copy of a shared fact is
 | Routes and workflow preconditions | An ordered list of (condition, next) and a list of named preconditions per workflow, in Python beside their condition functions | None; scripts receive `next`. Each row and each precondition has a fixture. |
 | Artifact kinds and story kinds, path classes, walls with callers and reveals | The three policy tables | Read by the hook rules and `vsdd validate` |
 | Convergence rule | `judge()` and `converge()` in the prelude | The tool's Python copy, held to it by shared fixtures run in Node and Python |
-| The agents' shared block; the severity table | `workflow-lib/agent-shared.md`; `workflow-lib/severity.md` | Every agent file (build, checked byte for byte by lint) |
-| The finding key rule | `workflow-lib/finding-key.md` | The `stamped:keyrule` region of every reviewer file (build, checked byte for byte by lint) |
+| The agents' shared block | `workflow-lib/agent-shared.md` | Every agent file (build, checked byte for byte by lint) |
+| The severity table | `workflow-lib/severity.md` | A marked region, under `## Severity`, of every agent file whose hand-written text carries that heading; every rostered reviewer and every owner of a method that returns findings carries it (build, checked byte for byte by lint) |
+| The finding key rule | `workflow-lib/finding-key.md` | The `stamped:keyrule` region of every agent file whose hand-written text carries the `## Severity` heading (build, checked byte for byte by lint) |
 | The clerk's shared block | `workflow-lib/agent-shared-clerk.md` | The `stamped:shared` region of the clerk file (build, checked byte for byte by lint) |
 
 One row the packaging design adds (it calls the same build under the same `--check`):

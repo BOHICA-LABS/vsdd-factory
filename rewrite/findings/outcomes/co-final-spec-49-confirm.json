@@ -1,0 +1,8 @@
+[
+  {
+    "id": "ORCH-2592",
+    "outcome": "not-fixed",
+    "what_was_done": "Eight of the nine places are level and confirmed against next/tools/build.py::_has_severity_heading (434-437), ::is_reviewer (440-457) and ::_stamp_agents (487-510): 7 of the 20 agent files carry a line `## Severity`, and the same 7 hold both the stamped:severity and the stamped:keyrule regions. The places are topics/single-sources.md rows 21-23, agent-shared-block.md 15-20, convergence.md 15-16, result-schemas.md 58-60, agent-file.md 11-12, lint-checks.toml [L-AGENT] what, registry.toml [table.severity] summary, and conflicts/workflows.md C10. tests/lint as a whole is green (1883 passed). The ninth place still has the old words: rewrite/spec/tables/severity.toml line 1 (`stamped into every reviewer file`), line 5 (`the build stamps it into every reviewer file`) and line 28 (carried_by = `every reviewer file, checked byte for byte by lint`). The fixer's stop there was valid. next/tests/unit/test_fix_spec_severity_reading.py holds the whole file byte for byte: the constant SEVERITY_TOML at lines 79-109, with comments, and `assert toml == SEVERITY_TOML` at line 160. A spec round changes no test. The account, however, records the entry as `fixed` and names no package for the place left. It goes to A1 as left-for-builder: level the three lines and move SEVERITY_TOML in one change.",
+    "where": "rewrite/spec/tables/severity.toml"
+  }
+]

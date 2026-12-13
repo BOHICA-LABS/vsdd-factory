@@ -76,11 +76,12 @@ SEVERITY_MD = """| Severity | Definition |
 | `low` | Style, naming, wording, preference. |
 """
 
-SEVERITY_TOML = """# Severity: one definition and one text, stamped into every reviewer file.
+SEVERITY_TOML = """# Severity: one definition and one text, stamped into every agent file whose hand-written text carries the `## Severity` heading.
 #
 # Sources: BLUEPRINT.md#4.10, pipeline.md#2.7, agents-skills.md#2.7
 # Built by package A1. The text below is the file workflow-lib/severity.md;
-# the build stamps it into every reviewer file, so lint compares bytes
+# the build stamps it into every agent file whose hand-written text carries the `## Severity`
+# heading, so lint compares bytes
 # against this one source. The blocking rules over these levels (anchors,
 # scope reach, grounding) are the pipeline design's, not the reviewers'.
 
@@ -103,7 +104,7 @@ definition = "Style, naming, wording, preference."
 [stamping]
 source_file = "workflow-lib/severity.md"
 heading = "## Severity"
-carried_by = "every reviewer file, checked byte for byte by lint"
+carried_by = "every agent file whose hand-written text carries the `## Severity` heading, checked byte for byte by lint"
 key_rule = "<category>:<path>:<symbol or clause>"
 key_rule_note = "the finding key rule, the same in every pass, stamped with the table"
 """
@@ -151,9 +152,16 @@ def test_the_method_step_4_asks_the_reviewers_sentence():
 
 
 def test_the_stamped_severity_table_is_byte_for_byte_the_bases():
-    """The stamped table (next/workflow-lib/severity.md) and its toml are
-    byte for byte the strings held from the base: the reading is the
-    method's; nothing of the stamped table moves."""
+    """The stamped table (next/workflow-lib/severity.md) is byte for byte
+    the string held from the base: the reading is the method's; nothing of
+    the stamped table moves. Its toml (the design's tables/severity.toml)
+    is byte for byte the string held here: the base's but for three places
+    -- the head comment, the comment on the build's stamp and the field
+    ``carried_by`` -- which said ``every reviewer file`` and which the
+    round co-final-spec-49 (ORCH-2592) brought level with the build step's
+    rule: every agent file whose hand-written text carries the
+    ``## Severity`` heading. The pin moved with the page it pins; the test
+    keeps its name."""
     severity_md = (NEXT / "workflow-lib" / "severity.md").read_text(encoding="utf-8")
     assert severity_md == SEVERITY_MD
     toml = design_path("tables/severity.toml").read_text(encoding="utf-8")

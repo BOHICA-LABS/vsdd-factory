@@ -1,8 +1,9 @@
-# Severity: one definition and one text, stamped into every reviewer file.
+# Severity: one definition and one text, stamped into every agent file whose hand-written text carries the `## Severity` heading.
 #
 # Sources: BLUEPRINT.md#4.10, pipeline.md#2.7, agents-skills.md#2.7
 # Built by package A1. The text below is the file workflow-lib/severity.md;
-# the build stamps it into every reviewer file, so lint compares bytes
+# the build stamps it into every agent file whose hand-written text carries the `## Severity`
+# heading, so lint compares bytes
 # against this one source. The blocking rules over these levels (anchors,
 # scope reach, grounding) are the pipeline design's, not the reviewers'.
 
@@ -25,6 +26,6 @@ definition = "Style, naming, wording, preference."
 [stamping]
 source_file = "workflow-lib/severity.md"
 heading = "## Severity"
-carried_by = "every reviewer file, checked byte for byte by lint"
+carried_by = "every agent file whose hand-written text carries the `## Severity` heading, checked byte for byte by lint"
 key_rule = "<category>:<path>:<symbol or clause>"
 key_rule_note = "the finding key rule, the same in every pass, stamped with the table"

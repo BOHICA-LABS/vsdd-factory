@@ -2241,7 +2241,7 @@ group = "agents"
 sources = ["agents-skills.md#2.8", "pipeline.md#2.9.13", "BLUEPRINT.md#4.4"]
 
 [table.severity]
-summary = "The four severities and their definitions; the one text stamped into every reviewer file."
+summary = "The four severities and their definitions; one text stamped into every agent file whose hand-written text carries the `## Severity` heading."
 package = "A1"
 group = "agents"
 sources = ["BLUEPRINT.md#4.10", "pipeline.md#2.7", "agents-skills.md#2.7"]

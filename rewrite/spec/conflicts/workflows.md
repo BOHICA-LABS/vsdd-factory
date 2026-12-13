@@ -105,7 +105,8 @@ that owns the subject.
 ## C10. Duplicated severity text
 
 - `pipeline.md#2.7` and `BLUEPRINT.md#4.10` carry the same four-row severity table; both say the
-  single source is `workflow-lib/severity.md`, stamped into every reviewer file.
+  single source is `workflow-lib/severity.md`, which the build stamps into every agent file whose
+  hand-written text carries the `## Severity` heading.
 - Used: the table is carried once, in [[table:severity]] (not a workflows-group file); the pipeline
   topics link it. Not a disagreement — recorded so the second copy is not created again.
 
