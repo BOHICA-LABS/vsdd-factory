@@ -49,10 +49,10 @@ PROJECT_READ = "src/greeting.py"
 def _tmp_names() -> tuple[str, str]:
     """The two /tmp names the method's steps pin, read from methods/spike.md
     with their slots unfilled: the question's ``<six letters>`` and the
-    finding's ``<ledger id>``."""
+    finding's ``<project>-<ledger id>``."""
     text = METHOD_FILE.read_text(encoding="utf-8")
     question = re.search(r"/tmp/vsdd-spike-question-<six letters>\.json", text)
-    finding = re.search(r"/tmp/vsdd-spike-finding-<ledger id>\.json", text)
+    finding = re.search(r"/tmp/vsdd-spike-finding-<project>-<ledger id>\.json", text)
     assert question and finding, "methods/spike.md no longer pins the two /tmp names of D7"
     return question.group(0), finding.group(0)
 
@@ -208,7 +208,13 @@ def test_x1_opening_calls_in_order_end_recorded(tmp_path):
     # Steps 3 and 4: the finding is written -- the method's /tmp name to the
     # hook, the runner's real file under the test's directory -- and the
     # record command is asked of the hook and then run, for real.
-    finding_tmp = finding_template.replace("<ledger id>", ledger_id)
+    finding_tmp = reply["finding_file"]
+    assert re.fullmatch(
+        re.escape(finding_template).replace(re.escape("<project>"), "[0-9a-f]{8}")
+        .replace(re.escape("<ledger id>"), re.escape(ledger_id)),
+        finding_tmp,
+    ), finding_tmp
+    assert "<" not in finding_tmp, finding_tmp
     _allowed(root, "Write", {"file_path": finding_tmp})
     finding = tmp_path / "finding.json"
     finding.write_text(

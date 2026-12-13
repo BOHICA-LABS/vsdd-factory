@@ -816,6 +816,24 @@ def _parse_body(body: str, entry: dict, path) -> None:
 
 # -------------------------------------------------------------- openings ----
 
+#: The grammar of the product's own finding-file name (ORCH-311): the form
+#: the method's step 4 teaches. A ``--json-file`` whose name matches it and
+#: is not this entry's is refused, so one project's record cannot read what
+#: another project's runner wrote at the one fixed path of the base.
+FINDING_FILE_RE = re.compile(r"vsdd-spike-finding-.+\.json")
+
+
+def finding_file_of(root, ledger_id: str) -> str:
+    """The path the runner writes the finding at (ORCH-311): unique to the
+    project and, the ledger id being one run's entry, to the run, under the
+    temporary directory for the reason the question file has (a sandboxed
+    child's temporary directory differs from the hook's). The one home: the
+    open answers carry it, and the record's and close's checks read it."""
+    resolved = str(root_of(root).resolve())
+    digest = hashlib.sha256(resolved.encode("utf-8")).hexdigest()[:8]
+    return f"/tmp/vsdd-spike-finding-{digest}-{ledger_id}.json"
+
+
 def _success(state: str, entry: dict | None, ledger_id: str, finding: dict | None) -> dict:
     if entry is not None and entry_walled(entry):
         # A walled entry leaves as its sealed outside view, and no finding is
@@ -2149,6 +2167,26 @@ def _open_row(entries: list[dict], *, question: str, asker: str,
     return _TRANSITIONS[(state, "open")], candidate
 
 
+def _check_wrong_file(root, entry: dict, json_file: str | None) -> None:
+    """ORCH-311: a finding file of the product's own finding form that is
+    not this entry's is refused — the record reads what stands at the path
+    it is handed, so the path the open printed is the path that answers. A
+    file of any other name is the caller's own business and answers as on
+    the base."""
+    if not json_file:
+        return
+    name = Path(json_file).name
+    if not FINDING_FILE_RE.fullmatch(name):
+        return
+    mine = finding_file_of(root, entry["id"])
+    if name != Path(mine).name:
+        raise SpikeRefused(
+            "wrong_file",
+            f"the finding file {name!r} is not this entry's; "
+            f"write the finding to {mine}",
+        )
+
+
 def spike_record(
     project,
     *,
@@ -2158,6 +2196,7 @@ def spike_record(
     config,
     marker: dict | None,
     now: str | None = None,
+    json_file: str | None = None,
 ) -> dict:
     """``spike record``: validate the finding, complete the entry; with
     ``--increment``, one session of a named spike (decisions D13, D14)."""
@@ -2185,6 +2224,7 @@ def spike_record(
             raise SpikeRefused(
                 "not_your_entry", f"spike {entry['id']} was opened by agent {entry['agent']!r}"
             )
+        _check_wrong_file(root, entry, json_file)
         state = "recorded" if entry["verdict"] else ("open_named" if entry["name"] else "open_quick")
         if entry["verdict"]:
             event = "increment" if increment else (
@@ -2261,6 +2301,7 @@ def spike_close(
     config,
     marker: dict | None,
     now: str | None = None,
+    json_file: str | None = None,
 ) -> dict:
     """``spike close``: the final finding of a named spike, entry closed.
     Needs a marker only: its runner opened nothing (decision D8)."""
@@ -2284,6 +2325,7 @@ def spike_close(
                 "id_mismatch",
                 f"the finding names {declared!r}, not this entry's {entry['id']!r}",
             )
+        _check_wrong_file(root, entry, json_file)
         _complete(entry, finding, stamped)
         _write_entry(root, entry, config)
         return _success("closed", entry, entry["id"], finding_of(entry))

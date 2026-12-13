@@ -1,0 +1,74 @@
+[
+  {
+    "id": "O311_PATH_PROJECT_PART",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+    "old": "    resolved = str(root_of(root).resolve())\n    digest = hashlib.sha256(resolved.encode(\"utf-8\")).hexdigest()[:8]\n    return f\"/tmp/vsdd-spike-finding-{digest}-{ledger_id}.json\"",
+    "new": "    return f\"/tmp/vsdd-spike-finding-{ledger_id}.json\"",
+    "tests": [
+      "tests/unit/test_co_final_product_513_round.py::test_two_projects_print_two_finding_files",
+      "tests/unit/test_co_final_product_513_round.py::test_record_takes_its_own_file_and_refuses_another_projects"
+    ],
+    "why": "The project's part dropped from the finding file's path: two projects' first spikes share one name again, the open answers print the same path, and the record's refusal compares equal names and reads the other project's finding."
+  },
+  {
+    "id": "O311_RECORD_REFUSAL",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+    "old": "        _check_wrong_file(root, entry, json_file)\n        state = \"recorded\" if entry[\"verdict\"] else (\"open_named\" if entry[\"name\"] else \"open_quick\")",
+    "new": "        state = \"recorded\" if entry[\"verdict\"] else (\"open_named\" if entry[\"name\"] else \"open_quick\")",
+    "tests": [
+      "tests/unit/test_co_final_product_513_round.py::test_record_takes_its_own_file_and_refuses_another_projects"
+    ],
+    "why": "The record's wrong_file refusal dropped: the record of another project's finding file, and of the old fixed name, answers recorded, and one project's ledger entry takes another project's answer."
+  },
+  {
+    "id": "O311_CLOSE_REFUSAL",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+    "old": "        _check_wrong_file(root, entry, json_file)\n        _complete(entry, finding, stamped)",
+    "new": "        _complete(entry, finding, stamped)",
+    "tests": [
+      "tests/unit/test_co_final_product_513_round.py::test_named_close_takes_its_own_file_and_refuses_another"
+    ],
+    "why": "The close's wrong_file refusal dropped: the close of a named spike takes the finding file of another entry whose ledger id declares the same id, and the stranger's answer closes the spike."
+  },
+  {
+    "id": "O311_OPEN_ANSWER_KEY",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_spike.py",
+    "old": "    if data.get(\"state\") in (\"opened\", \"attached\", \"cached\") and \"finding_file\" not in data:",
+    "new": "    if False:",
+    "tests": [
+      "tests/unit/test_co_final_product_513_round.py::test_two_projects_print_two_finding_files",
+      "tests/unit/test_co_final_product_513_round.py::test_named_close_takes_its_own_file_and_refuses_another"
+    ],
+    "why": "The finding_file key dropped from the open answer: the runner has no path to write the finding at and the method's step 4 points at nothing the reply carries. The key rides the open command's answer at its one attachment point; the store's reply shapes are the base's."
+  },
+  {
+    "id": "O311_KEY_ON_ATTACHED",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_spike.py",
+    "old": "(\"opened\", \"attached\", \"cached\")",
+    "new": "(\"opened\", \"cached\")",
+    "tests": [
+      "tests/unit/test_co_final_product_513_round.py::test_attached_reply_names_the_first_opens_finding_file"
+    ],
+    "why": "\"attached\" dropped from the tuple of ::_run_open: a named spike's second opener meets the attached reply with no finding_file, and the close it types from the reply's name has no path to type. Ordinary use of the workflows' named-spike close session."
+  },
+  {
+    "id": "O311_KEY_ON_CACHED",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_spike.py",
+    "old": "(\"opened\", \"attached\", \"cached\")",
+    "new": "(\"opened\", \"attached\")",
+    "tests": [
+      "tests/unit/test_co_final_product_513_round.py::test_cached_reply_names_the_cached_ledgers_finding_file"
+    ],
+    "why": "\"cached\" dropped from the tuple of ::_run_open: the cached reply carries no finding_file for the cached ledger id. No reader uses the key on a cached reply today — the method's step 2 sends the runner back with the earlier finding — and the tuple keeps its three states."
+  },
+  {
+    "id": "O311_SPELLING_GUARD",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+    "old": "    resolved = str(root_of(root).resolve())",
+    "new": "    resolved = str(root_of(root))",
+    "tests": [
+      "tests/unit/test_co_final_product_513_round.py::test_finding_file_holds_under_both_spellings_of_the_root"
+    ],
+    "why": "The root's resolution dropped from finding_file_of: a project reached through a link at the open and at the record under the other spelling digests two different paths, and the honest record or close of the reply's own file answers exit 1 wrong_file — link then real, real then link, and a named close among them."
+  }
+]

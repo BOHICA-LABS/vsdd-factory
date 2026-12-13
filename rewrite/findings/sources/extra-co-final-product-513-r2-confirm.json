@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-513-r2-C1-1",
+    "origin": "co-final-product-513-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_513_round.py (::test_attached_reply_names_the_first_opens_finding_file; ::test_finding_file_holds_under_both_spellings_of_the_root)",
+    "problem": "Caused by this pass's fix. Two of the three new tests write the finding at the literal path the reply prints, /tmp/vsdd-spike-finding-<digest>-<ledger id>.json. That path is outside tmp_path and outside the queue's in-memory TMPDIR: Path(attached['finding_file']).write_text(...) in the attached test, and write_at(mine / theirs / final) in the spelling test. They unlink the files only after their last assertion, so a red run leaves them in the shared /tmp. Measured: my own break in an export of the mark (the reply resolved, the record's check not) failed the spelling test at line 302 and left /tmp/vsdd-spike-finding-c58f4223-SP-001.json and /tmp/vsdd-spike-finding-c58f4223-SP-002.json, dated 09:09:44 on 2026-12-13. The module docstring says 'the finding files themselves are written under the test's own directory, their names the reply's — the record reads the file it is handed', and these two tests make that untrue. Nothing needs the literal path: spikes.py::_check_wrong_file compares Path(json_file).name alone, the ruling words the leg as 'a close from a file of that name', and the first pass's four tests write under tmp_path with the reply's file name.",
+    "proposed_resolution": "In both tests, write each finding to tmp_path / Path(reply['finding_file']).name, as ::test_record_takes_its_own_file_and_refuses_another_projects does, and hand that path to the record and the close. If the literal path is kept, put each write and its unlink in try/finally, with unlink(missing_ok=True) in the finally. Then measure the three new rows again: each red by an assertion, and no file left under /tmp after a red run.",
+    "packages": ["S6"],
+    "on_slice_path": false
+  }
+]

@@ -194,6 +194,15 @@ def _run_open(inv, args: argparse.Namespace) -> Reply:
         config=inv.config,
         marker=_marker(inv),
     )
+    if data.get("state") in ("opened", "attached", "cached") and "finding_file" not in data:
+        # ORCH-311: the reopen row's reply leaves the store without the key,
+        # whose attachment there moved a landed break row's anchor
+        # (wb52-create-row-never-consults); the path's one home is still
+        # spikes.finding_file_of.
+        data = {
+            **data,
+            "finding_file": spikes.finding_file_of(inv.root, data["ledger_id"]),
+        }
     return _reply(data, command="open")
 
 
@@ -206,6 +215,7 @@ def _run_record(inv, args: argparse.Namespace) -> Reply:
         increment=bool(args.increment),
         config=inv.config,
         marker=_marker(inv),
+        json_file=args.json_file,
     )
     return _reply(data, command="record")
 
@@ -218,6 +228,7 @@ def _run_close(inv, args: argparse.Namespace) -> Reply:
         finding=finding,
         config=inv.config,
         marker=_marker(inv),
+        json_file=args.json_file,
     )
     return _reply(data, command="close")
 

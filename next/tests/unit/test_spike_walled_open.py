@@ -252,7 +252,12 @@ def test_reply_shape(tmp_path):
     assert opened["finding"] is None and opened["state"] == "opened"
     assert MARK not in entry["question"] and entry["question"] == ""
     assert set(opened) == {"state", "ledger_id", "entry", "finding", "reason",
-                           "error", "ok"}
+                           "error", "ok", "finding_file"}
+    from vsdd.state import spikes as spikes_lib
+
+    assert opened["finding_file"] == spikes_lib.finding_file_of(
+        root, opened["ledger_id"])
+    assert MARK not in opened["finding_file"]
     entry_id = entry["id"]
     # attach by a second agent: sealed again
     code2, attached = sup.spike(root, "spike", "open", "--run", run["id"],
