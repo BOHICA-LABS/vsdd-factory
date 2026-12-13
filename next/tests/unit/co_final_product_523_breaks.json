@@ -1,0 +1,22 @@
+[
+ {
+  "id": "brief-manifest-sentence-absent",
+  "file": "next/tests/e2e/briefs/tally.md",
+  "old": "The package has one manifest, pyproject.toml, with the project table alone\n(name, version, description, requires-python); nothing builds or installs\nit in this cycle.\n\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_co_final_product_523_round.py::test_the_laid_brief_names_the_effect_files_and_the_sentence"
+  ],
+  "why": "ORCH-588: the ruled sentence that names the manifest the script's feature phase changes is taken out of the brief, and the brief no longer names the file the script's effect reads -- the round's lint fails by its assertion."
+ },
+ {
+  "id": "brief-manifest-sentence-moved-to-notes",
+  "file": "next/tests/e2e/briefs/tally.md",
+  "old": "The package has one manifest, pyproject.toml, with the project table alone\n(name, version, description, requires-python); nothing builds or installs\nit in this cycle.\n\n## Notes\n\nThe names `mean` and `spread` are settled. `median` is new for this cycle:\nthe same acceptance bar, the same pure-function edges.\n",
+  "new": "## Notes\n\nThe names `mean` and `spread` are settled. `median` is new for this cycle:\nthe same acceptance bar, the same pure-function edges.\n\nThe package has one manifest, pyproject.toml, with the project table alone\n(name, version, description, requires-python); nothing builds or installs\nit in this cycle.\n",
+  "tests": [
+   "tests/unit/test_co_final_product_523_round.py::test_the_laid_brief_names_the_effect_files_and_the_sentence"
+  ],
+  "why": "co-final-product-523-C1-1: the ruled manifest sentence is moved out of the brief's Constraints section to the end of its Notes, where the whole brief still names pyproject.toml -- the round's lint fails by its assertion on the Constraints section."
+ }
+]

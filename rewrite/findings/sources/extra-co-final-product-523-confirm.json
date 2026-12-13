@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-523-C1-1",
+  "origin": "co-final-product-523, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_523_round.py",
+  "problem": "The round's lint test_the_laid_brief_names_the_effect_files_and_the_sentence checks the ruled manifest sentence against the whole laid brief, joined to one line. It does not cut out the Constraints section the way the landed test test_the_laid_brief_names_the_machines_tools does (laid.split('## Constraints', 1)[1].split('## Notes', 1)[0]). The module docstring says the brief is read 'as the landed test reads the brief', and the ruling of 2026-12-05 puts the sentence at the end of the Constraints, before '## Notes'. So the ruled place has no test. Measured by the confirmer in a git-archive export of refs/widen/co-final-product-523/last: the sentence's paragraph was moved from the end of the Constraints to the end of the Notes, and the round's lint and the landed brief test were run through the queue: '2 passed in 0.71s' (the break is not held). The cure itself is in its ruled place on the tree as left (tally.md lines 62-64, behind 'no coverage command.' and before '## Notes'), so nothing a proof leg reads is wrong today.",
+  "proposed_resolution": "In next/tests/unit/test_co_final_product_523_round.py::test_the_laid_brief_names_the_effect_files_and_the_sentence, assert MANIFEST_SENTENCE in the laid brief's Constraints section, cut as test_the_laid_brief_names_the_machines_tools cuts it and joined to one line. The effect-file check can keep reading the whole brief. Add one row to next/tests/unit/co_final_product_523_breaks.json, for example id brief-manifest-sentence-moved-to-notes: its old is the sentence's three lines plus the blank line before '## Notes', its new puts the same three lines after the Notes paragraph's last line ('the same acceptance bar, the same pure-function edges.'). The row must be held by the breaks tool, red by the assertion on the sentence.",
+  "packages": ["E3"],
+  "on_slice_path": false
+ }
+]

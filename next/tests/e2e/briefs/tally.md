@@ -59,6 +59,10 @@ each run (`uv run --no-project --with pytest ...`), and they write a JUnit
 report under `build/`. This cycle has no linter, no format check, no build
 step and no coverage command.
 
+The package has one manifest, pyproject.toml, with the project table alone
+(name, version, description, requires-python); nothing builds or installs
+it in this cycle.
+
 ## Notes
 
 The names `mean` and `spread` are settled. `median` is new for this cycle:
