@@ -1,0 +1,62 @@
+[
+  {
+    "id": "cfp518-one-run-check-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    if start[1] == \"'\" and \"'\" in start[2]:\n        # one run only (fix-hook-caller-C1-1): the body between the first\n        # quote and the last character holds a second quote — the joined form\n        # of the widened pattern, which :func:`_read_raw` never cuts (the\n        # lexer's own refusal is held by tests/unit/\n        # test_co_final_product_518_round.py::test_the_decoder_takes_one_run_only),\n        # and whose outer-pair strip would not be the shell's word\n        return None\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_co_final_product_518_round.py::test_the_decoder_takes_one_run_only"
+    ],
+    "why": "the one-run check taken out of _decode, the decoder answers the joined token and its assignment twin with the outer pair of quotes stripped, a word the shell does not give, and the round's own test goes red"
+  },
+  {
+    "id": "cfp518-cross-one-run-clause-dropped",
+    "file": "next/tests/cross/test_auto_allow__hook_core.py",
+    "old": "        assert taken == (matched and one_run(token)), (token, taken, matched)",
+    "new": "        assert taken == matched, (token, taken, matched)",
+    "tests": [
+      "tests/cross/test_auto_allow__hook_core.py::test_reader_takes_what_the_pattern_takes"
+    ],
+    "why": "the one-run clause taken out of the cross test's restated assertion, the reader and the pattern differ on a joined token the draw holds, and the cross test goes red on it"
+  },
+  {
+    "id": "cfp518-joined-part-dropped-from-draw",
+    "file": "next/tests/cross/test_auto_allow__hook_core.py",
+    "old": "        if rng.random() < 0.2:\n            # the apostrophe-joined form the widened pattern takes\n            # (widen-prelude-r5-C1-1): two one-run bodies joined by an\n            # escaped quote, drawn whole that the differential may see it\n            first = \"\".join(rng.choice(body_pool) for _ in range(rng.randrange(0, 5)))\n            second = \"\".join(rng.choice(body_pool) for _ in range(rng.randrange(0, 5)))\n            return \"'\" + first + \"'\\\\''\" + second + \"'\"\n",
+    "new": "",
+    "tests": [
+      "tests/cross/test_auto_allow__hook_core.py::test_reader_takes_what_the_pattern_takes"
+    ],
+    "why": "the joined form taken out of the draw, the test's own count of joined tokens the pattern takes answers zero and the floor's assertion goes red, so a pool that draws none can never pass in silence"
+  },
+  {
+    "id": "cfp518-reader-taught-the-joined-form",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "            buffer.append(text[index : body_end + 1])\n            index = body_end + 1\n",
+    "new": "            first = text[index : body_end + 1]\n            index = body_end + 1\n            # the runs a single-quoted word with an apostrophe is written in\n            # (each join an escaped quote) read on as parts of one word, laid\n            # as one double-quoted literal whose body is the runs joined by\n            # the raw apostrophe, so the decoder's double-quoted branch takes\n            # it as the shell's word\n            more = []\n            while quote == \"'\" and text.startswith(\"\\\\''\", index):\n                closing = text.find(\"'\", index + 3)\n                if closing < 0:\n                    return None, index\n                if any(mark in _SINGLE_FORBIDDEN for mark in text[index + 3:closing]):\n                    return None, index\n                more.append(text[index + 3:closing])\n                index = closing + 1\n            if more:\n                buffer.append('\"' + first[1:-1] + \"'\" + \"'\".join(more) + '\"')\n            else:\n                buffer.append(first)\n",
+    "tests": [
+      "tests/unit/test_co_final_product_518_round.py::test_in_the_case_worlds_the_one_run_twin_is_permitted_and_the_joined_twin_is_asked"
+    ],
+    "why": "the reader taught the joined form in one place: in _read_raw, where a quoted literal's token is laid, the lexer reads the quoted runs joined by an escaped quote and hands the word on as one double-quoted literal, which the decoder's double-quoted branch takes as the shell's word; the command forms then read a joined word and the joined twin of the case-worlds test gains the permit the one-run twin holds, so the joined-world assertion goes red"
+  },
+  {
+    "id": "cfp518-plain-vsdd-reading-switched-off",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    return bool(command) and _caller.is_vsdd_call(command)\n",
+    "new": "    return False\n",
+    "tests": [
+      "tests/unit/test_co_final_product_518_round.py::test_through_the_hook_the_twin_world_keeps_its_answers"
+    ],
+    "why": "the plain-vsdd reading switched off, _is_plain_vsdd answers False, the rule's own answer for the twin's vsdd call is None instead of the permit whose reason is auto-allow (off): vsdd, and the twin-world test's assertion on the permit's reason goes red while the hook's own allow for the caller marker stays"
+  },
+  {
+    "id": "cfp518-lexer-lets-the-closing-quote-run-on",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "            buffer.append(text[index : body_end + 1])\n            index = body_end + 1\n",
+    "new": "            buffer.append(text[index : body_end + 1])\n            index = body_end + 1\n            # a closing quote that runs into the escaped quote: the runs after\n            # it are each taken raw, and the decoder is handed the join\n            while quote == \"'\" and text.startswith(\"\\\\''\", index):\n                closing = text.find(\"'\", index + 3)\n                if closing < 0:\n                    return None, index\n                if any(mark in _SINGLE_FORBIDDEN for mark in text[index + 3:closing]):\n                    return None, index\n                buffer.append(text[index : closing + 1])\n                index = closing + 1\n",
+    "tests": [
+      "tests/unit/test_co_final_product_518_round.py::test_the_decoder_takes_one_run_only"
+    ],
+    "why": "the lexer alone lets a closing quote run into the escaped quote, the tokens of a joined form are words of the lexer where the round's assertion on _tokenise holds the empty answer, so that assertion goes red while the reader still answers None and no permit moves"
+  }
+]

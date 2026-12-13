@@ -79,12 +79,15 @@ _MAX_TEXT = 8192
 #: extends the pattern's grammar with the double-quoted literal, the
 #: ``&&``/``|`` joiners and the ``2>&1`` dup, which the one-argument pattern
 #: does not speak; :func:`_decode` accepts every other token exactly when
-#: this pattern matches it. The cross test with hook-core ties the reader to
-#: the pattern differentially, over random tokens.
+#: this pattern matches it and, where the token holds a single-quoted
+#: literal, that literal is one run (fix-hook-caller-C1-1). The cross test
+#: with hook-core ties the reader to the pattern's one-run subset
+#: differentially, over random tokens.
 ARGUMENT_PATTERN = _caller.ARGUMENT_PATTERN
 
-#: The same pattern, compiled: the decoder's one acceptance rule
-#: (STACK-hook-core-2).
+#: The same pattern, compiled: the decoder's acceptance rule for a token
+#: that is no double-quoted literal (STACK-hook-core-2); the one-run rule on
+#: a single-quoted literal is the decoder's own, in :func:`_decode`.
 _ARGUMENT_RE = re.compile(ARGUMENT_PATTERN)
 
 #: The bare revision word of the git-read rows `log` and `diff` (ORCH-1579,
@@ -279,13 +282,23 @@ def _decode(token: str, rev_words: bool = False) -> str | None:
     """The decoded value of one raw token: the quotes of one quoted literal
     removed, a bare ``=``-prefixed quote kept. A token that is no
     double-quoted literal is accepted exactly when the core's one-argument
-    pattern matches it (STACK-hook-core-2) — the pattern's bare-word,
-    single-quoted-literal and ``=``-prefix rules are read from
-    :data:`ARGUMENT_PATTERN`, never spelled a second time; the double-quoted
-    literal is this rule's own extension and keeps its own rules. With
-    ``rev_words`` a bare HEAD-form word (:data:`_REV_WORD_RE`) is accepted
-    beside the pattern — the caller is the wide reading of the git rows `log`
-    and `diff` (ORCH-1579) and no other row."""
+    pattern matches it (STACK-hook-core-2) and, where the token holds a
+    single-quoted literal, that literal is one run (fix-hook-caller-C1-1) —
+    the pattern's bare-word, single-quoted-literal and ``=``-prefix rules are
+    read from :data:`ARGUMENT_PATTERN`, never spelled a second time; the
+    double-quoted literal is this rule's own extension and keeps its own
+    rules. A single-quoted literal is one run (fix-hook-caller-C1-1):
+    :func:`_read_raw` ends the token at its first closing quote (ORCH-2's
+    one-quote rule), so the body between the first quote and the last
+    character holds no ``'`` — a joined form is a token the lexer can never
+    hand the decoder (tests/unit/test_co_final_product_518_round.py::
+    test_the_decoder_takes_one_run_only holds the lexer's own refusal) and
+    its decode is not the word the shell gives, so it answers ``None`` and
+    the command is asked, never auto-allowed, except a plain ``vsdd`` call,
+    which is permitted through :func:`_is_plain_vsdd`.
+    With ``rev_words`` a bare HEAD-form word (:data:`_REV_WORD_RE`) is
+    accepted beside the pattern — the caller is the wide reading of the git
+    rows `log` and `diff` (ORCH-1579) and no other row."""
     start = _quote_start(token)
     if start is not None and start[1] == '"':
         prefix, _quote, body = start
@@ -302,6 +315,14 @@ def _decode(token: str, rev_words: bool = False) -> str | None:
             return None
     if start is None:
         return token
+    if start[1] == "'" and "'" in start[2]:
+        # one run only (fix-hook-caller-C1-1): the body between the first
+        # quote and the last character holds a second quote — the joined form
+        # of the widened pattern, which :func:`_read_raw` never cuts (the
+        # lexer's own refusal is held by tests/unit/
+        # test_co_final_product_518_round.py::test_the_decoder_takes_one_run_only),
+        # and whose outer-pair strip would not be the shell's word
+        return None
     return start[0] + start[2]
 
 

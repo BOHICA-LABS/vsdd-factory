@@ -620,12 +620,13 @@ def test_widen_c1_1_clerk_relays_pass_and_mark_with_auto_allow_aboard(tmp_path):
     shipped auto-allow row judging beside the gate-guard row, the clerk's
     relayed lines in a project at <tmp>/Bob's é x/factory-project are still
     allowed and marked under that project, and the closed-surface rows still
-    refuse. Auto-allow takes the published pattern as its token acceptance, so
-    it permits a plain `vsdd` call whose argument is the joined form; what it
-    does not do is decode that form itself — its reader still ends a token at
-    the first closing quote, which no call reaches today, and that departure
-    is finding fix-hook-caller-C1-1, the reader owner's (H6)
-    (widen-prelude-r5-C1-1)."""
+    refuse. A plain `vsdd` call whose argument is the joined form is permitted
+    by is_vsdd_call — the hook core's own reading of a vsdd call, which the
+    rule asks through _is_plain_vsdd; the command forms read no joined word,
+    their reader ends a token at the first closing quote (ORCH-2's one-quote
+    rule) and the decoder takes a single-quoted token of one run only, so a
+    command of another program holding a joined word is asked, never
+    auto-allowed (fix-hook-caller-C1-1) (widen-prelude-r5-C1-1)."""
     from tests.hooks.test_runner import base_env, bash_call
 
     gate_guard = next(row for row in RULES if row.id == "gate-guard")
