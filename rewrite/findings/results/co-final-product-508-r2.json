@@ -1,0 +1,114 @@
+{
+ "logs": [
+  "co-final-product-508-r2, round 1: 3 of 4 fixes confirmed, 7 still open."
+ ],
+ "result": {
+  "name": "co-final-product-508-r2",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/co-final-product-508",
+  "base": "b2928800841f27dabea6d6e735ccf6e76f81c3a8",
+  "given": 4,
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "No stops; all four entries fixed. MEASURE FIRST (N3), all through the queue: the 13 landed tests 13 passed on the base and 13 failed on `since`; of the 45 cells 18 equalled the base and 27 moved on `since` (the fifteen the ruling names and the twelve forbidden ones, exactly); witness on `since`: tests//** for `pytest tests/`, whole-tree `./**` for `pytest .`, a classes-nothing glob for `pytest ./tests/`, a glob for an empty folder; 175 rows/24 tables each once on the base, 184/25 on `since`; ::missing_commands_line differing from the base. All figures reproduced exactly. CURE, on the mark b1dadba7b7 against the base b2928800: (Q1) route.py::missing_commands_line restored to the base's function (same-function tool: the same code; ::asked_commands the same), the [paths] words laid for row 13 alone on a line of its own behind the byte-for-byte call `line = missing_commands_line(config, root, supply=plan_next)`, behind the commands' words and before the toolchain refusal, ::_tests_ask under the commands' supply bound and silent at a hub; where the commands stand the route answers as on the base. (Q2) state/surveys/maintain.py keeps every base byte (cmp-verified). (Q3) both precondition seats gated by ::_tests_class_applies (single project, behind the approval) and the row listed only where it refuses; the status row gains `and not _layout_is_hub(config)`; hub worlds byte for byte the base's. (P1) the witness (_witnessed_tests_glob) accepted only where the word, trailing slash stripped and leading ./ read away, names a folder strictly inside the root whose compiled glob (project.py::compiled_class_globs, bounded 10k-file walk skipping .git/.factory/.worktrees) fully matches a standing file under it and none outside it; otherwise the ask; never a whole-tree glob. (P2) 23 tests (14 red on `since`, all named) and 26 break rows in the round's own table, 26/26 held by run_breaks.py; the first pass's nine kept, two turned (route-commands-stand base's answer as words; chore passes with the base's rows), the refused-file branch tested behind the [paths] words, the closed-plan/amendment supply world new. (P3) fix_property_method_commands_breaks.json is the base's file with B20-lacks-asked-again's old/new alone changed (one hunk, two lines); the table 30/30 held through the breaks tool; the first pass's record's `where` corrected to ::_readiness, ::_tests_problem, ::_witnessed_tests_glob, ::tests_remedy. (P4) the three pages level (row 13's condition the base's again; status.md says the hub limit and the witness limits; preconditions.toml says single project, behind the approval, listed only where it refuses, chores never refused, not built at a hub); spec_lint 0 problems. FINAL MEASURES ON THE MARK: the 13 tests 13 passed; the 45 cells 30 equal/15 moved (s02, s03, p05-p09, p13, w1-w7, each as ruled: the status row and its ask or witnessed glob, row 13's line with the [paths] words behind the commands, the surveys' refusals naming commands_configured and tests_class, the remedy red-then-passing, tally/** for the said source-folder limit); 201 rows/25 tables each once; the callers of ::missing_commands_line the base's two. Every world before the approval, every hub cell, the four maintain cells and every glob-held/chore/pending-supply cell equal the base's byte for byte.",
+     "mark": "bd2c33e4c819fc73f84fb44c0fffbeece9914c11",
+     "tests_passed": 2243,
+     "tests_failed": 1,
+     "checks": "Checks, each as its own command: (1) tools/build.py --check: all generated copies are current. (2) tools/check.py static: passed. (3) The measured pytest line through the queue (test_slot.py): 1 failed, 2243 passed, 12 skipped, 1 xfailed in 839s - the one failure, tests/lint/test_check.py::test_every_registered_check, was a stray next/plugins/vsdd-factory/py/vsdd/state/__pycache__ that my own py_compile smoke check had written; removed (exact path), and the tests/lint rerun read 1792 passed, exit 0. (4) node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 871 pass, 0 fail. (5) spec_lint: 0 problem(s). Breaks: run_breaks.py over the round's table 26/26 held and over fix_property_method_commands_breaks.json 30/30 held. The round's own test file under Python 3.11 (23 passed) and 3.15 (23 passed) in the mark export through the queue; the hosted-shape leg of next/tests/unit/test_co_final_product_508_round.py under 3.11 and 3.15 was held; the check branch's hosted run reads it. Measures on the mark: 13/13 landed tests passed; 45 cells 30 equal/15 moved (the fifteen of (N3), no forbidden mover); ::missing_commands_line and ::asked_commands the base's code; the route's call line stands exactly once; the callers of ::missing_commands_line the base's two (route::next_step, maintain::_report_only_state, 52 reached, the base's count); state/surveys/maintain.py and state/hub.py byte-identical to the base; git status shows only the pass's files and the record files. No stop of any kind was met; no real claude or gh was reachable from any play (queue cover). Temp root /tmp/co-final-product-508-r2fix.EPfqfQ (4.3 GB: base/since/mark exports, the repro clone, out/) is queued for the bounded remover at /Users/jmagady/dev2/vsdd-factory-units/.orch/removal-queue/co-final-product-508-r2-fixer-temp-root.path. Mark: bd2c33e4c819fc73f84fb44c0fffbeece9914c11.",
+     "not_fixed": []
+    },
+    "confirm": {
+     "checks_rerun": "NO STOP MEASURED. Of the four entries, three are confirmed fixed and one stays open (co-final-product-508-C1-2). Six new entries are added below, none of them on the path of ordinary use.\n\nTHE CHECKS, each run by me in /Users/jmagady/dev2/vsdd-factory-units/co-final-product-508, which equals the last mark bd2c33e4 byte for byte. The pytest lines and the plays ran through the main checkout's queue, with TMPDIR set to an empty folder of my temp root and PATH set to refusing claude and claude-code stand-ins, a link to uv alone, a link to node alone, then /usr/bin and /bin. The stand-ins were called 0 times; there are 0 bare grep or find starts.\n- (1) `tools/build.py --check`: \"build --check: all generated copies are current\", exit 0.\n- (2) `tools/check.py static`, run with python -B after my last pytest line: 30/30 checks passed, exit 0.\n- (3) The pytest line, all 17 targets in one process: 2244 passed, 12 skipped, 1 xfailed in 849.46 s, exit 0. Nothing failed, so there is no load-red to name. There is no __pycache__ under next/plugins after the line.\n- (4) `node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs`: 871 tests, 871 pass, 0 fail.\n- (5) `rewrite/tools/spec_lint.py`: 0 problems. Page sizes: status.md 10,414 bytes, routes.toml 13,804, preconditions.toml 6,772.\n- (6) ruff `--select F821,F822` and ruff with the default rules over status_readiness.py, route.py, preconditions.py and the round's test file: \"All checks passed!\" both times.\n- (7) `run_breaks.py`, by the worktree's full path:\n  - co_final_product_508_breaks.json: 26 breaks, 26 held, control_failed 0.\n  - fix_property_method_commands_breaks.json: 30 breaks, 30 held. B20-lacks-asked-again, laid by hand, fails test_the_status_command_starts_no_fetch_and_writes_no_ref by an AssertionError.\n  - Every one of the 26 round rows, laid by hand in a scratch export of the last mark, turns its named test red by an assertion. The exception is cfp508-route-line-without-the-paths-line, which is red only through a NameError the route turns into its fault line (r2-C1-4). Under cfp508-wave-listed-where-met its second test stays green (1 failed, 1 passed).\n\nTHE FORBIDDEN DIRECTION. I played the 45 kept cells, copied under my temp root with only the root's name and the worktree's interpreter changed, on my own exports of the base, `since` and the mark, one queue line at a time.\n- `since`: 18 equal to the base, 27 moved.\n- The mark: 30 equal, 15 moved. The moved ones are exactly s02, s03, p05 to p09, p13 and w1 to w7, each as (N3) words it.\n- Equal to the base on the mark: every hub cell (h01 to h09), every cell before the approval (s05 to s09, p14 to p17), every maintain cell (s08 to s11, h09), every cell whose class holds a glob or whose plan supplies it (p01 to p04, p10, s04, p18), and the chore and the wave of chores (p11, p12).\n- The remedy (p13): refused first, then the person's line typed, then the survey passing with the base's rows.\n- The witness: w1, w3 and w6 give tests/**; typed, tests/test_probe.py classes tests, tally/units.py source and README.md docs. w2, w4 and w5 give the ask. w7 gives tally/**, the stated limit.\n- My cells equal the preparing agent's hand laying in everything but the 200-character window of the config-set output, which shifts with the length of the temp path.\n\nROWS, CODE AND PAGES.\n- rows_count.py: on the base, 175 rows in 24 tables stand on the three product files, each exactly once. On the mark, 201 rows in 25 tables stand, each once.\n- same_function.py, base against mark: missing_commands_line, asked_commands, _could_run, _wave_state, _commands, _row_commands_configured, _planned, _empty, checks and the other unchanged helpers have the same code.\n- The route's call line stands once, byte for byte. The callers of missing_commands_line are the base's two: route.next_step and surveys.maintain._report_only_state.\n- The diff from the base to the mark holds, under next/plugins, the three state files alone; maintain.py, toolchain.py and hub.py are untouched. No landed test file is in it. Of the landed tables, only B20's old and new changed; the other 29 rows hold the base's bytes.\n- The record's `where` field is corrected. The table's path line stands at line 11787 of wave-3's paths.txt. Row 13's `condition` is the base's.\n\nFIGURES CHECKED.\n- The 14 tests red on `since`: I ran the mark's round file on the `since` export and got 14 failed, 9 passed. test_status_fix_names_a_witnessed_glob passes there, although the account says it is red.\n\nMY OWN BREAKS, in the scratch export, each alone:\n- The route's hub guard in _tests_ask turns the landed tests/unit/test_hub_run_repos.py::test_remedies red. test_r_rows stays green.\n- The wave seat's gate, taken off whole, turns the landed test_f_wave red.\n- A behavioural splice skip turns three round tests red by assertion.\n- These leave every round test green: _folder_inside never asked, the scan's bound taken off, the skipped folders emptied, a match outside the folder ignored, the planned test command dropped as witness (r2-C1-2); the precondition's approval gate always true (r2-C1-1); the story seat's plan supply unread (C1-2); the refusal string of _tests_ask dropped, and its root-None branch (r2-C1-3).\n- Two of these I measured in landed-builder worlds:\n  - The story seat's plan supply: in the round's own pending-plan world with the story surveyed first, the survey refuses under the break.\n  - The approval gate: with a spec file written after the approval, the base and the mark both answer the base's rows; under the break the answer gains tests_class.\n\nNOT RUN. The hosted-shape legs under Python 3.11 and 3.15 were not run: they would install into new environments, which this task forbids, so they are left to the check branch's hosted run. test_release_tools_x3.py was not needed, because the round's file reads no design page. There is no plan file, so there are no rows of 1.4; each finding's own reproduction was rerun through the cells and the breaks above.\n\nNOT THIS UNIT'S: none found.\n\nHOUSEKEEPING.\n- At the start I wrote four copies of the launch notes straight into the session's shared scratchpad. I moved them by exact name into my temp root at once; nothing else was written there.\n- My temp root is /tmp/co-final-product-508-confirm.x5v4C3, 192 MiB: exports of the base, since and the mark, the logs and cells under out/ and cmp/, and my tools. Following the pass's rule, it is neither queued nor removed before the report is taken.\n- Every play file was taken out of the exports. Nothing was written in the worktree but my two record files, which parse as arrays.\n\nRecords written: rewrite/findings/outcomes/co-final-product-508-r2-confirm.json and rewrite/findings/sources/extra-co-final-product-508-r2-confirm.json.",
+     "checked": 4,
+     "confirmed": 3,
+     "still_open": 7
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "co-final-product-508-C1-2",
+    "severity": "major",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py; next/tests/unit/test_co_final_product_508_round.py; next/tests/unit/co_final_product_508_breaks.json",
+    "problem": "One of the first confirmer's six untested branches is still reached by no test: _row_tests_class never reading the plan's supply. In a scratch export of the last mark bd2c33e4, with `if \"tests\" in planned:` of preconditions.py::_row_tests_class turned to `if False:`, tests/unit/test_co_final_product_508_round.py reads 23 passed. test_the_surveys_pass_where_the_pending_plan_supplies_the_class surveys the wave first and the story after it, and the story survey then passes without reading the supply. Measured in that test's own world (story_ready.make_project, state_fixtures.spec_file of the toolchain file with tests/**, approve_spec, [paths].tests emptied) with the story surveyed FIRST: unbroken, exit 0 with the base's seven rows; broken, exit 1 with `tests_class: name the globs of the tests class under [paths].tests`. The other five branches hold: their rows were laid by hand and each failed by an assertion, and the paths-only line went with (Q1). The record and the fixer's return say this branch is tested.",
+    "proposed_fix": "Survey the story first, in a world of its own, before any wave survey, in test_the_surveys_pass_where_the_pending_plan_supplies_the_class or in a new test, and assert exit 0 and STORY_ROWS. Add row cfp508-story-supply-unread to co_final_product_508_breaks.json: old `        if \"tests\" in planned:\\n            return True, \"\"\\n        return False, tests_remedy(config, root)` of _row_tests_class, new the same with `if False:`, naming that test. Measure it red by assertion through rewrite/tools/run_breaks.py.",
+    "packages": [
+     "S3"
+    ]
+   },
+   {
+    "id": "co-final-product-508-r2-C1-1",
+    "severity": "major",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py; next/plugins/vsdd-factory/py/vsdd/state/route.py; next/tests/unit/test_co_final_product_508_round.py; next/tests/unit/co_final_product_508_breaks.json",
+    "problem": "Caused by the fix. (1) The approval half of the new _tests_class_applies (`return bool(spec_approved(root)[0])`) is held by no test: turned to `return True`, it leaves the round's 23 tests green. The before-approval test's world (survey_plan_project.make) holds no story file for S-9.01, so the row passes on the empty kind alone, and its wave half answers `no wave of the plan closure is open` with no rows. Measured in a landed-builder world where the gate decides: story_ready.make_project, [paths].tests emptied, and a spec file written by state_fixtures.spec_file after the approval, so the specification reads stale. The base and the mark answer the story survey with the base's seven rows; under the break the answer gains the unmet row tests_class and the error `spec_approved: stale; tests_class: ...`. That is a cell before the approval that moves, and nothing notices it. (2) The hub guard of route.py::_tests_ask has no row, though (P2) asks one row a branch. Its break turns the landed test_hub_run_repos.py::test_remedies red; test_hub_state_route.py::test_r_rows stays green, yet the account names test_r_rows as the pin.",
+    "proposed_fix": "(1) Add a round test in that stale-specification world: the story survey answers the base's rows, written as words, and no tests_class row. Add row cfp508-precondition-approval-unread: old `        return bool(spec_approved(root)[0])`, new `        return True`. Measure it red. (2) Add row cfp508-route-hub-guard-taken-out: old `    if vh.is_hub(config) or not _empty(config, \"tests\"):`, new `    if not _empty(config, \"tests\"):`, test tests/unit/test_hub_run_repos.py::test_remedies, named by its id with no byte of it changed. Correct the test_r_rows claim.",
+    "packages": [
+     "S3"
+    ]
+   },
+   {
+    "id": "co-final-product-508-r2-C1-2",
+    "severity": "major",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_readiness.py; rewrite/spec/commands/status.md",
+    "problem": "Caused by the fix. Five guards of the witness turn no test red when broken; each was broken alone, and the round file read 23 passed each time. (a) _folder_inside never asked. It is redundant: `..`, `/` and `.` are refused before it, and os.walk follows no link. (b) The walk's bound `if seen > _SCAN_LIMIT: return False` taken off. (c) _SCAN_SKIPPED emptied. (d) The refusal of a match outside the folder turned to `pass`; only a folder name holding `*` or `?` reaches it. (e) The planned test command as witness (`or planned_test`) dropped. Read in the code as well: the sorted walk counts every file outside the three skipped folders, so a tree of more than 10,000 such files (an in-tree .venv or node_modules) meets the bound before the named folder is weighed. The fix is then the ask, and status.md does not say so.",
+    "proposed_fix": "Remove _folder_inside, or give it a case it alone decides. Add `vsdd status` tests in the brownfield world: _SCAN_LIMIT monkeypatched to 2 with three files under tests gives the ask; files under .factory do not count toward the bound; a folder named `t*` beside tests, with the command `pytest t*`, gives the ask; a pending toolchain file whose commands.test is `pytest tests`, with [commands].test unset and a file under tests, gives tests/**. Add one row a guard to co_final_product_508_breaks.json, each measured red. Add to status.md's witness sentence that past 10,000 files the fix is the ask.",
+    "packages": [
+     "S3"
+    ]
+   },
+   {
+    "id": "co-final-product-508-r2-C1-3",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "problem": "Dead branches in _tests_ask. The refused branch's refusal string is discarded by its only caller (next_step's `_paths_refusal`); the refusal reaches the line through asked_commands alone. The `if root is None:` branch is unreachable, because next_step always passes a root. Breaking either one leaves the round's 23 tests green.",
+    "proposed_fix": "Return the words alone: drop the refusal value and the root-None branch, so that a refused file takes the default ask. Call it as `words = _tests_ask(config, root, plan_next)`, update the docstring, and keep test_row_13_names_the_refusal_behind_the_paths_words as the guard.",
+    "packages": [
+     "S3"
+    ]
+   },
+   {
+    "id": "co-final-product-508-r2-C1-4",
+    "severity": "minor",
+    "file": "next/tests/unit/co_final_product_508_breaks.json",
+    "problem": "Row cfp508-route-line-without-the-paths-line replaces the splice with `pass` and leaves `head` undefined. Laid by hand, its test is red only through the route's fault line `the route could not be computed: name 'head' is not defined`: a raise, not the behaviour the row names. The behavioural break `if words:` turned to `if False:` turns three tests red by assertion. Row cfp508-wave-listed-where-met names test_the_surveys_answer_the_base_s_rows_before_the_approval as a second test; it stays green under the row (1 failed, 1 passed) because that wave survey has no rows.",
+    "proposed_fix": "Rewrite the first row's new over the same two-line old as `                if False:  # break: ...` followed by the unchanged partition line. Drop the second test from cfp508-wave-listed-where-met, or give it a wave world that reaches the preconditions. Measure both rows by assertion through run_breaks.py.",
+    "packages": [
+     "S3"
+    ]
+   },
+   {
+    "id": "co-final-product-508-r2-C1-5",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+    "problem": "_row_tests_class_of_wave computes `held` but still calls position() and story_kind() for every member before `if not held` is read, and its `except Exception` turns any raise into the refusal `the wave cannot be judged`. In a world whose class holds a glob, a member whose closure cannot be read would therefore add an unmet tests_class row that the base does not list: the forbidden direction (7), through a damaged store. _row_tests_class reads story_kind before _empty in the same way. Read in the code only, not played (a world beyond (N2)).",
+    "proposed_fix": "Return (True, \"\") in the wave seat as soon as `held` is true, before the members are walked. In the story seat, read _empty and _planned before story_kind. The glob-held round tests stay as the guard of the answer.",
+    "packages": [
+     "S3"
+    ]
+   },
+   {
+    "id": "co-final-product-508-r2-C1-6",
+    "severity": "minor",
+    "file": "rewrite/findings/outcomes/co-final-product-508-r2.json",
+    "problem": "The record lacks parts (P6) asks for. Missing: what of the first pass's record no longer holds (its outcome `fixed` while it named test_hub_report_only_false_when_the_members_commands_stand, one of the 13; its sentence that every cell before the approval answered as on the base). Missing: the 14 names red on `since` (measured 14 failed, 9 passed; the C1-2 entry says the ORCH-523 entry names them, and it does not). Missing: the 26 rows by id with old and new. Not so: test_r_rows pinning the route's hub line; test_status_fix_names_a_witnessed_glob red on `since` (it passes there); and the path rewrite/plans/wave-3/paths.txt, which is rewrite/plans/widen/wave-3/paths.txt.",
+    "proposed_fix": "Level the record in the report taker's levelling mark. Add the two sentences on the first pass's record, the 14 test names (listed in the sources file) and the rows by id with old and new. Correct the three statements as measured.",
+    "packages": [
+     "S3"
+    ]
+   }
+  ],
+  "marks": {
+   "co-final-product-508-r2-1": "bd2c33e4c819fc73f84fb44c0fffbeece9914c11"
+  },
+  "record_files": {
+   "outcomes": [
+    "co-final-product-508-r2.json",
+    "co-final-product-508-r2-confirm.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-co-final-product-508-r2-confirm.json"
+   ]
+  }
+ }
+}
