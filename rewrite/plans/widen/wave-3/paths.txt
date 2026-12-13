@@ -11585,3 +11585,6 @@ co-final-spec-49  hunk rewrite/spec/tables/severity.toml
 co-final-spec-49  hunk rewrite/spec/tables/lint-checks.toml
 co-final-spec-49  hunk rewrite/spec/registry.toml
 co-final-spec-49  hunk rewrite/spec/conflicts/workflows.md
+
+# co-final-spec-49: one test file that its second pass moved with the page it pins byte for byte (the orchestrating session's ruling on co-final-spec-49-C2-1: the pin moves with the page; the holders fix-spec-severity-reading and co-final-product-190 are landed).
+co-final-spec-49  hunk next/tests/unit/test_fix_spec_severity_reading.py
