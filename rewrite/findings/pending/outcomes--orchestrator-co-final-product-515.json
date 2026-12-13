@@ -1,0 +1,68 @@
+[
+ {
+  "id": "ORCH-645",
+  "outcome": "fixed",
+  "what_was_done": "FIXED ON THE LEVELLED MARK 2449f8a00109dc89baf1d5b465a61982152afb08 (the first pass the measure alone, as ruled; the cure by the second pass, its guards and four small defects by the third, the record levelled by the report). After a delivery conflict the answer of `vsdd story deliver`, in local and pull-request mode alike, in the answer given again while the merge waits and where the tool concludes the merge, keeps state, ok, reviewed_sha, changed_files, diff_patch and the exit as on the base and moves in the words of `detail` alone: the files to resolve are the conflict's files less those only the branch merged in changed, and one clause names what the merge brings in (`the merge brings in work that is not this story's change: files changed only on the branch merged in, with nothing to resolve in them: <files>; commits merged in, newest first: <id> (<subject>)`, at most 20 files and 10 commits, subjects cut at 60 characters with unprintable characters folded); where git cannot say the merge base or read the ranges or the commits' range, nothing is named and the detail is the base's. The story workflow's loop behind a repaired conflict carries one sentence in its review, fix and arbitration tasks: the named work is other stories' delivered and reviewed work, not under review here, a defect in it a finding of scope `integration`, no fixer changes it, and a change the repair made in a named file stays under review; the patch, the range and the items are the base's; the two methods say the same. Held by the report's own plays on git archive exports of the base and of the pass's mark: the 38 played answers 19 moved in `detail` alone, 19 equal, FORBIDDEN 0 against the base and EQUAL 38 against `since`; the script's cells FORBIDDEN 0 against the base and byte-equal `since`'s; the round's 22 tests green; the 15 rows held by the breaks tool and each of the six hand breaks red by an AssertionError; no row's `old` count moves. THE LIMIT: what the merge brought into the very file that holds the conflict is named by no file name; inside that file, and inside a named file the repair itself changed, the review tells by reading which lines are whose. THE WHOLE SUITE OF THE JOINED TREE d19d5e06a158729b2ce08625a30ab7309ff2fb7c (co-final-product-515-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 36013, 'skipped': 58, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py; next/plugins/vsdd-factory/py/vsdd/delivery/pr.py; next/plugins/vsdd-factory/workflows/story.js (below its stamped prelude); next/plugins/vsdd-factory/methods/review-story-diff.md; next/plugins/vsdd-factory/methods/fix-findings.md; next/plugins/vsdd-factory/py/vsdd/hooks/workflow-scripts.toml (generated); next/tests/unit/test_co_final_product_515_round.py; next/tests/unit/co_final_product_515_breaks.json; rewrite/findings/outcomes/co-final-product-515.json, -confirm.json, -r2.json, -r3.json, -r3-levelling.json"
+ },
+ {
+  "id": "co-final-product-515-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Taken by the measure's report, as the entry's own resolution asks (its papers kept as owner-rows.json.of-the-measure and report/the-report-on-the-measure.txt): the measure's overstatement corrected (two more git reads are needed at the answer: the second pass made them, deliver.py::brought_names reads the story's side and the commits' range); the confirmer's replay kept in place of the lost m1m2c.out. No product line. Still true on the levelled mark. THE WHOLE SUITE OF THE JOINED TREE d19d5e06a158729b2ce08625a30ab7309ff2fb7c (co-final-product-515-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 36013, 'skipped': 58, 'xfailed': 14} failed 0.",
+  "where": "U/.orch/co-final-product-515-join/report/the-report-on-the-measure.txt; rewrite/findings/sources/extra-co-final-product-515-confirm.json; next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py::brought_names"
+ },
+ {
+  "id": "ORCH-2607",
+  "outcome": "left-for-builder",
+  "what_was_done": "The first pass's process, numbered by the measure's report (167 tool calls, 138 Bash commands): no product line; nothing built for it. The later passes' process is ORCH-2695. THE WHOLE SUITE OF THE JOINED TREE d19d5e06a158729b2ce08625a30ab7309ff2fb7c (co-final-product-515-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 36013, 'skipped': 58, 'xfailed': 14} failed 0.",
+  "where": "U/.orch/co-final-product-515-join/waits-for-number-the-findings-of-the-report.json.of-the-measure; U/.check/co-final-product-515-report/process-scan.txt"
+ },
+ {
+  "id": "ORCH-2608",
+  "outcome": "fixed",
+  "what_was_done": "Taken with the ruling of the reach: the second ruling took way (W2) without its part (iii), so no item to account for is narrowed on the gate's list (the patch, the range and the items are the base's on the levelled mark: the script's cells equal the base outside the sentence), and the second pass's record says that the first pass's reading of the second repair cell does not hold. No product line moves for it. THE WHOLE SUITE OF THE JOINED TREE d19d5e06a158729b2ce08625a30ab7309ff2fb7c (co-final-product-515-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 36013, 'skipped': 58, 'xfailed': 14} failed 0.",
+  "where": "U/.orch/co-final-product-515-join/r2/ruling-r2.txt; rewrite/findings/outcomes/co-final-product-515-r2.json; next/plugins/vsdd-factory/workflows/story.js"
+ },
+ {
+  "id": "co-final-product-515-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "By the third pass, as ruled with (W1): six conditions of the cure that failed no test each have a test of the round's file and a row (orch645-r8 to orch645-r13): the cut and the fold of a subject (world L1 through the work function), the merge base handed on at the pull-request mode's three calls (worlds R1 and C1, the local target branch taken away behind the push; the first answer and the answer given again), and the local mode's concluded branch (world K, computed with the tree's own functions). Each green on the mark and red under its break by an AssertionError (the report: each of the six hand breaks 1 failed, 21 passed; the breaks tool held). No statement of the product moved for it. THE WHOLE SUITE OF THE JOINED TREE d19d5e06a158729b2ce08625a30ab7309ff2fb7c (co-final-product-515-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 36013, 'skipped': 58, 'xfailed': 14} failed 0.",
+  "where": "next/tests/unit/test_co_final_product_515_round.py; next/tests/unit/co_final_product_515_breaks.json; rewrite/findings/outcomes/co-final-product-515-r3.json"
+ },
+ {
+  "id": "co-final-product-515-r2-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "By the third pass: deliver.py::conflict_bring_detail removed (no caller); in ::brought_names two empty lists where the `log` of the commits' range raises, and a commit taken by state/digests.py::COMMIT_ID_RE (forty or sixty-four hexadecimal characters), each held by one computed test with the one read standing in (red on `since`: the report played 2 failed, 20 passed there) and one row (orch645-r14, orch645-r15); the misspelled test name corrected with the row orch645-r4 following it; the merge-base test lays a merge base git cannot say both ways, its former body kept under ::test_a_merged_in_head_git_cannot_read_names_nothing. A person in a repository whose commits' range git cannot read reads the base's sentence; in a repository of the longer ids the commits are named. THE WHOLE SUITE OF THE JOINED TREE d19d5e06a158729b2ce08625a30ab7309ff2fb7c (co-final-product-515-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 36013, 'skipped': 58, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (::brought_names; ::conflict_bring_detail removed); next/tests/unit/test_co_final_product_515_round.py; next/tests/unit/co_final_product_515_breaks.json"
+ },
+ {
+  "id": "co-final-product-515-r3-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "By the levelling mark 2449f8a00109dc89baf1d5b465a61982152afb08 at the orchestrating session's word: one new record, rewrite/findings/outcomes/co-final-product-515-r3-levelling.json, says the four points of the third ruling's (P5) as the confirmer's entry lists them, each as what the second pass's record says and what holds on its mark, and that the third pass's pointer to its sibling entry holds only the fourth; no earlier record edited; 21,473 of the levelled mark's 21,476 entries bear the pass's mark's blob, the three others the new record and the confirmer's two records. THE WHOLE SUITE OF THE JOINED TREE d19d5e06a158729b2ce08625a30ab7309ff2fb7c (co-final-product-515-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 36013, 'skipped': 58, 'xfailed': 14} failed 0.",
+  "where": "rewrite/findings/outcomes/co-final-product-515-r3-levelling.json; rewrite/findings/sources/extra-co-final-product-515-r3-confirm.json"
+ },
+ {
+  "id": "ORCH-2636",
+  "outcome": "left-for-builder",
+  "what_was_done": "A rider form for a spec call on rewrite/spec/workflows/story.md (the Details sentence on the review loop behind a repair, with the limit's words for the list of named limits), written by the second pass's preparing agent; read against the levelled mark by the report: true there (J/r3/the-riders-read-against-the-entries.txt); not placed; no page written by the unit. THE WHOLE SUITE OF THE JOINED TREE d19d5e06a158729b2ce08625a30ab7309ff2fb7c (co-final-product-515-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 36013, 'skipped': 58, 'xfailed': 14} failed 0.",
+  "where": "U/.orch/co-final-product-515-join/r2/for-leftovers/rider-orch-2636-the-story-workflows-page-says-what-the-review-behind-a-conflicts-repair-is-told.txt; rewrite/spec/workflows/story.md"
+ },
+ {
+  "id": "ORCH-2637",
+  "outcome": "left-for-builder",
+  "what_was_done": "A rider form for a spec call on rewrite/spec/commands/story-deliver.md (one clause in the Conflict repair paragraph for the message), written by the second pass's preparing agent; read against the levelled mark by the report: true there; not placed; no page written by the unit. THE WHOLE SUITE OF THE JOINED TREE d19d5e06a158729b2ce08625a30ab7309ff2fb7c (co-final-product-515-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 36013, 'skipped': 58, 'xfailed': 14} failed 0.",
+  "where": "U/.orch/co-final-product-515-join/r2/for-leftovers/rider-orch-2637-the-deliver-commands-page-says-what-the-conflict-answer-names.txt; rewrite/spec/commands/story-deliver.md"
+ },
+ {
+  "id": "ORCH-2695",
+  "outcome": "left-for-builder",
+  "what_was_done": "The process of the second and third passes, counted by the report from the four seats' transcripts: no product line; two files of a seat stand in the orchestrating session's scratchpad and one seat's temp root stands unqueued, for that session's hand by exact path. THE WHOLE SUITE OF THE JOINED TREE d19d5e06a158729b2ce08625a30ab7309ff2fb7c (co-final-product-515-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 36013, 'skipped': 58, 'xfailed': 14} failed 0.",
+  "where": "U/.orch/co-final-product-515-join/waits-for-number-the-findings-of-the-report.json; U/.check/co-final-product-515-r3-report/out/process-scan-wf_0359d306-9fe.txt and process-scan-wf_9a55c740-bf6.txt"
+ },
+ {
+  "id": "ORCH-2696",
+  "outcome": "left-for-builder",
+  "what_was_done": "One untrue sentence of the third pass's record (22 passed on `since` and five new tests of (P1)): on `since` the mark's round file reads 2 failed, 20 passed, and (P1) holds four new tests; words only, no record edited. THE WHOLE SUITE OF THE JOINED TREE d19d5e06a158729b2ce08625a30ab7309ff2fb7c (co-final-product-515-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 36013, 'skipped': 58, 'xfailed': 14} failed 0.",
+  "where": "rewrite/findings/outcomes/co-final-product-515-r3.json; U/.check/co-final-product-515-r3-report/out/since-with-the-marks-round-file-since.log"
+ }
+]
