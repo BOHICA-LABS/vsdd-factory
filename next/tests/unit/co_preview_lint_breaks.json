@@ -294,5 +294,61 @@
     "new": "",
     "tests": ["tests/lint/test_preview_catch_lint.py::test_closed_set"],
     "why": "a member as a loop head's target read as lawful: for (globalThis.done of [fs.readFileSync]) passes (WR-lint-close-4, fix round 2)"
+  },
+  {
+    "id": "cfp504-B1-loop-head-pattern-end-unread",
+    "file": "next/tests/lint/test_preview_catch_lint.py",
+    "old": "PATTERN_END = re.compile(r\"[\\]}](?=\\s*(?:=(?![=>])|(?:of|in)(?![A-Za-z0-9_$])))\")",
+    "new": "PATTERN_END = re.compile(r\"[\\]}](?=\\s*(?:=(?![=>])))\")",
+    "tests": ["tests/lint/test_preview_catch_lint.py::test_closed_set"],
+    "why": "the loop-head alternative of PATTERN_END unread: a loop head's pattern is no span, so the case 'an arrow as a loop head pattern's default' passes instead of being flagged (WR-lint-close-C2-1 B1)"
+  },
+  {
+    "id": "cfp504-B2-member-pattern-check-unread",
+    "file": "next/tests/lint/test_preview_catch_lint.py",
+    "old": "    if any(start < at < end for start, end in patterns):\n        return False",
+    "new": "    if False:\n        return False",
+    "tests": ["tests/lint/test_preview_catch_lint.py::test_closed_set"],
+    "why": "the pattern check of _member_lawful unread: a member inside a destructuring pattern reads as lawful, so the case 'a member in an assignment pattern' passes instead of being flagged (WR-lint-close-C2-1 B2)"
+  },
+  {
+    "id": "cfp504-B4-arrow-parameter-loop-unread",
+    "file": "next/tests/lint/test_preview_catch_lint.py",
+    "old": "    for arrow in re.finditer(r\"=>\", masked):",
+    "new": "    for arrow in tuple():",
+    "tests": ["tests/lint/test_preview_catch_lint.py::test_closed_set"],
+    "why": "the arrow branch of _parameter_spans emptied: an arrow's parameter list is no span, so the case 'an arrow's parameter default' passes instead of being flagged (WR-lint-close-C2-1 B4)"
+  },
+  {
+    "id": "cfp504-B5-method-parameter-loop-unread",
+    "file": "next/tests/lint/test_preview_catch_lint.py",
+    "old": "    for hit in METHOD_HEAD.finditer(masked):",
+    "new": "    for hit in tuple():",
+    "tests": ["tests/lint/test_preview_catch_lint.py::test_closed_set"],
+    "why": "the method-shorthand branch of _parameter_spans emptied: a method's parameter list is no span, so the case 'a method shorthand's parameter default' passes instead of being flagged (WR-lint-close-C2-1 B5)"
+  },
+  {
+    "id": "cfp504-B9-function-parameter-loop-unread",
+    "file": "next/tests/lint/test_preview_catch_lint.py",
+    "old": "    for hit in FUNCTION_PARAMETERS.finditer(masked):",
+    "new": "    for hit in tuple():",
+    "tests": ["tests/lint/test_preview_catch_lint.py::test_closed_set"],
+    "why": "the FUNCTION_PARAMETERS loop of _parameter_spans emptied: a function expression's parameter list is no span, so the case 'a function expression's parameter default' passes instead of being flagged (WR-lint-close-C2-1 B9)"
+  },
+  {
+    "id": "cfp504-B3-newline-word-ending-unread",
+    "file": "next/tests/lint/test_preview_catch_lint.py",
+    "old": "    return \"\\n\" in masked[end:j] and (masked[j].isalpha() or masked[j] in \"_$\")",
+    "new": "    return False",
+    "tests": ["tests/lint/test_preview_catch_lint.py::test_closed_set"],
+    "why": "the newline ending of _ends_expression unread: a function expression whose closing brace a newline and a word follow is no definition, so the case 'a function expression ended by a word' is flagged instead of passing (WR-lint-close-C2-1 B3)"
+  },
+  {
+    "id": "cfp504-B6-brace-expression-definition-unread",
+    "file": "next/tests/lint/test_preview_catch_lint.py",
+    "old": "    end = _literal_end(masked, hit.end())\n    return end is not None and _ends_expression(masked, end)",
+    "new": "    return False",
+    "tests": ["tests/lint/test_preview_catch_lint.py::test_closed_set"],
+    "why": "the object-literal and function-expression branch of _defined_at unread: no closing brace ends a definition, so the case 'a function expression ended by a semicolon' is flagged instead of passing, the word-ended case among it (WR-lint-close-C2-1 B6)"
   }
 ]

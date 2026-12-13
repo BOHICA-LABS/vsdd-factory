@@ -2237,16 +2237,81 @@ CLOSED_NAME_BINDINGS = (
     ("a global object's property", _beside_done("globalThis.done = fs.readFileSync;\n")),
     ("a global object's property as a loop head",
      _beside_done("for (globalThis.done of [fs.readFileSync]) break;\n")),
+    ("an arrow as a loop head pattern's default",
+     _beside_done("let done = (q) => q;\nfor ([done = (q) => q] of [[fs.readFileSync]]) break;\n")),
+    ("a member in an assignment pattern", _beside_done("[globalThis.done] = [fs.readFileSync];\n")),
 )
 
 #: The places the shipped app holds its closed names in, each lawful: a
 #: ``const`` holding an arrow, a ``function`` declaration (and, below, a
-#: name imported unaliased from a module of the app that defines it); and a
-#: global object's property assigned an arrow, a definition the heads read.
+#: name imported unaliased from a module of the app that defines it); a
+#: global object's property assigned an arrow; and a ``function`` expression
+#: whose closing brace ends the expression, its end a ``;`` or a newline and
+#: then a word -- definitions the heads read.
 CLOSED_NAME_DEFINITIONS = (
     ("an arrow", _beside_done("const done = (value) => value;\n")),
     ("a function", _beside_done("function done(fields) { return fields; }\n")),
     ("a global object's property holding an arrow", _beside_done("globalThis.done = (q) => q;\n")),
+    ("a function expression ended by a word",
+     _beside_done("const done = function (fields) { return fields; }\ncarry(fields);\n")),
+    ("a function expression ended by a semicolon",
+     _beside_done("const done = function (fields) { return fields; };\n")),
+)
+
+#: A parameter list the spans of ::_parameter_spans hold -- an arrow's, a
+#: method shorthand's and a ``function`` expression's, each carrying a
+#: ``done = (q) => q`` default and called with ``fs.readFileSync`` beside
+#: it: each takes ``done`` out of the set, and the bare catch beside
+#: ``JSON.parse(p)`` is flagged (WR-lint-close-4; the close-out of 1.0).
+CLOSED_PARAMETER_SOURCES = (
+    (
+        "an arrow's parameter default",
+        """
+import fs from 'node:fs';
+const carry = (p, done = (q) => q) => fs.readFileSync(p);
+carry('./frame', fs.readFileSync);
+export function read(p) {
+  try {
+    JSON.parse(p);
+    done(p);
+  } catch {
+    return null;
+  }
+}
+""",
+    ),
+    (
+        "a method shorthand's parameter default",
+        """
+import fs from 'node:fs';
+const carrier = { carry(p, done = (q) => q) { return fs.readFileSync(p); } };
+carrier.carry('./frame', fs.readFileSync);
+export function read(p) {
+  try {
+    JSON.parse(p);
+    done(p);
+  } catch {
+    return null;
+  }
+}
+""",
+    ),
+    (
+        "a function expression's parameter default",
+        """
+import fs from 'node:fs';
+const carry = function (p, done = (q) => q) { return fs.readFileSync(p); };
+carry('./frame', fs.readFileSync);
+export function read(p) {
+  try {
+    JSON.parse(p);
+    done(p);
+  } catch {
+    return null;
+  }
+}
+""",
+    ),
 )
 
 #: An app of two modules whose ``server.mjs`` imports ``decodeFrame`` by
@@ -2281,6 +2346,8 @@ def test_closed_set(tmp_path: Path):
     _flagged_each(tmp_path / "spellings", CLOSED_SET_SOURCES)
     _flagged_each(tmp_path / "bindings", CLOSED_NAME_BINDINGS)
     _passed_each(tmp_path / "definitions", CLOSED_NAME_DEFINITIONS)
+    (tmp_path / "parameters").mkdir()
+    _flagged_each(tmp_path / "parameters", CLOSED_PARAMETER_SOURCES)
     for index, (verdict, specifier, shape) in enumerate(IMPORTED_FROM):
         app = tmp_path / f"imported-{index}" / "app"
         (app / "lib").mkdir(parents=True)
