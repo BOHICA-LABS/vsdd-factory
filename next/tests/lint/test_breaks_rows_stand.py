@@ -26,6 +26,15 @@ cutover); a row on a page or a table of the design is read through
 ``tests.design.design_path``, the one reader, so the lint holds on today's
 layout and on the promoted one.
 
+And once promoted the read of a missing file is the staged-tree judgment of
+the staging-paths lint (ORCH-603): the rows of three tables name files the
+promotion deletes -- the deletions page's staging-only bullets -- so a row
+whose file does not stand is passed over only where the tree stands
+promoted and the file is one of the page's bullets, read through that
+lint's one reader of the page's list. Every other missing file keeps its
+fault by the row's id in either layout, and the walk still fails when it
+met no row whose file stands.
+
 The rows below are known stale, each with its rider or its record, and a
 second test fails when one of them stands once again — the list cannot rot:
 a row that stands once more leaves the list, and the first test then holds
@@ -49,9 +58,12 @@ import json
 import sys
 import tomllib
 import warnings
+from functools import lru_cache
 from pathlib import Path
 
 from tests.design import design_path
+from tests.lint.test_staging_paths import _page_staging_only, _row_rel
+from tests.tree import staged
 
 _LINT = Path(__file__)
 _TREE = _LINT.resolve().parents[2]
@@ -96,13 +108,42 @@ def _row_file(rel: str) -> Path | None:
     return _TREE / rel
 
 
-def row_fault(table: Path, row: dict) -> str | None:
+@lru_cache(maxsize=1)
+def _staged_layout() -> tuple[frozenset, bool]:
+    """The landed reads, held once a process: the deletions page's
+    staging-only files, through the page's one reader
+    (``tests.lint.test_staging_paths``), and whether the tree stands staged
+    (``tests.tree``). The walk of every row calls for them once, not once
+    a row."""
+    return frozenset(_page_staging_only()), staged()
+
+
+def _passed_over(rel: str, listing: set[str] | None, staged_now: bool | None) -> bool:
+    """ORCH-603, the pass-over of a missing file: the tree promoted, and
+    the file one of the deletions page's staging-only bullets. A missing
+    file the page does not list keeps its fault in either layout, and a
+    listed file gone while the tree is staged keeps its fault too."""
+    if listing is None or staged_now is None:
+        page_listed, tree_staged = _staged_layout()
+        listing = page_listed if listing is None else listing
+        staged_now = tree_staged if staged_now is None else staged_now
+    return not staged_now and _row_rel(rel) in listing
+
+
+def row_fault(
+    table: Path, row: dict, staging_only: set[str] | None = None,
+    staged_now: bool | None = None,
+) -> str | None:
     """The row's fault, or ``None`` when its ``old`` stands exactly once in
-    a file that exists."""
+    a file that exists -- or, once promoted, in a file the deletions page
+    lists among those that exist only while the tree is staged (ORCH-603).
+    The layout may be handed in; when it is not, the landed reads answer."""
     ident = row.get("id", "?")
     rel = str(row.get("file", ""))
     path = _row_file(rel)
     if path is None or not path.is_file():
+        if _passed_over(rel, staging_only, staged_now):
+            return None
         return f"{table.name}::{ident}: the file {rel} is missing"
     try:
         text = path.read_text(encoding="utf-8")
@@ -294,8 +335,11 @@ def test_the_walk_reads_every_tests_directory():
 def test_every_row_of_every_table_stands_once():
     """Every row's ``old`` stands exactly once in a file that exists, the
     rows in the known-stale list excepted — each of those stands 0 times
-    until its rider makes it."""
+    until its rider makes it. And the walk is no walk that judged nothing:
+    it must have met at least one row whose file stands, so a pass-over
+    widened to every missing file cannot quiet it."""
     faults = []
+    stood = 0
     for table in _tables():
         rows = json.loads(table.read_text(encoding="utf-8"))
         known = KNOWN_STALE.get(table.name, set())
@@ -305,7 +349,11 @@ def test_every_row_of_every_table_stands_once():
             fault = row_fault(table, row)
             if fault:
                 faults.append(fault)
+            path = _row_file(str(row.get("file", "")))
+            if path is not None and path.is_file():
+                stood += 1
     assert not faults, "\n".join(faults)
+    assert stood, "not one row's file stood: the walk judged nothing"
 
 
 def test_known_stale_rows_are_stale_still():

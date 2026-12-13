@@ -1,0 +1,53 @@
+[
+  {
+    "id": "cofp521-round-reader-passes-any-missing-file-over",
+    "file": "next/tests/unit/test_co_final_product_5_round.py",
+    "old": "        passed_over = not staged_now and (\n            row[\"file\"].removeprefix(\"next/\") in staging_only\n        )\n",
+    "new": "        passed_over = True\n",
+    "tests": [
+      "tests/unit/test_co_final_product_521_round.py::test_round5_reader_passes_a_listed_file_over_only_once_promoted"
+    ],
+    "why": "ORCH-603, the round's row for the round-5 reader: the pass-over widened to any missing file, and the round's own test reads no fault where the reader must fault an unlisted missing file in either layout and a listed one while staged."
+  },
+  {
+    "id": "cofp521-rows-lint-passes-any-missing-file-over",
+    "file": "next/tests/lint/test_breaks_rows_stand.py",
+    "old": "    return not staged_now and _row_rel(rel) in listing\n",
+    "new": "    return True\n",
+    "tests": [
+      "tests/unit/test_co_final_product_521_round.py::test_rows_lint_passes_a_listed_file_over_only_once_promoted",
+      "tests/lint/test_breaks_rows_stand.py::test_the_lint_names_a_stale_row"
+    ],
+    "why": "ORCH-603, the round's row for the rows lint: the pass-over widened to any missing file, and the round's own test reads no fault where the lint must fault an unlisted missing file in either layout and a listed one while staged, as its own stand-in row test reads the missing-file fault no more."
+  },
+  {
+    "id": "cofp521-lint-stood-guard-taken-out",
+    "file": "next/tests/lint/test_breaks_rows_stand.py",
+    "old": "    assert stood, \"not one row's file stood: the walk judged nothing\"\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_co_final_product_521_round.py::test_the_rows_lints_stood_guard_stands"
+    ],
+    "why": "co-final-product-521-C1-1, the cure's stood-guard unheld (R1): with the guard line taken out of the walk, the lint's own test function played under stand-ins, an all-ghost table under a stood-in promoted layout, answers nothing where it must raise the guard's words."
+  },
+  {
+    "id": "cofp521-lint-layout-read-never-staged",
+    "file": "next/tests/lint/test_breaks_rows_stand.py",
+    "old": "    return frozenset(_page_staging_only()), staged()\n",
+    "new": "    return frozenset(_page_staging_only()), False\n",
+    "tests": [
+      "tests/unit/test_co_final_product_521_round.py::test_the_rows_lints_layout_read_equals_the_landed_reads"
+    ],
+    "why": "co-final-product-521-C1-1, the rows lint's layout read laid as never staged (R2): the equality with the landed reads reads red, and the lint's own test function played through _staged_layout's own body answers no fault for a listed ghost judged staged, the forbidden direction."
+  },
+  {
+    "id": "cofp521-round5-call-never-staged",
+    "file": "next/tests/unit/test_co_final_product_5_round.py",
+    "old": "    faults = _judged_tables(_ROUND_TABLES, _page_staging_only(), staged())\n",
+    "new": "    faults = _judged_tables(_ROUND_TABLES, _page_staging_only(), False)\n",
+    "tests": [
+      "tests/unit/test_co_final_product_521_round.py::test_the_round5_readers_call_judges_by_the_landed_reads"
+    ],
+    "why": "co-final-product-521-C1-1, the round-5 reader's layout read laid as never staged in its test's own call (R3): the reader's own test function, played under stand-ins, answers no fault for a listed ghost judged staged, the forbidden direction."
+  }
+]
