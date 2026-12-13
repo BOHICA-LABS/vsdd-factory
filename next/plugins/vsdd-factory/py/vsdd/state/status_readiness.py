@@ -21,7 +21,10 @@ the scaffold row. The verb starts no network call, writes no ref, and reads
 nothing more where neither row can stand. A class that holds a glob — in
 the configuration or in the toolchain file's plan — and a lack that cannot
 arise, say nothing; before the specification is approved the minimum is
-what names ``[paths].manifests``.
+what names ``[paths].manifests``. The third row (ORCH-523) stands behind
+the approval alone: where ``[paths].tests`` holds no glob and the plan
+supplies none, a test file of the project is of the class source, the red
+gate freezes nothing, and the plan lacks the harness until a glob stands.
 """
 
 from __future__ import annotations
@@ -60,6 +63,14 @@ _TEST_WORDS = {
     "go": "go",
 }
 
+#: The scan's own folders (the ruling's bound): the walk behind the
+#: witnessed glob reads no folder under these, at any depth.
+_SCAN_SKIPPED = frozenset({".git", ".factory", ".worktrees"})
+
+#: The scan's bound in files judged: past it the witness stays silent (the
+#: ask), a check that reads a bounded tree and nothing more.
+_SCAN_LIMIT = 10000
+
 
 def checks(root, obj, inv) -> list[dict]:
     """One problem per empty class of a standing readiness lack: ``ci``
@@ -71,12 +82,14 @@ def checks(root, obj, inv) -> list[dict]:
     file's plan supplies one. The text names the class and says why a chore
     of that method will be refused there; the fix is the person's own line
     (a problem's remedy never edits ``factory.toml`` by an agent's hand).
-    The file reads come first: where neither row can stand the readiness
-    part returns ``[]`` and asks nothing more, and a ``vsdd status`` call
-    starts no network call and writes no ref, in every state (r2-C2-2).
+    The tests row (ORCH-523, :func:`_tests_problem`) stands beside them,
+    behind the approval alone. The file reads come first: where neither row
+    can stand the readiness part returns ``[]`` and asks nothing more, and
+    a ``vsdd status`` call starts no network call and writes no ref, in
+    every state (r2-C2-2).
     The verb itself returns the plan's waited problem first, read by its
     own helper (:func:`_waited`, ORCH-997), followed by the helper's rows
-    (:func:`_readiness`)."""
+    (:func:`_readiness`), the tests row among them."""
     del obj, inv  # the configuration is read afresh; the object carries no fact of this
     from .store import root_of
 
@@ -128,9 +141,9 @@ def _waited(root) -> list[dict]:
 
 
 def _readiness(root) -> list[dict]:
-    """The standing readiness lacks — the verb's own body: the CI row and
-    the scaffold row, their openness read before any ask beyond the file
-    reads the rows stand on."""
+    """The standing readiness lacks — the verb's own body: the CI row, the
+    scaffold row and the tests row (ORCH-523), their openness read before
+    any ask beyond the file reads the rows stand on."""
     from ..config import ConfigError, load as load_config
     from ..gates.planlib import REFUSALS
 
@@ -145,7 +158,13 @@ def _readiness(root) -> list[dict]:
             and _approved(root)
             and _green_scoping(root)
         )
-        if not ci_open and not scaffold_open:
+        tests_open = (
+            _empty(config, "tests")
+            and "tests" not in planned
+            and _approved(root)
+            and not _layout_is_hub(config)
+        )
+        if not ci_open and not scaffold_open and not tests_open:
             return []
         from ..gates import planlib
 
@@ -162,12 +181,129 @@ def _readiness(root) -> list[dict]:
             })
         if scaffold_open and _lacks_scaffold(root, config):
             out.append(_manifests_problem(config, planned_test))
+        if tests_open:
+            out.append(_tests_problem(config, planned_test, root))
         return out
     except (*REFUSALS, ConfigError):
         # a configuration, a store or a closure that cannot be read is no
         # problem of this row: the sections' loop carries what raised
         # (plan 3.3: check_failed naming the section)
         return []
+
+
+def _tests_problem(config, planned_test: str, root) -> dict:
+    """The tests row itself: the text names the class ``tests`` and what the
+    emptiness costs, and the fix is the person's own line — a glob written
+    out only where a witness names one, the ask to name the globs
+    otherwise (never a guessed folder), the way :func:`_manifests_problem`
+    names a manifest."""
+    text = (
+        "the harness chore's method writes in the path class tests, and "
+        "[paths] holds no glob for it: a test file of the project is of "
+        "the class source, the red gate freezes nothing, and the plan "
+        "lacks the harness until a glob stands"
+    )
+    globbed = _witnessed_tests_glob(root, config, planned_test)
+    if globbed:
+        return {
+            "code": "readiness_class_empty",
+            "text": text,
+            "fix": f"vsdd config set paths.tests '[\"{globbed}\"]'",
+        }
+    return {
+        "code": "readiness_class_empty",
+        "text": text + "; name the globs of the tests class",
+        "fix": tests_remedy(config, root),
+    }
+
+
+def _witnessed_tests_glob(root, config, planned_test: str) -> str:
+    """The glob a witness names, ``""`` where none does: a word of the test
+    command — the configuration's own, else the toolchain file's planned
+    one — that, a trailing slash stripped and a leading ``./`` read away,
+    names a folder strictly inside the root (never ``.``, never the root,
+    never a path that leaves it or a link out of it) and whose compiled
+    glob fully matches at least one standing file under that folder and
+    none outside it (:func:`_classes_a_standing_file`, the product's own
+    compiler). Otherwise the ask — never a glob of the whole tree, never a
+    glob that classes nothing. The person's own command is the witness; no
+    folder is guessed."""
+    data = getattr(config, "data", config)
+    commands = data.get("commands") if isinstance(data, dict) else None
+    command = str((commands.get("test") if isinstance(commands, dict) else "")
+                  or planned_test or "")
+    for word in command.split():
+        token = word.strip("\"'")
+        if not token or token.startswith("-") or token.startswith("/"):
+            continue
+        name = token.rstrip("/")
+        name = name[2:] if name.startswith("./") else name
+        if not name or name == "." or ".." in name:
+            continue
+        if not _classes_a_standing_file(root, name):
+            continue
+        return f"{name}/**"
+    return ""
+
+
+def _classes_a_standing_file(root, name: str) -> bool:
+    """Whether the glob ``name/**``, typed as given into ``[paths].tests``,
+    fully matches at least one standing file under ``name`` and no file
+    outside it — the product's own compiler
+    (:func:`vsdd.project.compiled_class_globs`) judging every standing file
+    of the tree, the precedence whole. The walk is bounded and reads no
+    folder under ``.git``, ``.factory`` or ``.worktrees``; the check is a
+    file read — the status starts no network call and writes nothing."""
+    import os
+    from pathlib import Path
+
+    from ..config import ConfigError, load as load_config
+    from ..project import compiled_class_globs
+
+    try:
+        config = load_config(root / ".factory" / "factory.toml")
+    except (ConfigError, OSError):
+        return False
+    data = getattr(config, "data", config)
+    typed = dict(data) if isinstance(data, dict) else {}
+    paths_section = dict(typed.get("paths") or {})
+    paths_section["tests"] = [f"{name}/**"]
+    typed["paths"] = paths_section
+    tests = [regex for class_name, regexes in compiled_class_globs(None, typed)
+             if class_name == "tests" for regex in regexes]
+    if not tests:
+        return False
+    under = 0
+    seen = 0
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = sorted(one for one in dirnames
+                             if one not in _SCAN_SKIPPED)
+        relative_dir = os.path.relpath(dirpath, root)
+        for one in sorted(filenames):
+            seen += 1
+            if seen > _SCAN_LIMIT:
+                return False
+            posix = Path(os.path.normpath(
+                os.path.join(relative_dir, one))).as_posix()
+            if not posix or posix == ".":
+                continue
+            if any(regex.fullmatch(posix) for regex in tests):
+                if posix == name or posix.startswith(name + "/"):
+                    under += 1
+                else:
+                    return False
+    return under >= 1
+
+
+def tests_remedy(config, root) -> str:
+    """The person's line for the empty tests class, one home for the status
+    row's fix and the surveys' precondition detail: the ``vsdd config set``
+    line where a witness names a glob, the ask to name the globs
+    otherwise."""
+    globbed = _witnessed_tests_glob(root, config, "")
+    if not globbed:
+        return "name the globs of the tests class under [paths].tests"
+    return "vsdd config set paths.tests '[\"" + globbed + "\"]'"
 
 
 def _lacks_scaffold(root, config) -> bool:
@@ -256,6 +392,17 @@ def _approved(root) -> bool:
 
     approved, _reason = spec_approved(root)
     return approved
+
+
+def _layout_is_hub(config) -> bool:
+    """The project's layout is ``hub``, read of the root's configuration
+    (:func:`vsdd.hub.is_hub`, the one layout test): at a hub the tests row
+    of the status is not built (ORCH-523's ruling) — each member's
+    ``[[repo]]`` entry carries its own ``paths`` table, the member's view
+    reading it whole, and the harm there is the limit the pages say."""
+    from ..hub import is_hub
+
+    return is_hub(config)
 
 
 def _green_scoping(root) -> bool:

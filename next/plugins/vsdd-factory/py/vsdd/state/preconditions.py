@@ -893,6 +893,116 @@ def _row_commands_configured(root, cycle: str, subject: str) -> tuple[bool, str]
     return _commands(root, subject)
 
 
+def _tests_class_applies(root) -> bool:
+    """Whether the ``tests_class`` row judges at all (ORCH-523, the
+    ruling's (Q3)): behind the specification's approval, and in a single
+    project. At a hub neither seat of the row is built — the real
+    ``init --hub`` writes each member's own ``paths`` table into its
+    ``[[repo]]`` entry, that table replaces ``[paths]`` whole in the
+    member's view, and ``vsdd config set paths.tests`` at the hub's root
+    does not reach a member, so the row's remedy would name a line that
+    classes nothing there. Before the approval the survey answers the
+    base's rows. A state that cannot be read holds its peace: a row that
+    cannot judge never refuses."""
+    from pathlib import Path
+
+    from .. import hub as vh
+    from ..config import ConfigError, load
+    from .decisions import spec_approved
+
+    try:
+        if vh.is_hub(load(Path(root) / ".factory" / "factory.toml")):
+            return False
+    except (ConfigError, OSError):
+        return False
+    try:
+        return bool(spec_approved(root)[0])
+    except Exception:  # noqa: BLE001 - an unreadable approval is no approval
+        return False
+
+
+def _row_tests_class(root, cycle: str, subject: str) -> tuple[bool, str]:
+    """The story's kind has a tests stage while the tests class holds no
+    glob and the toolchain file's plan supplies none (ORCH-523): the story
+    survey refuses the story before a run is opened — in a single project
+    behind its approved specification alone (the row is listed only where
+    it refuses, ``check``'s wiring). The configuration is the run's
+    member's view at a hub, as ``commands_configured`` reads it. A kind
+    whose shipped story-kind row carries no tests stage — a chore among
+    them — is never refused: the harness chore is what writes the first
+    test."""
+    del cycle
+    from ..config import ConfigError
+    from . import hub as SH
+    from .status_readiness import _empty, _planned, tests_remedy
+    from .story_unit import _kind_row, story_kind
+
+    try:
+        if not _tests_class_applies(root):
+            return True, ""
+        config = SH.subject_config(root, subject)
+        if not _empty(config, "tests"):
+            return True, ""
+        planned, _test = _planned(root)
+        if "tests" in planned:
+            return True, ""
+        kind = story_kind(root, subject)
+        if not str((_kind_row(kind) or {}).get("tests_agent", "") or ""):
+            return True, ""
+        return False, tests_remedy(config, root)
+    except ConfigError as exc:
+        return False, f"the configuration does not load: {exc}"
+    except Exception as exc:
+        return False, f"the story cannot be judged: {exc}"
+
+
+def _row_tests_class_of_wave(root, cycle: str, subject: str) -> tuple[bool, str]:
+    """The wave seat of the ``tests_class`` row (ORCH-523): a wave is
+    refused where a story of it that has a tests stage would be — the
+    wave's units read as the route reads them, the plan's members and,
+    after them, every story a run of the wave admitted, a story whose
+    delivery still stands owing alone. A chore is not refused by the row,
+    and neither is a wave whose every story is delivered. In a single
+    project behind its approved specification alone: a wave of chores
+    passes while the class is empty, and the row is listed only where it
+    refuses."""
+    try:
+        if not _tests_class_applies(root):
+            return True, ""
+        from . import hub as SH
+        from .cycles import closure_read
+        from .status_readiness import _empty, _planned, tests_remedy
+        from .story_unit import _kind_row, position, story_kind
+        from .surveys.units import cycle_units
+
+        config = SH.subject_config(root, subject)
+        planned, _test = _planned(root)
+        held = (not _empty(config, "tests")) or "tests" in planned
+        if held:
+            return True, ""
+        plan = closure_read(root, cycle, "plan", "") or {}
+        waves = plan.get("waves") if isinstance(plan, dict) else None
+        listed = waves.get(subject) if isinstance(waves, dict) else None
+        members = [str(one) for one in listed] if isinstance(listed, list) else []
+        for story in cycle_units(root, cycle, "wave", subject):
+            story = str(story)
+            if story not in members:
+                members.append(story)
+        if not members:
+            return True, ""
+        for story in members:
+            if position(root, cycle, story) == "delivered":
+                continue
+            kind = story_kind(root, story)
+            if not str((_kind_row(kind) or {}).get("tests_agent", "") or ""):
+                continue
+            if not held:
+                return False, tests_remedy(config, root)
+        return True, ""
+    except Exception as exc:
+        return False, f"the wave cannot be judged: {exc}"
+
+
 def _row_layout_hub(root, cycle: str, subject: str) -> tuple[bool, str]:
     """The project's layout is ``hub`` (plan widen/wave-4/hub-state.md 3.6:
     the ``multi`` survey's own row) — the one layout test, ``VH.is_hub``
@@ -1162,6 +1272,10 @@ ROWS.update(
         "story_admitted": _row_story_admitted,
         "dependencies_delivered": _row_dependencies_delivered,
         "commands_configured": _row_commands_configured,
+        #: ORCH-523: the wave seat of the row is
+        #: :func:`_row_tests_class_of_wave`, wired by ``check`` beside the
+        #: wave frame's rows — one row name, two seats.
+        "tests_class": _row_tests_class,
         "plan_ready": _row_plan_ready,
         "baseline_check": _row_baseline_check,
         "earlier_waves_closed": _row_earlier_waves_closed,
@@ -1208,6 +1322,12 @@ def check(root, workflow: str, *, subject: str = "", cycle: str = "", hooks_aliv
         rows.append({"name": "dependencies_delivered", "met": ok, "detail": detail})
         ok, detail = _commands(root, subject)
         rows.append({"name": "commands_configured", "met": ok, "detail": detail})
+        ok, detail = _row_tests_class(root, cycle, subject)
+        if not ok:
+            # ORCH-523: the row is listed only where it refuses — in every
+            # world the row met, the survey's rows are the base's, byte for
+            # byte.
+            rows.append({"name": "tests_class", "met": ok, "detail": detail})
     elif _framed(workflow):
         # WR-survey-build-1: the framed branch is kept — a caller that names
         # rows gets exactly those, and the frame machine's own steps (which
@@ -1225,6 +1345,14 @@ def check(root, workflow: str, *, subject: str = "", cycle: str = "", hooks_aliv
                 continue
             ok, detail = fn(root, cycle, subject)
             rows.append({"name": name, "met": bool(ok), "detail": detail})
+        if workflow == "wave" and "tests_class" not in names:
+            # ORCH-523: the wave survey is refused where a story of it that
+            # has a tests stage would be; the row's one home is this
+            # module's, so the frame's tuple carries it for no frame. Listed
+            # only where it refuses, as the story seat is.
+            ok, detail = _row_tests_class_of_wave(root, cycle, subject)
+            if not ok:
+                rows.append({"name": "tests_class", "met": ok, "detail": detail})
     return rows
 
 

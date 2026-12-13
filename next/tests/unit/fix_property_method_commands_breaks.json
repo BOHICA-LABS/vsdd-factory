@@ -154,8 +154,8 @@
   {
     "id": "B20-lacks-asked-again",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/status_readiness.py",
-    "old": "        if not ci_open and not scaffold_open:\n            return []",
-    "new": "        from ..gates.planlib import lacks  # break: the verb asks the plan's lacks again\n        wanted = lacks(root, config)\n        if (not ci_open or \"ci\" not in wanted) and (\n            not scaffold_open or \"scaffold\" not in wanted\n        ):\n            return []",
+    "old": "        if not ci_open and not scaffold_open and not tests_open:\n            return []",
+    "new": "        from ..gates.planlib import lacks  # break: the verb asks the plan's lacks again\n        wanted = lacks(root, config)\n        if (not ci_open or \"ci\" not in wanted) and (\n            not scaffold_open or \"scaffold\" not in wanted\n        ) and not tests_open:\n            return []",
     "tests": ["tests/unit/test_fix_property_method_commands.py::test_the_status_command_starts_no_fetch_and_writes_no_ref"],
     "why": "r2-C2-2: with the verb asking the plan's lacks again, every `vsdd status` of a pr-mode project with a remote reaches worktrees.target_head and fetches — and writes the tracking ref back after it was deleted; the fetch-free test must notice."
   },

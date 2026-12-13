@@ -18,6 +18,18 @@ __all__: list[str] = []  # the facade lists only state-api names
 
 _NOT_BUILT = "this project state needs a route row that is not built yet"
 
+#: Row 13's paths words (ORCH-523): the ``[paths]`` line the human answer
+#: names beside the ``[commands]`` lines, the factory lines a person adds.
+#: Laid for the route's row 13 alone — the maintain survey's report-only
+#: frame reads :func:`missing_commands_line`, which carries the commands'
+#: words alone (the ruling's (Q2)).
+_TESTS_ASK = "[paths] tests = <the globs of the tests class>"
+
+#: The base's clause for what the toolchain file supplies, as
+#: :func:`missing_commands_line` spells it: the splice of row 13's paths
+#: words sits before this clause, where the line carries one.
+_SUPPLY_CLAUSE = " (the toolchain file supplies none of them: "
+
 
 def _decisions_first(walk):
     """ORCH-165: the route never names a survey that refuses the state.
@@ -160,6 +172,20 @@ def next_step(root, _hub: bool = True) -> dict:
                 (standard and not _plan_closed(root, cycle_id)) or phase == "approved"
             )
             line = missing_commands_line(config, root, supply=plan_next)
+            # Row 13's paths words (ORCH-523, ruling (Q1)) are laid here, on
+            # a line of their own behind the call — the call keeps every
+            # byte (the landed rows frt-route-plan-not-read and
+            # frt-route-bound-taken-off are anchored on it). Where the
+            # commands stand (no line), the route answers as on the base:
+            # the empty tests class is said by the status's readiness row
+            # and by the surveys' precondition, not by the route. The
+            # words sit behind the commands' words and before the
+            # toolchain file's refusal where the line carries one.
+            if line:
+                words = _tests_ask(config, root, plan_next)
+                if words:
+                    head, clause, tail = line.partition(_SUPPLY_CLAUSE)
+                    line = f"{head} and {words}{clause}{tail}"
             if line:
                 return _human(line)
             # Row 10: the amendment request is in flight and the cycle's own
@@ -462,6 +488,40 @@ def asked_commands(config, root=None, *, supply=True) -> tuple[list[str], str]:
         }
         return [key for key in missing if key not in supplied], ""
     return missing, ""
+
+
+def _tests_ask(config, root, supply: bool) -> str:
+    """Row 13's own paths words (ORCH-523, the ruling's (Q1)): asked only
+    beside a commands ask — the caller carries them behind the commands'
+    words of :func:`missing_commands_line`, which itself answers as on the
+    base for every input and stays the one home of the commands' wording
+    and of the maintain survey's reader. The [paths] words alone, or
+    ``""``: the class's emptiness is a file read; the plan is read only
+    where the class is empty, under the same bound as the commands — a
+    ``tests`` key the approved toolchain file's pending lines supply is
+    not asked while the plan row answers next (``supply``, ORCH-357). A
+    refused file is named with its error on the line through
+    :func:`asked_commands` alone, and the words stand. Not built for a
+    hub: where the project's layout is ``hub`` there are no paths words,
+    the line being the base's."""
+    from .. import hub as vh
+    from .status_readiness import _empty
+
+    if vh.is_hub(config) or not _empty(config, "tests"):
+        return ""
+    from .toolchain import toolchain_plan
+
+    asked_plan = toolchain_plan(root)
+    state = str(asked_plan.get("state", ""))
+    if state == "pending" and supply:
+        supplied = any(
+            str(line.get("key", "")) == "tests"
+            for line in asked_plan.get("lines", [])
+            if line.get("table") == "paths"
+        )
+        if supplied:
+            return ""
+    return _TESTS_ASK
 
 
 def missing_commands_line(config, root=None, *, supply=True) -> str:

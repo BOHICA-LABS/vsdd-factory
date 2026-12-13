@@ -1,0 +1,409 @@
+[
+  {
+    "id": "cfp508-status-row-taken-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_readiness.py",
+    "old": "        if tests_open:\n            out.append(_tests_problem(config, planned_test, root))",
+    "new": "        # break: the tests row is taken out",
+    "tests": [
+      "tests/unit/test_co_final_product_508_round.py::test_status_names_the_empty_tests_class_behind_the_approval"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-523: without the third row the status says nothing of the empty tests class behind the approval"
+  },
+  {
+    "id": "cfp508-tests-row-asked-before-the-approval",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_readiness.py",
+    "old": "            and \"tests\" not in planned\n            and _approved(root)",
+    "new": "            and \"tests\" not in planned  # break: the approval is never asked",
+    "tests": [
+      "tests/unit/test_co_final_product_508_round.py::test_status_is_silent_before_the_approval"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-523: the row stands only behind the approval - before it the minimum is what names [paths]"
+  },
+  {
+    "id": "cfp508-tests-planned-supply-unread",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_readiness.py",
+    "old": "        planned, planned_test = _planned(root)",
+    "new": "        planned, planned_test = set(), \"\"  # break: the plan's supply is never read",
+    "tests": [
+      "tests/unit/test_co_final_product_508_round.py::test_status_is_silent_while_the_planned_lines_supply_the_class"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-523: the class counts as held where the toolchain file's plan supplies one, the reading ::_planned makes"
+  },
+  {
+    "id": "cfp508-status-hub-taken-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_readiness.py",
+    "old": "            and _approved(root)\n            and not _layout_is_hub(config)",
+    "new": "            and _approved(root)  # break: the hub is never asked",
+    "tests": [
+      "tests/unit/test_co_final_product_508_round.py::test_status_is_silent_at_a_hub"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-523: the status's tests row is not built at a hub - each member's [[repo]] entry carries its own paths table, the row's remedy would name a line that classes nothing there"
+  },
+  {
+    "id": "cfp508-witness-trailing-slash-taken",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_readiness.py",
+    "old": "        name = token.rstrip(\"/\")",
+    "new": "        name = token  # break: the trailing slash stays",
+    "tests": [
+      "tests/unit/test_co_final_product_508_round.py::test_the_witness_names_the_witnessed_folder"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-523 (C1-1): the witness's word is taken with a trailing slash stripped - pytest tests/ names tests, whose glob is tests/**"
+  },
+  {
+    "id": "cfp508-witness-leading-dot-taken",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_readiness.py",
+    "old": "        name = name[2:] if name.startswith(\"./\") else name",
+    "new": "        name = name  # break: the leading dot stays",
+    "tests": [
+      "tests/unit/test_co_final_product_508_round.py::test_the_witness_names_the_witnessed_folder"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-523 (C1-1): the witness's word is taken with a leading ./ read away - pytest ./tests/ names tests"
+  },
+  {
+    "id": "cfp508-witness-compiled-class-unread",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_readiness.py",
+    "old": "        if not _classes_a_standing_file(root, name):\n            continue",
+    "new": "        pass  # break: the compiled class is never asked",
+    "tests": [
+      "tests/unit/test_co_final_product_508_round.py::test_the_witness_ask_for_an_empty_folder"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-523 (C1-1): the glob is written out only where the compiled glob fully matches a standing file of the witnessed folder - a folder that holds no file gives the ask"
+  },
+  {
+    "id": "cfp508-witness-root-word-taken",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_readiness.py",
+    "old": "        if not name or name == \".\" or \"..\" in name:\n            continue\n        if not _classes_a_standing_file(root, name):\n            continue",
+    "new": "        return f\"{token}/**\"  # break: the word is taken raw, guardless",
+    "tests": [
+      "tests/unit/test_co_final_product_508_round.py::test_the_witness_ask_for_the_root_word"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-523 (C1-1): the word names a folder strictly inside the root - never the root, never a climb out, and the compiled glob must class a standing file - otherwise the ask, never a glob of the whole tree"
+  },
+  {
+    "id": "cfp508-route-line-without-the-paths-line",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "                if words:\n                    head, clause, tail = line.partition(_SUPPLY_CLAUSE)",
+    "new": "                if False:  # break: the paths line is not named beside the commands\n                    head, clause, tail = line.partition(_SUPPLY_CLAUSE)",
+    "tests": [
+      "tests/unit/test_co_final_product_508_round.py::test_the_route_names_the_paths_line_beside_the_commands"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-523: row 13's line names the [paths] line beside the commands it asks for"
+  },
+  {
+    "id": "cfp508-route-paths-ask-taken-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "            line = missing_commands_line(config, root, supply=plan_next)",
+    "new": "            line = missing_commands_line(config, root, supply=plan_next) or f\"the lines to add to factory.toml: {_TESTS_ASK}\"  # break: the paths line answers without a commands ask",
+    "tests": [
+      "tests/unit/test_co_final_product_508_round.py::test_the_route_answers_as_on_the_base_where_the_commands_stand"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-523 (Q1): the route names the [paths] line only beside a commands ask - where the commands stand the route answers as on the base, every byte, and the tie of row 13 to the status's commands_unset holds"
+  },
+  {
+    "id": "cfp508-route-refusal-behind-the-paths-words",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "                    head, clause, tail = line.partition(_SUPPLY_CLAUSE)",
+    "new": "                    head, clause, tail = line, \"\", \"\"  # break: the refusal clause is dropped",
+    "tests": [
+      "tests/unit/test_co_final_product_508_round.py::test_row_13_names_the_refusal_behind_the_paths_words"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-523: the toolchain file's refusal rides behind the [paths] words, where the line carries one"
+  },
+  {
+    "id": "cfp508-route-tests-ask-bound-taken-off",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "        supplied = any(\n            str(line.get(\"key\", \"\")) == \"tests\"\n            for line in asked_plan.get(\"lines\", [])\n            if line.get(\"table\") == \"paths\"\n        )",
+    "new": "        supplied = False  # break: the pending plan's bound is taken off",
+    "tests": [
+      "tests/unit/test_co_final_product_508_round.py::test_the_pending_plans_supply_holds_the_route_and_the_row"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-523: a tests key the approved toolchain file's pending lines supply is not asked while the plan row answers next, as for the commands"
+  },
+  {
+    "id": "cfp508-route-supply-bound-everywhere",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "    state = str(asked_plan.get(\"state\", \"\"))\n    if state == \"pending\" and supply:",
+    "new": "    state = str(asked_plan.get(\"state\", \"\"))\n    if state == \"pending\":  # break: the plan row's bound is read everywhere",
+    "tests": [
+      "tests/unit/test_co_final_product_508_round.py::test_row_13_asks_the_tests_key_when_the_plan_row_does_not_answer"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-523: the tests key is asked where the plan row does not answer next, even when the pending plan supplies it - the supply bound reads the route's plan_next"
+  },
+  {
+    "id": "cfp508-precondition-taken-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+    "old": "        ok, detail = _row_tests_class(root, cycle, subject)\n        if not ok:\n            # ORCH-523: the row is listed only where it refuses — in every\n            # world the row met, the survey's rows are the base's, byte for\n            # byte.\n            rows.append({\"name\": \"tests_class\", \"met\": ok, \"detail\": detail})",
+    "new": "        pass  # break: the row is taken out",
+    "tests": [
+      "tests/unit/test_co_final_product_508_round.py::test_the_surveys_refuse_a_story_with_a_tests_stage"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-523: the story survey refuses a story with a tests stage before a run is opened, while the class holds no glob and the plan supplies none"
+  },
+  {
+    "id": "cfp508-story-row-listed-where-met",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+    "old": "        ok, detail = _row_tests_class(root, cycle, subject)\n        if not ok:",
+    "new": "        ok, detail = _row_tests_class(root, cycle, subject)\n        if True:  # break: the row is listed met too, before the approval among the worlds",
+    "tests": [
+      "tests/unit/test_co_final_product_508_round.py::test_the_surveys_answer_the_base_s_rows_before_the_approval"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-523 (Q3): the precondition's seats are silent before the approval - the row listed only where it refuses, the survey's rows the base's wherever the row met"
+  },
+  {
+    "id": "cfp508-precondition-hub-guard-taken-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+    "old": "    try:\n        if vh.is_hub(load(Path(root) / \".factory\" / \"factory.toml\")):\n            return False",
+    "new": "    try:\n        if False and vh.is_hub(load(Path(root) / \".factory\" / \"factory.toml\")):\n            return False",
+    "tests": [
+      "tests/unit/test_hub_state_frames.py::test_f_story"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-523 (Q3): neither seat of the row is built at a hub - the one applicability test of both seats reads the hub of the root's configuration (the row's test is a landed one, named by its id and changed by no byte)"
+  },
+  {
+    "id": "cfp508-precondition-refuses-a-chore",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+    "old": "        if not str((_kind_row(kind) or {}).get(\"tests_agent\", \"\") or \"\"):\n            return True, \"\"",
+    "new": "        return False, \"break: a chore is refused too\"",
+    "tests": [
+      "tests/unit/test_co_final_product_508_round.py::test_a_chore_is_not_refused"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-523: a chore - a kind whose shipped story-kind row carries no tests stage - is never refused; the harness chore is what writes the first test"
+  },
+  {
+    "id": "cfp508-story-glob-judged-empty",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+    "old": "        if not _empty(config, \"tests\"):\n            return True, \"\"",
+    "new": "        if False:\n            return True, \"\"  # break: a held class is judged empty, the story seat",
+    "tests": [
+      "tests/unit/test_co_final_product_508_round.py::test_the_story_seat_answers_the_base_s_rows_where_the_class_holds_a_glob"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-523: where the class holds a glob the story survey's rows are the base's, the row listed only where it refuses"
+  },
+  {
+    "id": "cfp508-wave-supply-unread",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+    "old": "        held = (not _empty(config, \"tests\")) or \"tests\" in planned",
+    "new": "        held = (not _empty(config, \"tests\"))  # break: the plan's supply is never read",
+    "tests": [
+      "tests/unit/test_co_final_product_508_round.py::test_the_surveys_pass_where_the_pending_plan_supplies_the_class"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-523: the wave seat holds the row where the toolchain file's plan supplies the class, as the story seat does"
+  },
+  {
+    "id": "cfp508-wave-glob-unread",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+    "old": "        held = (not _empty(config, \"tests\")) or \"tests\" in planned",
+    "new": "        held = False  # break: the held class is never read",
+    "tests": [
+      "tests/unit/test_co_final_product_508_round.py::test_the_wave_seat_answers_the_base_s_rows_where_the_class_holds_a_glob"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-523: where the class holds a glob the wave survey's rows are the base's, no row named tests_class among them"
+  },
+  {
+    "id": "cfp508-wave-chore-judged",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+    "old": "            if not str((_kind_row(kind) or {}).get(\"tests_agent\", \"\") or \"\"):\n                continue",
+    "new": "            if False:\n                continue  # break: a chore is judged a tests story",
+    "tests": [
+      "tests/unit/test_co_final_product_508_round.py::test_the_wave_seat_passes_a_wave_of_chores"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-523: a wave of chores passes while the class is empty - the wave seat refuses no chore"
+  },
+  {
+    "id": "cfp508-wave-delivered-judged",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+    "old": "            if position(root, cycle, story) == \"delivered\":\n                continue",
+    "new": "            if False:\n                continue  # break: a delivered story is judged too",
+    "tests": [
+      "tests/unit/test_co_final_product_508_round.py::test_the_wave_seat_passes_a_wave_whose_story_is_delivered"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-523: a wave whose every story with a tests stage is delivered passes - the wave seat reads the story's position"
+  },
+  {
+    "id": "cfp508-wave-seat-taken-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+    "old": "        if workflow == \"wave\" and \"tests_class\" not in names:",
+    "new": "        if False:  # break: the wave seat of the row is taken out",
+    "tests": [
+      "tests/unit/test_co_final_product_508_round.py::test_the_surveys_refuse_a_story_with_a_tests_stage"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-523: the wave survey is refused where a story of it that has a tests stage would be; the row's one home wires the wave seat in check"
+  },
+  {
+    "id": "cfp508-wave-listed-where-met",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+    "old": "            ok, detail = _row_tests_class_of_wave(root, cycle, subject)\n            if not ok:",
+    "new": "            ok, detail = _row_tests_class_of_wave(root, cycle, subject)\n            if True:  # break: the row is listed met too",
+    "tests": [
+      "tests/unit/test_co_final_product_508_round.py::test_the_wave_seat_answers_the_base_s_rows_where_the_class_holds_a_glob"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-523: the row is listed only where it refuses - in every world the wave seat met, the survey's rows are the base's, byte for byte"
+  },
+  {
+    "id": "cfp508-maintain-predicate-reads-the-class",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "    missing, refusal = asked_commands(config, root, supply=supply)\n    if not missing:\n        return \"\"",
+    "new": "    missing, refusal = asked_commands(config, root, supply=supply)\n    if not missing:\n        return f\"the lines to add to factory.toml: {_TESTS_ASK}\"  # break: the paths line answers without a commands ask",
+    "tests": [
+      "tests/unit/test_co_final_product_508_round.py::test_the_maintain_frame_answers_as_on_the_base_with_the_commands_set"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-523 (Q2): the maintain frame's report-only predicate reads the route's commands line alone - no paths answer where the commands stand, in any world"
+  },
+  {
+    "id": "cfp508-maintain-line-carries-the-paths-words",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "    line = (\n        \"the lines to add to factory.toml: [commands] \"",
+    "new": "    line = (\n        \"the lines to add to factory.toml: [commands] and [paths] tests = <the globs of the tests class> \"  # break: the paths words ride every line",
+    "tests": [
+      "tests/unit/test_co_final_product_508_round.py::test_the_maintain_frame_line_carries_no_paths_words"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-523 (Q2): the maintain frame's line carries no [paths] words - the commands' wording is the base's, the [paths] words laid for the route's row 13 alone"
+  },
+  {
+    "id": "cfp508-story-supply-unread",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+    "old": "        if \"tests\" in planned:\n            return True, \"\"",
+    "new": "        if False:\n            return True, \"\"  # break: the plan's supply is never read",
+    "tests": [
+      "tests/unit/test_co_final_product_508_round.py::test_the_story_surveyed_first_passes_on_the_pending_plan_s_supply"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-523 (third pass, P1): the story seat holds the row where the toolchain file's plan supplies the class, the story surveyed first in a world of its own"
+  },
+  {
+    "id": "cfp508-precondition-approval-unread",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+    "old": "        return bool(spec_approved(root)[0])",
+    "new": "        return True  # break: the approval is never asked",
+    "tests": [
+      "tests/unit/test_co_final_product_508_round.py::test_the_story_survey_answers_the_base_s_rows_where_the_spec_reads_stale"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-523 (third pass, P2): the row judges only behind the specification's approval - in a stale-specification world the story survey refuses as the base refuses it, no tests_class row among the answers"
+  },
+  {
+    "id": "cfp508-route-hub-guard-taken-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "    if vh.is_hub(config) or not _empty(config, \"tests\"):",
+    "new": "    if not _empty(config, \"tests\"):  # break: the hub is never asked",
+    "tests": [
+      "tests/unit/test_hub_run_repos.py::test_remedies"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-523 (third pass, P2): the route's paths words are not built for a hub - the [paths] words must not ride the hub's line; the landed test named by its id, no byte of it changed"
+  },
+  {
+    "id": "cfp508-witness-scan-bound-taken",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_readiness.py",
+    "old": "            if seen > _SCAN_LIMIT:\n                return False\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_co_final_product_508_round.py::test_the_status_ask_when_the_walk_s_bound_bites"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-523 (third pass, P3): the walk's bound is a file read - past it the witness gives no glob and the fix is the ask, so the bound made small turns the ask into the ask, not the glob"
+  },
+  {
+    "id": "cfp508-witness-skipped-folders-emptied",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_readiness.py",
+    "old": "_SCAN_SKIPPED = frozenset({\".git\", \".factory\", \".worktrees\"})",
+    "new": "_SCAN_SKIPPED = frozenset()  # break: the skipped folders are read",
+    "tests": [
+      "tests/unit/test_co_final_product_508_round.py::test_the_status_gives_the_glob_while_the_skipped_folders_are_not_counted"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-523 (third pass, P3): the walk reads no folder under .git, .factory or .worktrees - the state folder's own files count toward no bound"
+  },
+  {
+    "id": "cfp508-witness-outside-match-passed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_readiness.py",
+    "old": "                else:\n                    return False\n",
+    "new": "                else:\n                    pass  # break: a match outside the folder is passed over\n",
+    "tests": [
+      "tests/unit/test_co_final_product_508_round.py::test_the_status_ask_when_a_match_falls_outside_the_folder"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-523 (third pass, P3): the glob is written out only where the compiled glob classes a standing file of the folder and none outside it - a folder name that holds a glob character is refused, not offered"
+  },
+  {
+    "id": "cfp508-witness-planned-command-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_readiness.py",
+    "old": "                  or planned_test or \"\")",
+    "new": "                  or \"\")  # break: the planned command is dropped",
+    "tests": [
+      "tests/unit/test_co_final_product_508_round.py::test_the_status_witness_takes_the_planned_command"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-523 (third pass, P3): the planned test command of the toolchain file's pending lines is the witness where [commands].test is unset"
+  },
+  {
+    "id": "cfp508-wave-seat-early-answer-taken-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+    "old": "        held = (not _empty(config, \"tests\")) or \"tests\" in planned\n        if held:\n            return True, \"\"",
+    "new": "        held = (not _empty(config, \"tests\")) or \"tests\" in planned",
+    "tests": [
+      "tests/unit/test_co_final_product_508_round.py::test_check_answers_the_base_s_rows_where_a_read_raises"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-523 (third pass, P6): the wave's met answer stands before the plan closure, the wave's units and any member are read - a damaged store adds no row where the class holds a glob"
+  },
+  {
+    "id": "cfp508-story-seat-kind-before-the-class",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+    "old": "        if not _empty(config, \"tests\"):\n            return True, \"\"\n        planned, _test = _planned(root)\n        if \"tests\" in planned:\n            return True, \"\"\n        kind = story_kind(root, subject)",
+    "new": "        kind = story_kind(root, subject)\n        if not _empty(config, \"tests\"):\n            return True, \"\"\n        planned, _test = _planned(root)\n        if \"tests\" in planned:\n            return True, \"\"",
+    "tests": [
+      "tests/unit/test_co_final_product_508_round.py::test_check_answers_the_base_s_rows_where_a_read_raises"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-523 (third pass, P6): the story's seat reads the class and the plan's supply before the story's kind - a damaged store adds no row where the class holds a glob"
+  },
+  {
+    "id": "cfp508-story-seat-kind-before-the-supply",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+    "old": "        planned, _test = _planned(root)\n        if \"tests\" in planned:\n            return True, \"\"\n        kind = story_kind(root, subject)",
+    "new": "        kind = story_kind(root, subject)  # break: the kind is read before the plan's supply\n        planned, _test = _planned(root)\n        if \"tests\" in planned:\n            return True, \"\"",
+    "tests": [
+      "tests/unit/test_co_final_product_508_round.py::test_the_story_seat_reads_the_plan_s_supply_before_the_story_s_kind"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-523 (the third pass's levelling, P6): the story's seat reads the plan's supply before the story's kind - where the class is empty and the plan supplies it, a story whose kind cannot be read gains no tests_class row"
+  },
+  {
+    "id": "cfp508-wave-seat-answer-behind-the-closure-and-units",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+    "old": "        if held:\n            return True, \"\"\n        plan = closure_read(root, cycle, \"plan\", \"\") or {}\n        waves = plan.get(\"waves\") if isinstance(plan, dict) else None\n        listed = waves.get(subject) if isinstance(waves, dict) else None\n        members = [str(one) for one in listed] if isinstance(listed, list) else []\n        for story in cycle_units(root, cycle, \"wave\", subject):\n            story = str(story)\n            if story not in members:\n                members.append(story)\n        if not members:",
+    "new": "        plan = closure_read(root, cycle, \"plan\", \"\") or {}\n        waves = plan.get(\"waves\") if isinstance(plan, dict) else None\n        listed = waves.get(subject) if isinstance(waves, dict) else None\n        members = [str(one) for one in listed] if isinstance(listed, list) else []\n        for story in cycle_units(root, cycle, \"wave\", subject):\n            story = str(story)\n            if story not in members:\n                members.append(story)\n        if held:\n            return True, \"\"  # break: the met answer laid behind the plan closure and the wave's units\n        if not members:",
+    "tests": [
+      "tests/unit/test_co_final_product_508_round.py::test_the_wave_seat_answers_before_the_plan_closure_and_the_wave_s_units"
+    ],
+    "runner": "pytest",
+    "why": "ORCH-523 (the third pass's levelling, P6): the wave's met answer stands before the plan closure and the wave's units are read - a damaged plan closure or wave adds no tests_class row where the class holds a glob"
+  }
+]

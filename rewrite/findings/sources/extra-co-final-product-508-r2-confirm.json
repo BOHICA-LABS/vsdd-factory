@@ -1,0 +1,62 @@
+[
+  {
+    "id": "co-final-product-508-r2-C1-1",
+    "origin": "co-final-product-508-r2, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py (_tests_class_applies); next/plugins/vsdd-factory/py/vsdd/state/route.py (_tests_ask); next/tests/unit/test_co_final_product_508_round.py; next/tests/unit/co_final_product_508_breaks.json",
+    "problem": "Caused by the fix. Two branches of this pass's narrowing are held by no row, and one of them by no test. (1) The approval half of preconditions.py::_tests_class_applies (`return bool(spec_approved(root)[0])`), new in this pass, guards the forbidden direction (1). Turned to `return True` in a scratch export of the last mark bd2c33e4, it leaves tests/unit/test_co_final_product_508_round.py at 23 passed. The test meant to hold it, test_the_surveys_answer_the_base_s_rows_before_the_approval, plays survey_plan_project.make, where the story S-9.01 has no story file: story_kind is empty and the row passes for that reason alone. Its wave half answers `no wave of the plan closure is open` with no rows. Measured in a landed-builder world where the gate decides: story_ready.make_project, [paths].tests emptied, then state_fixtures.spec_file('specs/architecture/toolchain.toml', '[commands]\\ntest = \"pytest -q\"\\n') written after the approval, so the specification reads stale. The base and the unbroken mark answer the story survey alike: exit 1 and the base's seven rows, no tests_class among them. Under the break the answer gains the unmet row tests_class, and the error turns to `spec_approved: stale; tests_class: name the globs of the tests class under [paths].tests`. That is a cell before the approval that moves, and no test notices it. (2) The hub guard of route.py::_tests_ask (`vh.is_hub(config) or`) has no row in the round's table, though (P2) asks one row a branch. Its break turns the landed tests/unit/test_hub_run_repos.py::test_remedies red by an assertion. tests/unit/test_hub_state_route.py::test_r_rows stays green under it, yet the fixer's return and the record name test_r_rows as the pin.",
+    "proposed_resolution": "(1) Add to test_co_final_product_508_round.py a test in the stale-specification world above: the story survey answers the base's rows, written as words, and no row named tests_class. Add row cfp508-precondition-approval-unread to co_final_product_508_breaks.json: old `        return bool(spec_approved(root)[0])` (it stands once in preconditions.py), new `        return True  # break: the approval is never asked`, test the new one, measured red by rewrite/tools/run_breaks.py. (2) Add row cfp508-route-hub-guard-taken-out: old `    if vh.is_hub(config) or not _empty(config, \"tests\"):`, new `    if not _empty(config, \"tests\"):`, test tests/unit/test_hub_run_repos.py::test_remedies, named by its id with no byte of it changed. Correct the record's and the account's claim that test_r_rows pins the route's hub line.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-508-r2-C1-2",
+    "origin": "co-final-product-508-r2, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_readiness.py (_witnessed_tests_glob, _folder_inside, _classes_a_standing_file, _SCAN_LIMIT, _SCAN_SKIPPED); rewrite/spec/commands/status.md",
+    "problem": "Caused by the fix. Five guards of the witness that (P1) asks for turn no test red when broken. Each was broken alone in a scratch export of the last mark, and tests/unit/test_co_final_product_508_round.py read 23 passed each time. (a) `_folder_inside` never asked (`if False:`). It is redundant as written: `..`, a leading `/` and `.` are refused before it, and os.walk follows no link, so a missing folder, a link or a file name finds no file under it anyway. (b) The walk's bound `if seen > _SCAN_LIMIT: return False` taken off. (c) `_SCAN_SKIPPED` emptied, so .git, .factory and .worktrees are read. (d) The refusal of a match outside the folder (`else: return False`) turned to `pass`. Only a folder name that holds `*` or `?` can reach it. (e) The toolchain file's planned test command as the witness (`or planned_test`) dropped: no test lays a pending plan whose commands.test names a folder while [commands].test is unset. Read in the code as well: os.walk takes the folders in sorted order and counts every file outside the three skipped folders, so a tree of more than 10,000 such files, an in-tree .venv or node_modules for example, meets the bound before the named folder is weighed. The fix is then the ask, and rewrite/spec/commands/status.md does not say so.",
+    "proposed_resolution": "Remove _folder_inside, or give it a case that it alone decides, with a test. Add tests through `vsdd status` in the brownfield world of test_fix_property_method_commands::_seeded and test_fix_feature_baseline_resurvey::_standing_ingest. The bound: monkeypatch status_readiness._SCAN_LIMIT to 2 with three files under tests, and the fix is the ask. The skipped folders: files under .factory do not count toward that bound. The outside match: a folder named `t*` beside a tests folder holding a file, with `pytest t*` as the command, gives the ask, because its glob matches tests/test_x.py outside it. The planned command: a pending toolchain file whose commands.test is `pytest tests`, [commands].test unset and a file under tests, gives the fix tests/**. Add one row of co_final_product_508_breaks.json for each guard, each measured red by rewrite/tools/run_breaks.py. Add a clause to status.md's witness sentence: past 10,000 files the fix is the ask.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-508-r2-C1-3",
+    "origin": "co-final-product-508-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/route.py (_tests_ask, next_step)",
+    "problem": "Dead branches in route.py::_tests_ask. Its refused branch returns a refusal string that its one caller, next_step, discards as `_paths_refusal`: the toolchain file's refusal reaches row 13's line through asked_commands alone. Its `if root is None:` branch is never reached, because next_step always passes a root. Breaking either one in a scratch export of the last mark leaves the round's 23 tests green: the refusal string emptied, or `return \"\", \"\"` with no root.",
+    "proposed_resolution": "Make _tests_ask return the words alone: drop the refusal value and the branch for a missing root, so that a refused file takes the default ask. Keep the call as `words = _tests_ask(config, root, plan_next)`, update the docstring, and keep test_row_13_names_the_refusal_behind_the_paths_words as the guard of the refusal's place on the line.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-508-r2-C1-4",
+    "origin": "co-final-product-508-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/co_final_product_508_breaks.json (cfp508-route-line-without-the-paths-line, cfp508-wave-listed-where-met)",
+    "problem": "Two rows of the round's table are not what they say. Row cfp508-route-line-without-the-paths-line replaces the splice with `pass`, which leaves `head` undefined. Laid by hand, its test is red only because the route answers `the route could not be computed: name 'head' is not defined`: a raise, not the behaviour the row names. A behavioural break, `if words:` turned to `if False:`, turns three tests red by assertion: test_the_route_names_the_paths_line_beside_the_commands, test_row_13_names_the_refusal_behind_the_paths_words and test_row_13_asks_the_tests_key_when_the_plan_row_does_not_answer. Row cfp508-wave-listed-where-met names a second test, test_the_surveys_answer_the_base_s_rows_before_the_approval, which stays green under the row (measured 1 failed, 1 passed): the wave survey before the approval answers `no wave of the plan closure is open` with no rows, so that test does not reach the wave seat.",
+    "proposed_resolution": "Rewrite the first row's `new` over the same two-line `old` as `                if False:  # break: the paths line is not named beside the commands` followed by the unchanged partition line. Drop the second test from cfp508-wave-listed-where-met, or give it a wave world that reaches the preconditions. Measure both rows through rewrite/tools/run_breaks.py by assertion.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-508-r2-C1-5",
+    "origin": "co-final-product-508-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py (_row_tests_class_of_wave, _row_tests_class)",
+    "problem": "In _row_tests_class_of_wave, `held` is computed, but the loop still calls position() and story_kind() for every member of the wave before `if not held` is read. The seat's `except Exception` turns any raise into the refusal `the wave cannot be judged: ...`. So in a world whose class holds a glob, a member whose closure cannot be read would add an unmet tests_class row that the base's wave survey does not list: the forbidden direction (7), reached through a damaged store. _row_tests_class reads story_kind before _empty in the same way. Read in the code only, not played, because such a world lies beyond (N2).",
+    "proposed_resolution": "In _row_tests_class_of_wave, return (True, \"\") as soon as `held` is true, before the members are walked. In _row_tests_class, read _empty and _planned before story_kind. The landed glob-held tests (test_the_wave_seat_answers_the_base_s_rows_where_the_class_holds_a_glob, test_the_story_seat_answers_the_base_s_rows_where_the_class_holds_a_glob) stay as the guard of the answer.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-508-r2-C1-6",
+    "origin": "co-final-product-508-r2, confirmation",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/co-final-product-508-r2.json",
+    "problem": "The pass's record lacks parts that (P6) asks for, and it says three things that are not so. Missing: what of the first pass's record no longer holds, namely its outcome `fixed` while it named tests/unit/test_co_final_product_195_round.py::test_hub_report_only_false_when_the_members_commands_stand, one of the 13, and its sentence that every cell before the approval answered as on the base. Missing: the names of the 14 tests red on `since`. The C1-2 entry says the ORCH-523 entry names them, and it does not. Measured, the pass's round file on an export of `since` reads 14 failed and 9 passed. The red ones are test_status_is_silent_at_a_hub, test_the_witness_names_the_witnessed_folder, test_the_witness_ask_for_the_root_word, test_the_witness_ask_for_an_empty_folder, test_the_route_answers_as_on_the_base_where_the_commands_stand, test_a_chore_is_not_refused, test_the_wave_seat_passes_a_wave_of_chores, test_the_wave_seat_passes_a_wave_whose_story_is_delivered, test_the_story_seat_answers_the_base_s_rows_where_the_class_holds_a_glob, test_the_wave_seat_answers_the_base_s_rows_where_the_class_holds_a_glob, test_the_surveys_answer_the_base_s_rows_before_the_approval, test_the_surveys_pass_where_the_pending_plan_supplies_the_class, test_the_maintain_frame_answers_as_on_the_base_with_the_commands_set and test_the_maintain_frame_line_carries_no_paths_words. Missing: the round's 26 rows by id with their old and new. Not so: that test_hub_state_route.py::test_r_rows pins the route's hub line (it stays green under that break; test_hub_run_repos.py::test_remedies turns red); that test_status_fix_names_a_witnessed_glob is red on `since` (the C1-1 entry and the fixer's return read so; it passes there); and the path rewrite/plans/wave-3/paths.txt, which is rewrite/plans/widen/wave-3/paths.txt.",
+    "proposed_resolution": "Level the record in the report taker's levelling mark. Add the two sentences on the first pass's record, the 14 names and the 26 rows by id with old and new. Correct the three statements as measured above.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

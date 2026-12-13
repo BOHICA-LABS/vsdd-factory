@@ -1,0 +1,32 @@
+[
+  {
+    "id": "co-final-product-508-C1-1",
+    "origin": "co-final-product-508, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_readiness.py",
+    "problem": "Caused by the fix. The witnessed glob (_witnessed_tests_glob, also read by tests_remedy for the precondition's detail) turns a raw word of the test command into a glob with no normalisation. Measured through the real commands on the worktree, in the brownfield world of the landed builders (test_fix_property_method_commands._seeded + test_fix_feature_baseline_resurvey._standing_ingest): (1) test = 'pytest tests/' with a tests/ folder -> fix vsdd config set paths.tests '[\"tests//**\"]'; typed as given, config set answers ok, readiness_class_empty goes silent, and tests/test_x.py still classes source (vsdd.project.path_class): the red gate still freezes nothing and nothing says so any more, which is ORCH-523's harm again; (2) test = 'pytest .' -> fix '[\"./**\"]'; typed, every file (tally/units.py, README.md) classes tests: a guessed whole-tree glob, which the rider forbids ('never a guessed folder').",
+    "proposed_resolution": "In status_readiness.py::_witnessed_tests_glob: strip trailing '/' and read a leading './' away; accept the word only where it names a folder strictly inside the project root (never '.', './' or the root itself); keep the glob only where vsdd.project.compiled_class_globs compiles it to a pattern that fully matches at least one existing file under that folder and does not match a file outside it; otherwise give the ask (ASK_FIX). Tests in next/tests/unit/test_co_final_product_508_round.py: 'pytest tests/' gives '[\"tests/**\"]' and that file then classes tests; 'pytest .' gives the ask. Add break rows to co_final_product_508_breaks.json (normalisation removed; '.' admitted), each measured red.",
+    "packages": ["S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "co-final-product-508-C1-2",
+    "origin": "co-final-product-508, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+    "problem": "Branches of the cure that no test reaches. The confirmer made each break in a git-archive export of refs/widen/co-final-product-508/last and ran the named files through the queue; every one stayed green. (1) route.py::missing_commands_line 'refusal = refusal or paths_refusal' -> 'refusal = refusal' (a refused toolchain file no longer named on the paths-only line): round file + test_fix_route_toolchain.py, 23 passed. (2) route.py::_tests_ask 'state == \"pending\" and supply' -> 'state == \"pending\"' (the plan row's bound ignored): 23 passed. (3) preconditions.py::_row_tests_class with the plan's supply never read: 23 passed. (4) _row_tests_class_of_wave with the skip of delivered stories removed: 9 passed. (5) _row_tests_class_of_wave with the plan's supply never read: 23 passed. (6) _row_tests_class_of_wave with the chore exemption removed, so a wave of chores is refused: round file + test_preconditions.py + test_survey.py, 26 passed. No test holds that the wave seat refuses no chore.",
+    "proposed_resolution": "Add a test to next/tests/unit/test_co_final_product_508_round.py for each branch, through the real commands in landed-builder worlds: the paths-only row-13 line naming a refused toolchain file; the tests key asked when the plan row does not answer next; story and wave surveys passing where the pending plan supplies tests; a wave whose tests-stage stories are all delivered passing; a wave of chores alone passing while the class is empty. Add a break row for each to co_final_product_508_breaks.json, each measured red. Otherwise remove the branch.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-508-C1-3",
+    "origin": "co-final-product-508, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/fix_property_method_commands_breaks.json",
+    "problem": "A file outside the unit's lines in wave-3/paths.txt was changed. The fixer re-anchored row B20-lacks-asked-again (its old and new alone; the confirmer measured that its test still fails on the break). It also reflowed the tests array of every row: the 29 other rows differ in whitespace only, 126 lines of diff. The outcome file names the re-anchor but not the reflow, and the fixer's account names neither. The outcome's 'where' also names a function, _tests_readiness, that does not exist (the row is folded into _readiness).",
+    "proposed_resolution": "Keep the B20 re-anchor, which is needed because the old anchor text no longer stands, and have the orchestrating session rule it onto the lines. Restore the other 29 rows byte for byte, so that the diff of the table is B20's old and new alone. Correct the outcome's 'where' to _readiness, _tests_problem, _witnessed_tests_glob and tests_remedy.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

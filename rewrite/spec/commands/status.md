@@ -101,7 +101,11 @@ a path class a readiness
 chore's method writes in while it holds no glob: the CI chore's `ci`
 class where a remote stands and CI is not arranged, and the scaffold's `manifests` class where the
 specification is approved and the minimum's scoping holds — before
-the approval the minimum names `[paths].manifests`. While the toolchain file's plan holds the
+the approval the minimum names `[paths].manifests`. The `tests` class is named where the
+specification is approved, in a single project (ORCH-523): a test file of the project is of the
+class source there, the red gate freezes nothing, and the plan lacks the harness until a glob
+stands. At a hub the row is silent — a member's class is its `[[repo]]` entry's own `paths` table
+(a limit: the harm stands there). While the toolchain file's plan holds the
 `[paths].source` line back, a row (`readiness_source_waits`) says so in the plan's own words, where
 the project's `[paths].ci` holds a glob as where it is empty (ORCH-997). A class the configuration or the plan
 supplies counts as held — a check of the command, not the object. The row starts no network call and
@@ -110,7 +114,12 @@ can, the plan's facts over the integration branch's locally tracked files, never
 Its text names the class and why a chore's write is refused there; the fix is the
 person's line, `vsdd config set paths.ci '[".github/**"]'`, naming a manifest only where the ecosystem
 is known, else the ask to
-name the file. After a hard
+name the file. The tests row's fix names a glob where a witness stands — a word of the test
+command, a trailing slash stripped and a leading `./` read away, naming a folder strictly inside
+the root whose compiled glob classes a standing file of it and none outside; a command that names
+the folder the source lies in gives that folder's glob, the line the person's to read before it is
+typed — else the ask to name the globs. Where the tree holds more than 10,000 files outside
+`.git`, `.factory` and `.worktrees`, the fix is the ask, whatever the test command names. After a hard
 crash it names `/vsdd-factory:status --fix` (for a terminal, `vsdd lock release`); the lock lapses
 after 20 minutes.
 

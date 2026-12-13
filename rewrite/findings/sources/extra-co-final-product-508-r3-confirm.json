@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-508-r3-C1-1",
+    "origin": "co-final-product-508-r3, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+    "problem": "Caused by the fix of (P6). In ::_row_tests_class_of_wave the met answer now returns as soon as `held` is true (`if held: return True, \"\"`), so at the member loop `held` is always false and the condition `if not held:` in front of `return False, tests_remedy(config, root)` is always true: a condition that no input can turn false, dead code. Read in the code: `held` is assigned once, the early return takes every true value, nothing assigns it again.",
+    "proposed_resolution": "In state/preconditions.py::_row_tests_class_of_wave drop the condition `if not held:` and return the refusal directly in its place (`return False, tests_remedy(config, root)` one level out). No answer moves; the guard stays with the existing rows cfp508-wave-glob-unread and cfp508-wave-supply-unread (held turned false or the supply unread: the wave seat refuses a glob-held or a supplied world, and their named tests turn red) and the early-answer row cfp508-wave-seat-early-answer-taken-out. Laid at the report's levelling mark or by the next round of S3, since the third pass's ruling allowed the order of the reads alone.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

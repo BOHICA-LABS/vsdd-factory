@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-final-product-508-C1-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Five of the first confirmer's six branches are now held. The rows cfp508-route-tests-ask-bound-taken-off, cfp508-route-supply-bound-everywhere, cfp508-wave-delivered-judged, cfp508-wave-supply-unread and cfp508-wave-chore-judged were each laid by hand in a scratch export of the last mark bd2c33e4, and each turned its named test red by an assertion. The branch of the paths-only line went with (Q1). The third branch is still reached by no test: _row_tests_class never reading the plan's supply. With preconditions.py::_row_tests_class's `if \"tests\" in planned:` turned to `if False:` in that export, tests/unit/test_co_final_product_508_round.py reads 23 passed. The test meant to hold it, test_the_surveys_pass_where_the_pending_plan_supplies_the_class, surveys the wave first and the story after it, and by then the story survey passes without reading the plan's supply. Measured in that test's own world (story_ready.make_project, state_fixtures.spec_file of the toolchain file with tests = [\"tests/**\"], survey_plan_project.approve_spec, [paths].tests emptied by set_keys) with the story survey run FIRST: unbroken it answers exit 0 with the base's seven rows; under the break it answers exit 1 with the error `tests_class: name the globs of the tests class under [paths].tests`. The fixer's return and the C1-2 entry of rewrite/findings/outcomes/co-final-product-508-r2.json say this branch is tested.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py (_row_tests_class); next/tests/unit/test_co_final_product_508_round.py (test_the_surveys_pass_where_the_pending_plan_supplies_the_class); next/tests/unit/co_final_product_508_breaks.json"
+  }
+]
