@@ -11777,3 +11777,5 @@ co-final-product-526  own  rewrite/findings/outcomes/co-final-product-526*.json
 co-final-product-526  own  next/tests/unit/test_co_final_product_526_round.py
 co-final-product-526  own  next/tests/unit/co_final_product_526_breaks.json
 co-final-product-526  hunk next/plugins/vsdd-factory/py/vsdd/hooks/writes.py
+
+co-final-product-509  own  rewrite/findings/sources/extra-co-final-product-509*.json
