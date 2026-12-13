@@ -32470,5 +32470,89 @@
   "where": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py (the choice table KINDS, the effect line of `direct` of the kind blocked) as state/surveys/packet.py::open_unit_decision prints it in the packet of a wave's blocked decision that names a blocked step of one of its stories",
   "problem": "THE DIRECT LINE OF A WAVE'S PACKET THAT NAMES A STORY'S STEP SAYS `runs the unit once more with your note in every task of the run that follows`, AND BEHIND THE HAND-OVER OF co-final-product-511 THE NOTE STANDS IN FOUR CALLS OF 12: the named story's three step tasks (tests, implement, review) and the wave's review; the tasks of the wave's other stories, the deliveries, the integration and the close do not hold it. Played on the unit's mark and on both hand layings of its second pass (the cell step[direct]: U/.check/co-final-product-511-r2-prep/out/m1-m2-cells.txt); on the base one call of 12 holds it, the wave's review. The orchestrating session ruled that every packet of a decision that names a story's step keeps every byte in the second pass, and the retry line of that packet is true since the first pass; the direct line is the one sentence of that packet that still says more than happens.",
   "proposed_resolution": "A round behind co-final-product-511, if the orchestrating session wants the line worded: for a wave's blocked decision that names a story's step the direct line says that the note stands in the tasks of the story the packet names and in the wave's review (the keyword of ::_choices, True, carries it; no longer in bytes than the line it replaces: 76 bytes); the landed pins of the line read first (next/tests/unit/test_fix_persons_word.py and the first pass's test_the_stuck_packet_names_the_step_its_note_reaches). Or left as it stands and said on the page by the rider form ORCH-NNN1, whose candidate sentence for the direct says where the note stands at a wave."
+ },
+ {
+  "id": "ORCH-2635",
+  "origin": "the one independent look at co-final-product-525 on 2026-12-13 (its closing paragraph: a world it neither built nor played); read by the orchestrating session in the look's return alone",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "G6b"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py::_red, the leg for a holder the step did not change, as co-final-product-525 leaves it (the condition that sets aside an error case the base's report already holds); the report forms whose failed-import identity drops the package (the look names the LOADER_FILE_ATTRIBUTES kind)",
+  "problem": "ONE WORLD OF THE RED GATE'S REMOVAL CHECK THAT NO KEPT BUILDER LAYS AND NOBODY PLAYED, READ FROM THE CODE BY THE LOOK. Since co-final-product-301-C2-2's cure, an error case that the base's report already holds as a build or harness error excuses no holder; the case is found by its identity. Where a report form writes a failed import's identity without its package, a base-held error of ANOTHER module and a NEW break of the holder's own module would share one identity, and the new break would then no longer excuse the holder: the gate would name a removal where the tests are gone because their own module stopped importing. The direction is toward a refusal, never toward a pass: the gate refuses in that world anyway, on the new break's own build-error line; what moves is one more removal line in its answer. Not measured: no landed builder lays such a report.",
+  "proposed_resolution": "After 1.0, or in a round on that leg: lay the world with the report form in question through a builder made for it, and where the two errors do share an identity, key the base-held test on the module's file as well as on the identity; one test and one row of breaks. Until then nothing: the gate's exit is right in that world and its extra line names a test that is in fact gone."
+ },
+ {
+  "id": "ORCH-2636",
+  "origin": "the preparation of the ruled pass of co-final-product-515 (co-final-product-515-r2, the cure of ORCH-645) by a fresh agent on 2026-12-13 (U/.orch/co-final-product-515-join/r2/README-r2.txt; the evidence: U/.check/co-final-product-515-r2-prep/, INDEX.txt first)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "W2"
+  ],
+  "where": "rewrite/spec/workflows/story.md (14,218 bytes, 2,166 free on the base b2928800841f27dabea6d6e735ccf6e76f81c3a8): line 149, `Then a scoped review of the new commits.`, and lines 175 to 177 under `## Details`, `after a repair the review loop runs once more with a cap of 2 over the new commits.`",
+  "problem": "TRUE ONLY ONCE co-final-product-515 IS STACKED. The page of the story workflow says that after a repair the review loop runs once more over the new commits and names no work a merge brought in. Once the unit is stacked, the delivery's conflict answer names the files only the merged-in branch changed and the commits merged in, and the review, fix and arbitration tasks of the loop behind that repair say that this work is not under review, that a defect seen in it is a finding of scope `integration` and that no fixer changes it, while the patch, the range and the items stay whole. The page then says less than the script does, and it does not say what the cure leaves: the names are files and commits, so inside a file that both the story and the merged-in branch changed (the file with the conflict is always one) and inside a named file that the repair itself changed, the review is not told which lines are whose. No page is written by the pass (its (P8)).",
+  "proposed_resolution": "A spec call lays one stretch behind the Details sentence, each sentence read against the pass's mark first, with the limit's sentence for what the pass leaves: the rider form U/.orch/co-final-product-515-join/r2/for-leftovers/rider-orch-NNN1-the-story-workflows-page-says-what-the-review-behind-a-conflicts-repair-is-told.txt gives the candidate (about 590 bytes; the page has room) and the limit in plain words for the list of named limits. Placed by the orchestrating session, if at all, when the unit is stacked."
+ },
+ {
+  "id": "ORCH-2637",
+  "origin": "the preparation of the ruled pass of co-final-product-515 (co-final-product-515-r2, the cure of ORCH-645) by a fresh agent on 2026-12-13 (U/.orch/co-final-product-515-join/r2/README-r2.txt; the evidence: U/.check/co-final-product-515-r2-prep/, INDEX.txt first)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "W2"
+  ],
+  "where": "rewrite/spec/commands/story-deliver.md (16,139 bytes, 245 free on the base b2928800841f27dabea6d6e735ccf6e76f81c3a8): lines 30 to 34, the paragraph `Conflict repair:`",
+  "problem": "TRUE ONLY ONCE co-final-product-515 IS STACKED. The page of `vsdd story deliver` says how the tool brings the integration branch's head into the story branch before the repair step and says nothing of what the conflict answer names. Once the unit is stacked the answer's `detail` asks a person to resolve the conflict's files less those that only the merged-in branch changed, and one clause behind it names those files and the commits merged in (at most 20 files and 10 commits), in local mode and in pull-request mode alike; `changed_files`, the state, `ok` and the exit do not move, and no key is added. The page then does not say what a person reads in the message. No page is written by the pass (its (P8)). The page has 245 bytes free, and a standing worktree left out of 1.0 (co-final-product-171) changes it too.",
+  "proposed_resolution": "A spec call lays one clause in the Conflict repair paragraph, read against the pass's mark first: the rider form U/.orch/co-final-product-515-join/r2/for-leftovers/rider-orch-NNN2-the-deliver-commands-page-says-what-the-conflict-answer-names.txt gives a candidate of 136 bytes. Placed by the orchestrating session, if at all, when the unit is stacked."
+ },
+ {
+  "id": "ORCH-2638",
+  "origin": "the preparation of the ruled pass of co-final-product-515 (co-final-product-515-r2, the cure of ORCH-645) by a fresh agent on 2026-12-13 (U/.orch/co-final-product-515-join/r2/README-r2.txt; the evidence: U/.check/co-final-product-515-r2-prep/, INDEX.txt first)",
+  "severity": "minor",
+  "on_slice_path": true,
+  "packages": [
+   "W2"
+  ],
+  "where": "next/plugins/vsdd-factory/workflows/story.js (the loop behind a conflict's repair), next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py and pr.py (the conflict answers), next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (the green gate's `--since` result: the one place a read behind the repair could sit; held today by co-final-product-525, at work, and by co-final-product-302); ONCE co-final-product-515 IS STACKED",
+  "problem": "WHAT THE CURE OF ORCH-645 LEAVES, FOR AFTER ITS PASS (the residue of a major on the path of ordinary use; whether it is a named limit of 1.0 or a later round is the orchestrating session's word). The pass names what a merge brought in by FILES AND COMMITS, read before the repair. (1) IN A FILE THAT BOTH THE STORY AND THE MERGED-IN BRANCH CHANGED the lines the merge brought in are named nowhere: the file with the conflict is always such a file (in the three real legs of the entry it was tally/stats.py, which held the other story's function), the reviewers have no shell, and the patch of the range shows the other story's lines beside the story's own; the commit's subject, where the answer names it, is the only word that tells a reviewer whose work a function is. (2) IN A NAMED FILE THAT THE REPAIR ITSELF CHANGED (a second repair commit, or an edit inside the merge commit: cells 2 and 3 of the report's play, played again through the delivery's own work function in both modes: U/.check/co-final-product-515-r2-prep/out/m1-cells.txt) the task says the file is brought in and says that the repair's own change in it stays under review, and it cannot say which lines those are: the read that would (the files and lines from the merged-in head to the repaired head) is made by nobody: the story script has no git, the delivery answers before the repair, and the green gate's result holds no key for it. So a reviewer can still hold the story to another story's lines in those files, or set aside a line of the repair as the integration's, where it goes to the wave's review instead of stopping the story.",
+  "proposed_resolution": "A later round behind co-final-product-515, by a ruling of the orchestrating session: either (a) the read behind the repair (the files, and for each the hunks, that the range from the merged-in head to the repaired head changes among the files of the range), made at the repair's green gate or by a second small answer and handed to the loop's tasks: it needs a key of the gate result's schema or of the delivery's (a prelude literal: the build rewrites the stamped region of every shipped script) and the holder of gates/gatelib.py; or (b) way (W3) of the report on the measure, built on the merge's remerge diff joined with every later repair commit (the one way in which a change of the story's own can leave a reviewer's sight: a design behind a ruling). Until then the limit's sentence stands on the page (the rider form ORCH-NNN1) and in the list of named limits."
+ },
+ {
+  "id": "ORCH-2639",
+  "origin": "the preparation of the narrow second pass of co-final-product-516 by a fresh agent on 2026-12-13 (U/.orch/co-final-product-516-join/r2/README-r2.txt; the evidence: U/.check/co-final-product-516-r2-prep/, INDEX.txt first)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "G6b"
+  ],
+  "where": "rewrite/spec/commands/gate-release.md (the sentence on what a failed round stores, lines 85 to 88 on the base b2928800 of co-final-product-516; 10,252 bytes, 6,132 free)",
+  "problem": "ONCE co-final-product-516 IS STACKED, THE RELEASE GATE'S PAGE DOES NOT SAY WHAT A STORED ROUND KEEPS OF A FAILED CHECK THAT A LATER CALL DID NOT MEASURE, NOR THE CUT. The page says that a failed round stores its findings cut and lists the keys of a stored finding; it says nothing of a later call at the same head and run, of the count a round stores (eight) or of the check a stored finding carries. On the base a later call replaced the round's findings whole (fix-measured-verdicts-C2-1); behind the unit a stored finding carries the check that raised it, a later call replaces the findings of the checks it measured alone, this call's findings stand first, and one place of the eight is held for each failed check the call did not measure and for the findings an earlier tree stored with no check. True only once that unit is stacked, in the words its report gives. The fifty-third sweep wrote a form of the same page before the unit's first pass (U/.orch/leftovers/free-sweep-20261213-53E/forms/, the file whose name begins rider-orch-nnn3): one number serves the page.",
+  "proposed_resolution": "A spec call, once co-final-product-516 is stacked: the page says what a later call keeps and what the eight hold, read against the unit's sealed commit first. The candidate and the bytes free: the rider form U/.orch/co-final-product-516-join/r2/for-leftovers/, the file with this placeholder in its name."
+ },
+ {
+  "id": "ORCH-2640",
+  "origin": "the preparation of the narrow second pass of co-final-product-516 by a fresh agent on 2026-12-13 (U/.orch/co-final-product-516-join/r2/README-r2.txt; the evidence: U/.check/co-final-product-516-r2-prep/, INDEX.txt first)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "G6b"
+  ],
+  "where": "rewrite/spec/topics/verdicts.md (the clause on a failed round at a measured row, lines 87 and 88 on the base b2928800 of co-final-product-516; 12,935 bytes, 3,449 free) and the table row of rewrite/spec/packaging/tests-conformance.md, line 44",
+  "problem": "OWED ONLY WHERE THE NARROW SECOND PASS OF co-final-product-516 BUILDS WAY (b): THE VERDICTS' PAGE DOES NOT SAY THAT A FAILED ROUND WITH NO STORED FINDING IS NEVER READ AS CONVERGED. The page says that a failed round gives the pass the round's findings and head; with way (b) a round that is not passed and stores no finding answers the pass as not ok, so that the verdict reads failed, no_result, at the wave row as at the release row. Where the head of the pass's ruling says that way (b) is not built, this entry is not owed and its form is placed by nobody.",
+  "proposed_resolution": "A spec call, once co-final-product-516 is stacked with way (b): one clause on the page, read against the unit's sealed commit first; the conformance table's row beside it. The candidate: the rider form U/.orch/co-final-product-516-join/r2/for-leftovers/, the file with this placeholder in its name."
+ },
+ {
+  "id": "ORCH-2641",
+  "origin": "the preparation of the narrow second pass of co-final-product-516 by a fresh agent on 2026-12-13 (U/.orch/co-final-product-516-join/r2/README-r2.txt; the evidence: U/.check/co-final-product-516-r2-prep/, INDEX.txt first)",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "G6b"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py::_measured_review (a failed round gives the pass its stored findings, an empty list among them) with next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py::record_round (a second run's entry is its own; the eight of one call are cut among themselves)",
+  "problem": "OFF THE PATH OF ORDINARY USE, THERE BEFORE co-final-product-516 AND BEHIND ITS WAY (a): A RELEASE ROUND STANDS FAILED WITH NO STORED FINDING AND THE VERIFY VERDICT READS CONVERGED, CLEAN, WITH NOTHING BLOCKING AND NOTHING SERVED TO NEW-FIX, BY TWO ROADS PLAYED THROUGH THE REAL COMMAND on the unit's base, on its mark and on a hand laying of way (a) alike, and a third by reading. (r1) A second run at the same head: `--only baseline` fails in one run; a second run at the same head measures `--only formal`, which passes: its entry reads failed, failed baseline, no finding, the first run's entry keeps the suite's finding, and the verdict reads converged. (r2) The cut within one call: the suite passing, nine properties with no harness and a failing perf: one whole call stores eight findings of formal and none of perf; the properties are removed and `--only formal` passes: the entry reads failed, failed perf, no finding; converged. (r3) An entry that a tree before the unit already emptied. The ordinary path does not meet them: the verify workflow measures the baseline first and the whole call measures every due check again. THE BACKSTOP WAS LAID BY HAND AND MEASURED: the two played roads then read failed, no_result with nothing blocking, and of 6,277 tests in 71 landed files that name the verdict's reader none reads red by it (U/.check/co-final-product-516-r2-prep/out/m4-the-reach-of-way-b.txt).",
+  "proposed_resolution": "Way (b) of the record of co-final-product-516: in state/verdicts.py::_measured_review a round that is not passed and holds no stored finding answers the pass as not ok, so that the verdict reads failed, no_result and never converged; a person then runs the gate whole again. BUILT BY THE NARROW SECOND PASS OF co-final-product-516 where the head of its ruling says so (then this number names what that pass cured, and its record says so); else it stands open under this number, with the kept cells c03 and c04 of U/.check/co-final-product-516-r2-prep/tools/test_prep516_play.py as its plays."
  }
 ]

@@ -11800,3 +11800,8 @@ co-final-product-519  hunk next/plugins/vsdd-factory/py/vsdd/project.py
 
 co-final-product-511  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py
 co-final-product-511  hunk next/tests/unit/co_final_product_196_breaks.json
+
+co-final-product-515  hunk next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py
+co-final-product-515  hunk next/plugins/vsdd-factory/py/vsdd/delivery/pr.py
+
+co-final-product-516  hunk next/plugins/vsdd-factory/py/vsdd/state/verdicts.py
