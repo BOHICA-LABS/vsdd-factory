@@ -12,7 +12,7 @@ The story path; the worktree path; the pipeline change the story asks for; the c
 3. Where the story asks for the demo job, start from `assets/demo/demo-ci.yml` in the plugin directory (the parent of this file's `methods` folder).
 4. Parse each file written.
 5. Run the configured build, test, lint and format commands; they pass. Commit.
-A first run of the pipeline on its host is named in `summary` as not run. `summary` also names the line `ci = "required"` of `[delivery]`, for a person to set once the pipeline has run.
+A first run of the pipeline on its host is named in `summary` as not run. `summary` also names the line `ci = "required"` of `[delivery]`, for a person to set once the pipeline has run. For a story that carries `repo:`, at a hub that line stands in the delivery table of the member's own `[[repo]]` entry in the hub's `factory.toml`; the hub's own `[delivery]` line reaches a member only where its entry carries no delivery table of its own: the hub's init writes that table for each member it reads, a split of repositories writes none.
 A command or glob missing from `factory.toml`: `blocked`, kind `environment`, naming the line to add. A file the story asks for outside your write scope: `blocked`, kind `spec_gap`, naming the file. Do not write it another way.
 No secret value in any file: name the host's secret by reference. Change no setting of the repository on its host.
 

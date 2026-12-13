@@ -1,0 +1,82 @@
+[
+ {
+  "id": "c510-lift-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+  "old": "    measured = _members_lacks(root, config, measured_suite)\n    return _drop_delivered_ci(root, config, measured)",
+  "new": "    return _members_lacks(root, config, measured_suite)",
+  "tests": [
+   "tests/unit/test_co_final_product_510_round.py::test_u1_the_ten_hub_cells_through_the_real_commands"
+  ],
+  "why": "(R1) the lift of P3REQ-03 dropped: the measured list answers whole, and the delivered CI chore of web lifts nothing (red in U1's cell C)"
+ },
+ {
+  "id": "c510-repo-match-loosened",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+  "old": "                if member not in wanted:",
+  "new": "                member = next((one for one in wanted\n                               if one.startswith(member)\n                               or member.startswith(one)), member)\n                if member not in wanted:",
+  "tests": [
+   "tests/unit/test_co_final_product_510_round.py::test_u3_no_chore_but_the_members_own_delivered_ci_chore_lifts"
+  ],
+  "why": "(R2) the comparison of repo with the member's name loosened to a containment: a prefix of the name or the name a prefix of it lifts, where (T1) asks two equal strings (red in U3's prefix cells)"
+ },
+ {
+  "id": "c510-merged-closure-unasked",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+  "old": "                if not story_done(root, story_id):\n                    continue",
+  "new": "                if False:\n                    continue",
+  "tests": [
+   "tests/unit/test_co_final_product_510_round.py::test_u3_no_chore_but_the_members_own_delivered_ci_chore_lifts"
+  ],
+  "why": "(R3) the merged closure no longer asked: a chore whose delivery carries no merged_sha lifts, where (T1) asks the story's own closure read delivered (red in U3's drafted cell)"
+ },
+ {
+  "id": "c510-epic-clause-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+  "old": "                if not in_epic(story_id, entry.rel):\n                    continue",
+  "new": "                if False:\n                    continue",
+  "tests": [
+   "tests/unit/test_co_final_product_510_round.py::test_u3_no_chore_but_the_members_own_delivered_ci_chore_lifts"
+  ],
+  "why": "(R4) the standing epic's clause dropped, the plan gate's own row's ask (e) of P3REQ-03: a chore outside E-0 lifts, where the base's key stands for it (red in U3's outside-the-epic cell)"
+ },
+ {
+  "id": "c510-read-fault-counted-as-a-lift",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+  "old": "            except Exception:  # one story that cannot be read lifts nothing\n                continue",
+  "new": "            except Exception:  # one story that cannot be read lifts nothing\n                if member:\n                    delivered.add(member)\n                continue",
+  "tests": [
+   "tests/unit/test_co_final_product_510_round.py::test_u5_no_read_fault_lifts_and_no_exit_moves"
+  ],
+  "why": "(R5) a story whose closure cannot be read counted as a lift, where (T2) takes every fault of the lift's own read as lifts nothing (red in U5's closure cell)"
+ },
+ {
+  "id": "c510-registry-fault-counted-as-a-lift",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+  "old": "    except Exception:  # a registry row that cannot be read lifts nothing\n        return measured",
+  "new": "    except Exception:  # a registry row that cannot be read lifts nothing\n        return [lack for lack in measured if lack_of(lack)[1] != \"ci\"]",
+  "tests": [
+   "tests/unit/test_co_final_product_510_round.py::test_u2a_a_registry_row_that_cannot_be_read_lifts_nothing"
+  ],
+  "why": "(C1-1, the levelling) the registry row's fault branch made to lift every member's ci lack, where (T2) takes a registry row that cannot be read as lifts nothing (red in U2a)"
+ },
+ {
+  "id": "c510-store-fault-counted-as-a-lift",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+  "old": "    except Exception:  # a store that cannot be read lifts nothing at all\n        return measured",
+  "new": "    except Exception:  # a store that cannot be read lifts nothing at all\n        return [lack for lack in measured if lack_of(lack)[1] != \"ci\"]",
+  "tests": [
+   "tests/unit/test_co_final_product_510_round.py::test_u2b_a_store_that_cannot_be_read_lifts_nothing"
+  ],
+  "why": "(C1-1, the levelling) the store's fault branch made to lift every member's ci lack, where (T2) takes a catalogue that cannot be read as lifts nothing (red in U2b)"
+ },
+ {
+  "id": "c510-story-fault-ends-the-read",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+  "old": "                continue\n            delivered.add(member)",
+  "new": "                return measured\n            delivered.add(member)",
+  "tests": [
+   "tests/unit/test_co_final_product_510_round.py::test_u5a_one_closure_that_does_not_parse_ends_its_own_lift_alone"
+  ],
+  "why": "(C1-1, the levelling) one story that cannot be read made to end the whole read, so that its fault takes away another member's lift, where (T2) ends that story's lift alone (red in U5a)"
+ }
+]

@@ -1,0 +1,32 @@
+[
+ {
+  "id": "co-final-product-510-r2-C1-1",
+  "origin": "co-final-product-510-r2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py (::_drop_delivered_ci); next/tests/unit/test_co_final_product_510_round.py; next/tests/unit/co_final_product_510_breaks.json",
+  "problem": "Caused by the fix. The lift's fault branches are only partly held by a test. The rule: a branch no test reaches is tested or removed. Three parts, all in gates/gate_plan.py::_drop_delivered_ci. (1) The branch `except Exception:  # a registry row that cannot be read lifts nothing` / `return measured` is reached by no test. (2) The branch `except Exception:  # a store that cannot be read lifts nothing at all` / `return measured` is reached by no test. How this was measured: in a scratch export of refs/widen/co-final-product-510/last, each branch's `return measured` was replaced by `return [one for one in measured if lack_of(one)[1] != \"ci\"]`. That lifts every member's ci lack, the ruling's forbidden direction (1). The round's whole file, played through the queue, still read 8 passed in 9.2 s, both times. (3) The per-story branch `except Exception:  # one story that cannot be read lifts nothing` / `continue` is held in the forbidden direction only, by row c510-read-fault-counted-as-a-lift. Replaced by `return measured`, so that one unreadable closure ends the scan for every member, no test of behaviour went red. The only red was test_the_rows_of_the_round_stand_and_name_their_holders, because the row's `old` text no longer stands. Branches (1) and (2) cannot be reached in a world the landed builders lay: the registry row is the shipped artifacts table, and vsdd/state/catalogue.py says entries never raises. The ruling's (N2) forbids a stubbed reader. So the branches stand untested, as the ruling's (T2) orders them.",
+  "proposed_resolution": "The orchestrating session chooses one of two ways. (a) Add tests to next/tests/unit/test_co_final_product_510_round.py. Two tests: in U2's world with web's CI chore delivered, monkeypatch gate_plan._registry_story_row to raise OSError, and in a second test vsdd.state.catalogue.entries to raise StoreCorrupt. Each asserts that gate_plan.planned_lacks answers ['api: harness', 'api: ci', 'web: harness', 'web: ci']. Each is held by a row in next/tests/unit/co_final_product_510_breaks.json whose `new` makes that branch return the list without its ci lacks. One cell beside U5's corrupt closure: api's readable CI chore delivered and web's closure a file that does not parse, asserting that `api: ci` leaves and `web: ci` stands. Its row turns the per-story `continue` into `return measured`. (b) Or the round's record names branches (1) and (2) as defensive and unreachable by design, and part (3) is pinned by the cell of (a) alone.",
+  "packages": ["B7"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-510-r2-C1-2",
+  "origin": "co-final-product-510-r2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py (::_drop_delivered_ci against ::_met_chore)",
+  "problem": "Caused by the fix, and forced by the ruling, which keeps ::_met_chore byte for byte. The plan gate's row asks of a chore now have a second definition. _drop_delivered_ci types out again everything ::_met_chore asks: the registry's story id pattern, read and compiled; the in_epic predicate, word for word; and the clauses status not `dropped`, kind `chore`, PL.impl_method equal to PL.READINESS, and `repo` equal to the member. The two copies are about lines 861-891 and 948-971 of the mark. They agree today. The kept cells t1 and t1p read EQUAL on the mark. The confirmer's own breaks each turned test_u3 red: the dropped clause (S-0.12), the kind clause (S-0.10), the method clause (S-0.05) and a case-folded `repo` (S-0.06). The guarantee of (T1)(e), that no P-READY key moves, holds only while the two copies agree. Suppose a later unit adds a clause to ::_met_chore and not to the lift. A delivered chore that fails the new clause would then lift `<member>: ci` while the gate still names `P-READY:no_chore:lack: <member>: ci` for it. That is the forbidden direction (3) of this round's ruling.",
+  "proposed_resolution": "When a unit may change ::_met_chore (the owner of gates/gate_plan.py, B7, or the close-out), give the row's asks one home. Add one function in gates/gate_plan.py, for example _row_chore(entry, bare, member, pattern) -> str, which returns the story id of an E-0 chore that is not dropped, whose resolved method is READINESS[bare] and whose repo equals member, or ''. ::_met_chore calls it and adds its rule `drafted in this cycle or story_done`. ::_drop_delivered_ci calls it and adds story_done. The test: the round's test_u3 and the landed P-READY tests of tests/unit/test_gate_plan_route.py both turn red on one break row that drops a clause in the shared function. Until that unit comes, the round's record says that the two copies must move together.",
+  "packages": ["B7"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-510-r2-C1-3",
+  "origin": "co-final-product-510-r2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py (::_drop_delivered_ci, ::planned_lacks)",
+  "problem": "Caused by the fix. Dead code: _drop_delivered_ci(root, config, measured) takes `config` and never reads it. Its body reads only root, measured, the catalogue, decisions.story_done, _registry_story_row and PL. ::planned_lacks hands it the hub's config for nothing. Ruff's default rules do not flag an unused argument, so the checks passed.",
+  "proposed_resolution": "Drop the parameter: `def _drop_delivered_ci(root, measured: list[str]) -> list[str]`, called as `return _drop_delivered_ci(root, measured)` in ::planned_lacks. Rewrite the `old` of row c510-lift-dropped in next/tests/unit/co_final_product_510_breaks.json with the call, so that it still stands once. The test: test_the_rows_of_the_round_stand_and_name_their_holders and the breaks tool over the round's table, every row held. Or, if a later reader needs the hub's view, keep the parameter and say why in the docstring.",
+  "packages": ["B7"],
+  "on_slice_path": false
+ }
+]

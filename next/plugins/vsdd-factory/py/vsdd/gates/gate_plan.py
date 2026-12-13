@@ -800,11 +800,23 @@ def planned_lacks(root, config, measured_suite: str = "") -> list[str]:
     :class:`PL.PlanRefused` naming the member, never a pass that measures
     the entry's lacks away: the plan gate answers
     ``P-READY:unmeasurable``, the route ``ok`` false (the widening's
-    widen-hub-gates-r2-C1-2)."""
-    from ..hub import HubError, entries, is_hub
+    widen-hub-gates-r2-C1-2). Behind the measure, a member's ``ci`` lack
+    leaves the list when that member's own CI chore stands delivered at the
+    hub (P3REQ-03); a story or a closure that cannot be read lifts nothing,
+    and a tree that is no hub answers the measure alone."""
+    from ..hub import entries, is_hub
 
     if not is_hub(config) or not entries(config):
         return PL.lacks(root, config, measured_suite=measured_suite)
+    measured = _members_lacks(root, config, measured_suite)
+    return _drop_delivered_ci(root, config, measured)
+
+
+def _members_lacks(root, config, measured_suite: str) -> list[str]:
+    """The measured lacks of a hub's members, member by member: the base's
+    measure under a name of its own (P3REQ-03), byte for byte, so the lift
+    stands behind it and never moves it."""
+    from ..hub import HubError, entries
     from ..state import hub as SH
 
     found: list[str] = []
@@ -818,6 +830,76 @@ def planned_lacks(root, config, measured_suite: str = "") -> list[str]:
                      for one in PL.lacks(site.git, site.config,
                                          measured_suite=measured_suite))
     return found
+
+
+def _drop_delivered_ci(root, config, measured: list[str]) -> list[str]:
+    """The measured lacks with each member's ``ci`` lack taken out where
+    that member's own CI chore stands delivered at the hub (P3REQ-03). The
+    chore is a story of the hub that meets the plan gate's own row in full
+    (:func:`_met_chore`'s asks, which the row reads again for the key: of
+    the standing epic E-0 by its id's group or its folder, status not
+    ``dropped``, kind ``chore``, resolved method ``ci``, and ``repo:``
+    exactly the member's name) and whose delivery is merged by the story's
+    own closure as ``decisions.story_done`` reads it. A story file or a
+    closure that cannot be read lifts nothing, and no fault of this read
+    moves an exit: the measured list answers then, as measured. Nothing
+    else of the list moves: no lack is added, no other lack is taken out,
+    the order stays."""
+    wanted: set[str] = set()
+    for lack in measured:
+        member, bare = lack_of(lack)
+        if member and bare == "ci":
+            wanted.add(member)
+    if not wanted:
+        return measured
+
+    import re
+
+    from ..state.catalogue import entries
+    from ..state.decisions import story_done
+
+    try:
+        row = _registry_story_row()
+        raw = row.get("id", "") if isinstance(row, dict) else ""
+        pattern = re.compile(str(raw)) if raw else None
+    except Exception:  # a registry row that cannot be read lifts nothing
+        return measured
+
+    def in_epic(story_id: str, rel: str) -> bool:
+        matched = pattern.match(story_id) if pattern else None
+        return (bool(matched) and matched.group(1) == "0") \
+            or rel.startswith(".factory/stories/E-0/")
+
+    delivered: set[str] = set()
+    try:
+        for entry in entries(root, "story"):
+            member = ""
+            try:
+                meta = entry.frontmatter if isinstance(entry.frontmatter,
+                                                       dict) else {}
+                if str(meta.get("status", "")) == "dropped":
+                    continue
+                story_id = str(entry.id or meta.get("id", ""))
+                if not in_epic(story_id, entry.rel):
+                    continue
+                if str(meta.get("kind", "")) != "chore":
+                    continue
+                if PL.impl_method(meta) != PL.READINESS["ci"]:
+                    continue
+                member = str(meta.get("repo", ""))
+                if member not in wanted:
+                    continue
+                if not story_done(root, story_id):
+                    continue
+            except Exception:  # one story that cannot be read lifts nothing
+                continue
+            delivered.add(member)
+    except Exception:  # a store that cannot be read lifts nothing at all
+        return measured
+    if not delivered:
+        return measured
+    return [lack for lack in measured
+            if not (lack_of(lack)[1] == "ci" and lack_of(lack)[0] in delivered)]
 
 
 def _p_ready(ctx) -> list[dict]:
