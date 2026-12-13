@@ -1,0 +1,10 @@
+# Registration of the page gate-release-stories (ORCH-2599): what the release gate asks of the
+# cycle's story units stands on a page of its own for room (README rule 4, spec_lint): the one
+# paragraph that begins "What the gate asks of the cycle's story units" moves word for word from
+# rewrite/spec/commands/gate-release.md, which keeps one sentence that names the page. Same
+# format as rewrite/spec/registry.toml.
+
+[topic.gate-release-stories]
+summary = "What the release gate asks of the cycle's story units: the refusal while a story a run admitted stands open and not descoped, the forms of its line, the cut of a failure line and a hub's joined answer, and what takes the story out of the cycle on each route."
+group = "commands"
+sources = ["BLUEPRINT.md#4.9", "state.md#2.16", "pipeline.md#2.9.6"]
