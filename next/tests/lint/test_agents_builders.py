@@ -8,22 +8,21 @@ against the wall table, the grants of ``walls.toml``, the configuration keys
 through the real launcher, the unplaced id, the Storybook tools, the words
 and subcommands, and the measure-nothing rule.
 
-The rows of section 3.1 (gates, data, builder set) stay here until
-``lint-close`` takes them into ``test_agent_files``; this module runs the
-checker of that file under them (no second frame check), with
-``unittest.mock.patch``. The one homes of the shared sentences C1 to C5 and
-of ``KEYS`` are here, as constants, and no test reads ``rewrite/spec``.
+The rows of section 3.1 (gates, data, builder set) stand in
+``test_agent_files``' tables (lint-close D11): ``GATES`` and ``DATAS`` are
+views of them, and this module runs the checker of that file as it stands
+(no second frame check, no patch of its tables). The one homes of the shared
+sentences C1 to C5 and of ``KEYS`` are here, as constants, and no test reads
+``rewrite/spec``.
 """
 
 from __future__ import annotations
 
-import contextlib
 import re
 import subprocess
 import sys
 import tomllib
 from pathlib import Path
-from unittest import mock
 
 from tests.unit import _repo
 
@@ -49,19 +48,20 @@ for _agent, _methods in SET.items():
     for _method in _methods:
         AGENT_OF.setdefault(_method, _agent)
 
-TEN = ["ui-tests", "e2e-tests", "ui-implementation", "data-migration", "sdk-generation",
-       "fuzzing", "mutation", "security-scan", "performance", "clone-fidelity"]
-E = TEN + ["proofs"]
+#: The sibling of each of the ten (section 3.1); the ten are its keys, in order.
 SIBLING = {
     "ui-tests": "failing-tests", "e2e-tests": "failing-tests",
     "ui-implementation": "tdd", "data-migration": "tdd", "sdk-generation": "tdd",
     "fuzzing": "proofs", "mutation": "proofs", "security-scan": "proofs",
     "performance": "proofs", "clone-fidelity": "proofs",
 }
-#: The closing gate of each of the ten (section 3.1), until ``lint-close``.
-GATES: dict[str, str] = {m: ("red" if AGENT_OF[m] == "test-writer" else "green") for m in TEN}
-#: The data schema of each of the ten; the two tests methods return ``{}``.
-DATAS: dict[str, list[str]] = {m: ["implement-data"] for m in TEN if AGENT_OF[m] != "test-writer"}
+TEN = list(SIBLING)
+E = TEN + ["proofs"]
+#: The closing gate of each of the ten: a view of ``af.METHOD_GATE`` (D11).
+GATES: dict[str, str] = {m: af.METHOD_GATE[m] for m in TEN}
+#: The data schemas of each of the ten: a view of ``af.METHOD_DATA``; the two
+#: tests methods have no row and return ``{}``.
+DATAS: dict[str, list[str]] = {m: af.METHOD_DATA[m] for m in TEN if m in af.METHOD_DATA}
 
 #: The configuration keys each method names in ``## Inputs`` (section 3.4).
 KEYS: dict[str, list[str]] = {
@@ -138,16 +138,6 @@ def _agent(name: str) -> str:
 
 def _walls() -> dict:
     return tomllib.loads(WALLS.read_text(encoding="utf-8"))
-
-
-def _under_rows(methods: dict):
-    """``af.method_file_problems`` under the rows of section 3.1."""
-    with contextlib.ExitStack() as stack:
-        stack.enter_context(mock.patch.dict(af.METHOD_GATE, dict(GATES)))
-        stack.enter_context(mock.patch.dict(af.METHOD_DATA, dict(DATAS)))
-        stack.enter_context(mock.patch.object(af, "BUILDER_METHODS", af.BUILDER_METHODS | set(TEN)))
-        stack.enter_context(mock.patch.object(af, "COMMITTING_METHODS", af.COMMITTING_METHODS | set(TEN)))
-        return af.method_file_problems(methods)
 
 
 def _do_not_bullets(text: str) -> list[str]:
@@ -238,22 +228,22 @@ def _cli(root, *args: str) -> subprocess.CompletedProcess:
 class TestAgentsBuilders:
     def test_frame(self):
         """Each of the ten exists, is within the 60-line budget, and is clean
-        under the rows of 3.1; an absent file is named, never skipped."""
+        under the rows of 3.1, which ``af``'s tables hold; an absent file is
+        named, never skipped."""
         on_disk = {p.stem: p.read_text(encoding="utf-8") for p in METHODS.glob("*.md")}
         missing = [name for name in TEN if name not in on_disk]
         assert missing == [], f"method files absent: {missing}"
         for name in TEN:
             assert len(on_disk[name].splitlines()) <= 60, f"methods/{name}.md is over the 60-line budget"
-        problems = _under_rows({name: on_disk[name] for name in TEN})
+        problems = af.method_file_problems({name: on_disk[name] for name in TEN})
         assert problems == [], "\n".join(problems)
 
     def test_frame_bites(self):
-        """fuzzing.md with `test_defects` out of backticks is reported under the
-        rows of 3.1 and not without them."""
+        """fuzzing.md with `test_defects` out of backticks is reported by the
+        frame check under its row of 3.1, which ``af.METHOD_DATA`` holds."""
         broken = _method("fuzzing").replace("`test_defects`", "test_defects")
-        assert af.method_file_problems({"fuzzing": broken}) == []
-        with mock.patch.dict(af.METHOD_DATA, {"fuzzing": ["implement-data"]}):
-            problems = af.method_file_problems({"fuzzing": broken})
+        assert af.method_file_problems({"fuzzing": _method("fuzzing")}) == []
+        problems = af.method_file_problems({"fuzzing": broken})
         assert any("`test_defects`" in p for p in problems), problems
 
     def test_lists(self):
@@ -267,15 +257,17 @@ class TestAgentsBuilders:
         assert af.listed_methods("## Method\nYour methods: `e2e-tests`, `tdd`.\n") == ["e2e-tests", "tdd"]
 
     def test_table(self):
-        """The shipped table lies within 3.1's rows, and any row the shipped
-        tables already hold for one of the ten is 3.1's (WR-agents-builders-6)."""
+        """The shipped table lies within 3.1's rows, and ``af``'s rows of the
+        ten are 3.1's (WR-agents-builders-6, D11): the test-writer's two close
+        red and return no data, the rest close green with implement-data, and
+        every one of the ten builds and commits."""
         for agent, methods in SET.items():
             assert set(af.AGENT_METHODS[agent]) <= set(methods), agent
         for name in TEN:
-            if name in af.METHOD_GATE:
-                assert af.METHOD_GATE[name] == GATES[name], name
-            if name in af.METHOD_DATA:
-                assert af.METHOD_DATA[name] == DATAS[name], name
+            tests = AGENT_OF[name] == "test-writer"
+            assert af.METHOD_GATE[name] == ("red" if tests else "green"), name
+            assert af.METHOD_DATA.get(name) == (None if tests else ["implement-data"]), name
+            assert name in af.BUILDER_METHODS and name in af.COMMITTING_METHODS, name
         text = _method("mutation")
         assert "mutation" in af.METHOD_OWNERS and af.ID_FORM["verifier"] == "path"
         assert af.method_file_problems({"mutation": text}) == []

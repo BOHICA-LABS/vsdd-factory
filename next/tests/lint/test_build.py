@@ -192,8 +192,10 @@ class TestHandLiteralGuard(unittest.TestCase):
 
 
 class TestAgentStamping(unittest.TestCase):
-    """The stamped agent texts: reviewer status by roster tier (D6), and the
-    clerk and spike-runner variants out of their single sources (D5, SL1-53)."""
+    """The stamped agent texts: reviewer status by the ``## Severity`` heading
+    alone (WB-prelude-4: the roster tier's clause went, lint-close D12), and
+    the clerk and spike-runner variants out of their single sources (D5,
+    SL1-53)."""
 
     def setUp(self) -> None:
         self._tmp = tempfile.TemporaryDirectory(prefix="vsdd-stamptest-")
@@ -201,7 +203,7 @@ class TestAgentStamping(unittest.TestCase):
         self.agents = Path(self._tmp.name) / "agents"
         self.agents.mkdir()
 
-    def write_agent(self, name: str, model: str, color: str, tools: str) -> Path:
+    def write_agent(self, name: str, model: str, color: str, tools: str, heading: bool = False) -> Path:
         path = self.agents / f"{name}.md"
         path.write_text(
             "---\n"
@@ -215,7 +217,8 @@ class TestAgentStamping(unittest.TestCase):
             "---\n\n"
             "You are the agent under test.\n\n"
             "## Rules\n- One rule.\n\n"
-            "## Inputs\n- The method name.\n\n"
+            + ("## Severity\n\n" if heading else "")
+            + "## Inputs\n- The method name.\n\n"
             "## Method\nYour task's first line names your method.\n\n"
             "## Result\nThe role fields.\n",
             encoding="utf-8",
@@ -238,7 +241,7 @@ class TestAgentStamping(unittest.TestCase):
         return sorted(p.stem for p in self.agents.glob("*.md"))
 
     def test_a_rostered_reviewer_gets_both_regions(self):
-        path = self.write_agent("adversary", "opus", "red", "Read, Write, Agent, StructuredOutput")
+        path = self.write_agent("adversary", "opus", "red", "Read, Write, Agent, StructuredOutput", heading=True)
         self.stamp()
         text = path.read_text()
         self.assertIn(build_mod.SEVERITY_MARKERS[0], text)
@@ -249,7 +252,7 @@ class TestAgentStamping(unittest.TestCase):
     def test_the_stamped_regions_carry_their_sources_byte_for_byte(self):
         # Presence of the markers is not enough: the region contents are the sources
         # themselves, with no hand copy between them.
-        path = self.write_agent("adversary", "opus", "red", "Read, Write, Agent, StructuredOutput")
+        path = self.write_agent("adversary", "opus", "red", "Read, Write, Agent, StructuredOutput", heading=True)
         self.stamp()
         text = path.read_text()
 
@@ -259,13 +262,17 @@ class TestAgentStamping(unittest.TestCase):
         self.assertEqual(region(build_mod.SEVERITY_MARKERS).strip("\n"), (NEXT / "workflow-lib" / "severity.md").read_text().strip())
         self.assertEqual(region(build_mod.KEYRULE_MARKERS).strip("\n"), (NEXT / "workflow-lib" / "finding-key.md").read_text().strip())
 
-    def test_a_reviewer_is_stamped_by_tier_off_the_reviewer_model(self):
-        # D6: the roster's tier decides reviewer status. With an opus fixture the tier
-        # rule and the model fallback agree, so a sonnet-model reviewer is the fixture
-        # that separates them: stamped by tier, missed by the model fallback.
-        path = self.write_agent("adversary", "sonnet", "red", "Read, Write, Agent, StructuredOutput")
+    def test_a_reviewer_is_stamped_by_its_heading_off_the_reviewer_model(self):
+        # D12 (WB-prelude-4): the heading decides reviewer status, not the roster's
+        # tier and not the model. A sonnet-model reviewer with the heading is
+        # stamped; the rostered reviewer without it gets nothing, whatever its tier.
+        path = self.write_agent("adversary", "sonnet", "red", "Read, Write, Agent, StructuredOutput", heading=True)
         self.stamp()
         self.assertIn(build_mod.SEVERITY_MARKERS[0], path.read_text())
+        path.unlink()
+        bare = self.write_agent("adversary", "opus", "red", "Read, Write, Agent, StructuredOutput")
+        self.stamp()
+        self.assertNotIn(build_mod.SEVERITY_MARKERS[0], bare.read_text())
 
     def test_a_builder_gets_neither_region(self):
         path = self.write_agent("test-writer", "sonnet", "green", "Read, Write, Bash, Agent, StructuredOutput")

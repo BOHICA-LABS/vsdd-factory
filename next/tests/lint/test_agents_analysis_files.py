@@ -212,7 +212,7 @@ def frame_problems(agents: dict) -> list[str]:
         if not tools_line.startswith('tools: "'):
             problems.append(f"agents/{name}.md: the whole tools value must be written in double quotes")
         parsed = AF._frontmatter_tools(text)
-        expected = AF._tools_expected(AF.AGENT_TOOL_SETS[name])
+        expected = set(AF.tools_expected(AF.AGENT_TOOL_SETS[name]))
         if set(parsed) != expected:
             problems.append(f"agents/{name}.md: tools {sorted(parsed)} do not write out its sets {sorted(expected)}")
         if name == "spike-runner" and "Agent" in parsed:

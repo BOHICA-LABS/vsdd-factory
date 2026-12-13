@@ -363,15 +363,14 @@ def test_a_planted_direct_read_fails_and_the_tie_names_what_is_gone(tree, tmp_pa
     _ = tmp_path
 
 
-@pytest.mark.xfail(strict=True,
-                   reason="RT-F8: the two checks read the spec past SPEC_DIR and skip it as after X8 (lint-close)")
 def test_spec_checks_fail_loudly_when_planted(tree, tmp_path):
-    """RT-F8 (xfail, strict): an S_NOT_GENERATED in a fenced block and a
-    `vsdd checkpoint` call with an unknown option, planted in the layout's
-    spec, each make its registered check fail. Today the two checks read the
-    spec past SPEC_DIR and -- as after X8, where this phase stands -- skip it
-    in silence; the planting proves they would catch it once lint-close's
-    hunk lands (the xfail then goes)."""
+    """RT-F8: an S_NOT_GENERATED in a fenced block and a `vsdd checkpoint`
+    call with an unknown option, planted in the layout's spec, each make its
+    registered check fail. The two checks read the spec through
+    ``check.py``'s ``spec_markdown`` -- ``SPEC_DIR`` while it stands, and as
+    after X8, where this phase stands, every page of the copies under
+    ``tests/design`` -- so the planted page is read, not skipped in silence
+    (lint-close took the xfail away)."""
     _advance_to_x8(tree)
     page = tree / "tests" / "design" / "topics" / "plant-md.md"
     page.write_text(
@@ -381,11 +380,16 @@ def test_spec_checks_fail_loudly_when_planted(tree, tmp_path):
     )
     module = _load_checker(tree)
     failure_names = []
-    for name in ("spec_literals_are_the_generated_set", "checkpoint_calls_match_the_signature"):
-        try:
-            getattr(module, name)()
-        except Exception:
-            failure_names.append(name)
+    try:
+        for name in ("spec_literals_are_the_generated_set", "checkpoint_calls_match_the_signature"):
+            try:
+                getattr(module, name)()
+            except Exception:
+                failure_names.append(name)
+    finally:
+        # The page is read now: it leaves the one tree of the module, or a
+        # registry test after this one would meet it (lint-close).
+        page.unlink()
     # Each check's failure is asserted by name (WR-release-tools-24): an
     # `assert failure_names` would be true with one of the two caught, and a
     # fix of one check would XPASS the strict marker unheard.
@@ -395,10 +399,16 @@ def test_spec_checks_fail_loudly_when_planted(tree, tmp_path):
     ], failure_names
 
 
-def test_after_prepare_the_one_failure_is_the_manifest_pin(tmp_path, tmp_path_factory, monkeypatch):
+def test_after_prepare_no_check_fails_but_what_the_machine_owes(tmp_path, tmp_path_factory, monkeypatch):
     """A second tree of LY's: an entry under ``## [Unreleased]``,
-    ``prepare`` with the double, then the registry — its one failure is
-    ``plugin_manifest``'s pin (RT-F7), which ``lint-close``'s hunk removes."""
+    ``prepare`` with the double, then the registry — no check fails but what
+    the machine owes (``_tool_absent``: L-SH's sentence where shellcheck is
+    absent, fix-x3-shell-lint-C1-2). The two pins of ``1.0.0`` are gone
+    (RT-F7, lint-close): ``plugin_manifest`` holds the version to the newest
+    released heading of the changelog, and ``launcher_modes_on_a_live_project``
+    holds ``vsdd --version`` to the manifest's version. Renamed by lint-close
+    from ``test_after_prepare_the_one_failure_is_the_manifest_pin``, which
+    named the failure it no longer expects."""
     root = lay_out(tmp_path_factory.mktemp("x3-prepare") / "promoted")
     changelog = root / "CHANGELOG.md"
     text = changelog.read_text(encoding="utf-8")
@@ -420,13 +430,12 @@ def test_after_prepare_the_one_failure_is_the_manifest_pin(tmp_path, tmp_path_fa
     result = RL.prepare(root, "1.0.1", claude=str(wrapper), date="2026-12-02")
     assert result["ok"] is True and result["state"] == "prepared", result["problems"]
 
-    failures = _registry_failures(root)
-    names = sorted(line.split(":")[0] for line in failures)
-    owed = sorted(
-        ["launcher_modes_on_a_live_project", "plugin_manifest"]
-        + [line.split(":")[0] for line in _tool_absent()]
+    import json
+
+    manifest = json.loads(
+        (root / "plugins" / "vsdd-factory" / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8")
     )
-    assert names == owed, "\n".join(failures)
-    assert [line for line in failures if line.startswith("shell_lint")] == _tool_absent(), failures
-    assert any("1.0.0" in line for line in failures), failures
+    assert manifest["version"] == "1.0.1", manifest["version"]
+    failures = _registry_failures(root)
+    assert failures == _tool_absent(), "\n".join(failures)
     _ = tmp_path

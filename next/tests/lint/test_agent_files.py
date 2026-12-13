@@ -24,6 +24,12 @@ agents.md, as corrected by its ORDER.md section 3), with the seam-2 tables
 - the background sentences of ORDER correction 3: the clerk's two, word for
   word, and the re-run sentence in every ``## Finish`` whose closing command is
   a job command -- and in no other.
+
+The per-method tables ``METHOD_DATA``, ``METHOD_GATE``, ``BUILDER_METHODS``
+and ``COMMITTING_METHODS`` hold every method's row, the agent units' rows
+among them (lint-close D11): the six agent lints read them as views and patch
+none of them. ``tools_expected`` writes a row of ``AGENT_TOOL_SETS`` out in
+order, the one expansion of a set name.
 """
 
 from __future__ import annotations
@@ -55,6 +61,11 @@ def _load_local(name: str, relative: str):
 # E1 and E2 are thin over shipped_lint (the unit lint's module): the phrases
 # are its table's, the span reading and the name set are its one copy.
 _shipped_lint = _load_local("vsdd_shipped_lint_af", "tests/lint/shipped_lint.py")
+
+# The build, for the one predicate it stamps the severity table by
+# (``_has_severity_heading``): severity_problems asks it, never a copy
+# (WR-lint-close-8).
+_build = _load_local("vsdd_build_af", "tools/build.py")
 
 
 #: The rows of ``rewrite/spec/tables/methods.toml`` inverted (SA-a): one row
@@ -100,7 +111,9 @@ REVIEWER_METHODS = frozenset(
 )
 
 # The data schema(s) a step may give a method; every required name of each must
-# appear in backticks in the method's ## Result.
+# appear in backticks in the method's ## Result. One table, every unit's rows
+# (D11): the builders' ten, the support six, the architect's and the story
+# writer's, the reviewers' twelve and the product's writing methods.
 METHOD_DATA = {
     "tdd": ["implement-data"],
     "port-translation": ["implement-data"],
@@ -113,6 +126,58 @@ METHOD_DATA = {
     "review-story-diff": ["review-data"],
     "security-review": ["review-data"],
     "arbitrate": ["ruling-data"],
+    # agents-builders (section 3.1): the implementer's and the verifier's
+    # new methods return implement-data; the two tests methods return {}.
+    "ui-implementation": ["implement-data"],
+    "data-migration": ["implement-data"],
+    "sdk-generation": ["implement-data"],
+    "fuzzing": ["implement-data"],
+    "mutation": ["implement-data"],
+    "security-scan": ["implement-data"],
+    "performance": ["implement-data"],
+    "clone-fidelity": ["implement-data"],
+    # agents-support (3.5).
+    "ci": ["implement-data"],
+    "toolchain": ["implement-data"],
+    "observability": ["implement-data"],
+    "claude-md": ["implement-data"],
+    "release-notes": ["implement-data"],
+    "docs-drift": ["sweep-data"],
+    # agents-architect (L6/X1): fix-data extends a writer's own schema,
+    # never replaces it.
+    "delta-analysis": ["delta-data"],
+    "decompose": ["outline-data", "fix-data"],
+    "story": ["story-draft-data", "fix-data"],
+    "architecture": ["fix-data"],
+    "decision-record": ["fix-data"],
+    "verification-properties": ["fix-data"],
+    "clone-assessment": ["fix-data"],
+    "port-assessment": ["fix-data"],
+    "verification-assessment": ["fix-data"],
+    "data-model": ["fix-data"],
+    "conventions": ["fix-data"],
+    "multi-repo-synthesis": ["fix-data"],
+    # agents-reviewers (t5).
+    "review-specs": ["review-data"],
+    "review-stories": ["review-data"],
+    "review-wave": ["review-data"],
+    "review-system": ["review-data"],
+    "review-extraction": ["review-data"],
+    "review-diff": ["review-data"],
+    "review-scenarios": ["review-data"],
+    "ui-review": ["review-data"],
+    "pattern-sweep": ["sweep-data"],
+    "holdout-eval": ["holdout-data"],
+    # agents-product (L4): the writing methods take fix-data, intake its own.
+    "domain-spec": ["fix-data"],
+    "requirements": ["fix-data"],
+    "holdout-scenarios": ["fix-data"],
+    "spec-delta": ["fix-data"],
+    "recover-contracts": ["fix-data"],
+    "intake": ["fix-data", "intake-data"],
+    "ux-spec": ["fix-data"],
+    "design-system": ["fix-data"],
+    "design-variants": ["fix-data"],
 }
 
 # The closing gate of each method; None when the task carries no closing command.
@@ -129,6 +194,25 @@ METHOD_GATE = {
     "docs": "green",
     "repo-setup": "green",
     "demo": "demo",
+    # agents-builders (3.1): the test-writer's two close red, the rest green.
+    "ui-tests": "red",
+    "e2e-tests": "red",
+    "ui-implementation": "green",
+    "data-migration": "green",
+    "sdk-generation": "green",
+    "fuzzing": "green",
+    "mutation": "green",
+    "security-scan": "green",
+    "performance": "green",
+    "clone-fidelity": "green",
+    # agents-support (3.5): the five building methods close green; the sweep
+    # docs-drift ends no gate.
+    "ci": "green",
+    "toolchain": "green",
+    "observability": "green",
+    "claude-md": "green",
+    "release-notes": "green",
+    "docs-drift": None,
 }
 
 # Job commands re-attach after a move to the background (topics/long-commands.md);
@@ -255,11 +339,16 @@ BLOCKED_SENTENCE = "A required input that is missing means `blocked`, not a subs
 VSDD_NOT_ON_PATH_RULE = "`vsdd` is called by its bare name. When a call ends 127 (the program is not found),"
 
 # The builder methods (plan section 4: each applies M1 and M4; builder methods also M2 and
-# M3). The M2 sentences, in the plan's words, are checked over them below.
+# M3). The M2 sentences, in the plan's words, are checked over them below. With the
+# builders' ten (agents-builders 3.1) and the support's five building methods
+# (agents-support 3.5), every one of which commits (D11).
 BUILDER_METHODS = frozenset({
     "failing-tests", "regression-test", "equivalence-tests", "test-fixes",
     "tdd", "fix-findings", "port-translation", "service-clone", "proofs",
     "docs", "repo-setup", "demo",
+    "ui-tests", "e2e-tests", "ui-implementation", "data-migration", "sdk-generation",
+    "fuzzing", "mutation", "security-scan", "performance", "clone-fidelity",
+    "ci", "toolchain", "observability", "claude-md", "release-notes",
 })
 # demo commits nothing: evidence is state the tool commits, so the git sentences of M2
 # do not apply to it.
@@ -295,28 +384,30 @@ SPIKE_STOP_SENTENCE = (
 PLUGIN_DIR_PHRASE = "in the plugin directory (the parent of this file's `methods` folder)"
 
 
-def _tools_expected(sets: list) -> set:
-    """The tools a row of set names writes out (SA-c): a set name expands to its
-    tools, and a name that is no set at all (the holdout-evaluator's ``Read``)
-    stands as itself."""
-    tools: set = set()
+def tools_expected(sets: list) -> list[str]:
+    """The tools a row of set names writes out, in order (SA-c; the one
+    expansion, WR-agents-reviewers-C1-3): the sets in the row's order, each
+    set's tools in its own order; a set name expands to its tools, and a name
+    that is no set at all (the holdout-evaluator's ``Read``) stands as
+    itself. A set check compares ``set()`` of this list."""
+    tools: list[str] = []
     for name in sets:
         if name == "DOCS":
-            tools |= set(MCP_DOCS)
+            tools.extend(MCP_DOCS)
         elif name == "LOOKUP":
-            tools |= set(MCP_LOOKUP)
+            tools.extend(MCP_LOOKUP)
         elif name == "DEEP":
-            tools |= set(MCP_DEEP)
+            tools.extend(MCP_DEEP)
         elif name == "BROWSER":
-            tools |= set(MCP_BROWSER)
+            tools.extend(MCP_BROWSER)
         elif name == "STORYBOOK":
-            tools |= set(STORYBOOK)
+            tools.extend(STORYBOOK)
         elif name == "VSDD":
-            tools |= {"Bash"}
+            tools.append("Bash")
         elif name in TOOL_SETS:
-            tools |= set(TOOL_SETS[name])
+            tools.extend(TOOL_SETS[name])
         else:
-            tools |= {name}
+            tools.append(name)
     return tools
 
 
@@ -368,7 +459,7 @@ def agent_file_problems(agents: dict, methods: dict, listed_by: dict | None = No
             problems.append(f"agents/{name}.md has no tool-set row")
         else:
             tools = set(_frontmatter_tools(text))
-            expected = _tools_expected(tool_sets)
+            expected = set(tools_expected(tool_sets))
             if tools != expected:
                 problems.append(f"agents/{name}.md tools {sorted(tools)} do not write out its sets {sorted(expected)}")
         inputs = section(text, "## Inputs").rstrip()
@@ -484,6 +575,37 @@ def _load_schema(name: str) -> dict:
     return json.loads((PLUGIN / "schemas" / f"{name}.schema.json").read_text())
 
 
+def findings_methods() -> set:
+    """The methods that return findings (WB-prelude-4, lint-close D12): a
+    data schema of the method's ``METHOD_DATA`` row has a ``findings``
+    property. ``tables/methods.toml`` marks exactly these ``findings = true``."""
+    return {
+        name
+        for name, schemas in METHOD_DATA.items()
+        if any("findings" in (_load_schema(schema).get("properties") or {}) for schema in schemas)
+    }
+
+
+def severity_problems(agents: dict) -> list:
+    """D12: an agent that owns a method returning findings carries the line
+    that is exactly ``## Severity``, by which the build stamps the severity
+    table and the finding-key rule (``tools/build.py``'s ``is_reviewer``),
+    read by the build's own predicate. One-way: an agent may carry the
+    heading and own no such method."""
+    problems = []
+    for method in sorted(findings_methods()):
+        for owner in METHOD_OWNERS.get(method, []):
+            text = agents.get(owner)
+            if text is None:
+                problems.append(f"agents/{owner}.md: owns {method}, which returns findings, and has no file")
+            elif not _build._has_severity_heading(text):
+                problems.append(
+                    f"agents/{owner}.md: owns {method}, which returns findings, and carries no "
+                    "line '## Severity': add the heading, under which the build stamps the severity table"
+                )
+    return problems
+
+
 def word_problems(paths: dict) -> list:
     problems = []
     for path, text in paths.items():
@@ -530,6 +652,12 @@ class TestShippedAgentAndMethodFiles(unittest.TestCase):
             self.assertIn(name, listed, f"methods/{name}.md is listed by no agent")
         for name in listed:
             self.assertIn(name, self.methods, f"methods/{name}.md has no row's file on disk")
+
+    def test_an_owner_of_a_findings_method_carries_the_severity_heading(self):
+        """D12: the stamps follow the heading alone, so an agent that owns a
+        method returning findings must carry it."""
+        self.assertTrue(findings_methods(), "no method returns findings: the check is vacuous")
+        self.assertEqual(severity_problems(self.agents), [])
 
     def test_every_listed_method_has_a_file_within_budget_with_the_headings_in_order(self):
         problems = []
@@ -812,10 +940,10 @@ class TestSeam2Tables(unittest.TestCase):
         self.assertEqual(set(AGENT_TOOL_SETS), set(ROSTER_AGENTS))
 
     def test_the_set_expansions_of_sa_c(self):
-        self.assertEqual(_tools_expected(["VSDD"]), {"Bash"})
-        self.assertEqual(_tools_expected(["DEEP"]), set(MCP_DEEP))
+        self.assertEqual(tools_expected(["VSDD"]), ["Bash"])
+        self.assertEqual(tools_expected(["DEEP"]), list(MCP_DEEP))
         self.assertEqual(len(MCP_DEEP), 14)  # seven tools in both spellings
-        self.assertEqual(_tools_expected(["Read"]), {"Read"})  # no set: the name stands as itself
+        self.assertEqual(tools_expected(["Read"]), ["Read"])  # no set: the name stands as itself
 
     def test_listed_methods_keep_digits(self):
         # SA-d: today's pattern [a-z-]+ dropped e2e-tests.

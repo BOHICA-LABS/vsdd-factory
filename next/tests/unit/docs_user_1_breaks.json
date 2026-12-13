@@ -315,8 +315,8 @@
   {
     "id": "B32-open-clause-restored",
     "file": "next/tests/lint/checks.toml",
-    "old": "open = \"clause (c) waits for COMPLETE (lint-close)\"",
-    "new": "open = \"clause (c) waits for COMPLETE (lint-close); gen_reference --check once the generator stands\"",
+    "old": "[L-DOC]\nhome = \"tests/lint/shipped_lint.py\"\nopen = \"\"",
+    "new": "[L-DOC]\nhome = \"tests/lint/shipped_lint.py\"\nopen = \"gen_reference --check once the generator stands\"",
     "tests": [
       "tests/lint/test_docs_user_reference.py::TestTheOpenCell::test_no_gen_reference_clause_in_the_open_cell"
     ],

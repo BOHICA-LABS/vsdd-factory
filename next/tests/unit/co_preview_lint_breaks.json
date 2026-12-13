@@ -10,7 +10,7 @@
   {
     "id": "CB2",
     "file": "next/tests/lint/test_preview_catch_lint.py",
-    "old": "            if name == bound or name.startswith(f\"{bound}.\") or name.endswith(f\".{bound}\"):",
+    "old": "            if name == bound or (member and name.startswith(f\"{bound}.\")) or name.endswith(f\".{bound}\"):",
     "new": "            if name == bound or name.endswith(f\".{bound}\"):",
     "tests": ["tests/lint/test_preview_catch_lint.py::test_bare_catch_on_an_fs_binding_member_is_flagged"],
     "why": "Without the member match a binding met as bound.<x> — fsp.readFile, nfs.readFileSync — is not file-touching and the bare catch passes."
@@ -26,16 +26,16 @@
   {
     "id": "CB4",
     "file": "next/tests/lint/test_preview_catch_lint.py",
-    "old": "            if any(_touches_files(_calls(text), fs_bound, touching) for text in texts):",
-    "new": "            if _touches_files(_calls(texts[-1]), fs_bound, touching):",
+    "old": "            if any(_touches_files(_calls(text), fs_bound, touching, objects) for text in texts):",
+    "new": "            if _touches_files(_calls(texts[-1]), fs_bound, touching, objects):",
     "tests": ["tests/lint/test_preview_catch_lint.py::test_bare_catch_around_a_helper_bound_in_any_spelling_is_flagged"],
     "why": "Keeping one body per name drops the others, so a name whose first body touches files but whose last does not is read clean and its bare catch passes."
   },
   {
     "id": "CB5",
     "file": "next/tests/lint/test_preview_catch_lint.py",
-    "old": "                if (\n                    not licensed\n                    or _touches_files(names, fs_bound, touchers)\n                    or _unnamed_calls(clause[\"try_body\"])\n                ):",
-    "new": "                if not licensed or _touches_files(names, fs_bound, touchers):",
+    "old": "                if (\n                    not licensed\n                    or _touches_files(names, fs_bound, touchers, objects)\n                    or _unnamed_calls(clause[\"try_body\"])\n                ):",
+    "new": "                if not licensed or _touches_files(names, fs_bound, touchers, objects):",
     "tests": ["tests/lint/test_preview_catch_lint.py::test_bare_catch_where_no_named_site_rides_along_is_flagged"],
     "why": "Without the unnamed-opener demand an optional, computed, comma'd or tagged call site rides unnamed beside a listed call and the bare catch passes."
   },
@@ -86,5 +86,213 @@
     "new": "    if False:\n        return True",
     "tests": ["tests/lint/test_preview_catch_lint.py::test_return_in_a_block_head_is_the_answer"],
     "why": "Removing the nothing-or-;-{-}-:-before branch turns a bare block and a labelled block into nested ones, so their honest answers are flagged."
+  },
+  {
+    "id": "lc-T23-method-head-out",
+    "file": "next/tests/lint/test_preview_catch_lint.py",
+    "old": "DEFINITION_HEADS = (FUNCTION_HEAD, BOUND_HEAD, PROPERTY_HEAD, METHOD_HEAD)",
+    "new": "DEFINITION_HEADS = (FUNCTION_HEAD, BOUND_HEAD, PROPERTY_HEAD)",
+    "tests": ["tests/lint/test_preview_catch_lint.py::test_method_shorthand_is_read"],
+    "why": "without METHOD_HEAD a class method's body is never read: a closed-set name the app defines as a file-touching method passes (D17 (1))"
+  },
+  {
+    "id": "lc-T23-property-head-out",
+    "file": "next/tests/lint/test_preview_catch_lint.py",
+    "old": "DEFINITION_HEADS = (FUNCTION_HEAD, BOUND_HEAD, PROPERTY_HEAD, METHOD_HEAD)",
+    "new": "DEFINITION_HEADS = (FUNCTION_HEAD, BOUND_HEAD, METHOD_HEAD)",
+    "tests": ["tests/lint/test_preview_catch_lint.py::test_heads_read_definitions_only"],
+    "why": "without PROPERTY_HEAD a member assignment holding a file-touching arrow is unread and its bare catch passes (D17 (2))"
+  },
+  {
+    "id": "lc-T23-method-any-call",
+    "file": "next/tests/lint/test_preview_catch_lint.py",
+    "old": "        block = _skip_ws(masked, close + 1)\n        if masked[block : block + 1] != \"{\":\n            return \"\", False\n        return _bound_body(masked, opening), False",
+    "new": "        return _bound_body(masked, hit.end()), False",
+    "tests": ["tests/lint/test_preview_catch_lint.py::test_heads_read_definitions_only"],
+    "why": "METHOD_HEAD matches any call and keeps its first argument: a JSON.parse(fs.readFileSync(f)) elsewhere flags every honest bare catch around JSON.parse (co-preview-lint-C1-1)"
+  },
+  {
+    "id": "lc-T23-bound-any-expression",
+    "file": "next/tests/lint/test_preview_catch_lint.py",
+    "old": "    form = _value_form(masked, hit.end())\n    if form is None:\n        return \"\", False",
+    "new": "    form = _value_form(masked, hit.end())\n    if form is None and head is not BOUND_HEAD:\n        return \"\", False",
+    "tests": ["tests/lint/test_preview_catch_lint.py::test_heads_read_definitions_only"],
+    "why": "BOUND_HEAD keeps any expression: a variable holding file text reads as a file-touching function (co-preview-lint-C1-1)"
+  },
+  {
+    "id": "lc-T23-ternary-read",
+    "file": "next/tests/lint/test_preview_catch_lint.py",
+    "old": "    if head is PROPERTY_HEAD and _after_question(masked, hit.start()):",
+    "new": "    if False:",
+    "tests": ["tests/lint/test_preview_catch_lint.py::test_heads_read_definitions_only"],
+    "why": "PROPERTY_HEAD read after a ?: a conditional's branch reads as a property's definition (co-preview-lint-C1-1)"
+  },
+  {
+    "id": "lc-T23-member-widened",
+    "file": "next/tests/lint/test_preview_catch_lint.py",
+    "old": "            member = bound in fs_bound or bound in objects",
+    "new": "            member = True",
+    "tests": ["tests/lint/test_preview_catch_lint.py::test_heads_read_definitions_only"],
+    "why": "the member match widened to every toucher: a function's own member reads as file-touching (co-preview-lint-C1-1)"
+  },
+  {
+    "id": "lc-T23-member-objects-dropped",
+    "file": "next/tests/lint/test_preview_catch_lint.py",
+    "old": "            member = bound in fs_bound or bound in objects",
+    "new": "            member = bound in fs_bound",
+    "tests": ["tests/lint/test_preview_catch_lint.py::test_heads_read_definitions_only"],
+    "why": "the member match dropped for object literals: a file-touching object's member passes (co-preview-lint-C1-1)"
+  },
+  {
+    "id": "lc-T23-try-out",
+    "file": "next/tests/lint/test_preview_catch_lint.py",
+    "old": "OWN_BLOCK_WORDS = frozenset({\"else\", \"do\", \"try\", \"finally\", \"catch\"})",
+    "new": "OWN_BLOCK_WORDS = frozenset({\"else\", \"do\", \"finally\", \"catch\"})",
+    "tests": ["tests/lint/test_preview_catch_lint.py::test_return_in_a_block_head_is_the_answer"],
+    "why": "try out of the closed set of block heads: an honest answer in a nested try's own block is hidden and flagged (fix-preview-r2-C1-1)"
+  },
+  {
+    "id": "lc-T23-set-emptied",
+    "file": "next/tests/lint/test_preview_catch_lint.py",
+    "old": "BARE_CLOSED = NON_FS_NAMES | frozenset(\n    {\"Number.isInteger\", \"done\", \"request.on\", \"request.end\", \"response.resume\", \"toString\"}\n)",
+    "new": "BARE_CLOSED = frozenset()",
+    "tests": ["tests/lint/test_preview_catch_lint.py::test_every_catch_names_its_codes"],
+    "why": "the closed set emptied: every shipped bare catch is flagged (D17 (4))"
+  },
+  {
+    "id": "lc-T23-set-unread",
+    "file": "next/tests/lint/test_preview_catch_lint.py",
+    "old": "                licensed = any(_non_fs_call(name) for name in names) and all(\n                    _bare_allowed(name, closed) for name in names\n                )",
+    "new": "                licensed = any(_non_fs_call(name) for name in names)",
+    "tests": ["tests/lint/test_preview_catch_lint.py::test_closed_set"],
+    "why": "the closed set unread: a call outside it rides beside JSON.parse(p) and the bare catch passes (fix-preview-C2-1 (c))"
+  },
+  {
+    "id": "lc-T23-word-tail-again",
+    "file": "next/tests/lint/test_preview_catch_lint.py",
+    "old": "RETURN = re.compile(r\"\\breturn\\b\")",
+    "new": "WORD_TAIL = re.compile(r\"[A-Za-z0-9_$]+$\")\n\nRETURN = re.compile(r\"\\breturn\\b\")",
+    "tests": ["tests/lint/test_preview_catch_lint.py::test_no_word_tail_second_definition"],
+    "why": "a second definition of the word-tail pattern (co-preview-lint-C1-2)"
+  },
+  {
+    "id": "lc-WR4-bindings-unread",
+    "file": "next/tests/lint/test_preview_catch_lint.py",
+    "old": "    return BARE_CLOSED - unread",
+    "new": "    return BARE_CLOSED",
+    "tests": ["tests/lint/test_preview_catch_lint.py::test_closed_set"],
+    "why": "every occurrence read as lawful: done bound to fs.readFileSync, a factory's result, an alias, a parameter, an assignment target or a loop head passes beside JSON.parse(p) (WR-lint-close-4)"
+  },
+  {
+    "id": "lc-WR4-parameters-unread",
+    "file": "next/tests/lint/test_preview_catch_lint.py",
+    "old": "_bare_lawful(masked, at, name, parameters + patterns, imported)",
+    "new": "_bare_lawful(masked, at, name, patterns, imported)",
+    "tests": ["tests/lint/test_preview_catch_lint.py::test_closed_set"],
+    "why": "a parameter list holds no binding: done = (q) => q as a parameter's default reads as a definition, and a caller's fs.readFileSync passed in for it passes (WR-lint-close-4)"
+  },
+  {
+    "id": "lc-WR4-patterns-unread",
+    "file": "next/tests/lint/test_preview_catch_lint.py",
+    "old": "_bare_lawful(masked, at, name, parameters + patterns, imported)",
+    "new": "_bare_lawful(masked, at, name, parameters, imported)",
+    "tests": ["tests/lint/test_preview_catch_lint.py::test_closed_set"],
+    "why": "a destructuring pattern holds no binding: done = (q) => q as the default of a declaration's or an assignment's pattern reads as a definition, and the fs.readFileSync the pattern takes passes (WR-lint-close-4)"
+  },
+  {
+    "id": "lc-WR4-imports-unread",
+    "file": "next/tests/lint/test_preview_catch_lint.py",
+    "old": "            if word is not None and defines(target, word.group(1)):",
+    "new": "            if word is not None:",
+    "tests": ["tests/lint/test_preview_catch_lint.py::test_closed_set"],
+    "why": "an import read as lawful whatever it imports from: decodeFrame imported from a module of the app that does not define it, or from one outside the app, passes (WR-lint-close-4)"
+  },
+  {
+    "id": "lc-WR4-every-import-unread",
+    "file": "next/tests/lint/test_preview_catch_lint.py",
+    "old": "    if at in imported:\n        return True\n",
+    "new": "",
+    "tests": ["tests/lint/test_preview_catch_lint.py::test_closed_set"],
+    "why": "no import is lawful: the shipped decodeFrame, imported by server.mjs from lib/ws.mjs, leaves the set, and the honest imported case and the shipped scan are flagged (WR-lint-close-4)"
+  },
+  {
+    "id": "lc-WR4-member-by-binding",
+    "file": "next/tests/lint/test_preview_catch_lint.py",
+    "old": "    if \".\" not in name:\n        return name in closed\n    return any(name == entry or name.endswith(f\".{entry}\") for entry in BARE_CLOSED)",
+    "new": "    return any(name == entry or name.endswith(f\".{entry}\") for entry in closed)",
+    "tests": ["tests/lint/test_preview_catch_lint.py::test_heads_read_definitions_only"],
+    "why": "a member call judged by an identifier's bindings: store.done(p) beside a variable done holding file text is flagged (WR-lint-close-4, co-preview-lint-C1-1)"
+  },
+  {
+    "id": "lc-WR4F2-assignment-lawful",
+    "file": "next/tests/lint/test_preview_catch_lint.py",
+    "old": "    if masked[after : after + 1] == \"(\":\n        return True\n    if at in imported:",
+    "new": "    if masked[after : after + 1] in (\"(\", \"&\"):\n        return True\n    if at in imported:",
+    "tests": ["tests/lint/test_preview_catch_lint.py::test_closed_set"],
+    "why": "one non-call occurrence let through: done &&= fs.readFileSync, an assignment target, counted as lawful beside the call, passes (WR-lint-close-4, fix round 2)"
+  },
+  {
+    "id": "lc-WR4F2-any-value-defines",
+    "file": "next/tests/lint/test_preview_catch_lint.py",
+    "old": "    if hit is None or not _definition_body(masked, PROPERTY_HEAD, hit)[0]:\n        return False\n    if _value_form(masked, hit.end()) == \"arrow\":\n        return True",
+    "new": "    if hit is None:\n        return False\n    if True:\n        return True",
+    "tests": ["tests/lint/test_preview_catch_lint.py::test_closed_set"],
+    "why": "any value read as a definition: const done = fs.readFileSync, a factory's result and an alias stand as lawful and pass beside JSON.parse(p) (WR-lint-close-4, fix round 2)"
+  },
+  {
+    "id": "lc-WR4F2-branch-defines",
+    "file": "next/tests/lint/test_preview_catch_lint.py",
+    "old": "    if hit is None or not _definition_body(masked, PROPERTY_HEAD, hit)[0]:",
+    "new": "    if hit is None:",
+    "tests": ["tests/lint/test_preview_catch_lint.py::test_closed_set"],
+    "why": "the heads' reading dropped: done read in a conditional's branch before an arrow (ready ? done : (q) => q) stands as a definition and passes (WR-lint-close-4, fix round 2)"
+  },
+  {
+    "id": "lc-WR4F2-tail-unread",
+    "file": "next/tests/lint/test_preview_catch_lint.py",
+    "old": "    j = _skip_ws(masked, end)\n    if j >= len(masked) or masked[j] in \";,)]}\":\n        return True",
+    "new": "    j = _skip_ws(masked, end)\n    if True:\n        return True",
+    "tests": ["tests/lint/test_preview_catch_lint.py::test_closed_set"],
+    "why": "a literal's brace read as the end of the value: { f: fs.readFileSync }.f, an immediately called function expression and function () {}.bind.call(fs.readFileSync, fs) read as definitions and pass (WR-lint-close-4, fix round 2)"
+  },
+  {
+    "id": "lc-WR4F2-assignment-patterns-unread",
+    "file": "next/tests/lint/test_preview_catch_lint.py",
+    "old": "    for hit in PATTERN_END.finditer(masked):",
+    "new": "    for hit in PATTERN_END.finditer(\"\"):",
+    "tests": ["tests/lint/test_preview_catch_lint.py::test_closed_set"],
+    "why": "only a declaration opens a pattern: [done = (q) => q] = [fs.readFileSync] reads the default as a definition and passes (WR-lint-close-4, fix round 2)"
+  },
+  {
+    "id": "lc-WR4F2-rest-unread",
+    "file": "next/tests/lint/test_preview_catch_lint.py",
+    "old": "(?<![A-Za-z0-9_$])(?:(?<=\\.\\.\\.)|(?<!\\.)){re.escape(name)}",
+    "new": "(?<![A-Za-z0-9_$])(?<!\\.){re.escape(name)}",
+    "tests": ["tests/lint/test_preview_catch_lint.py::test_closed_set"],
+    "why": "a rest element read as a member: const [...done] = [fs.readFileSync] is no occurrence and passes (WR-lint-close-4, fix round 2)"
+  },
+  {
+    "id": "lc-WR4F2-import-outside-read",
+    "file": "next/tests/lint/test_preview_catch_lint.py",
+    "old": "            return False\n        if target not in known:",
+    "new": "            return any(defines(other, name) for other in masks)\n        if target not in known:",
+    "tests": ["tests/lint/test_preview_catch_lint.py::test_closed_set"],
+    "why": "an import from a module outside the app read as from any module of the app (the first round's reading): decodeFrame imported from ../outside.mjs passes beside the app's own definition (WR-lint-close-4, fix round 2)"
+  },
+  {
+    "id": "lc-WR4F2-members-unread",
+    "file": "next/tests/lint/test_preview_catch_lint.py",
+    "old": "            ) or not all(_member_lawful(masked, at, name, patterns) for at in _member_at(masked, name)):",
+    "new": "            ):",
+    "tests": ["tests/lint/test_preview_catch_lint.py::test_closed_set"],
+    "why": "a member is no occurrence: globalThis.done = fs.readFileSync makes the bare done(p) a file read and passes (WR-lint-close-4, fix round 2)"
+  },
+  {
+    "id": "lc-WR4F2-member-loop-unread",
+    "file": "next/tests/lint/test_preview_catch_lint.py",
+    "old": "    if LOOP_TARGET.match(masked, after):\n        return False\n",
+    "new": "",
+    "tests": ["tests/lint/test_preview_catch_lint.py::test_closed_set"],
+    "why": "a member as a loop head's target read as lawful: for (globalThis.done of [fs.readFileSync]) passes (WR-lint-close-4, fix round 2)"
   }
 ]

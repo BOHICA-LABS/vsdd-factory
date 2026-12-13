@@ -1,0 +1,102 @@
+[
+  {
+    "id": "WR-lint-close-1",
+    "origin": "widening lint-close, review",
+    "severity": "major",
+    "where": "rewrite/findings/outcomes/widen-lint-close.json (entry widen-skills-authoring-r4-C1-2); next/tests/lint/test_skills_authoring_files.py (_head_known, _none_rule, test_checks_are_loud)",
+    "problem": "The major entry widen-skills-authoring-r4-C1-2 came to lint-close by launch note [2] and the ledger (unit lint-close), and the builder left all of it 'for K2, a later builder of the l7 section', saying it 'needs methods/review-specs.md to hold the contracts of the unit as a head first, and the orchestrating session's ruling'. Two of its three parts need neither. (1) Part (a), heads matched against the whole ## Inputs section: its one obstacle, as the co-skills-lint confirmer recorded it, was that 'the contracts of the unit' was no fragment of review-specs. On this tree it is one: _ctx_for(PLUGIN, 'review-specs').fragments is [the unit's files, the contracts of the unit, the brief..., where the task says..., the review rules, the items to account for, the claims to verify]. With _head_known reading ' ; '.join(ctx.fragments) in place of ctx.flat, method_dispatch_problems(PLUGIN) is [] and _head_known(ctx, 'the contracts of the unit') is True. The confirmer's case still passes on the tree: review-specs' row with ('the required substitute', None_()) before the claims entry, rendered into a scratch plugin, gives method_dispatch_problems == [] and _head_known True ('required' and 'substitute' stand in the sentence 'A required input that is missing means blocked, not a substitute'). Under the fragment reading the same call gives False. (2) Part (c), the directory-line giver of _none_rule with no break (architecture plus ('the architecture directory', None_()), needle 'which a directory line gives'), is a loudness case and a break. It needs no ruling. (3) Only part (b), a joined subject judged by its first part, waits on the ruling about story's 'the route's stories' and 'the readiness chores'. K2 has no unit still to come, so 'for K2' gives the remainder no owner that will build it.",
+    "proposed_resolution": "In lint-close's fix round, inside the hunk it already holds in next/tests/lint/test_skills_authoring_files.py for co-skills-lint-C1-1. (a) _head_known matches each part of a subject against ' ; '.join(ctx.fragments), not ctx.flat. test_checks_are_loud gains the case review-specs + ('the required substitute', None_()) before the claims entry, named by _head_known's refusal alone through _row_named. A break that puts ctx.flat back fails it. (c) test_checks_are_loud gains architecture + ('the architecture directory', None_()) with needle 'which a directory line gives', and the confirmer's break CONF2 then holds. Both breaks go in next/tests/unit/co_skills_lint_breaks.json. The entry's outcome is rewritten: (a) and (c) fixed; (b) left-for-builder for close-out, naming its two heads and the ruling it waits on.",
+    "packages": ["K2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-lint-close-2",
+    "origin": "widening lint-close, review",
+    "severity": "minor",
+    "where": "next/tests/lint/test_lint_close_agents.py::TestViews::test_no_lint_patches_an_af_table",
+    "problem": "D11 says every mock.patch of an AF table goes, and the guard of that rule reads a single line of text: the regex mock\\.patch(?:\\.dict|\\.object)?\\(([^\\n]*) takes the arguments up to the line's end. Instances: (1) a call whose arguments start on the next line passes. Measured in a clone of the mark: appending 'with mock.patch.dict(\\n        af.METHOD_GATE, {\"x\": \"green\"}\\n    ):' to tests/lint/test_agents_builders.py leaves the test passing (1 passed). (2) 'from unittest.mock import patch' followed by patch.dict(af.METHOD_GATE, ...) is not matched. (3) monkeypatch.setitem(af.METHOD_GATE, ...) and monkeypatch.setattr(af, 'BUILDER_METHODS', ...) are not matched. Each borrows rows exactly as _under_rows did.",
+    "proposed_resolution": "Walk each file's AST. A Call whose function's dotted name ends in patch, patch.dict, patch.object, setattr or setitem, and any of whose arguments (positional or keyword) is an Attribute whose attr is in AF_TABLES or a string constant equal to one of them or ending in '.<table>', is named with its file and line. The test gains a fixture file for each of the three forms, each named. The break 'the line regex back' passes the multi-line form.",
+    "packages": ["B6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-lint-close-3",
+    "origin": "widening lint-close, review",
+    "severity": "minor",
+    "where": "next/tests/lint/test_ci_workflow.py (shape_problems, WORKFLOW_SHAPE, general_problems, test_shape_slips)",
+    "problem": "G0 skips a node whose value is None ('an absent node reads as None') and does not read the root at all, so general_problems still raises on three shapes. general_problems' docstring and the WR-ci-12 outcome both say 'a slip is reported, never raised'. Measured on the live document, copied: (1) jobs: null (an empty YAML value) raises AttributeError: 'NoneType' object has no attribute 'items'. (2) jobs absent raises KeyError 'jobs'. (3) A root that is a list raises TypeError. load_ci refuses all three loudly ('ci.yml: has no jobs', 'not a mapping'), so the live ci.yml path is safe. tests/lint/test_e2e_smoke_ci.py::load passes ci.yml and e2e.yml to general_problems without that guard. test_shape_slips cannot see the gap: its slips are a string, a list and a mapping, never None, and it never replaces the root.",
+    "proposed_resolution": "shape_problems first answers 'G0: the document is not a mapping: it is a <type>' for a root that is not a dict, and 'G0: jobs is missing' or 'G0: jobs is not a mapping: it is a NoneType' for jobs. general_problems then returns those alone, as it does for the other G0 problems. test_shape_slips adds None to its slips (named wherever WORKFLOW_SHAPE wants a kind) and one case that replaces the root. The break 'the root and jobs clause dropped' fails it.",
+    "packages": ["B6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-lint-close-4",
+    "origin": "widening lint-close, review",
+    "severity": "minor",
+    "where": "next/tests/lint/test_preview_catch_lint.py (BARE_CLOSED, _bare_allowed, _touches_files, _offenders)",
+    "problem": "Plan 5.4 calls the preview app's JavaScript a closed surface on which the error is toward flagging. A bare name of BARE_CLOSED (done, toString, and the NON_FS bare names, matched to the last dot) still passes beside JSON.parse(p) when the app binds that name to a file-touching callee in a form the definition heads do not read. CLOSED_SET_SOURCES tests the same shapes only under names outside the set (r, rf, rr, cb). Measured with _offenders on scratch apps, each try body 'JSON.parse(p); done(p);' under a bare catch, each giving (1, []): (1) const done = fs.readFileSync; (2) const done = fs.readFileSync.bind(fs); (3) const { readFileSync: done } = fs; (4) function wrap() { return (q) => fs.readFileSync(q); } const done = wrap(); (5) import { readFileSync as done2 } from 'node:fs'; const done = done2; (6) import { writeRecord as done } from './paths.mjs'; (7) a parameter: export function read(p, done) {...} called with (q) => fs.readFileSync(q). Nothing shipped is exposed: the shipped scan is (47, []) and done is an arrow in lib/paths.mjs and a function in preview.mjs.",
+    "proposed_resolution": "In _offenders' bare branch, a bare name of BARE_CLOSED counts as in the set only when every binding of that name in the app is a definition the heads read. Bindings are collected over the masked sources: const/let/var, a destructured or import alias, a function parameter, an assignment. A name with any other binding leaves the set for the scan, and its bare catch is flagged. test_closed_set gains the seven cases under the name done, and the shipped scan stays (47, []). The break 'every binding read as in the set' passes the seven.",
+    "packages": ["B6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-lint-close-5",
+    "origin": "widening lint-close, review",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/lint-checks.toml ([L-METHOD], [L-XREF])",
+    "problem": "The unit turned the switch on and struck the one sentence of the spec that said what COMPLETE is (packaging/tests-lint.md). COMPLETE now appears in rewrite/spec only at three places in lint-checks.toml, each still describing the switch as a state to come. (1) L-METHOD (line 47): 'Every method can be reached, once COMPLETE: ...'. (2) L-XREF (line 97): 'the design's commands beside the registered ones while the build runs, the registered ones alone once COMPLETE'. (3) L-XREF (line 99): 'Once COMPLETE, the design's commands and the registered ones agree'. The code holds each of these always (done::live; the probe of a design command 'ghost review-probe' with no registration is named). The spec therefore names an undefined switch and a waiting state that no longer exists.",
+    "proposed_resolution": "L-METHOD: 'Every method can be reached: a row of [[table:step-methods]], a story kind's stage agent, or a skill names it.' L-XREF: '... its first k words, k at least 1, are one registered command name, and what follows the command's words is not read ... The design's commands and the registered ones agree: each design command is a registered command or the start of one, and the other way.' spec_lint stays at 0 problems. A grep for COMPLETE under rewrite/spec then finds nothing.",
+    "packages": ["B6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-lint-close-6",
+    "origin": "widening lint-close, review",
+    "severity": "minor",
+    "where": "next/tests/lint/test_lint_close_done.py (GEN_CLAUSE, open_cell_problems, TestOpenCells::test_an_empty_cell_with_the_generator_absent_fails)",
+    "problem": "D16 says the unit 'sets no fixed text' and that L-DOC's cell 'may hold only the clause on the generated pages, and only while N/tools/gen_reference.py is no file'. open_cell_problems makes that clause compulsory and fixes its wording: with the generator absent it wants exactly GEN_CLAUSE, so an empty L-DOC cell fails ('[L-DOC].open is '', wanted ...'). test_an_empty_cell_with_the_generator_absent_fails asserts that failure. The plan's rule passes it. The branch is unreachable on this tree, because the generator is a file, but the computed rule gives another answer than D16's sentence.",
+    "proposed_resolution": "While the generator is absent, L-DOC's cell is '' or GEN_CLAUSE. Once it is a file, only '' is accepted. The test becomes test_an_empty_cell_with_the_generator_absent_passes, and the case with the clause and the generator present stays a failure. Break: 'GEN_CLAUSE required' fails the renamed test.",
+    "packages": ["B6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-lint-close-7",
+    "origin": "widening lint-close, review",
+    "severity": "minor",
+    "where": "next/tests/lint/lint_close_breaks.json (row lc-halves-switch-pinned-off)",
+    "problem": "The row's break rewrites the test's own assertion ('assert CK.COMPLETE is True' -> 'is False'), so a failure shows only that the line exists, not that the test guards the code. The code break the re-pointed test does guard was measured in a clone of the mark: tools/check.py's schemas_are_the_single_source calling schema_name_problems(shipped, True) in place of COMPLETE fails tests/lint/test_lint_close_halves.py::TestSchemaHalves::test_the_live_registration_reads_the_switch.",
+    "proposed_resolution": "Replace the row with: file next/tools/check.py; old 'problems = schema_name_problems(shipped, COMPLETE)'; new 'problems = schema_name_problems(shipped, True)'; the same test; why 'the registration ignores the switch: forced off, the half still raises'.",
+    "packages": ["B6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-lint-close-8",
+    "origin": "widening lint-close, review",
+    "severity": "minor",
+    "where": "next/tools/check.py (plugin_manifest, CHANGELOG_HEADING_RE, newest_released_version); next/tools/release.py (VERSION_RE, HEADING_RE, _newest_released); next/tests/lint/test_agent_files.py::severity_problems; next/tests/lint/test_lint_close_agents.py::TestFindings",
+    "problem": "One home [K8]: second definitions the unit added. (1) plugin_manifest retypes the version form as re.fullmatch(r'\\d+\\.\\d+\\.\\d+') beside tools/release.py's VERSION_RE. (2) newest_released_version re-implements tools/release.py::_newest_released, and the comment on CHANGELOG_HEADING_RE calls it 'one home' while release.py's HEADING_RE reads the same headings without an end anchor. The two disagree: on '## [Unreleased]\\n\\n## 1.0.1 - 2026-12-02\\n\\n## 1.0.0' (a hyphen), release.py's reader gives 1.0.1 and check.py's gives 1.0.0. They agree on the em-dash form that prepare writes. (3) AF.severity_problems tests '\"## Severity\" not in text.splitlines()' beside tools/build.py::_has_severity_heading, the predicate the build stamps by. (4) TestFindings reads check.py through AF._shipped_lint._check, two private names of other modules, where the file's own _load would do.",
+    "proposed_resolution": "(1) and (2): plugin_manifest takes the version form and the newest released heading from one reader, either release.py's (loaded by path, as shipped_lint's _tag_name loads tag_name) or check.py's with release.py reading it. One heading pattern remains, and the disagreeing case is a test of both callers. (3) severity_problems calls the build's predicate, loaded by path as test_lint_close_agents loads BD. (4) TestFindings loads tools/check.py with _load and calls its design_path.",
+    "packages": ["B6", "R1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-lint-close-9",
+    "origin": "widening lint-close, review",
+    "severity": "minor",
+    "where": "next/tests/lint/shipped_lint.py::never_emitted_problems (its message); next/tests/lint/test_lint_close_events.py::TestLive",
+    "problem": "With D13 the live check passes no exemption, and there is no table of exemptions to extend. Its refusal still names that as a remedy. Measured in a clone with a row 'review.ghost' added to tables/event-types.toml, done::live and events::live print: 'the event type review.ghost is documented and no site emits it: emit it where it happens, or extend the reader's exemptions with the reason'. The second half of the remedy points at nothing.",
+    "proposed_resolution": "The message ends 'emit it where it happens, or strike its row from tables/event-types.toml'. The fixture tests of never_emitted_problems that read the old text follow.",
+    "packages": ["B6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-lint-close-10",
+    "origin": "widening lint-close, review",
+    "severity": "minor",
+    "where": "next/tests/lint/test_build.py; next/tests/lint/test_prelude_build.py; next/tests/lint/test_skills_authoring_files.py; next/tests/unit/test_co_skills_lint_round.py",
+    "problem": "Four changed files have no line of lint-close in rewrite/plans/widen/wave-6/paths.txt. git diff --name-only 29a6b656 a9d7eb51 lists 31 paths; the other 27 are 25 of the unit's 26 lines (rules/step_results.py is untouched, rightly: the binding was already gone) and its two record files. The builder reports them (departures; WB-lint-close-5), and the reasons hold. D12's 'the lint tests that read the tier clause are adjusted' takes the tier pins of test_build.py::TestAgentStamping and test_prelude_build.py::TestSeverityHeading. co-skills-lint-C1-1, ruled into the launch notes, lives in test_skills_authoring_files.py and test_co_skills_lint_round.py. No other file outside the lines changed, and nothing names or touches the main checkout.",
+    "proposed_resolution": "The orchestrating session adds four hunk lines for lint-close to rewrite/plans/widen/wave-6/paths.txt with these reasons. The same hunk in test_skills_authoring_files.py carries WR-lint-close-1's fix.",
+    "packages": ["B6"],
+    "on_slice_path": false
+  }
+]

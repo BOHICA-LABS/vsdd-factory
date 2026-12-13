@@ -110,7 +110,9 @@ class TestReserve(unittest.TestCase):
 
 
 class TestSeverityHeading(unittest.TestCase):
-    """b2: the stamps follow the heading; the tier still counts."""
+    """b2: the stamps follow the heading, and the tier no longer counts
+    (WB-prelude-4: the tier clause went with the column ``findings`` of
+    tables/methods.toml, lint-close D12)."""
 
     def setUp(self):
         roster = {"tiers": {"planner": {"model": "fable"}, "builder": {"model": "sonnet"}, "reviewer": {"model": "opus"}, "clerk": {"model": "sonnet"}},
@@ -125,9 +127,10 @@ class TestSeverityHeading(unittest.TestCase):
         self.assertFalse(build.is_reviewer("someone", self.roster, "## Severity levels\n"))
         self.assertFalse(build.is_reviewer("someone", self.roster, "  ## Severity\n"))
 
-    def test_a_reviewer_without_it_counts_by_tier(self):
-        self.assertTrue(build.is_reviewer("adversary", self.roster, "no heading here\n"))
+    def test_a_rostered_agent_without_it_is_no_reviewer_whatever_its_tier(self):
+        self.assertFalse(build.is_reviewer("adversary", self.roster, "no heading here\n"))
         self.assertFalse(build.is_reviewer("technical-writer", self.roster, "no heading here\n"))
+        self.assertTrue(build.is_reviewer("adversary", self.roster, "## Severity\n"))
 
     def test_a_file_with_the_heading_gets_both_regions_under_it(self):
         severity = (NEXT / "workflow-lib" / "severity.md").read_text(encoding="utf-8")

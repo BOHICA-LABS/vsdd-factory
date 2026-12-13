@@ -1,0 +1,12 @@
+[
+  {
+    "id": "WR-lint-close-F2-1",
+    "origin": "widening lint-close, fixer round 2",
+    "severity": "minor",
+    "where": "next/tests/lint/test_preview_catch_lint.py (_file_touchers, _touches_files: the toucher reading of an object literal's body)",
+    "problem": "A member call of BARE_CLOSED in a bare catch (store.done(p) beside JSON.parse(p)) is judged against BARE_CLOSED to the last dot and through the toucher reading, which reads an object literal's body by the calls it holds, never by the names it holds by reference. So an object literal that holds an fs function by reference and calls none is no toucher, and a bare catch around its member call passes although the call reads a file and the catch swallows the fault. Measured with _offenders on a one-module app ('import fs from \"node:fs\";\\n' + <head> + 'export function read(p, cb) {\\n  try {\\n    JSON.parse(p);\\n    store.done(p);\\n  } catch {\\n    return null;\\n  }\\n}\\n'): head 'const store = { done: fs.readFileSync };\\n' answers (1, []) and head 'const store = { get done() { return fs.readFileSync; } };\\n' answers (1, []), on this unit's tree and alike on the base 29a6b656 (the lint as the batch co-preview-lint left it). Not of WR-lint-close-4, which is the bare name and is closed this round; not on the path of ordinary use: the input is written to get round the rule, and no shipped file meets it (the shipped scan is (47, []) with the shipped object literals).",
+    "proposed_resolution": "Read an object literal's body by every name it references, not only the names it calls: an object whose literal holds an fs binding, an fs member or a toucher (as a property value or a getter's return) is a toucher, and the member match <object>.<x> then flags the bare catch. The line of _file_touchers that reads every body by _calls is pinned by row CB4 of next/tests/unit/co_preview_lint_breaks.json, so the change moves that row with it. The two cases stand as MEMBER_REFERENCE_SOURCES under test_member_call_reaching_an_fs_reference_is_flagged in the same file, a strict xfail naming this id: take the mark away with the fix.",
+    "packages": ["K3a"],
+    "on_slice_path": false
+  }
+]

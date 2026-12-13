@@ -66,18 +66,19 @@ class TestSchemaHalves(unittest.TestCase):
         assert not problems, problems
 
     def test_the_live_registration_reads_the_switch(self):
-        # The registered check forwards CK.COMPLETE: with the switch on, a
-        # listed schema with no shipped file is named. No listed name waits
-        # as built -- team-claims shipped work-claim (fact 3 of the plan,
-        # updated by widen-team-claims-r2-C1-1) -- so the gap is planted:
-        # CK.PLUGIN points at a temp copy of the schemas folder with one
-        # listed file removed, a file no other schema $refs, so the
-        # missing-name problem is the only one (TestRelayHalf points
-        # CK.PLUGIN at a fixture the same way).
+        # The registered check forwards CK.COMPLETE, which is on (lint-close):
+        # a listed schema with no shipped file is named. No listed name waits
+        # on the tree -- team-claims shipped work-claim (widen-team-claims-
+        # r2-C1-1) -- so the gap is planted: CK.PLUGIN points at a temp copy
+        # of the schemas folder with one listed file removed, a file no other
+        # schema $refs, so the missing-name problem is the only one
+        # (TestRelayHalf points CK.PLUGIN at a fixture the same way). On the
+        # same copy, the switch forced off at the call silences the check:
+        # the registration reads the switch, not a literal.
         import shutil
         import tempfile
 
-        assert CK.COMPLETE is False
+        assert CK.COMPLETE is True
         original = CK.COMPLETE
         original_path = CK.PLUGIN
         schemas = CK.PLUGIN / "schemas"
@@ -91,10 +92,11 @@ class TestSchemaHalves(unittest.TestCase):
             shutil.copytree(schemas, Path(td) / "schemas")
             (Path(td) / "schemas" / missing).unlink()
             CK.PLUGIN = Path(td)
-            CK.COMPLETE = True
             try:
                 with self.assertRaises(CK.CheckError) as ctx:
                     CK.schemas_are_the_single_source()
+                CK.COMPLETE = False
+                CK.schemas_are_the_single_source()  # forced off: the half waits, silent
             finally:
                 CK.PLUGIN = original_path
                 CK.COMPLETE = original

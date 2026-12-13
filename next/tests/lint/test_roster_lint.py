@@ -4,11 +4,10 @@ The slice checks (packaging/build-plan.md "The thin slice"; table:lint-checks):
 L-MAN, L-AGENT, L-ROSTER, L-KIND, the workflow-call half of L-XREF, the
 per-file half of L-BUDGET and, over the files this lint reads, the reference
 half of L-XREF (every ``vsdd-factory:<name>`` resolves). Everything here is
-held to ``tests/lint/roster.toml``, the roster as data. While packages are
-still being built only "nothing on disk is absent from the roster" is
-enforced; the roster lists the whole design, so the checks activate as agent
-and workflow files land. The reverse half of L-ROSTER — nothing in the roster
-is absent from disk — is implemented and skipped until E1 part 2.
+held to ``tests/lint/roster.toml``, the roster as data. Both halves of
+L-ROSTER hold over the real plugin: nothing on disk is absent from the
+roster, and nothing in the roster is absent from disk (lint-close turned the
+second on, its skip deleted, once every roster file had landed).
 
 Division of labour with tools/check.py (one fact, one place): the manifest's
 field set and literals, README and LICENSE existence and parity, and the absence
@@ -644,8 +643,7 @@ def membership_problems(plugin: Path, roster: dict) -> list[str]:
 
 def absence_problems(plugin: Path, roster: dict) -> list[str]:
     """L-ROSTER, roster side: nothing in the roster is absent from disk (B6-R12), the mirror of
-    membership_problems. Active against the real plugin only once every roster file exists;
-    the fixture tests below hold it meanwhile."""
+    membership_problems, held over the real plugin and on fixtures below."""
     problems: list[str] = []
     agents_dir, skills_dir, workflows_dir = plugin / "agents", plugin / "skills", plugin / "workflows"
     for name in roster.get("agents", {}):
@@ -1044,8 +1042,11 @@ class TestAgentLint(unittest.TestCase):
         self.assertTrue(any("stamped block drifted" in p for p in agent_problems(path, self.roster, self.lib)))
 
     def test_reviewer_without_the_severity_stamp_is_rejected(self) -> None:
+        # A reviewer by its `## Severity` heading, the one decision since the
+        # tier clause went (WB-prelude-4, lint-close D12).
         path = self.write_agent(
-            self.agent_text(name="adversary", model="opus", color="red", tools="Read, Write, Agent, StructuredOutput"),
+            self.agent_text(name="adversary", model="opus", color="red", tools="Read, Write, Agent, StructuredOutput")
+            .replace("## Inputs", "## Severity\n\n## Inputs", 1),
             stamp=True,
         )
         self.assertTrue(any("stamped block drifted" in p for p in agent_problems(path, self.roster, self.lib)))
@@ -1073,9 +1074,11 @@ class TestBuildStampingSeam(unittest.TestCase):
         original = build_mod.AGENTS_DIR
         build_mod.AGENTS_DIR = self.agents_dir
         try:
+            # The reviewer carries its `## Severity` heading, by which the
+            # build stamps it (WB-prelude-4, lint-close D12).
             text = TestAgentLint.agent_text(
                 name="adversary", model="opus", color="red", tools="Read, Write, Agent, StructuredOutput"
-            )
+            ).replace("## Inputs", "## Severity\n\n## Inputs", 1)
             path = self.agents_dir / "adversary.md"
             path.write_text(text, encoding="utf-8")
             problems: list[str] = []
@@ -1523,11 +1526,10 @@ class TestRosterMembership(unittest.TestCase):
         self.assertTrue(any(f"'{first_skill}'" in p for p in problems), problems)
         self.assertTrue(any(f"'{first_workflow}'" in p for p in problems), problems)
 
-    @unittest.skip("switches on with E1 part 2 (packaging/build-plan.md): agents/, skills/ and workflows/ fill then")
     def test_nothing_in_the_roster_is_absent_from_disk(self) -> None:
-        # The other half of L-ROSTER over the real plugin. The logic is pinned by
-        # the fixture tests above, so switching this on at E1 part 2 is deleting
-        # this decorator, nothing else (B6-R12).
+        # The other half of L-ROSTER over the real plugin, on since every
+        # roster file landed (lint-close deleted the skip, B6-R12). The logic
+        # is pinned by the fixture tests above.
         self.assertEqual(absence_problems(PLUGIN, self.roster), [])
 
 

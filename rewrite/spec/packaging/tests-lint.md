@@ -12,9 +12,9 @@ cannot merge.
 
 The checks, by id and what each verifies, are the lint-checks table [[table:lint-checks]]: L-MAN, L-MCP, L-HOOK,
 L-AGENT, L-METHOD, L-TEMPLATE, L-KIND, L-POLICY, L-SKILL, L-ROSTER, L-BUDGET, L-XREF, L-DEAD, L-PY, L-SH, L-SIZE,
-L-DOC and L-OBS. Where each check lives, and what of it waits, is `tests/lint/checks.toml`; `tools/check.py`'s
-`COMPLETE` is the one switch that turns a waiting half on, and `shipped_lint.COMPLETE` is that same object
-re-exported, not a second switch; nothing waits for the generated reference pages, which
+L-DOC and L-OBS. Where each check lives is `tests/lint/checks.toml`, and no half of a check waits: every `open`
+cell of that table is empty, and every check holds both ways, a name, command, schema or row a unit adds on one
+side only failing at its sync; nothing waits for the generated reference pages either, which
 `tools/gen_reference.py --check` holds current ([[packaging:reference-pages]]).
 
 ## What the Markdown readers read

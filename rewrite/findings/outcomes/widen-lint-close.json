@@ -1,0 +1,116 @@
+[
+  {
+    "id": "LINT-F1",
+    "outcome": "fixed",
+    "what_was_done": "RUFF_KNOWN stood empty on the base (origin-refusals dropped the binding `stored =` of rules/step_results.py::_store with its change of the call, so lint-close's statement of that binding had nothing to drop). Held now: done::ruff asserts CK.RUFF_KNOWN == {} and ruff over RUFF_SCOPE reports no finding at all; its break plants an unused import in tools/build.py.",
+    "where": "next/tools/check.py (RUFF_KNOWN); next/tests/lint/test_lint_close_done.py::test_ruff; break lc-T21-unused-import of next/tests/lint/lint_close_breaks.json"
+  },
+  {
+    "id": "L2-catchup-fix-3",
+    "outcome": "fixed",
+    "what_was_done": "Part 3, the remainder for B6: documented-but-never-emitted is held live with no exemption (D13). events::live reads every documented type of tables/event-types.toml against every emit site (the package's AST sites and launch.sh's literals) and passes SL.never_emitted_problems an empty exemption table; a second test holds that the AST reader resolves commit.made at the gate library, so the pass is no launcher literal. Breaks: the emit site of commit.made renamed in a scratch copy; an exemption passed.",
+    "where": "next/tests/lint/test_lint_close_events.py::TestLive::test_live, ::test_live_reads_the_gates_emit_site; breaks lc-T20-commit-made-removed, lc-T20-exemption-passed"
+  },
+  {
+    "id": "L2-c2-b6-fix-1",
+    "outcome": "fixed",
+    "what_was_done": "B6's part: TestQuotedToolsLines stays over every agent file. agents::quoted_kept holds that its test reads (PLUGIN / \"agents\").glob(\"*.md\") and runs it, passing. Part 3 (the sentence after the example block of topics/research-and-browser-tools.md) was A3's and is not this unit's; part 4 stands as the design ruled.",
+    "where": "next/tests/lint/test_lint_close_agents.py::TestQuotedKept::test_quoted_kept; next/tests/lint/test_agents_support_files.py::TestQuotedToolsLines"
+  },
+  {
+    "id": "WR-ci-8",
+    "outcome": "fixed",
+    "what_was_done": "Parts 1 to 7 confirmed built at the base (test_coverage_loopholes passes). The remainder its record handed on, built: ci::collect runs each pytest call of ci.yml as pytest_calls reads it (once whatever its legs, pattern words expanded as failglob does, with --collect-only -q and a probe plugin that records every module pytest collects, a support module with no test included) and holds every tracked or new test_*.py under a directory the verdict counts to exactly one call; a call that cannot collect, or a pattern matching nothing, is cannot measure naming the call. Fixture tests for the verdict, a scratch-project test for the probe, and the live test.",
+    "where": "next/tests/lint/test_lint_close_ci.py::test_collect, ::TestCollectProblems, ::test_a_module_with_no_test_is_collected, ::test_a_pattern_that_matches_nothing_cannot_measure; breaks lc-T13-leg-path-dropped, lc-T13-no-call-unnamed, lc-T13-items-not-modules"
+  },
+  {
+    "id": "WR-ci-12",
+    "outcome": "fixed",
+    "what_was_done": "Parts 1 to 6 confirmed built at the base (test_general_rules passes). The remainder, built: shape_problems(doc) -> list[str], rule G0, first in general_problems, walks the nodes the rules read against WORKFLOW_SHAPE (a mapping or a list where the rules want one) and answers a G0 problem naming the place; a mis-shaped document answers its G0 problems alone. test_shape_slips replaces every node of the live document in turn by a string, a list and a mapping: general_problems never raises, and names the place wherever G0's map wants another kind.",
+    "where": "next/tests/lint/test_ci_workflow.py (WORKFLOW_SHAPE, shape_where, shape_problems, general_problems, test_shape_slips); break lc-T13-shape-skipped"
+  },
+  {
+    "id": "WR-agents-reviewers-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "AF.tools_expected(sets) -> list[str], in order, replaces _tools_expected (a set); the set checks compare set() of it (AF, the analysis, the architect and the reviewers' t3); the reviewers' order check calls it; _tools_in_order and its agreement test are deleted. agents::tools_order holds the order over every agent file and that no _tools_expected remains.",
+    "where": "next/tests/lint/test_agent_files.py::tools_expected; next/tests/lint/test_agents_reviewers_files.py::_tools_order_problems; next/tests/lint/test_lint_close_agents.py::TestToolsOrder::test_tools_order, ::TestViews::test_no_lint_patches_an_af_table"
+  },
+  {
+    "id": "WB-prelude-4",
+    "outcome": "fixed",
+    "what_was_done": "D12: tables/methods.toml gains the column findings = true on the twelve methods whose METHOD_DATA schema has a findings property (tied both ways by agents::findings); AF holds that an owner of such a method carries the line ## Severity (severity_problems); tools/build.py::is_reviewer loses its tier clause (a rostered agent is a reviewer by the heading alone; the model stays the fallback for an unrostered one), and every rostered reviewer carries the heading, so no stamp changes (build --check current). The lint tests that read the tier clause are adjusted: two fixtures of test_roster_lint.py gain the heading; test_prelude_build.py's tier test is re-pointed; three tests of test_build.py::TestAgentStamping write their reviewer fixture with the heading, and its tier test becomes the heading's (the last two files are hunks outside this unit's lines).",
+    "where": "rewrite/spec/tables/methods.toml; next/tools/build.py::is_reviewer; next/tests/lint/test_agent_files.py::findings_methods, ::severity_problems; next/tests/lint/test_lint_close_agents.py::TestFindings, ::TestSeverity; next/tests/lint/test_prelude_build.py::TestSeverityHeading; next/tests/lint/test_build.py::TestAgentStamping; breaks lc-T19-tier-restored, lc-T19-findings-row-dropped, lc-T19-severity-unread"
+  },
+  {
+    "id": "fix-preview-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "D17 (1): METHOD_HEAD counts only where its balanced (...) is followed by {, and that block is the body kept, so a method shorthand's body is read (the record's two cases flagged). (4): BARE_CLOSED brought from refs/kept/fix-preview-r2-2 into the bare branch: beside a listed call every other call of the try body is in the set, named to the last dot (the record's ten spellings beside JSON.parse(p) flagged). (7): the module docstring and the docstring of test_every_catch_names_its_codes state the rule as built. Shipped scan (47, []); the toucher set over the shipped app 47 names, all app functions (78 at the base).",
+    "where": "next/tests/lint/test_preview_catch_lint.py (METHOD_HEAD, _definition_body, BARE_CLOSED, _bare_allowed, _offenders, docstrings)::test_method_shorthand_is_read, ::test_closed_set; next/tests/unit/co_preview_lint_breaks.json rows lc-T23-method-head-out, lc-T23-set-emptied, lc-T23-set-unread"
+  },
+  {
+    "id": "fix-preview-r2-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "D17 (5): BLOCK_HEAD_CASES gains a try case whose honest answer stands in the nested try's own block (try { return `x ${error.code}`; } finally { cleanup(later.x); }); with try out of OWN_BLOCK_WORDS it is flagged.",
+    "where": "next/tests/lint/test_preview_catch_lint.py::test_return_in_a_block_head_is_the_answer (BLOCK_HEAD_CASES 'try'); next/tests/unit/co_preview_lint_breaks.json row lc-T23-try-out"
+  },
+  {
+    "id": "co-preview-lint-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "D17 (1) to (3): METHOD_HEAD reads a definition only (a call site is none); BOUND_HEAD and PROPERTY_HEAD keep a body only when the value is an arrow, a function expression or an object literal (_value_form), and a property is never read after a ? (_after_question); the member match <name>.<x> holds only for fs bindings and object-literal bodies (_touches_files' objects). The record's honest cases each give no offender: a call site's argument, a member call's argument, a variable holding file text, a conditional's branch, a function's member; a member assignment holding an arrow and an object literal's member are flagged. Rows CB2, CB4 and CB5 of the batch's table follow the changed lines word for word, same meaning.",
+    "where": "next/tests/lint/test_preview_catch_lint.py::test_heads_read_definitions_only; next/tests/unit/co_preview_lint_breaks.json rows lc-T23-method-any-call, lc-T23-bound-any-expression, lc-T23-ternary-read, lc-T23-member-widened, lc-T23-member-objects-dropped, lc-T23-property-head-out"
+  },
+  {
+    "id": "co-preview-lint-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "D17 (6): both WORD_TAIL definitions deleted; _unnamed_calls reads TAIL_WORD; a test holds that the file names WORD_TAIL nowhere.",
+    "where": "next/tests/lint/test_preview_catch_lint.py::test_no_word_tail_second_definition, _unnamed_calls; next/tests/unit/co_preview_lint_breaks.json row lc-T23-word-tail-again"
+  },
+  {
+    "id": "WB-release-tools-2",
+    "outcome": "fixed",
+    "what_was_done": "RT-F3: SL.version_tagged lists the tag tools/release.py::tag_name makes, vsdd-factory--v<version>, read from release.py and never retyped; L-DOC's sentence names the tag. done::tag: a scratch repository with no tag, v1.2.3, then vsdd-factory--v1.2.3 answers false, false, true.",
+    "where": "next/tests/lint/shipped_lint.py::_tag_name, ::version_tagged; rewrite/spec/tables/lint-checks.toml [L-DOC]; next/tests/lint/test_lint_close_done.py::test_tag; break lc-T18-tag-prefix-dropped"
+  },
+  {
+    "id": "WB-release-tools-5",
+    "outcome": "fixed",
+    "what_was_done": "RT-F7: plugin_manifest holds the version to <x.y.z> and, where CHANGELOG.md has a released heading, to the newest of them (newest_released_version, read with L-DOC's heading form CHANGELOG_HEADING_RE, now one home in tools/check.py that shipped_lint reads); launcher_modes_on_a_live_project holds `vsdd --version` to the manifest's version. After prepare 1.0.1 in the x3 layout the registry owes nothing but what the machine lacks; the test that named the pin is renamed test_after_prepare_no_check_fails_but_what_the_machine_owes. L-MAN's row states the version rule.",
+    "where": "next/tools/check.py (CHANGELOG_HEADING_RE, newest_released_version, plugin_manifest, launcher_modes_on_a_live_project); next/tests/unit/test_release_tools_x3.py::test_after_prepare_no_check_fails_but_what_the_machine_owes; rewrite/spec/tables/lint-checks.toml [L-MAN]; breaks lc-T22-pin-restored, lc-T22-launcher-pin-restored"
+  },
+  {
+    "id": "WB-release-tools-6",
+    "outcome": "fixed",
+    "what_was_done": "RT-F8: spec_literals_are_the_generated_set and checkpoint_calls_match_the_signature read check.py's spec_markdown(): every *.md under SPEC_DIR while the spec stands; after X8, when the copies of the manifest's dirs stand under tests/design, every *.md there; no spec and no copy, or copies with no page: CheckError('cannot measure: ...'). The strict xfail of test_spec_checks_fail_loudly_when_planted is gone and the test passes; it removes its planted page (now read) from the module's one tree.",
+    "where": "next/tools/check.py::spec_markdown and the two checks; next/tests/unit/test_release_tools_x3.py::test_spec_checks_fail_loudly_when_planted; next/tests/lint/test_lint_close_done.py::TestSpecMarkdown; breaks lc-T22-read-put-back, lc-T22-absent-spec-silent"
+  },
+  {
+    "id": "WB-ci-2",
+    "outcome": "left-for-builder",
+    "what_was_done": "lint-close's remainder built here: RT-F8, the two checks of tools/check.py that read past SPEC_DIR and skipped as after X8 (see WB-release-tools-6). Left: part 4, the copy at cutover step X8 and its order with the deletion of rewrite/, for CO2 (RT-F2 / WB-release-tools-1).",
+    "where": "next/tools/check.py::spec_markdown; next/tests/unit/test_release_tools_x3.py::test_spec_checks_fail_loudly_when_planted"
+  },
+  {
+    "id": "fix-x3-shell-lint-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "The RT-F7 test asserts failures == _tool_absent(), never failures == []. Measured with shellcheck hidden (bwrap --dev-bind / / --ro-bind /dev/null /usr/bin/shellcheck --): the renamed after-prepare test and the planted spec-check test pass; the row x3sl-allowance-everywhere of fix_x3_shell_lint_breaks.json run after this unit's hunk.",
+    "where": "next/tests/unit/test_release_tools_x3.py::test_after_prepare_no_check_fails_but_what_the_machine_owes; next/tests/unit/fix_x3_shell_lint_breaks.json"
+  },
+  {
+    "id": "co-skills-lint-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "As ruled in the launch notes: _taskfound_rule holds both checks, the quotation equal to the method's _TASKFOUND_QUOTES entry and a content word of it (four letters or more) in the ## Inputs fragment of the head it stands under; the TaskWordsFound docstring and both refusal texts say what is checked. A loudness case puts story's own quotation under another head of its row, refused by _taskfound_rule alone; test_taskfound_quote_is_the_tables holds a content word of each table entry in its method's head fragment. Hunks outside this unit's lines: next/tests/lint/test_skills_authoring_files.py and next/tests/unit/test_co_skills_lint_round.py (named in the return). Rows CO2 and CO6 of the batch's table keep their line.",
+    "where": "next/tests/lint/test_skills_authoring_files.py (TaskWordsFound, _taskfound_rule, test_checks_are_loud's two needles); next/tests/unit/test_co_skills_lint_round.py::test_taskfound_quote_is_the_tables, ::test_refusal_branch_is_refused_by_its_rule_alone[taskfound-head]; breaks lc-skills-taskfound-head, lc-skills-table-quote-widgets"
+  },
+  {
+    "id": "widen-skills-authoring-r4-C1-2",
+    "outcome": "left-for-builder",
+    "what_was_done": "Not built here. What is left of it -- heads matched against the whole ## Inputs section (_head_known), a joined subject judged by its first part, the directory-line giver of _none_rule with no break -- needs methods/review-specs.md to hold 'the contracts of the unit' as a head first, and the orchestrating session's ruling on story's 'the route's stories' and 'the readiness chores'; neither is on this unit's lines, and the plan's section 6 does not give the entry to lint-close. For K2 (skills-authoring's package), a later builder of the l7 section.",
+    "where": "next/tests/lint/test_skills_authoring_files.py (_head_known, _first_empty_rule, _none_rule); next/plugins/vsdd-factory/methods/review-specs.md"
+  },
+  {
+    "id": "widen-skills-authoring-r5-C1-2",
+    "outcome": "left-for-builder",
+    "what_was_done": "Not built here: the open list of l7 (items 2 and 4 to 11), whose fix is the change of approach (carriers generated per head from ## Inputs, coverage over every row, one typed table of relation targets) and whose item 4 needs the head paragraphs of methods/docs.md and methods/ui-review.md changed first. Kept as the open list for K2; it does not keep this unit open.",
+    "where": "next/tests/lint/test_skills_authoring_files.py (_coverage_rule, _relation_rule, _root_rule, _block_delivers, SCOPE_CELL_LABELS)"
+  }
+]

@@ -1,0 +1,14 @@
+[
+  {
+    "id": "WR-lint-close-4",
+    "outcome": "not-fixed",
+    "what_was_done": "Class not closed (REVIEW-CHECKLIST, the same class twice). The seven cases of the finding are each flagged now (measured with _offenders on a one-module app: checked=1, one bare-catch offender each), and the shipped scan stays (47, []). But _binds_unread lists binding forms one by one, and the finding's rule ('a bare BARE_CLOSED name stays in the set only when every binding of it in the app is a definition the heads read') still fails on four more rebinding forms. Each case below is 'import fs from \"node:fs\";\\n' + <head> + 'export function read(p) {\\n  try {\\n    JSON.parse(p);\\n    done(p);\\n  } catch {\\n    return null;\\n  }\\n}\\n', and each answered (1, []) (passed): (1) head 'let done = (q) => q;\\ndone &&= fs.readFileSync;\\n' (a logical assignment: PROPERTY_HEAD reads '=' and ':' only); (2) 'let done = (q) => q;\\n[done] = [fs.readFileSync];\\n' (an array destructuring assignment with no declaration: PATTERN_HEAD wants const/let/var); (3) 'let done = (q) => q;\\n({ readFileSync: done } = fs);\\n' (an object destructuring assignment with no declaration); (4) 'let done = (q) => q;\\nfor (done of [fs.readFileSync]) break;\\n' (a loop head with no declaration). In each, done(p) is fs.readFileSync(p) and the bare catch swallows its fault. A fifth form, 'class done { ... }', also stays in the set, but calling a class throws a TypeError and touches no file. Beside them, 'done = fs.readFileSync' and 'done ??= ...' after 'let done = null' are flagged. Measured on the shipped app: each bare occurrence of the bare closed names done, decodeFrame, decodeURIComponent and toString (20 occurrences in lib/paths.mjs, lib/ws.mjs, preview.mjs and server.mjs) is a call 'name(', the name of a definition the heads read, or an unaliased named import from an app module that defines it.",
+    "where": "next/tests/lint/test_preview_catch_lint.py (_binds_unread, _closed_set, CLOSED_NAME_BINDINGS, test_closed_set)"
+  },
+  {
+    "id": "WR-lint-close-10",
+    "outcome": "not-fixed",
+    "what_was_done": "Read again on 2026-12-05 at the confirmation: /Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-6/paths.txt still has no lint-close line for next/tests/lint/test_build.py, next/tests/lint/test_prelude_build.py, next/tests/lint/test_skills_authoring_files.py or next/tests/unit/test_co_skills_lint_round.py (grep finds only flags-duties-a's hunk line for test_skills_authoring_files.py). This round changed test_skills_authoring_files.py again (_Ctx, _ctx_of, _head_known, two cases of test_checks_are_loud) and no other file outside lint-close's lines. The fix is a record change of the orchestrating session; there is no code for a fixer to change.",
+    "where": "rewrite/plans/widen/wave-6/paths.txt (main checkout)"
+  }
+]

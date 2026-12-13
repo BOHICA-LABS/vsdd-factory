@@ -2,10 +2,12 @@
 fixtures (D13; lint-close.md section 7).
 
 ``SL.never_emitted_problems(documented, emitted, exempt)`` takes its
-exemptions as an argument and ships none: the live check, with no exemption,
-is ``lint-close``'s. This file holds the function on fixtures and counts the
-launcher's literals -- ``launch.sh`` writes ``runner.launch_failed`` and
-``runner.disabled`` as shell literals, emit sites no AST reader sees.
+exemptions as an argument and ships none. This file holds the function on
+fixtures and counts the launcher's literals -- ``launch.sh`` writes
+``runner.launch_failed`` and ``runner.disabled`` as shell literals, emit
+sites no AST reader sees -- and ``TestLive`` (T20, lint-close) holds the
+tree with no exemption: every documented event type is emitted, since the
+gates emit ``commit.made`` (D13, L2-catchup-fix-3 part 3).
 """
 
 from __future__ import annotations
@@ -60,7 +62,14 @@ class TestFixture(unittest.TestCase):
         problems = SL.never_emitted_problems(self.DOCUMENTED, {"a.emitted", "c.exempt"}, {})
         assert len(problems) == 1, problems
         assert "b.silent" in problems[0], problems
-        assert "emit it where it happens" in problems[0], problems
+        # The remedy names what a person can do with no exemption to extend
+        # (D13): emit the type, or strike its row from the table the reader
+        # reads (WR-lint-close-9).
+        assert problems[0].endswith(
+            ": emit it where it happens, or strike its row from tables/event-types.toml"
+        ), problems
+        assert "exemption" not in problems[0], problems
+        assert OE.TABLE_PATH.as_posix().endswith("tables/event-types.toml"), OE.TABLE_PATH
 
     def test_with_an_exemption_a_silent_type_passes(self):
         problems = SL.never_emitted_problems(
@@ -135,6 +144,28 @@ class TestLiveCounts(unittest.TestCase):
         # to nobody -- the break that drops the launcher reader names them.
         emitted = emitted_types()
         assert {"runner.launch_failed", "runner.disabled"} <= emitted
+
+
+class TestLive(unittest.TestCase):
+    """T20 :: events::live (D13): ``documented - emitted`` is empty on the
+    tree, the launcher's literals counted, and no exemption is passed. A
+    documented type no site emits fails here naming it; no emit site found
+    is cannot measure, never a pass."""
+
+    def test_live(self):
+        documented = set(OE.documented_types())
+        emitted = emitted_types()
+        problems = SL.never_emitted_problems(documented, emitted, {})
+        assert problems == [], "\n".join(problems)
+
+    def test_live_reads_the_gates_emit_site(self):
+        # The emit site of commit.made is the gate library's (the round
+        # fix-commit-made): the AST reader resolves it there, so the live
+        # check is no pass by a launcher literal or a stale table.
+        sites = {(module, site_type) for module, _line, site_type in OE.every_sites()}
+        assert ("vsdd.gates.gatelib", "commit.made") in sites, sorted(
+            module for module, site_type in sites if site_type == "commit.made"
+        )
 
 
 if __name__ == "__main__":

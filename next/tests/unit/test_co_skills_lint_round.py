@@ -11,6 +11,7 @@ silenced (widen-skills-authoring-r4-C1-2, r5-C2-1, r5-C2-2, r5-C1-2).
 """
 
 import json
+import re
 import shutil
 from pathlib import Path
 
@@ -86,11 +87,19 @@ def test_taskfound_quote_is_the_tables(tmp_path, monkeypatch):
     for method, at in (("story", 0), ("spec-delta", 2)):
         carrier = L.ON_DEMAND_ROWS[method][at][1]
         assert carrier.quote == L._TASKFOUND_QUOTES[method], method
+    # A content word of each table entry stands in the ## Inputs fragment of
+    # its method's head (co-skills-lint-C1-1): the table is tied to the
+    # method's text, so a head that changes leaves no quote lawful unseen.
+    for method, at in (("story", 0), ("spec-delta", 2)):
+        head_ctx = L._ctx_for(L.PLUGIN, method)
+        fragment = L._frag_of(head_ctx, L.ON_DEMAND_ROWS[method][at][0])
+        words = re.findall(r"[a-z][a-z'-]{3,}", L._TASKFOUND_QUOTES[method].lower())
+        assert fragment and any(L._has(fragment, word) for word in words), (method, fragment)
     ctx = L._ctx_for(L.PLUGIN, "story")
     foreign = L.TaskWordsFound(root="the Stories directory line",
                                quote="epic, or every story file there is,")
     problems = L._taskfound_rule("story", ctx, L.ON_DEMAND_ROWS["story"][0][0], foreign)
-    assert any("is none of the head's ## Inputs" in p for p in problems), problems
+    assert any("is not the one _TASKFOUND_QUOTES gives methods/story.md" in p for p in problems), problems
     lawful = L.ON_DEMAND_ROWS["story"][0][1]
     assert L._taskfound_rule("story", ctx, L.ON_DEMAND_ROWS["story"][0][0], lawful) == []
     row = L.ON_DEMAND_ROWS["review-stories"]
@@ -124,6 +133,8 @@ def test_fragments_hold_no_procedure_debris():
 _BRANCH_CASES = (
     ("taskfound-review", "review-stories", "taskfound-review", "_taskfound_rule",
      "stand in a review row"),
+    ("taskfound-head", "story", "taskfound-head", "_taskfound_rule",
+     "no word of the quotation"),
     ("taskglob-review", "review-stories", "taskglob-review", "_taskglob_rule",
      "stand in a review row"),
     ("task-review", "review-stories", "task-review", "_task_rule",
@@ -155,6 +166,11 @@ def _entries_for(case: str) -> tuple:
         return row[:2] + (("the module map",
                            L.TaskWordsFound(root="`<project dir>/.factory/specs`",
                                             quote="epic and the contracts")),) + row[3:]
+    if case == "taskfound-head":
+        # The method's own quotation under another head of its row
+        # (co-skills-lint-C1-1): the table's entry, a wrong head.
+        row = rows["story"]
+        return row[:1] + ((row[1][0], row[0][1]),) + row[2:]
     if case == "taskglob-review":
         row = rows["review-stories"]
         return row[:2] + (("the module map",

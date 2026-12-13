@@ -1,7 +1,11 @@
 # Where each lint check lives, and what of it waits (D12). The ids are the
-# design's eighteen ([[table:lint-checks]]); `home` is the file that holds the
-# check, with paths under `next/`; `open` names the waiting half and the unit
-# that turns it on. `shipped_lint.COMPLETE` turns the waiting half on (D4).
+# design's ([[table:lint-checks]]); `home` is the file that holds the check,
+# with paths under `next/`; `open` names a waiting half and the unit that
+# turns it on. Every `open` cell is empty: `tools/check.py`'s `COMPLETE` is on
+# (D4), so no half waits (lint-close, D16).
+# L-TEMPLATE's skeleton agreement half is catalogue's, held by
+# tests/unit/test_catalogue_templates.py; L-POLICY's [reveals] equals the build
+# by tests/unit/test_policy.py (D14).
 
 [L-MAN]
 home = "tools/check.py"
@@ -25,7 +29,7 @@ open = ""
 
 [L-TEMPLATE]
 home = "tests/lint/shipped_lint.py"
-open = "the skeleton agreement half is catalogue's, held by tests/unit/test_catalogue_templates.py"
+open = ""
 
 [L-KIND]
 home = "tests/lint/test_roster_lint.py"
@@ -33,7 +37,7 @@ open = ""
 
 [L-POLICY]
 home = "tests/lint/shipped_lint.py"
-open = "the callers are held to the registered names alone, with COMPLETE (lint-close); [reveals] equals the build by tests/unit/test_policy.py (D14)"
+open = ""
 
 [L-SKILL]
 home = "tests/lint/shipped_lint.py"
@@ -41,7 +45,7 @@ open = ""
 
 [L-ROSTER]
 home = "tests/lint/test_roster_lint.py"
-open = "the reverse half -- nothing in the roster absent from disk -- waits for E1 part 2 (lint-close)"
+open = ""
 
 [L-BUDGET]
 home = "tests/lint/shipped_lint.py"
@@ -49,7 +53,7 @@ open = ""
 
 [L-XREF]
 home = "tests/lint/shipped_lint.py"
-open = "a mention may name a design command, read through design_path, while the build runs; COMPLETE narrows the names to the registered ones (lint-close)"
+open = ""
 
 [L-DEAD]
 home = "tests/lint/shipped_lint.py"
@@ -69,7 +73,7 @@ open = ""
 
 [L-DOC]
 home = "tests/lint/shipped_lint.py"
-open = "clause (c) waits for COMPLETE (lint-close)"
+open = ""
 
 [L-OBS]
 home = "tests/unit/test_observe_stack_files.py"

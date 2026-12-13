@@ -373,9 +373,9 @@
   },
   {
     "id": "rt-x3-xfail-marker-off",
-    "file": "next/tests/unit/test_release_tools_x3.py",
-    "old": "@pytest.mark.xfail(strict=True,\n                   reason=\"RT-F8: the two checks read the spec past SPEC_DIR and skip it as after X8 (lint-close)\")",
-    "new": "",
+    "file": "next/tools/check.py",
+    "old": "    if SPEC_DIR.is_dir():\n        pages = sorted(SPEC_DIR.rglob(\"*.md\"))",
+    "new": "    if not (NEXT.parent / \"rewrite\" / \"spec\").is_dir():\n        return []\n    if SPEC_DIR.is_dir():\n        pages = sorted(SPEC_DIR.rglob(\"*.md\"))",
     "tests": [
       "tests/unit/test_release_tools_x3.py::test_spec_checks_fail_loudly_when_planted"
     ],

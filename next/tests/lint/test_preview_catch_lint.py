@@ -32,27 +32,42 @@ presence of such a call among file-system calls and other statements
 licenses nothing (widen-preview-r3-C2-1). A bare catch can neither
 rethrow nor answer, so its ``try`` body is judged by the names of the
 calls it holds: it passes only when one of them cannot raise a
-file-system fault and none of them can — a call of ``fs``, a name bound
-by an import of ``node:fs``, ``node:fs/promises``, ``fs`` or
+file-system fault, every other is in the closed set ``BARE_CLOSED`` --
+the listed calls and the six the shipped bare clauses hold beside them --
+named to the last dot, and none of them can raise one. A bare call of the
+set (a name with no dot) counts as in it only when every occurrence of
+that name in the app is a call, a definition the heads below read (in no
+parameter list or pattern, its value ending where the definition does) or
+an unaliased named import from a module of the app that defines it, and
+no member of that name is assigned anything else; any other occurrence --
+an assignment target of any operator, a destructuring pattern, a loop
+head, a class, a parameter, an alias -- leaves the set: deny by default
+(WR-lint-close-4). A call that can raise a file-system fault is a call of
+``fs``, a name bound by an import of ``node:fs``, ``node:fs/promises``, ``fs`` or
 ``fs/promises``, met as the binding or as the binding's member, or an
-app function whose body names one — and every other body is flagged
-(fix-preview-C2-1). The app's functions are read through every way a
-name is bound — a ``function`` declaration or named expression, an arrow
-or a ``function`` expression bound by ``const``, ``let``, ``var`` or by
-a property, and a method shorthand — with every body of a name kept; and
-the body may hold no call opener no name match sits on — one after
-``?.``, ``)``, ``]`` or a non-keyword word: an optional, computed or
-comma'd call, or a tagged template (fix-preview-C2-1). Still open, said
-here where the rule is stated: a call whose name the app binds nowhere
-rides beside a listed one, for the app's own bodies are all the lint
-reads (measured at base df1669a3, 2026-12-02). Pure stdlib: no Node
-here (CI's ``static`` job lacks it).
+app function whose body names one, named or named to the last dot. Every
+other body is flagged, a call the app binds nowhere among them
+(fix-preview-C2-1). The app's functions are read through their
+definitions alone: a ``function`` declaration or named expression; a
+``const``, ``let``, ``var`` or property binding whose value is an arrow,
+a ``function`` expression or an object literal, a property never read as
+the branch of a ``? :``; and a method shorthand, whose block follows its
+balanced parameters -- a call site is no definition. Every body of a
+name is kept, and the member match ``<name>.<x>`` holds for an fs
+binding and an object literal's name alone (co-preview-lint-C1-1). The
+body may hold no call opener no name match sits on — one after ``?.``,
+``)``, ``]`` or a non-keyword word: an optional, computed or comma'd
+call, or a tagged template (fix-preview-C2-1). Pure stdlib: no Node here
+(CI's ``static`` job lacks it).
 """
 
 from __future__ import annotations
 
+import os
 import re
 from pathlib import Path
+
+import pytest
 
 NEXT = Path(__file__).resolve().parents[2]
 APP = NEXT / "plugins" / "vsdd-factory" / "skills" / "preview" / "app"
@@ -71,8 +86,6 @@ NON_FS_CALLS = (
 
 WORD = re.compile(r"[A-Za-z0-9_$]+")
 
-WORD_TAIL = re.compile(r"[A-Za-z0-9_$]+$")
-
 RETURN = re.compile(r"\breturn\b")
 
 CALL_SITE = re.compile(r"([A-Za-z_$][A-Za-z0-9_$.]*)\s*\(")
@@ -81,6 +94,18 @@ CALL_SITE = re.compile(r"([A-Za-z_$][A-Za-z0-9_$.]*)\s*\(")
 KEYWORDS = frozenset({"if", "for", "while", "switch", "catch", "function", "return", "typeof", "new", "do"})
 
 NON_FS_NAMES = frozenset(call[:-1] for call in NON_FS_CALLS)
+
+# The closed set a bare catch draws on (fix-preview-C2-1, from
+# refs/kept/fix-preview-r2-2): the calls that cannot raise a file-system
+# fault, plus exactly the six calls the shipped bare clauses hold beside a
+# listed one -- Number.isInteger and done (lib/paths.mjs), request.on,
+# request.end and response.resume (preview.mjs), toString (server.mjs).
+# Beside a listed call, every other call of a bare catch's try body is in
+# the set, named to the last dot: a call outside it is flagged, so a shape
+# nobody thought of is not passed.
+BARE_CLOSED = NON_FS_NAMES | frozenset(
+    {"Number.isInteger", "done", "request.on", "request.end", "response.resume", "toString"}
+)
 
 # The closed set of heads after which a ``{`` is the statement's own
 # block: nothing, or ``;`` ``{`` ``}`` ``:`` before it; else, do, try,
@@ -108,20 +133,23 @@ FS_IMPORT = re.compile(
 # (fix-preview-C2-1).
 FUNCTION_HEAD = re.compile(r"\bfunction\s+([A-Za-z_$][A-Za-z0-9_$]*)")
 
-# A name bound to an arrow or a ``function`` expression by ``const``,
-# ``let`` or ``var`` (fix-preview-C2-1).
+# A name bound by ``const``, ``let`` or ``var``: a definition only when the
+# value is an arrow, a ``function`` expression or an object literal
+# (fix-preview-C2-1, co-preview-lint-C1-1).
 BOUND_HEAD = re.compile(r"\b(?:const|let|var)\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*=\s*")
 
-# A name bound to a body by a property — an object key or a member
-# assignment (fix-preview-C2-1).
+# A name bound by a property — an object key or a member assignment: a
+# definition only when the value is an arrow, a ``function`` expression or
+# an object literal, and never the branch of a ``? :`` (co-preview-lint-C1-1).
 PROPERTY_HEAD = re.compile(r"\b([A-Za-z_$][A-Za-z0-9_$]*)\s*[:=]\s*")
 
-# A method shorthand — ``name(``, whose block follows its parameters
-# (fix-preview-C2-1).
+# A method shorthand — ``name(``: a definition only where its balanced
+# ``(...)`` is followed by ``{``, the block _bound_body keeps; a call site is
+# none (fix-preview-C2-1, co-preview-lint-C1-1).
 METHOD_HEAD = re.compile(r"\b([A-Za-z_$][A-Za-z0-9_$]*)\s*\(")
 
 # The heads _file_touchers reads: every way the app binds a body to a
-# name (fix-preview-C2-1).
+# name, each read as a definition's form (fix-preview-C2-1).
 DEFINITION_HEADS = (FUNCTION_HEAD, BOUND_HEAD, PROPERTY_HEAD, METHOD_HEAD)
 
 
@@ -442,6 +470,18 @@ def _non_fs_call(name: str) -> bool:
     return any(name == entry or name.endswith(f".{entry}") for entry in NON_FS_NAMES)
 
 
+def _bare_allowed(name: str, closed: frozenset[str] = BARE_CLOSED) -> bool:
+    """Whether ``name`` is in the closed set the bare rule holds every call
+    of a bare catch's try body to (fix-preview-C2-1). A bare call -- a name
+    with no dot -- is judged against ``closed``, the part of BARE_CLOSED
+    ``_closed_set`` leaves for one app by its occurrences (WR-lint-close-4); a
+    member call against BARE_CLOSED, named to the last dot, for an
+    identifier's bindings say nothing of a property of the same name."""
+    if "." not in name:
+        return name in closed
+    return any(name == entry or name.endswith(f".{entry}") for entry in BARE_CLOSED)
+
+
 def _fs_bindings(source: str) -> set[str]:
     """The names one module's import of ``node:fs`` or
     ``node:fs/promises`` binds — default, named and star alike
@@ -510,27 +550,106 @@ def _bound_body(masked: str, i: int) -> str:
         return masked[i:end]
 
 
-def _file_touchers(masked_files: list[str], fs_bound: set[str]) -> set[str]:
-    """The app functions whose bodies name a file-touching call: a fixpoint
-    over every way the app binds a body to a name (fix-preview-C2-1). Each
-    head of DEFINITION_HEADS contributes — a ``function`` declaration or
-    named expression, a ``const``/``let``/``var`` binding or a property
-    holding an arrow or a ``function`` expression, and a method shorthand —
-    every body bound to a name is kept, and the name touches files when any
-    of them does, so a helper the app binds in any other spelling is read
-    as its ``function`` spellings are. A function whose body names ``fs``,
-    an fs binding or a file-touching function joins the set, and so, by
-    another turn, do the functions that call it."""
+def _value_form(masked: str, i: int) -> str | None:
+    """The form of the value a binding head leaves at ``i``: ``arrow``,
+    ``function`` (an expression, after an optional ``async``) or ``object``
+    (a literal); None for any other expression (co-preview-lint-C1-1)."""
+    i = _skip_ws(masked, i)
+    hit = WORD.match(masked, i)
+    if hit is not None and hit.group() == "async":
+        i = _skip_ws(masked, hit.end())
+        hit = WORD.match(masked, i)
+    if i >= len(masked):
+        return None
+    if masked[i] == "{":
+        return "object"
+    if hit is not None and hit.group() == "function":
+        return "function"
+    if masked[i] == "(":
+        try:
+            close = _balanced(masked, i, "(", ")")
+        except AssertionError:
+            return None
+        after = _skip_ws(masked, close + 1)
+        return "arrow" if masked[after : after + 2] == "=>" else None
+    if hit is not None and hit.start() == i:
+        after = _skip_ws(masked, hit.end())
+        return "arrow" if masked[after : after + 2] == "=>" else None
+    return None
+
+
+def _after_question(masked: str, i: int) -> bool:
+    """Whether the text before ``i``, spaces skipped, ends in a ``?`` that
+    opens a conditional's branch (not ``?.`` or ``??``)."""
+    j = i - 1
+    while j >= 0 and masked[j] in " \t\r\n":
+        j -= 1
+    return j >= 0 and masked[j] == "?" and not (j and masked[j - 1] == "?")
+
+
+def _definition_body(masked: str, head, hit) -> tuple[str, bool]:
+    """The body one head's match binds to its name, and whether it is an
+    object literal; ``("", False)`` when the match is no definition. A
+    method shorthand's body is the block after its balanced ``(...)``; a
+    ``const``/``let``/``var`` or property binding is one only when its
+    value is an arrow, a function expression or an object literal, and a
+    property is never read as the branch of a ``? :``
+    (co-preview-lint-C1-1)."""
+    if head is METHOD_HEAD:
+        opening = hit.end() - 1
+        try:
+            close = _balanced(masked, opening, "(", ")")
+        except AssertionError:
+            return "", False
+        block = _skip_ws(masked, close + 1)
+        if masked[block : block + 1] != "{":
+            return "", False
+        return _bound_body(masked, opening), False
+    if head is FUNCTION_HEAD:
+        return _bound_body(masked, hit.end()), False
+    if head is PROPERTY_HEAD and _after_question(masked, hit.start()):
+        return "", False
+    form = _value_form(masked, hit.end())
+    if form is None:
+        return "", False
+    return _bound_body(masked, hit.end()), form == "object"
+
+
+def _definitions(masked_files: list[str]) -> tuple[dict[str, list[str]], set[str]]:
+    """Every body the heads of DEFINITION_HEADS bind to a name, each name's
+    bodies in the order met, and the names whose body is an object literal:
+    the one reading of the app's definitions, which ``_file_touchers`` and
+    ``_closed_set`` share (co-preview-lint-C1-1, WR-lint-close-4)."""
     bodies: dict[str, list[str]] = {}
+    objects: set[str] = set()
     for masked in masked_files:
         for head in DEFINITION_HEADS:
             for hit in head.finditer(masked):
                 name = hit.group(1)
                 if name in KEYWORDS:
                     continue
-                text = _bound_body(masked, hit.end())
+                text, is_object = _definition_body(masked, head, hit)
                 if text:
                     bodies.setdefault(name, []).append(text)
+                    if is_object:
+                        objects.add(name)
+    return bodies, objects
+
+
+def _file_touchers(masked_files: list[str], fs_bound: set[str]) -> tuple[set[str], set[str]]:
+    """The app functions whose bodies name a file-touching call, and of
+    them the names whose body is an object literal: a fixpoint over every
+    way the app binds a body to a name (fix-preview-C2-1). Each head of
+    DEFINITION_HEADS contributes its definitions alone (co-preview-lint-
+    C1-1) — a ``function`` declaration or named expression, a
+    ``const``/``let``/``var`` binding or a property holding an arrow, a
+    ``function`` expression or an object literal, and a method shorthand
+    with its block — every body bound to a name is kept, and the name
+    touches files when any of them does, so a helper the app binds in any
+    other spelling is read as its ``function`` spellings are. A function
+    whose body names ``fs``, an fs binding or a file-touching function
+    joins the set, and so, by another turn, do the functions that call it."""
+    bodies, objects = _definitions(masked_files)
     touching = set()
     grew = True
     while grew:
@@ -538,28 +657,282 @@ def _file_touchers(masked_files: list[str], fs_bound: set[str]) -> set[str]:
         for name, texts in bodies.items():
             if name in touching:
                 continue
-            if any(_touches_files(_calls(text), fs_bound, touching) for text in texts):
+            if any(_touches_files(_calls(text), fs_bound, touching, objects) for text in texts):
                 touching.add(name)
                 grew = True
-    return touching
+    return touching, objects & touching
 
 
-def _touches_files(names: set[str], fs_bound: set[str], touchers: set[str]) -> bool:
+def _touches_files(names: set[str], fs_bound: set[str], touchers: set[str], objects: set[str] = frozenset()) -> bool:
     """Whether one of the call names can raise a file-system fault: a
     member call of ``fs``, a name an import of ``node:fs``,
     ``node:fs/promises``, ``fs`` or ``fs/promises`` binds — as the binding
-    or as the binding's member — or a file-touching function of the app
-    (fix-preview-C2-1)."""
+    or as the binding's member — or a file-touching function of the app,
+    named or named to the last dot (fix-preview-C2-1). The member match,
+    ``<name>.<x>``, holds only for an fs binding and a name whose body is an
+    object literal (``objects``), never a function's or a variable's
+    (co-preview-lint-C1-1)."""
     for name in names:
         if name == "fs" or name.startswith("fs."):
             return True
         for bound in fs_bound | touchers:
-            if name == bound or name.startswith(f"{bound}.") or name.endswith(f".{bound}"):
+            member = bound in fs_bound or bound in objects
+            if name == bound or (member and name.startswith(f"{bound}.")) or name.endswith(f".{bound}"):
                 return True
     return False
 
 
-WORD_TAIL = re.compile(r"[A-Za-z0-9_$]+$")
+# Every occurrence of a bare name of BARE_CLOSED in the app stands in one of
+# three lawful places, or the name leaves the set (WR-lint-close-4, deny by
+# default): a call ``name(``; the name a definition head reads, bound there
+# by that definition -- in no parameter list and no destructuring pattern,
+# its value an arrow, or an object literal or a ``function`` expression
+# whose closing brace ends the expression; or an unaliased named import
+# from a module of the app that defines it. Any other occurrence -- an
+# assignment target of any operator, a pattern, a loop head, a class, a
+# parameter, a rest element, an alias, an export, a reference -- takes the
+# name out. So does a member ``<x>.name`` assigned anything but such a
+# definition, or a loop or pattern target: a property of the global object
+# is a binding of the bare name. What a string spells (a computed key,
+# ``Object.defineProperty``) is masked, and not read.
+PATTERN_HEAD = re.compile(r"\b(?:const|let|var)\s*([\[{])")
+IMPORT_HEAD = re.compile(r"""\bimport\s+(?P<clause>[^;()'"`]*?)\s*\bfrom\s*(?P<quote>['"])""")
+FUNCTION_PARAMETERS = re.compile(r"\bfunction\b\s*\*?\s*(?:[A-Za-z_$][A-Za-z0-9_$]*)?\s*\(")
+
+# The words whose ``(...) {`` heads no parameter list: every keyword but
+# ``catch``, whose ``(<name>)`` binds, and ``with``.
+NO_PARAMETER_HEADS = (KEYWORDS - {"catch"}) | {"with"}
+
+# An assignment operator, compound and logical ones among them; never a
+# comparison (``==``) or an arrow (``=>``).
+ASSIGNMENT = re.compile(r"(?:\*\*|>>>|<<|>>|&&|\|\||\?\?|[-+*/%&|^])?=(?![=>])")
+
+# The word after a loop head's target: ``for (<target> of ...)``, ``in``.
+LOOP_TARGET = re.compile(r"(?:of|in)(?![A-Za-z0-9_$])")
+
+# The closer of a destructuring pattern an assignment or a loop head binds:
+# a ``]`` or ``}`` that an ``=``, ``of`` or ``in`` follows.
+PATTERN_END = re.compile(r"[\]}](?=\s*(?:=(?![=>])|(?:of|in)(?![A-Za-z0-9_$])))")
+
+
+def _bare_at(masked: str, name: str) -> list[int]:
+    """The offsets of ``name`` as a bare identifier: no identifier character
+    before it, and no ``.`` but the last of a rest or spread's ``...``."""
+    pattern = rf"(?<![A-Za-z0-9_$])(?:(?<=\.\.\.)|(?<!\.)){re.escape(name)}(?![A-Za-z0-9_$])"
+    return [hit.start() for hit in re.finditer(pattern, masked)]
+
+
+def _member_at(masked: str, name: str) -> list[int]:
+    """The offsets of ``name`` as a member: right after one ``.``."""
+    return [hit.start() for hit in re.finditer(rf"(?<=[^.]\.){re.escape(name)}(?![A-Za-z0-9_$])", masked)]
+
+
+def _opener(masked: str, close: int) -> int | None:
+    """The offset of the bracket the closer at ``close`` matches, read
+    backward; None when the text holds none."""
+    closing = masked[close]
+    opening = {")": "(", "]": "[", "}": "{"}[closing]
+    depth = 0
+    for k in range(close, -1, -1):
+        if masked[k] == closing:
+            depth += 1
+        elif masked[k] == opening:
+            depth -= 1
+            if depth == 0:
+                return k
+    return None
+
+
+def _parameter_spans(masked: str) -> list[tuple[int, int]]:
+    """The ``(...)`` of every parameter list of a module, as offsets of its
+    two brackets: a ``function``'s, an arrow's, and a method shorthand's or
+    a ``catch``'s that a block follows."""
+    spans: list[tuple[int, int]] = []
+    for hit in FUNCTION_PARAMETERS.finditer(masked):
+        try:
+            spans.append((hit.end() - 1, _balanced(masked, hit.end() - 1, "(", ")")))
+        except AssertionError:
+            continue
+    for hit in METHOD_HEAD.finditer(masked):
+        if hit.group(1) in NO_PARAMETER_HEADS:
+            continue
+        try:
+            close = _balanced(masked, hit.end() - 1, "(", ")")
+        except AssertionError:
+            continue
+        block = _skip_ws(masked, close + 1)
+        if masked[block : block + 1] == "{":
+            spans.append((hit.end() - 1, close))
+    for arrow in re.finditer(r"=>", masked):
+        j = arrow.start() - 1
+        while j >= 0 and masked[j] in " \t\r\n":
+            j -= 1
+        if j >= 0 and masked[j] == ")":
+            opening = _opener(masked, j)
+            if opening is not None:
+                spans.append((opening, j))
+    return spans
+
+
+def _pattern_spans(masked: str) -> list[tuple[int, int]]:
+    """The ``[...]`` and ``{...}`` of every destructuring pattern of a
+    module, as offsets of its two brackets: one a ``const``, ``let`` or
+    ``var`` opens, and one an ``=``, ``of`` or ``in`` follows -- an
+    assignment's or a loop head's. A computed member's ``[...] =`` is read
+    the same way: the error is toward flagging."""
+    spans: list[tuple[int, int]] = []
+    for hit in PATTERN_HEAD.finditer(masked):
+        opening = hit.start(1)
+        closing = "}" if masked[opening] == "{" else "]"
+        try:
+            spans.append((opening, _balanced(masked, opening, masked[opening], closing)))
+        except AssertionError:
+            continue
+    for hit in PATTERN_END.finditer(masked):
+        opening = _opener(masked, hit.start())
+        if opening is not None:
+            spans.append((opening, hit.start()))
+    return spans
+
+
+def _literal_end(masked: str, i: int) -> int | None:
+    """The offset after the closing brace of the object literal or the
+    ``function`` expression (over an ``async``) that starts at ``i``; None
+    for any other value."""
+    i = _skip_ws(masked, i)
+    hit = WORD.match(masked, i)
+    if hit is not None and hit.group() == "async":
+        i = _skip_ws(masked, hit.end())
+        hit = WORD.match(masked, i)
+    try:
+        if masked[i : i + 1] == "{":
+            return _balanced(masked, i, "{", "}") + 1
+        if hit is None or hit.group() != "function":
+            return None
+        i = _skip_ws(masked, hit.end())
+        inner = WORD.match(masked, i)
+        if inner is not None:
+            i = _skip_ws(masked, inner.end())
+        if masked[i : i + 1] != "(":
+            return None
+        block = _skip_ws(masked, _balanced(masked, i, "(", ")") + 1)
+        if masked[block : block + 1] != "{":
+            return None
+        return _balanced(masked, block, "{", "}") + 1
+    except AssertionError:
+        return None
+
+
+def _ends_expression(masked: str, end: int) -> bool:
+    """Whether nothing continues the expression that ends at ``end``: a
+    ``;``, a ``,``, a closer or the end of the text follows, or a newline
+    and then a word. A member, a call, an operator or a template after a
+    literal's brace -- ``{...}.f``, ``function () {...}()``,
+    ``function () {}.bind.call(...)`` -- makes the value another one."""
+    j = _skip_ws(masked, end)
+    if j >= len(masked) or masked[j] in ";,)]}":
+        return True
+    return "\n" in masked[end:j] and (masked[j].isalpha() or masked[j] in "_$")
+
+
+def _defined_at(masked: str, at: int) -> bool:
+    """Whether the name at ``at`` is bound there by a definition the heads
+    read -- ``name = <value>`` or ``name: <value>``, read as PROPERTY_HEAD
+    reads it -- whose value ends where the definition does: an arrow, or an
+    object literal or a ``function`` expression whose closing brace ends
+    the expression."""
+    hit = PROPERTY_HEAD.match(masked, at)
+    if hit is None or not _definition_body(masked, PROPERTY_HEAD, hit)[0]:
+        return False
+    if _value_form(masked, hit.end()) == "arrow":
+        return True
+    end = _literal_end(masked, hit.end())
+    return end is not None and _ends_expression(masked, end)
+
+
+def _import_sites(path: Path, source: str, masked: str, defines) -> set[int]:
+    """The offsets of the names one module imports unaliased by name --
+    ``import { name } from './m.mjs'`` -- from a module of the app that
+    defines them: a relative specifier (``./`` or ``../``) resolved against
+    the importing module to a scanned module whose heads read a definition
+    of the name, which ``defines(target, name)`` answers. A default, a
+    namespace or an aliased import is no such site."""
+    sites: set[int] = set()
+    for hit in IMPORT_HEAD.finditer(masked):
+        close = masked.find(hit.group("quote"), hit.end())
+        specifier = source[hit.end() : close] if close != -1 else ""
+        named = re.search(r"\{([^}]*)\}", hit.group("clause"))
+        if named is None or not specifier.startswith(("./", "../")):
+            continue
+        target = os.path.normpath(path.parent / specifier)
+        offset = hit.start("clause") + named.start(1)
+        for part in re.finditer(r"[^,]+", named.group(1)):
+            word = re.fullmatch(r"\s*([A-Za-z_$][A-Za-z0-9_$]*)\s*", part.group())
+            if word is not None and defines(target, word.group(1)):
+                sites.add(offset + part.start() + word.start(1))
+    return sites
+
+
+def _bare_lawful(masked: str, at: int, name: str, spans, imported: set[int]) -> bool:
+    """Whether the bare occurrence of ``name`` at ``at`` stands in one of
+    the three lawful places: a call ``name(``, an unaliased named import
+    from the app's module that defines it, or a definition the heads read
+    that no parameter list or pattern of ``spans`` holds."""
+    after = _skip_ws(masked, at + len(name))
+    if masked[after : after + 1] == "(":
+        return True
+    if at in imported:
+        return True
+    return _defined_at(masked, at) and not any(start < at < end for start, end in spans)
+
+
+def _member_lawful(masked: str, at: int, name: str, patterns) -> bool:
+    """Whether the member ``<x>.name`` at ``at`` binds nothing a bare call
+    of ``name`` could reach: no pattern of ``patterns`` holds it, it is no
+    loop head's target, and it is assigned nothing, or with ``=`` a
+    definition the heads read."""
+    if any(start < at < end for start, end in patterns):
+        return False
+    after = _skip_ws(masked, at + len(name))
+    if LOOP_TARGET.match(masked, after):
+        return False
+    assigned = ASSIGNMENT.match(masked, after)
+    return assigned is None or (assigned.group() == "=" and _defined_at(masked, at))
+
+
+def _closed_set(files: list[tuple[Path, str, str]]) -> frozenset[str]:
+    """BARE_CLOSED as one app binds it (WR-lint-close-4): a bare name of
+    the set (no dot) stays in it only when every occurrence of it in the
+    app's modules stands in a lawful place -- a call, a definition the
+    heads read in no parameter list and no pattern, an unaliased named
+    import from a module of the app that defines it -- and no member of
+    that name is assigned anything but such a definition, or is a loop or
+    pattern target. Any other occurrence takes the name out, and a bare
+    catch beside it is flagged: deny by default. ``files`` holds each
+    module's path, source and mask, as _offenders reads them."""
+    masks = {os.path.normpath(path): masked for path, _, masked in files}
+    known: dict[str, set[str]] = {}
+
+    def defines(target: str, name: str) -> bool:
+        if target not in masks:
+            return False
+        if target not in known:
+            known[target] = set(_definitions([masks[target]])[0])
+        return name in known[target]
+
+    unread: set[str] = set()
+    for path, source, masked in files:
+        names = sorted(name for name in BARE_CLOSED if "." not in name and name not in unread and name in masked)
+        if not names:
+            continue
+        parameters, patterns = _parameter_spans(masked), _pattern_spans(masked)
+        imported = _import_sites(path, source, masked, defines)
+        for name in names:
+            if not all(
+                _bare_lawful(masked, at, name, parameters + patterns, imported) for at in _bare_at(masked, name)
+            ) or not all(_member_lawful(masked, at, name, patterns) for at in _member_at(masked, name)):
+                unread.add(name)
+    return BARE_CLOSED - unread
 
 
 def _unnamed_calls(text: str) -> int:
@@ -581,7 +954,7 @@ def _unnamed_calls(text: str) -> int:
         if text[j] in ")]" or (text[j] == "." and j and text[j - 1] == "?"):
             found += 1
             continue
-        word = WORD_TAIL.search(text[: j + 1])
+        word = TAIL_WORD.search(text[: j + 1])
         if word is not None and word.group() not in KEYWORDS:
             found += 1
     return found
@@ -608,7 +981,8 @@ def _offenders(app: Path) -> tuple[int, list[str]]:
         source = path.read_text(encoding="utf8")
         files.append((path, source, _mask(source)))
         fs_bound |= _fs_bindings(source)
-    touchers = _file_touchers([masked for _, _, masked in files], fs_bound)
+    touchers, objects = _file_touchers([masked for _, _, masked in files], fs_bound)
+    closed = _closed_set(files)
     found = []
     checked = 0
     for path, source, masked in files:
@@ -628,15 +1002,19 @@ def _offenders(app: Path) -> tuple[int, list[str]]:
                     )
             else:
                 # Deny by default: a bare catch passes only when its try
-                # body names a call that cannot raise a file-system fault
-                # and none that can — read over the names the app binds
-                # under every spelling — and holds no call opener the lint
-                # cannot name (fix-preview-C2-1).
+                # body names a call that cannot raise a file-system fault,
+                # every other call it names stands in the closed set as the
+                # app binds it (WR-lint-close-4), none can raise one — read
+                # over the names the app binds under every spelling — and it
+                # holds no call opener the lint cannot name
+                # (fix-preview-C2-1).
                 names = _calls(clause["try_body"])
-                licensed = any(_non_fs_call(name) for name in names)
+                licensed = any(_non_fs_call(name) for name in names) and all(
+                    _bare_allowed(name, closed) for name in names
+                )
                 if (
                     not licensed
-                    or _touches_files(names, fs_bound, touchers)
+                    or _touches_files(names, fs_bound, touchers, objects)
                     or _unnamed_calls(clause["try_body"])
                 ):
                     found.append(
@@ -647,10 +1025,11 @@ def _offenders(app: Path) -> tuple[int, list[str]]:
 
 def test_every_catch_names_its_codes():
     """Each catch rethrows its error, answers with its code, or — bare —
-    names a call that cannot raise a file-system fault and no call that
-    can, read through every way the app binds a name and no call opener
-    the lint cannot name. A bare catch nested inside another clause, or a
-    bound catch that swallows its error, fails (WR-preview-13)."""
+    names a call that cannot raise a file-system fault, every other call in
+    the closed set and no call that can, read through the app's
+    definitions, and no call opener the lint cannot name. A bare catch
+    nested inside another clause, or a bound catch that swallows its error,
+    fails (WR-preview-13)."""
     assert APP.is_dir()
     checked, offenders = _offenders(APP)
     assert checked >= 40, f"the scan found only {checked} catches: the app moved"
@@ -1155,6 +1534,84 @@ export function read(p) {
 }
 """,
     ),
+    # Every call of these four stands in BARE_CLOSED by its last-dot name, so
+    # the binding alone flags each: the closed set does not cover for the
+    # binding rules (lint-close, D17 (4)).
+    (
+        "default, a closed-set member",
+        """
+import fsp from 'node:fs/promises';
+export function read(p) {
+  try {
+    JSON.parse(p);
+    fsp.toString();
+  } catch {
+    return null;
+  }
+}
+""",
+    ),
+    (
+        "star from fs, a closed-set member",
+        """
+import * as nfs from 'fs';
+export function read(p) {
+  try {
+    JSON.parse(p);
+    nfs.toString();
+  } catch {
+    return null;
+  }
+}
+""",
+    ),
+    (
+        "aliased to a closed-set name",
+        """
+import { readFile as done } from 'node:fs';
+export function read(p) {
+  try {
+    JSON.parse(p);
+    done(p);
+  } catch {
+    return null;
+  }
+}
+""",
+    ),
+    (
+        "bare fs, aliased to a closed-set name",
+        """
+import { readFileSync as toString } from 'fs';
+export function read(p) {
+  try {
+    JSON.parse(p);
+    toString(p);
+  } catch {
+    return null;
+  }
+}
+""",
+    ),
+    # The two cases above are also refused by the binding rule (an aliased
+    # import takes a closed name out of the set, WR-lint-close-4). Here the
+    # closed name is a definition the heads read, and only the named import's
+    # binding makes its body file-touching.
+    (
+        "a named import called by a closed-set function",
+        """
+import { readFileSync } from 'node:fs';
+function done(p) { return readFileSync(p, 'utf8'); }
+export function read(p) {
+  try {
+    JSON.parse(p);
+    done(p);
+  } catch {
+    return null;
+  }
+}
+""",
+    ),
 )
 
 
@@ -1242,6 +1699,39 @@ export function read(p) {
   try {
     JSON.parse(p);
     twice(p);
+  } catch {
+    return null;
+  }
+}
+""",
+    ),
+    # A closed-set name the app binds twice and an arrow wearing one: only
+    # the helper rule flags these (lint-close, D17 (4)).
+    (
+        "two bodies of a closed-set name, first touches",
+        """
+import fs from 'node:fs';
+function done(p) { fs.readFileSync(p, 'utf8'); }
+function done(p) { return p; }
+export function read(p) {
+  try {
+    JSON.parse(p);
+    done(p);
+  } catch {
+    return null;
+  }
+}
+""",
+    ),
+    (
+        "an arrow wearing a closed-set name",
+        """
+import fs from 'node:fs';
+const done = (p) => fs.readFileSync(p, 'utf8');
+export function read(p) {
+  try {
+    JSON.parse(p);
+    done(p);
   } catch {
     return null;
   }
@@ -1423,6 +1913,21 @@ export function report(later) {
 """,
     ),
     (
+        "try",
+        1,
+        """
+export function report(later) {
+  try {
+    prepare(later.first);
+    JSON.parse(later.second);
+  } catch (error) {
+    try { return `x ${error.code}`; } finally { cleanup(later.x); }
+    return false;
+  }
+}
+""",
+    ),
+    (
         "bare catch",
         2,
         """
@@ -1471,15 +1976,357 @@ export function report(later) {
 
 
 def test_return_in_a_block_head_is_the_answer(tmp_path: Path):
-    """An honest answer inside ``else``, ``do``, ``try``'s ``finally``, a
-    bare catch — whose inner ``try`` body is one ``JSON.parse`` call — a
-    bare block and a labelled block is the answer of the clause: each
-    block head opens a block of the statement's own, so the ``return``
-    carrying ``${error.code}`` is read and no offender is given
-    (fix-preview-r2-C1-1)."""
+    """An honest answer inside ``else``, ``do``, ``try``'s own block,
+    ``try``'s ``finally``, a bare catch — whose inner ``try`` body is one
+    ``JSON.parse`` call — a bare block and a labelled block is the answer
+    of the clause: each block head opens a block of the statement's own,
+    so the ``return`` carrying ``${error.code}`` is read and no offender is
+    given (fix-preview-r2-C1-1; the ``try`` case, lint-close)."""
     for index, (shape, checked_expected, source) in enumerate(BLOCK_HEAD_CASES):
         case = tmp_path / f"case-{index}"
         case.mkdir()
         checked, found = _offenders(_mini_app(case, source))
         assert checked == checked_expected, (shape, checked)
         assert found == [], (shape, found)
+
+
+def _flagged_each(tmp_path: Path, cases) -> None:
+    for index, (shape, source) in enumerate(cases):
+        case = tmp_path / f"case-{index}"
+        case.mkdir()
+        checked, found = _offenders(_mini_app(case, source))
+        assert checked == 1, (shape, checked)
+        assert len(found) == 1 and "bare catch" in found[0], (shape, found)
+
+
+def _passed_each(tmp_path: Path, cases) -> None:
+    for index, (shape, source) in enumerate(cases):
+        case = tmp_path / f"case-{index}"
+        case.mkdir()
+        checked, found = _offenders(_mini_app(case, source))
+        assert checked == 1, (shape, checked)
+        assert found == [], (shape, found)
+
+
+SHORTHAND_SOURCES = (
+    (
+        "a class method's body",
+        """
+import fs from 'node:fs';
+class Store { done(p) { fs.writeFileSync(p, '{}'); } }
+const store = new Store();
+export function read(p) {
+  try {
+    JSON.parse(p);
+    store.done(p);
+  } catch {
+    return null;
+  }
+}
+""",
+    ),
+    (
+        "a class's toString",
+        """
+import fs from 'node:fs';
+class Record { toString() { return fs.readFileSync(this.path, 'utf8'); } }
+export function read(rec) {
+  try {
+    return JSON.parse(rec.toString());
+  } catch {
+    return null;
+  }
+}
+""",
+    ),
+)
+
+
+def test_method_shorthand_is_read(tmp_path: Path):
+    """D17 (1): a method shorthand's body is the block after its balanced
+    parameters, so the record's two cases -- a closed-set name the app
+    defines as a file-touching method -- are flagged (fix-preview-C2-1)."""
+    _flagged_each(tmp_path, SHORTHAND_SOURCES)
+
+
+DEFINITION_SOURCES = (
+    (
+        "a member assignment holding an arrow",
+        """
+import fs from 'node:fs';
+api.on = (p) => fs.appendFileSync(p, 'x');
+export function read(p) {
+  try {
+    JSON.parse(p);
+    request.on(p);
+  } catch {
+    return null;
+  }
+}
+""",
+    ),
+    (
+        "an object literal's member",
+        """
+import fs from 'node:fs';
+const store = { done: fs.writeFileSync.bind(fs) };
+export function read(p) {
+  try {
+    JSON.parse(p);
+    store.done(p);
+  } catch {
+    return null;
+  }
+}
+""",
+    ),
+)
+
+NON_DEFINITION_SOURCES = (
+    (
+        "a call site's argument",
+        """
+import fs from 'node:fs';
+export function load(f) { return JSON.parse(fs.readFileSync(f, 'utf8')); }
+export function read(p) {
+  try {
+    return JSON.parse(p);
+  } catch {
+    return false;
+  }
+}
+""",
+    ),
+    (
+        "a member call's argument",
+        """
+import fs from 'node:fs';
+export function serve(res, f) { res.write(fs.readFileSync(f)); }
+export function send(socket, p) {
+  try {
+    socket.write(p);
+  } catch {
+    return false;
+  }
+}
+""",
+    ),
+    (
+        "a variable holding file text",
+        """
+import fs from 'node:fs';
+const done = fs.readFileSync('state.json', 'utf8');
+export function read(store, p) {
+  try {
+    JSON.parse(p);
+    store.done(p);
+  } catch {
+    return false;
+  }
+}
+""",
+    ),
+    (
+        "a conditional's branch",
+        """
+import fs from 'node:fs';
+const pick = ready ? done : (p) => fs.readFileSync(p);
+export function read(store, p) {
+  try {
+    JSON.parse(p);
+    store.done(p);
+  } catch {
+    return false;
+  }
+}
+""",
+    ),
+    (
+        "a function's member",
+        """
+import fs from 'node:fs';
+function load(p) { return fs.readFileSync(p, 'utf8'); }
+export function read(p) {
+  try {
+    return JSON.parse(load.toString());
+  } catch {
+    return false;
+  }
+}
+""",
+    ),
+)
+
+
+def test_heads_read_definitions_only(tmp_path: Path):
+    """D17 (2), (3): a property or a ``const`` holding an arrow, and an
+    object literal's member, are file-touching definitions and flagged; a
+    call site's argument, a variable that holds file text, a conditional's
+    branch and a function's member are no definitions, so an honest bare
+    catch beside a file-touching function elsewhere gives no offender
+    (co-preview-lint-C1-1)."""
+    flagged, passed = tmp_path / "flagged", tmp_path / "passed"
+    flagged.mkdir()
+    passed.mkdir()
+    _flagged_each(flagged, DEFINITION_SOURCES)
+    _passed_each(passed, NON_DEFINITION_SOURCES)
+
+
+def _beside_parse(statement: str, head: str = "") -> str:
+    return (
+        "import fs from 'node:fs';\n" + head
+        + "export function read(p, cb) {\n  try {\n    JSON.parse(p);\n    "
+        + statement + "\n  } catch {\n    return null;\n  }\n}\n"
+    )
+
+
+CLOSED_SET_SOURCES = (
+    ("an optional member", _beside_parse("fs?.readFileSync(p);")),
+    ("a parenthesised binding", _beside_parse("(fs).readFileSync(p);")),
+    ("a bound member", _beside_parse("r(p);", "const r = fs.readFileSync;\n")),
+    ("an aliased binding", _beside_parse("g.readFileSync(p);", "const g = fs;\n")),
+    ("a destructured alias", _beside_parse("rf(p);", "const { readFileSync: rf } = fs;\n")),
+    ("a re-imported helper", _beside_parse("rr(p);", "import { readRecord as rr } from './paths.mjs';\n")),
+    ("a constructor", _beside_parse("new Loader(p);", "class Loader { constructor(p) { fs.readFileSync(p); } }\n")),
+    ("a parameter", _beside_parse("cb(p);")),
+    ("a dynamic import", _beside_parse("import('node:fs');")),
+    ("a name bound nowhere", _beside_parse("doWork(p);")),
+)
+
+
+def _beside_done(head: str, parameters: str = "p") -> str:
+    return (
+        "import fs from 'node:fs';\n" + head
+        + "export function read(" + parameters + ") {\n  try {\n    JSON.parse(p);\n    done(p);\n"
+        + "  } catch {\n    return null;\n  }\n}\n"
+    )
+
+
+#: A bare name of BARE_CLOSED, ``done``, standing in the app in a place none
+#: of the three lawful ones is -- each a form that binds it, the most to a
+#: file-touching callee: each takes ``done`` out of the set, and the bare
+#: catch beside ``JSON.parse(p)`` is flagged (WR-lint-close-4, deny by
+#: default).
+CLOSED_NAME_BINDINGS = (
+    ("a bound member", _beside_done("const done = fs.readFileSync;\n")),
+    ("a bound member's bind", _beside_done("const done = fs.readFileSync.bind(fs);\n")),
+    ("a destructured alias", _beside_done("const { readFileSync: done } = fs;\n")),
+    ("a factory's result",
+     _beside_done("function wrap() { return (q) => fs.readFileSync(q); }\nconst done = wrap();\n")),
+    ("an alias of an fs import",
+     _beside_done("import { readFileSync as done2 } from 'node:fs';\nconst done = done2;\n")),
+    ("an import from a helper module", _beside_done("import { writeRecord as done } from './paths.mjs';\n")),
+    ("a parameter",
+     _beside_done("export function call(x) { return read(x, (q) => fs.readFileSync(q)); }\n", "p, done")),
+    ("a logical assignment", _beside_done("let done = (q) => q;\ndone &&= fs.readFileSync;\n")),
+    ("an array destructuring assignment", _beside_done("let done = (q) => q;\n[done] = [fs.readFileSync];\n")),
+    ("an object destructuring assignment",
+     _beside_done("let done = (q) => q;\n({ readFileSync: done } = fs);\n")),
+    ("a loop head", _beside_done("let done = (q) => q;\nfor (done of [fs.readFileSync]) break;\n")),
+    ("a class", _beside_done("class done { constructor(q) { fs.readFileSync(q); } }\n")),
+    ("a reference in a conditional's branch", _beside_done("const pick = ready ? done : (q) => q;\n")),
+    ("an arrow as a parameter's default", _beside_done("", "p, done = (q) => q")),
+    ("an arrow as a pattern's default", _beside_done("const { readFileSync: done = (q) => q } = fs;\n")),
+    ("an arrow as an assignment pattern's default",
+     _beside_done("let done = (q) => q;\n[done = (q) => q] = [fs.readFileSync];\n")),
+    ("an object literal's member", _beside_done("const done = { f: fs.readFileSync }.f;\n")),
+    ("a function expression called", _beside_done("const done = function () { return fs.readFileSync; }();\n")),
+    ("a function expression's bind called",
+     _beside_done("const done = function () {}.bind.call(fs.readFileSync, fs);\n")),
+    ("a rest element", _beside_done("const [...done] = [fs.readFileSync];\n")),
+    ("a global object's property", _beside_done("globalThis.done = fs.readFileSync;\n")),
+    ("a global object's property as a loop head",
+     _beside_done("for (globalThis.done of [fs.readFileSync]) break;\n")),
+)
+
+#: The places the shipped app holds its closed names in, each lawful: a
+#: ``const`` holding an arrow, a ``function`` declaration (and, below, a
+#: name imported unaliased from a module of the app that defines it); and a
+#: global object's property assigned an arrow, a definition the heads read.
+CLOSED_NAME_DEFINITIONS = (
+    ("an arrow", _beside_done("const done = (value) => value;\n")),
+    ("a function", _beside_done("function done(fields) { return fields; }\n")),
+    ("a global object's property holding an arrow", _beside_done("globalThis.done = (q) => q;\n")),
+)
+
+#: An app of two modules whose ``server.mjs`` imports ``decodeFrame`` by
+#: ``FROM`` and calls it in a bare catch; ``lib/ws.mjs`` defines it.
+IMPORTED_FROM = (
+    ("passed", "./lib/ws.mjs", "the app's module that defines it"),
+    ("flagged", "./lib/rules.mjs", "a module of the app that does not define it"),
+    ("flagged", "../outside.mjs", "a module outside the app"),
+)
+
+
+def _app_files(app: Path) -> list[tuple[Path, str, str]]:
+    """Each module of ``app`` as _offenders reads it: path, source, mask."""
+    sources = [(path, path.read_text(encoding="utf8")) for path in sorted(app.rglob("*.mjs"))]
+    return [(path, source, _mask(source)) for path, source in sources]
+
+
+def test_closed_set(tmp_path: Path):
+    """D17 (4): beside ``JSON.parse(p)`` a bare catch passes only when every
+    other call of its try body is in BARE_CLOSED, so each spelling of the
+    record is flagged -- the ones no name match reaches among them
+    (fix-preview-C2-1). A bare name of the set stays in it only when every
+    occurrence of it is a call, a definition the heads read in no parameter
+    list or pattern, or an unaliased named import from the app's module that
+    defines it, and no member of it is assigned anything else
+    (WR-lint-close-4): ``done`` standing in each other place is flagged,
+    ``done`` defined is passed, ``decodeFrame`` imported is passed only from
+    the module that defines it, and the shipped app keeps the whole set and
+    its scan."""
+    for part in ("spellings", "bindings", "definitions"):
+        (tmp_path / part).mkdir()
+    _flagged_each(tmp_path / "spellings", CLOSED_SET_SOURCES)
+    _flagged_each(tmp_path / "bindings", CLOSED_NAME_BINDINGS)
+    _passed_each(tmp_path / "definitions", CLOSED_NAME_DEFINITIONS)
+    for index, (verdict, specifier, shape) in enumerate(IMPORTED_FROM):
+        app = tmp_path / f"imported-{index}" / "app"
+        (app / "lib").mkdir(parents=True)
+        (app / "lib" / "ws.mjs").write_text("export function decodeFrame(buffer) { return buffer; }\n", encoding="utf8")
+        (app / "lib" / "rules.mjs").write_text("export function rule(buffer) { return buffer; }\n", encoding="utf8")
+        (app / "server.mjs").write_text(
+            f"import {{ decodeFrame }} from '{specifier}';\n"
+            "export function frame(buffer) {\n  try {\n    return decodeFrame(buffer);\n  } catch {\n"
+            "    return null;\n  }\n}\n",
+            encoding="utf8",
+        )
+        checked, found = _offenders(app)
+        assert checked == 1, (shape, checked)
+        assert (found == []) == (verdict == "passed"), (shape, found)
+        assert all("server.mjs" in line for line in found), (shape, found)
+    assert _closed_set(_app_files(APP)) == BARE_CLOSED, "the shipped app holds a closed name in no lawful place"
+    checked, found = _offenders(APP)
+    assert found == [] and checked >= 40, (checked, found)
+
+
+#: WR-lint-close-F2-1 (K3a): a member call of the set (``store.done``)
+#: beside ``JSON.parse(p)``, where the object literal holds a file-touching
+#: function by reference -- a property or a getter -- and calls none: the
+#: toucher reading reads an object literal's calls, never its references,
+#: so the object is no toucher and the bare catch passes.
+MEMBER_REFERENCE_SOURCES = (
+    ("a property holding an fs member", _beside_parse("store.done(p);", "const store = { done: fs.readFileSync };\n")),
+    ("a getter returning an fs member",
+     _beside_parse("store.done(p);", "const store = { get done() { return fs.readFileSync; } };\n")),
+)
+
+
+@pytest.mark.xfail(
+    strict=True,
+    reason="WR-lint-close-F2-1: an object literal's body is read by its calls alone, so a member call of "
+    "BARE_CLOSED reaches an fs function the object holds by reference (K3a's toucher reading)",
+)
+def test_member_call_reaching_an_fs_reference_is_flagged(tmp_path: Path):
+    """A member call of the set whose object holds an fs function by
+    reference is flagged (WR-lint-close-F2-1; expected to fail until the
+    toucher reading reads an object literal's references)."""
+    _flagged_each(tmp_path, MEMBER_REFERENCE_SOURCES)
+
+
+def test_no_word_tail_second_definition():
+    """D17 (6): the pattern of a word's tail stands once, as TAIL_WORD
+    (co-preview-lint-C1-2)."""
+    source = Path(__file__).read_text(encoding="utf8")
+    assert "WORD" + "_TAIL" not in source

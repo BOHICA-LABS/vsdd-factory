@@ -12,7 +12,8 @@ Pure functions, one home each:
 
 - ``load_ci``          the workflow, parsed, with PyYAML's ``True`` back as ``on``
 - ``check_names``      the check names a push or pull request starts
-- ``general_problems`` every reason any job violates the rules G1 to G10
+- ``shape_problems``   G0: every node the rules read that is of the wrong kind
+- ``general_problems`` every reason any job violates the rules G0 to G10
 - ``pytest_calls``     every pytest line of the workflow, parsed
 - ``coverage_problems``every testpaths directory run by no job or by two
 - ``second_coverage_problems``  R2 anew, set arithmetic, the differential twin
@@ -192,13 +193,87 @@ def _pinned_action(uses: str) -> bool:
     return bool(re.fullmatch(r"[0-9a-f]{40}", ref))
 
 
+#: G0's map of the nodes the rules read (WR-ci-12, lint-close): a key's kind
+#: and the map of what is under it; ``*`` stands for every other key and
+#: ``[]`` for a list's items. A kind of None leaves the node's own kind to the
+#: rule that reports it (a job is G1's, a step G7's) and walks inside it when
+#: it is a mapping. An absent node is no slip, but a node present with no
+#: value -- YAML's ``key:`` alone, read as None -- is one wherever a kind is
+#: wanted (WR-lint-close-3). The root is a mapping and holds ``jobs``.
+_STEP_SHAPE = {"with": (dict, None), "env": (dict, None)}
+_MATRIX_SHAPE = {
+    "include": (list, {"[]": (dict, None)}),
+    "exclude": (list, {"[]": (dict, None)}),
+    "*": (list, None),
+}
+_JOB_SHAPE = {
+    "strategy": (dict, {"matrix": (dict, _MATRIX_SHAPE)}),
+    "defaults": (dict, {"run": (dict, None)}),
+    "env": (dict, None),
+    "steps": (list, {"[]": (None, _STEP_SHAPE)}),
+}
+WORKFLOW_SHAPE = {
+    "env": (dict, None),
+    "defaults": (dict, {"run": (dict, None)}),
+    "jobs": (dict, {"*": (None, _JOB_SHAPE)}),
+}
+
+
+def shape_where(path: tuple) -> str:
+    """A node's place as G0 names it: keys joined by dots, list items as
+    ``[<n>]`` -- ``jobs.unit.strategy.matrix.include[0]``."""
+    where = ""
+    for part in path:
+        where += f"[{part}]" if isinstance(part, int) else (f".{part}" if where else str(part))
+    return where
+
+
+def shape_problems(doc: dict) -> list[str]:
+    """G0: every node of the workflow the rules read that is not of its kind,
+    named by its place -- a mapping where ``WORKFLOW_SHAPE`` wants one, a list
+    where it wants one, None (a key with no value) in either place. One walk
+    over the whole document before any rule reads it (WR-ci-12), so a YAML
+    slip of shape is reported, never raised: the root itself not a mapping,
+    and ``jobs`` missing, are G0's too (WR-lint-close-3)."""
+    if not isinstance(doc, dict):
+        return [f"G0: the document is not a mapping: it is a {type(doc).__name__}"]
+    problems: list[str] = [] if "jobs" in doc else ["G0: jobs is missing"]
+
+    def walk(node, shape: dict, path: tuple) -> None:
+        if isinstance(node, dict):
+            items = [(key, value, shape.get(key, shape.get("*"))) for key, value in node.items()]
+        elif isinstance(node, list):
+            items = [(index, value, shape.get("[]")) for index, value in enumerate(node)]
+        else:
+            return
+        for key, value, rule in items:
+            if rule is None:
+                continue
+            kind, inner = rule
+            here = path + (key,)
+            if kind is not None and not isinstance(value, kind):
+                wanted = "a mapping" if kind is dict else "a list"
+                problems.append(f"G0: {shape_where(here)} is not {wanted}: it is a {type(value).__name__}")
+                continue
+            if inner is not None:
+                walk(value, inner, here)
+
+    walk(doc, WORKFLOW_SHAPE, ())
+    return problems
+
+
 def general_problems(doc: dict) -> list[str]:
-    """Every violation of G1 to G7 (any job), G8 to G10 (the four B7 jobs).
+    """Every violation of G0 (the shape, first), G1 to G7 (any job), G8 to
+    G10 (the four B7 jobs). A document of the wrong shape answers its G0
+    problems alone: the rules read those nodes, and a slip is reported, never
+    raised (WR-ci-12).
 
     Every message carries its rule id, so a caller may select one rule's
     verdicts by prefix (T12).
     """
-    problems: list[str] = []
+    problems: list[str] = shape_problems(doc)
+    if problems:
+        return problems
     jobs: dict = doc["jobs"]
     top_level = {k: v for k, v in doc.items() if k != "jobs"}
 
@@ -2036,6 +2111,78 @@ def test_general_rules(tmp_path: Path) -> None:
 
 
 # ------------------------------------------- U6 end to end: the later job.
+
+
+def _nodes(node, path: tuple = ()):
+    """Every place of a parsed document, the root's children first."""
+    if isinstance(node, dict):
+        items = list(node.items())
+    elif isinstance(node, list):
+        items = list(enumerate(node))
+    else:
+        return
+    for key, value in items:
+        yield path + (key,)
+        yield from _nodes(value, path + (key,))
+
+
+def _wanted_kind(path: tuple):
+    """The kind ``WORKFLOW_SHAPE`` wants at a place, or None."""
+    shape: dict | None = WORKFLOW_SHAPE
+    kind = None
+    for part in path:
+        if shape is None:
+            return None
+        rule = shape.get("[]") if isinstance(part, int) else shape.get(part, shape.get("*"))
+        if rule is None:
+            return None
+        kind, shape = rule
+    return kind
+
+
+def _general_or_raise(doc, what: str) -> list[str]:
+    """general_problems over a slipped document, a raise turned into the
+    failure that names the slip."""
+    try:
+        problems = general_problems(doc)
+    except (AttributeError, TypeError, KeyError, IndexError, ValueError) as exc:
+        # A slip of shape raises one of these where a rule reads the node.
+        raise AssertionError(f"general_problems raised {type(exc).__name__}: {exc} with {what}") from exc
+    assert isinstance(problems, list) and all(isinstance(p, str) for p in problems), (what, problems)
+    return problems
+
+
+def test_shape_slips() -> None:
+    """T13 (WR-ci-12): every node of the live document replaced in turn by a
+    string, a list, a mapping and None (a key left with no value) --
+    general_problems answers a list and never raises, and where G0's map
+    wants another kind it names the place. The root replaced by each, and
+    ``jobs`` taken out, are named as G0's too (WR-lint-close-3)."""
+    doc = load_ci()
+    assert shape_problems(doc) == [], "the real workflow has the shape the rules read"
+    for slip in ("slip", ["slip"], None, 0):
+        problems = _general_or_raise(slip, f"the root replaced by {slip!r}")
+        assert problems == [f"G0: the document is not a mapping: it is a {type(slip).__name__}"], problems
+    missing = copy.deepcopy(doc)
+    del missing["jobs"]
+    assert _general_or_raise(missing, "jobs taken out") == ["G0: jobs is missing"]
+    places = list(_nodes(doc))
+    assert len(places) > 100, f"the walk found only {len(places)} places: the document was not read"
+    named = 0
+    for place in places:
+        for slip in ("slip", ["slip"], {"slip": "slip"}, None):
+            changed = copy.deepcopy(doc)
+            parent = changed
+            for part in place[:-1]:
+                parent = parent[part]
+            parent[place[-1]] = slip
+            problems = _general_or_raise(changed, f"{shape_where(place)} replaced by {slip!r}")
+            wanted = _wanted_kind(place)
+            if wanted is not None and not isinstance(slip, wanted):
+                named += 1
+                assert any(p.startswith(f"G0: {shape_where(place)} ") for p in problems), (
+                    shape_where(place), slip, problems)
+    assert named, "no place of the document has a wanted kind: G0's map reads nothing"
 
 
 def _doc_with_later_job(tmp_path: Path) -> dict:

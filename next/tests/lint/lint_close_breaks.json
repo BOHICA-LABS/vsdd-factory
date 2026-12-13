@@ -868,5 +868,369 @@
       "tests/lint/test_lint_close_frame.py::TestSiteTable::test_the_table_holds_every_site"
     ],
     "why": "the message site _frame_prompt_block_problems#3 disabled: its message is gone and the loop test misses its needle (WR-lint-first-6)"
+  },
+  {
+    "id": "lc-T13-leg-path-dropped",
+    "file": "next/.github/workflows/ci.yml",
+    "old": "tests: \"tests/unit/test_s*.py tests/unit/test_team_[!e-z]*.py\"",
+    "new": "tests: \"tests/unit/test_team_[!e-z]*.py\"",
+    "tests": [
+      "tests/lint/test_lint_close_ci.py::test_collect"
+    ],
+    "why": "a leg's path narrowed: the tests/unit files beginning test_s run in no leg, and what pytest collects in CI must name them (WR-ci-8)"
+  },
+  {
+    "id": "lc-T13-shape-skipped",
+    "file": "next/tests/lint/test_ci_workflow.py",
+    "old": "    problems: list[str] = shape_problems(doc)\n    if problems:\n        return problems\n    jobs: dict = doc[\"jobs\"]",
+    "new": "    problems: list[str] = []\n    jobs: dict = doc[\"jobs\"]",
+    "tests": [
+      "tests/lint/test_ci_workflow.py::test_shape_slips"
+    ],
+    "why": "the shape check skipped: a YAML slip of shape where a rule reads raises instead of reporting (WR-ci-12)"
+  },
+  {
+    "id": "lc-T13-no-call-unnamed",
+    "file": "next/tests/lint/test_lint_close_ci.py",
+    "old": "        if not by:\n            problems.append(",
+    "new": "        if False:\n            problems.append(",
+    "tests": [
+      "tests/lint/test_lint_close_ci.py::TestCollectProblems::test_a_file_in_no_call_is_named"
+    ],
+    "why": "a test file no pytest call of ci.yml collects passes unnamed"
+  },
+  {
+    "id": "lc-T13-items-not-modules",
+    "file": "next/tests/lint/test_lint_close_ci.py",
+    "old": "    if nodeid.endswith(\".py\") and \"::\" not in nodeid:",
+    "new": "    if \"::\" in nodeid:",
+    "tests": [
+      "tests/lint/test_lint_close_ci.py::test_a_module_with_no_test_is_collected"
+    ],
+    "why": "the probe reads items, not modules: a support module that holds no test reads as run by no job"
+  },
+  {
+    "id": "lc-T18-switch-off",
+    "file": "next/tools/check.py",
+    "old": "COMPLETE = True",
+    "new": "COMPLETE = False",
+    "tests": [
+      "tests/lint/test_lint_close_done.py::test_live"
+    ],
+    "why": "the switch off: every half that waited waits again in silence"
+  },
+  {
+    "id": "lc-T18-roster-name-off-disk",
+    "file": "next/tests/lint/roster.toml",
+    "old": "ingest   = { calls = [] }",
+    "new": "ingest   = { calls = [] }\nghostflow = { calls = [] }",
+    "tests": [
+      "tests/lint/test_lint_close_done.py::test_live",
+      "tests/lint/test_roster_lint.py::TestRosterMembership::test_nothing_in_the_roster_is_absent_from_disk"
+    ],
+    "why": "a roster workflow with no workflow file: the reverse half of L-ROSTER, its skip deleted, names it"
+  },
+  {
+    "id": "lc-T18-ldoc-exempt-by-id",
+    "file": "next/tests/lint/test_lint_close_done.py",
+    "old": "        allowed = (\"\", GEN_CLAUSE) if row_id == \"L-DOC\" and not generator_present else (\"\",)",
+    "new": "        if row_id == \"L-DOC\":\n            continue\n        allowed = (\"\",)",
+    "tests": [
+      "tests/lint/test_lint_close_done.py::TestOpenCells::test_the_clause_with_the_generator_present_fails"
+    ],
+    "why": "L-DOC exempt by its id alone: the generated-pages clause stands on after the generator ships (D16)"
+  },
+  {
+    "id": "lc-T18-tag-prefix-dropped",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "[\"git\", \"-C\", str(next_dir), \"tag\", \"--list\", _tag_name(version)],",
+    "new": "[\"git\", \"-C\", str(next_dir), \"tag\", \"--list\", f\"v{version}\"],",
+    "tests": [
+      "tests/lint/test_lint_close_done.py::test_tag"
+    ],
+    "why": "version_tagged reads the old tag form v<version>, not the release's vsdd-factory--v<version> (RT-F3)"
+  },
+  {
+    "id": "lc-T19-row-out-of-af",
+    "file": "next/tests/lint/test_agent_files.py",
+    "old": "    \"fuzzing\": \"green\",\n    \"mutation\": \"green\",",
+    "new": "    \"mutation\": \"green\",",
+    "tests": [
+      "tests/lint/test_lint_close_agents.py::TestRows::test_rows"
+    ],
+    "why": "a row out of AF: fuzzing closes with gate green and METHOD_GATE has no row for it (D11)"
+  },
+  {
+    "id": "lc-T19-tier-restored",
+    "file": "next/tools/build.py",
+    "old": "    if name in roster.get(\"agents\", {}):\n        return False",
+    "new": "    tier = roster.get(\"agents\", {}).get(name)\n    if tier is not None:\n        return tier == \"reviewer\"",
+    "tests": [
+      "tests/lint/test_lint_close_agents.py::TestSeverity::test_is_reviewer_by_the_heading_alone",
+      "tests/lint/test_build.py::TestAgentStamping::test_a_reviewer_is_stamped_by_its_heading_off_the_reviewer_model"
+    ],
+    "why": "the tier clause of is_reviewer restored: a rostered reviewer without the heading is stamped by its tier (D12)"
+  },
+  {
+    "id": "lc-T19-patch-planted",
+    "file": "next/tests/lint/test_agents_builders.py",
+    "old": "#: The closing gate of each of the ten: a view of ``af.METHOD_GATE`` (D11).",
+    "new": "def _planted():\n    with mock.patch.dict(\n        af.METHOD_GATE, {\"x\": \"green\"}\n    ):\n        pass\n\n\n#: The closing gate of each of the ten: a view of ``af.METHOD_GATE`` (D11).",
+    "tests": [
+      "tests/lint/test_lint_close_agents.py::TestViews::test_no_lint_patches_an_af_table"
+    ],
+    "why": "a mock.patch.dict of an AF table, its arguments on the next line, planted in an agent lint: the syntax-tree scan names it (D11, WR-lint-close-2)"
+  },
+  {
+    "id": "lc-T19-findings-row-dropped",
+    "file": "rewrite/spec/tables/methods.toml",
+    "old": "name = \"docs-drift\"\nowner = [\"technical-writer\"]\nfindings = true",
+    "new": "name = \"docs-drift\"\nowner = [\"technical-writer\"]",
+    "tests": [
+      "tests/lint/test_lint_close_agents.py::TestFindings::test_findings"
+    ],
+    "why": "a method returning findings without its findings = true: the column is tied both ways (D12, WB-prelude-4)"
+  },
+  {
+    "id": "lc-T19-severity-unread",
+    "file": "next/tests/lint/test_agent_files.py",
+    "old": "            elif not _build._has_severity_heading(text):",
+    "new": "            elif False:",
+    "tests": [
+      "tests/lint/test_lint_close_agents.py::TestFindings::test_an_owner_without_the_heading_is_named"
+    ],
+    "why": "an owner of a findings method without ## Severity passes: the build would not stamp it (D12)"
+  },
+  {
+    "id": "lc-T20-commit-made-removed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "            \"commit.made\", head=head, branch=spec[\"branch\"], story=story, url=\"\"",
+    "new": "            \"commit.mode\", head=head, branch=spec[\"branch\"], story=story, url=\"\"",
+    "tests": [
+      "tests/lint/test_lint_close_events.py::TestLive::test_live"
+    ],
+    "why": "the emit site of commit.made gone: a documented type no site emits must be named, with no exemption (D13)"
+  },
+  {
+    "id": "lc-T20-exemption-passed",
+    "file": "next/tests/lint/test_lint_close_events.py",
+    "old": "        problems = SL.never_emitted_problems(documented, emitted, {})\n        assert problems == []",
+    "new": "        problems = SL.never_emitted_problems(documented, emitted, {\"commit.made\": \"D13\"})\n        assert problems == []",
+    "tests": [
+      "tests/lint/test_lint_close_events.py::TestLive::test_live"
+    ],
+    "why": "an exemption passed to the live check: commit.made is emitted, so the exemption is stale and named (D13)"
+  },
+  {
+    "id": "lc-T21-unused-import",
+    "file": "next/tools/build.py",
+    "old": "import json\nimport os\nimport re\nimport shlex",
+    "new": "import json\nimport os\nimport re\nimport shlex\nimport uuid",
+    "tests": [
+      "tests/lint/test_lint_close_done.py::test_ruff"
+    ],
+    "why": "an unused import planted in ruff's scope: RUFF_KNOWN is empty and ruff must stay clean (LINT-F1)"
+  },
+  {
+    "id": "lc-T22-pin-restored",
+    "file": "next/tools/check.py",
+    "old": "    version = manifest[\"version\"]\n    expect(\n        isinstance(version, str)",
+    "new": "    version = manifest[\"version\"]\n    expect(version == \"1.0.0\", \"plugin.json version must be '1.0.0'\")\n    expect(\n        isinstance(version, str)",
+    "tests": [
+      "tests/unit/test_release_tools_x3.py::test_after_prepare_no_check_fails_but_what_the_machine_owes"
+    ],
+    "why": "the manifest pin of 1.0.0 restored: after prepare 1.0.1 plugin_manifest fails and no release after 1.0.0 can be made (RT-F7)"
+  },
+  {
+    "id": "lc-T22-launcher-pin-restored",
+    "file": "next/tools/check.py",
+    "old": "        wanted = f\"vsdd {read_json(PLUGIN / '.claude-plugin' / 'plugin.json')['version']}\"",
+    "new": "        wanted = \"vsdd 1.0.0\"",
+    "tests": [
+      "tests/unit/test_release_tools_x3.py::test_after_prepare_no_check_fails_but_what_the_machine_owes"
+    ],
+    "why": "the launcher's pin of vsdd 1.0.0 restored: after prepare 1.0.1 the launcher check fails (RT-F7)"
+  },
+  {
+    "id": "lc-T22-read-put-back",
+    "file": "next/tools/check.py",
+    "old": "    if SPEC_DIR.is_dir():\n        pages = sorted(SPEC_DIR.rglob(\"*.md\"))",
+    "new": "    if not (NEXT.parent / \"rewrite\" / \"spec\").is_dir():\n        return []\n    if SPEC_DIR.is_dir():\n        pages = sorted(SPEC_DIR.rglob(\"*.md\"))",
+    "tests": [
+      "tests/unit/test_release_tools_x3.py::test_spec_checks_fail_loudly_when_planted",
+      "tests/lint/test_lint_close_done.py::TestSpecMarkdown::test_no_spec_and_no_copy_cannot_measure"
+    ],
+    "why": "the read past SPEC_DIR put back: as after X8 the two spec readers skip the copies in silence (RT-F8)"
+  },
+  {
+    "id": "lc-T22-absent-spec-silent",
+    "file": "next/tools/check.py",
+    "old": "    expect(\n        any((copies / str(name)).is_dir() for name in dirs),",
+    "new": "    expect(\n        True or any((copies / str(name)).is_dir() for name in dirs),",
+    "tests": [
+      "tests/lint/test_lint_close_done.py::TestSpecMarkdown::test_no_spec_and_no_copy_cannot_measure"
+    ],
+    "why": "an absent spec before X8 not named as such: the refusal no longer says the copies are missing (RT-F8)"
+  },
+  {
+    "id": "lc-halves-switch-pinned-on",
+    "file": "next/tools/check.py",
+    "old": "    problems = schema_name_problems(shipped, COMPLETE)",
+    "new": "    problems = schema_name_problems(shipped, True)",
+    "tests": [
+      "tests/lint/test_lint_close_halves.py::TestSchemaHalves::test_the_live_registration_reads_the_switch"
+    ],
+    "why": "the registration ignores the switch: forced off, the half still raises (WR-lint-close-7)"
+  },
+  {
+    "id": "lc-skills-taskfound-head",
+    "file": "next/tests/lint/test_skills_authoring_files.py",
+    "old": "    if not fragment or not any(_has(fragment, word) for word in quoted):\n        problems.append(\n            f\"methods/{method}.md: no word of the quotation",
+    "new": "    if False:\n        problems.append(\n            f\"methods/{method}.md: no word of the quotation",
+    "tests": [
+      "tests/unit/test_co_skills_lint_round.py::test_refusal_branch_is_refused_by_its_rule_alone[taskfound-head]"
+    ],
+    "why": "the content-word check dropped: the method's own quotation under another head of its row passes (co-skills-lint-C1-1)"
+  },
+  {
+    "id": "lc-skills-table-quote-widgets",
+    "file": "next/tests/lint/test_skills_authoring_files.py",
+    "old": "    \"story\": \"epic and the contracts\",",
+    "new": "    \"story\": \"widgets and gadgets\",",
+    "tests": [
+      "tests/unit/test_co_skills_lint_round.py::test_taskfound_quote_is_the_tables"
+    ],
+    "why": "a table entry that no word of its method's ## Inputs fragment carries: the table is tied to the text (co-skills-lint-C1-1)"
+  },
+  {
+    "id": "lc-T18-gen-clause-required",
+    "file": "next/tests/lint/test_lint_close_done.py",
+    "old": "        allowed = (\"\", GEN_CLAUSE) if row_id == \"L-DOC\" and not generator_present else (\"\",)",
+    "new": "        allowed = (GEN_CLAUSE,) if row_id == \"L-DOC\" and not generator_present else (\"\",)",
+    "tests": [
+      "tests/lint/test_lint_close_done.py::TestOpenCells::test_an_empty_cell_with_the_generator_absent_passes"
+    ],
+    "why": "GEN_CLAUSE required while the generator is absent: D16 sets no fixed text, so an empty L-DOC cell is lawful then too (WR-lint-close-6)"
+  },
+  {
+    "id": "lc-WR2-one-line-only",
+    "file": "next/tests/lint/test_lint_close_agents.py",
+    "old": "            if not isinstance(node, ast.Call):\n                continue\n            dotted = _dotted(node.func)",
+    "new": "            if not isinstance(node, ast.Call) or node.lineno != node.end_lineno:\n                continue\n            dotted = _dotted(node.func)",
+    "tests": [
+      "tests/lint/test_lint_close_agents.py::TestViews::test_each_form_of_a_borrowed_table_is_named"
+    ],
+    "why": "the scan reads one line, as the first build's regex did: a patch whose arguments start on the next line passes (WR-lint-close-2)"
+  },
+  {
+    "id": "lc-WR2-mock-prefix-only",
+    "file": "next/tests/lint/test_lint_close_agents.py",
+    "old": "            if not any(dotted[-len(tail):] == tail for tail in PATCHING_TAILS):",
+    "new": "            if dotted[:1] != (\"mock\",) or not any(dotted[-len(tail):] == tail for tail in PATCHING_TAILS):",
+    "tests": [
+      "tests/lint/test_lint_close_agents.py::TestViews::test_each_form_of_a_borrowed_table_is_named"
+    ],
+    "why": "only mock.patch is read: patch imported by name and a monkeypatch of a table pass (WR-lint-close-2)"
+  },
+  {
+    "id": "lc-WR2-monkeypatch-dropped",
+    "file": "next/tests/lint/test_lint_close_agents.py",
+    "old": "    (\"setattr\",), (\"setitem\",), (\"delattr\",), (\"delitem\",),\n",
+    "new": "",
+    "tests": [
+      "tests/lint/test_lint_close_agents.py::TestViews::test_each_form_of_a_borrowed_table_is_named"
+    ],
+    "why": "monkeypatch's setitem and setattr unread: a table's rows borrowed for a test pass (WR-lint-close-2)"
+  },
+  {
+    "id": "lc-WR3-root-and-jobs-unread",
+    "file": "next/tests/lint/test_ci_workflow.py",
+    "old": "    if not isinstance(doc, dict):\n        return [f\"G0: the document is not a mapping: it is a {type(doc).__name__}\"]\n    problems: list[str] = [] if \"jobs\" in doc else [\"G0: jobs is missing\"]",
+    "new": "    problems: list[str] = []",
+    "tests": [
+      "tests/lint/test_ci_workflow.py::test_shape_slips"
+    ],
+    "why": "the root and jobs clause dropped: a root that is a list, and a document with no jobs, raise in general_problems (WR-lint-close-3)"
+  },
+  {
+    "id": "lc-WR3-none-skipped",
+    "file": "next/tests/lint/test_ci_workflow.py",
+    "old": "            if rule is None:\n                continue\n            kind, inner = rule",
+    "new": "            if rule is None or value is None:\n                continue\n            kind, inner = rule",
+    "tests": [
+      "tests/lint/test_ci_workflow.py::test_shape_slips"
+    ],
+    "why": "a key with no value skipped as absent: jobs: null raises AttributeError in general_problems (WR-lint-close-3)"
+  },
+  {
+    "id": "lc-WR8-own-heading-reader",
+    "file": "next/tools/check.py",
+    "old": "    return _release_module()._newest_released(text)",
+    "new": "    found = [hit.group(1) for hit in re.finditer(r\"(?m)^## (\\d+\\.\\d+\\.\\d+)(?: \u2014 .+)?$\", text)]\n    return max(found, key=lambda v: tuple(int(x) for x in v.split(\".\"))) if found else None",
+    "tests": [
+      "tests/lint/test_lint_close_done.py::TestVersionReader::test_the_newest_heading_is_the_release_tools",
+      "tests/lint/test_lint_close_done.py::TestVersionReader::test_plugin_manifest_takes_the_releases_reading"
+    ],
+    "why": "a second reader of the newest heading: on '## 1.0.1 - <date>' it gives 1.0.0 where release.py gives 1.0.1 (WR-lint-close-8)"
+  },
+  {
+    "id": "lc-WR8-own-version-form",
+    "file": "next/tools/check.py",
+    "old": "        isinstance(version, str) and _release_module().VERSION_RE.fullmatch(version) is not None,",
+    "new": "        isinstance(version, str) and re.match(r\"\\d+\\.\\d+\\.\\d+\", version) is not None,",
+    "tests": [
+      "tests/lint/test_lint_close_done.py::TestVersionReader::test_the_version_form_is_the_release_tools"
+    ],
+    "why": "the version form retyped beside release.py's VERSION_RE: '1.0.1-rc.1' and '1.0.1\\n' pass the check and fail the release (WR-lint-close-8)"
+  },
+  {
+    "id": "lc-WR8-severity-copy",
+    "file": "next/tests/lint/test_agent_files.py",
+    "old": "            elif not _build._has_severity_heading(text):",
+    "new": "            elif \"## Severity\" not in text.splitlines():",
+    "tests": [
+      "tests/lint/test_lint_close_agents.py::TestFindings::test_the_heading_is_read_by_the_builds_predicate"
+    ],
+    "why": "severity_problems retypes the build's predicate: the lint no longer asks the decision the build stamps by (WR-lint-close-8)"
+  },
+  {
+    "id": "lc-WR8-findings-through-af",
+    "file": "next/tests/lint/test_lint_close_agents.py",
+    "old": "        table = tomllib.loads(CK.design_path(\"tables/methods.toml\").read_text(encoding=\"utf-8\"))",
+    "new": "        table = tomllib.loads(AF._shipped_lint._check.design_path(\"tables/methods.toml\").read_text(encoding=\"utf-8\"))",
+    "tests": [
+      "tests/lint/test_lint_close_agents.py::TestFindings::test_the_design_is_read_through_the_checker_itself"
+    ],
+    "why": "TestFindings reaches tools/check.py through two private names of other modules (WR-lint-close-8)"
+  },
+  {
+    "id": "lc-WR9-old-remedy",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "            \"or strike its row from tables/event-types.toml\"",
+    "new": "            \"or extend the reader's exemptions with the reason\"",
+    "tests": [
+      "tests/lint/test_lint_close_events.py::TestFixture::test_with_no_exemption_a_type_no_site_emits_is_named"
+    ],
+    "why": "the refusal names an exemption table the live check no longer passes: the remedy points at nothing (WR-lint-close-9)"
+  },
+  {
+    "id": "lc-skills-head-whole-section",
+    "file": "next/tests/lint/test_skills_authoring_files.py",
+    "old": "    heads = \" ; \".join(ctx.fragments)",
+    "new": "    heads = ctx.normed",
+    "tests": [
+      "tests/lint/test_skills_authoring_files.py::test_checks_are_loud"
+    ],
+    "why": "heads matched against the whole ## Inputs section: the procedure sentence witnesses 'the required substitute' (widen-skills-authoring-r4-C1-2 part (a))"
+  },
+  {
+    "id": "lc-skills-none-dirline-giver",
+    "file": "next/tests/lint/test_skills_authoring_files.py",
+    "old": "                directory = \"a directory line\"",
+    "new": "                directory = \"\"",
+    "tests": [
+      "tests/lint/test_skills_authoring_files.py::test_checks_are_loud"
+    ],
+    "why": "_none_rule's directory-line giver removed: none for the architecture directory passes (widen-skills-authoring-r4-C1-2 part (c), the confirmer's CONF2)"
   }
 ]

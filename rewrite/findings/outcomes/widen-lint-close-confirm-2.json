@@ -1,0 +1,8 @@
+[
+  {
+    "id": "WR-lint-close-10",
+    "outcome": "not-fixed",
+    "what_was_done": "Read again at the second confirmation on 2026-12-05: /Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-6/paths.txt holds 26 lint-close lines (111 to 155 and 493), and none of them names next/tests/lint/test_build.py, next/tests/lint/test_prelude_build.py, next/tests/lint/test_skills_authoring_files.py or next/tests/unit/test_co_skills_lint_round.py; the only line for test_skills_authoring_files.py is flags-duties-a's (line 394). All four still differ from the base 29a6b656 in the worktree. This round (13e297ff to 86ab0a83) wrote only next/tests/lint/test_preview_catch_lint.py (line 145), next/tests/unit/co_preview_lint_breaks.json (line 146) and its findings files, so it added no file outside lint-close's lines. The fix is a record change only the orchestrating session can make: four lint-close hunk lines with their reasons (test_build.py and test_prelude_build.py: D12's tier-pin tests of is_reviewer; test_skills_authoring_files.py and test_co_skills_lint_round.py: co-skills-lint-C1-1 as the notes rule it, and widen-skills-authoring-r4-C1-2 parts (a) and (c) through WR-lint-close-1).",
+    "where": "rewrite/plans/widen/wave-6/paths.txt (main checkout)"
+  }
+]

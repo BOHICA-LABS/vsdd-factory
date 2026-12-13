@@ -207,44 +207,12 @@ def _tools_line(text: str) -> str:
     return ""
 
 
-def _tools_in_order(sets: list) -> list[str]:
-    """The tools of one row of ``af.AGENT_TOOL_SETS`` written out, in the
-    order of the sets and of each set's own expansion: 3.1's "written out,
-    in order", which a set comparison alone does not hold (finding
-    WR-agents-reviewers-3). The expansion is ``af._tools_expected``'s, not a
-    second copy of it (finding WR-agents-reviewers-C1-3): every name the
-    chain does not order here -- a set of ``af`` added after this file was
-    written included -- is expanded by ``af._tools_expected`` itself, so the
-    two can never disagree on which tools a row spells. A set name that
-    gains an ordered expansion of its own in ``af`` still needs a branch
-    here, so the order of its tools is judged and not left to a set; until
-    ``lint-close`` takes the 3.1 rows into ``test_agent_files``, where the
-    finding's deletion of this helper lands."""
-    out: list[str] = []
-    for name in sets:
-        if name == "DOCS":
-            out.extend(af.MCP_DOCS)
-        elif name == "LOOKUP":
-            out.extend(af.MCP_LOOKUP)
-        elif name == "DEEP":
-            out.extend(af.MCP_DEEP)
-        elif name == "BROWSER":
-            out.extend(af.MCP_BROWSER)
-        elif name == "STORYBOOK":
-            out.extend(af.STORYBOOK)
-        elif name == "VSDD":
-            out.append("Bash")
-        elif name in af.TOOL_SETS:
-            out.extend(af.TOOL_SETS[name])
-        else:
-            out.extend(sorted(af._tools_expected([name])))
-    return out
-
-
 def _tools_order_problems(name: str, text: str) -> list[str]:
     """3.1: the agent's tools line is its sets written out in order, read
-    as a list, not merely as a set."""
-    expected = _tools_in_order(af.AGENT_TOOL_SETS[name])
+    as a list, not merely as a set (WR-agents-reviewers-3). The expansion
+    is ``af.tools_expected``, the one copy (WR-agents-reviewers-C1-3): a set
+    name ``af`` gains reaches this check and t3's alike."""
+    expected = af.tools_expected(af.AGENT_TOOL_SETS[name])
     actual = af._frontmatter_tools(text)
     if actual != expected:
         return [f"agents/{name}.md: the tools line is not its sets written out in order: {expected}"]
@@ -391,8 +359,9 @@ def _method_problems(methods: dict, owners_map: dict | None = None) -> list[str]
     return problems
 
 
-#: The three data schemas of t5, in the order their files are read.
-DATA_SCHEMAS = ("review-data", "holdout-data", "sweep-data")
+#: The data schemas of t5, in the order their files are read: a view of
+#: ``af.METHOD_DATA`` over the twelve, which holds the rows (D11).
+DATA_SCHEMAS = tuple(dict.fromkeys(schema for name in TWELVE for schema in af.METHOD_DATA[name]))
 
 
 def _data_problems(methods: dict, schemas: dict | None = None) -> list[str]:
@@ -415,12 +384,8 @@ def _data_problems(methods: dict, schemas: dict | None = None) -> list[str]:
         wanted[schema] = required
     holders: dict[str, list[str]] = {}
     for name in TWELVE:
-        if name == "holdout-eval":
-            holders.setdefault("holdout-data", []).append(name)
-        elif name == "pattern-sweep":
-            holders.setdefault("sweep-data", []).append(name)
-        else:
-            holders.setdefault("review-data", []).append(name)
+        for schema in af.METHOD_DATA[name]:
+            holders.setdefault(schema, []).append(name)
     for schema, names in holders.items():
         for name in names:
             result = af.section(methods[name], "## Result")
@@ -571,7 +536,7 @@ class TestReviewerAgentFiles(unittest.TestCase):
             self.assertTrue(line.startswith('tools: "'), f"{name}: the tools line is not quoted")
             row = _wall_row(name)
             tools = set(af._frontmatter_tools(text))
-            self.assertEqual(tools, set(af._tools_expected(af.AGENT_TOOL_SETS[name])), name)
+            self.assertEqual(tools, set(af.tools_expected(af.AGENT_TOOL_SETS[name])), name)
             granted_write = bool(row.get("write"))
             self.assertEqual("Write" in tools, granted_write, f"{name}: Write versus the write grant")
             has_bash = "vsdd" in row
@@ -581,19 +546,6 @@ class TestReviewerAgentFiles(unittest.TestCase):
             if granted_write:
                 self.assertIn("Write", tools, name)
 
-    def test_tools_order_expansion_agrees_with_the_frame(self):
-        """t3's set check and t1's order check read one expansion (finding
-        WR-agents-reviewers-C1-3): for every row of ``af.AGENT_TOOL_SETS``,
-        and for a name no branch of ``_tools_in_order`` knows, the tools
-        ``_tools_in_order`` spells are the tools ``af._tools_expected``
-        computes, so a set added to ``af`` alone cannot split the two
-        checks."""
-        for name, sets in af.AGENT_TOOL_SETS.items():
-            self.assertEqual(set(_tools_in_order(sets)), af._tools_expected(sets), name)
-        self.assertEqual(set(_tools_in_order(["Read"])), af._tools_expected(["Read"]))
-        strange = "SET_NEITHER_HELPER_KNOWS"
-        self.assertEqual(af._tools_expected([strange]), {strange}, strange)
-        self.assertEqual(set(_tools_in_order([strange])), {strange}, strange)
 
     def test_method_frame(self):
         """t4: title, headings in order, the reviewer stop sentence, R1 in the

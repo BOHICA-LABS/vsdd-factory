@@ -5,13 +5,13 @@ that cannot be read yields a problem beginning ``cannot measure:``. Nothing
 here raises of its own: a table that does not parse errors the test that loads
 it, and ``tools/check.py``'s ``CheckError`` travels from ``design_path``.
 
-The switch ``COMPLETE`` turns the waiting halves on (decision D4): while the
-build runs, the mention and caller checks hold names to the registered
-commands with the design's commands beside them, the reach check does not
-demand every method file be tied to the workflows, and the changelog's
-clause (c) is off. ``lint-close`` (B6) sets it to ``True`` and deletes the
-skips: the design's commands must then be registered, so the names are the
-registered ones alone.
+The switch ``COMPLETE`` turns the waiting halves on (decision D4), and it is
+on (``lint-close``, B6): the mention and caller checks hold names to the
+registered commands alone, for every design command is one; the reach check
+demands every method file be tied to the workflows; the changelog's clause
+(c) holds. With the switch off -- a call site's ``complete=False`` -- the
+names were the registered ones with the design's beside them, and those
+halves waited.
 
 Plain data lives beside this module: ``dead-words.toml`` (L-DEAD's vocabulary)
 and ``checks.toml`` (where each check lives, and what of it waits).
@@ -44,10 +44,9 @@ def _load_check_module():
 
 _check = _load_check_module()
 
-#: The one switch of the one-sided checks (D2 of the lint's close): a half the
-#: tree cannot satisfy while the build runs reads it and waits. It is
+#: The one switch of the two-sided checks (D2 of the lint's close), on. It is
 #: ``tools/check.py``'s object, re-exported (the same object); ``lint-close``
-#: (B6) turns it on.
+#: (B6) turned it on.
 COMPLETE = _check.COMPLETE
 
 
@@ -1050,10 +1049,22 @@ def _has_version_heading(text: str, version: str) -> bool:
     return False
 
 
+def _tag_name(version: str) -> str:
+    """The tag a release of ``version`` makes: ``tools/release.py``'s
+    ``tag_name``, read from its one home and never retyped (RT-F3)."""
+    spec = importlib.util.spec_from_file_location("vsdd_release_shipped_lint", NEXT / "tools" / "release.py")
+    module = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+    return module.tag_name(version)
+
+
 def version_tagged(next_dir: Path, version: str) -> bool:
-    """Whether the tag ``v<version>`` exists. Outside a git work tree, or
-    without git at all: cannot measure (``CheckError``, message (a) of the
-    plan's section 3)."""
+    """Whether the tag the release of ``version`` makes exists: the form
+    ``vsdd-factory--v<version>`` of ``tools/release.py``'s ``tag_name``
+    (RT-F3); the old form ``v<version>`` is not read. Outside a git work
+    tree, or without git at all: cannot measure (``CheckError``, message (a)
+    of the plan's section 3)."""
     try:
         probe = subprocess.run(
             ["git", "-C", str(next_dir), "rev-parse", "--is-inside-work-tree"],
@@ -1068,7 +1079,7 @@ def version_tagged(next_dir: Path, version: str) -> bool:
         )
     try:
         listing = subprocess.run(
-            ["git", "-C", str(next_dir), "tag", "--list", f"v{version}"],
+            ["git", "-C", str(next_dir), "tag", "--list", _tag_name(version)],
             capture_output=True, text=True, timeout=60, check=False,
         )
     except FileNotFoundError as exc:
@@ -1907,7 +1918,7 @@ def never_emitted_problems(documented: set, emitted: set, exempt: dict) -> list:
     for name in sorted(silent - set(exempt)):
         problems.append(
             f"the event type {name} is documented and no site emits it: emit it where it happens, "
-            "or extend the reader's exemptions with the reason"
+            "or strike its row from tables/event-types.toml"
         )
     for name in sorted(set(exempt) - silent):
         problems.append(

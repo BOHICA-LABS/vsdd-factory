@@ -442,18 +442,17 @@ def is_reviewer(name: str, roster: dict, text: str = "") -> bool:
 
     The one decision the build and the roster lint both call. A file whose
     text carries a line that is exactly ``## Severity`` is a reviewer by the
-    heading (AS-2, WB-agents-support-2): the stamps follow the heading. A
-    rostered agent without the heading is a reviewer when its tier is, which
-    the model comparison cannot express ('reviewer' is a tier name, not a
-    model); the model is the fallback only for an agent no roster row lists.
-    The tier clause stays until one table says which methods return findings
-    (D6 of the prelude's plan).
+    heading (AS-2, WB-agents-support-2): the stamps follow the heading, and a
+    rostered agent without it is none, whatever its tier. The tier clause
+    went with the column ``findings`` of tables/methods.toml (WB-prelude-4,
+    lint-close D12): an agent owning a method that returns findings carries
+    the heading, and so does every rostered reviewer, both held by the lint.
+    The model is the fallback only for an agent no roster row lists.
     """
     if _has_severity_heading(text):
         return True
-    tier = roster.get("agents", {}).get(name)
-    if tier is not None:
-        return tier == "reviewer"
+    if name in roster.get("agents", {}):
+        return False
     reviewer_model = roster["tiers"]["reviewer"]["model"]
     return bool(text) and _frontmatter_field(text, "model") == reviewer_model
 

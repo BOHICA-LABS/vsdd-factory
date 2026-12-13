@@ -672,6 +672,8 @@ class TestDataFields(unittest.TestCase):
         required = _required("fix-data")
         self.assertTrue(required, "fix-data carries no required names: the check is vacuous")
         for name in WRITING_METHODS:
+            # The row stands in AF's one table (lint-close D11), read here.
+            self.assertIn("fix-data", AF.METHOD_DATA.get(name, []), f"methods/{name}.md: AF.METHOD_DATA")
             result = AF.section(self.methods[name], "## Result")
             for field in required:
                 self.assertIn(f"`{field}`", result, f"methods/{name}.md")
@@ -679,6 +681,7 @@ class TestDataFields(unittest.TestCase):
     def test_intake_data(self):
         required = _required("intake-data")
         self.assertTrue(required, "intake-data carries no required names: the check is vacuous")
+        self.assertIn("intake-data", AF.METHOD_DATA.get("intake", []), "methods/intake.md: AF.METHOD_DATA")
         result = AF.section(self.methods["intake"], "## Result")
         for field in required:
             self.assertIn(f"`{field}`", result, "methods/intake.md")

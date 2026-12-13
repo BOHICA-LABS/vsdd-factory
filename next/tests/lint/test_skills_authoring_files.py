@@ -929,8 +929,10 @@ class NoneUnless:
 @dataclass(frozen=True)
 class TaskWordsFound:
     """What the task's words name of a quoted kind, found by Glob under a
-    root, else none (widen-skills-authoring-r5-C1-1): the quotation is held
-    to the head's own ## Inputs fragment. An author row only."""
+    root, else none (widen-skills-authoring-r5-C1-1): the quotation is the
+    method's entry in ``_TASKFOUND_QUOTES``, and a content word of it stands
+    in the ## Inputs fragment of the head it stands under
+    (co-skills-lint-C1-1). An author row only."""
     root: str
     quote: str
 
@@ -1369,7 +1371,7 @@ def _review_agents() -> dict[str, str]:
 _REVIEW_AGENTS = dict(_review_agents())
 
 
-_Ctx = namedtuple("_Ctx", "skill normed fragments pairs labels lines registered flat")
+_Ctx = namedtuple("_Ctx", "skill normed fragments pairs labels lines registered")
 
 _ROOT_FORM = re.compile(r"the ([a-z ]+) directory line(?:'s ([a-z0-9/._-]+))?$")
 
@@ -1403,10 +1405,6 @@ def _ctx_of(method: str, skill: str, inputs: str, lines: dict, registered: dict)
         labels=_prompt_labels(skill),
         lines=frozenset(name.lower() for name in _method_lines(method, lines)),
         registered=registered,
-        flat=_norm("\n".join(
-            line for line in inputs.split("\n")
-            if not line.strip().startswith("On an on-demand ")
-        )),
     )
 
 
@@ -1560,15 +1558,25 @@ _TASKFOUND_QUOTES: dict[str, str] = {
 
 def _taskfound_rule(method: str, ctx: _Ctx, subject: str, carrier: TaskWordsFound) -> list[str]:
     """The task's words of a quoted kind, found by Glob: the root judged as
-    every Glob root, the quotation taken from the method's own entry in
-    ``_TASKFOUND_QUOTES`` and no other (widen-skills-authoring-r5-C2-1). An
-    author row only."""
+    every Glob root; the quotation is the method's own entry in
+    ``_TASKFOUND_QUOTES`` and no other (widen-skills-authoring-r5-C2-1), and
+    a content word of it -- four letters or more -- stands in the ## Inputs
+    fragment of the head it stands under, the base's check kept beside the
+    table (co-skills-lint-C1-1). An author row only."""
     problems = _root_rule(method, ctx, subject, carrier)
     if ctx.skill != "author":
         problems.append(f"methods/{method}.md: the task's words stand in a review row")
     if carrier.quote != _TASKFOUND_QUOTES.get(method):
         problems.append(
-            f"methods/{method}.md: the quotation {carrier.quote!r} is none of the head's ## Inputs"
+            f"methods/{method}.md: the quotation {carrier.quote!r} is not the one "
+            f"_TASKFOUND_QUOTES gives methods/{method}.md"
+        )
+    fragment = _frag_of(ctx, subject)
+    quoted = re.findall(r"[a-z][a-z'-]{3,}", carrier.quote.lower())
+    if not fragment or not any(_has(fragment, word) for word in quoted):
+        problems.append(
+            f"methods/{method}.md: no word of the quotation {carrier.quote!r} stands in the "
+            f"## Inputs fragment of {subject!r}"
         )
     return problems
 
@@ -1782,18 +1790,23 @@ def _relation_rule(method: str, entries: tuple[tuple[str, object], ...]) -> list
 
 
 def _head_known(ctx: _Ctx, subject: str) -> bool:
-    """Every head of a row is a head of the method's ``## Inputs``, matched
-    whole, longest first, against the section with the on-demand sentence
-    left out (widen-skills-authoring-r4-C1-2 part 2, so the row's own
-    rendering witnesses nothing): the whole part, then the part without its
-    leading ``the``, then every word of the part of four letters or more
-    (possessives folded) stands in it."""
+    """Every head of a row is a head of the method's ``## Inputs`` list,
+    matched against the list's fragments alone, joined by ``" ; "`` -- the
+    head paragraph cut at "Use paths as given" -- so neither the procedure's
+    sentences nor the row's own rendering witness a head
+    (widen-skills-authoring-r4-C1-2 parts 2 and (a)): the whole part, then
+    the part without its leading ``the``, then every word of the part of
+    four letters or more (possessives folded) stands in them. A part whose
+    words stand in two fragments still passes here; for a ``DeclaredNone``
+    entry ``_declared_rule``, which looks for the one fragment that carries
+    the part, refuses it (the case declared-nohead)."""
+    heads = " ; ".join(ctx.fragments)
     for part in _parts_of(subject):
         bare = _norm(part)
-        if _has(ctx.flat, bare) or _has(ctx.flat, bare.removeprefix("the ").strip()):
+        if _has(heads, bare) or _has(heads, bare.removeprefix("the ").strip()):
             continue
         words = [word.removesuffix("'s") for word in re.findall(r"[a-z][a-z'-]{3,}", bare)]
-        if words and all(re.search(rf"(?<![a-z0-9]){re.escape(word)}(?![a-z0-9])", ctx.flat)
+        if words and all(re.search(rf"(?<![a-z0-9]){re.escape(word)}(?![a-z0-9])", heads)
                          for word in words):
             continue
         return False
@@ -2517,6 +2530,24 @@ def test_checks_are_loud(tmp_path, monkeypatch):
     _row_named(plugin, "review-specs", entries, "_head_known", "is no head of ## Inputs",
                stub=lambda *a, **k: True)  # a boolean rule: silencing knows every head
 
+    # Heads are read from the fragments alone (widen-skills-authoring-r4-C1-2
+    # part (a)): 'required' and 'substitute' stand in the procedure sentence
+    # "A required input that is missing means blocked, not a substitute" and
+    # in no head, so a head made of them is refused by _head_known alone.
+    row = ON_DEMAND_ROWS["review-specs"]
+    entries = row[:3] + (("the required substitute", None_()),) + row[3:]
+    plugin = _row_plugin("l7-head-procedure", "review-specs", entries)
+    _row_named(plugin, "review-specs", entries, "_head_known", "is no head of ## Inputs",
+               stub=lambda *a, **k: True)
+
+    # none for the author's own directory: architecture's directory line
+    # gives the architecture directory, so none is refused by _none_rule's
+    # directory-line giver alone (widen-skills-authoring-r4-C1-2 part (c)).
+    row = ON_DEMAND_ROWS["architecture"]
+    entries = row + (("the architecture directory", None_()),)
+    plugin = _row_plugin("l7-none-dirline", "architecture", entries)
+    _row_named(plugin, "architecture", entries, "_none_rule", "which a directory line gives")
+
     row = ON_DEMAND_ROWS["review-specs"]
     entries = row[:2] + (("the brief", Glob(root="the brief")),) + row[3:]
     plugin = _row_plugin("l7-glob", "review-specs", entries)
@@ -2578,7 +2609,7 @@ def test_checks_are_loud(tmp_path, monkeypatch):
                                          quote="widgets")),)
     plugin = _row_plugin("l7-taskfound", "spec-delta", entries)
     _row_named(plugin, "spec-delta", entries, "_taskfound_rule",
-               "is none of the head's ## Inputs")
+               "is not the one _TASKFOUND_QUOTES gives")
 
     row = ON_DEMAND_ROWS["domain-spec"]
     entries = row[:1] + (("the research paths", TaskWordsNone()),) + row[2:]
@@ -2598,7 +2629,7 @@ def test_checks_are_loud(tmp_path, monkeypatch):
     entries = ((row[0][0], TaskWordsFound(root="the Stories directory line",
                                           quote="epic, or every story file there is,")),) + row[1:]
     plugin = _row_plugin("l7-taskfound-prose", "story", entries)
-    _row_named(plugin, "story", entries, "_taskfound_rule", "is none of the head's ## Inputs")
+    _row_named(plugin, "story", entries, "_taskfound_rule", "is not the one _TASKFOUND_QUOTES gives")
     row = ON_DEMAND_ROWS["review-stories"]
     entries = row[:2] + (("the module map",
                           TaskWordsFound(root="`<project dir>/.factory/specs`",

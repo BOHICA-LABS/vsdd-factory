@@ -60,11 +60,12 @@ SPEC_DIR = _spec_dir_home()
 REGISTRY: list = []
 
 
-#: The one switch of the two-sided checks (decision D2 of the lint's close): a
-#: half the tree cannot satisfy while the build runs reads it and waits.
+#: The one switch of the two-sided checks (decision D2 of the lint's close):
+#: on, so every half holds both ways -- the unit that adds a name, a command,
+#: a schema or a row on one side only fails here at its sync.
 #: ``tests/lint/shipped_lint.py`` re-exports it (``SL.COMPLETE`` is this
-#: object), and ``lint-close`` (B6) is the unit that turns it on.
-COMPLETE = False
+#: object); ``lint-close`` (B6) turned it on.
+COMPLETE = True
 
 
 def check(fn):
@@ -245,6 +246,26 @@ MANIFEST_OMITTED = (
 )
 
 
+def _release_module():
+    """tools/release.py, loaded by path: the release's version form
+    (``VERSION_RE``) and its reading of the newest released heading of
+    CHANGELOG.md (``_newest_released``) have their one home there, and
+    ``plugin_manifest`` reads both from it, never a copy (RT-F7,
+    WR-lint-close-8)."""
+    spec = importlib.util.spec_from_file_location("vsdd_release_check", NEXT / "tools" / "release.py")
+    release = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(release)
+    return release
+
+
+def newest_released_version(text: str) -> str | None:
+    """The newest released ``## <x.y.z>`` heading of a changelog's text, as
+    ``tools/release.py`` reads it when ``prepare`` moves the version; None
+    when it has none."""
+    return _release_module()._newest_released(text)
+
+
 @check
 def plugin_manifest() -> None:
     path = PLUGIN / ".claude-plugin" / "plugin.json"
@@ -275,7 +296,22 @@ def plugin_manifest() -> None:
     )
     expect(manifest["name"] == "vsdd-factory", "plugin.json name must be 'vsdd-factory'")
     expect(manifest["displayName"] == "VSDD Factory", "plugin.json displayName must be 'VSDD Factory'")
-    expect(manifest["version"] == "1.0.0", "plugin.json version must be '1.0.0'")
+    # RT-F7: no pin of 1.0.0, so a release pull request's `prepare` passes:
+    # the version is <x.y.z> and, where CHANGELOG.md has a released heading,
+    # the newest of them -- both as tools/release.py reads them.
+    version = manifest["version"]
+    expect(
+        isinstance(version, str) and _release_module().VERSION_RE.fullmatch(version) is not None,
+        f"plugin.json version must be <x.y.z>, got {version!r}",
+    )
+    changelog = NEXT / "CHANGELOG.md"
+    expect(changelog.is_file(), "cannot measure: CHANGELOG.md is missing, so the version has no heading to agree with")
+    newest = newest_released_version(changelog.read_text(encoding="utf-8"))
+    expect(
+        newest is None or version == newest,
+        f"plugin.json version {version} is not the newest released heading of CHANGELOG.md, "
+        f"## {newest}: a release moves both (tools/release.py prepare <x.y.z>)",
+    )
     expect(
         manifest["description"] == MANIFEST_DESCRIPTION,
         "plugin.json description must be the design literal (packaging.md 2.4)",
@@ -861,10 +897,12 @@ def launcher_modes_on_a_live_project() -> None:
         expect(result.returncode == 0 and "VSDD_FACTORY_HOOKS=off" in result.stdout,
                "brief must announce the emergency switch")
 
-        # cli entry: --version through the launcher and through bin/vsdd.
+        # cli entry: --version through the launcher and through bin/vsdd; the
+        # version is the manifest's, never a pin of 1.0.0 (RT-F7).
+        wanted = f"vsdd {read_json(PLUGIN / '.claude-plugin' / 'plugin.json')['version']}"
         result = launch(["cli", "--version"], base)
         expect(result.returncode == 0, f"cli --version must exit 0, got {result.returncode}: {result.stderr!r}")
-        expect(result.stdout.strip() == "vsdd 1.0.0", f"unexpected --version output: {result.stdout!r}")
+        expect(result.stdout.strip() == wanted, f"unexpected --version output: {result.stdout!r}, wanted {wanted!r}")
 
         # ORCH-85: the direct bin/vsdd calls run under the scratch cache
         # environment too, as the launch() calls beside them have — the
@@ -873,7 +911,7 @@ def launcher_modes_on_a_live_project() -> None:
         result = run([str(PLUGIN / "bin" / "vsdd"), "--version"], cwd=str(base),
                      env=launcher_env(base))
         expect(result.returncode == 0, f"bin/vsdd --version must exit 0, got {result.returncode}: {result.stderr!r}")
-        expect(result.stdout.strip() == "vsdd 1.0.0", f"unexpected bin/vsdd output: {result.stdout!r}")
+        expect(result.stdout.strip() == wanted, f"unexpected bin/vsdd output: {result.stdout!r}, wanted {wanted!r}")
 
         result = run([str(PLUGIN / "bin" / "vsdd", )], cwd=str(base),
                      env=launcher_env(base))
@@ -1492,6 +1530,31 @@ def composed_schemas_match_their_sources() -> None:
         )
 
 
+def spec_markdown() -> list[tuple[str, Path]]:
+    """The design's Markdown pages the two spec readers judge (RT-F8), each
+    with its label: every ``*.md`` under ``SPEC_DIR`` while the spec stands;
+    after cutover step X8, when the copies of the design's directories stand
+    under ``tests/design`` (its ``MANIFEST.toml``'s ``dirs``) and the spec is
+    gone, every ``*.md`` under ``tests/design``. Neither, or copies holding
+    no page: cannot measure (``CheckError``), never a silent pass."""
+    if SPEC_DIR.is_dir():
+        pages = sorted(SPEC_DIR.rglob("*.md"))
+        expect(pages, f"cannot measure: the spec at {SPEC_DIR} holds no Markdown page")
+        return [(f"rewrite/spec/{path.relative_to(SPEC_DIR).as_posix()}", path) for path in pages]
+    copies = NEXT / "tests" / "design"
+    manifest = copies / "MANIFEST.toml"
+    dirs = tomllib.loads(manifest.read_text(encoding="utf-8")).get("dirs", []) if manifest.is_file() else []
+    expect(
+        any((copies / str(name)).is_dir() for name in dirs),
+        f"cannot measure: no spec at {SPEC_DIR} and no copy of the design under tests/design "
+        "(cutover step X8 makes the copies before rewrite/ goes: "
+        "uv run --no-sync python -B tests/design/fill.py --write)",
+    )
+    pages = sorted(copies.rglob("*.md"))
+    expect(pages, "cannot measure: the copies of the design under tests/design hold no Markdown page")
+    return [(f"tests/design/{path.relative_to(copies).as_posix()}", path) for path in pages]
+
+
 @check
 def spec_literals_are_the_generated_set() -> None:
     """Every S_* identifier in a spec code block or a workflow body is a literal
@@ -1513,14 +1576,12 @@ def spec_literals_are_the_generated_set() -> None:
 
     offenders: dict[str, set] = {}
 
-    spec_dir = NEXT.parent / "rewrite" / "spec"
-    spec_topics = sorted(spec_dir.rglob("*.md")) if spec_dir.is_dir() else []
-    for path in spec_topics:
+    for label, path in spec_markdown():
         text = path.read_text(encoding="utf-8")
         found = {t for block in fenced_code_blocks(text) for t in token_re.findall(block)}
         unknown = found - generated
         if unknown:
-            offenders.setdefault(str(path), set()).update(unknown)
+            offenders.setdefault(label, set()).update(unknown)
 
     for path in build._workflow_files():
         text = path.read_text()
@@ -1595,10 +1656,8 @@ def checkpoint_calls_match_the_signature() -> None:
     every call is grammar-checked; in prose only a candidate that carries flags is
     one, so a mention of the command is never mistaken for an invocation."""
     sources: list[tuple[str, str, bool]] = []
-    spec_dir = NEXT.parent / "rewrite" / "spec"
-    if spec_dir.is_dir():
-        for path in sorted(spec_dir.rglob("*.md")):
-            sources.append((f"rewrite/spec/{path.relative_to(spec_dir)}", path.read_text(encoding="utf-8"), True))
+    for label, path in spec_markdown():
+        sources.append((label, path.read_text(encoding="utf-8"), True))
     for path in sorted((NEXT / "tests" / "workflows" / "toys").glob("*.js")):
         sources.append((f"next/tests/workflows/toys/{path.name}", path.read_text(), False))
     problems: list[str] = []

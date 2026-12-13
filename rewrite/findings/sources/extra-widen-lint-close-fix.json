@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WR-lint-close-F1-1",
+    "origin": "widening lint-close, fixer round 1",
+    "severity": "minor",
+    "where": "next/tools/release.py (_newest_released, VERSION_RE)",
+    "problem": "tools/check.py's plugin_manifest now reads the version form and the newest released heading of CHANGELOG.md from tools/release.py, loaded by path, so that the check and prepare never disagree (WR-lint-close-8). The newest-heading reader is release.py's private _newest_released: the one home of a reading another tool depends on has no public name, so a rename inside release.py breaks the check with nothing in release.py saying a caller exists.",
+    "proposed_resolution": "release.py gives the reader a public name (for example newest_released(text, version='')) and a line in its docstring naming tools/check.py's plugin_manifest as a caller; check.py's newest_released_version then calls it by that name. lint-close's tests TestVersionReader of next/tests/lint/test_lint_close_done.py stay as they are.",
+    "packages": ["R1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-lint-close-F1-2",
+    "origin": "widening lint-close, fixer round 1",
+    "severity": "minor",
+    "where": "next/tools/release.py (HEADING_RE, _section_re); next/tests/lint/shipped_lint.py (_CHANGELOG_HEADING_RE, L-DOC)",
+    "problem": "Two forms of a changelog heading stand. L-DOC (shipped_lint's _CHANGELOG_HEADING_RE, rewrite/spec/tables/lint-checks.toml [L-DOC]) admits '## <x.y.z>' with an optional ' — <text>' and names any other '## ' line; release.py reads a version heading by its prefix (HEADING_RE, no end anchor) and its own section with a hyphen or an em dash (_section_re, [—-]). Measured: on '## [Unreleased]\\n\\n## 1.0.1 - 2026-12-02\\n\\n## 1.0.0', release.py reads 1.0.1 as the newest released version while L-DOC refuses the heading '## 1.0.1 - 2026-12-02'. The plugin's checks now follow release.py's reading of the newest version (WR-lint-close-8), so the disagreement is held at one place, L-DOC, which names the heading; prepare writes the em-dash form, so nothing shipped meets it.",
+    "proposed_resolution": "One heading form for both: release.py's HEADING_RE and _section_re read L-DOC's form (an em dash only, anchored), or L-DOC imports release.py's pattern; a test holds the two on the hyphen case. Off lint-close's lines: release.py is R1's.",
+    "packages": ["R1"],
+    "on_slice_path": false
+  }
+]

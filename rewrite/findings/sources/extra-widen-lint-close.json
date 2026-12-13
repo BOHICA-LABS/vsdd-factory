@@ -1,0 +1,62 @@
+[
+  {
+    "id": "WB-lint-close-1",
+    "origin": "widening lint-close, builder",
+    "severity": "minor",
+    "where": "next/tests/unit/release_tools_breaks.json (row rt-x3-xfail-marker-off)",
+    "problem": "The row's old text is the strict xfail marker of test_release_tools_x3.py::test_spec_checks_fail_loudly_when_planted. RT-F8 (WB-release-tools-6) takes that marker away by design, so after lint-close's hunk the row cannot apply: the break tool answers 'CANNOT APPLY: the old text stands 0 times'. The test it named now passes outright and fails when the two spec readers skip the copies again.",
+    "proposed_resolution": "release-tools' table drops the row; the guard it stood for is lint-close's row lc-T22-read-put-back of next/tests/lint/lint_close_breaks.json (the read past SPEC_DIR put back), which names the same test. Folded at lint-close's sync by the orchestrating session; lint-close edits no line of that table.",
+    "packages": ["R1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-lint-close-2",
+    "origin": "widening lint-close, builder",
+    "severity": "minor",
+    "where": "next/tests/unit/docs_user_1_breaks.json (row B32-open-clause-restored)",
+    "problem": "The row's old text is lint-close's own clause of [L-DOC].open, 'clause (c) waits for COMPLETE (lint-close)'. D16 empties that cell, so the row cannot apply after lint-close's hunk, and its test (tests/lint/test_docs_user_reference.py::TestTheOpenCell) is guarded by no break of its own table.",
+    "proposed_resolution": "docs-user-1's table re-points the row: old '[L-DOC]\\nhome = \"tests/lint/shipped_lint.py\"\\nopen = \"\"' (unique in checks.toml), new the same with open = \"gen_reference --check once the generator stands\". Folded at lint-close's sync; lint-close's own done::open_cells holds the cell besides.",
+    "packages": ["D2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-lint-close-3",
+    "origin": "widening lint-close, builder",
+    "severity": "minor",
+    "where": "next/tests/unit/test_release_tools_x3.py (module docstring, lines 10 to 13)",
+    "problem": "The module docstring still says the second tree's 'one failing registered checks are the two pins of 1.0.0 -- plugin_manifest and launcher_modes_on_a_live_project (RT-F7, whose hunk is lint-close's)'. After lint-close's RT-F7 hunk no check fails there but what the machine lacks. The launch notes allow lint-close to change the two tests of that file and nothing else (a round in flight, co-final-product-8, holds a hunk in it), so the sentence is left.",
+    "proposed_resolution": "At lint-close's sync above co-final-product-8, the docstring's sentence becomes: 'A second tree holds the run of prepare with the double: no registered check fails there but what the machine owes (_tool_absent); the two pins of 1.0.0 went with RT-F7 (lint-close).'",
+    "packages": ["R1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-lint-close-4",
+    "origin": "widening lint-close, builder",
+    "severity": "minor",
+    "where": "rewrite/plans/widen/wave-6/lint-close.md (sections 2 and 3.3); the launch notes' line (16)",
+    "problem": "The plan's section 2 and the notes name plugin_manifest alone as RT-F7's place in tools/check.py, but RT-F7 (WB-release-tools-5) names two pins of 1.0.0, and T22 (after prepare, no failure) cannot pass while launcher_modes_on_a_live_project asserts `vsdd --version` prints exactly 'vsdd 1.0.0'.",
+    "proposed_resolution": "Built: launcher_modes_on_a_live_project holds both of its --version answers to f'vsdd {the manifest's version}' (three lines in that function, named in the return). The plan's section 2 names both checks.",
+    "packages": ["B6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-lint-close-5",
+    "origin": "widening lint-close, builder",
+    "severity": "minor",
+    "where": "rewrite/plans/widen/wave-6/paths.txt (lint-close's lines)",
+    "problem": "Four files the unit's work needs have no line: co-skills-lint-C1-1, ruled into lint-close's launch notes, is built in next/tests/lint/test_skills_authoring_files.py (_taskfound_rule, TaskWordsFound, two needles of test_checks_are_loud) and next/tests/unit/test_co_skills_lint_round.py (test_taskfound_quote_is_the_tables, one case of _BRANCH_CASES); and WB-prelude-4's 'lint tests that read the tier clause are adjusted there' takes next/tests/lint/test_prelude_build.py::TestSeverityHeading (test_a_reviewer_without_it_counts_by_tier) and next/tests/lint/test_build.py::TestAgentStamping (three tests whose rostered reviewer fixture carried no heading), which pin the clause D12 removes: measured, the pytest line failed those three tests until they were adjusted.",
+    "proposed_resolution": "Add four hunk lines for lint-close: next/tests/lint/test_skills_authoring_files.py, next/tests/unit/test_co_skills_lint_round.py, next/tests/lint/test_prelude_build.py, next/tests/lint/test_build.py, each with its reason; the hunks are named in the unit's return.",
+    "packages": ["B6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-lint-close-6",
+    "origin": "widening lint-close, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/packaging/build-step.md (the row 'The severity table')",
+    "problem": "The row says the severity table is stamped under ## Severity 'of every reviewer file and of every agent file whose hand-written text carries the ## Severity heading'. Since D12 (WB-prelude-4) the build decides by the heading alone: a rostered reviewer without it is stamped by nothing. The sentence stays true of the tree only because every rostered reviewer carries the heading, which the lint now holds.",
+    "proposed_resolution": "The row reads: 'A marked region, under `## Severity`, of every agent file whose hand-written text carries that heading; every rostered reviewer and every owner of a method that returns findings carries it ([[table:methods]] column findings).' B4a's page, off lint-close's lines.",
+    "packages": ["B4a"],
+    "on_slice_path": false
+  }
+]

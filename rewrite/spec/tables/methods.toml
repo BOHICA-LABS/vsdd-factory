@@ -6,6 +6,11 @@
 # universal test 6 checks that the method exists and the agent file lists it.
 # Shared files are listed once, with every owner. There is no wave-plan and
 # no release method; the clerk has none.
+#
+# `findings = true` marks a method whose result returns findings: its data
+# schema has a `findings` property (WB-prelude-4). An agent that owns such a
+# method carries the heading `## Severity`, and the build stamps the severity
+# table and the finding-key rule by that heading alone.
 
 [[method]]
 name = "domain-spec"
@@ -264,6 +269,7 @@ owner = ["technical-writer"]
 [[method]]
 name = "docs-drift"
 owner = ["technical-writer"]
+findings = true
 description = "The maintenance sweep: compares the documentation with the code and returns findings and which are mechanically fixable."
 
 [[method]]
@@ -298,43 +304,53 @@ description = "The `implement` step of a chore story that sets up the product's 
 [[method]]
 name = "review-specs"
 owner = ["adversary"]
+findings = true
 
 [[method]]
 name = "review-stories"
 owner = ["adversary"]
+findings = true
 
 [[method]]
 name = "review-story-diff"
 owner = ["adversary"]
+findings = true
 
 [[method]]
 name = "review-wave"
 owner = ["adversary"]
+findings = true
 
 [[method]]
 name = "review-system"
 owner = ["adversary"]
+findings = true
 
 [[method]]
 name = "review-extraction"
 owner = ["adversary"]
+findings = true
 
 [[method]]
 name = "review-scenarios"
 owner = ["scenario-reviewer"]
+findings = true
 
 [[method]]
 name = "review-diff"
 owner = ["code-reviewer"]
+findings = true
 
 [[method]]
 name = "pattern-sweep"
 owner = ["code-reviewer"]
+findings = true
 description = "The maintenance sweep: reads the code against `conventions.md` for inconsistent patterns; it needs no diff."
 
 [[method]]
 name = "security-review"
 owner = ["security-reviewer"]
+findings = true
 description = "A diff, a system, or the triage of scanner and audit output."
 
 [[method]]
@@ -345,6 +361,7 @@ description = "Also the re-run half of the scenario-freshness sweep."
 [[method]]
 name = "ui-review"
 owner = ["ui-reviewer"]
+findings = true
 description = "Lenses: accessibility, visual, responsive, heuristics, completeness, design drift."
 
 # The pipeline design names of BLUEPRINT.md#4.4, and the roster agent and

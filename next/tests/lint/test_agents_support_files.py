@@ -2,11 +2,11 @@
 the shipped methods they extend (wave-2 plan rewrite/plans/widen/wave-2/
 agents-support.md sections 3, 5.4 and 7).
 
-Held here, because ``AF``'s per-method tables (``METHOD_GATE``, ``METHOD_DATA``,
-``BUILDER_METHODS``, ``COMMITTING_METHODS``) carry no rows for the six until
-``lint-close`` takes them (RESOLUTIONS-agents.md SA-h, the plan's 3.5): the
-shared name ``L.SUPPORT_METHODS`` below holds, per method, its agent, closing
-gate, data schema and whether it commits.
+``AF``'s per-method tables (``METHOD_GATE``, ``METHOD_DATA``,
+``BUILDER_METHODS``, ``COMMITTING_METHODS``) hold the six's rows since
+``lint-close`` took them (RESOLUTIONS-agents.md SA-h, the plan's 3.5; D11):
+the shared name ``L.SUPPORT_METHODS`` below is a view of them, per method its
+agent, closing gate, data schema and whether it commits.
 
 - the five building methods carry the frame sentences of ``AF`` (M2, M1, the
   blocked sentence, the re-run bullet, the M4 stop) and commit with ``gate
@@ -65,16 +65,18 @@ def _load_module(name: str, path: Path):
 #: The frame's sentences and tables, loaded by path (plan section 4).
 AF = _load_module("test_agent_files_support", NEXT / "tests" / "lint" / "test_agent_files.py")
 
+#: The six methods this unit ships (plan 1.1).
+SUPPORT_NAMES = ("ci", "toolchain", "observability", "claude-md", "release-notes", "docs-drift")
 #: 3.5: per support method its agent, closing gate, data schema and whether it
-#: commits. This unit's rows of the tables ``AF`` lacks; ``lint-close`` takes
-#: them from here.
+#: commits -- a view of ``AF``'s tables, which hold the rows (D11).
 SUPPORT_METHODS: dict[str, dict] = {
-    "ci": {"agent": "devops", "gate": "green", "data": "implement-data", "commits": True},
-    "toolchain": {"agent": "devops", "gate": "green", "data": "implement-data", "commits": True},
-    "observability": {"agent": "devops", "gate": "green", "data": "implement-data", "commits": True},
-    "claude-md": {"agent": "technical-writer", "gate": "green", "data": "implement-data", "commits": True},
-    "release-notes": {"agent": "technical-writer", "gate": "green", "data": "implement-data", "commits": True},
-    "docs-drift": {"agent": "technical-writer", "gate": None, "data": "sweep-data", "commits": False},
+    name: {
+        "agent": AF.METHOD_OWNERS[name][0],
+        "gate": AF.METHOD_GATE[name],
+        "data": AF.METHOD_DATA[name][0],
+        "commits": name in AF.COMMITTING_METHODS,
+    }
+    for name in SUPPORT_NAMES
 }
 #: The nine methods of package A5 the unit's files and lints are about (plan 1.1/1.2).
 THE_NINE = ("ci", "toolchain", "observability", "docs-drift", "claude-md", "release-notes",

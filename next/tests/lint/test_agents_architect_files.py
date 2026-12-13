@@ -100,17 +100,7 @@ LABELS: dict[str, tuple[str, ...]] = {
     "decompose": (),
     "story": ("Oversized:", "Untraced:"),
 }
-#: The data schemas of plan L6/X1: each shipped schema's ``required`` names
-#: must sit in the method's ``## Result`` in backticks.
-DATA_SCHEMAS: dict[str, tuple[str, ...]] = {
-    "delta-analysis": ("delta-data",),
-    "decompose": ("outline-data",),
-    "story": ("story-draft-data",),
-}
-for _name in WRITERS + ("decompose", "story"):
-    #: Extend, never replace (WR-agents-architect-C1-1): decompose keeps
-    #: ``outline-data`` and story keeps ``story-draft-data`` beside it.
-    DATA_SCHEMAS[_name] = DATA_SCHEMAS.get(_name, ()) + ("fix-data",)
+
 #: The citation table of plan 3.3, a typed view: (method, the cited pattern,
 #: the kind id). Places come from the registry, never from here.
 CITATIONS: tuple[tuple[str, str, str], ...] = (
@@ -233,6 +223,14 @@ def _load(name: str, relative: str):
 AF = _load("af_agents_architect", "tests/lint/test_agent_files.py")
 PT_MOD = _load("pt_agents_architect", "tests/lint/test_agents_product_files.py")
 PT = PT_MOD.PLANNER_TEXT
+
+#: The data schemas of plan L6/X1: each shipped schema's ``required`` names
+#: must sit in the method's ``## Result`` in backticks. A view of
+#: ``AF.METHOD_DATA``, which holds the rows (D11): fix-data extends, never
+#: replaces, a writer's own schema (WR-agents-architect-C1-1).
+DATA_SCHEMAS: dict[str, tuple[str, ...]] = {
+    _name: tuple(AF.METHOD_DATA[_name]) for _name in ("delta-analysis", "decompose", "story") + WRITERS
+}
 
 sys.path.insert(0, str(PLUGIN / "py"))
 
@@ -638,7 +636,7 @@ class TestStoryWriterFrame(unittest.TestCase):
         for name in AGENTS:
             text = _read(f"agents/{name}.md")
             sets = AF.AGENT_TOOL_SETS[name]
-            self.assertEqual(set(AF._frontmatter_tools(text)), AF._tools_expected(sets), name)
+            self.assertEqual(set(AF._frontmatter_tools(text)), set(AF.tools_expected(sets)), name)
         walls = tomllib.loads(
             (PLUGIN / "py" / "vsdd" / "policy" / "walls.toml").read_text(encoding="utf-8"))
         row = walls["vsdd-factory:story-writer"]
@@ -652,7 +650,7 @@ class TestStoryWriterFrame(unittest.TestCase):
             "tools: \"Read, Grep, Glob, Write, Edit, Bash, Agent, StructuredOutput\"",
             "tools: \"Read, Grep, Glob, Write, Edit, Bash, Agent, StructuredOutput, WebSearch\"")
         parsed = AF._frontmatter_tools(broken)
-        self.assertNotEqual(set(parsed), AF._tools_expected(AF.AGENT_TOOL_SETS["story-writer"]))
+        self.assertNotEqual(set(parsed), set(AF.tools_expected(AF.AGENT_TOOL_SETS["story-writer"])))
 
 
 class TestArchitectGrowsAndKeeps(unittest.TestCase):
