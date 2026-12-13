@@ -1,0 +1,42 @@
+[
+ {
+  "id": "WB-lint-close-3",
+  "unit": "after-1.0"
+ },
+ {
+  "id": "WB-lint-close-6",
+  "unit": "spec-round"
+ },
+ {
+  "id": "WR-lint-close-F1-1",
+  "unit": "after-1.0"
+ },
+ {
+  "id": "WR-lint-close-F1-2",
+  "unit": "after-1.0"
+ },
+ {
+  "id": "WR-lint-close-F2-1",
+  "unit": "after-1.0"
+ },
+ {
+  "id": "WR-lint-close-C2-1",
+  "unit": "close-out"
+ },
+ {
+  "id": "WR-lint-close-C2-2",
+  "unit": "after-1.0"
+ },
+ {
+  "id": "WB-ci-2",
+  "unit": "close-out"
+ },
+ {
+  "id": "widen-skills-authoring-r4-C1-2",
+  "unit": "close-out"
+ },
+ {
+  "id": "widen-skills-authoring-r5-C1-2",
+  "unit": "close-out"
+ }
+]
