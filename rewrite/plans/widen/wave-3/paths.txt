@@ -11819,3 +11819,5 @@ co-final-product-527  hunk next/tests/unit/test_junit.py
 co-final-product-512  own  rewrite/findings/sources/extra-co-final-product-512*.json
 
 co-final-product-521  own  rewrite/findings/sources/extra-co-final-product-521*.json
+
+co-final-product-510  own  rewrite/findings/sources/extra-co-final-product-510*.json
