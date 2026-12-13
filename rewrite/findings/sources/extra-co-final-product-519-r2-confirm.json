@@ -1,0 +1,52 @@
+[
+  {
+    "id": "co-final-product-519-r2-C1-1",
+    "origin": "co-final-product-519-r2, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (::whole_directory_targets); next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py (::_walked_state, ::_planted_class); next/tests/unit/test_co_final_product_519_round.py",
+    "problem": "This fix added conditions that no test guards. In an export of the mark I broke each one once by hand, and each time the round's 16 tests all stayed green. The conditions: (1) the xargs reading of whole_directory_targets (`for rest in ()`); (2) the inner-segment reading, which covers a subshell, a substitution and a shell's command string (`for inner in ()`); (3) the busybox reading (`_busybox_call` skipped); these three are the reader's own readings that (W4) names. (4) The git rm -r arm, from (P1)(ii) (`elif False`). (5) rm's recursive-option condition (dropped, so every rm operand counts as a whole directory). (6) The mv -t sources (skipped). (7) The edge of the bound in ::_walked_state (`>=` turned to `>`): no test lays a directory of exactly bound+1 files. (8) The fault answer of the anchor's class-table read in ::_planted_class, turned back to the pass (`return None`). These are paths of a refusal with no test that fails for them. The fix caused this.",
+    "proposed_resolution": "Add tests to next/tests/unit/test_co_final_product_519_round.py, using only forms the landed tests already hold. `git rm -r src` (tests/hooks/cases/bash-destructive.toml) for the implementer in world (I) must be refused class_not_granted. `(git rm -r \"build dir\")` (tests/hooks/test_fix_shell_interior_quoting.py) covers the inner-segment reading. The `mv -t` forms of tests/hooks/fix_shell_variable_targets_rows.json cover the -t sources. Where no landed form names a directory behind xargs or busybox, the record names that reading unmeasured. Add a bound-edge test that lays the bound small through rule._DIRECTORY_BOUND and a directory of exactly N and of N+1 files. Add a test that breaks ctx._class_table and reads the block. Add one row to next/tests/unit/co_final_product_519_breaks.json for each, each measured red by an assertion.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-519-r2-C1-2",
+    "origin": "co-final-product-519-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_519_round.py:323",
+    "problem": "Default ruff (uv run --no-sync ruff check --no-cache) reports F401 in the round's own test file, which is new in this unit: `from vsdd.rules import write_scopes as rule` in ::test_the_planted_anchor_faults_fail_closed is never used. The fix added it; the same file at `since` passes ruff.",
+    "proposed_resolution": "Remove the unused import from ::test_the_planted_anchor_faults_fail_closed, then run ruff check --no-cache over the file again; it should pass.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-519-r2-C1-3",
+    "origin": "co-final-product-519-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (::whole_directory_targets docstring); rewrite/findings/outcomes/co-final-product-519-r2.json",
+    "problem": "The docstring of whole_directory_targets says its words are 'resolved as the write targets are - ... a run-time expansion or a glob left out'. That is untrue in both directions, as the code reads. First, a glob word is expanded by ::_add, not left out. Second, the write targets themselves (::_targets) are also read through the names the command assigns (::_readings over the threaded seg.names) and, for an unplaced segment, at its candidate placements (::_placements). whole_directory_targets reads neither: it calls `_expand(arg, {})` and takes `where = segment.where or ''`. So a mover or remover whose directory word is a name the command assigned, or that stands in an unplaced segment, is never asked by the clause, and the pass's record does not name this as a limit. This was read from the code alone; no form was handed to the reader.",
+    "proposed_resolution": "Correct the docstring to say what the function reads: globs expanded; the names the command assigns and an unplaced segment's candidate placements not read. Name the limit in the pass's record and in its rider form. Reading names and placements as ::_targets does would be a widening of the clause, and it needs the director's word first.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-519-r2-C1-4",
+    "origin": "co-final-product-519-r2, confirmation",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/co-final-product-519-r2.json",
+    "problem": "The pass's record lacks parts that (P9) orders. It does not say what of the first pass's record (co-final-product-519.json, both entries 'fixed') no longer holds. It has no table of twins, named and counted (here: none of the recorded commands and none of the landed tests' lines). It does not name every test and row with what was red on the base, on `since` and on the mark. It does not call the copy-over cell unmeasured. It does not name the limits of r2-C1-3. One figure is also unclear: 'the ten over nb' against 58-50=8. Measured: 10 cells differ from the hand laying. 8 of them are new refusals of the 500-file cost cells under the bound of 256. The other 2 are the 601-file cells, whose code moved from the hand laying's switch code to class_not_granted.",
+    "proposed_resolution": "Write a new record. Earlier records are never edited, and this pass has no second fixer, so the report taker or the orchestrating session's levelling mark writes it. It holds the (P9) parts above and states the 58/45/13/0 figures with the 8 extra cells named as the effect of (W6)'s 256.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-519-r2-C1-5",
+    "origin": "co-final-product-519-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py (::_directory_refusal, ::_walked_state)",
+    "problem": "The walk and the over-bound block have no region gate. For a walled row, a whole-directory target that stands outside the project, or in the tmp region, and holds more than 256 files is refused whole, even though every walked file would pass the ordered checks (D4; the tmp region). By the code: ::_directory_refusal checks only ctx.project, ::_behind_no_wall, os.path.isdir and ::_whole_directory_taken before `if over: return _over_bound_block(abspath)`. An example is a literal `rm -rf /tmp/<build folder>` of more than 256 files by the implementer. No kept cell or recorded command meets this case, because those directories do not stand in the played worlds, and neither the record nor the owner's entry names it. This was read from the code alone; no new form was handed to the hook.",
+    "proposed_resolution": "The director decides between two ways, then the record and the rider form say which. Either name it in the owner's entry and on the risks page as a limit of the ruled block, or gate ::_directory_refusal and ::_walked_state to targets whose form is of the project region. A gate moves no cell against the base, but it moves cells from refused to allowed against the mark. If gated, add a test and a break row.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  }
+]

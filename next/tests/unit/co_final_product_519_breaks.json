@@ -1,0 +1,307 @@
+[
+  {
+    "id": "P1",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "            pending = pending or _directory_refusal(\n                ctx, abspath, grants, segment\n            )",
+    "new": "            pass",
+    "tests": [
+      "tests/unit/test_co_final_product_519_round.py::test_a_whole_directory_moved_by_the_shell_is_refused",
+      "tests/unit/test_co_final_product_519_round.py::test_removal_and_git_mv_of_a_whole_directory_are_refused",
+      "tests/unit/test_co_final_product_519_round.py::test_the_main_sessions_move_of_a_directory_is_not_refused",
+      "tests/unit/test_co_final_product_519_round.py::test_the_implementers_whole_directory_moves_are_refused",
+      "tests/unit/test_co_final_product_519_round.py::test_the_clause_through_the_registry_under_both_globs",
+      "tests/unit/test_co_final_product_519_round.py::test_the_implementers_clause_refusals_through_the_registry"
+    ],
+    "why": "The directory clause (ORCH-591) is dropped from the shell branch: the move, the removal and git mv of a whole directory of the base's files pass again, so the directory tests fail."
+  },
+  {
+    "id": "P2",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "    if ctx.project is None or _behind_no_wall(grants):\n        return None\n    if not os.path.isdir(abspath):",
+    "new": "    if ctx.project is None:\n        return None\n    if not os.path.isdir(abspath):",
+    "tests": [
+      "tests/unit/test_co_final_product_519_round.py::test_the_main_sessions_move_of_a_directory_is_not_refused"
+    ],
+    "why": "The clause's walled-row gate is lifted: the directory contents question reaches the main session, whose move of the same directory is then refused, so the behind-no-wall test fails."
+  },
+  {
+    "id": "P3",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "                planted = _planted_class(ctx, form)",
+    "new": "                planted = None",
+    "tests": [
+      "tests/unit/test_co_final_product_519_round.py::test_a_shell_write_behind_a_planted_pointer_is_refused",
+      "tests/unit/test_co_final_product_519_round.py::test_a_shell_write_behind_a_planted_empty_folder_is_refused",
+      "tests/unit/test_co_final_product_519_round.py::test_the_implementers_walled_class_behind_a_plant_is_refused"
+    ],
+    "why": "The planted anchor (fix-create-own-file-C1-7) is silenced: a shell write behind a planted .git entry reads unclassified and passes again, so the plant tests fail."
+  },
+  {
+    "id": "P4",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "_DIRECTORY_BOUND = 256",
+    "new": "_DIRECTORY_BOUND = 0",
+    "tests": [
+      "tests/unit/test_co_final_product_519_round.py::test_a_whole_directory_moved_by_the_shell_is_refused",
+      "tests/unit/test_co_final_product_519_round.py::test_removal_and_git_mv_of_a_whole_directory_are_refused"
+    ],
+    "why": "The clause's walk bound is narrowed to nothing: every directory stands over the bound and the clause refuses whole, so the directory tests fail with the over-bound code."
+  },
+  {
+    "id": "P5",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+    "old": "        walk(seg)\n        return tuple(_clean(found))",
+    "new": "        walk(seg)\n        found.extend(write_targets(seg))\n        return tuple(_clean(found))",
+    "tests": [
+      "tests/unit/test_co_final_product_519_round.py::test_the_forms_beyond_the_cure_answer_as_the_base",
+      "tests/unit/test_co_final_product_519_round.py::test_the_devops_checkout_of_everything_answers_as_the_base"
+    ],
+    "why": "The narrowing is dropped: every target the reader names is answered as a whole-directory one and judged by every file again, so a find with an expression, a restore and touch of a directory are newly refused and the beyond-the-cure test fails."
+  },
+  {
+    "id": "P6",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "        candidates.extend(_walked_targets(ctx))",
+    "new": "        pass",
+    "tests": [
+      "tests/unit/test_co_final_product_519_round.py::test_a_story_made_directory_answers_as_its_files",
+      "tests/unit/test_co_final_product_519_round.py::test_the_directory_over_the_bound_is_refused_whole"
+    ],
+    "why": "The walked files no longer ride the call's one batch: each is asked outside it and fails closed, so a create-only row's move of a directory of its own story-made files is refused and the story-made-directory test fails."
+  },
+  {
+    "id": "P7",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "    held, over = _walked(ctx, abspath)\n    if over:\n        return _over_bound_block(abspath)",
+    "new": "    held, over = _walked(ctx, abspath)\n    if over:\n        return None",
+    "tests": [
+      "tests/unit/test_co_final_product_519_round.py::test_the_directory_over_the_bound_is_refused_whole"
+    ],
+    "why": "The bound's answer is turned back to the measure's pass: a directory over the bound is walked no more and the call passes, so the over-bound test fails."
+  },
+  {
+    "id": "P8",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "                for name in names:\n                    if len(held) >= _DIRECTORY_BOUND:\n                        over = True\n                        break\n                    held.append(os.path.join(base, name))\n                if over:\n                    break",
+    "new": "                for name in names:\n                    held.append(os.path.join(base, name))\n                if over:\n                    break",
+    "tests": [
+      "tests/unit/test_co_final_product_519_round.py::test_the_directory_over_the_bound_is_refused_whole"
+    ],
+    "why": "The bound is taken away: the walk detects no directory over it, the over-bound answer never stands and the over-bound test fails."
+  },
+  {
+    "id": "P9",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "        if not _behind_no_wall(grants):\n            try:\n                planted = _planted_class(ctx, form)",
+    "new": "        if _behind_no_wall(grants):\n            try:\n                planted = _planted_class(ctx, form)",
+    "tests": [
+      "tests/unit/test_co_final_product_519_round.py::test_a_shell_write_behind_a_planted_pointer_is_refused",
+      "tests/unit/test_co_final_product_519_round.py::test_a_shell_write_behind_a_planted_empty_folder_is_refused",
+      "tests/unit/test_co_final_product_519_round.py::test_the_implementers_walled_class_behind_a_plant_is_refused"
+    ],
+    "why": "The anchor's walled-row gate is inverted: the anchor is asked of the callers behind no wall and never of a walled row, so the shell write behind a plant passes again and the plant tests fail."
+  },
+  {
+    "id": "P10",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "    story = ctx.story_at(str(form.path.parent))\n    if story:\n        story_worktree = _story_worktree(ctx, story)\n        if story_worktree is not None:\n            governing = Path(os.path.abspath(str(story_worktree)))",
+    "new": "    story = ctx.story_at(str(form.path.parent))\n    if story:\n        story_worktree = None\n        if story_worktree is not None:\n            governing = Path(os.path.abspath(str(story_worktree)))",
+    "tests": [
+      "tests/unit/test_co_final_product_519_round.py::test_a_shell_write_behind_a_planted_pointer_is_refused",
+      "tests/unit/test_co_final_product_519_round.py::test_the_implementers_walled_class_behind_a_plant_is_refused"
+    ],
+    "why": "The anchor's governing root is read without the story worktree the product recorded: the class of the planted path is matched against the project root and reads unclassified, so the plant tests fail."
+  },
+  {
+    "id": "P11",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "    try:\n        name = class_against_root(\n            form.path, governing, data=data, classes=classes\n        )\n    except Exception as fault:\n        raise _AnchorFault(str(fault)) from fault",
+    "new": "    try:\n        name = class_against_root(\n            form.path, governing, data=data, classes=classes\n        )\n    except Exception:\n        return None",
+    "tests": [
+      "tests/unit/test_co_final_product_519_round.py::test_the_planted_anchor_faults_fail_closed"
+    ],
+    "why": "A fault of the anchor's re-read is turned back to the pass: the faulty reading answers no plant's block and the fail-closed test fails."
+  },
+  {
+    "id": "P12",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "        except Exception as fault:\n            raise _AnchorFault(str(fault)) from fault\n    from ..project import class_against_root, holding_worktree_root",
+    "new": "        except Exception:\n            return None\n    from ..project import class_against_root, holding_worktree_root",
+    "tests": [
+      "tests/unit/test_co_final_product_519_round.py::test_the_hubs_member_tree_governs"
+    ],
+    "why": "The layout question's fault is turned back to the pass: the computed cell's broken hub question answers None instead of the block, and the computed-cell test fails."
+  },
+  {
+    "id": "R1",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "_RULED_REMEDY_CODES = (\"create_only\", \"class_not_granted\")",
+    "new": "_RULED_REMEDY_CODES = ()",
+    "tests": [
+      "tests/unit/test_co_final_product_519_round.py::test_the_refusal_inside_the_bound_names_the_ways_that_work"
+    ],
+    "why": "The ruled remedy of the in-bound block is turned back to the walked file's own: the refusal then prints 'Instead: Write a new file.' again, so the remedy test's assertions fail."
+  },
+  {
+    "id": "C1",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+    "old": "            if args and program == \"xargs\":",
+    "new": "            if False:",
+    "tests": [
+      "tests/unit/test_co_final_product_519_round.py::test_the_xargs_reading_of_the_reader"
+    ],
+    "why": "The xargs reading is dropped: the reader answers nothing for the built call behind xargs, so the function test fails."
+  },
+  {
+    "id": "C2",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+    "old": "            for inner in segment.inner or ():\n                walk(inner)",
+    "new": "            for inner in ():\n                walk(inner)",
+    "tests": [
+      "tests/unit/test_co_final_product_519_round.py::test_the_inner_reading_at_the_cell"
+    ],
+    "why": "The inner reading is dropped: the subshell forms and the sh -c form answer no whole-directory target, so the cell test fails."
+  },
+  {
+    "id": "C3",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+    "old": "    if os.path.basename(program or \"\") == \"busybox\" and args:",
+    "new": "    if False:",
+    "tests": [
+      "tests/unit/test_co_final_product_519_round.py::test_the_busybox_reading_of_the_reader"
+    ],
+    "why": "The busybox reading is dropped: the reader answers nothing for the built call through busybox, so the function test fails."
+  },
+  {
+    "id": "C4",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+    "old": "                elif call.verb == \"rm\" and (\n                    \"r\" in gshorts or \"--recursive\" in tail\n                ):",
+    "new": "                elif call.verb == \"rm\" and False:",
+    "tests": [
+      "tests/unit/test_co_final_product_519_round.py::test_the_git_rm_arm_at_the_cell"
+    ],
+    "why": "The git rm -r arm is dropped: git rm -r src answers no whole-directory target and the cell passes, so the cell test fails."
+  },
+  {
+    "id": "C5",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+    "old": "            elif program == \"rm\" and (\n                \"r\" in shorts or \"R\" in shorts or \"--recursive\" in longs\n            ):",
+    "new": "            elif program == \"rm\":",
+    "tests": [
+      "tests/unit/test_co_final_product_519_round.py::test_rm_without_the_recursive_option_names_no_directory"
+    ],
+    "why": "rm's recursive-option condition is dropped: the plain remover of a file answers the file as a whole-directory target, so the function test fails."
+  },
+  {
+    "id": "C6",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+    "old": "            to_dir, trimmed = _target_dir_reading(\"mv\", args)",
+    "new": "            to_dir, trimmed = None, args",
+    "tests": [
+      "tests/unit/test_co_final_product_519_round.py::test_the_mv_dash_t_sources_at_the_function"
+    ],
+    "why": "The mv -t reading is dropped: the directory behind -t is answered as a source and the last operand is not, so the function test fails."
+  },
+  {
+    "id": "C7",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "                    if len(held) >= _DIRECTORY_BOUND:",
+    "new": "                    if len(held) > _DIRECTORY_BOUND:",
+    "tests": [
+      "tests/unit/test_co_final_product_519_round.py::test_the_edge_of_the_bound"
+    ],
+    "why": "The bound's edge is moved: a directory of exactly bound+1 files walks as its files and answers allowed, so the edge test fails."
+  },
+  {
+    "id": "C8",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "    try:\n        classes = ctx._class_table()\n    except Exception as fault:\n        raise _AnchorFault(str(fault)) from fault",
+    "new": "    classes = ctx._class_table()",
+    "tests": [
+      "tests/unit/test_co_final_product_519_round.py::test_the_anchor_answers_the_class_table_fault_at_the_cell"
+    ],
+    "why": "The class-table fault no longer fails closed: the faulted table's error escapes the anchor, so the cell test's class_not_granted assertion fails."
+  },
+  {
+    "id": "C9",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+    "old": "            elif program in (\"cp\", \"rsync\", \"install\"):",
+    "new": "            elif False:",
+    "tests": [
+      "tests/unit/test_co_final_product_519_round.py::test_the_copy_over_arm_computed"
+    ],
+    "why": "The copy-over arm is dropped: the reader answers no whole-directory target for a copy over a standing destination, so the computed test fails."
+  },
+  {
+    "id": "G1",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "    root = Path(os.path.realpath(str(ctx.project.root)))",
+    "new": "    return True\n    root = Path(os.path.realpath(str(ctx.project.root)))",
+    "tests": [
+      "tests/unit/test_co_final_product_519_round.py::test_a_scratch_directory_beside_the_project_answers_as_the_base"
+    ],
+    "why": "The gate is dropped wholesale: the gate function answers of the project for every directory, the clause walks and refuses outside the project as on since, so the scratch-folder test's allowed assertions fail."
+  },
+  {
+    "id": "G2",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "    place = Path(os.path.realpath(abspath))",
+    "new": "    place = Path(os.path.abspath(abspath))",
+    "tests": [
+      "tests/unit/test_co_final_product_519_round.py::test_a_call_made_through_a_link_into_the_project_is_asked",
+      "tests/unit/test_co_final_product_519_round.py::test_a_directory_named_behind_a_link_is_asked",
+      "tests/unit/test_co_final_product_519_round.py::test_the_gate_reads_where_the_word_resolves"
+    ],
+    "why": "The gate reads the word as typed instead of where it resolves: a directory of the project behind a link outside it reads outside, so the link tests' refusals fail."
+  },
+  {
+    "id": "G3",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "        if _within(home, place):\n            return True",
+    "new": "        if False:\n            return True",
+    "tests": [
+      "tests/unit/test_co_final_product_519_round.py::test_a_folder_that_holds_the_project_root_counts_as_of_it"
+    ],
+    "why": "The second half of the gate is dropped: a folder that holds the project's root is no longer of the project, the clause is silent and the test's refusal assertion fails."
+  },
+  {
+    "id": "R2",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "    if block.code in _RULED_REMEDY_CODES:",
+    "new": "    if True:",
+    "tests": [
+      "tests/unit/test_co_final_product_519_round.py::test_a_folder_that_holds_the_project_root_counts_as_of_it"
+    ],
+    "why": "Every code of a walked file takes the ruled remedy (the head's word (W4) turned back): the story_only block of a folder that holds the project's root then names the ways for create_only and class_not_granted and loses its own remedy, so the holds-the-root test's assertions on the walked file's own words fail."
+  },
+  {
+    "id": "G4",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "    place = Path(os.path.realpath(abspath))",
+    "new": "    place = Path(abspath)",
+    "tests": [
+      "tests/unit/test_co_final_product_519_round.py::test_the_gate_reads_where_the_word_resolves"
+    ],
+    "why": "The gate is handed the word unnormalised (the director's term (34)): a detour that passes through a folder outside the project by .. and comes into it reads outside, so the gate-function test's detour assertion fails."
+  },
+  {
+    "id": "G5",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "old": "            if not _directory_of_project(ctx, abspath):\n                continue",
+    "new": "            pass",
+    "tests": [
+      "tests/unit/test_co_final_product_519_round.py::test_the_walk_takes_no_directory_outside_the_gate"
+    ],
+    "why": "The gate's seat in the walk's state is dropped: a directory outside the project that the call takes whole is walked and its files ride the call's batch, so the walk-state test's assertion that the scratch folder has no entry fails."
+  },
+  {
+    "id": "N1",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/policy.py",
+    "old": "        return PolicyRow(\"other\", _as_table(walls, \"other\"), bool(_as_table(walls, \"other\").get(\"spike\")))",
+    "new": "        return PolicyRow(\"other\", {}, False)",
+    "tests": [
+      "tests/unit/test_co_final_product_519_round.py::test_a_caller_of_no_page_meets_no_clause"
+    ],
+    "why": "The answer for a caller of no page loses its row: an agent type with no page of its own holds no grant at all. (the break the unit's look played, U/.check/co-final-product-519-look/second-reading/tools/own_breaks.json, X1): the caller of no page then holds no grant, so the no-page control's allowed assertions fail."
+  }
+]

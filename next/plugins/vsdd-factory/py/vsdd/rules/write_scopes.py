@@ -3,16 +3,41 @@
 Every path a file tool or a readable ``Bash`` write would change is held to
 the checks of rules/write-scopes.md against the caller's wall row — the
 seven ordered checks of the page, then the git-directory clause (check 8,
-ORCH-1471) consulted last. One
-module, ``check`` and nothing else; the state modules import inside
-``check`` (decision D1), so the runner's import stays cheap.
+ORCH-1471) consulted last. Two clauses answer for a walled row only — a row
+no full grant of the project class covers (``_behind_no_wall``); the main
+session and a caller of no page are never asked, and no cell of their own
+moves. The directory clause (ORCH-591, ``_directory_refusal``): where the
+call's effect is a whole directory — the source of ``mv`` and ``git mv``,
+the operand of ``rm -r`` and ``git rm -r``, a copy-over destination that
+stands (``hooks.writes.whole_directory_targets``) — a standing directory
+target is judged by the files it holds, each walked file answering exactly
+as it answers when it is the call's own target, its base question riding
+the call's one batch (``_listing_paths``), and the whole answer stands only
+for a directory of the project — the gate (``_directory_of_project``) reads
+where the directory resolves to, and a folder that holds the project's root
+or a recorded worktree; outside the gate the answer is the base's; the walk
+is bounded
+(``_DIRECTORY_BOUND``, 256 files) and over the bound the call is refused
+whole, under the code ``class_not_granted``, its sentence naming the
+directory, the bound and the ways that work (``_over_bound_block``). The
+planted anchor (fix-create-own-file-C1-7, ``_planted_class``): an
+unclassified shell target of a walled row, where a ``.git`` entry stands
+between the target and the governing worktree the product recorded, is
+re-read against that root, and the ordered checks answer for the class they
+name there; a fault of the anchor's own readings fails closed — the block,
+never the pass (``_AnchorFault``). One module, ``check`` and nothing else;
+the state modules import inside ``check`` (decision D1), so the runner's
+import stays cheap.
 
 By decision ORCH-8's shape (5.4 of the plan) a shell write is judged only
 where its target is read by :mod:`vsdd.hooks.writes`: in the state
 directory, in a class no tool may write, or in a product class the caller's
 row does not grant. A shell write to a path no class matches is not
-blocked, except into a git directory (the git-directory clause, check 8,
-ORCH-1471), and nothing else measures it — read a story's diff for files
+blocked for the main session and for a caller behind no wall — except into
+a git directory (the git-directory clause, check 8, ORCH-1471); a walled
+row's unclassified target is re-read by the planted anchor, and a standing
+directory the call takes whole is judged by the files it holds. Nothing
+else measures an unclassified target — read a story's diff for files
 outside ``[paths]``. Outside the project the callers other than ``main``
 pass unwalled (D4); the main session's shell form passes only into a
 ``/dev`` device or into Claude Code's own memory and plan directories —
@@ -106,6 +131,16 @@ def check(ctx, cfg):
                 block = _one_form(ctx, form, grants, bash=True, target=abspath)
                 if block is not None:
                     return block
+            # The directory clause (ORCH-591, narrowed): for a walled row, a
+            # standing directory target whose call takes the directory whole
+            # — the source of a move, a recursive removal, a copy-over
+            # destination that stands — is judged by the files it holds,
+            # each walked file answering as it answers when it is the call's
+            # own target, its base question riding the call's one batch; the
+            # walk is bounded, and over the bound the call is refused whole.
+            pending = pending or _directory_refusal(
+                ctx, abspath, grants, segment
+            )
             # The unread-link clause (ORCH-1792, the ruling (F-3) widened):
             # a write behind a link maker one of whose words the reader
             # cannot read whole, read beside the clause of the git
@@ -491,8 +526,12 @@ def _check_bash_unclassified(ctx, form, grants, bash, target):
     # unclassified Bash target whose every form lies outside
     # own_roots(where, root, project) and outside the tmp region, decided
     # once per target (finding widen-spike-bounds-r3-C1-1), with the Write
-    # tool's remedy text; the pass stands for every other row, and no
-    # ordinary command of any other caller changes its verdict.
+    # tool's remedy text. For every other row the pass stands but for the
+    # two clauses of the walled rows: the planted anchor below (a walled
+    # row's unclassified target is re-read against the governing worktree
+    # the product recorded, its faults failing closed), and the directory
+    # clause of check(); the main session and a caller of no page are
+    # behind no wall, and no ordinary command of either changes its verdict.
     if bash and "unclassified" in form.classes:
         if any(grant.cls == "own-worktree" for grant in grants) and not _own_reach(
             ctx, target
@@ -504,6 +543,30 @@ def _check_bash_unclassified(ctx, form, grants, bash, target):
                 row=ctx.row.name,
                 fix=_route(form),
             )
+        # The planted anchor (fix-create-own-file-C1-7): for a walled row,
+        # where an entry named .git stands between the target and the
+        # governing worktree the product recorded, the class is read again
+        # against that root, and the ordered checks answer for the class
+        # they name there — a class the row may not write refuses, a class
+        # the row's grants cover leaves the pass as it was. A fault of the
+        # anchor's own readings fails closed: it answers as a plant answers,
+        # the block, never the pass.
+        if not _behind_no_wall(grants):
+            try:
+                planted = _planted_class(ctx, form)
+            except _AnchorFault:
+                return _block(
+                    "class_not_granted",
+                    p=str(form.path),
+                    cls=form.classes[0],
+                    row=ctx.row.name,
+                    fix=_route(form),
+                )
+            if planted is not None:
+                swayed = paths.Form(form.path, (planted,), form.region)
+                verdict = _grants_verdict(ctx, swayed, grants)
+                if verdict is not None:
+                    return verdict
         return PASS
     return None
 
@@ -531,6 +594,304 @@ def _own_reach(ctx, target) -> bool:
         if form.region == "tmp":
             return True
     return False
+
+
+#: The bound of the directory clause's walk, in files held: over the bound
+#: the call is refused whole (the head's word (W2), the answer the director's
+#: row rules — not the pass the measure alone had placed here). The number is
+#: the head's word (W6): 256, where a walk of a create-only class reads under
+#: half the runner's own deadline once a whole suite runs beside it; a
+#: directory of the .venv scale stands over it.
+_DIRECTORY_BOUND = 256
+
+
+class _AnchorFault(Exception):
+    """A fault of the planted anchor's own readings — the layout's question,
+    the class table, the re-read: the anchor answers it as a plant answers,
+    the block, never the pass (finding fix-create-own-file-C1-7 (2))."""
+
+
+def _within(inner: Path, outer: Path) -> bool:
+    """Whether ``inner`` lies in ``outer``, ``inner == outer`` among it."""
+    try:
+        inner.relative_to(outer)
+    except ValueError:
+        return False
+    return True
+
+
+def _directory_of_project(ctx, abspath) -> bool:
+    """The gate to the project (the ruling's (P5), the director's answer on
+    the addition of 10:04 to USER row 248, terms (16) to (18)): whether the
+    standing directory ``abspath`` is of the project — (i) where it
+    resolves into the project, its resolved place lying in the project's
+    root or in a story worktree the product recorded, each root resolved:
+    the gate reads where the directory resolves to, not the word as typed;
+    or (ii) where it holds the project's root or the product's folder of
+    recorded worktrees: one word on a parent must not take the project.
+    The recorded worktrees are read at the layout's own place,
+    ``<root>/.worktrees`` (:mod:`vsdd.state.worktrees`), resolved — a story
+    worktree stands under the root by that layout, so in every landed world
+    the two halves read the root. Outside the gate the answer is the
+    base's. LIMIT, named in the round's record: the gate reads the word's
+    own letters first and then their resolution — a word whose parent
+    components stand behind a link is read where its letters lead, not
+    where the disk leads, so a directory of the project reached through the
+    disk behind such letters is not asked, and the hole stays open there as
+    on the base; nor is a directory typed inside the project that resolves
+    outside it (a link in the project that leads out) asked here."""
+    root = Path(os.path.realpath(str(ctx.project.root)))
+    place = Path(os.path.realpath(abspath))
+    worktrees = Path(os.path.realpath(str(root / ".worktrees")))
+    for home in (root, worktrees):
+        if _within(place, home):
+            return True
+        if _within(home, place):
+            return True
+    return False
+
+
+def _directory_refusal(ctx, abspath, grants, segment=None):
+    """The directory clause (finding ORCH-591, narrowed): for a walled row —
+    a row no full grant of the project class covers — a readable shell write
+    whose target is a standing directory is judged by the files the
+    directory holds, but only where the call's effect is the whole
+    directory: the source of ``mv`` and of ``git mv``, the operand of ``rm``
+    with a recursive option and of ``git rm`` with ``-r``, a copy-over
+    destination that stands (``hooks.writes.whole_directory_targets``
+    answers the targets, by the reader's own readings). Every other program
+    the reader names a target for — a ``find``, ``touch``, a restore, a
+    redirect, an archiver — is judged as the base judged it, byte for byte.
+    A row that may only create files of a class cannot move, copy over or
+    remove a whole directory of the base's files of that class by one shell
+    word, and then create new files at the old paths. The clause answers
+    only for a directory of the project — ``_directory_of_project`` is the
+    gate, read before the walk here and inside ``_walked_state``; outside
+    the gate the answer is the base's. Each walked file
+    answers exactly as that file answers when it is the call's own target:
+    its base question rides the call's one batch (``_listing_paths``), no
+    second git call is made, and where the question has no answer the block
+    stands as it does for a named target. The walk is bounded
+    (``_DIRECTORY_BOUND``): a directory that holds more files than the
+    bound is refused whole, over the code ``class_not_granted``, by
+    :func:`_over_bound_block`; a directory that does not stand, and every
+    target the call does not take whole, leave the base's answer."""
+    if ctx.project is None or _behind_no_wall(grants):
+        return None
+    if not os.path.isdir(abspath):
+        return None
+    if segment is None or not _whole_directory_taken(segment, abspath):
+        return None
+    if not _directory_of_project(ctx, abspath):
+        return None
+    held, over = _walked(ctx, abspath)
+    if over:
+        return _over_bound_block(abspath)
+    for member in held:
+        forms = paths.forms_of(
+            member, ctx.project, where=ctx.cwd, plugin_root=_plugin_root(ctx)
+        )
+        for form in forms:
+            block = _one_form(ctx, form, grants, bash=True, target=member)
+            if block is not None:
+                return _directory_block(block, abspath)
+    return None
+
+
+def _whole_directory_taken(segment, abspath) -> bool:
+    """Whether the segment's call takes ``abspath`` whole: the target stands
+    among the spellings :func:`hooks.writes.whole_directory_targets` answers
+    — the mover's sources, the recursive remover's operands, the copy-over
+    destination that stands — resolved as ``check`` resolves its own
+    targets. A target of any other program is judged by no walk."""
+    from ..hooks.writes import whole_directory_targets
+
+    taken = whole_directory_targets(segment)
+    if not taken:
+        return False
+    return abspath in {os.path.abspath(word) for word in taken}
+
+
+def _walked(ctx, abspath):
+    """The files ``abspath`` holds for this call, up to the bound, and
+    whether the bound is over: the walk of :func:`_directory_refusal`, made
+    once for the call and shared with ``_listing_paths``, whose members ride
+    the call's one batch. ``(held, over)``: ``held`` the walked file paths,
+    ``over`` whether the directory held more files than the bound."""
+    state = _walked_state(ctx)
+    return state.get(abspath, ([], False))
+
+
+def _walked_state(ctx) -> dict:
+    """Every standing directory of the call that the call takes whole,
+    walked once to the bound: ``{abspath: (held, over)}``, cached on the
+    call's own context. The walk reads the file system alone — no
+    subprocess — and stops one file past the bound. A directory outside the
+    gate (``_directory_of_project``) is walked no further: no file of it
+    rides the call's batch."""
+    cached = ctx._cache.get(("directory-walked",))
+    if cached is not None:
+        return cached
+    state: dict = {}
+    ctx._cache[("directory-walked",)] = state
+    from ..hooks.writes import whole_directory_targets
+
+    for segment, segment_paths in _segment_targets(ctx):
+        try:
+            taken = {
+                os.path.abspath(word)
+                for word in whole_directory_targets(segment)
+            }
+        except Exception:
+            taken = set()
+        for path in segment_paths:
+            abspath = os.path.abspath(path)
+            if abspath not in taken or abspath in state:
+                continue
+            if not os.path.isdir(abspath):
+                continue
+            if not _directory_of_project(ctx, abspath):
+                continue
+            held: list[str] = []
+            over = False
+            for base, _dirs, names in os.walk(abspath):
+                for name in names:
+                    if len(held) >= _DIRECTORY_BOUND:
+                        over = True
+                        break
+                    held.append(os.path.join(base, name))
+                if over:
+                    break
+            state[abspath] = (held, over)
+    return state
+
+
+def _walked_targets(ctx) -> list[str]:
+    """Every file the call's whole-directory walks hold: the names that ride
+    the call's one batch beside its own targets, so each walked file's base
+    question is answered in the same read-only git call (no second call)."""
+    members: list[str] = []
+    for held, _over in _walked_state(ctx).values():
+        members.extend(held)
+    return members
+
+
+def _over_bound_block(abspath):
+    """The clause's answer over the bound (the head's word (W2)): the block,
+    under a code the rule already holds, its sentence naming the directory,
+    the bound, and the three ways that work — the files, or the
+    subdirectories of at most the bound, moved or removed by their own
+    names; the build output removed by the tool that made it; the directory
+    left to the main session, whose own call meets no new refusal."""
+    from ..hooks.model import Block
+
+    reason = (
+        f"The directory {abspath} holds more files than this rule reads of "
+        f"one call ({_DIRECTORY_BOUND}), so the call is refused whole."
+    )
+    fix = (
+        "Move or remove the files, or the subdirectories of at most the "
+        "bound, by their own names; remove build output by the tool that "
+        "made it; or leave the directory to the main session."
+    )
+    return Block("class_not_granted", reason, fix)
+
+
+#: The codes a walked file's block carries in every kept cell of the
+#: clause (the ruling's (P1), the head's word (W4)): there the ruled
+#: remedy stands; every other code keeps the walked file's own remedy.
+_RULED_REMEDY_CODES = ("create_only", "class_not_granted")
+
+
+def _directory_block(block, directory):
+    """The clause's block: the contained file's own code and reason, the
+    directory the call names said beside the file's reason, and — for the
+    codes a walked file carries in every kept cell of the clause,
+    ``create_only`` and ``class_not_granted`` — a remedy that names the
+    ways that work: the files the row may write are moved or removed by
+    their own names, and a directory that holds another's file is left to
+    the caller that may write it. Every other code keeps the walked file's
+    own remedy, with the directory beside it either way."""
+    from ..hooks.model import Block
+
+    if block.code in _RULED_REMEDY_CODES:
+        fix = (
+            "Move or remove the files the row may write, each by its own "
+            "name; a directory that holds another caller's file is left to "
+            "the caller that may write it."
+        )
+    else:
+        fix = block.fix
+    return Block(
+        block.code,
+        f"{block.reason} The call's target is the directory {directory}; "
+        "this answer is the first of the files it holds (ORCH-591).",
+        fix,
+        block.looked,
+    )
+
+
+def _planted_class(ctx, form):
+    """The planted anchor's question (finding fix-create-own-file-C1-7): the
+    product class of a walled row's unclassified target, read against the
+    governing worktree the product recorded — the story worktree the
+    product cut when one holds the path, else the project's root — where a
+    ``.git`` entry stands between the two. The walk to the nearest holder
+    is the classifier's own, asked of
+    :func:`project.holding_worktree_root` (one home for the walk, (P4)(3));
+    the re-read matches the precedence over the shipped table by
+    :func:`project.class_against_root`, the root handed in and the
+    context's parsed table carried (no second load, ORCH-1644 (T1)).
+    ``None`` when no plant is proven — the governing root holds the target's
+    nearest ``.git``, or the holder stands above or beside it, or the
+    layout names the tree a hub member's, whose own root governs it — or
+    when the re-read matches no class either: the pass of D4 stands. A
+    fault of the layout's question or of the class table fails closed:
+    :class:`_AnchorFault`, answered by the block, never the pass."""
+    if ctx.project is None or form.region != "project":
+        return None
+    governing = Path(os.path.abspath(str(ctx.project.root)))
+    story = ctx.story_at(str(form.path.parent))
+    if story:
+        story_worktree = _story_worktree(ctx, story)
+        if story_worktree is not None:
+            governing = Path(os.path.abspath(str(story_worktree)))
+    else:
+        from ..hub import is_hub as _layout_is_hub
+
+        try:
+            if _layout_is_hub(ctx.project.config):
+                from ..hub import repo_of_tree
+
+                if repo_of_tree(governing, ctx.project.config, form.path):
+                    return None  # a member's tree the layout names governs
+        except Exception as fault:
+            raise _AnchorFault(str(fault)) from fault
+    from ..project import class_against_root, holding_worktree_root
+
+    holder = holding_worktree_root(form.path)
+    if holder is None:
+        return None
+    if os.path.realpath(str(holder)) == os.path.realpath(str(governing)):
+        return None
+    try:
+        holder.relative_to(governing)
+    except ValueError:
+        return None  # the holder stands above or beside the governing root
+    try:
+        classes = ctx._class_table()
+    except Exception as fault:
+        raise _AnchorFault(str(fault)) from fault
+    data = getattr(ctx.project.config, "data", ctx.project.config)
+    try:
+        name = class_against_root(
+            form.path, governing, data=data, classes=classes
+        )
+    except Exception as fault:
+        raise _AnchorFault(str(fault)) from fault
+    if name is None or name == "unclassified":
+        return None
+    return name
 
 
 def _check_story_only(ctx, form, grants, bash, target):
@@ -757,10 +1118,13 @@ def _listing_paths(ctx, worktree: Path) -> list[str]:
     """Every project-region path of the call that reads into this story
     worktree, relative to its root (finding fix-create-own-file-C1-5): one
     ``cat-file --batch`` answers them all, so the second target of a shell
-    call is not lost to the one-subprocess budget. A link whose target is
-    absent is listed by the name where it stands, never by its absent
-    target (finding co-final-product-18-r2-C1-2). A target the listing is
-    not asked for answers through no cache and fails closed."""
+    call is not lost to the one-subprocess budget. The walked files of the
+    directory clause ride the same batch (ORCH-591, the point (P2) of the
+    ruled pass): each file a walk finds answers exactly as it answers when
+    it is the call's own target, and no second git call is made. A link
+    whose target is absent is listed by the name where it stands, never by
+    its absent target (finding co-final-product-18-r2-C1-2). A target the
+    listing is not asked for answers through no cache and fails closed."""
     raw = _raw_file_field(ctx) if ctx.tool in _FILE_TOOLS else None
     if ctx.tool in _FILE_TOOLS:
         candidates = [ctx.target_literal] if ctx.target_literal else []
@@ -768,6 +1132,7 @@ def _listing_paths(ctx, worktree: Path) -> list[str]:
         candidates = []
         for segment_paths in _shell_targets(ctx):
             candidates.extend(segment_paths)
+        candidates.extend(_walked_targets(ctx))
     else:
         return []
     root = Path(os.path.realpath(str(worktree)))

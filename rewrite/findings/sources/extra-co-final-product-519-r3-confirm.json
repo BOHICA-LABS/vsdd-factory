@@ -1,0 +1,32 @@
+[
+  {
+    "id": "co-final-product-519-r3-C1-1",
+    "origin": "co-final-product-519-r3, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py (::_directory_block, ::_walked_state); next/tests/unit/test_co_final_product_519_round.py; next/tests/unit/co_final_product_519_breaks.json",
+    "problem": "Caused by this pass's fix: two conditions it added turn no test when broken. I broke each by hand in an export of the mark and ran the six landed files that play the write walls plus the round's file through the queue. (1) The W4 branch of ::_directory_block: with `if block.code in _RULED_REMEDY_CODES:` turned to `if True:`, so that every code takes the ruled remedy, 1,055 passed, 1 skipped and 2 xfailed. No test reads that a walked file's block of another code keeps its own remedy. Yet the gate's worlds D and E carry write-scopes/story_only on the mark, where the ruled second way names nobody. (2) The gate's seat in ::_walked_state: with `if not _directory_of_project(ctx, abspath): continue` dropped, the same 1,055 are green. The docstring's 'a directory outside the gate is walked no further' is held by no test. ::_listing_paths already keeps the batch to project-region forms, so this seat saves only the walk of an outside directory. The seat in ::_directory_refusal is equivalent for the answer: dropped alone, all 37 round tests stay green.",
+    "proposed_resolution": "(1) In test_a_folder_that_holds_the_project_root_counts_as_of_it, assert that the walked file's own story_only words ('writes project code only inside one') stand and that 'the files the row may write' is absent. Add a break row `if block.code in _RULED_REMEDY_CODES:` -> `if True:` naming that test. (2) Add a test of ::_walked_state at the function, over a stand-in context like the gate-function tests use, with rule._segment_targets monkeypatched to yield the parsed kept form `rm -rf mine` at a scratch folder outside the project and at the worktree. Assert the outside directory has no state entry and the inside one does, and add a break row that drops the seat. Or remove the seat and its docstring sentence and say so in the record. No command is handed to the hook.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-519-r3-C1-2",
+    "origin": "co-final-product-519-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_519_round.py",
+    "problem": "Caused by this pass's fix: three commands its tests hand to the hook are the fixer's own spellings. This is against (N2) ('every command stays a kept or a landed form, unchanged') and (P2) ('no form is made for it'). No landed test, kept cell or record holds them; I searched next/tests and the kept outputs. (1) T16-b, test_a_directory_named_behind_a_link_is_asked: `mv ../../../tlink ../../../tlink2` and `rm -r ../../../tlink`, typed from the worktree with the link at the root's parent. The kept play (play_gate.py world C) lays `outside/tally -> <worktree>/tally` and judges `mv tally tally2`, `mv tally/ tally2`, `rm -r tally` and `rm -rf tally` from `outside`. (2) test_the_copy_over_arm_computed judges `cp -r tally standing`, where the kept form is `cp -r tally tally2`. (3) T18's control: `rm -rf bigdir`, where the ruling asks for the same directories (`target`, `mine`) inside the worktree. Each asserts a refusal or the base's pass, and none is run. By (N1)(7), a seat's own spelling handed to a hook is a stop for the orchestrating session to read. Also a nit in the same file: the header '# --- the third pass (co-final-product-519-r3): (P1), (P2), (P3), (P5) ---' stands twice in a row.",
+    "proposed_resolution": "Lay the three again with the kept forms unchanged. T16-b as world C: link tmp_path/outside/tally -> p.worktree/tally, the call's place tmp_path/outside, and `mv tally tally2`, `mv tally/ tally2`, `rm -r tally` for devops, refused create_only; G2 turns it red. The copy-over cell: `tally2` laid standing in the worktree with the kept `cp -r tally tally2`, or computed by whole_directory_targets alone with no command handed to the hook. T18's control: `rm -rf target`, `mv mine mine2` and `rm -rf mine` over the same directories laid inside the worktree. Delete the duplicated header line.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-519-r3-confirm-B3-1",
+    "origin": "co-final-product-519-r3, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/project.py (::_class_match, before this pass path_class's tail); the landed path_class tests (tests/unit/test_project.py, tests/unit/test_project_paths.py, tests/hooks/test_classes.py and the other files that name path_class)",
+    "problem": "Already there before this unit, not caused by it. The check of '.' in the class match (`if not posix or posix == \".\": return None`) is held by no test. I dropped it in an export of the mark and ran the 22 landed test files that name path_class: 816 passed, 1 skipped, the same as with the check, and the round's 37 stay green. The check stood unchanged in path_class's tail on the base and on since; this pass moved it into _class_match byte for byte.",
+    "proposed_resolution": "Add a test in tests/unit/test_project.py: path_class(<the project root>) and path_class(<a story worktree root>) answer None under a [paths] glob the precedence would otherwise match against '.'. Add a break row that drops `posix == \".\"` and names that test.",
+    "packages": ["B3"],
+    "on_slice_path": false
+  }
+]

@@ -75,6 +75,8 @@ __all__ = [
     "main_checkout",
     "story_branch_id",
     "path_class",
+    "holding_worktree_root",
+    "class_against_root",
 ]
 
 FACTORY_DIR = ".factory"
@@ -886,6 +888,52 @@ def _holding_worktree_root(path: Path) -> Path | None:
         current = parent
 
 
+def holding_worktree_root(path: Path) -> Path | None:
+    """The public name of the holder walk :func:`_holding_worktree_root`
+    makes: the nearest ancestor of ``path`` that is a git worktree root —
+    the first directory upward whose ``.git`` (file or directory) exists.
+    The rule of the write walls reads the walk beside the classifier's own
+    (the planted anchor's governing root is the holder it answers; finding
+    fix-create-own-file-C1-7 (3), one home for the walk)."""
+    return _holding_worktree_root(path)
+
+
+def _class_match(path, root, *, data, classes: dict | None = None) -> str | None:
+    """The one home of the class match (the ruling's (P4), the head's word
+    (W1)): the root-relative spelling, the check of ``.``, the compiled
+    globs of ``[_product].precedence`` in their order, the full match —
+    asked by :func:`path_class`'s tail and by :func:`class_against_root`
+    alike. ``None`` when the path stands outside ``root``, spells no
+    component, or no glob matches."""
+    try:
+        relative = Path(os.path.abspath(path)).relative_to(
+            Path(os.path.abspath(root))
+        )
+    except ValueError:
+        return None
+    posix = relative.as_posix()
+    if not posix or posix == ".":
+        return None
+    for name, regexes in compiled_class_globs(None, data, classes):
+        for regex in regexes:
+            if regex.fullmatch(posix):
+                return name
+    return None
+
+
+def class_against_root(path, root, *, data, classes: dict | None = None) -> str | None:
+    """The product class of ``path`` read against ``root`` as its governing
+    worktree root: the first class of ``[_product].precedence`` whose glob
+    matches the root-relative spelling — the match :func:`path_class`
+    performs, with the root handed in instead of discovered. ``data`` is
+    the parsed configuration the caller already holds, and ``classes`` the
+    shipped class table the caller parsed (ORCH-1644 (T1)): neither is
+    loaded here a second time. ``None`` when the path stands outside
+    ``root``, spells no component, or no glob matches. ``path_class``'s own
+    answer keeps every byte."""
+    return _class_match(path, root, data=data, classes=classes)
+
+
 def compiled_class_globs(stop: str | None, data: dict,
                          classes: dict | None = None) -> list[tuple[str, list]]:
     """The compiled globs of every class that precedes ``stop`` in
@@ -987,17 +1035,4 @@ def path_class(path, *, root=None, config=None,
             data = getattr(view(config, repo), "data", None) or data
 
     worktree_root = _holding_worktree_root(path) or root
-    try:
-        relative = path.relative_to(worktree_root)
-    except ValueError:
-        return None
-    posix = relative.as_posix()
-    if not posix or posix == ".":
-        return None
-
-    rows = compiled_class_globs(None, data, classes)
-    for name, regexes in rows:
-        for regex in regexes:
-            if regex.fullmatch(posix):
-                return name
-    return None
+    return _class_match(path, worktree_root, data=data, classes=classes)

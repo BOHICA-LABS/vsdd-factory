@@ -3436,3 +3436,106 @@ def _perl_in_place(arg: str) -> bool:
         if not char.isalpha():
             return False  # a separator ends the bundled letters
     return False
+
+
+def whole_directory_targets(seg: Segment) -> tuple[str, ...]:
+    """The targets of ``seg`` whose whole directory the call takes (finding
+    ORCH-591, the narrowed directory clause): the source operands of ``mv``
+    and of ``git mv`` — a move takes its source whole; the operands of
+    ``rm`` with a recursive option and of ``git rm`` with ``-r``; and the
+    destination entry of ``cp``, ``rsync`` or ``install`` where that entry
+    stands as a directory — a copy over a standing directory takes every
+    file it holds. Read by the reader's own readings: a busybox spelling
+    names the real program, a call behind ``xargs`` is read as the plain
+    one, and what the segment runs inside itself — a subshell, a
+    substitution, a shell interpreter's command string — is read beside it,
+    as :func:`inner_targets` reads it. Every other program the reader names
+    a target for — a ``find``, ``touch``, a restore, a redirect, an
+    archiver — is answered by no word here: its targets are judged as the
+    single targets they are. A word is expanded with no names and read at
+    the segment's own place, absolute in the answer; a glob is expanded; a
+    name the command itself assigned, and the candidate placements of a
+    segment the reader cannot place, are not read — the limit the round's
+    record names, the clause not widened for 1.0. Never raises: a parse
+    fault answers nothing, as the other readers answer."""
+    try:
+        found: list[str] = []
+
+        def mv_sources(add, args) -> None:
+            """The operands ``mv`` takes whole: every operand but the last,
+            or every operand where ``-t`` names the destination directory."""
+            to_dir, trimmed = _target_dir_reading("mv", args)
+            operands = _operands(trimmed)
+            if to_dir is not None:
+                for source in operands:
+                    add(source)
+            elif operands:
+                for source in operands[:-1]:
+                    add(source)
+
+        def walk(segment: Segment) -> None:
+            for inner in segment.inner or ():
+                walk(inner)
+            program, args = _busybox_call(
+                segment.program, [_expand(arg, {}) for arg in segment.args]
+            )
+            where = segment.where or ""
+
+            def add(word: str) -> None:
+                _add(found, word, where, None)
+
+            if args and program == "xargs":
+                for rest in _xargs_calls(list(args)):
+                    if rest:
+                        walk(replace(segment, program=rest[0],
+                                     args=tuple(rest[1:]), redirects=(),
+                                     inner=()))
+                return
+            shorts = "".join(
+                arg[1:] for arg in args
+                if arg.startswith("-") and not arg.startswith("--")
+            )
+            longs = {
+                arg.split("=", 1)[0] for arg in args if arg.startswith("--")
+            }
+            if program == "mv":
+                mv_sources(add, args)
+            elif program == "rm" and (
+                "r" in shorts or "R" in shorts or "--recursive" in longs
+            ):
+                for operand in _operands(args):
+                    add(operand)
+            elif program in ("cp", "rsync", "install"):
+                if program == "install" and "-d" in args:
+                    return
+                to_dir, trimmed = _target_dir_reading(program, args)
+                if to_dir is not None:
+                    if _is_dir(to_dir, where):
+                        add(to_dir)
+                else:
+                    operands = _operands(trimmed)
+                    if operands and _is_dir(operands[-1], where):
+                        add(operands[-1])
+            elif program == "git":
+                call = gitcmd.read(segment)
+                if call is None:
+                    return
+                tail = list(call.rest)
+                gshorts = "".join(
+                    word[1:] for word in tail
+                    if word.startswith("-") and not word.startswith("--")
+                )
+                if call.verb == "mv":
+                    mv_sources(add, _without_option_value(tail, ()))
+                elif call.verb == "rm" and (
+                    "r" in gshorts or "--recursive" in tail
+                ):
+                    for operand in _operands(
+                        _without_option_value(tail, _VALUE_OPTIONS["git"])
+                    ):
+                        add(operand)
+
+        walk(seg)
+        return tuple(_clean(found))
+    except Exception:  # a parse fault passes, never crashes the rule
+        return ()
