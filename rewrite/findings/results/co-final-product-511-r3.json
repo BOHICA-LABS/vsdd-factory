@@ -1,0 +1,78 @@
+{
+ "logs": [
+  "co-final-product-511-r3, round 1: 1 of 1 fixes confirmed, 3 still open.",
+  "co-final-product-511-r3, round 1: the confirmer returned a stop. No further fix round is started; it goes back to the orchestrating session."
+ ],
+ "result": {
+  "name": "co-final-product-511-r3",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/co-final-product-511",
+  "base": "b2928800841f27dabea6d6e735ccf6e76f81c3a8",
+  "given": 1,
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "Fixed ORCH-2665, the one entry of co-final-product-511's narrow third pass, in /Users/jmagady/dev2/vsdd-factory-units/co-final-product-511. THE CURE (P1): in next/plugins/vsdd-factory/py/vsdd/state/story_unit.py::_decision_names_story and in that one function alone, a wave run with no end stamp now counts among the possible openers where its begin stamp is not later than the opened stamp and earlier than the settled stamp (the survey's own run never counts by that clause), and it can only take the note away: the return stands where the ended-runs reading answers True (that reading, the guard of the equal seconds and the reader _blocked_step kept byte for byte) and beside them where every such run names the story by the same reader. THE TEST AND ROW (P2): added test_behind_a_flush_held_at_the_release_no_row_carries_the_note to next/tests/unit/test_co_final_product_511_round.py \u2014 the look's world laid through the product's own commands and the file's own helpers (_wave_base, _wire_remote, _held_clock, _survey, _checkpoint, _blocked_tests_step, _decide_person) with the pre-receive hook rewritten to start one fcntl.flock holder of .factory/local/flush.lock \u2014 red on `since` by its assertion on S-9.01's row exactly, green on the mark; and row ORCH-2665-the-run-with-no-end-stamp-passed-over in next/tests/unit/co_final_product_511_breaks.json, measured red by the main checkout's run_breaks.py before it was kept. THE MEASURE (N3): on one export of the tree before any edit (`since`), the kept cells of the look's world ran 8 of 8 exit 0 and every figure of (a), (b) and (d) read as the ruling states (hooked: S-9.01 carries the note of a decision whose packet names no step; hookedstep: S-9.02; free: nobody; hookedtie: S-9.01; the 785/840/768-byte packets, the LOUD answers, the lock entry, the reentered run). The kept cells of the second pass's 68 plays were not replayed by this seat \u2014 the preparing agent's figures in the launch file stand for them, and the round's own 18 tests and both tables measure them here. THE RECORD (P4): rewrite/findings/outcomes/co-final-product-511-r3.json written and validated as an array, carrying the five required statements. NOTHING ELSE MOVED: a full diff of the worktree against the `since` export shows only story_unit.py, the round's test file, the round's table, and the new record; packets.py, surveys/packet.py and co_final_product_196_breaks.json are byte-identical to `since`; no page written; no spec line written (P5). Temp root kept at /tmp/co-final-product-511-r3-prep.M4fagE (exports since/, kept tools, out/). Mark recorded: 96dfeac867c14aeef8548b86bedca4c5cab97ec6.",
+     "mark": "96dfeac867c14aeef8548b86bedca4c5cab97ec6",
+     "tests_passed": 2111,
+     "tests_failed": 0,
+     "checks": "uv run --no-sync python tools/build.py: 0 file(s) regenerated; build.py --check: all generated copies are current. check.py static: 30/30 checks passed. Pytest line through the queue (the 11 targets of (S), one process): 2111 passed, 12 skipped, 1 xfailed in 861.92s \u2014 0 failed. node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 871 pass, 0 fail. spec_lint.py: 0 problem(s) (registry line printed). run_breaks.py on next/tests/unit/co_final_product_511_breaks.json whole: {\"breaks\": 10, \"held\": 10}; on co_final_product_196_breaks.json whole: {\"breaks\": 6, \"held\": 6}. Kept cells on the `since` export: ids-world.txt + ids-world-tie.txt, 8 cells, all exit 0, figures as the ruling states. Outcomes file rewrite/findings/outcomes/co-final-product-511-r3.json parses as a JSON array. Mark command printed 96dfeac867c14aeef8548b86bedca4c5cab97ec6.",
+     "not_fixed": []
+    },
+    "confirm": {
+     "checks_rerun": "STOP, FIRST (forbidden direction, found by reading, not played). The class is not closed. Playing it needs a world beyond the ruling's (N2), so it is returned to the orchestrating session and not built over. It is entry co-final-product-511-r3-C1-1 below. In the look's world, the survey behind the settlement re-enters the opener R2 (state/locks.py::run_begin lines 296-309), and the retry's work is recorded in R2. Suppose that work re-blocks S-9.01's tests step. R2's checkpoint opens no new decision: state/surveys/outcome.py::failed_runs counts at most 1 run, under the limit of 2. R2 then ends. At the next wave survey, ::names_the_story(R2) falls back to R2's first blocked record (state/surveys/packet.py::_picked_blocked_record), which was recorded after the opening, so S-9.01 is handed the note. The packet named no step and its retry line said 'no task hears the note'. `since` reads the same way; this pass did not cause it. It is off the path of ordinary use (it needs a flush held at the release). No other stop. The stand-ins were called 0 times.\n\nTHE CHECKS:\n- tools/build.py --check: 'all generated copies are current', exit 0. No source was changed, so build.py was not run.\n- tools/check.py static: 30/30 passed, before and after the pytest line.\n- The round's pytest line (11 targets, one process, through the queue): 2111 passed, 12 skipped, 1 xfailed, no failure (865 s).\n- node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 871 pass, 0 fail.\n- rewrite/tools/spec_lint.py: 0 problems.\n- ruff --select F821,F822 and default ruff over story_unit.py, packets.py, surveys/packet.py and the round's test file: 'All checks passed!'.\n- No __pycache__ under next/plugins. One older ignored next/tests/unit/__pycache__ (stamped 08:00) predates this run.\n\nTHE DIFF (1300e0e7..96dfeac8, read whole; the worktree equals the mark byte for byte):\n- Four files: story_unit.py (only hunks inside ::_decision_names_story), one test appended, one row appended, and the record.\n- packets.py and surveys/packet.py: no change.\n- The seventeen tests and the nine rows are untouched. No landed file, table or page is in the diff.\n- All 10+6 row olds stand once.\n- locks.py and runs.py are the same on the stack top 451dcf63ec. Its surveys/steps.py changes only survey_flush.\n\nORCH-2665, CONFIRMED (cure: the condition `start <= opened and start < settled`, ANDed onto since's answer, so it only moves toward nobody). Kept cells played on exports of `since` and of the mark, one queue line each, all exit 0, packets byte-equal (785/840/768 bytes):\n- hooked[retry] and hooked[direct]: the checkpoint exits 1, `blocked`, with 'LOUD: the lock release could not end the run (1 kept) because a flush holds it'. The opener has no end stamp, no steps and the lock entry. The survey stands in the opener. On `since` S-9.01 carries the note; on the mark nobody does.\n- hookedstep: S-9.02 carries it on both.\n- free: nobody on both.\n- hookedtie: S-9.01 on both. This is ORCH-2684, ruled open.\n\nThe new test:\n- Red on `since`: AssertionError at line 881, the S-9.01 row.\n- The new row laid by hand on the mark: the same red.\n- run_breaks.py, worktree tables: 511 table 10/10 held; 196 table 6/6 held.\n\nMy own breaks (round file, 18 tests):\n- `< settled` -> `<= settled`: 4 failed, incl. test_equal_seconds_the_retry_run_in_the_second_of_the_opening:626.\n- `<= opened` -> `< opened`: 1 failed (the new test).\n- Dropping `start <= opened`: 18 passed. This is entry C1-2.\n\nGrade of ORCH-2665 on the cure: minor by the checklist. It is behaviour, not words, and off the path of ordinary use.\n\nRecord co-final-product-511-r3.json: run_begin's three cases are true at the mark. Parts of (P4)/(W1) are missing: entry C1-3.\n\nNo plan file, so instead of rows of 1.4 the finding's own reproduction was rerun (the cells above). No page sentence was found that the cure made untrue.\n\nDEPARTURES:\n- The pytest line was started with nohup and & (detached), on the session's PATH, without my own TMPDIR. The queue's cover of claude and gh held; my later lines used the stand-ins and an empty TMPDIR.\n- Cuts of the launch file first stood in a subfolder of the session's scratchpad; they were moved and removed by exact path.\n- The Python 3.11/3.15 legs were not run (the task forbids installs); they are left to the check branch's hosted run.\n- Temp root /tmp/co-final-product-511-confirm.NNcrss (126 MB) is kept for the report.\n\nWritten: rewrite/findings/outcomes/co-final-product-511-r3-confirm.json ([]) and rewrite/findings/sources/extra-co-final-product-511-r3-confirm.json (3 entries); both parse as arrays.",
+     "checked": 1,
+     "confirmed": 1,
+     "still_open": 3
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "co-final-product-511-r3-C1-1",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py",
+    "problem": "A STOP, found by reading and not played: the class is not closed. Not caused by this pass; `since` reads the same way. The hand-over still reads what the packet named from whole-second stamps and from the opener's step records as they stand at the survey. In the look's world, the survey behind the settlement re-enters the opener R2 (state/locks.py::run_begin lines 296-309), and the retry's steps are recorded in R2. If the retry re-blocks S-9.01's tests step, R2's checkpoint opens no new decision: state/surveys/outcome.py::failed_runs counts at most 1 run, under the limit of 2. R2 then ends. At the next wave survey R2 is the lone candidate, and ::names_the_story(R2) falls back to its first blocked record (state/surveys/packet.py::_picked_blocked_record), recorded after the opening. S-9.01's tasks then get the note of a decision whose packet named no step and said 'no task hears the note'. Cases of the class: ORCH-2665 (cured), ORCH-2684 (hookedtie, ruled open), and this one. It is off the path of ordinary use (it needs a flush held at the release).",
+    "proposed_fix": "For the orchestrating session to weigh before any build. At the opening, state/surveys/packet.py::open_unit_decision already computes ::_names_story_step. Store in the decision record the opener's run id and the story whose step the packet named (or none). ::_decision_names_story reads that field, and keeps the stamps' reading only for records without it. This is ORCH-2684's cure widened to name the story; a run id alone does not close this case. It is a new field, so the user is asked first. Test, once its world is ruled: the look's world, then S-9.01's step blocked in the re-entered opener, its real checkpoint, and the next survey. Both rows must be empty, red on the mark, with one break row.",
+    "packages": [
+     "W9",
+     "S3"
+    ]
+   },
+   {
+    "id": "co-final-product-511-r3-C1-2",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py",
+    "problem": "In ::_decision_names_story, the clause `str(record.get(\"start\", \"\") or \"\") <= opened` of `still_live` is held by no test. Dropping it, keeping `start < settled`, leaves test_co_final_product_511_round.py at 18 passed (confirmer's break on an export of the mark). The other two breaks each turned a test. By (P1)(c), state/surveys/steps.py::survey_waits stands before ::survey_begin, so no unended wave run can begin between the opening and the settlement.",
+    "proposed_fix": "Keep the ruled clause. Beside it, write one sentence saying it is defensive (no wave survey begins a run while the wave's decision is open), naming the landed test that holds that a wave survey stops on its own open decision. Record in the pass's record that its break turns no test by design. Or, if a product command can begin such a run, add a round test laid through that command, red without the clause, with one row.",
+    "packages": [
+     "W9",
+     "S3"
+    ]
+   },
+   {
+    "id": "co-final-product-511-r3-C1-3",
+    "severity": "minor",
+    "file": "rewrite/findings/outcomes/co-final-product-511-r3.json",
+    "problem": "Words. (a) The record gives state/locks.py::run_begin's three cases without their lines (283-295, 296-321, 322-326). (b) It does not name the one order of (P1)(d) in (W1)'s words ('and the run before it ended in that second') as the one cell of the forbidden direction this pass does not close, and does not number it ORCH-2684. (c) It does not say what a person or the story's tasks meet in each world on the mark: hooked nobody, hookedstep S-9.02, free nobody, hookedtie S-9.01. (d) The docstring and comment in ::_decision_names_story say 'the survey's own run, begun at or behind the settlement, never counts'. Read with its commas this is untrue in the look's world, where the survey stands in the opener's run, begun before the settlement.",
+    "proposed_fix": "A levelling mark by the report's taker (ruling (H4)). Add (a) to (c) to the record or to a levelling record beside it. Make the phrase restrictive in the docstring and the comment: 'a run begun at or behind the settlement (a survey's fresh run) never counts'. No other function moves.",
+    "packages": [
+     "W9",
+     "S3"
+    ]
+   }
+  ],
+  "marks": {
+   "co-final-product-511-r3-1": "96dfeac867c14aeef8548b86bedca4c5cab97ec6"
+  },
+  "record_files": {
+   "outcomes": [
+    "co-final-product-511-r3.json",
+    "co-final-product-511-r3-confirm.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-co-final-product-511-r3-confirm.json"
+   ]
+  }
+ }
+}
