@@ -33395,5 +33395,79 @@
   "where": "rewrite/findings/outcomes/co-final-product-519-r3.json (the entries ORCH-591, co-final-product-519-r2-C1-5 and co-final-product-519-r2-C1-4)",
   "problem": "SENTENCES OF THE THIRD PASS'S RECORD THAT DO NOT HOLD AS WORDED (the record is not edited; the levelling record carries the corrected accounts): (1) ORCH-591: `the preparing agent's temp root with the six m1 cell-play drivers was queued for removal` - the drivers stand kept in U/.check/co-final-product-519-r3-prep/tools/of-the-confirmer/, and the 580 cells were played with them by the third confirmer and by this report; (2) co-final-product-519-r2-C1-5: the second case of term (16) is `shown by ONE TEST OF THE GATE'S OWN FUNCTION` - its detour began with the project's own letters and no break turned it; T16-b's `same forms` were spellings of the fixer's own; T18's `the main session meets nothing in the scratch world` stood in a folder that was never made; (3) co-final-product-519-r2-C1-4: the copy-over cell `computed ... over a destination laid standing by the test's own hand` also handed a spelling of the fixer's own to the hook.",
   "proposed_resolution": "No product line; no record edited. The levelling record rewrite/findings/outcomes/co-final-product-519-r3-levelling.json, the latest record of each id, carries each whole account with the sentence corrected, and the levelling mark lays each test again."
+ },
+ {
+  "id": "ORCH-2711",
+  "origin": "the preparation of the narrow build pass of co-final-product-527 by a fresh agent on 2026-12-13 (U/.orch/co-final-product-527-join/r2/README-r2.txt; the evidence: U/.check/co-final-product-527-r2-prep/, INDEX.txt first)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "G5"
+  ],
+  "where": "rewrite/spec/commands/gate-green.md (its part `## Pass condition`, the list under `What the green gate adds to it`) and rewrite/spec/commands/gate-wave.md (its part `## What it does`, the suite row, and the paragraph on the baseline's exit accounting, line 109 on the base); rewrite/spec/commands/gate-release.md reads its suite row by the wave judge (its line 26) and needs no sentence",
+  "problem": "ONCE co-final-product-527 IS STACKED, TWO PAGES ARE SILENT ON A REFUSAL THREE GATES MAKE. The cure of ORCH-1487 with ORCH-1494 (the director's answer on USER row 251, way (b)) makes the green gate, the wave gate and the release gate's suite row fail where the test command ran, exited 0 and its report lists no test, with one line, `the report at <path> lists no test` (and `; its summary says <n>` where the report's own count is above nought). By the director's term (7) the pass writes no page and the pages' two sentences, which name the way out, go by a spec call behind the build's stacking. Until then gate-green.md says `the configured build, full suite, lint and format commands pass` and gate-wave.md says the suite is run and judged, and neither says what a report that lists no test does. TRUE ONLY ONCE THAT UNIT IS STACKED, and in the words its report gives.",
+  "proposed_resolution": "A spec call of the orchestrating session behind the stacking: one sentence on each page, read against the pass's mark first (the candidates and the pages' measures: U/.orch/co-final-product-527-join/r2/for-leftovers/rider-orch-NNN1-the-pages-of-the-green-and-wave-gates-say-what-a-report-that-lists-no-test-does.txt; gate-green.md stands at 6,446 bytes and gate-wave.md at 11,325 on the base, under the lint's cap of 16,384 bytes a file and 400 characters a line). gate-green.md is changed in the worktree of co-final-product-302 (left out of 1.0); gate-wave.md's other holder, co-final-product-319, is landed."
+ },
+ {
+  "id": "ORCH-2712",
+  "origin": "the preparation of the narrow build pass of co-final-product-527 by a fresh agent on 2026-12-13 (U/.orch/co-final-product-527-join/r2/README-r2.txt; the evidence: U/.check/co-final-product-527-r2-prep/, INDEX.txt first)",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "G5"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py::_green_commands and next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py::_suite_judge (a skipped case is neither failed nor a harness error: gates/junit.py::Case); the witnesses: the cells wave-12, green-chore-12 and release-12 of U/.check/co-final-product-527-r2-prep/tools/cells-more.txt (U/.check/co-final-product-527-r2-prep/out/plays/b-wave-12.json, b-green-chore-12.json, b-release-12.json; out/m1-cells-compared.txt)",
+  "problem": "A TEST REPORT IN WHICH EVERY CASE IS SKIPPED PASSES THE GREEN, WAVE AND RELEASE GATES, AND NOTHING SAYS THAT NOTHING RAN. Measured on the base 98e4ad9daa (the stack's level co-final-product-525) and equal on both hand layings of the cure of ORCH-1487 with ORCH-1494: where the test command exits 0 and its report lists two cases, each holding `<skipped/>`, `vsdd gate wave` answers exit 0, passed true, tests 2; `vsdd gate green` of a chore the same; `vsdd gate release --only baseline` exit 0 with the row `suite` passed. It is the sibling of the two majors that the director's answer on USER row 251 leaves as on the base (its term (1): `a report whose cases are all skipped answers as on the base, and the record says what that answer is`): a suite in which nothing ran measured as little as a suite that lists nothing. At the green gate of a story with a red gate it is already refused for the story's own tests (`frozen test did not pass: <identity>`). No flow of the product writes such a report by itself; a suite whose every test is skipped by a condition of the platform is the case a person could meet.",
+  "proposed_resolution": "For the orchestrating session's ruling, behind co-final-product-527 and never in its pass: EITHER a named limit's sentence beside the one of USER row 251 (`a report whose tests are all skipped is read as passed`), OR a round of its own on the one function the cure adds (the rule then reads `no case that ran`), with a row to the director first: it makes the three gates fail for every caller where they pass today, as USER row 251 did. Majors are the owner's or the director's to weigh; the severity here is the preparing agent's reading by the likeness to ORCH-1494."
+ },
+ {
+  "id": "ORCH-2713",
+  "origin": "the preparation of the narrow build pass of co-final-product-527 by a fresh agent on 2026-12-13 (U/.orch/co-final-product-527-join/r2/README-r2.txt; the evidence: U/.check/co-final-product-527-r2-prep/, INDEX.txt first)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "G5"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py::_green_commands and next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py::_suite_judge; the witnesses: the cells fix-9 of U/.check/co-final-product-527-r2-prep/tools/cells-33.txt and wave-9, green-chore-9 and release-9 of tools/cells-more.txt (U/.check/co-final-product-527-r2-prep/out/m1-cells-compared.txt); the kept green answer of the harness chore S-0.01 of the kept run proof-k1-brown-bare-1 (read, never played)",
+  "problem": "BESIDE A NON-ZERO EXIT NOTHING SAYS THAT THE REPORT LISTS NO TEST: WHAT STAYS OF ORCH-1487'S FIRST SIGHTING UNDER THE DIRECTOR'S TERM (1). Where the test command exits with a status other than 0 and its report lists no test, the green gate, the wave gate and the release gate's suite row fail with `commands.test failed (exit <n>)` alone (and, for a story with a red gate, its frozen lines): the gate does not pass, and no line tells the person that the report is empty. A plain pytest that collects no test exits 5 and is answered so. The cure of ORCH-1487 with ORCH-1494 says its line only where the command exited 0 (USER row 251, term (1)), so these answers keep every byte of the base's; the measure's stand-in said the line beside the exit line too, in four cells that this pass holds as controls. One kept answer is of this shape (the harness chore of proof-k1-brown-bare-1: exit 1 beside a standing report with no case).",
+  "proposed_resolution": "For the orchestrating session's ruling, behind co-final-product-527: EITHER nothing (the gate fails already and the exit line names the command to look at), said in the unit's owner entry; OR a words round that lets the one function speak beside a non-zero exit too, which moves the four cells named above and one kept answer and so owes a word of the director under term (3) of the answer on USER row 251."
+ },
+ {
+  "id": "ORCH-2714",
+  "origin": "the report of spec call co-final-spec-51 by a fresh agent on 2026-12-13 (U/.orch/co-final-spec-51-join/at-the-stacking.txt; U/.check/co-final-spec-51-report/; the saved result R/rewrite/findings/results/co-final-spec-51.json)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "process"
+  ],
+  "where": "the run wf_09803848-575 (task whyzvnbf3) of spec call co-final-spec-51, both passes: two fixers (Sonnet) and two confirmers (Opus) (process; no product line)",
+  "problem": "THE RUN'S PROCESS, COUNTED FROM ITS FOUR TRANSCRIPTS BY COMMAND LINES ALONE (U/.check/co-final-spec-51-report/process-scan.txt and process-scan-more.txt; no agent's own text was read): 279 tool calls, 240 Bash commands (fixer 1 74 and 64, 12:41 to 13:05; confirmer 1 102 and 92, 13:05 to 13:35; fixer 2 41 and 33, 13:35 to 13:53; confirmer 2 62 and 51, 13:53 to 14:12; all on 2026-12-13). (1) THE FIRST FIXER WROTE TWO FILES INTO THE ORCHESTRATING SESSION'S SCRATCHPAD (a mkdir -p of the scratchpad, then a fold of its own oversized tool result into scratchpad/launch_wrapped.txt, 130,004 bytes, at 12:42; and its temp root's name into scratchpad/root.txt, 29 bytes, at 12:48): both stand, for the session's own hand. (2) THE FIRST CONFIRMER LAID ITS MARK co-final-spec-51-confirm-1 WITH THE WORKTREE'S OLD COPY OF THE UNIT TOOL, rewrite/plans/widen/proto/unit.sh, not R/rewrite/tools/unit.sh (the two differ in 83 lines of diff; the copy's mark takes the same commit without the warning for a head off its branch; the mark 5c0aed01450722ed5a2dc44c923758c7fc3601e7 holds what the next pass began from). (3) FIVE PYTEST LINES WERE STARTED DETACHED with nohup (confirmer 1 three, confirmer 2 two); every pytest line went through the queue. (4) The first confirmer made a folder directly under /tmp outside its temp root with mkdir -p (/tmp/co-final-spec-51-c.root) and removed it at once; mkdir -p six times in all. (5) 32 bare grep or find, each a start of the session's embedded programs (fixer 1 23, confirmer 1 7, confirmer 2 2). (6) 17 python lines without -B, among them tools/build.py --check and tools/check.py static in the worktree's next/ (no bytecode folder stands in the worktree). (7) Four waits by an until-loop on a process id typed as a number, three with no counter. (8) Every temp root of the run is gone: fixer 1, confirmer 1 (two roots) and fixer 2 removed their own by exact path; confirmer 2's root was queued and removed by the bounded remover at 14:12. No real claude, no git write but the four marks of the unit tool, no removal by pattern, no signal, no --help, no held worktree named, no uv sync.",
+  "proposed_resolution": "No product line; nothing is built for it. For the session's own hand: the two files in its scratchpad, by their exact paths. For the notes of the next ruled pass, one sentence each where they do not stand yet: a seat writes nothing into the session's scratchpad, not even its own oversized tool result; a mark is laid by R/rewrite/tools/unit.sh alone, never by a copy under the worktree's rewrite/plans; a pytest line is waited for in the foreground, never started with nohup."
+ },
+ {
+  "id": "ORCH-2715",
+  "origin": "the report of spec call co-final-spec-51 by a fresh agent on 2026-12-13 (U/.orch/co-final-spec-51-join/at-the-stacking.txt; U/.check/co-final-spec-51-report/; the saved result R/rewrite/findings/results/co-final-spec-51.json)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "H6"
+  ],
+  "where": "rewrite/findings/outcomes/co-final-spec-51.json, the entry ORCH-2603 (the first pass's record), on the levelled mark 7ffb7e768aa139f7209f1d89203cac5239c279ae",
+  "problem": "ONE FIGURE OF THE PASSES' RECORDS IS UNTRUE ON THE LEVELLED MARK BEYOND WHAT THE LEVELLING RECORD SAYS: the entry ORCH-2603 ends `Page 16,384 -> 16,278 bytes (106 free); longest line 99.` The bytes hold; the page's longest line is 253 characters (line 19, the base's own), and the longest line this call added to the page is 128 (line 189, the one pointing bullet of the orchestrating session's line (1)). Every other byte figure of the four record files holds (U/.check/co-final-spec-51-report/record-figures.txt: the 14,470 of ORCH-2687 is the forming lay's, named as such; 16,021, 3,884 and 355 are corrected by the levelling record). Also for the eye, no record's: the orchestrating session's line (1) says 296 bytes leave the auto-allow page; 298 leave (427 to 129), as the record says.",
+  "proposed_resolution": "Words of a record only; no page, product line or test. The ledger reads the latest record of an id, and the levelling record does not carry ORCH-2603: the session rules whether a one-entry record at the stacking carries ORCH-2603's whole account with `longest line 128 of the call's lines (the page's 253, line 19, stands on the base)`, or the figure stays as it is, named here."
+ },
+ {
+  "id": "ORCH-2716",
+  "origin": "the report of spec call co-final-spec-51 by a fresh agent on 2026-12-13 (U/.orch/co-final-spec-51-join/at-the-stacking.txt; U/.check/co-final-spec-51-report/; the saved result R/rewrite/findings/results/co-final-spec-51.json)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "H6",
+   "S6",
+   "G2"
+  ],
+  "where": "rewrite/spec/rules/auto-allow.md line 67, rewrite/spec/commands/spike-close.md line 44, rewrite/spec/commands/gate-red.md line 90 (the levelled mark)",
+  "problem": "THREE PAGES OF THE CALL HOLD A SHORT LINE INSIDE A PARAGRAPH, THE CLASS OF co-final-spec-51-C2-2, cosmetic: behind a laid sentence the next line of the paragraph was left where it stood, so a line of 4 characters (auto-allow line 67), of 12 (spike-close line 44) and of 27 (gate-red line 90, with its bullet's indent) stands between full lines. No word is wrong; no lint fails; no row of a table of breaks is anchored on those lines (gate-red's one anchored row stands at lines 113 to 118; auto-allow and spike-close hold none).",
+  "proposed_resolution": "Whitespace only, no word changed: each paragraph from the laid sentence to its end wrapped again as the page wraps it (the words compared before and behind with every run of blanks read as one; bytes kept), by a later spec call or by the session's own levelling at its word; the spec lint and the pages' readers then played through the queue."
  }
 ]

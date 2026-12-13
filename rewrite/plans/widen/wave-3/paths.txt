@@ -11850,3 +11850,20 @@ co-final-spec-51  hunk rewrite/spec/commands/spike-record.md
 co-final-spec-51  hunk rewrite/spec/packaging/proof-brownfield.md
 co-final-spec-51  hunk rewrite/spec/tables/config-keys.toml
 co-final-spec-51  hunk rewrite/spec/records/baseline.md
+
+co-final-product-527  hunk next/tests/unit/hub_project.py
+co-final-product-527  hunk next/tests/unit/test_hub_gates.py
+co-final-product-527  hunk next/tests/unit/test_co_final_product_238_round.py
+co-final-product-527  hunk next/tests/unit/test_co_final_product_278_round.py
+co-final-product-527  hunk next/tests/unit/test_co_final_product_298_round.py
+co-final-product-527  hunk next/tests/unit/test_co_final_product_325_round.py
+co-final-product-527  hunk next/tests/unit/test_fix_harness_lack.py
+co-final-product-527  hunk next/tests/unit/test_fix_hub_wave_close.py
+co-final-product-527  hunk next/tests/unit/test_team_delivery_survey.py
+co-final-product-527  hunk next/tests/cross/test_baseline__gate_plan.py
+co-final-product-527  hunk next/tests/cross/test_flags_jobs__hub_gates.py
+co-final-product-527  hunk next/tests/cross/test_gate_release__hub_gates.py
+co-final-product-527  hunk next/tests/unit/test_gate_release_job.py
+co-final-product-527  hunk next/tests/unit/test_hand_commits_gates.py
+co-final-product-527  hunk next/tests/unit/fix_release_gate_baseline_breaks.json
+co-final-product-527  own  rewrite/findings/sources/extra-co-final-product-527*.json
