@@ -11555,3 +11555,11 @@ co-final-product-505  hunk next/plugins/vsdd-factory/methods/claude-md.md
 co-final-product-505  hunk next/plugins/vsdd-factory/methods/release-notes.md
 co-final-product-505  hunk next/tests/lint/method_command_spelling_owed.json
 co-final-product-505  hunk next/tests/hooks/test_release_notes_method_reads.py
+
+# The round co-final-spec-48 (2026-12-12; a last round of the close-out, cut from the stack's top): sentences of rewrite/spec that say what 1.0 is: the read walls' named limits, the latency bound said once, and what the riders of this hour give; no product line and no test.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-spec-48  own  rewrite/findings/outcomes/co-final-spec-48*.json
+co-final-spec-48  hunk rewrite/spec/packaging/build-step.md
+co-final-spec-48  hunk rewrite/spec/topics/verify-fix-rounds.md
+co-final-spec-48  hunk rewrite/spec/commands/gate-release.md
+co-final-spec-48  hunk rewrite/spec/commands/gate-integration.md
