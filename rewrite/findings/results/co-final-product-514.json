@@ -1,0 +1,41 @@
+{
+ "logs": [
+  "co-final-product-514, round 1: 1 of 1 fixes confirmed, 0 still open."
+ ],
+ "result": {
+  "name": "co-final-product-514",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/co-final-product-514",
+  "base": "b2928800841f27dabea6d6e735ccf6e76f81c3a8",
+  "given": 1,
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "I changed nothing: the worktree equals the standing mark f060acd2665cc86829d5c44c479dde71f87f728a (label co-final-product-514-1, laid by the first fixer of this pass before its answer was lost) \u2014 the tracked diff against that mark is empty and the untracked outcomes record is byte-identical to the mark's copy. I re-verified the whole standing work against the launch file's entry wf-spike-discover-r3-C1-1 and ran every check of the round myself: spike.js's try ends `return await closeRun(out.status, true)` (one word below the stamped prelude, nothing else moved); scenario throwingClose and test sp::close_throws stand in the landed node files as the entry words them (status failed, two close calls, the second --outcome failed, summary beginning 'The script stopped on an error:'); breaks row B62-close-throw-unawaited stands with old (the awaited line) exactly once; the manifest is regenerated and current; the outcomes record parses as an array. All checks green: queued pytest 1800 passed/12 skipped/1 xfailed; breaks 62/62 held; node 872 pass/0 fail; build --check current; check.py static 30/30; spec_lint 0 problems; ruff n/a (no Python changed); diff --stat vs base names the five round files only; no __pycache__ under next/plugins. Standing mark returned as the pass's mark (no new mark laid \u2014 no byte changed).",
+     "mark": "f060acd2665cc86829d5c44c479dde71f87f728a",
+     "tests_passed": 2672,
+     "tests_failed": 0,
+     "checks": "(1) queued pytest line tests/unit/test_wf_spike_discover_replay.py + tests/lint: '1800 passed, 12 skipped, 1 xfailed in 606.50s', exit 0. (2) breaks tool over next/tests/unit/wf_spike_discover_breaks.json whole: {'breaks': 62, 'held': 62, 'not_held': 0, 'control_failed': 0, 'cannot_apply': 0, 'not_run': 0, 'does_not_parse': 0}; B62 held. (3) tools/build.py --check: 'all generated copies are current'. (4) ruff: not run \u2014 no Python file changed this round. (5) rewrite/tools/spec_lint.py: '0 problem(s)'. (6) tools/check.py static: '30/30 checks passed'. (7) node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 872 pass, 0 fail. (8) git diff --stat b2928800: exactly the five round files (spike.js, spike_scenario.mjs, spike.test.mjs, wf_spike_discover_breaks.json, workflow-scripts.toml); git status --short adds only the untracked rewrite/findings/outcomes/co-final-product-514.json (parses as an array, byte-identical to the mark's copy); no __pycache__ under next/plugins after the last test line. Worktree diff vs standing mark f060acd: empty for tracked files. Scratch root and temp outputs removed by exact path.",
+     "not_fixed": []
+    },
+    "confirm": {
+     "checks_rerun": "No stop stands. Nothing is left open, and nothing new was found.\n\nThe fix is the one word `await` on next/plugins/vsdd-factory/workflows/spike.js:4845, which now reads `return await closeRun(out.status, true)`.\n\nWorktree against the mark: f060acd is refs/widen/co-final-product-514/last. `git diff f060acd` shows only rewrite/findings/outcomes/co-final-product-514.json, because that file is untracked. It is byte-identical to the mark's copy (checked with cmp). No plan file matches rewrite/plans/widen/wave-*/co-final-product-514.md, so instead of the rows of 1.4 I reran the finding's own reproduction.\n\nChecks, each run by me:\n1. `tools/build.py --check` printed \"build --check: all generated copies are current\" (exit 0).\n2. `tools/check.py static`, run after the pytest line ended, printed \"30/30 checks passed / check: static passed\".\n3. The pytest line went through the queue: `tests/unit/test_wf_spike_discover_replay.py tests/lint` gave \"1800 passed, 12 skipped, 1 xfailed in 591.35s\" (exit 0). No test failed.\n4. `node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs` gave 872 tests, 872 pass, 0 fail, exit 0. sp::close_throws is among them and passed.\n5. `rewrite/tools/spec_lint.py` printed \"0 problem(s)\" (exit 0).\n6. Ruff: the round changed no Python file. As a sanity run, `ruff check --no-cache --select F821,F822` and the default ruff rule set over tests/unit/test_wf_spike_discover_replay.py and tests/lint/test_spike_workflow.py both printed \"All checks passed!\".\n7. The breaks tool ran on next/tests/unit/wf_spike_discover_breaks.json, whole, through the queue: {\"breaks\": 62, \"held\": 62, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0, \"does_not_parse\": 0}. B62-close-throw-unawaited is held.\n8. No `__pycache__` is under next/plugins.\n9. `git diff --name-only b2928800` and `git status` name only these files, all on the round's lines in wave-3/paths.txt: spike.js, spike_scenario.mjs, spike.test.mjs and wf_spike_discover_breaks.json (hunk lines), workflow-scripts.toml (the `*  any` line), and the outcome files.\n\nThe finding's reproduction: I played it with my own player on git archive exports of the base b2928800 and of the mark.\n- The entry's two close answers. On the base: error \"result of  \u00b7 close.ok: expected a boolean\", no result, one close call (`vsdd -C /proj checkpoint spike --run r1 --json`). On the mark: error null, status failed, summary \"The script stopped on an error: result of  \u00b7 close.ok: expected a boolean\", two close calls, the second `... --outcome failed --json`.\n- Same cure, two more cases: a refused finding whose close throws, and row O whose close throws. Both reject on the base and end failed with two closes on the mark.\n- A second close that throws too still rejects on the mark, as the rider allows.\n- All 37 landed scenarios of the spike harness give the same status, progress, summary, next and close calls on the base and on the mark (diff empty).\n\nBreaks, made by me in the scratch export of the mark and run through the queue with node:\n- Row B62 (await removed): sp::close_throws alone fails (26 pass, 1 fail).\n- My own break beside it: the catch made `end(out.status || 'failed', ...)`. Again sp::close_throws alone fails, while sp::throws still passes.\n\nBeside the fix: every call of end() (lines 4801, 4805, 4828, 4847) is awaited. closeRun's only other caller is end(), and every caller awaits end(). No other breaks table anchors on closeRun. No assertion, test, row or skip was removed or weakened; the diff only adds. No spec page is owed (rewrite/spec/workflows/spike.md says nothing on throws).\n\nOne observation, not raised as a finding: on the cured close-throw path the result has progress true with status failed. The finding set that before its close, and end() keeps it (withProgress is false by design). It matches the \"finding recorded\" meaning, and the rider names no measure for progress.\n\nI met no problem in another unit's files, so no sources file was written.\n\nFiles written: rewrite/findings/outcomes/co-final-product-514-confirm.json (an empty array; it parses). I removed my two large exports by exact path. My temp root /tmp/co-final-product-514-confirm.b2LJPJ is left standing, about 292K of logs and the play script, for the report.",
+     "checked": 1,
+     "confirmed": 1,
+     "still_open": 0
+    }
+   }
+  ],
+  "still_open": [],
+  "marks": {
+   "co-final-product-514-1": "f060acd2665cc86829d5c44c479dde71f87f728a"
+  },
+  "record_files": {
+   "outcomes": [
+    "co-final-product-514.json",
+    "co-final-product-514-confirm.json"
+   ],
+   "sources": []
+  }
+ }
+}

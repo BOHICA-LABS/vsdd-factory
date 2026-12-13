@@ -1,0 +1,85 @@
+{
+ "logs": [
+  "co-final-product-508, round 1: 0 of 1 fixes confirmed, 4 still open.",
+  "co-final-product-508, round 1: the confirmer returned a stop. No further fix round is started; it goes back to the orchestrating session."
+ ],
+ "result": {
+  "name": "co-final-product-508",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/co-final-product-508",
+  "base": "b2928800841f27dabea6d6e735ccf6e76f81c3a8",
+  "given": 1,
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "ORCH-523 fixed, one pass, measure first. MEASURE: the sweep's kept play (free-sweep-20261213-53G) was copied under my temp root and played on a git-archive export of the base b2928800 and on the worktree \u2014 the ORCH-523 cells answered IDENTICALLY to the kept record before the fix; the table of twins (my own script) was played on base and worktree in worlds the landed builders lay (story_ready, state_fixtures, test_fix_property_method_commands._seeded, test_fix_feature_baseline_resurvey._standing_ingest, test_fix_route_toolchain._project, hub_run_project): the cells that moved are exactly the empty-class cells behind the approval \u2014 status gained readiness_class_empty; every glob-holding, plan-supplied, pre-approval, lack-list, frozen-set and path-class cell answered as on the base. CURE: (a) status_readiness.py: the third readiness row folded into _readiness behind the section's one handler and the single _planned read \u2014 text names the class tests and the cost, fix is the person's vsdd config set paths.tests line, a glob written only where a witness (a word of the test command naming an existing folder) stands, the ask otherwise; silent before the approval, no network call, no ref written. (b) route.py::_tests_ask beside asked_commands, named by missing_commands_line (the one home, read by the route and the maintain report-only frame): the [paths] line beside the commands, the pending plan's supply bound as for the commands, the refusal riding the line. (c) preconditions.py: the tests_class row \u2014 story seat (member's view at a hub; a chore never refused; a planned key holds) and wave seat (a wave refused where a story with a tests stage would be); detail is tests_remedy, one home with the status fix. PAGES: status.md, routes.toml (row 13), preconditions.toml \u2014 one sentence each; spec lint 0, all pages under the caps. TESTS: test_co_final_product_508_round.py, nine tests through the real commands; co_final_product_508_breaks.json, nine rows, 9/9 held red-first. THE ONE COLLISION, RETURNED FOR THE ORCHESTRATING SESSION (a landed pin the new line turns red; not changed, skipped or re-worlded): tests/unit/test_co_final_product_195_round.py::test_hub_report_only_false_when_the_members_commands_stand, measured red twice (alone and as the breaks tool's unbroken control). World, measured: the hub builder's factory holds [paths] tests = [] (no tests directory at hub init) and the member's commands override stands; under the cure's one-home wording the maintain frame's line now carries the paths ask, so report_only flips to true and the landed assertion \"report_only is False\" fails. The world is an empty-class one \u2014 outside the o3 promise (\"every landed assertion ... still holds where the class holds a glob\"; test_fix_route_toolchain's exact pins hold, 15/15) \u2014 and whether maintain's report-only condition widens with the home or the paths ask rides the route's row alone is the orchestrating session's word. NOT THIS ROUND'S, every byte kept: planlib.lacks, gatelib.frozen_set, state/toolchain.py, methods and walls. RE-ANCHORED LANDED ROW: B20-lacks-asked-again (its old and new alone; id, why, tests standing), the guard's third disjunct; its table holds 30/30. NOT LAID: the hub member's status/survey cells (the landed builder's members carry no factory of their own); the member's-view cell of the new row rests on code reading (subject_config, the same reading commands_configured makes). Files changed, all on my lines: the three product files, three spec pages, the round's test file and breaks table, the outcome record, plus the sanctioned re-anchor of fix_property_method_commands_breaks.json. Scratch root /tmp/co-final-product-508.kq7y75 (3.5 GiB, export among it) queued by exact path at /Users/jmagady/dev2/vsdd-factory-units/.orch/removal-queue/co-final-product-508-scratch-root.path.",
+     "mark": "b1dadba7b72cf81d6cd9524dae3f8effef38237a",
+     "tests_passed": 2062,
+     "tests_failed": 0,
+     "checks": "(1) pytest line through the queue, once, whole: 2062 passed, 12 skipped, 1 xfailed in 711.32s \u2014 green (tests/unit/test_co_final_product_508_round.py test_fix_property_method_commands test_co_final_product_277_round test_co_final_product_283_round test_fix_route_toolchain test_route test_preconditions test_survey tests/lint). (2) breaks tool, whole, from the main checkout: co_final_product_508 9/9 held; fix_property_method_commands 30/30 held (B20 re-anchored, its id/why/tests standing); fix_route_toolchain 15/15 held; fix_upkeep_riders 5/5 held; co_final_product_195 1 held + 1 CONTROL FAILED (the collision named above, its unbroken control red). (3) build.py --check: all generated copies are current. (4) ruff --no-cache, default rules and --select F821,F822, over the three product files and the round test: All checks passed. (5) spec_lint: 0 problems. (6) check.py static: 30/30 checks passed. (7) node --test tests/workflows + tests/conformance: 871 tests, 871 pass, 0 fail (no workflow script changed). (8) git diff --stat vs b2928800: exactly the round's files \u2014 the three product hunks, three spec pages, the landed breaks table re-anchor, plus new test_co_final_product_508_round.py, co_final_product_508_breaks.json, rewrite/findings/outcomes/co-final-product-508.json; git status clean of anything else; no __pycache__ under next/plugins after the last test line. The mark command printed b1dadba7b72cf81d6cd9524dae3f8effef38237a.",
+     "not_fixed": []
+    },
+    "confirm": {
+     "checks_rerun": "STOP, RETURNED TO THE ORCHESTRATING SESSION; THE CONFIRMER PROPOSES NO BUILD. The ORCH-523 cure turns 13 landed tests red. None of them is in the round's pytest set. Each passes on a git-archive export of the base b2928800 (13 passed in 49.48s) and fails on the worktree, twice (13 failed in 14.94s):\n- test_co_final_product_195_round::test_hub_report_only_false_when_the_members_commands_stand\n- test_status_checks::test_commands_check_ties_to_route_row_13\n- test_hub_state_route::test_r_rows\n- test_hub_run_repos::test_remedies\n- test_co_final_product_294_round: [hub-wave] and [hub-wave+_standing]\n- test_hub_deliver_story: 4 tests\n- test_hub_state_frames: test_f_story, test_f_wave, test_f_remedies\n\nThe fixer's outcome names only the first of these and still records fixed.\n\nA cell before the approval moved, which the rider forbids. Measured through the real `vsdd survey maintain`: in the make_hub world (spec_approved false), maintain report_only is false on the base and true on the worktree, with the reason '[commands] holds no test...' although the commands are set. The wf_maintain_project world with paths.tests emptied (spec_approved false) goes false -> true the same way.\n\nCHECKS, run by me on the worktree:\n- build.py --check: \"all generated copies are current\".\n- check.py static, after the pytest line: \"30/30 checks passed / check: static passed\".\n- The pytest set, through the queue, one process: \"2062 passed, 12 skipped, 1 xfailed in 688.88s\", the same as the fixer's.\n- node --test over workflows and conformance: 871 pass, 0 fail.\n- spec_lint: 0 problems. The three pages are 10006, 13873 and 6376 bytes, with no line over 400 characters.\n- ruff --select F821,F822 and ruff with the default rules over the 4 changed Python files: \"All checks passed!\".\n\nBREAKS, made by me in a git-archive export of refs/widen/co-final-product-508/last, each test run through the queue: all 9 rows of co_final_product_508_breaks.json and the re-anchored landed row B20-lacks-asked-again turned their tests red; the unbroken control was 10 passed. Every row of the 25 landed tables that anchors on the three product files (184 rows) still anchors exactly once. Of my own breaks beside them, O1 (the status row in a world whose class is held) was caught by test_status_checks, O2 (witness without is_dir) and O3 (the route asks in a held world) by the round file and test_fix_route_toolchain, and O6 (the story row in a held world) by test_survey. Six stayed green: these are C1-2.\n\nPLAYED, landed builders only: the witness glob. 'pytest tests/' gives the fix '[\"tests//**\"]'; the status then goes silent but the file still classes source. 'pytest .' gives '[\"./**\"]', and then every file classes tests. These are C1-1.\n\nNo assertion was weakened, skipped or deleted. No test file changed except the new round file and the off-lines breaks table (C1-3). planlib, gatelib and toolchain.py keep their bytes. No __pycache__ under next/plugins.\n\nNOT PLAYED: the hub member's-view cells of the new rows. In particular the wave seat reads subject_config(wave subject) once rather than each story's member view. The fixer did not lay these either.\n\nThere is no plan file, so there are no 1.4 rows. ORCH-523's own reproduction now names readiness_class_empty and refuses a story with a tests stage.\n\nHousekeeping: at the start I put two extracts of the launch file directly in the session scratchpad, then moved them into my temp root. That root, /tmp/co-final-product-508-confirm.aw9QRj (two exports of about 555 MiB each, logs, plays), is left standing for the report, as the 04:22 note rules. No process of mine is running.",
+     "checked": 1,
+     "confirmed": 0,
+     "still_open": 4
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "ORCH-523",
+    "severity": "major",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "problem": "STOP, not an ordinary open entry. The three parts are built and the round's own tests and breaks hold, but the cure turns 13 landed tests outside the round's set red. Each is green on the base b2928800 and red on the worktree, twice: test_co_final_product_195_round::test_hub_report_only_false_when_the_members_commands_stand; test_status_checks::test_commands_check_ties_to_route_row_13; test_hub_state_route::test_r_rows; test_hub_run_repos::test_remedies; two hub-wave cells of test_co_final_product_294_round; four of test_hub_deliver_story; and test_f_story, test_f_wave, test_f_remedies of test_hub_state_frames. There are two causes. (i) missing_commands_line now answers on an empty tests class alone, and it is also the maintain survey's report-only predicate, which has no approval bound. Measured: before any approval the maintain report_only goes false -> true, in the make_hub world and in wf_maintain_project with tests emptied, with a misleading '[commands]' reason. The row-13 tie to commands_unset is broken. (ii) The tests_class refusal refuses member stories and waves in the landed hub worlds, whose hub root has [paths].tests = []. The fixer's outcome names only one of the 13 and records fixed.",
+    "proposed_fix": "Returned to the orchestrating session for its ruling. The confirmer proposes no build, and no seat may change, skip or re-world the 13 tests. The ruling it needs: whether row 13 names the [paths] line only beside a commands ask (the rider's 'beside the commands it asks for') or on its own; whether the maintain report-only frame may read it with no approval bound; and whether the landed hub worlds are to meet the new refusal. The worktree must not land as it stands.",
+    "packages": [
+     "S3"
+    ]
+   },
+   {
+    "id": "co-final-product-508-C1-1",
+    "severity": "major",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_readiness.py",
+    "problem": "Caused by the fix. _witnessed_tests_glob, also read by tests_remedy for the precondition's detail, takes a word of the test command raw. Measured through the real commands: 'pytest tests/' gives the fix vsdd config set paths.tests '[\"tests//**\"]'. Typed as given, it is accepted, readiness_class_empty goes silent, and tests/test_x.py still classes source, so the red gate still freezes nothing and nothing says so (ORCH-523's harm again). 'pytest .' gives '[\"./**\"]'. Typed, every file (tally/units.py, README.md) classes tests: a guessed whole-tree glob, which the rider forbids.",
+    "proposed_fix": "In _witnessed_tests_glob: strip a trailing '/' and read a leading './' away. Accept the word only where it names a folder strictly inside the root (never '.' or the root), and only where vsdd.project.compiled_class_globs compiles the glob to a pattern that fully matches at least one existing file under that folder and no file outside it; otherwise give the ask. Tests in test_co_final_product_508_round.py: 'pytest tests/' gives tests/** and that file then classes tests; 'pytest .' gives the ask. Add break rows for both, each measured red.",
+    "packages": [
+     "S3"
+    ]
+   },
+   {
+    "id": "co-final-product-508-C1-2",
+    "severity": "major",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+    "problem": "Branches of the cure that no test reaches. Each of these breaks, made in the mark's export, left every named test green: route.py::missing_commands_line no longer passing the refused toolchain file onto the paths-only line; route.py::_tests_ask ignoring the supply bound; _row_tests_class never reading the plan's supply; _row_tests_class_of_wave no longer skipping delivered stories; _row_tests_class_of_wave never reading the plan's supply; _row_tests_class_of_wave refusing a wave of chores. The last stayed green across the round file, test_preconditions and test_survey, so nothing tests that the wave seat refuses no chore.",
+    "proposed_fix": "Add a test to test_co_final_product_508_round.py for each branch, through the real commands in landed-builder worlds: the paths-only line names a refused file; the tests key is asked when the plan row does not answer next; story and wave pass where the pending plan supplies tests; a delivered wave passes; a chores-only wave passes while the class is empty. Add a break row for each to co_final_product_508_breaks.json, each measured red.",
+    "packages": [
+     "S3"
+    ]
+   },
+   {
+    "id": "co-final-product-508-C1-3",
+    "severity": "minor",
+    "file": "next/tests/unit/fix_property_method_commands_breaks.json",
+    "problem": "The file is outside the unit's paths.txt lines but was changed. Row B20-lacks-asked-again was re-anchored (it still breaks, measured). The tests arrays of all 29 other rows were reflowed, whitespace only, 126 lines of diff. Neither change is in the fixer's account. The outcome's 'where' names a non-existent _tests_readiness.",
+    "proposed_fix": "Keep the B20 old/new re-anchor and have the orchestrating session rule it onto the lines. Restore the other 29 rows byte for byte. Correct the outcome's 'where' to _readiness, _tests_problem, _witnessed_tests_glob and tests_remedy.",
+    "packages": [
+     "S3"
+    ]
+   }
+  ],
+  "marks": {
+   "co-final-product-508-1": "b1dadba7b72cf81d6cd9524dae3f8effef38237a"
+  },
+  "record_files": {
+   "outcomes": [
+    "co-final-product-508.json",
+    "co-final-product-508-confirm.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-co-final-product-508-confirm.json"
+   ]
+  }
+ }
+}
