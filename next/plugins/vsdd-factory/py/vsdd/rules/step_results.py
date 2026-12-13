@@ -459,7 +459,7 @@ def _mismatch(gate, subject, sha, record=None):
         "in the evidence store: a gate result is stored by the tool that ran "
         "it, and this one is not there.",
         "Run the step's closing command (vsdd gate ...) and return its output "
-        "unchanged.",
+        "unchanged when the task names one; otherwise return `gates` empty.",
     )
 
 

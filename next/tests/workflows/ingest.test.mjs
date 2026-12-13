@@ -751,6 +751,22 @@ test('syn::product_dirs: the contracts, domain and review tasks name where their
   }
 })
 
+// ORCH-300: the tasks of the steps `contracts` and `synthesize` name no closing command and say
+// so: each task line carries the script's one sentence and ends with it, so the methods' rule
+// (`gate spec --only <part>` runs only when the task ends with that command) sends no agent to
+// the gate unasked.
+test('syn::no_closing_command: the contracts and domain tasks end with the no-closing-command sentence', async () => {
+  const run = await runIngest(SCENARIOS.clean)
+  const sentence = 'This task has no closing command: run no gate; `gates` is [].'
+  const taskLine = (prompt, words) => prompt.split('\n').find((l) => l.includes(words)) || ''
+  const contracts = taskLine(PROMPT_OF(run, 'contracts'), 'Recover the contracts the code implements')
+  assert.ok(contracts, 'the contracts prompt carries no task line')
+  assert.ok(contracts.endsWith(sentence), `the contracts task line ends: ${contracts.slice(-80)}`)
+  const domain = taskLine(PROMPT_OF(run, 'synthesize'), 'Write the product domain specification')
+  assert.ok(domain, 'the domain prompt carries no task line')
+  assert.ok(domain.endsWith(sentence), `the domain task line ends: ${domain.slice(-80)}`)
+})
+
 // ---------------------------------------------------------------- the review loop (D8)
 
 test('rev::loop: the used rounds bound the passes; the cap goes on to the close', async () => {

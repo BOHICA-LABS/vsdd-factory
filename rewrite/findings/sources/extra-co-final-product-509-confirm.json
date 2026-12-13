@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-509-C1-1",
+    "origin": "co-final-product-509, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/rules/step-results.md",
+    "problem": "A spec sentence the fix made stale. The fix caused it. ORCH-300 part (3) gave the remedy of gate_result_mismatch in step_results.py::_mismatch a clause: it now reads 'Run the step's closing command (vsdd gate ...) and return its output unchanged when the task names one; otherwise return `gates` empty.' The page that owns the rule still describes the old fix line. Item 4 (lines 50-51) says 'The fix line says to run the step's closing command and return its output unchanged.', and line 57 says 'every other mismatch keeps the sentence above word for word'. So the page still sends a step with no closing command to the gate, which is the pointer part (3) removed from the code. The round's ruling 'NO PAGE IS OWED: rewrite/spec/rules/step-results.md names the block and not the remedy's words' rests on a premise these two lines contradict. The round was barred from writing a page, so this is not the fixer's fault. Measured at the last mark 6161f628: the hook answers, exit 10, 'Instead: Run the step's closing command (vsdd gate ...) and return its output unchanged when the task names one; otherwise return `gates` empty.' for a passing entry with no record and for a malformed entry. The page does not say this.",
+    "proposed_resolution": "In rewrite/spec/rules/step-results.md, item 4 (Gate results), replace 'The fix line says to run the step's closing command and return its output unchanged.' with 'The fix line says to run the step's closing command and return its output unchanged when the task names one, and otherwise to return `gates` empty.' Leave the ORCH-725 sentence and 'every other mismatch keeps the sentence above word for word' as they are, since they then hold again. This changes words of the design only; python3 -B rewrite/tools/spec_lint.py must still report 0 problems. No product line moves.",
+    "packages": ["H7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-509-C1-2",
+    "origin": "co-final-product-509, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/ingest_tasks_breaks.json",
+    "problem": "A re-anchored landed row no longer makes the same break. The fix caused it. The rider asked for the row contracts-row-module-map to be 'anchored again on the same sentence with the same break and the same test' ('the same sentence taken out'). The fixer added ' ${NO_CLOSING_COMMAND}' to the row's `old` and left `new` as 'Product spec directory: ${PRODUCT}.`],'. The break now takes out two sentences, the module map sentence and the new no-closing-command sentence. Measured in a scratch export of the last mark 6161f628: with the row applied, three tests fail. One is the row's own test, test_ingest_tasks_products.py::test_contracts_row_names_the_product_directory_and_the_module_map, which still fails on its module map assertion. The other two are this round's test_the_script_holds_the_sentence_as_one_constant and test_contracts_task_ends_with_the_sentence. The row still turns its test red, so its guard holds. The break is simply wider than the one sentence its `why` names.",
+    "proposed_resolution": "In next/tests/unit/ingest_tasks_breaks.json, row contracts-row-module-map, change only `new`, to 'Product spec directory: ${PRODUCT}. ${NO_CLOSING_COMMAND}`],'. The id, old, why, build and tests stay. On that break only test_contracts_row_names_the_product_directory_and_the_module_map should turn red. Run python3 -B rewrite/tools/run_breaks.py co-final-product-509 <worktree>/next/tests/unit/ingest_tasks_breaks.json --timeout 1800: all 7 rows must hold.",
+    "packages": ["W9"],
+    "on_slice_path": false
+  }
+]

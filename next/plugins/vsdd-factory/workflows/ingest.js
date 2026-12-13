@@ -4666,6 +4666,10 @@ const GAP_FILES = 40
 const ANALYSIS = '.factory/analysis'
 const ARCH = '.factory/specs/architecture'
 const PRODUCT = '.factory/specs/product'
+// ORCH-300: the tasks of the steps `contracts` and `synthesize` name no closing command and
+// say so. Their methods (recover-contracts.md, domain-spec.md) run `gate spec --only <part>`
+// only when the task ends with that command, so a task that ends with none is not sent to it.
+const NO_CLOSING_COMMAND = 'This task has no closing command: run no gate; `gates` is [].'
 // The two loops' caps (D5, D8): the converge() call and the fix round's "last" test read the
 // same constant, so a cap changed in one place is the cap in the other (C1-4).
 const CHAIN_CAP = 3
@@ -5205,7 +5209,7 @@ try {
         JSON.stringify((LASTGATE.metrics && LASTGATE.metrics.baseline) || {})],
       ['contracts', 'product-owner', 'recover-contracts',
         open + `Recover the contracts the code implements, marked as recovered, and the scenario seeds. Inventory: ${memberFile('inventory')}. ` +
-        `Product spec directory: ${PRODUCT}. Module map: ${ARCH}/modules.toml; a contract's subsystem is the one it gives the contract's module in the map.`],
+        `Product spec directory: ${PRODUCT}. Module map: ${ARCH}/modules.toml; a contract's subsystem is the one it gives the contract's module in the map. ${NO_CLOSING_COMMAND}`],
       ['security', 'security-reviewer', 'security-review',
         open + `Audit the codebase and its declared dependencies for security. Write the audit at ${memberFile('security')}. ` +
           `The commit reviewed: ${HEAD}.`],
@@ -5231,7 +5235,7 @@ try {
     if (!done.has('synthesize')) {
       const r = await step('product-owner', 'synthesize', SUBJ,
         open + 'Write the product domain specification of the codebase, after an ingest. ' +
-        `Product spec directory: ${PRODUCT}. Recovered contracts: ${PRODUCT}/contracts.`,
+        `Product spec directory: ${PRODUCT}. Recovered contracts: ${PRODUCT}/contracts. ${NO_CLOSING_COMMAND}`,
         { phase: 'Synthesize', method: 'domain-spec' })
       const stop = stopOf(r, 'domain specification', 'the codebase')
       if (stop) return stop

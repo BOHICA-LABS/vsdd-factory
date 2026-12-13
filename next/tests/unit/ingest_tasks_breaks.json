@@ -13,8 +13,8 @@
   {
     "id": "contracts-row-module-map",
     "file": "next/plugins/vsdd-factory/workflows/ingest.js",
-    "old": "Product spec directory: ${PRODUCT}. Module map: ${ARCH}/modules.toml; a contract's subsystem is the one it gives the contract's module in the map.`],",
-    "new": "Product spec directory: ${PRODUCT}.`],",
+    "old": "Product spec directory: ${PRODUCT}. Module map: ${ARCH}/modules.toml; a contract's subsystem is the one it gives the contract's module in the map. ${NO_CLOSING_COMMAND}`],",
+    "new": "Product spec directory: ${PRODUCT}. ${NO_CLOSING_COMMAND}`],",
     "build": true,
     "tests": [
       "tests/unit/test_ingest_tasks_products.py::test_contracts_row_names_the_product_directory_and_the_module_map"

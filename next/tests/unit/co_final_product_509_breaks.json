@@ -1,0 +1,34 @@
+[
+  {
+    "id": "contracts-task-sentence-dropped",
+    "file": "next/plugins/vsdd-factory/workflows/ingest.js",
+    "old": "in the map. ${NO_CLOSING_COMMAND}`],",
+    "new": "in the map.`],",
+    "build": true,
+    "tests": [
+      "tests/unit/test_co_final_product_509_round.py::test_contracts_task_ends_with_the_sentence"
+    ],
+    "why": "ORCH-300 (2): without the sentence the contracts task names no closing command and says none, so the method's rule sends the product owner to `gate spec --only <part>` unasked, as in the two real ingests of 2026-12-04."
+  },
+  {
+    "id": "synthesize-task-sentence-dropped",
+    "file": "next/plugins/vsdd-factory/workflows/ingest.js",
+    "old": "contracts. ${NO_CLOSING_COMMAND}`,",
+    "new": "contracts.`,",
+    "build": true,
+    "tests": [
+      "tests/unit/test_co_final_product_509_round.py::test_synthesize_task_ends_with_the_sentence"
+    ],
+    "why": "ORCH-300 (2): without the sentence the domain task names no closing command and says none; at a real run the agent at it ran the gate unasked and answered blocked, kind other, and the leg stopped."
+  },
+  {
+    "id": "mismatch-remedy-clause-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+    "old": "        \"Run the step's closing command (vsdd gate ...) and return its output \"\n        \"unchanged when the task names one; otherwise return `gates` empty.\",",
+    "new": "        \"Run the step's closing command (vsdd gate ...) and return its output \"\n        \"unchanged.\",",
+    "tests": [
+      "tests/unit/test_co_final_product_509_round.py::test_the_remedy_names_the_closing_command_only_when_the_task_names_one"
+    ],
+    "why": "ORCH-300 (3): without the clause the remedy of gate_result_mismatch sends an agent whose task names no closing command to `vsdd gate ...`, which answers exit 2 in the standing cycle and stopped a real ingest."
+  }
+]
