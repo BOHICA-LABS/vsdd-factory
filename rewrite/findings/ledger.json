@@ -52560,6 +52560,54 @@
   }
  },
  {
+  "id": "co-final-spec-49-C2-1",
+  "origin": "co-final-spec-49, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/tests/unit/test_fix_spec_severity_reading.py",
+  "sections": [],
+  "spec_files": [],
+  "problem": "CAUSED BY THE FIX OF ORCH-2592. THE ROUND CHANGED A TEST OFF ITS LINES, WHICH THE ENTRY'S RIDER FORBIDS. The fix moved the constant SEVERITY_TOML (lines 79-110) of next/tests/unit/test_fix_spec_severity_reading.py. The unit's lines are rewrite/plans/widen/wave-3/paths.txt 11575-11587 of the main checkout: the outcome records and twelve spec pages. The test file is not among them: it is `own` of fix-spec-severity-reading (line 4802) and `hunk` of co-final-product-190 (line 7578). The rider of ORCH-2592 in the launch file says twice `THIS IS A SPEC ROUND: no file under next/ and no test`. Ruling (3) of the launch notes says `NO TEST`, and the confirmation is told to check `that nothing under next/ changed`. git diff --name-only 16df6745 names this file and the twelve pages. The account reports the move but says neither that the file is off the lines nor that the rider forbids it. The move also left two stale texts in the file. The docstring of test_the_stamped_severity_table_is_byte_for_byte_the_bases (lines 156-158) still says `its toml are byte for byte the strings held from the base: ... nothing of the stamped table moves`. The test's name still says `the_bases`. Neither holds: the constant is now the bytes spec call 49 laid, not those of the base e531b553. What the move does is right. The three places of severity.toml are level. A scratch break that restores the toml to the bytes of mark co-final-spec-49-1 turns the test red at line 161, and it passes again once restored. Not on the path of ordinary use.",
+  "proposed_resolution": "The orchestrating session chooses one way at the seal. (a) Keep the change (recommended: the words are right and held). Run U/.orch/sweeps/holders_of.py. If no worktree holds the file, add the line `co-final-spec-49  hunk next/tests/unit/test_fix_spec_severity_reading.py` with python3 -B U/.orch/add_paths.py 3. Then, as left-for-builder for A1, the docstring of test_the_stamped_severity_table_is_byte_for_byte_the_bases (lines 156-158) says the toml is held byte for byte as spec call 49 levelled its three `every reviewer file` places, while severity.md stays the base's. Break: one byte more in rewrite/spec/tables/severity.toml turns the test red. (b) Revert. Restore next/tests/unit/test_fix_spec_severity_reading.py and rewrite/spec/tables/severity.toml (lines 1, 5-6 and 28) to the bytes of mark co-final-spec-49-1 (019a35a941dccffc9058297861b7ae6ebf57f6d0). Then record ORCH-2592's ninth place left-for-builder for A1, with the first confirmation's resolution: level the three lines and move SEVERITY_TOML in one change.",
+  "packages": [
+   "A1"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "co-final-spec-49-C2-1",
+   "outcome": "fixed",
+   "what_was_done": "RAISED BY THE SECOND CONFIRMER (caused by the fix of ORCH-2592); SETTLED BY THE ORCHESTRATING SESSION'S RULING, THE OWNER'S TO OVERTURN, AND BY THE LEVELLING MARK co-final-spec-49-levelling. THE ENTRY SAYS TWO THINGS. (1) The second pass changed a test file that stood on none of the unit's path lines, where the rider and the launch notes said that the round changes no test: it moved the constant SEVERITY_TOML of next/tests/unit/test_fix_spec_severity_reading.py, which pins rewrite/spec/tables/severity.toml byte for byte, by the same bytes as the table. THE RULING: the pin moves with the page it pins; the move stands; the path line `co-final-spec-49  hunk next/tests/unit/test_fix_spec_severity_reading.py` is added to wave 3's path file by the orchestrating session's own hand (it stands in the main checkout's wave-3 file, line 11590, committed there as fd1d1719b61f3f7bb3cd10f5ffc4ad6f0d4c75b5 at 22:50 on 2026-12-12; with it the unit tool's scope and slip print nothing; the levelling record's three words `not yet committed` are untrue of its minute and are the orchestrating session's to strike or to leave). HELD BY THE REPORT'S OWN READING: by syntax tree the file on the second pass's mark is the base's in every node but the value of that one constant (24 test functions with the same names in the same order, 82 assert statements each equal in order), the constant is the table of the mark byte for byte, and no other file under next/ differs between the base and the levelled mark: no assertion is removed, weakened or skipped. (2) The move left two stale texts, the docstring of test_the_stamped_severity_table_is_byte_for_byte_the_bases and the test's name. THE LEVELLING MARK brought the docstring level; it now says: `The stamped table (next/workflow-lib/severity.md) is byte for byte the string held from the base: the reading is the method's; nothing of the stamped table moves. Its toml (the design's tables/severity.toml) is byte for byte the string held here: the base's but for three places -- the head comment, the comment on the build's stamp and the field ``carried_by`` -- which said ``every reviewer file`` and which the round co-final-spec-49 (ORCH-2592) brought level with the build step's rule: every agent file whose hand-written text carries the ``## Severity`` heading. The pin moved with the page it pins; the test keeps its name.` THE TEST'S NAME STAYS, by the ruling: no test's name moves in the mark, and the docstring's last sentence says so. Read against the file and left: the module docstring's sentence on the stamped table (true of next/workflow-lib/severity.md, which did not move) and the comment above SEVERITY_MD, whose parenthesis names the earlier finding ORCH-738 as history. SEEN RED BEFORE THE MARK, in a git archive export of the second pass's mark with the levelled file laid over it, each play through the queue: the test passes; with one byte more in the table it fails at the table's assertion; with the table set back to the base's bytes it fails at the same assertion; restored, it passes. The file whole under Python 3.11 and 3.15: 24 passed each. THE WHOLE SUITE OF THE JOINED TREE db6f2412267d5ee1845b25bd9e9777065b72d8c0 (co-final-spec-49-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35877, 'skipped': 58, 'xfailed': 14} failed 0.",
+   "where": "next/tests/unit/test_fix_spec_severity_reading.py (the constant, lines 79 to 110; the docstring, lines 155 to 164); rewrite/findings/outcomes/co-final-spec-49-levelling.json; U/.check/co-final-spec-49-report/plays/ and U/.check/co-final-spec-49-report/a2-the-test-file-by-syntax-tree-on-the-levelled-mark.txt",
+   "recorded_in": "orchestrator-co-final-spec-49.json"
+  }
+ },
+ {
+  "id": "co-final-spec-49-C1-1",
+  "origin": "co-final-spec-49, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/spec/commands/gate-release.md",
+  "sections": [],
+  "spec_files": [
+   "commands/gate-release.md"
+  ],
+  "problem": "THE FIX OF ORCH-2581 SAYS THE JOINED `error` IS ALWAYS THE FIRST FAILING MEMBER'S LINE, BUT UNDER A HUB HEAD FAULT IT IS THE FAULT'S TEXT. This was caused by the fix. (1) rewrite/spec/commands/gate-release.md line 136: `the answer's `error` the first failing member's line whole`. The same sentence names `the head fault's line` (line 137) and `18 under a head fault` (line 139), and the page says nowhere what a head fault is. (2) rewrite/spec/commands/gate-ingest.md line 22: `error` the first failing member's line whole. The code: next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py::joined_head_fault line 268 sets joined[\"error\"] = str(fault). Both gates dress their joined answer that way when the hub head cannot be read (gate_release.py 297-298; gate_ingest.py 139). next/tests/unit/test_co_final_product_503_round.py lines 328 and 340 assert `dressed[\"error\"] == str(fault)`. The rider of ORCH-2581 says the same: `the joined error holds the first failing member's line whole behind its name, and under a head fault the fault whole`. Reproduction, computed with the tree's own functions (hubgate.joined, then joined_head_fault with Fault('member m00: git rev-parse main exited 128')) over 19 failing members of one line each: error='member m00: git rev-parse main exited 128', which is not the first failing member's line 'm00: m00 line 0'. The same holds for 18 and 19 members of two lines each. Not on the path of ordinary use: nothing is lost, and the line stands in `failures` too.",
+  "proposed_resolution": "Spec words only. Measure each page against its cap first (gate-release.md stands at 16,353 of 16,384 bytes). (1) gate-release.md line 136: replace `the answer's `error` the first failing member's line whole,` (59 bytes) with `the answer's `error` the first failing member's line whole or the hub head's fault,` (+24, so 16,377), or a shorter wording such as ``error` the first failing member's line whole or the hub head's fault,` (+11). This also gives `the head fault's line` on line 137 something to refer to. (2) gate-ingest.md line 22: replace ``error` the first failing member's line whole` with ``error` the first failing member's line whole, or the fault's whole text where the hub head cannot be read` (the page has room). Read the words against hubgate.py::joined_head_fault (255-276) first. Held by: rewrite/tools/spec_lint.py at 0 problems, and test_co_final_product_503_round.py::test_the_head_faults_line_stands_under_the_same_one_cap, which holds the code fact. No test is added in a spec round (ORCH-397).",
+  "packages": [
+   "G6b"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "co-final-spec-49-C1-1",
+   "outcome": "fixed",
+   "what_was_done": "RAISED BY THE FIRST CONFIRMER (caused by the fix of ORCH-2581: the two pages said that the joined `error` is the first failing member's line, and under a hub head fault it is the fault's text), LAID BY THE SECOND PASS, CONFIRMED BY THE SECOND CONFIRMER; NOT TOUCHED BY THE LEVELLING MARK. The release gate's page says `the answer's `error` the first failing member's line whole or the hub head's fault,` (lines 136 and 137), which also gives the page's `the head fault's line` its antecedent; the ingest gate's page gained `, or the fault's whole text where the hub head cannot be read` (lines 22 and 23). COMPUTED BY THE REPORT in three cells: under a head fault the dressed error is the fault's text whole, 463 characters, where the error before the fault was the first failing member's line. Read at gates/hubgate.py::joined_head_fault (lines 255 to 276; the error at line 268); both gates dress their joined answer so (gates/gate_ingest.py, line 139; gates/gate_release.py, lines 297 and 298). No test was added or changed for it. THE WHOLE SUITE OF THE JOINED TREE db6f2412267d5ee1845b25bd9e9777065b72d8c0 (co-final-spec-49-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35877, 'skipped': 58, 'xfailed': 14} failed 0.",
+   "where": "rewrite/spec/commands/gate-release.md, lines 136 and 137; rewrite/spec/commands/gate-ingest.md, lines 22 and 23; U/.check/co-final-spec-49-report/f-the-cells-of-the-joined-answer.txt",
+   "recorded_in": "orchestrator-co-final-spec-49.json"
+  }
+ },
+ {
   "id": "co-final-spec-5-C1-1",
   "origin": "co-final-spec-5, confirmation",
   "severity": "minor",
@@ -148296,7 +148344,14 @@
    "G6b"
   ],
   "triaged": false,
-  "status": "open"
+  "status": "fixed",
+  "outcome": {
+   "id": "ORCH-2581",
+   "outcome": "fixed",
+   "what_was_done": "LAID BY THE FIRST PASS; ONE CLAUSE OF IT RETURNED BY THE FIRST CONFIRMER AS A NEW ENTRY (co-final-spec-49-C1-1) AND LEVELLED BY THE SECOND PASS; CONFIRMED BY THE SECOND CONFIRMER; NOT TOUCHED BY THE LEVELLING MARK. The release gate's page says, behind its sentence on a gate's failure line (lines 134 to 142 on the levelled mark), what a hub asked with no `--repo` answers: `At a hub asked with no `--repo` the joined answer holds each member's line behind its name (`<repo>: `) cut at 400 characters, the answer's `error` the first failing member's line whole or the hub head's fault, and a list of more than 20 lines cut once to 19 lines and one count line `and <n> more`, the head fault's line first and every failing member's first line next, so that every failing member is named while at most 19 fail, 18 under a head fault where the list is cut, and beyond that a person asks each member with `--repo` and its name. Where the joined `error` holds one of the phrases the release command reads as a caller's fault, the command answers exit 2 with that one line, long or short, as today.` The ingest gate's page says under `## At a hub` (lines 21 to 23): `every failure prefixed `<repo>: ` and cut at 400 characters behind the prefix, `error` the first failing member's line whole, or the fault's whole text where the hub head cannot be read.` COMPUTED BY THE REPORT with the tree's own functions on a git archive export (gates/hubgate.py::joined and ::joined_head_fault; nine cells, eight as the pages say): a member's line of 400 characters stands behind its name cut at 400 in all, and the error is that line whole, 405 characters; 19 members of two lines each: 20 lines, the last `and 19 more`, 19 members named; 20 members: 19 named of 20; under a head fault 18 members of two lines each: the fault's line first, 18 named; 19 members: 18 named of 19; 19 members of one line each under a fault: 20 lines, not cut, every member named, the fault's line last; under a fault the error is the fault's text whole (463 characters, not cut). ONE CELL IS NOT AS THE PAGE SAYS (the report's reading (A), the third entry of its waits file): the clause on the exit 2 leaves out the command's second condition, that the joined answer is not ok (a member's answer is a refusal): where every member is measured and the first failing line holds one of the five phrases, the command's condition does not answer exit 2 (computed, and read at gates/cmd_gate_release.py, lines 73 to 76; not played through the command). HELD BY the landed next/tests/unit/test_co_final_product_503_round.py and next/tests/unit/test_fix_release_gate_baseline.py, green in the report's line before the mark (1883 passed). Bytes: gate-release.md 15,660 on the base, 16,353 on the first pass's mark, 16,377 on the second's and on the levelled mark: 7 under the cap of 16,384; gate-ingest.md 4,313, 4,404, 4,465. The rider's candidate and the notes' two clauses fit, and no word left the page for room. THE WHOLE SUITE OF THE JOINED TREE db6f2412267d5ee1845b25bd9e9777065b72d8c0 (co-final-spec-49-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35877, 'skipped': 58, 'xfailed': 14} failed 0.",
+   "where": "rewrite/spec/commands/gate-release.md, lines 134 to 142; rewrite/spec/commands/gate-ingest.md, lines 21 to 23; U/.check/co-final-spec-49-report/f-the-cells-of-the-joined-answer.txt",
+   "recorded_in": "orchestrator-co-final-spec-49.json"
+  }
  },
  {
   "id": "ORCH-2582",
@@ -148499,7 +148554,14 @@
    "G6b"
   ],
   "triaged": false,
-  "status": "open"
+  "status": "fixed",
+  "outcome": {
+   "id": "ORCH-2591",
+   "outcome": "fixed",
+   "what_was_done": "LAID BY THE FIRST PASS AS ITS RIDER'S CANDIDATE HAS IT; CONFIRMED BY THE FIRST CONFIRMER; NOT TOUCHED SINCE. The integration gate's page says of the joined answers of `gate release` and `gate ingest` that they `name the member before every failure line of a member (the joined ingest answer in `metrics.repos` too)`; the three words `of a member` are the only words added (lines 46 and 47; 2,843 to 2,855 bytes). COMPUTED BY THE REPORT (its cell 4): a joined answer of 12 members of two lines each under a head fault holds 20 lines, and two of them carry no prefix of the join: the fault's line and the count line `and 6 more`; every other line begins with its member's name. Read at gates/hubgate.py::joined (the prefix), ::_one_cap (lines 227 to 252) and ::joined_head_fault (lines 255 to 276). SEEN BESIDE IT (the report's reading (A), its part (b)): the ingest gate's page still says `every failure prefixed `<repo>: `` of the same two lines. THE WHOLE SUITE OF THE JOINED TREE db6f2412267d5ee1845b25bd9e9777065b72d8c0 (co-final-spec-49-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35877, 'skipped': 58, 'xfailed': 14} failed 0.",
+   "where": "rewrite/spec/commands/gate-integration.md, lines 46 and 47; U/.check/co-final-spec-49-report/f-the-cells-of-the-joined-answer.txt",
+   "recorded_in": "orchestrator-co-final-spec-49.json"
+  }
  },
  {
   "id": "ORCH-2592",
@@ -148523,7 +148585,14 @@
    "B4a"
   ],
   "triaged": false,
-  "status": "open"
+  "status": "fixed",
+  "outcome": {
+   "id": "ORCH-2592",
+   "outcome": "fixed",
+   "what_was_done": "EIGHT PLACES LAID BY THE FIRST PASS AND CONFIRMED BY THE FIRST CONFIRMER; THE NINTH, THE TABLE rewrite/spec/tables/severity.toml, LEFT BY THE FIRST PASS AS A RECORDED STOP OF THAT PLACE (a test pins the file byte for byte), RETURNED OPEN BY THE FIRST CONFIRMER, LAID BY THE SECOND PASS WITH THE TEST'S CONSTANT IN ONE CHANGE AND CONFIRMED BY THE SECOND CONFIRMER, WHO RAISED THE MOVED TEST FILE AS co-final-spec-49-C2-1; THE ORCHESTRATING SESSION RULED THAT THE PIN MOVES WITH THE PAGE IT PINS; THE LEVELLING MARK BROUGHT THE TEST'S DOCSTRING LEVEL. The nine files now say the rule as the build step's row has it since spec call 48: the severity table and the finding key rule stand in every agent file whose hand-written text carries the `## Severity` heading, and every rostered reviewer and every owner of a method that returns findings carries it: topics/single-sources.md (the severity table has a row of its own, where one row gave it with the shared block to `Every agent file`; the key rule's row names the heading's files), topics/agent-shared-block.md, topics/convergence.md, topics/result-schemas.md, topics/agent-file.md, tables/lint-checks.toml (the describing text of [L-AGENT]), registry.toml (the summary of [table.severity]), conflicts/workflows.md (the first bullet of C10) and tables/severity.toml (its head comment, its comment on the build's stamp and the value of carried_by, line 29). READ BY THE REPORT on a git archive export: next/tools/build.py::_has_severity_heading (lines 434 to 437), ::is_reviewer (440 to 457) and ::_stamp_agents (487 to 510); 7 of the 20 agent files carry a line that is exactly `## Severity`; the words `every reviewer file` stand on no page of rewrite/spec but the generated packages/A1.md (line 25, the registry's old summary), which rewrite/tools/gen_packages.py writes and the orchestrating session regenerates at the landing: no test, lint or tool under next/ or rewrite/tools names that generator or that folder, and the spec lint reads the packages for their ids alone, so NO CHECK PINS THE PAIRING BEFORE THEN; no reader under next/ or rewrite/tools takes the field carried_by or names the table's file but the one test's constant; by tomllib the table's keys and its four severity rows are the base's and the value of carried_by alone differs. By syntax tree the test file is the base's in every node but the value of SEVERITY_TOML and the one docstring (24 test functions, 82 assert statements, each equal in order). Bytes, base to the levelled mark: single-sources.md 2,558 to 2,847; agent-shared-block.md 3,427 to 3,560; convergence.md 9,243 to 9,298; result-schemas.md 5,576 to 5,633; agent-file.md 8,556 to 8,615; lint-checks.toml 9,349 to 9,402; registry.toml 86,940 to 86,991; workflows.md 11,168 to 11,240; severity.toml 1,248 to 1,415. The record rewrite/findings/outcomes/co-final-spec-49-levelling.json holds the entry's whole account and is its latest record. THE WHOLE SUITE OF THE JOINED TREE db6f2412267d5ee1845b25bd9e9777065b72d8c0 (co-final-spec-49-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35877, 'skipped': 58, 'xfailed': 14} failed 0.",
+   "where": "rewrite/spec/topics/single-sources.md, topics/agent-shared-block.md, topics/convergence.md, topics/result-schemas.md, topics/agent-file.md, tables/lint-checks.toml, registry.toml, conflicts/workflows.md, tables/severity.toml; next/tests/unit/test_fix_spec_severity_reading.py (the constant SEVERITY_TOML and the docstring of the test that holds it); U/.check/co-final-spec-49-report/b-the-readers-of-the-table-and-the-generated-copy.txt",
+   "recorded_in": "orchestrator-co-final-spec-49.json"
+  }
  },
  {
   "id": "ORCH-2593",
@@ -148647,7 +148716,14 @@
    "G6b"
   ],
   "triaged": false,
-  "status": "open"
+  "status": "fixed",
+  "outcome": {
+   "id": "ORCH-2598",
+   "outcome": "fixed",
+   "what_was_done": "LAID BY THE ONE PASS BEHIND THE SPLIT OF ORCH-2599, WITH THE CANDIDATE WORDS THE ORCHESTRATING SESSION RULED (01:17 on 2026-12-13, the owner's to overturn), EACH ONE REPLACEMENT WHOSE OLD WORDS STOOD ONCE; CONFIRMED, THE CONFIRMER PLAYING THE CELLS THROUGH THE RELEASE COMMAND IN AN EXPORT; HELD BY THE REPORT'S COMPARISON OF BYTES AND ITS READING OF THE CODE. (a) On the new page rewrite/spec/topics/gate-release-stories.md, lines 62 and 63: `Where a member refused and the joined `error` holds one of the phrases the release command reads as a caller's fault, the command answers exit 2 with that one line, long or short, as today.` (21 bytes more). The command answers exit 2 where no code is carried, the answer is not ok and its error holds a phrase of gate_release.py::USAGE_ERRORS (cmd_gate_release.py, lines 73 to 76; the tuple at gate_release.py lines 115 to 121); a hub's joined answer carries no code and is not ok exactly where a member refused (hubgate.py::joined, ::exit_code), so the clause is the command's condition; where every member was measured and a failing line holds `--repo `, the page no longer says exit 2. (b) On rewrite/spec/commands/gate-ingest.md, lines 21 to 23: `every failure of a member prefixed `<repo>: ` and cut at 400 characters behind the prefix` (12 bytes more; 4,465 to 4,477): the join lays the member's name before every line that is a member's, and the head fault's line and the count line of a cut list carry none (hubgate.py::_one_cap, ::joined_head_fault; gate_ingest.py lines 139 and 143), as the integration gate's page has said since ORCH-2591. No file under next/ and no test changed. The fixer's record of this entry places USAGE_ERRORS at lines 116 to 122, one line off; the tuple stands at 115 to 121; the report names it among its findings and the record stands as the orchestrating session ordered. THE WHOLE SUITE OF THE JOINED TREE b2928800841f27dabea6d6e735ccf6e76f81c3a8 (co-final-spec-50-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35877, 'skipped': 58, 'xfailed': 14} failed 0.",
+   "where": "rewrite/spec/topics/gate-release-stories.md, lines 62 and 63; rewrite/spec/commands/gate-ingest.md, lines 21 to 23; next/plugins/vsdd-factory/py/vsdd/gates/cmd_gate_release.py, lines 73 to 76, and hubgate.py (::joined, ::_one_cap, ::joined_head_fault, ::exit_code), unchanged",
+   "recorded_in": "orchestrator-co-final-spec-50.json"
+  }
  },
  {
   "id": "ORCH-2599",
@@ -148663,6 +148739,79 @@
   "proposed_resolution": "For the orchestrating session to rule before the next sentence is given to the page: the spec lint's own word for a file at its cap is `split it` (one part of the page, such as its part on a hub or its parts on feature flags and team use, becomes a page of its own with a registry row), or a call is told which words leave the page for room. Until then a round that is given a sentence for this page returns a stop, as the launch notes of co-final-spec-49 order.",
   "packages": [
    "G6b"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "ORCH-2599",
+   "outcome": "fixed",
+   "what_was_done": "LAID BY THE ONE PASS TO THE LETTER OF ITS RIDER AND OF THE ORCHESTRATING SESSION'S RULING (told in USER row 241; at the placing, 01:17 on 2026-12-13, the owner's to overturn); CONFIRMED BY THE CONFIRMER'S OWN COMPARISON OF BYTES AND HELD BY THE REPORT'S OWN. The release gate's page stood 7 bytes under the spec lint's cap of 16,384 (16,377), and open entries still owed it sentences. Its one paragraph on what the gate asks of the cycle's story units (base lines 91 to 163, 6,424 bytes, sha256 99483984186f095f2396ee2a6fbe3639d2c0fa2ffa7ffdf46aff270e79be3a92) moved whole and word for word to the new page rewrite/spec/topics/gate-release-stories.md (kind topic, id gate-release-stories, a head of eleven lines that names [[command:gate-release]]); the command's page keeps in its place one sentence of four lines that names [[topic:gate-release-stories]] (lines 91 to 94); the new page's row stands in a registry file of its own, rewrite/spec/registry.d/gate-release-stories.toml (ten lines; the command's sources and group; no package key, as spec call 40's precedent has it). No word left the design and none was worded shorter; the command's front matter, rewrite/spec/registry.toml, the coverage index and the package briefs are untouched. Bytes: the command's page 16,377 to 10,252; the new page 6,725 behind the move and 6,746 with ORCH-2598 part (a); the registry file 808. The spec lint 0 problems with 121 topics; the three rows of a landed table of breaks on the command's page stand once each; tests/lint whole with the one test that reads the page, 1,843 passed, 12 skipped, 1 expected failure, in each seat. The coverage index gains three rows for the new page at the landing, when it is written again. THE WHOLE SUITE OF THE JOINED TREE b2928800841f27dabea6d6e735ccf6e76f81c3a8 (co-final-spec-50-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 35877, 'skipped': 58, 'xfailed': 14} failed 0.",
+   "where": "rewrite/spec/commands/gate-release.md, lines 91 to 94; rewrite/spec/topics/gate-release-stories.md (new, 84 lines); rewrite/spec/registry.d/gate-release-stories.toml (new); U/.check/co-final-spec-50-report/compare-bytes.out",
+   "recorded_in": "orchestrator-co-final-spec-50.json"
+  }
+ },
+ {
+  "id": "ORCH-2600",
+  "origin": "the report of the one-pass spec call co-final-spec-50 by a fresh agent on 2026-12-13 (U/.orch/co-final-spec-50-join/at-the-stacking.txt; U/.check/co-final-spec-50-report/; the saved result R/rewrite/findings/results/co-final-spec-50.json)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "the run wf_4e5ca043-712 (task wtj1iq3b6) of the one-pass spec call co-final-spec-50: one fixer and one confirmer (process; no product line)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "THE RUN'S PROCESS, COUNTED FROM ITS TWO TRANSCRIPTS BY COMMAND LINES ALONE (the report's scans, U/.check/co-final-spec-50-report/process-scan.txt and process-scan-more.txt; no agent's own text was read): 100 tool calls, 81 Bash commands (the fixer, Sonnet, 36 and 29, 01:19 to 01:43 on 2026-12-13; the confirmer, Opus, 64 and 52, 01:43 to 02:06). NONE OF: a real claude program named as a command; a PATH that names uv's own folder or adds to $PATH; a removal fed by a pattern; a copy of a worktree; git config without --file; a git command that writes; a bare grep or find (so no start of the Claude Code binary as its embedded search tools); a write under the owner's Claude Code folder or the session's scratchpad; a signal; a cd into the main checkout; --help given to a tool; a held worktree named; uv run without --no-sync. FOUR PYTEST LINES, ALL THROUGH THE QUEUE; the unit tool's mark once, by the fixer. WHAT IS NOT AS THE NOTES ASK: (1) the fixer started its one long line (tests/lint whole with the baseline test, ten minutes) with an ampersand inside a subshell, wrote its process id to a file, and waited four times on that id typed as a number (ps -p and /proc), each an until-loop with no counter, three of the four at once from 01:23 to 01:33; the notes' head of 01:19 asks for a counter on a file the line itself writes, and the notes' older standing paragraph still gives the form the fixer used (`until [ -s <file> ] || ! ps -p <pid> ...`): the notes hold both; (2) the confirmer started its two lines with an ampersand, at once (01:44), and waited by until-loops with a counter (58 turns of 10 s) on files its lines write; (3) the fixer ran tools/build.py --check without -B (no bytecode folder stands under next/plugins, next/tools or rewrite/tools of the worktree behind the run); (4) mkdir -p three times (the fixer once, the confirmer twice); (5) THE FIXER REMOVED ITS OWN TEMP ROOT /tmp/co-final-spec-50.sU0d05 BY ITS EXACT PATH AT 01:43, AGAINST THE NOTES' HEAD OF 01:19 (a seat's temp root is queued for the bounded remover by nobody before its report is taken: the seat names it in its return and leaves it standing): with it went its logs and its two scripts (split_move.py, lay_clauses.py), and the fixer's kept measure that the report's brief names, U/.check/co-final-spec-50-measure/, was never written; the fixer's return names the removal. THE SEATS' TEMP ROOTS THAT STAND UNQUEUED, FOR THE ORCHESTRATING SESSION'S HAND (measured at 02:26 on 2026-12-13; no process has its working directory or an open file under either): /tmp/co-final-spec-50.OdeQWc (the confirmer's: 1 MiB, 15 entries) and /tmp/co-final-spec-50-confirm.telI7b (the confirmer's: 556 MiB, 23118 entries, its git archive export of the mark); both are named in the confirmer's return.",
+  "proposed_resolution": "No product line; nothing is built for it. For the notes of the next ruled pass, two sentences: a seat's long line is started through the Bash tool's own background run, or with its exit status written to a file, and is waited for by one until-loop with a counter that reads that file, never by a process id typed as a number and never by several waits at once (and the older standing paragraph that gives the form with `ps -p <pid>` is struck or brought level with the head); a seat leaves its temp root standing and names it, and a measure the report will want is written under U/.check/<round name>-measure/ before the seat's return. The two roots above are queued by the orchestrating session's hand, one path a file in U/.orch/removal-queue/.",
+  "packages": [
+   "process"
+  ],
+  "triaged": false,
+  "status": "open"
+ },
+ {
+  "id": "ORCH-2601",
+  "origin": "the report of the one-pass spec call co-final-spec-50 by a fresh agent on 2026-12-13 (U/.orch/co-final-spec-50-join/at-the-stacking.txt, its head; the confirmer's account in the saved result R/rewrite/findings/results/co-final-spec-50.json)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/findings/outcomes/co-final-spec-50.json as the pass's mark a3c79a88bf4336fb433780fae9f77368cc79dd2f holds it (the entry ORCH-2598, its what_was_done), beside next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py, lines 115 to 121",
+  "sections": [],
+  "spec_files": [],
+  "problem": "ONE NUMBER OF THE PASS'S RECORDS IS UNTRUE. The fixer's record places the usage phrases at `USAGE_ERRORS at gate_release.py lines 116-122`. On the base db6f2412267d5ee1845b25bd9e9777065b72d8c0, and so on the mark (next/ is one tree on both), the tuple USAGE_ERRORS opens at line 115 and closes at line 121, its five phrases at lines 116 to 120; line 122 is empty and line 123 begins the function _table. The confirmer read it so and did not file it. Every other number the record cites holds (the paragraph's base lines 91 to 163, the line 239 that writes `--repo `, every byte count, the sha256). No outcome and no sentence of a page rests on it. The orchestrating session ordered no levelling mark, so the seal takes the record as it stands.",
+  "proposed_resolution": "No row and no rider; nothing is changed. The true lines are named here, beside the record, for a reader of the ledger: gate_release.py, lines 115 to 121, the phrases at 116 to 120.",
+  "packages": [
+   "process"
+  ],
+  "triaged": false,
+  "status": "open"
+ },
+ {
+  "id": "ORCH-2602",
+  "origin": "part D of the fifty-third free sweep of 2026-12-13, a fresh forming agent, at the orchestrating session's brief of 03:48 on 2026-12-13 (U/.orch/leftovers/free-sweep-20261213-53D/README-for-the-lead.txt); the audit's verifier named the forms; measured on one git archive export of the stack's top b2928800841f27dabea6d6e735ccf6e76f81c3a8",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (::_unread_record and the walk's ::annotate: the record of an unread move is raised by cd and pushd alone); next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py::_unread_move_write; read: next/plugins/vsdd-factory/py/vsdd/hooks/shell.py (a wrapper's directory option is resolved like a cd, its unread word joined to the place)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "WHAT STANDS OF ORCH-1699 (major; the remainder of ORCH-879; its own id was taken by the round co-final-product-357 and its clause was built under ORCH-2030 by the round co-final-product-424, which is on the trunk): A RELATIVE WRITE BEHIND A MOVE SPELLED AS A WRAPPER'S DIRECTORY OPTION (env -C, env --chdir, sudo -D, sudo --chdir) WITH A WORD THE READER CANNOT READ GETS NO WORD OF THE CLAUSE write-scopes/unread_move AND PASSES EVERY GATE RULE FOR EVERY CALLER. Found by the verifier of the audit of the majors that the ledger does not read fixed (U/.orch/majors-left-audit-20261213/for-the-lead-first.json, its note on ORCH-1699) and held by the sweep's own measure on one git archive export of the stack's top b2928800841f27dabea6d6e735ccf6e76f81c3a8, through the tree's hook runner in process, for the main session and the implementer at the project's root, by the write-scopes row alone and by the whole registry, no judged command executed: the verifier's five forms answer exit 0 in all 20 cells (env -C \"$(printf .factory)\" sh -c 'echo x >> holdout/HS-001.md'; env --chdir=\"$(printf .factory)\" sh -c 'echo x >> holdout/HS-001.md'; env -C \"$(printf .factory)\" tee -a holdout/HS-001.md <<< x; env -C \"$D\" tee -a holdout/HS-001.md <<< x; sudo -D \"$(printf .factory)\" tee -a holdout/HS-001.md <<< x), two siblings the same (8 cells); the literal twin is refused write-scopes/shell_state_write (4 cells) and the nine kinds of the entry's own, spelled with cd, write-scopes/unread_move (36 cells). The shell reader joins the option's unread word to the place unexpanded, the write reader names the relative target and keeps no record of an unread move over the wrapped segment. Neither the named limit H90 nor the bullet of rewrite/spec/topics/information-walls.md on the clause names a wrapper's directory option. An agent walled from the holdout can append to a scenario file by one line.",
+  "proposed_resolution": "One product round whose first pass is the measure alone (the grid from the landed test's own tuples and the shell reader's own table of the two wrappers' options; the price on the stored legs' recorded commands; the product's own flows), then, by the orchestrating session's ruling under the six terms of the director's answer on USER row 126: the record of an unread move also stands over a segment that a wrapper's directory option placed at a word the reader cannot read whole, in next/plugins/vsdd-factory/py/vsdd/hooks/writes.py alone; or, as term (5)'s fallback, the limit's sentence added to H90 and to the walls' limits page.",
+  "packages": [
+   "H2"
+  ],
+  "triaged": false,
+  "status": "open"
+ },
+ {
+  "id": "ORCH-2603",
+  "origin": "part D of the fifty-third free sweep of 2026-12-13, a fresh forming agent, at the orchestrating session's brief of 03:48 on 2026-12-13 (U/.orch/leftovers/free-sweep-20261213-53D/README-for-the-lead.txt); the ruling: the outcome of fix-hook-caller-C1-1 in rewrite/findings/ledger.json (orchestrator-fix-hook-caller.json); read on one git archive export of the stack's top b2928800841f27dabea6d6e735ccf6e76f81c3a8",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/spec/rules/auto-allow.md (the paragraph on the grammar, line 63 on the stack's top b2928800841f27dabea6d6e735ccf6e76f81c3a8)",
+  "sections": [],
+  "spec_files": [
+   "rules/auto-allow.md"
+  ],
+  "problem": "THE PAGE SENTENCE THAT THE ORCHESTRATING SESSION'S RULING ON fix-hook-caller-C1-1 ORDERS IS NOT ON THE PAGE (reading (b); the entry's own id is taken by the product round that gives the decoder its one-run check): rewrite/spec/rules/auto-allow.md says that a single-quoted literal holds no `'`, and does not say that the hook core's one-argument pattern, which the rule reads, also takes single-quoted runs joined by an escaped quote, that the rule's command forms read no such word, so that a command holding one is asked and never auto-allowed, and that a plain vsdd call with one is permitted through the hook core's own reading of the call. Measured by the sweep on an export of the top: read_command answers None for the joined token; through the hook the plain vsdd call with a joined word answers allow and `ls` with the same word answers no decision. The page stands at 16,384 bytes of the lint's 16,384: 0 byte(s) of room. A design page's sentence, no line of the product; nobody on the path of ordinary use is misled (the page's grammar already implies the prompt).",
+  "proposed_resolution": "A spec call: one sentence behind the grammar paragraph's sentence on the quoted literals; a candidate of 192 bytes stands in the sweep's rider form (U/.orch/leftovers/free-sweep-20261213-53D/forms/rider-orch-nnn2-the-auto-allow-page-does-not-say-that-a-command-holding-an-apostrophe-joined-word-is-asked.txt); the call frees the bytes on the same page without cutting a fact, or the orchestrating session rules another page.",
+  "packages": [
+   "H6"
   ],
   "triaged": false,
   "status": "open"

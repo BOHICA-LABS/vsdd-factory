@@ -235,6 +235,7 @@
   "records/caller-marker.md",
   "topics/caller-identity.md",
   "topics/command-conventions.md",
+  "topics/gate-release-stories.md",
   "topics/gates.md",
   "topics/long-commands.md",
   "topics/survey-at-a-hub.md",
@@ -619,6 +620,7 @@
  ],
  "pipeline.md#2.9.6": [
   "commands/gate-release.md",
+  "topics/gate-release-stories.md",
   "topics/verify-fix-rounds.md",
   "workflows/verify.md"
  ],
@@ -973,6 +975,7 @@
   "commands/validate.md",
   "records/evidence.md",
   "topics/command-conventions.md",
+  "topics/gate-release-stories.md",
   "topics/gates.md",
   "topics/long-commands.md",
   "topics/survey-at-a-hub.md",
