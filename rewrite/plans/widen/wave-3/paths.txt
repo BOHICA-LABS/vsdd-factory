@@ -11827,3 +11827,6 @@ co-final-product-513  own  rewrite/findings/sources/extra-co-final-product-513*.
 co-final-product-506  hunk next/tests/hooks/walls_rule_breaks.json
 
 co-final-product-516  hunk next/tests/unit/test_hand_commits_items.py
+
+co-final-product-517  hunk next/tests/hooks/fix_holdout_git_wall_cases.json
+co-final-product-517  own  rewrite/findings/sources/extra-co-final-product-517*.json
