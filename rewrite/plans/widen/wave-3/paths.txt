@@ -11875,3 +11875,6 @@ co-final-product-528  own  next/tests/unit/test_co_final_product_528_round.py
 co-final-product-528  own  next/tests/unit/co_final_product_528_breaks.json
 co-final-product-528  hunk next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py
 co-final-product-528  hunk next/tests/unit/co_final_product_506_breaks.json
+
+# co-final-product-511, added by the orchestrating session on 2026-12-13 for the repair of the one red of its join's whole suite: the landed lint's list of reasoned broad handlers names the function the round moved the handler out of.
+co-final-product-511  hunk next/tests/unit/test_survey_plan_lint.py
