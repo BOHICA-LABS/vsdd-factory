@@ -11815,3 +11815,7 @@ co-final-product-527  hunk next/plugins/vsdd-factory/py/vsdd/gates/junit.py
 co-final-product-527  hunk next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py
 co-final-product-527  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py
 co-final-product-527  hunk next/tests/unit/test_junit.py
+
+co-final-product-512  own  rewrite/findings/sources/extra-co-final-product-512*.json
+
+co-final-product-521  own  rewrite/findings/sources/extra-co-final-product-521*.json
