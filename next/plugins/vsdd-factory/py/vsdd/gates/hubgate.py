@@ -133,6 +133,17 @@ def hub_head(root) -> str:
     return SH.head_of(SH.hub_heads(root, config))
 
 
+class _Joined(dict):
+    """The joined answer with the members' uncut lines riding beside its
+    entries (the narrow third pass of co-final-product-503): a ``dict``
+    subclass, so ``json.dumps`` of the answer, ``dict()`` of it, a walk over
+    its keys and the commands' print see the joined keys alone — the lines
+    the head fault's dress needs are never an entry of the answer.
+    :func:`joined_head_fault` reads them here."""
+
+    members_lines: list
+
+
 def joined(results: list, head: str) -> dict:
     """The one result over every member (3.1): ``passed`` when all are,
     ``sha`` ``SH.head``, ``metrics.repos``, every failure line prefixed
@@ -141,18 +152,33 @@ def joined(results: list, head: str) -> dict:
     — a ``pending`` answer — is the answer whole, with its retry remedy:
     the join never folds a pending member into a finished one (the
     widening's WR-hub-gates-C1-3). A member's ``error`` that its
-    ``failures`` already carry is not repeated (the widening's
-    WR-hub-gates-4); when the join is not ok, ``error`` names the first
-    failing member (the widening's WR-hub-gates-20). None of the keys a
-    joined release answer owes ``verify.js`` (WV-7: ``required``, ``needs``,
-    ``holdout``, ``holdout_batches``, ``base``, ``diff_patch``) stands
-    here: those are ``hub-run``'s to add (the plan's 1.3)."""
+    ``failures`` already carry — whole, or as the member's own cut of it —
+    is not repeated (the widening's WR-hub-gates-4); when the join is not
+    ok, ``error`` names the first failing member (the widening's
+    WR-hub-gates-20). None of the keys a joined release answer owes
+    ``verify.js`` (WV-7: ``required``, ``needs``, ``holdout``,
+    ``holdout_batches``, ``base``, ``diff_patch``) stands here: those are
+    ``hub-run``'s to add (the plan's 1.3). The joined lines stand under the
+    gates' one cap, applied once (:func:`_one_cap`, ORCH-2570): where the
+    whole list holds the schema it is the join's list byte for byte, a
+    long line is cut behind the member's name, and a list of more than 20
+    lines has every failing member's first line first and is cut once —
+    so every failing member is named while at most 19 fail, 18 under a
+    head fault, where the fault's line takes one of the places. The joined
+    ``error`` — the schema binds no length there — is the first joined
+    line whole. The members' uncut lines ride on the answer object, beside
+    its entries, for :func:`joined_head_fault` — never an entry of the
+    answer: the commands print the joined keys alone."""
+    from . import gatelib
+
     for one in results:
         if one.get("state") == "pending":
             return dict(one)  # the pending member's answer, retry included
     rows: list[dict] = []
     failures: list[str] = []
+    wholes: list[str] = []
     oks: list[bool] = []
+    members_lines: list[list[str]] = []
     for one in results:
         name = str(one.get("repo", "") or "")
         ok = one.get("ok", True) is not False
@@ -163,32 +189,89 @@ def joined(results: list, head: str) -> dict:
             "sha": str(one.get("sha", "") or ""),
             "failures": len(one.get("failures") or []),
         })
-        failures.extend(f"{name}: {line}" for line in (one.get("failures") or []))
         error = str(one.get("error", "") or "")
-        if not ok and error and error not in (one.get("failures") or []):
-            failures.append(f"{name}: {error}")
-    return {
+        own = [str(line) for line in (one.get("failures") or [])]
+        lines = [f"{name}: {line}" for line in own]
+        # a refused member's `error` is one more line only where the
+        # member's own lines hold neither it nor its first 400 characters:
+        # the member's answer cuts its lines and keeps the error whole, so
+        # the whole error and its cut are one line here, never two
+        if (not ok and error and error not in own
+                and error[:gatelib.FAILURE_LENGTH] not in own):
+            lines.append(f"{name}: {error}")
+        failures.extend(lines)
+        members_lines.append(lines)
+        if lines:
+            first = own[0] if own else ""
+            cut = error[:gatelib.FAILURE_LENGTH]
+            # the joined `error` is the first joined line whole: the
+            # member's `error` where its first line is that error's own
+            # cut, else the first line as the member's answer holds it —
+            # a member that is ok and one that is not alike
+            carries = not own or first == cut
+            whole = error if error and carries else first
+            wholes.append(f"{name}: {whole}")
+    answer = _Joined({
         "ok": all(oks) if oks else False,
         "passed": all(one["passed"] for one in rows) if rows else False,
         "sha": str(head),
         "state": "joined",
-        "error": failures[0] if failures else "",
-        "failures": failures,
+        "error": wholes[0] if wholes else "",
+        "failures": _one_cap(members_lines),
         "metrics": {"repos": rows},
-    }
+    })
+    answer.members_lines = members_lines
+    return answer
+
+
+def _one_cap(members_lines: list, fault: str = "") -> list:
+    """The joined failure list under the gates' one cap, applied once
+    (ORCH-2570): where the whole list holds the gate result's schema (20
+    lines of 400 characters) it is the join's list byte for byte, the head
+    fault's line last where one rides; a list of at most 20 lines with a
+    long line keeps the order, every line cut at 400 characters; a list of
+    more than 20 lines has the head fault's line first, then every failing
+    member's first line, then the members' other lines in the join's
+    order, and :func:`gates.gatelib.capped_failures` cuts the list once —
+    19 lines and one ``and <n> more`` — so every failing member is named
+    while at most 19 fail, 18 under a head fault, where the fault's line
+    takes one of the places. The cap's numbers are gatelib's own and move
+    not."""
+    from . import gatelib
+
+    whole = [line for lines in members_lines for line in lines]
+    if fault:
+        whole.append(fault)
+    if len(whole) > gatelib.FAILURES_MAX:
+        lead = [fault] if fault else []
+        firsts = [lines[0] for lines in members_lines if lines]
+        rest = [line for lines in members_lines for line in lines[1:]]
+        return gatelib.capped_failures([*lead, *firsts, *rest])
+    if all(len(line) <= gatelib.FAILURE_LENGTH for line in whole):
+        return whole
+    return [line[:gatelib.FAILURE_LENGTH] for line in whole]
 
 
 def joined_head_fault(joined: dict, fault: Exception) -> dict:
     """The joined answer dressed when the hub head cannot be read
     (ORCH-606): every member's result kept, the fault's text — it names the
-    member — among the failures, ``passed`` false (the gate never lands
-    wider), ``sha`` empty; at a head nobody read no evidence record stands.
-    ``joined`` is the join the caller made over the members' results at
-    ``""``."""
+    member — one line of the whole list under the same one cap
+    (:func:`_one_cap`: last where the list holds the schema, cut with the
+    others when one is long, first when the count is cut), ``passed`` false
+    (the gate never lands wider), ``sha`` empty; at a head nobody read no
+    evidence record stands. ``joined`` is the join the caller made over the
+    members' results at ``""``."""
+    text = str(fault)
+    members_lines = getattr(joined, "members_lines", None)
     joined["ok"] = False
     joined["passed"] = False
-    joined["error"] = str(fault)
-    joined["failures"] = [*(joined.get("failures") or ()), str(fault)]
+    joined["error"] = text
+    if members_lines is None:
+        # a pending member's answer dressed under a head fault: the command
+        # does not check a pending answer, and its dress is the base's
+        joined["failures"] = [*(joined.get("failures") or ()), text]
+    else:
+        joined["failures"] = _one_cap(members_lines, text)
     joined["evidence"] = ""
     return joined
 

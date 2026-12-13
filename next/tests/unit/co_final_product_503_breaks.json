@@ -1,0 +1,112 @@
+[
+ {
+  "id": "orch-2570-the-prefix-cut-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py",
+  "old": "        \"failures\": _one_cap(members_lines),",
+  "new": "        \"failures\": failures,",
+  "tests": [
+   "tests/unit/test_co_final_product_503_round.py::test_joined_cuts_each_prefixed_line_and_holds_the_schema"
+  ],
+  "why": "ORCH-2570: the joined lines stand under the gates' one cap applied once behind the prefix (a member's line of 396 for `api` is 401 behind `api: `, and the member's whole error 477); the break lays the member's lines uncut into `failures`, the joined answer breaks the gate result's schema, and the release gate's command refuses its own answer."
+ },
+ {
+  "id": "orch-2570-the-whole-line-lost",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py",
+  "old": "        \"error\": wholes[0] if wholes else \"\",",
+  "new": "        \"error\": \"\",",
+  "tests": [
+   "tests/unit/test_co_final_product_503_round.py::test_joined_cuts_each_prefixed_line_and_holds_the_schema"
+  ],
+  "why": "ORCH-2570: the joined `error` holds the first failing member's whole line with its prefix, of no bound in the schema, where `failures` is cut; the break empties it and the member's refusal is named in `failures` alone."
+ },
+ {
+  "id": "orch-2570-the-errors-cut-no-longer-compared",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py",
+  "old": "        if (not ok and error and error not in own\n                and error[:gatelib.FAILURE_LENGTH] not in own):",
+  "new": "        if not ok and error:",
+  "tests": [
+   "tests/unit/test_co_final_product_503_round.py::test_hub_release_gate_without_repo_answers_inside_the_schema"
+  ],
+  "why": "ORCH-2570 (the narrowing's P2a): a refused member's `error` is one more joined line only where the member's own lines hold neither it nor its first 400 characters \u2014 the member's answer cuts its lines and keeps the error whole; the break drops the comparison and lays the error as a second line again, behind the prefix two identical lines of 400."
+ },
+ {
+  "id": "orch-2570-an-ok-members-whole-line-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py",
+  "old": "            carries = not own or first == cut",
+  "new": "            carries = not ok and (not own or first == cut)",
+  "tests": [
+   "tests/unit/test_co_final_product_503_round.py::test_the_joined_error_holds_the_whole_first_line"
+  ],
+  "why": "ORCH-2570 (the narrowing's P2b): the joined `error` is the first joined line whole \u2014 the member's `error` where its first line is that error's own cut, a member that is ok and one that is not alike; the break keeps the whole line only for a member that is not ok and answers a measured member its cut line."
+ },
+ {
+  "id": "orch-2570-the-first-lines-no-longer-first",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py",
+  "old": "        lead = [fault] if fault else []\n        firsts = [lines[0] for lines in members_lines if lines]",
+  "new": "        lead = [fault] if fault else []\n        firsts: list[str] = []",
+  "tests": [
+   "tests/unit/test_co_final_product_503_round.py::test_more_than_twenty_lines_name_every_failing_member_first"
+  ],
+  "why": "ORCH-2570 (the narrowing's P1c): where the joined list holds more than 20 lines every failing member's first line stands before the members' other lines, so a member is named however the count is cut; the break leaves the base's order and a member whose lines come after the first 19 is named nowhere."
+ },
+ {
+  "id": "orch-2570-the-count-left-uncut",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py",
+  "old": "        return gatelib.capped_failures([*lead, *firsts, *rest])",
+  "new": "        return [*lead, *firsts, *rest]",
+  "tests": [
+   "tests/unit/test_co_final_product_503_round.py::test_more_than_twenty_lines_name_every_failing_member_first"
+  ],
+  "why": "ORCH-2570 (the narrowing's P1c): a joined list of more than 20 lines is handed once to gatelib.capped_failures \u2014 19 lines and one `and <n> more`; the break leaves the count unbounded and the joined answer breaks the gate result's schema."
+ },
+ {
+  "id": "orch-2570-the-fault-laid-behind-the-cut-again",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py",
+  "old": "        joined[\"failures\"] = _one_cap(members_lines, text)",
+  "new": "        joined[\"failures\"] = [*(joined.get(\"failures\") or ()), text]",
+  "tests": [
+   "tests/unit/test_co_final_product_503_round.py::test_the_head_faults_line_stands_under_the_same_one_cap"
+  ],
+  "why": "ORCH-2570 (the narrowing's P3): the head fault's line is one line of the whole list under the same one cap, applied once; the break lays the fault behind the join's cut again, so a 20-line join answers 21 lines and a 432-character fault answers a line of 432, and the command refuses its own answer."
+ },
+ {
+  "id": "the-members-lines-entry-laid-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py",
+  "old": "    answer.members_lines = members_lines",
+  "new": "    answer[\"_members_lines\"] = members_lines",
+  "tests": [
+   "tests/unit/test_co_final_product_503_round.py::test_the_printed_joined_answer_holds_the_bases_keys"
+  ],
+  "why": "the narrow third pass (co-final-product-503-r2-C1-1): the members' uncut lines ride on the answer object beside its entries, so the printed joined answer holds the base's keys and no other; the break lays the lines back as an entry `_members_lines` of the answer, and the command at a hub prints a key the base's answer lacks again."
+ },
+ {
+  "id": "the-faults-line-no-longer-first-where-the-count-is-cut",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py",
+  "old": "        lead = [fault] if fault else []",
+  "new": "        lead: list[str] = []",
+  "tests": [
+   "tests/unit/test_co_final_product_503_round.py::test_nineteen_failing_members_under_a_head_fault_name_eighteen"
+  ],
+  "why": "the narrow third pass (co-final-product-503-C1-2): where the count is cut the head fault's line stands first and takes one of the places, so the bound of named members is 18 there (19 where no head fault stands); the break keeps the fault's line out of the cut list, the fault's line first no longer holds and the nineteenth member is answered by the count line alone."
+ },
+ {
+  "id": "the-count-cut-from-twenty-lines-on",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py",
+  "old": "    if len(whole) > gatelib.FAILURES_MAX:",
+  "new": "    if len(whole) >= gatelib.FAILURES_MAX:",
+  "tests": [
+   "tests/unit/test_co_final_product_503_round.py::test_more_than_twenty_lines_name_every_failing_member_first"
+  ],
+  "why": "the narrow third pass (co-final-product-503-r2-C1-2): the count is cut where the list holds more than 20 lines, and a list of exactly 20 stands whole; the break cuts from 20 lines on, and the twenty lines the test asserts whole as words come out 19 lines and one `and 1 more`."
+ },
+ {
+  "id": "the-pending-dress-branch-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py",
+  "old": "    if members_lines is None:\n        # a pending member's answer dressed under a head fault: the command\n        # does not check a pending answer, and its dress is the base's\n        joined[\"failures\"] = [*(joined.get(\"failures\") or ()), text]\n    else:\n        joined[\"failures\"] = _one_cap(members_lines, text)",
+  "new": "    joined[\"failures\"] = _one_cap(members_lines or [], text)",
+  "tests": [
+   "tests/unit/test_co_final_product_503_round.py::test_a_pending_answer_under_a_head_fault_is_answered_whole"
+  ],
+  "why": "the narrow third pass (co-final-product-503-r2-C1-2): the branch that dresses a pending member's answer under a head fault stays \u2014 the command does not check a pending answer and its dress is the base's, the answer's own lines kept and the fault's line last and whole; the break drops the branch and hands the pending answer to the one dress, which loses the answer's own lines and cuts a fault of 432 characters at 400."
+ }
+]

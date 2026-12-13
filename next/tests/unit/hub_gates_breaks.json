@@ -336,7 +336,7 @@
   {
     "id": "hg-34",
     "file": "next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py",
-    "old": "        \"error\": failures[0] if failures else \"\",",
+    "old": "        \"error\": wholes[0] if wholes else \"\",",
     "new": "        \"error\": \"\",",
     "tests": [
       "tests/unit/test_hub_gates.py::test_joined"
@@ -416,7 +416,7 @@
   {
     "id": "hg-42",
     "file": "next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py",
-    "old": "        if not ok and error and error not in (one.get(\"failures\") or []):",
+    "old": "        if (not ok and error and error not in own\n                and error[:gatelib.FAILURE_LENGTH] not in own):",
     "new": "        if not ok and error:",
     "tests": [
       "tests/unit/test_hub_gates.py::test_joined"
