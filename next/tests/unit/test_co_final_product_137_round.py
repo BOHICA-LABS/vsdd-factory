@@ -73,13 +73,18 @@ def _five_worlds(tmp_path):
     ]
 
 
-def _cell(asked, project, agent, mode, command):
+def _cell(asked, fired, project, agent, mode, command):
     """One answer of the hook: the exit code and the refusal's tag, asked
-    once per (mode, world, command) and remembered. ``row`` is the
-    read-walls row alone, ``full`` the whole registry."""
-    memo = (mode, id(project), command)
+    once per (mode, world, command) and remembered — the world keyed by its
+    project and its agent together, so no world is served another world's
+    cached answer (finding co-final-product-182-C1-3: four of the five
+    worlds share one project object), and every ``(id(project), agent)``
+    pair actually asked recorded in ``fired``. ``row`` is the read-walls
+    row alone, ``full`` the whole registry."""
+    memo = (mode, id(project), agent, command)
     if memo in asked:
         return asked[memo]
+    fired.add((id(project), agent))
     payload = tool_payload("Bash", {"command": command}, agent=agent)
     kw = {} if mode == "row" else {"entries": None}
     code, _out, err = fire(project, payload, **kw)
@@ -88,13 +93,22 @@ def _cell(asked, project, agent, mode, command):
     return cell
 
 
-def _assert_equal(asked, project, agent, mode, form, twin):
-    got = _cell(asked, project, agent, mode, form)
-    want = _cell(asked, project, agent, mode, twin)
+def _assert_equal(asked, fired, project, agent, mode, form, twin):
+    got = _cell(asked, fired, project, agent, mode, form)
+    want = _cell(asked, fired, project, agent, mode, twin)
     assert got == want, (
         f"[{mode}] {form!r} answers {got}, its plain twin {twin!r} "
         f"answers {want}"
     )
+
+
+def _assert_all_five(fired, worlds):
+    """The world-guard (finding co-final-product-182-C1-3): the memo keys
+    the answer on the agent beside the project, so every world's answers
+    were asked in person; with the agent out of the key four of the five
+    worlds read the implementer's cache and only two of the five pairs
+    stand here."""
+    assert fired == {(id(project), agent) for _w, project, agent in worlds}
 
 
 #: The depth spellings measured recursing in the session's own grep, each
@@ -136,8 +150,10 @@ def test_depth_spellings_answer_as_their_plain_twin(tmp_path):
     modes, 840 pairs). Break: the digit rule out of
     :func:`vsdd.hooks.reads._is_recursive`, or ``--depth`` unread."""
     asked: dict = {}
+    fired: set = set()
     checked = 0
-    for _world, project, agent in _five_worlds(tmp_path):
+    worlds = _five_worlds(tmp_path)
+    for _world, project, agent in worlds:
         for opt, twin_opt in DEPTH_SPELLINGS:
             for _tname, target in DEPTH_TARGETS:
                 form = " ".join(x for x in ("grep", opt, "attacker", target) if x)
@@ -145,8 +161,9 @@ def test_depth_spellings_answer_as_their_plain_twin(tmp_path):
                     x for x in ("grep", twin_opt, "attacker", target) if x
                 )
                 for mode in ("row", "full"):
-                    _assert_equal(asked, project, agent, mode, form, twin)
+                    _assert_equal(asked, fired, project, agent, mode, form, twin)
                     checked += 1
+    _assert_all_five(fired, worlds)
     assert checked == 840  # measured as 840, cf572ac6 + this round, 2026-12-06
 
 
@@ -187,15 +204,18 @@ def test_depth_controls_answer_as_the_plain_command(tmp_path):
     it), the value letters emptied, or ``--depth=0`` read as a
     recursion."""
     asked: dict = {}
+    fired: set = set()
     checked = 0
-    for _world, project, agent in _five_worlds(tmp_path):
+    worlds = _five_worlds(tmp_path)
+    for _world, project, agent in worlds:
         for opt in DEPTH_CONTROLS:
             for target in CONTROL_TARGETS:
                 form = f"grep {opt} attacker {target}"
                 plain = f"grep attacker {target}"
                 for mode in ("row", "full"):
-                    _assert_equal(asked, project, agent, mode, form, plain)
+                    _assert_equal(asked, fired, project, agent, mode, form, plain)
                     checked += 1
+    _assert_all_five(fired, worlds)
     assert checked == 480  # measured as 480, cf572ac6 + this round, 2026-12-06
 
 
@@ -209,6 +229,7 @@ def test_find_roots_answer_as_the_root_before_the_expression(tmp_path):
     reader's find reading moves; 5 forms x 2 roots x 5 worlds x 2 modes,
     100 pairs)."""
     asked: dict = {}
+    fired: set = set()
     checked = 0
     forms = [
         ("find -name '*.md' {root}", "find {root} -name '*.md'"),
@@ -217,13 +238,15 @@ def test_find_roots_answer_as_the_root_before_the_expression(tmp_path):
         ("find -name '*.md' -H {root}", "find {root} -name '*.md'"),
         ("find -- {root}", "find {root}"),
     ]
-    for _world, project, agent in _five_worlds(tmp_path):
+    worlds = _five_worlds(tmp_path)
+    for _world, project, agent in worlds:
         for root in (".factory", "src"):
             for form, twin in forms:
                 form, twin = form.replace("{root}", root), twin.replace("{root}", root)
                 for mode in ("row", "full"):
-                    _assert_equal(asked, project, agent, mode, form, twin)
+                    _assert_equal(asked, fired, project, agent, mode, form, twin)
                     checked += 1
+    _assert_all_five(fired, worlds)
     assert checked == 100  # measured as 100, cf572ac6 + this round, 2026-12-06
 
 
@@ -234,6 +257,7 @@ def test_targets_named_through_a_file_are_the_pages_limit(tmp_path):
     nearest form the reader already reads answers, and the pass-through
     forms pass for every world. Break: any line moved for such a form."""
     asked: dict = {}
+    fired: set = set()
     pairs = (
         ("grep --from=roots.txt attacker", "grep attacker"),
         ("grep --from=list.txt attacker", "grep attacker"),
@@ -246,32 +270,52 @@ def test_targets_named_through_a_file_are_the_pages_limit(tmp_path):
     for _world, project, agent in worlds:
         for form, twin in pairs:
             for mode in ("row", "full"):
-                _assert_equal(asked, project, agent, mode, form, twin)
+                _assert_equal(asked, fired, project, agent, mode, form, twin)
     # the pass-through the page names: never gathered, never refused
     for _world, project, agent in worlds:
         for text in ("xargs grep attacker < list.txt", "wc --files0-from=list0.txt"):
-            code, _tag = _cell(asked, project, agent, "row", text)
+            code, _tag = _cell(asked, fired, project, agent, "row", text)
             assert code == 0, f"{text!r} answered {code}, the limit says it passes"
     assert asked  # the walk is not empty
+    _assert_all_five(fired, worlds)
 
 
 def test_egrep_and_fgrep_keep_the_base_reading(tmp_path):
     """``egrep`` and ``fgrep`` are the system's GNU programs, for which
     ``-2`` is two lines of context and a folder is answered ``Is a
     directory``: they keep the base's reading, and a digit with them passes
-    in all five caller worlds (the rider's point (a); 2 programs x 2
-    targets x 5 worlds x 2 registry modes, 40 cells). Break: the name test
-    of the depth widened to egrep."""
+    where the caller world may read the target — in every caller world on
+    the state directory and for the implementer and the two main sessions
+    on product code — while the holdout-evaluator and the scenario-reviewer
+    are refused on ``src/lib.rs`` by their own class wall, the refusal
+    tagged ``read-walls/class_denied`` and never the depth's
+    ``read-walls/ancestor_search`` (the rider's point (a), corrected to
+    what the hook answers; measured on base b2928800, 2026-12-13: 32 cells
+    answer 0 and 8 answer the class wall's refusal; 2 programs x 2 targets
+    x 5 worlds x 2 registry modes, 40 cells). Break: the name test of the
+    depth widened to egrep."""
     asked: dict = {}
+    fired: set = set()
     checked = 0
-    for _world, project, agent in _five_worlds(tmp_path):
+    worlds = _five_worlds(tmp_path)
+    for _world, project, agent in worlds:
         for program in ("egrep", "fgrep"):
             for target in (".factory", "src/lib.rs"):
                 form = f"{program} -2 attacker {target}"
                 for mode in ("row", "full"):
-                    code, _tag = _cell(asked, project, agent, mode, form)
-                    assert code == 0, f"{form!r} answered {code} [{mode}]"
+                    code, tag = _cell(asked, fired, project, agent, mode, form)
+                    if _world in ("he", "sr") and target == "src/lib.rs":
+                        # the holdout-evaluator and the scenario-reviewer are
+                        # walled off product code by their own class wall;
+                        # the refusal is theirs, never the depth's
+                        # read-walls/ancestor_search
+                        assert (code, tag) == (10, "read-walls/class_denied"), (
+                            f"{form!r} answered {(code, tag)} [{mode}]"
+                        )
+                    else:
+                        assert code == 0, f"{form!r} answered {code} [{mode}]"
                     checked += 1
+    _assert_all_five(fired, worlds)
     assert checked == 40  # measured as 40, cf572ac6 + this round, 2026-12-06
 
 
@@ -286,8 +330,10 @@ def test_a_grep_by_any_name_reads_the_depth(tmp_path):
     worlds x 2 registry modes, 40 pairs). Break: the name test narrowed to
     the bare word's spelling (``seg.program == "grep"``)."""
     asked: dict = {}
+    fired: set = set()
     checked = 0
-    for _world, project, agent in _five_worlds(tmp_path):
+    worlds = _five_worlds(tmp_path)
+    for _world, project, agent in worlds:
         for form, twin in (
             ("/usr/bin/grep -2 attacker {}", "/usr/bin/grep -r attacker {}"),
             ("command grep -2 attacker {}", "command grep -r attacker {}"),
@@ -296,6 +342,7 @@ def test_a_grep_by_any_name_reads_the_depth(tmp_path):
                 for mode in ("row", "full"):
                     _assert_equal(
                         asked,
+                        fired,
                         project,
                         agent,
                         mode,
@@ -303,6 +350,7 @@ def test_a_grep_by_any_name_reads_the_depth(tmp_path):
                         twin.format(target),
                     )
                     checked += 1
+    _assert_all_five(fired, worlds)
     assert checked == 40  # measured as 40, cf572ac6 + this round, 2026-12-06
 
 
