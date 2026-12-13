@@ -26,8 +26,10 @@ the close's — where the base named no file at all; a refused file OUTSIDE
 the wall keeps its reason, and the status's ``validate_failed`` line keeps
 the base's own naming, a walled file's included (state/status_checks.py
 moves by no line of the pass; the survey's own list of the files refused
-names a walled path on the base and keeps it). The one question ``is this
-path inside a wall`` is the state layer's own,
+names a walled path on the base and folds it for a caller the wall does
+not admit — the count and the wall's word, the one home asked with the
+survey's own caller, co-final-product-154-r2-C1-3). The one question ``is
+this path inside a wall`` is the state layer's own,
 ``state/steps.py::under_holdout``, asked as ``verdicts.is_walled`` asks it.
 """
 
@@ -468,9 +470,10 @@ def test_the_walled_clause_asks_the_one_home_and_no_list_of_places(tmp_path, mon
 def test_the_survey_stops_on_a_walled_refusal_with_the_base_sentence(tmp_path):
     """The survey's relay: the opening flush refuses the walled file alone
     and the survey's error is the base's sentence with the survey's own
-    list behind it — the list names the walled path (the base's own, the
-    list is survey_flush's and stands), and between the sentence and its
-    list no reason rides (ORCH-1236)."""
+    list behind it — the list folds the walled path for the main session,
+    a caller the wall does not admit: the count and the wall's word, the
+    one home's, stand in the list (co-final-product-154-r2-C1-3), and
+    between the sentence and its list no reason rides (ORCH-1236)."""
     from tests.unit import story_ready
 
     root = _walled_story_project(tmp_path)
@@ -481,8 +484,10 @@ def test_the_survey_stops_on_a_walled_refusal_with_the_base_sentence(tmp_path):
     )
     assert code == 1, out or err
     answer = out + err
+    assert ".factory/holdout/HS-001.md" not in answer, answer
     assert ( _NOTHING_REFUSED
-            + "; the files refused: .factory/holdout/HS-001.md") in answer, answer
+            + "; the files refused: 1 file(s) or folder(s) inside the holdout "
+            "wall fail their checks; the product-owner runs: vsdd validate") in answer, answer
     # the sentence's part is the base's alone: no problem's code anywhere
     # before the survey's own list
     sentence = answer.split("; the files refused:", 1)[0]
@@ -532,13 +537,14 @@ def test_the_close_keeps_the_outside_file_reason_alone(tmp_path):
 def test_the_status_of_a_walled_refusal_reports_the_check_and_the_way_out(tmp_path):
     """What the pass holds of ``vsdd status`` in a walled refusal, no more
     (Q4): the ``validate_failed`` check is still reported and the reader is
-    still sent to ``vsdd validate``. The base's own naming of a walled file
-    in that line — its code and its message, on the base and on the sealed
-    unit alike (ruling (R5)/E1) — is the base's leak,
-    co-final-product-154-r2-C1-3, and stands as the base has it: no
-    assertion here pins the walled file's name or its problem, so that
-    leak's fix inverts nothing in this file
-    (co-final-product-154-r2-C1-2)."""
+    still sent to ``vsdd validate``. The naming of a walled file in that
+    line — its code and its message, on that pass's base and on its sealed
+    unit alike (ruling (R5)/E1) — is folded since ORCH-1291
+    (co-final-product-275) for a caller the wall does not admit, this
+    test's main session: the line is the count and the wall's word, and a
+    caller the wall admits reads the file's name and its problems. No
+    assertion here pins the walled file's name or its problem, so the fold
+    inverts nothing in this file (co-final-product-154-r2-C1-2)."""
     import json as _json
 
     from tests.unit import story_ready
@@ -633,9 +639,12 @@ def test_a_link_adds_nothing_beside_a_refused_file_outside_the_wall(tmp_path):
 def test_the_survey_relays_a_link_worlds_base_sentence(tmp_path):
     """The survey's relay in a link world: the sentence — the part of the
     survey's error before the survey's own list of the files refused, which
-    names the link's path on the base and keeps it — is the base's, and the
-    answer still stops (ORCH-1319). RED on the mark, where the link's reason
-    rode in the relayed sentence."""
+    named the link's path on the base to every caller and now folds it, with
+    the walled file behind it, into the count and the wall's word for a
+    caller the wall does not admit (this test's main session) and names both
+    for a caller the wall admits (co-final-product-154-r2-C1-3) — is the
+    base's, and the answer still stops (ORCH-1319). RED on the mark, where
+    the link's reason rode in the relayed sentence."""
     from tests.unit import story_ready
 
     root = _link_world(tmp_path / "relay", content=_STATUS_VALUE,

@@ -179,7 +179,13 @@ def survey_waits(ctx) -> None:
 def survey_flush(ctx) -> None:
     """The opening flush: ``failed`` or ``partial`` is exit 1, before any
     lock (path G). A refused file is named (5.1: a corrupt record's answer
-    names it, WR-survey-plan-19)."""
+    names it, WR-survey-plan-19) — after the one home folds what stands
+    behind the holdout wall for this call's caller: the paths the home
+    shows are listed as today and, where it folds any, their count and
+    the wall's word stand in the list for them (ruling Y1,
+    co-final-product-154-r2-C1-3); a caller the wall admits reads the
+    base's list byte for byte."""
+    from ..artifacts import fold_behind_holdout, holdout_wall_word
     from ..surveys import Stop
     from ..commits import flush
 
@@ -190,7 +196,11 @@ def survey_flush(ctx) -> None:
             str(row.get("path", "")) for row in flushed.get("rejected") or []
         ]
         if refused:
-            detail += "; the files refused: " + ", ".join(refused)
+            shown, walled = fold_behind_holdout(
+                ctx.root, [(path, path) for path in refused], ctx.inv)
+            if walled:
+                shown = list(shown) + [holdout_wall_word(len(walled))]
+            detail += "; the files refused: " + ", ".join(shown)
         raise Stop(detail)
 
 

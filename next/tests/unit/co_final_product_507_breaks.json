@@ -1,0 +1,47 @@
+[
+  {
+    "id": "c154r2-c1-3-home-question-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py",
+    "old": "            shown, walled = fold_behind_holdout(\n                ctx.root, [(path, path) for path in refused], ctx.inv)\n            if walled:\n                shown = list(shown) + [holdout_wall_word(len(walled))]\n            detail += \"; the files refused: \" + \", \".join(shown)",
+    "new": "            detail += \"; the files refused: \" + \", \".join(refused)",
+    "tests": [
+      "tests/unit/test_co_final_product_507_round.py::test_the_main_sessions_list_folds_the_walled_file",
+      "tests/unit/test_co_final_product_507_round.py::test_the_link_worlds_list_folds",
+      "tests/unit/test_co_final_product_154_round.py::test_the_survey_stops_on_a_walled_refusal_with_the_base_sentence"
+    ],
+    "why": "The one home's question taken out of survey_flush: the list names every refused path as the base did, so the walled path leaks back to the caller the wall does not admit and the walled cells of both test files read it again (co-final-product-154-r2-C1-3)."
+  },
+  {
+    "id": "c154r2-c1-3-caller-replaced-by-none",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py",
+    "old": "                ctx.root, [(path, path) for path in refused], ctx.inv)",
+    "new": "                ctx.root, [(path, path) for path in refused], None)",
+    "tests": [
+      "tests/unit/test_co_final_product_507_round.py::test_the_main_sessions_list_folds_the_walled_file",
+      "tests/unit/test_co_final_product_507_round.py::test_an_agent_row_that_denies_the_wall_folds_too"
+    ],
+    "why": "The survey's own caller replaced by none: reads_holdout answers the terminal's own call, the home folds nothing and the walled path is named again to the caller the wall does not admit (co-final-product-154-r2-C1-3)."
+  },
+  {
+    "id": "c154r2-c1-3-wall-word-retyped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py",
+    "old": "                shown = list(shown) + [holdout_wall_word(len(walled))]",
+    "new": "                shown = list(shown) + [\"1 file(s) or folder(s) behind the wall\"]",
+    "tests": [
+      "tests/unit/test_co_final_product_507_round.py::test_the_main_sessions_list_folds_the_walled_file",
+      "tests/unit/test_co_final_product_507_round.py::test_the_outside_file_keeps_its_name_beside_the_wall",
+      "tests/unit/test_co_final_product_154_round.py::test_the_survey_stops_on_a_walled_refusal_with_the_base_sentence"
+    ],
+    "why": "The wall's word retyped in the printer instead of asked by the home (holdout_wall_word): the folded file's count entry drifts from the one wording the cured printers share and the count cells of both test files read the drift (co-final-product-154-r2-C1-3)."
+  },
+  {
+    "id": "c154r2-c1-3-fold-for-every-caller",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py",
+    "old": "            if walled:\n",
+    "new": "            if True:\n",
+    "tests": [
+      "tests/unit/test_co_final_product_507_round.py::test_the_admitted_caller_reads_the_base_list"
+    ],
+    "why": "The fold made for every caller: where the home folds nothing, as for a caller the wall admits, the list still gains the wall's word with a count of nought behind the base's names, so the admitted caller no longer reads the base's list byte for byte; the admitted cell, which holds the whole error as an equality, reads the drift (co-final-product-507-C1-1)."
+  }
+]
