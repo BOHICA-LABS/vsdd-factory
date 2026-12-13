@@ -1,0 +1,42 @@
+[
+    {
+        "id": "co-final-product-506-C1-1",
+        "origin": "co-final-product-506, confirmation",
+        "severity": "minor",
+        "where": "rewrite/findings/outcomes/co-final-product-506.json; next/tests/unit/test_co_final_product_506_round.py (module docstring, lines 24-25)",
+        "problem": "Two statements in the round's own files do not match what was measured. (1) The outcome record says 'the base triplet was asserted equal from the walker (test_the_holdout_git_wall_is_handed_the_candidates_the_base_hands_it, exit 0 as on the base)'. That test (lines 286-294) compares no walker output. It hands two forms with git in them to the hook as the implementer, `cd <root>/.fac*y && git log --oneline` and `cd <root>/.fac*y && git status --short`, and asserts exit 0. (2) The test file's docstring says every test is red on the round's base except the twins'. Measured on the base (read_walls.py of b2928800 in a scratch export of the mark c71b071b): 3 failed (the entry class, the Why, the cap) and 3 passed (the twins, the admitting callers, the git wall's cell). Caused by this round's fix.",
+        "proposed_resolution": "Correct both sentences to say what the tests do and how they answer on the base. (1) In the outcome record: 'the git wall's cell plays two forms with git in them through the hook as the implementer and asserts exit 0, the base's answer; row cfp506-git-wall-candidates-changed turns it red.' (2) In the docstring: 'red on the base: the entry class, the Why and the cap; green on the base by design: the twins, the admitting callers and the git wall's cell.' Whether the git cell stays at all is the orchestrating session's ruling on the stop named in this confirmation (the notes' (P2): the round plays no form with git in it). These are record words, so no test or break applies.",
+        "packages": ["close-out"],
+        "on_slice_path": false
+    },
+    {
+        "id": "co-final-product-506-C1-2",
+        "origin": "co-final-product-506, confirmation",
+        "severity": "minor",
+        "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py::_walked_wide (lines 1659-1689), beside ::_walked and ::_move_targets",
+        "problem": "The widened candidate placements do not grow under a later move, as the base's candidates do. In the base walk, a literal move's target is resolved at every candidate, placed and recorded (::_move_targets lines 1594-1597, `for base in list(placed) + list(moves)`, as ::_walked's docstring says). ::_walked_wide feeds the directories a glob names back into neither path. A later move's literal word is still resolved by ::_walked at the base's candidates only. A later glob-bearing move's pattern is expanded at `candidates`, the base's (line 1672), and never at the widened ones. So where a move by glob is followed by a second move before the relative read (the kept form E1's shape with one more `cd <literal>` between its two segments), the read is judged at the base's candidates and at the glob's own hits, but not at the directory the second move reaches from a hit. This was read from the code and not played: the notes forbid a spelling of the confirmer's own, and no cell of the kept set has two moves. Caused by the fix's scope; the base had no widening at all.",
+        "proposed_resolution": "In ::_walked_wide, keep a widened state of its own beside the base walk's, a list of widened moves. At each move segment, resolve its literal word at every widened candidate as well, as ::_move_targets does at the base's, and expand each glob pattern at every widened candidate, so the widened set grows as the base's does. The base's (candidates, unplaced, whole) handed to ::_git_revisions stay byte for byte (P2). Test: a cell the orchestrating session adds to the kept set by its word (a move by glob, then a literal move, then a relative read of the walled file), played for every denying caller in next/tests/unit/test_co_final_product_506_round.py, red on the mark c71b071b. Break: resolve later moves at the base's candidates only, which is today's code.",
+        "packages": ["H3"],
+        "on_slice_path": false
+    },
+    {
+        "id": "co-final-product-506-C1-3",
+        "origin": "co-final-product-506, confirmation",
+        "severity": "minor",
+        "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py::_brace_groups_as_star (lines 1623-1624) and ::_walked_wide (lines 1662-1663, 1676-1677)",
+        "problem": "Three branches the fix added are reached by no test. (1) The unmatched-brace exit of ::_brace_groups_as_star (`else: return text`, lines 1623-1624). (2) The reset of the widened not-whole at a placed segment (`if segment.where: wide_whole = True`, lines 1662-1663). For (1) and (2), a raise was put into each branch in a scratch export of the mark, and the round's file, tests/hooks/test_walls_read_corpus.py and tests/hooks/test_walls_rule_depth.py still gave 18 passed and 1 xfailed, as unbroken. (3) The `except Exception: continue` around glob.glob (lines 1676-1677) cannot be reached by any input tried: glob.glob on Python 3.14 raised for none of a NUL, `[z-a]`, a lone `[` and `[!]`. If it were reached, it would leave the widened candidates whole, so the check would pass where it could not measure. Caused by this round's fix.",
+        "proposed_resolution": "(1) Add a unit test of ::_brace_groups_as_star on a word with an unmatched brace (it stays as it is) and on a nested group. Break: replace the exit with `return text + \"*\"`. (2) Add a unit test of ::_walked_wide over directly built segments: a move whose glob the cap cuts, then a placed segment, then an unplaced one, with the widened placements whole again after the placement. Break: drop the reset. Or remove the reset if no ruling needs it. (3) On the exception, set the widened candidates not whole (`wide_whole = False`), and hold that with a test that stands a raising glob in for read_walls._glob. Break: go back to `continue`.",
+        "packages": ["H3"],
+        "on_slice_path": false
+    },
+    {
+        "id": "co-final-product-506-C1-4",
+        "origin": "co-final-product-506, confirmation",
+        "severity": "minor",
+        "where": "next/tests/unit/test_co_final_product_506_round.py::test_no_cell_of_an_admitting_caller_moves (line 252; ADMITTING_BASE, lines 124-151)",
+        "problem": "The test asserts `set(admitting) == set(ADMIT)`, which is the whole list of the walls table's rows that admit the holdout. It also indexes ADMITTING_BASE by every admitting row. A later unit that adds a caller row whose read_deny does not name the holdout would turn this test red, by an assertion or by a KeyError. The notes' rule: a test never asserts a whole listing of a table a later unit adds to (ORCH-69). Caused by this round's fix.",
+        "proposed_resolution": "Judge only the named rows. For each name in ADMIT, assert that it stands in the shipped walls table and that its read_deny does not name the holdout (this also shows by name that the walk is not empty). Then assert its base exits from ADMITTING_BASE. A row not in ADMIT is not judged by this test. Break: in a scratch export, add a fourth admitting row to next/plugins/vsdd-factory/py/vsdd/policy/walls.toml, and the test stays green; remove one of the three named rows, and the test turns red.",
+        "packages": ["close-out"],
+        "on_slice_path": false
+    }
+]

@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-506-r3-C1-1",
+    "origin": "co-final-product-506-r3, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "problem": "The docstring of ::_walked_wide, which this pass rewrote so that it says word for word what the code does (ruling P4), still says '``wide_whole`` says where the cap cut the hits, as R2 reads it'. In the code wide_whole is also set False where the expansion raised: the except branch sets cut = True and wide_whole = False. The two values are always set and reset together, so wide_whole is false wherever cut is true, and that covers the raise as well as the cap. The fix did not cause this: the sentence stood on since f76679a0 too, and the fixer kept it. It was found by reading. Nothing was played, and no cell moves.",
+    "proposed_resolution": "Words only. In the docstring of ::_walked_wide, say that wide_whole is false where the cap cut a move's hits or its expansion raised, as cut is, until the reader places a segment. No statement moves. No row is needed, because no condition changes.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  }
+]

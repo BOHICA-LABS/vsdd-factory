@@ -76,9 +76,9 @@
     "old": "        if segment.where:\n            if segment.where not in placed:\n                placed.append(segment.where)\n            whole = True",
     "new": "        if segment.where:\n            if segment.where not in placed:\n                placed.append(segment.where)\n            moves = []\n            whole = True",
     "tests": [
-      "tests/hooks/test_walls_rule_depth.py::test_unplaced_segments_are_judged_at_placements"
+      "tests/unit/test_co_final_product_506_round.py::test_the_base_walk_hands_on_these_values_behind_a_recorded_move"
     ],
-    "why": "ORCH-45 (a), the one rule R1: with the reset of the recorded move targets restored, a move recorded before the last placed directory is no candidate of a later unplaced segment, and the rows after `cd -` exit 0."
+    "why": "ORCH-45 (a), the one rule R1: with the reset of the recorded move targets restored, a move recorded before the last placed directory is no candidate of a later unplaced segment, and the rows after `cd -` exit 0. Since round co-final-product-506 the read wall judges at the widened placements, and this row's line feeds the three values — the candidates, the unplaced flag and the whole flag — that the holdout's git wall's reader is handed; tests/unit/test_co_final_product_506_round.py::test_the_base_walk_hands_on_these_values_behind_a_recorded_move pins them at the walker."
   },
   {
     "id": "orch45-unreadable-strings",
@@ -288,9 +288,9 @@
     "old": "    for base in list(placed) + list(moves):",
     "new": "    for base in list(placed):",
     "tests": [
-      "tests/hooks/test_walls_rule_depth.py::test_a_recursive_search_unplaced_is_judged_at_its_candidates"
+      "tests/unit/test_co_final_product_506_round.py::test_the_base_walk_hands_on_these_values_behind_a_recorded_move"
     ],
-    "why": "ORCH-45 (a), the resolution at every candidate: with the recorded move targets dropped from the bases a later move resolves at, cd local after pushd .factory names nothing, and the three second-hop rows exit 0."
+    "why": "ORCH-45 (a), the resolution at every candidate: with the recorded move targets dropped from the bases a later move resolves at, cd local after pushd .factory names nothing, and the three second-hop rows exit 0. Since round co-final-product-506 the read wall judges at the widened placements, and this row's line feeds the three values — the candidates, the unplaced flag and the whole flag — that the holdout's git wall's reader is handed; tests/unit/test_co_final_product_506_round.py::test_the_base_walk_hands_on_these_values_behind_a_recorded_move pins them at the walker."
   },
   {
     "id": "r3c1-1-word-judgment",

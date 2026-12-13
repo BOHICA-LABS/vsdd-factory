@@ -1,0 +1,122 @@
+[
+    {
+        "id": "cfp506-glob-expansion-out",
+        "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+        "old": "    text = _brace_groups_as_star(word)\n    if not any(mark in text for mark in reads._GLOB_MARKS):\n        return None\n    return text",
+        "new": "    return None",
+        "tests": [
+            "tests/unit/test_co_final_product_506_round.py::test_the_entry_class_is_refused_for_every_caller_that_denies_the_holdout"
+        ],
+        "why": "ORCH-864 (P1): with the expansion of a move's glob-bearing word taken out, the widened placements name nothing, and the entry's form reads the holdout file for the denying callers again — the round's cell is red."
+    },
+    {
+        "id": "cfp506-cap-not-whole-out",
+        "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+        "old": "                    if len(hits) > reads._MAX_EXPANDED:\n                        wide_whole = False\n                        cut = True",
+        "new": "                    if False:\n                        wide_whole = False\n                        cut = True",
+        "tests": [
+            "tests/unit/test_co_final_product_506_round.py::test_a_recursive_search_behind_a_glob_move_past_the_cap_is_refused"
+        ],
+        "why": "ORCH-864 (P1, the cap): with the cap's cut read as no cut, a glob whose hits the cap cuts leaves the widened walk measuring, the move's word is judged at 200 directories that are not the walled one, and both the plain read and the recursive search behind the move pass — the cap's cell is red."
+    },
+    {
+        "id": "cfp506-git-wall-candidates-changed",
+        "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+        "old": "        block = _git_revisions(ctx, row, segment, candidates, unplaced, whole)",
+        "new": "        block = _git_revisions(ctx, row, segment, wide, unplaced, wide_whole)",
+        "tests": [
+            "tests/unit/test_co_final_product_506_round.py::test_the_git_wall_reader_is_handed_the_base_walks_values"
+        ],
+        "why": "ORCH-864 (P2): with the widened candidates handed to the holdout's git wall, its reader is no longer handed the base walk's own three values — the recorder's row-by-row equality with the tree's own walk is red, with no form with git in it anywhere."
+    },
+    {
+        "id": "cfp506-later-moves-base-alone",
+        "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+        "old": "            for one in tuple(places) + tuple(wide_places):",
+        "new": "            for one in tuple(places):",
+        "tests": [
+            "tests/unit/test_co_final_product_506_round.py::test_the_widened_walk_resolves_a_later_move_at_the_widened_places"
+        ],
+        "why": "co-final-product-506-C1-2 (P1): with a later move's word resolved at the base's candidates alone, the widened places left out, the directory the literal move reaches from the glob's hit is no widened candidate, and the walker's test of X1 is red."
+    },
+    {
+        "id": "cfp506-unmatched-brace-star",
+        "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+        "old": "                break\n        else:\n            return text\n",
+        "new": "                break\n        else:\n            return text[:start] + \"*\" + text[start + 1:]\n",
+        "tests": [
+            "tests/unit/test_co_final_product_506_round.py::test_the_unmatched_brace_word_takes_no_widened_reading"
+        ],
+        "why": "co-final-product-506-C1-3 (P2 (1)): with a star read at the unmatched exit, the word no longer stays as it is and takes a widened reading it does not hold — the unmatched brace's test is red."
+    },
+    {
+        "id": "cfp506-reset-drops",
+        "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+        "old": "        if segment.where:\n            wide_whole = True\n            cut = False\n",
+        "new": "        if segment.where:\n            pass\n",
+        "tests": [
+            "tests/unit/test_co_final_product_506_round.py::test_the_cap_cut_lasts_until_the_reader_places_a_segment"
+        ],
+        "why": "co-final-product-506-C1-3 (P2 (2)): with the reset dropped, a not-measurable state lasts past the segment the reader placed, and the placed-between reading is judged unmeasured though it is not — the reset's test is red."
+    },
+    {
+        "id": "cfp506-raising-passes-on",
+        "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+        "old": "                    except Exception:\n                        cut = True\n                        wide_whole = False\n                        continue\n",
+        "new": "                    except Exception:\n                        continue\n",
+        "tests": [
+            "tests/unit/test_co_final_product_506_round.py::test_the_raising_expansion_refuses_the_reads_behind_the_move"
+        ],
+        "why": "co-final-product-506-C1-3 (P2 (3)): with the walk passing on at the exception, a move whose expansion raised leaves the widened candidates whole at the seed, and the read behind it passes for a caller the wall denies — the raising reader's test is red."
+    },
+    {
+        "id": "cfp506-dot-expansion-dropped",
+        "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+        "old": "        if part.startswith(\"*\"):\n            dotted = \"/\".join(parts[:index] + [\".\" + part] + parts[index + 1:])\n            if dotted not in variants:\n                variants.append(dotted)\n",
+        "new": "        if part.startswith(\"*\"):\n            pass\n",
+        "tests": [
+            "tests/unit/test_co_final_product_506_round.py::test_the_hidden_directory_a_brace_group_names_is_among_the_hits"
+        ],
+        "why": "ORCH-864 (W4): with the dot's expansion dropped, the part a brace group is read as a star in is expanded as the star alone, and the hidden directory the group names is never among the hits — the pattern function's test is red."
+    },
+    {
+        "id": "cfp506-reset-cut-stays",
+        "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+        "old": "            wide_whole = True\n            cut = False\n            if segment.where not in places:",
+        "new": "            wide_whole = True\n            if segment.where not in places:",
+        "tests": [
+            "tests/unit/test_co_final_product_506_round.py::test_the_cap_cut_lasts_until_the_reader_places_a_segment"
+        ],
+        "why": "co-final-product-506-r2-C1-2 (P3, the first condition), held: with the reset of the cut at a placed segment taken out, the seventh value stays true behind the placed segment, and the reset's test, which asserts the walk's seventh value both ways, is red by an assertion."
+    },
+    {
+        "id": "cfp506-placed-ground-dropped",
+        "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+        "old": "            if segment.where not in places:\n                places.append(segment.where)\n",
+        "new": "            if segment.where not in places:\n                pass\n",
+        "tests": [
+            "tests/unit/test_co_final_product_506_round.py::test_a_move_by_glob_is_expanded_at_the_place_the_reader_placed_a_segment"
+        ],
+        "why": "co-final-product-506-r2-C1-2 (P3, the second condition), held: with the place the reader gave a placed segment taken out of the places a move's word is resolved at, R1's read no longer holds <root>/.factory among its widened candidates, and the placed-place test is red by an assertion."
+    },
+    {
+        "id": "cfp506-unplaced-cut-yielded",
+        "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+        "old": "        yield segment, candidates, unplaced, whole_now, wide, whole_now and wide_whole, cut and unplaced",
+        "new": "        yield segment, candidates, unplaced, whole_now, wide, whole_now and wide_whole, cut",
+        "tests": [
+            "tests/unit/test_co_final_product_506_round.py::test_the_widened_walk_yields_the_unplaced_cut_alone"
+        ],
+        "why": "co-final-product-506-r2-C1-2 (P3, the third condition), held by the row that holds the conjunct's new place: with the walk's yield back at the bare lasting cut, the move's own yield says cut in the world of many directories, and the unplaced-cut test, which reads the move's own yield as no cut and the read's as cut, is red by an assertion."
+    },
+    {
+        "id": "cfp506-state-kept-a-level",
+        "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+        "old": "    for segment, candidates, unplaced, whole_now in _walked(segments, placed, moves, whole):",
+        "new": "    levels: list[list] = []\n    for segment, candidates, unplaced, whole_now in _walked(segments, placed, moves, whole):\n        while levels and levels[-1][0] == 0:\n            _left, wide_places, cut, wide_whole = levels.pop()\n        if levels:\n            levels[-1][0] -= 1\n        if segment.inner:\n            levels.append([len(segment.inner), list(wide_places), cut, wide_whole])",
+        "tests": [
+            "tests/unit/test_co_final_product_506_round.py::test_the_widened_walk_keeps_one_state_over_the_levels"
+        ],
+        "why": "co-final-product-506-r2-C1-3 (P4), held by the row that lays the widened places and the two values back, as they stood at the segment that carries an inner level, behind that level's last segment: with the widened state kept a level, the outer read's widened candidates lose the directory an inner level's move named, and the one-state test is red by an assertion."
+    }
+]

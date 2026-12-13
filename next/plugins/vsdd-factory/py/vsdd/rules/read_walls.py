@@ -21,6 +21,7 @@ import dataclasses
 import fcntl
 import functools
 import fnmatch
+import glob as _glob
 import os
 import re
 import unicodedata
@@ -1434,7 +1435,8 @@ def _bash(ctx, row) -> Block | None:
     # segments, and recursively what each runs inside itself at its own
     # placement (a subshell's interior, a shell's command string).
     seed = os.path.abspath(ctx.cwd) if ctx.cwd else ""
-    for segment, candidates, unplaced, whole in _walked(command.segments, (seed,) if seed else ()):
+    for segment, candidates, unplaced, whole, wide, wide_whole, cut in _walked_wide(
+            command.segments, (seed,) if seed else ()):
         # The one rule of fix-walls-rule-C2-1. R0: a segment the reader
         # placed is judged at its one placement. R1: a segment the reader
         # cannot place is judged at its candidate placements — the reads and
@@ -1444,6 +1446,31 @@ def _bash(ctx, row) -> Block | None:
         block = _git_revisions(ctx, row, segment, candidates, unplaced, whole)
         if block is not None:
             return block
+        if unplaced:
+            # ORCH-864 (P2, the one rule's R1): the read wall judges an
+            # unplaced segment at the widened candidate placements — a move
+            # whose word holds a glob character or a brace group adds every
+            # directory the glob names (tests/unit/test_co_final_product_506_round.py).
+            # The holdout's git wall above is handed the candidates as the base
+            # computes them; the widened ones reach this judgment alone.
+            candidates = wide
+            whole = wide_whole
+        # ORCH-864 (P2): where the widened walk could not measure — the cap
+        # having cut the hits of a move's word or its expansion having raised
+        # — every unplaced segment behind that move is refused for every row
+        # whose joined list denies a class: the directories the move's word
+        # names could not all be read, so the judgment behind it would pass
+        # where it cannot see. Held by the cap's cells and the raising
+        # reader's test of tests/unit/test_co_final_product_506_round.py.
+        if cut and _deny_list(ctx, row):
+            return _block(
+                "class_denied",
+                "the directories the move's word names could not all be "
+                "read, so what the command reads behind the move cannot be "
+                "judged.",
+                "Cd to a literal directory in a command of its own, or name "
+                "the directory.",
+            )
         placements = candidates if unplaced else (segment.where,)
         walk_excludes = _walk_reads_excludes(segment)
         for where in placements:
@@ -1588,6 +1615,148 @@ def _move_targets(args, placed, moves, whole):
         if one not in moves:
             moves.append(one)
     return moves, whole
+
+
+def _brace_groups_as_star(text: str) -> str:
+    """ORCH-864 (P1): the word for the widened placements with every balanced
+    brace group read as the character ``*`` — a group holds no glob character
+    of its own and the :mod:`glob` module does not expand it, and reading it
+    so over-reads: every directory the group can name is among the hits. An
+    unmatched brace stays as it is."""
+    while True:
+        start = text.find("{")
+        if start < 0:
+            return text
+        depth = 0
+        for index in range(start, len(text)):
+            if text[index] == "{":
+                depth += 1
+            elif text[index] == "}":
+                depth -= 1
+                if depth == 0:
+                    text = text[:start] + "*" + text[index + 1:]
+                    break
+        else:
+            return text
+
+
+def _widened_patterns(word):
+    """ORCH-864 (P1, P3): the spelling a move's word takes for the widened
+    candidate placements, or ``None`` when the word adds none. A word that
+    holds a glob character — read as the segment holds it, quoted or not, as
+    the read targets' reader reads it — or a brace group, which holds no glob
+    character of its own and which the :mod:`glob` module does not expand,
+    takes the widened reading; a word a substitution, a variable or a leading
+    tilde opens is the base's not-whole already and adds none. Held by
+    tests/unit/test_co_final_product_506_round.py."""
+    if not word or "$" in word or "`" in word or word.startswith("~"):
+        return None
+    text = _brace_groups_as_star(word)
+    if not any(mark in text for mark in reads._GLOB_MARKS):
+        return None
+    return text
+
+
+def _widened_variants(word):
+    """ORCH-864 (W4): the spellings a move's word takes for the widened
+    candidate placements — :func:`_widened_patterns`'s reading and, where the
+    star that a brace group is read as begins a path part, the same reading
+    with that part's star spelled again under a dot: the :mod:`glob` module
+    reads a star at a part's start over the visible names alone, so a hidden
+    directory the group names would never be among the hits. Nothing else of
+    the expansion moves; empty when the word adds no widened reading. Held by
+    tests/unit/test_co_final_product_506_round.py."""
+    single = _widened_patterns(word)
+    if single is None:
+        return ()
+    variants = [single]
+    parts = single.split("/")
+    for index, part in enumerate(parts):
+        if part.startswith("*"):
+            dotted = "/".join(parts[:index] + ["." + part] + parts[index + 1:])
+            if dotted not in variants:
+                variants.append(dotted)
+    return tuple(variants)
+
+
+def _walked_wide(segments, placed=(), moves=(), whole=True):
+    """The walk of :func:`_walked`, widened for the read wall's own judgment
+    (ORCH-864, the one rule's R1): yields ``(segment, candidates, unplaced,
+    whole, wide, wide_whole, cut)``. ``candidates``, ``unplaced`` and
+    ``whole`` are the base walk's own, byte for byte, which is what the
+    holdout's git wall is handed (P2). ``wide`` is the segment's candidate
+    placements — the base's, in their order, with the widened state behind
+    them. The widened walk keeps ONE state from the first segment to the
+    last, over the segments of every inner level in the order the base walk
+    yields them: the directories the moves of an inner level name stay in
+    the widened state for the segments of the outer level behind it, and a
+    segment the reader places inside an inner level ends ``cut`` and
+    ``wide_whole`` for the outer segments behind it as well. At every move
+    (``cd`` and ``pushd``; ``popd`` and ``cd -`` add nothing) the word is
+    resolved at every place the walk holds then, the base's and the
+    widened — a literal word as :func:`_move_targets` resolves it (joined to
+    each place, a directory that exists), a word that holds a glob
+    character or a brace group expanded as :func:`_widened_variants` spells
+    it (the glob module, sorted, at most ``reads._MAX_EXPANDED``) — and
+    every directory so named joins the widened state, which only grows.
+    ``wide_whole`` is false where the base's ``whole`` is, and from a move
+    whose hits the cap cut or whose expansion raised until the reader places
+    a segment again — set and reset where ``cut`` is — as R2 reads it;
+    ``cut`` says where the widened walk could not measure — the cap cut a
+    move's hits or its expansion raised — for a segment the reader could not
+    place, and for no other, and it lasts until the reader places a segment
+    again: the read wall refuses on that value what it cannot judge behind
+    the move (the finding's (P2)). The widened candidates are never fewer
+    than the base's. Held by
+    tests/unit/test_co_final_product_506_round.py."""
+    places: list[str] = [one for one in placed if one]
+    wide_places: list[str] = []
+    cut = False
+    wide_whole = True
+    for segment, candidates, unplaced, whole_now in _walked(segments, placed, moves, whole):
+        if segment.where:
+            wide_whole = True
+            cut = False
+            if segment.where not in places:
+                places.append(segment.where)
+        if segment.program in _MOVE_BUILTINS:
+            word = segment.args[0] if segment.args else ""
+            grounds: dict[str, None] = {}
+            for one in tuple(places) + tuple(wide_places):
+                if one:
+                    grounds.setdefault(one, None)
+            for variant in _widened_variants(word):
+                for base in grounds:
+                    spelling = variant if os.path.isabs(variant) else os.path.join(base, variant)
+                    try:
+                        hits = _glob.glob(spelling)
+                    except Exception:
+                        cut = True
+                        wide_whole = False
+                        continue
+                    if len(hits) > reads._MAX_EXPANDED:
+                        wide_whole = False
+                        cut = True
+                    for hit in sorted(hits)[:reads._MAX_EXPANDED]:
+                        if os.path.isdir(hit):
+                            one = os.path.abspath(hit)
+                            if one not in wide_places:
+                                wide_places.append(one)
+            if word and not _widened_variants(word):
+                for base in grounds:
+                    text = word if os.path.isabs(word) else os.path.join(base, word)
+                    if os.path.isdir(text):
+                        one = os.path.abspath(text)
+                        if one not in wide_places:
+                            wide_places.append(one)
+        wide: tuple[str, ...] = tuple(candidates)
+        if unplaced and wide_places:
+            seen: dict[str, None] = {}
+            for one in tuple(candidates) + tuple(wide_places):
+                if one:
+                    seen.setdefault(one, None)
+            wide = tuple(seen)
+        yield segment, candidates, unplaced, whole_now, wide, whole_now and wide_whole, cut and unplaced
 
 
 def _unreadable_strings(ctx, row, command, classes) -> Block | None:

@@ -1,0 +1,14 @@
+[
+  {
+    "id": "co-final-product-506-C1-3",
+    "outcome": "not-fixed",
+    "what_was_done": "A STOP UNDER THE RULING'S (N1)(4), (N2) AND (B)(4), RETURNED TO THE ORCHESTRATING SESSION; NO BUILD PROPOSED. The three branches are now each reached by a test and a row: applied by hand on a git archive export of the mark f76679a0, cfp506-unmatched-brace-star, cfp506-reset-drops and cfp506-raising-passes-on each turn their named test red by an AssertionError (lines 402, 431, 449), and the breaks tool held all 8 rows of the round's table. But the reset's test, test_the_cap_cut_lasts_until_the_reader_places_a_segment, hands ::_walked_wide a directly built segment whose words are no kept row's: shell.Segment(text=\": placed\", program=\":\", args=(), where=str(root)) at line 425. The ruling allows directly built segments of E1's move word, E1's read word and B1's move word cut before its closing brace, and nothing else. The fixer's record says the test is over directly built segments whose words are E1's own (the move word and the read word), which is untrue of this third segment. For comparison only: the preparing agent's laid test placed E1's own read segment in that position (tools/lay_tests.py line 207). The same test asserts index 5 (wide_whole) alone and never index 6 (cut); that half is carried in co-final-product-506-r2-C1-2.",
+    "where": "next/tests/unit/test_co_final_product_506_round.py"
+  },
+  {
+    "id": "co-final-product-506-C1-1",
+    "outcome": "not-fixed",
+    "what_was_done": "(S1) holds: the test that handed the hook two forms with git in them is gone, no command of the file has git in it (searched by word), and the recorder's test pins (P2): its row cfp506-git-wall-candidates-changed turns it red by an AssertionError at line 370. (P4) is not wholly true, measured by running the mark's test file against each tree's read_walls.py in an export. (1) The module docstring says 'the unmatched brace is green on both' (the base and since). Against the base's product the file gives 9 failed and 2 passed, and the unmatched brace's test is red there by AttributeError (module 'vsdd.rules.read_walls' has no attribute '_brace_groups_as_star'). Its 'RED on the base' list names three tests and leaves out four more that are red on the base by AttributeError: the walker's test of X1, the unmatched brace, the reset and the raising reader. (2) test_the_widened_walk_resolves_a_later_move_at_the_widened_places says 'RED on since, where the read's widened candidates are the seed and <root>/.factory alone'. Against since's product it is red by 'ValueError: not enough values to unpack (expected 7, got 6)' at line 390, before its assertion runs, so on since it does not measure the candidates it names. The row cfp506-later-moves-base-alone does measure the class on the mark: red by an AssertionError at line 393.",
+    "where": "next/tests/unit/test_co_final_product_506_round.py"
+  }
+]
