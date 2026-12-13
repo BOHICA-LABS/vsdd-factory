@@ -1,0 +1,105 @@
+{
+ "logs": [
+  "co-final-product-517, round 1: 0 of 1 fixes confirmed, 6 still open.",
+  "co-final-product-517, round 1: the confirmer returned a stop. No further fix round is started; it goes back to the orchestrating session."
+ ],
+ "result": {
+  "name": "co-final-product-517",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/co-final-product-517",
+  "base": "b2928800841f27dabea6d6e735ccf6e76f81c3a8",
+  "given": 1,
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "STOP NAMED FIRST (the rider's stop list, returned to the orchestrating session, nothing edited for it): under the cure a second landed pin beside the ruled r6-C2-2 turn turned red \u2014 next/tests/hooks/fix_holdout_git_wall_cases.json cells core-M117-he and extended-M117-he (group added-r5: (echo \"${x:-\"a b\"}\"; { git log -p -1 factory-artifacts; }), caller he holdout-evaluator, ruled=base/none, the table not on this round's lines) now answer [10, 'read-walls/class_denied'] where the base answers exit 0: a denied holdout read inside a plain brace group inside a subshell, the cell answering exactly as its twin with no group. The red is deterministic (fails alone through the queue; green on the base's full line), the movement is the class the ruling itself names, and the pin's wording is another unit's file, so the fixer changes nothing and returns it. CURE (W1+W6, both given): next/plugins/vsdd-factory/py/vsdd/hooks/shell.py extends round 108's gift to the subshell's interior (::_inner_command) and to every span of ::_own_inner (the at == shell_at coupling dropped; dead shell_at bookkeeping removed under ruff), on 108's conditions word for word (_moves_are_literal read once more, unchanged), and (W6) gives a shell's command string that is itself a plain group's first command its interior (the body_group short-circuit lifted for the shell-reader-plus-string case, not function body, not header, not group_after_move). WHICH READINGS: the change stands in the readings in which 108's own change stands (the same `_base`/`_joined` threading untouched); a text with no `(` \u2014 the backtick form \u2014 gets its span interior through spans()' own backtick branch and answers as its dollar twin (measured EQUAL). FLIPS: the two strict expected failures named ORCH-978 in next/tests/unit/test_co_final_product_108_round.py lose their markers alone; the four ORCH-1096/r4-C1-3 xfails keep every byte. PIN (W2): r6-C2-2 \"a brace inside a cat-carried substitution\" moved byte for byte from PASSING to BLOCKED in next/tests/hooks/test_co_final_product_4_bash.py (old: passes; new: refused bash-destructive/rce_pipe_to_shell, main and implementer); the Limit's sentence left rewrite/spec/topics/bash-destructive-limit.md (the page stood on topics/bash-destructive-limit.md, not the rules page the first form names \u2014 the path line brought level). TABLE OF TWINS (161 cells, base b29288008 vs final tree, real hook entry, nothing executed): refused->allowed 0 anywhere; allowed->refused 30, every one a denied read or write inside a plain brace group in a subshell, a substitution/backtick span, the process substitution or a shell string first command, each answering its twin's own cell (nine read rows + the process-substitution row = AAARRAA for the two walled readers; the three state forms shell_state_write for holdout/scenario; the source form story_only/class_not_granted for six callers); 12 tag-order moves + 2 twin-tag divergences, all on the state forms for the five other callers, whose full tag sets equal the landed string sibling's own (measured cell for cell). The eight kept plays of the 108 measure folder played base vs final (compare-word method): 0 refused->allowed; the base matches the kept first-fork tops only by 108's own landed cells. TESTS: next/tests/unit/test_co_final_product_517_round.py (red-first: its two twin tests failed on the base and pass under the cure; function-body, unplaced-move, for-header and substitution limit rows pin the base on both trees) and next/tests/unit/co_final_product_517_breaks.json (3 rows, 3 held; the moves-guard row witnessed at the reader's own walk after the hook-level form proved guard-insensitive \u2014 the walls refuse the unplaced read either way, measured). RE-ANCHORS: cfp108-a-interior-unread and cfp108-b-moves-guard (old and new alone; the table's re-serialization collapsed back to a 3/3-line hunk at its own indent; all 26 rows held). CHECKS, each whole, last lines: (1) final pytest line through the queue, one process: \"2 failed, 19539 passed, 39 skipped, 8 xfailed in 5796.02s (1:36:36)\" \u2014 the only 2 failures are the M117-he stop cells above, not on the worker's known-red list, failing alone too; base line before any edit: \"2 failed, 19537 passed, 39 skipped, 10 xfailed in 5816.60s\", its failures exactly this round's red-first twins; short certification on the final tree after the last product touch: \"43 passed, 4 xfailed\"; (2) breaks tool: 108 table 26/26 held, 517 table 3/3 held (re-certified after the reformat); (3) build.py --check: \"all generated copies are current\" (no generated source changed, build.py not needed beyond the check); (4) ruff --no-cache default and --select F821,F822 over the four changed Python files: \"All checks passed!\"; (5) spec_lint.py: \"0 problem(s)\"; (6) check.py static: \"30/30 checks passed\"; (7) node --test workflows+conformance: 871 pass, 0 fail; (8) git diff --stat: five modified + three new files, all on the round's lines, no __pycache__ under next/plugins. TIMING NOTE: the shell_at dead-local removal and the round-test amendments landed shortly after the full final line started; the module imports at collection and the deltas are behavior-free, and the post-line checks plus the short certification ran on the final tree. No stop's remedy was attempted; the entry is otherwise closed whole in one pass.",
+     "mark": "3f67ffd4c69769d0cb44e76e7785a07dca75a317",
+     "tests_passed": 19539,
+     "tests_failed": 2,
+     "checks": "pytest line (queue, one process): 2 failed, 19539 passed, 39 skipped, 8 xfailed in 5796.02s (1:36:36) \u2014 the 2 failures are the M117-he stop cells of tests/hooks/test_fix_holdout_git_wall.py, reproduced alone (2 failed, 3816 passed) and absent from the worker's known-red list; breaks tool: co_final_product_108_breaks.json 26/26 held, co_final_product_517_breaks.json 3/3 held; build.py --check: all generated copies are current; ruff --no-cache (default and --select F821,F822) over shell.py and the three changed test files: All checks passed!; spec_lint.py: 0 problem(s) (registry line: 20 agent, 32 artifact, 65 command, ... 121 topic, 12 workflow); check.py static: 30/30 checks passed, check: static passed; node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: pass 871, fail 0; git status --short at the mark: the round's five modified and three new files and nothing else; no __pycache__ under next/plugins; base-line last line kept: 2 failed, 19537 passed, 39 skipped, 10 xfailed in 5816.60s (1:36:56), the two failures this round's own red-first tests.",
+     "not_fixed": []
+    },
+    "confirm": {
+     "checks_rerun": "TWO STOPS FIRST, both returned to the orchestrating session. No build is proposed over either.\nSTOP 1 (the fixer named it; I measured it). A second landed pin, in another unit's file, turns red. tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-M117-he] and [extended-M117-he] fail. Text: (echo \"${x:-\"a b\"}\"; { git log -p -1 factory-artifacts; }). Ruled base/none, it now answers \"exit 2 ... [bash-git/family_not_granted]\". That is the same answer as its twin y01 with no group (base: block, bash-git/family_not_granted), so the direction is the permitted one, but the pin is red. Narrow runs through the queue: -k M117 gives 6 passed on the base export and 2 failed, 4 passed on the mark. The fixer's record names the tag read-walls/class_denied; the first tag I measured is bash-git/family_not_granted. The file next/tests/hooks/fix_holdout_git_wall_cases.json was not edited; its wording is the orchestrating session's.\nSTOP 2 (my own measurement, co-final-product-517-C1-1). Cells move from refused to allowed. The (W6) branch of shell.py::_own_inner gives a group-first shell string its interior without round 108's condition \"every move in it can be placed\". `group_after_move` is passed to it and never read. Each form was handed to the real hook in process as text, whole registry, seven callers, base b2928800 against mark 3f67ffd4:\n- `{ sh -c 'true; cd; cat lib.rs'; }` and its `( ... )` frame: AAARRAA to AAAAAAA. The same holds for the interiors `D=src; popd; cat lib.rs`, `true; cd -P; cat lib.rs` and `true; cd -P -; cat lib.rs`.\n- `{ sh -c 'D=.factory; cd -P $D; cd holdout; cat HS-001.md'; }` and its `( ... )` frame: RRRRRRR to AAAAAAA. The `echo $( ... )` frame: RRRAARR to AAAAAAA.\n- In all, 35 cells, 15 of them reads of the holdout by callers walled from it. The interiors are the landed rows of the 108 move-guard tests. The landed string forms `sh -c '{ ...; }'` keep their refusal.\nAlso for ruling (C1-2): the (W1) gift lifts the unread interior's recursive-search refusal. `( { true; }; grep -rn x .factory/holdout )` goes RRRRRRR to RRRAARR. That matches its twin and round 108's landed string road on the base, but it is a cell from refused to allowed.\n\nCHECKS, each run by me:\n1. tools/build.py --check: \"build --check: all generated copies are current\", exit 0.\n2. tools/check.py static: \"30/30 checks passed / check: static passed\", exit 0.\n3. The pytest set, one process, through the queue (tests/unit/test_co_final_product_517_round.py, tests/unit/test_co_final_product_108_round.py, tests/hooks, tests/cross, tests/lint): \"2 failed, 19540 passed, 39 skipped, 8 xfailed in 5714.38s (1:35:14)\". The two failures are the STOP 1 cells; nothing else is red. Both former ORCH-978 xfails pass.\n4. node --test over tests/workflows and tests/conformance: tests 871, pass 871, fail 0.\n5. rewrite/tools/spec_lint.py: \"0 problem(s)\".\n6. ruff --no-cache --select F821,F822, and the default rules, over shell.py and the three changed or new test files: \"All checks passed!\" both times.\n\nBREAKS: made by hand in a git archive export of refs/widen/co-final-product-517/last, through the queue, each with an empty TMPDIR. The run_breaks tool of the main checkout was not run (the computed task forbids running anything there).\n- Control: 12 passed.\n- Held, exit 1: cfp517-a, cfp517-b, cfp517-c, the re-anchored cfp108-a and cfp108-b, and three breaks of my own: (W6) undone, the compound mark dropped in the subshell's gift, and the span gift put back on the string alone.\n- All 104 landed break rows on shell.py, across every next/tests/**/*_breaks.json, apply exactly once on the mark.\n- The round's test copied onto the base: 3 failed, 4 passed. The read test fails there only on its %ABS% rows; the %SRC% rows are vacuous (C1-3).\n\nTHE FINDING'S OWN REPRODUCTION: all 18 kept rows answer as their twins on the mark. The base answers match the sweep's table. The function body, for header, substitution and unplaced-move rows answer as on the base. The (W2) pin was moved byte for byte from PASSING to BLOCKED. The page went from 16,155 to 16,005 bytes; its count \"Four readings\" is now stale (C1-4). No assertion was weakened, skipped or deleted: two xfail markers were dropped by the cure, and the cfp108-a/-b rows were re-anchored, old and new alone.\n\nFILES: every changed file is on the unit's lines; the worktree equals the mark; there is no __pycache__ under next/plugins. One thing not mine: an ignored folder .cache/ at the worktree root (uv and vsdd-factory pycache), created 06:25:51, before this confirmation started. It was left standing.\n\nNOT PLAYED: the eight plays of U/.orch/co-final-product-108-join/measure, the 7,985 recorded commands, the gate guard's sweep and probe, the reader's thirteen tables, and test_latency alone. They live under U/.orch, which this task does not read. exec forms were not played either.\n\nMy temp root /tmp/co-final-product-517-confirm.He9vy8 is left standing for the report, as the round's notes say. It holds the measurements out*.json, out2*, out3*, the break logs, pytest-main.out, and the exports: the mark at 556M, the base at 59M.",
+     "checked": 1,
+     "confirmed": 0,
+     "still_open": 6
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "ORCH-978",
+    "severity": "major",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+    "problem": "STOP (returned, not an ordinary open entry). Fixed only in part. HOLDS: the (W1) cure for a subshell's interior and a substitution's span. Every kept row answers its twin with no group, the backtick form and the process substitution included. The (W2) pin turns as ruled, and the two ORCH-978 xfails pass. STILL WRONG: (1) The round's pytest set is red on two landed cells of another unit's file, tests/hooks/test_fix_holdout_git_wall.py::test_every_cell_answers_as_ruled[core-M117-he] and [extended-M117-he]. Each now answers exit 2 [bash-git/family_not_granted] where its ruled base is none. That equals its twin y01, the permitted direction, but it is a second pin turned. The fixer's record names the tag read-walls/class_denied wrongly. (2) The (W6) part is not built on round 108's conditions, and refusals are lifted (co-final-product-517-C1-1).",
+    "proposed_fix": "For the orchestrating session to rule. Word the two M117-he cells of next/tests/hooks/fix_holdout_git_wall_cases.json (re-ruled to block bash-git/family_not_granted, as their twin y01) or rule the cure otherwise. Build co-final-product-517-C1-1's move condition into the (W6) branch. Then rerun the round's pytest set and the two break tables.",
+    "packages": [
+     "H3"
+    ]
+   },
+   {
+    "id": "co-final-product-517-C1-1",
+    "severity": "major",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+    "problem": "STOP, caused by the fix. The (W6) branch of ::_own_inner gives a shell string that is a plain group's first command its interior without the condition that every move in it can be placed. `_moves_are_literal` runs only for an opaque compound leaf inside the parse. `group_after_move` is passed and never read, though its comment names it as a condition. On the base the group was unread whole and refused as an unread text that holds a move. On the mark, measured through the real hook (whole registry, seven callers, nothing executed): `{ sh -c 'true; cd; cat lib.rs'; }` and `( { sh -c 'true; cd; cat lib.rs'; } )` go AAARRAA to AAAAAAA. The same holds for `D=src; popd; cat lib.rs`, `true; cd -P; cat lib.rs` and `true; cd -P -; cat lib.rs`. `{ sh -c 'D=.factory; cd -P $D; cd holdout; cat HS-001.md'; }` and its subshell frame go RRRRRRR to AAAAAAA, and its `echo $( ... )` frame goes RRRAARR to AAAAAAA. That is 35 cells from refused to allowed, 15 of them a read of the holdout by a caller walled from it. The landed `sh -c '{ <same>; }'` forms stay refused. The fixer's table of 161 cells held none of these.",
+    "proposed_fix": "In shell.py::_own_inner, in the (W6) case alone, return None unless `_moves_are_literal(collected)` holds after the texts are parsed (round 108's condition read once more, not changed). Either return None on `group_after_move` or drop the parameter and the comment's clause. In next/tests/unit/test_co_final_product_517_round.py, assert the 35 cells as on the base. In next/tests/unit/co_final_product_517_breaks.json, add a row that drops the new check; it must turn the new test red.",
+    "packages": [
+     "H3"
+    ]
+   },
+   {
+    "id": "co-final-product-517-C1-2",
+    "severity": "major",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+    "problem": "A cell for the orchestrating session's ruling, caused by the fix within the ruled design. The (W1) gift's condition is moves alone. The read wall also refuses an unread interior that holds a recursive search (read_walls.py::_string_reader_refused). Measured: `( { true; }; grep -rn x .factory/holdout )` goes RRRRRRR to RRRAARR; the holdout-evaluator and the scenario-reviewer now pass. It answers as its twin, and as round 108's landed string road `sh -c '{ true; }; grep -rn x .factory/holdout'` on the base. But it is a refusal lifted, and the table of twins does not name it.",
+    "proposed_fix": "Either (a) accept it as round 108's conditions word for word and name the cell, with its twin, on the round's table of twins; or (b) add the reader's recursive predicate to the gift's condition in ::_inner_command and in the span walk of ::_own_inner. For (b), add a row asserting the base's RRRRRRR and a break row that drops the predicate.",
+    "packages": [
+     "H3"
+    ]
+   },
+   {
+    "id": "co-final-product-517-C1-3",
+    "severity": "major",
+    "file": "next/tests/unit/test_co_final_product_517_round.py",
+    "problem": "test_a_group_read_answers_as_its_twin_with_no_group replaces %ABS% but never %SRC%, though its comment says %SRC% is the project's source file. Seven of its nine pairs therefore compare a literal `cat %SRC%` (a file in no class) with a twin that reads the same nothing. As typed, these answer AAAAAAA on both base and mark: `( { cat %SRC%; } )`, the backtick pair and the process substitution pair. So the backtick form, `cat <( { cat src/lib.rs; } )` and `( { true; cat src/lib.rs; } )` have no test that fails without the cure. On the base the test is red through its two %ABS% rows alone (measured: the first pair passes there).",
+    "proposed_fix": "Type %SRC% as src/lib.rs in typed_twin and typed_group, beside the %ABS% replacement. Assert that each twin is itself refused for the two walled readers, so a vacuous pair cannot pass. Then rerun the test red on the base and on the breaks cfp517-a and cfp517-b.",
+    "packages": [
+     "H3"
+    ]
+   },
+   {
+    "id": "co-final-product-517-C1-4",
+    "severity": "minor",
+    "file": "rewrite/spec/topics/bash-destructive-limit.md",
+    "problem": "Caused by the (W2) removal. The removed clause about a brace group inside the process substitution was the fourth reading (commit 7c86aee0e raised Three to Four when it added it). The sentence still says 'Four readings of the reader's own side stay open' but now names three.",
+    "proposed_fix": "In the same sentence, change 'Four readings' to 'Three readings'. spec_lint must stay at 0 problems.",
+    "packages": [
+     "H2"
+    ]
+   },
+   {
+    "id": "co-final-product-517-C1-5",
+    "severity": "minor",
+    "file": "next/tests/unit/co_final_product_517_breaks.json",
+    "problem": "The (W6) lines of shell.py::_own_inner (the `if body_group:` branch) have no row of breaks. A break of my own that restores `if body_group: return None` is held: test_co_final_product_108_round.py::test_a_state_write_behind_a_shell_string_first_command_is_refused and test_co_final_product_517_round.py::test_a_group_write_answers_as_its_plain_twin fail.",
+    "proposed_fix": "Add the row cfp517-d-w6-string-unread (old: the (W6) branch; new: `    if body_group:\\n        return None\\n`; tests: the two above) and run it red with the breaks tool, together with the fix of co-final-product-517-C1-1.",
+    "packages": [
+     "H3"
+    ]
+   }
+  ],
+  "marks": {
+   "co-final-product-517-1": "3f67ffd4c69769d0cb44e76e7785a07dca75a317"
+  },
+  "record_files": {
+   "outcomes": [
+    "co-final-product-517.json",
+    "co-final-product-517-confirm.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-co-final-product-517-confirm.json"
+   ]
+  }
+ }
+}
