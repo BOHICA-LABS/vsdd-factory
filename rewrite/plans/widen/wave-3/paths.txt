@@ -11821,3 +11821,7 @@ co-final-product-512  own  rewrite/findings/sources/extra-co-final-product-512*.
 co-final-product-521  own  rewrite/findings/sources/extra-co-final-product-521*.json
 
 co-final-product-510  own  rewrite/findings/sources/extra-co-final-product-510*.json
+
+co-final-product-513  own  rewrite/findings/sources/extra-co-final-product-513*.json
+
+co-final-product-506  hunk next/tests/hooks/walls_rule_breaks.json
