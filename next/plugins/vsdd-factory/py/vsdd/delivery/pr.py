@@ -353,13 +353,16 @@ def _conflict_state(root, story: str, spec: dict, merged_in: str, reviewed: str,
                                        merge_base=merge_base,
                                        **({"home": home} if home is not None else {}))
     tree = Path(spec["worktree"])
+    detail = deliver_mod.bring_detail(
+        root, spec, merged_in, files,
+        f"the merge is in progress in {local.relative(root, tree)}: resolve "
+        "these files, then run the story again: ",
+        merge_base=merge_base,
+        **({"home": home} if home is not None else {}))
     return {
         "ok": True,
         "state": checks.CONFLICT,
-        "detail": (
-            f"the merge is in progress in {local.relative(root, tree)}: resolve "
-            "these files, then run the story again: " + ", ".join(files)
-        ),
+        "detail": detail,
         "reviewed_sha": reviewed,
         "changed_files": files,
         "diff_patch": "",
@@ -938,18 +941,21 @@ def _conflict_answer(root, story: str, spec: dict, old: str, in_progress: bool,
         **({"home": home} if home is not None else {}))
     tree = Path(spec["worktree"])
     if in_progress:
-        detail = (
+        detail = deliver_mod.bring_detail(
+            root, spec, old, files,
             f"the merge is in progress in {local.relative(root, tree)}: resolve these "
-            f"files, then run the story again: {', '.join(files)}"
-        )
+            f"files, then run the story again: ",
+            merge_base=merge_base,
+            **({"home": home} if home is not None else {}))
     else:
         # pr mode's own wording for a clean merge-in (WR-C1-4): the target's
         # head, not local mode's integration branch
-        detail = (
+        detail = deliver_mod.bring_detail(
+            root, spec, old, files,
             f"the target's head was merged into the story branch and committed in "
-            f"{local.relative(root, tree)}; the story's files in the merge: "
-            + ", ".join(files)
-        )
+            f"{local.relative(root, tree)}; the story's files in the merge: ",
+            merge_base=merge_base,
+            **({"home": home} if home is not None else {}))
     return {
         "ok": True,
         "state": checks.CONFLICT,

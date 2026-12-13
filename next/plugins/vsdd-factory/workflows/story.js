@@ -4907,8 +4907,17 @@ try { // everything after a run id is known is inside try, so the checkpoint alw
   let advice = '', advised = []
   const lenses = [['adversary', 'review-story-diff']]
     .concat(['critical', 'high'].includes(u.criticality) || u.security ? [['security-reviewer', 'security-review']] : [])
-  const review = async (loop, from, cap, must, used) => {
+  // The delivery's conflict answer names the work the merge brought in in one clause of its
+  // detail, behind these words — the same words py/vsdd/delivery/deliver.py holds (ORCH-645,
+  // no schema key): the loop behind that repair reads the clause from the detail by them and
+  // carries it in the sentence below. A loop whose answer named nothing is tasked as ever.
+  const MERGE_BRINGS_IN = "the merge brings in work that is not this story's change"
+  const broughtSentence = (broughtClause) => broughtClause
+    ? ` The delivery's conflict answer said: ${broughtClause}. That work is other stories' delivered and reviewed work, brought in from the integration branch, and it is not under review here: a defect seen in it is a finding of scope "integration", never a blocking finding of this story, and no fixer changes it. A change this story's repair itself made in a file named there stays under review.`
+    : ''
+  const review = async (loop, from, cap, must, used, broughtClause) => {
     const items = must || []
+    const brought = broughtSentence(broughtClause)
     let fixerStopped = null
     const v = await converge({
       perimeter: 'story', subject: sid, cap, used, waived: u.waived || [],
@@ -4916,7 +4925,7 @@ try { // everything after a run id is known is inside try, so the checkpoint alw
       direct: loop === 1 && Boolean(u.guidance) && (u.blocked || {}).kind === 'finding',
       review: async (pass, claims, gaps) => {
         const rs = await parallel(lenses.map(([l, m]) => () => step(l, `review-${l}-l${loop}-p${pass}`, sid,
-          `${where} Tree root: ${u.tree}. Review the diff patch ${patch} (range ${from}...${head}). Test output: ${log || u.test_output}. ` +
+          `${where}${brought} Tree root: ${u.tree}. Review the diff patch ${patch} (range ${from}...${head}). Test output: ${log || u.test_output}. ` +
             `Review rules: ${u.review_rules || 'none'}. Account for each of: ${items.concat(flagItems).join(', ') || 'nothing'}. ` +
             `Name the owner of each finding${u.red_gate ? ' as your method directs' : `: ${u.impl_agent}; for a finding whose fix is a file that agent may not write (${outsideWords}), the agent that writes it, and the scope "integration"`}. ` +
             `Claims to verify from the last pass: ${JSON.stringify(claims)}. Not yet covered: ${gaps.join(', ') || 'nothing'}.`,
@@ -4950,7 +4959,7 @@ try { // everything after a run id is known is inside try, so the checkpoint alw
           const mine = mineOf(tw)
           if (!mine.length && (tw || !strengthenedFail)) continue
           const r = await gated(who, `fix-${who}-l${loop}-p${pass}`, sid,
-            `${where} Fix each blocking finding, or dispute it with evidence: ${JSON.stringify(mine)}. ` +
+            `${where}${brought} Fix each blocking finding, or dispute it with evidence: ${JSON.stringify(mine)}. ` +
               (!tw && strengthenedFail ? 'Tests the test-writer strengthened and re-froze now fail on this code: make them pass. ' : '') +
               `Fix these too where it is cheap: ${JSON.stringify(adviceOf(tw))}.` +
               (tw ? ` After the re-freeze below, also run: ${greenCmd}  with a Bash timeout of 600000. If it prints state "pending", run the same command again. And add its output to gates.` : ''),
@@ -4976,7 +4985,7 @@ try { // everything after a run id is known is inside try, so the checkpoint alw
       arbitrate: async (open, pass, notes) => {
         const disputes = open.map((f) => ({ key: f.key, disputed: notes.get(f.key) || '' }))
         const r = await step('architect', `arbitrate-l${loop}`, sid,
-          `${where} A reviewer and a builder still disagree after ${cap} passes. Rule on each finding: ${JSON.stringify(open)} ` +
+          `${where}${brought} A reviewer and a builder still disagree after ${cap} passes. Rule on each finding: ${JSON.stringify(open)} ` +
             `The builder disputed these, with its note: ${JSON.stringify(disputes)}`,
           { phase: 'Review', method: 'arbitrate', data: S_RULING_DATA, loop, pass })
         return r.status === 'done' ? r.data : null
@@ -5077,7 +5086,14 @@ try { // everything after a run id is known is inside try, so the checkpoint alw
         patch = d.diff_patch || patch
         must = d.changed_files || []
       }
-      const v = await review(round + 1, d.reviewed_sha, 2, must, 0)
+      // Only the loop behind a repair whose delivery answered `conflict` carries the answer's
+      // clause (ORCH-645): a `ci_failed` or `review_stale` round, and an answer that names
+      // nothing, are tasked as on the base. The clause runs from its opening words to the
+      // detail's end; the sentence that carries it is built in the review loop.
+      const detailText = String(d.detail || '')
+      const broughtClause = d.state === 'conflict' && detailText.includes(MERGE_BRINGS_IN)
+        ? detailText.slice(detailText.indexOf(MERGE_BRINGS_IN)) : ''
+      const v = await review(round + 1, d.reviewed_sha, 2, must, 0, broughtClause)
       if (v.fixerStopped) return end('blocked', v.fixerStopped)
       // Loop 1's mapping holds here too (D2, path 6): no_result ends failed, with --outcome failed.
       if (v.outcome !== 'converged') return end(v.outcome === 'failed' ? 'failed' : 'blocked', `Review of the repair did not converge (${v.reason}).`)

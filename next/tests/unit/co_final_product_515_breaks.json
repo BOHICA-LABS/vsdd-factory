@@ -1,0 +1,152 @@
+[
+ {
+  "id": "orch645-r1-the-split-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py",
+  "old": "    files = [name for name in target_side if name not in set(story_side)]",
+  "new": "    files = list(target_side)",
+  "tests": [
+   "tests/unit/test_co_final_product_515_round.py::test_local_conflict_answer_names_what_the_merge_brought_in"
+  ],
+  "why": "The split of the target's range from the story's own is dropped: every file the branch merged in changes is named, the story's own file among them, and the clause of a conflict answer no longer names what the story itself did not change."
+ },
+ {
+  "id": "orch645-r2-the-clause-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py",
+  "old": "    return prefix + (\", \".join(resolve) if resolve else \"none\") + clause",
+  "new": "    return prefix + (\", \".join(resolve) if resolve else \"none\")",
+  "tests": [
+   "tests/unit/test_co_final_product_515_round.py::test_local_conflict_answer_names_what_the_merge_brought_in"
+  ],
+  "why": "The clause that names what the merge brought in is dropped from the conflict answer's detail: the reviewer and the fixer are told nothing about the work that is not the story's, and the script's key onto the detail finds nothing."
+ },
+ {
+  "id": "orch645-r3-the-resolve-list-left-whole",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py",
+  "old": "    resolve = [name for name in files if name not in dropped]",
+  "new": "    resolve = list(files)",
+  "tests": [
+   "tests/unit/test_co_final_product_515_round.py::test_local_conflict_answer_names_what_the_merge_brought_in"
+  ],
+  "why": "The list of files to resolve is left whole: the detail keeps asking a person to resolve files the merged-in branch changed alone, which hold no marker to resolve."
+ },
+ {
+  "id": "orch645-r4-state-condition-dropped",
+  "file": "next/plugins/vsdd-factory/workflows/story.js",
+  "old": "      const broughtClause = d.state === 'conflict' && detailText.includes(MERGE_BRINGS_IN)",
+  "new": "      const broughtClause = detailText.includes(MERGE_BRINGS_IN)",
+  "tests": [
+   "tests/unit/test_co_final_product_515_round.py::test_loops_other_than_a_conflicts_repair_carry_no_sentence"
+  ],
+  "why": "The script's condition on the delivery round's state is dropped: the sentence then rides every repair whose detail carries the clause, a `ci_failed` repair among them, where it says nothing true."
+ },
+ {
+  "id": "orch645-r5-sentence-left-the-fix-task",
+  "file": "next/plugins/vsdd-factory/workflows/story.js",
+  "old": "            `${where}${brought} Fix each blocking finding, or dispute it with evidence: ${JSON.stringify(mine)}. ` +",
+  "new": "            `${where} Fix each blocking finding, or dispute it with evidence: ${JSON.stringify(mine)}. ` +",
+  "tests": [
+   "tests/unit/test_co_final_product_515_round.py::test_the_loop_behind_a_conflicts_repair_carries_the_sentence"
+  ],
+  "why": "The sentence is dropped from the loop's fix task: the fixer is no longer told that the named work is not its own to change, and nothing holds a fixer back from another story's delivered code."
+ },
+ {
+  "id": "orch645-r6-names-against-the-branchs-head-now",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py",
+  "old": "        log = gitrun.git(git_at, \"log\", \"--format=%H%x1f%s\",\n                         f\"{spec['head']}..{old}\")",
+  "new": "        log = gitrun.git(git_at, \"log\", \"--format=%H%x1f%s\",\n                         f\"{spec['head']}..refs/heads/{spec['target']}\")",
+  "tests": [
+   "tests/unit/test_co_final_product_515_round.py::test_a_commit_behind_the_read_is_named_nowhere"
+  ],
+  "why": "The commits of the clause are read against the branch's head now instead of `old`, the head the delivery read: a commit that lands behind the delivery's read is wrongly named as brought in."
+ },
+ {
+  "id": "orch645-r7-the-count-left-uncut",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py",
+  "old": "    out = \", \".join(names[:limit])",
+  "new": "    out = \", \".join(names)",
+  "tests": [
+   "tests/unit/test_co_final_product_515_round.py::test_the_lists_are_cut_at_twenty_files_and_ten_commits"
+  ],
+  "why": "The bound on the names is left uncut: a merge that brings in more than twenty files or ten commits carries every name in the clause, and the detail grows past the record's keeping."
+ },
+ {
+  "id": "orch645-r8-the-subject-not-cut",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py",
+  "old": "    return folded[:SUBJECT_CAP]\n",
+  "new": "    return folded\n",
+  "tests": [
+   "tests/unit/test_co_final_product_515_round.py::test_a_long_subject_is_cut_and_folded_in_the_clause"
+  ],
+  "why": "The cut of a commit's subject at SUBJECT_CAP is dropped: the clause then carries the subject whole, and the sixty characters the ruling fixed drift with every long subject."
+ },
+ {
+  "id": "orch645-r9-the-fold-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py",
+  "old": "    folded = \"\".join(c if c.isprintable() else \" \" for c in text)\n",
+  "new": "    folded = text\n",
+  "tests": [
+   "tests/unit/test_co_final_product_515_round.py::test_a_long_subject_is_cut_and_folded_in_the_clause"
+  ],
+  "why": "The fold of unprintable characters to blanks is dropped: a tab in a subject rides into the clause as it stands, and a person reads a raw control character in the answer."
+ },
+ {
+  "id": "orch645-r10-the-state-call-hands-no-merge-base",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py",
+  "old": "        \"these files, then run the story again: \",\n        merge_base=merge_base,\n",
+  "new": "        \"these files, then run the story again: \",\n",
+  "tests": [
+   "tests/unit/test_co_final_product_515_round.py::test_pr_without_the_local_target_branch_names_the_same_work"
+  ],
+  "why": "pr.py::_conflict_state's call hands no merge base: the answer given again then reads the local target branch, against D1, and with the branch gone it names nothing at all."
+ },
+ {
+  "id": "orch645-r11-the-first-answer-hands-no-merge-base",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py",
+  "old": "            f\"files, then run the story again: \",\n            merge_base=merge_base,\n",
+  "new": "            f\"files, then run the story again: \",\n",
+  "tests": [
+   "tests/unit/test_co_final_product_515_round.py::test_pr_without_the_local_target_branch_names_the_same_work"
+  ],
+  "why": "The call of deliver.py::bring_detail in pr.py::_conflict_answer's branch of a merge in progress hands no merge base: the first answer a person reads then loses every name once the local target branch is gone."
+ },
+ {
+  "id": "orch645-r12-the-concluded-answer-hands-no-merge-base",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py",
+  "old": "            f\"{local.relative(root, tree)}; the story's files in the merge: \",\n            merge_base=merge_base,\n",
+  "new": "            f\"{local.relative(root, tree)}; the story's files in the merge: \",\n",
+  "tests": [
+   "tests/unit/test_co_final_product_515_round.py::test_pr_concluded_merge_without_the_local_target_branch_names_the_same_work"
+  ],
+  "why": "The call of deliver.py::bring_detail in pr.py::_conflict_answer's concluded branch hands no merge base: the answer of the merge the tool concluded then reads the local target branch, against D1, and names nothing without it."
+ },
+ {
+  "id": "orch645-r13-the-local-concluded-branch-left-as-the-base",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py",
+  "old": "        detail = bring_detail(root, spec, old, files,\n                              f\"{tail}; the story's files in the merge: \", home=home)\n",
+  "new": "        detail = f\"{tail}; the story's files in the merge: \" + \", \".join(files)\n",
+  "tests": [
+   "tests/unit/test_co_final_product_515_round.py::test_the_local_modes_concluded_merge_names_what_the_merge_brought_in"
+  ],
+  "why": "The local mode's concluded branch is left as the base's detail: the answer no longer names the files and commits the merge brought in, and the story's second review reads nothing of the named work."
+ },
+ {
+  "id": "orch645-r14-the-raised-read-names-the-files",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py",
+  "old": "    except gitrun.GitError:\n        return [], []\n",
+  "new": "    except gitrun.GitError:\n        return files, []\n",
+  "tests": [
+   "tests/unit/test_co_final_product_515_round.py::test_where_the_read_of_the_commits_raises_nothing_is_named"
+  ],
+  "why": "Where git cannot read the range of the commits the files are named anyway, against the second pass's (P1)(b): nothing is named and the detail is the base's."
+ },
+ {
+  "id": "orch645-r15-the-longer-id-names-none",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py",
+  "old": "        if digests.COMMIT_ID_RE.fullmatch(ident):\n",
+  "new": "        if len(ident) == 40:\n",
+  "tests": [
+   "tests/unit/test_co_final_product_515_round.py::test_a_repository_of_the_longer_ids_names_its_commits"
+  ],
+  "why": "A commit id is taken by its length alone: a repository of the longer ids gets `none` where commits came in, though the tree's own pattern holds both kinds."
+ }
+]

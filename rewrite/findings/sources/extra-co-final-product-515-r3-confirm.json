@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-515-r3-C1-1",
+  "origin": "co-final-product-515-r3, confirmation",
+  "severity": "minor",
+  "where": "rewrite/findings/outcomes/co-final-product-515-r3.json",
+  "problem": "The pass's own record leaves out one part that the ruling's (P5) asks for, and says something untrue about where that part is. (P5) asks the record to say what of the second pass's record does not hold on its mark: (i) its words 'the unspeakable merge base' (rewrite/findings/outcomes/co-final-product-515-r2.json) name a test that actually lays a merged-in head git cannot read; (ii) its sentence that the commits the merged-in head holds are each named does not hold in a repository of the longer ids, where `since` named none; (iii) its words 'where neither is named the clause is left out and the detail is the base's' leave unsaid that on `since`, where git cannot read the commits' range, the files were named and the clause said 'commits merged in, newest first: none', which goes against the second pass's (P1)(b); (iv) six conditions of the cure it describes failed no test. The entry co-final-product-515-r2-C1-2 ends 'the record of what the second pass's record leaves unsaid is in the sibling entry'. The sibling entry co-final-product-515-r2-C1-1 does not hold that passage. It says only that five conditions (and a sixth) failed no test, which is point (iv). Points (i) to (iii) appear nowhere as statements about the second pass's record: 'unspeakable merge base' appears only as the test module docstring's phrase that was reworded. Measured by reading both entries' what_was_done and where fields (json.load, then searching for the phrases). No product line, test or row is affected.",
+  "proposed_resolution": "No fixer pass remains (max_passes 1), so the orchestrating session settles it in the unit's report or in its levelling mark. Write the four points (i) to (iv) above as the record of what the second pass's record does not hold on its mark, in plain words, as (P5) gives them. Remove the false pointer 'is in the sibling entry' from co-final-product-515-r2-C1-2, or make it true. No earlier record is edited. No product file, test or row moves.",
+  "packages": ["G4a"],
+  "on_slice_path": false
+ }
+]

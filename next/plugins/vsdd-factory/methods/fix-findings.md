@@ -11,7 +11,7 @@ The story path; the worktree path; the blocking findings with their keys; up to 
 2. Make failing re-frozen tests pass.
 3. Take an advisory finding where it is cheap.
 4. A fix story with no findings given: the frozen regression tests are the target, as `tdd` works, minus the red gate.
-5. A repair: `ci_failed`, reproduce from the detail and fix. `conflict`, resolve every marker in the worktree, `git add`, `git commit`, never abort; `blocked`, kind `conflict`, only when a marker is left and you cannot resolve it. When the delivery detail says the tool concluded the merge, there is no marker to resolve: run the green gate. A frozen test that must change: resolve and stage what is yours, then `blocked`, listing it in `test_defects`.
+5. A repair: `ci_failed`, reproduce from the detail and fix. `conflict`, resolve every marker in the worktree, `git add`, `git commit`, never abort; `blocked`, kind `conflict`, only when a marker is left and you cannot resolve it. When the delivery detail says the tool concluded the merge, there is no marker to resolve: run the green gate. A frozen test that must change: resolve and stage what is yours, then `blocked`, listing it in `test_defects`. Where the task says the delivery's conflict answer named the work the merge brought in, the fixer changes none of it; a finding on it is `disputed` with that sentence in `note`; what the fixer's own repair changed in a named file stays its own to fix: `git -C <worktree> diff <the first commit named> HEAD -- <file>` shows the lines that are yours.
 
 ## Feature flags
 

@@ -42,6 +42,21 @@ EMPTY = {
 
 DETAIL_CAP = 400
 
+#: The opening words of the clause a conflict answer's ``detail`` carries
+#: behind its list (ORCH-645): the work the merge brought in. The story
+#: script holds the same words in one constant of its body and reads the
+#: clause out of the detail by them — no schema key is added.
+MERGE_BRINGS_IN = "the merge brings in work that is not this story's change"
+
+#: At most this many files, and this many commits, are named in the clause;
+#: a longer list names the first of its kind and the count of the rest.
+NAMED_FILES = 20
+NAMED_COMMITS = 10
+
+#: A commit's subject in the clause is cut here, unprintable characters
+#: folded to blanks.
+SUBJECT_CAP = 60
+
 #: How often the target branch may prove stale before the attempt is a
 #: refusal (row 14, D11).
 TARGET_ATTEMPTS = 5
@@ -699,13 +714,16 @@ def _conflict_again(root, story, run, spec, review, tree, merged_in: str,
     ``merged_in`` is the commit the waiting merge brought in — D10's old."""
     reviewed = review.get("sha", "") if review["kind"] != "none" else ""
     files = _conflict_files(root, spec, reviewed, merged_in, home=home)
+    detail = bring_detail(
+        root, spec, merged_in, files,
+        f"the merge is in progress in {local.relative(root, tree)}: resolve "
+        "these files, then run the story again: ",
+        home=home,
+    )
     return {
         "ok": True,
         "state": checks.CONFLICT,
-        "detail": (
-            f"the merge is in progress in {local.relative(root, tree)}: resolve "
-            "these files, then run the story again: " + ", ".join(files)
-        ),
+        "detail": detail,
         "reviewed_sha": reviewed,
         "changed_files": files,
         "diff_patch": "",
@@ -733,12 +751,15 @@ def _conflict_from_merge(ctx, root, story, spec, review, integration, old, title
     # to — never the branch's head now (S4R-delivery-15b).
     files = _conflict_files(root, spec, reviewed, old, home=home)
     if in_progress:
-        detail = (
+        detail = bring_detail(
+            root, spec, old, files,
             f"the merge is in progress in {local.relative(root, tree)}: resolve these "
-            "files, then run the story again: " + ", ".join(files)
+            "files, then run the story again: ",
+            home=home,
         )
     else:
-        detail = f"{tail}; the story's files in the merge: " + ", ".join(files)
+        detail = bring_detail(root, spec, old, files,
+                              f"{tail}; the story's files in the merge: ", home=home)
     return {
         "ok": True,
         "state": checks.CONFLICT,
@@ -778,6 +799,85 @@ def _conflict_files(root, spec, reviewed: str, old: str, merge_base: str = "",
             seen.add(name)
             out.append(name)
     return out
+
+
+def _fold_subject(text: str) -> str:
+    """A subject for the clause: every unprintable character folded to a
+    blank, cut at :data:`SUBJECT_CAP` (ORCH-645)."""
+    folded = "".join(c if c.isprintable() else " " for c in text)
+    return folded[:SUBJECT_CAP]
+
+
+def named_list(names: list[str], limit: int) -> str:
+    """A clause list rendered: at most ``limit`` names, then `` and <n>
+    more``; a list with nothing in it is written ``none`` (ORCH-645)."""
+    if not names:
+        return "none"
+    out = ", ".join(names[:limit])
+    if len(names) > limit:
+        out += f" and {len(names) - limit} more"
+    return out
+
+
+def brought_names(root, spec, old: str, merge_base: str = "", home=None) -> tuple:
+    """The names of what the merge brings in (ORCH-645): the files the range
+    from the merge base to ``old`` changes and the range from the merge base
+    to the story's head does not, and the commits ``old`` holds and the
+    story's head does not, newest first, each by twelve characters of its id
+    and its subject in parentheses. ``old`` is the head the delivery read,
+    never the branch's head now. The merge base is the one
+    :func:`_conflict_files` takes when none is given. Empty lists when git
+    cannot say a range or the merge base — a file of the story's own range
+    is never named."""
+    from ..state import digests
+    from ..state import gitrun
+    from ..state.verdicts import changed_files as changed_between
+
+    git_at = home.git if home is not None else root
+    if not old:
+        return [], []
+    if not merge_base:
+        merge_base = checks.merge_base_of(root, spec["target"], spec["head"],
+                                          home=git_at)
+    if not merge_base:
+        return [], []
+    story_side = changed_between(git_at, merge_base, spec["head"])
+    target_side = changed_between(git_at, merge_base, old)
+    if story_side is None or target_side is None:
+        return [], []
+    files = [name for name in target_side if name not in set(story_side)]
+    try:
+        log = gitrun.git(git_at, "log", "--format=%H%x1f%s",
+                         f"{spec['head']}..{old}")
+    except gitrun.GitError:
+        return [], []
+    commits = []
+    for line in log.split("\n"):
+        ident, _, subject = line.strip().partition("\x1f")
+        if digests.COMMIT_ID_RE.fullmatch(ident):
+            commits.append(f"{ident[:12]} ({_fold_subject(subject)})")
+    return files, commits
+
+
+def bring_detail(root, spec, old: str, files: list[str], prefix: str,
+                 merge_base: str = "", home=None) -> str:
+    """A conflict answer's ``detail`` (ORCH-645): ``prefix`` — the base
+    sentence up to its list — with the files to resolve, the conflict's files
+    less the files named as brought in, then, where the merge brought in
+    something, one clause naming those files and commits. Where nothing is
+    named the detail is the base's: ``prefix`` with the whole list."""
+    brought_files, brought_commits = brought_names(root, spec, old,
+                                                   merge_base=merge_base, home=home)
+    if not brought_files and not brought_commits:
+        return prefix + ", ".join(files)
+    dropped = set(brought_files)
+    resolve = [name for name in files if name not in dropped]
+    clause = ("; " + MERGE_BRINGS_IN
+              + ": files changed only on the branch merged in, with nothing to "
+                "resolve in them: " + named_list(brought_files, NAMED_FILES)
+              + "; commits merged in, newest first: "
+              + named_list(brought_commits, NAMED_COMMITS))
+    return prefix + (", ".join(resolve) if resolve else "none") + clause
 
 
 # ------------------------------------------------------- resumption and adoption ---
