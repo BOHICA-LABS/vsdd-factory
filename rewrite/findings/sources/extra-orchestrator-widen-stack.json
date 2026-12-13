@@ -33075,5 +33075,133 @@
   "where": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py::_decision_names_story as the narrow third pass of co-final-product-511 leaves it, if the pass is ruled with the clause on the settlement ((W1) of U/.orch/co-final-product-511-join/r3/README-r3.txt); state/surveys/steps.py::survey_waits and ::survey_begin (a wave's survey begins no run while the wave's decision stands open)",
   "problem": "READ FROM THE CODE AND FROM THE STAMPS, AND PLAYED UNDER A HELD CLOCK (the kept cell hookedtie of U/.check/co-final-product-511-r3-prep/tools/test_zz_prep_511_r3_world.py; out/m2-the-one-order-the-stamps-cannot-tell.txt: on the mark and on the hand laying of the condition with the settlement the row of S-9.01 carries the note of a decision whose packet names no step, 2 plays of 2 each; on the laying without that clause nobody's row does, 2 of 2); IT STANDS ONLY IF THE THIRD PASS IS RULED WITH THE CLAUSE ON THE SETTLEMENT. The run stamps and the decision's stamps are whole seconds. A wave run with no end stamp whose begin stamp equals both the decision's opened stamp and its settled stamp can be the run that opened the decision and could not release its lock, or the run begun for the retry: the stamps cannot tell, and no record names the run that opened a decision. The pass reads such a run as the retry's own, because that is the common order of a world played in one process (in the kept plays a run with no end stamp began in the second of the opening in 77 of 190 surveys, and without the clause the story the packet names lost the note in 39 of the 101 surveys in which the mark hands it). SO IN THAT ONE ORDER THE PATH THE PASS CURES IS NOT CURED: where the opener began, opened its decision, failed its release and was settled in one second, and the run before it ended in that second too, the run before is read as the opener and its story is handed the note. NO PERSON REACHES THAT ORDER: a failed release has itself waited three seconds for the lock, and the settlement is typed by a person; a test reaches it only under a clock it holds. GRADE: minor, words: a sentence of the pass's record and, if the session wants it, of a named limit.",
   "proposed_resolution": "A sentence, the orchestrating session's to place: the hand-over reads a wave run with no end stamp as a possible opener only where it began before the second of the settlement; a decision opened and settled within one second of its run's begin is read as the mark before the pass reads it. A record that names the run that opened a decision (a field of the decision record, written at the checkpoint's decide) would end every reading by stamps; that is a change of state/decisions.py and of the decision record's page, for a round of its own after 1.0, if at all."
+ },
+ {
+  "id": "ORCH-2685",
+  "origin": "the fifty-third free sweep of 2026-12-13, part B, a fresh forming agent, at the orchestrating session's brief of 03:48 on 2026-12-13 (U/.orch/leftovers/free-sweep-20261213-53B/README-for-the-lead.txt); read and played on one git archive export of the stack's top b2928800841f27dabea6d6e735ccf6e76f81c3a8",
+  "severity": "minor",
+  "on_slice_path": true,
+  "packages": [
+   "S2c",
+   "S3"
+  ],
+  "where": "rewrite/spec/topics/walled-findings.md (the paragraph that begins on line 55 of the page as the stack's top b2928800841f27dabea6d6e735ccf6e76f81c3a8 holds it)",
+  "problem": "THE PAGE SENTENCE OF THE CURE OF co-final-product-154-r2-C1-3 (major; its round is the fifty-third sweep's round Pb of part B): the topic page names two readers of artifacts that fold what stands behind the holdout wall (`vsdd validate`, `vsdd status`) and does not name the survey's own list of the files its opening flush refused, the third printer of the orchestrating session's ruling (Y1) of 20:31 on 2026-12-07. WHAT STANDS ON THE TOP, played by the sweep: the survey lists a refused path behind the wall to every caller (`nothing committed; every changed file was refused; the files refused: .factory/holdout/HS-001.md` as the main session); once round Pb is stacked the list folds, and the page is then short of the product by one clause. TRUE ONLY ONCE ROUND Pb IS STACKED.",
+  "proposed_resolution": "A spec call behind the stacking of round Pb: one sentence behind the paragraph of line 55, a candidate of 246 characters in the rider form; the page stays inside its caps."
+ },
+ {
+  "id": "ORCH-2686",
+  "origin": "part E of the fifty-third free sweep of 2026-12-13, a fresh forming agent, at the orchestrating session's brief of 03:48 on 2026-12-13 (U/.orch/leftovers/free-sweep-20261213-53E/README-for-the-lead.txt); read and played on one git archive export of the stack's top b2928800841f27dabea6d6e735ccf6e76f81c3a8",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "G2",
+   "G5",
+   "G6a"
+  ],
+  "where": "rewrite/spec/commands/gate-green.md, rewrite/spec/commands/gate-wave.md, rewrite/spec/commands/gate-release.md (the sentences on the suite; none says what a report that lists no test does)",
+  "problem": "THE PAGES' HALF OF ORCH-1494 WITH ORCH-1487 ((G5) of the ruling of 23:49 on 2026-12-07), UNDER A NUMBER OF ITS OWN BECAUSE THE TWO IDS RIDE THE PRODUCT ROUND: the three gates' pages say that the suite passes or fails with the command and its report's failed cases and say nothing of a report that lists no test; on the export the green gate of a story with no red gate, the wave gate and the release gate's suite row pass on such a report with tests 0 (played by the sweep). A design page's sentence, no line of the product; true only once the build of the product round is stacked.",
+  "proposed_resolution": "A spec call behind the stacking of the build: each page the build reaches gains the sentence, read against the stacked code first; the candidate (435 characters) stands in the rider form; the pages stay inside their caps."
+ },
+ {
+  "id": "ORCH-2687",
+  "origin": "part E of the fifty-third free sweep of 2026-12-13, a fresh forming agent, at the orchestrating session's brief of 03:48 on 2026-12-13 (U/.orch/leftovers/free-sweep-20261213-53E/README-for-the-lead.txt); read and played on one git archive export of the stack's top b2928800841f27dabea6d6e735ccf6e76f81c3a8",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "G2"
+  ],
+  "where": "rewrite/spec/commands/gate-red.md (the Removal bullet; line 87 on the export)",
+  "problem": "THE PAGE'S CLAUSE OF co-final-product-301-C2-2, UNDER A NUMBER OF ITS OWN BECAUSE THE ENTRY'S ID RIDES THE PRODUCT ROUND: the page promises the import-break excuse where the head's report holds the holder's module as not imported and does not say that an error case the base's report already holds excuses no holder; the unit co-final-product-302, which wrote that clause among others, is left out of 1.0 (USER row 172). A design page's sentence, no line of the product; true only once the product round is stacked.",
+  "proposed_resolution": "A spec call behind the stacking of the product round: one clause (197 characters) in the Removal bullet, and nothing else of the unit co-final-product-302's page."
+ },
+ {
+  "id": "ORCH-2688",
+  "origin": "part F of the fifty-third free sweep of 2026-12-13, a fresh forming agent, at the orchestrating session's brief of 03:48 on 2026-12-13 (U/.orch/leftovers/free-sweep-20261213-53F/README-for-the-lead.txt); read on one git archive export of the stack's top b2928800841f27dabea6d6e735ccf6e76f81c3a8; the page part of the entry ORCH-1486, whose own id a product round takes",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "S3",
+   "W9"
+  ],
+  "where": "rewrite/spec/topics/human-stops.md, lines 106 to 111",
+  "problem": "THE PAGE PART OF ORCH-1486: the page promises that a retry's note is the next run's guidance and a direct's note stands in every task; at a wave's blocked decision whose blocked step is a story's neither reaches that step today; round Pb of the sweep hands the note once to the story the packet names, and the page then owes the clause that says so.",
+  "proposed_resolution": "A spec call behind the stacking of the round that takes ORCH-1486: one clause in the paragraph, as the rider form's candidate words it; read against the stacked tree."
+ },
+ {
+  "id": "ORCH-2689",
+  "origin": "part F of the fifty-third free sweep of 2026-12-13, a fresh forming agent, at the orchestrating session's brief of 03:48 on 2026-12-13 (U/.orch/leftovers/free-sweep-20261213-53F/README-for-the-lead.txt); read on one git archive export of the stack's top b2928800841f27dabea6d6e735ccf6e76f81c3a8; the page part of the entry co-final-product-290-C1-6, whose own id a product round takes",
+  "severity": "minor",
+  "on_slice_path": true,
+  "packages": [
+   "S3"
+  ],
+  "where": "rewrite/spec/topics/human-stops.md, the paragraph of the stop with no honest red, lines 140 to 150",
+  "problem": "PART (4) OF co-final-product-290-C1-6 WITH THE SENTENCE THE NAMED LIMIT H67 NAMES AS OWED: the page of the descope says nothing of the stories that named the descoped one as a dependency (ruling (D2): `the page of the descope says it`), and nothing of the stop being the ordinary course on an imported or ingested project (USER row 115, term (1)). Both sentences are true on the pushed trunk.",
+  "proposed_resolution": "A spec call, waiting for no round: the two sentences of the rider form, word for word from the record, each line under 400 characters, the page under 16,384 bytes (the fixer counts; where the cap would pass, the second sentence stands on rewrite/spec/workflows/import.md with a pointer)."
+ },
+ {
+  "id": "ORCH-2690",
+  "origin": "part F of the fifty-third free sweep of 2026-12-13, a fresh forming agent, at the orchestrating session's brief of 03:48 on 2026-12-13 (U/.orch/leftovers/free-sweep-20261213-53F/README-for-the-lead.txt); read on one git archive export of the stack's top b2928800841f27dabea6d6e735ccf6e76f81c3a8; the page part of the entry co-final-product-290-C1-6, whose own id a product round takes",
+  "severity": "minor",
+  "on_slice_path": true,
+  "packages": [
+   "S3"
+  ],
+  "where": "rewrite/spec/workflows/story.md, where it lists what every builder and reviewer of a story is handed",
+  "problem": "THE SENTENCE OF workflows/story.md THAT PART (1) OF co-final-product-290-C1-6 OWES: once round Pc of the sweep is stacked a story admitted over a descoped dependency carries one line for each such dependency in its unit and the script hands it to every task; the page names no such line.",
+  "proposed_resolution": "A spec call behind the stacking of the round that takes co-final-product-290-C1-6: one sentence, worded by the key's name as the stacked tree holds it."
+ },
+ {
+  "id": "ORCH-2691",
+  "origin": "part F of the fifty-third free sweep of 2026-12-13, a fresh forming agent, at the orchestrating session's brief of 03:48 on 2026-12-13 (U/.orch/leftovers/free-sweep-20261213-53F/README-for-the-lead.txt); read on one git archive export of the stack's top b2928800841f27dabea6d6e735ccf6e76f81c3a8; the page part of the entry ORCH-309, whose own id a product round takes",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "W4",
+   "W6"
+  ],
+  "where": "rewrite/spec/topics/amendments.md, lines 32 to 34",
+  "problem": "THE PAGE PART OF ORCH-309: the page says the story-writer re-traces the stories the change analysis names and names no input; once round Pd of the sweep is stacked the plan survey names the stored analysis in delta scope and the script hands its path; where none is stored (a hub) the task names none.",
+  "proposed_resolution": "A spec call behind the stacking of the round that takes ORCH-309: the clause of the rider form, read against the stacked tree."
+ },
+ {
+  "id": "ORCH-2692",
+  "origin": "part F of the fifty-third free sweep of 2026-12-13, a fresh forming agent, at the orchestrating session's brief of 03:48 on 2026-12-13 (U/.orch/leftovers/free-sweep-20261213-53F/README-for-the-lead.txt); read on one git archive export of the stack's top b2928800841f27dabea6d6e735ccf6e76f81c3a8; the page part of the entry ORCH-311, whose own id a product round takes",
+  "severity": "minor",
+  "on_slice_path": true,
+  "packages": [
+   "A3",
+   "H6",
+   "S6"
+  ],
+  "where": "rewrite/spec/agents/spike-runner.md, lines 33 to 35; rewrite/spec/commands/spike-open.md; rewrite/spec/commands/spike-record.md",
+  "problem": "THE PAGE PART OF ORCH-311, PART (a): three pages name the fixed finding path or are silent on the key and the refusal; once round Pe of the sweep is stacked the opening's answer prints `finding_file`, unique to the project and the entry, and the record and the close refuse a file of the finding form that is not the entry's.",
+  "proposed_resolution": "A spec call behind the stacking of the round that takes ORCH-311's part (a): one clause on each of the three pages, worded from the stacked tree; the permit's page is not this finding's."
+ },
+ {
+  "id": "ORCH-2693",
+  "origin": "the fifty-third free sweep of 2026-12-13, part H, a fresh forming agent, at the orchestrating session's word of 03:48 on 2026-12-13 (U/.orch/leftovers/free-sweep-20261213-53H/README-for-the-lead.txt); read on one git archive export of the stack's top b2928800841f27dabea6d6e735ccf6e76f81c3a8; the entry it carries: ORCH-556",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "E4"
+  ],
+  "where": "rewrite/spec/packaging/proof-brownfield.md, the paragraph on the judge (`The assertions are code: ...`)",
+  "problem": "THE PAGE SENTENCE OF ORCH-556, WHICH A PRODUCT ROUND TAKES UNDER ITS OWN ID: the brownfield proof's page says nothing of the hooks check's one sparing, which the greenfield page says for its judge; once the round that gives the brownfield judge the same sparing is stacked, the page is silent about an answer a person reads in the judge's report (a leg with one or two deadlines the machine's load caused answers ok and names them). TRUE ONLY ONCE THAT ROUND IS A LEVEL: today the brownfield judge fails such a leg (the sweep's measure: with one or two `rule.timeout` lines of cause `load` the greenfield judge answers ok and the brownfield judge failed, for each of its four runs).",
+  "proposed_resolution": "A rider for a spec call, placed behind the stacking of the round of ORCH-556: the judge's paragraph of the page gains the sentence on the sparing, in the page's voice, quoting nothing the stacked code does not hold: One sparing the hooks check allows, the greenfield judge's own and read from its one home: a `rule.timeout` whose cause is `load` is a deadline the product itself marks as the machine's; it is named in the check's line, and fails `hooks_healthy` only above two in a leg ([[packaging:proof-greenfield]])."
+ },
+ {
+  "id": "ORCH-2694",
+  "origin": "the fifty-third free sweep of 2026-12-13, part H, a fresh forming agent, at the orchestrating session's word of 03:48 on 2026-12-13 (U/.orch/leftovers/free-sweep-20261213-53H/README-for-the-lead.txt); read on one git archive export of the stack's top b2928800841f27dabea6d6e735ccf6e76f81c3a8; the entry it carries: AU-S2-11 (restructure audit 2)",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "B1",
+   "H7"
+  ],
+  "where": "rewrite/spec/packaging/proof-brownfield.md, line 67; rewrite/spec/tables/config-keys.toml, line 700",
+  "problem": "WHAT STANDS OF AU-S2-11 (major, left-for-builder; the id stands in no sources file as an id of its own: `AU-P2-12 / AU-S2-11` in slice-amend-result.json), ON TWO DESIGN PAGES: the brownfield proof's page still says `These are the routes `BLUEPRINT.md#3.4` states for existing code and finished builds`, a pointer of the body into the old blueprint, and the table of configuration keys still says `(the planning's open question 1)` in the meaning of `coverage.min`. Every other site of the entry's own list reads clean on the export. The old design documents are deleted with rewrite/ at cutover step X8, while the pages are kept as the frozen copy under tests/design: a reader of that copy is pointed at nothing. Design pages that do not ship; no line of the product. THE SEVERITY IS THE ORCHESTRATING SESSION'S TO SET BEFORE IT NUMBERS: the entry is a major by its label; what stands of it is two body pointers.",
+  "proposed_resolution": "A rider for a spec call, free to place now: (a) `These are the routes [[topic:brownfield]] states for existing code and finished builds — a codebase the factory did` (the registry's standing row topic.brownfield names that section); (b) `meaning = \"The coverage floor by module criticality; the design states no number.\"` (the text itself; the table stands at 16,366 of 16,384 bytes and may not grow). The front matter's `sources:` lines stay; spec_lint stays at 0 problems."
  }
 ]

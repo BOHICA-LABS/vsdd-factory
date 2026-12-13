@@ -11830,3 +11830,23 @@ co-final-product-516  hunk next/tests/unit/test_hand_commits_items.py
 
 co-final-product-517  hunk next/tests/hooks/fix_holdout_git_wall_cases.json
 co-final-product-517  own  rewrite/findings/sources/extra-co-final-product-517*.json
+
+# The round co-final-spec-51 (2026-12-13; a last round of the close-out, cut from the stack's top): sentences of rewrite/spec that say what 1.0 is: the read walls' named limits, the latency bound said once, and what the riders of this hour give; no product line and no test.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-spec-51  own  rewrite/findings/outcomes/co-final-spec-51*.json
+co-final-spec-51  hunk rewrite/spec/rules/auto-allow.md
+co-final-spec-51  hunk rewrite/spec/rules/step-results.md
+co-final-spec-51  hunk rewrite/spec/topics/merge-guard-limit.md
+co-final-spec-51  hunk rewrite/spec/workflows/plan.md
+co-final-spec-51  hunk rewrite/spec/commands/spike-close.md
+co-final-spec-51  hunk rewrite/spec/commands/survey.md
+co-final-spec-51  hunk rewrite/spec/topics/walled-findings.md
+co-final-spec-51  hunk rewrite/spec/commands/gate-red.md
+co-final-spec-51  hunk rewrite/spec/topics/human-stops.md
+co-final-spec-51  hunk rewrite/spec/topics/amendments.md
+co-final-spec-51  hunk rewrite/spec/agents/spike-runner.md
+co-final-spec-51  hunk rewrite/spec/commands/spike-open.md
+co-final-spec-51  hunk rewrite/spec/commands/spike-record.md
+co-final-spec-51  hunk rewrite/spec/packaging/proof-brownfield.md
+co-final-spec-51  hunk rewrite/spec/tables/config-keys.toml
+co-final-spec-51  hunk rewrite/spec/records/baseline.md
