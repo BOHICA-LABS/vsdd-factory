@@ -865,3 +865,37 @@ test('j-orc-waived: the waived finding is neither counted nor named in the done 
   assert.equal(run.result.summary,
     'The plan is scheduled and reviewed. 2 stories in 2 waves, about 9 agents.')
 })
+
+// ORCH-309: a delta scope whose survey's frame names the cycle's stored change analysis. Every
+// planner task carries the path sentence, and the outline says it re-traces the stories the
+// analysis names and decomposes what the analysis adds; a delta run whose survey answers no
+// value and a full-scope run (whose frame is the empty object) hold neither sentence.
+test('j-delta-analysis: the frame\'s path rides in every planner task on a delta scope', async () => {
+  const ANALYSIS = '/proj/.factory/cycles/C-1/units/feature.json'
+  const delta = await runPlan({ ...SCENARIOS.deltaAnalysis })
+  assertResultShape('j-delta-analysis', delta)
+  const planners = agentCalls(delta, 'story-writer').map((c) => c.prompt)
+  assert.ok(planners.length >= 2, 'the delta run starts no write step')
+  for (const prompt of planners) {
+    assert.ok(prompt.includes(`The change analysis is at ${ANALYSIS}.`),
+      `the planner task carries no analysis path: ${prompt.slice(0, 200)}`)
+  }
+  const outlineTask = planners.find((p) => p.includes('Decompose the approved specification'))
+  assert.ok(outlineTask, 'no outline task ran')
+  assert.match(outlineTask, /On a delta scope it re-traces the stories the change analysis names and decomposes what the analysis adds\./)
+
+  const bareDelta = agentCalls(await runPlan({ survey: (s) => ({ ...s, scope: 'delta' }) }), 'story-writer')
+    .map((c) => c.prompt)
+  assert.ok(bareDelta.length >= 2, 'the bare delta run starts no write step')
+  for (const prompt of bareDelta) {
+    assert.ok(!prompt.includes('The change analysis is at'), 'a bare delta task names an analysis')
+    assert.doesNotMatch(prompt, /re-traces the stories/)
+  }
+  const full = agentCalls(await runPlan({ survey: (s) => ({ ...s, scope: 'full' }) }), 'story-writer')
+    .map((c) => c.prompt)
+  assert.ok(full.length >= 2, 'the full-scope run starts no write step')
+  for (const prompt of full) {
+    assert.ok(!prompt.includes('The change analysis is at'), 'a full-scope task names the analysis')
+    assert.doesNotMatch(prompt, /re-traces the stories/)
+  }
+})

@@ -4762,14 +4762,19 @@ try {
   resuming = done.has('review')
 
   // Where every planner works: the cycle, the directories, the person's word (3.4).
+  // ORCH-309: on a delta scope the survey's frame names the cycle's stored
+  // change analysis; every planner's task carries its path, and the outline
+  // re-traces the stories it names.
   const guidance = (s.config.guidance || a.guidance || '')
   const reviseNote = (s.config.revise && s.config.revise.note) || ''
+  const changeAnalysis = (s.config.frame && s.config.frame.change_analysis) || ''
   const where = [
     `Plan of cycle ${s.cycle || 'not given by the survey'}; scope: ${s.scope || 'not given by the survey'}.`,
     `Specification directory: ${RUN.dir}/.factory/specs.`,
     `Stories directory: ${RUN.dir}/.factory/stories (a story is at ${RUN.dir}/.factory/stories/E-<N>/S-<N>.<NN>.md, its epic at ${RUN.dir}/.factory/stories/E-<N>/epic.md).`,
     guidance ? `Direction from the person: ${guidance}.` : '',
     reviseNote ? `The person asked for a revision: ${reviseNote}.` : '',
+    changeAnalysis ? `The change analysis is at ${changeAnalysis}.` : '',
   ].filter(Boolean).join(' ')
 
   let head = ''
@@ -5016,6 +5021,9 @@ try {
       phase('Outline')
       const o = await step('story-writer', 'outline', '',
         `${where} Decompose the approved specification into epics and their stories. ` +
+          (changeAnalysis
+            ? 'On a delta scope it re-traces the stories the change analysis names and decomposes what the analysis adds. '
+            : '') +
           'Return the epics in data: each with its id and title, its contracts, and its stories, each with id, title and depends_on. ' +
           'Write each epic at .factory/stories/E-<N>/epic.md and its stories at .factory/stories/E-<N>/S-<N>.<NN>.md, ' +
           'every criterion traced to the contract it realizes at .factory/specs/product/contracts/<area>/BC-<ids>.md. ' +

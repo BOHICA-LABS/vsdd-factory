@@ -436,6 +436,15 @@ const BLOCKED_CLOSE = [{ ok: true, error: '', status: 'blocked', progress: true,
 export const SCENARIOS = {
   // j1: row 1, every stage in order, the close answering done.
   clean: {},
+  // ORCH-309: a delta scope whose survey's frame names the cycle's stored
+  // change analysis; every planner task carries its path, and the outline
+  // says it re-traces the stories the analysis names.
+  deltaAnalysis: {
+    survey: (s) => ({
+      ...s, scope: 'delta',
+      config: config({ frame: { change_analysis: '/proj/.factory/cycles/C-1/units/feature.json' } }),
+    }),
+  },
   // j6: three epics, so the write stage fans out over three steps in one parallel().
   threeEpics: {
     epics: { epics: [

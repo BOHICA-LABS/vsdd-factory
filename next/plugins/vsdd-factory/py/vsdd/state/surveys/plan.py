@@ -63,7 +63,27 @@ def scope(ctx) -> str:
 
 
 def frame_config(ctx) -> dict:
-    return {}
+    """The plan frame's own value (ORCH-309): on a delta scope whose cycle's
+    stored change analysis the plan gate's own reader
+    (:func:`vsdd.gates.planlib.stored_delta`, the ``delta`` key of the
+    cycle's ``feature`` closure) reads as one, the frame names the closure's
+    path from its one home, :func:`vsdd.state.cycles.closure_path` —
+    amendments.md: the story-writer re-traces the stories the analysis
+    names. In every other world — a full scope, no analysis stored, or the
+    closure unreadable — the frame is the empty object, as on the base."""
+    if scope(ctx) != "delta":
+        return {}
+    from ..store import StoreError
+    from ...gates.planlib import stored_delta
+    from ..cycles import closure_path
+
+    try:
+        analysis = stored_delta(ctx.root, ctx.cycle)
+    except StoreError:
+        return {}
+    if not analysis:
+        return {}
+    return {"change_analysis": str(closure_path(ctx.root, ctx.cycle, "feature", ""))}
 
 
 def close_rule(ctx) -> bool:

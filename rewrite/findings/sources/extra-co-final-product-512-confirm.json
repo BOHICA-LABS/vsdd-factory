@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-512-C1-1",
+    "origin": "co-final-product-512, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_512_round.py",
+    "problem": "The round's test does not hold the rider's (o6) 'the empty object in each other world of (o1)' for the world of a first plan made again: delta scope because a plan closed before, units/plan.json standing, no units/feature.json. All four of its worlds get delta by a baseline, and in its delta-without-analysis world the units directory does not exist at all. Measured in a scratch export of refs/widen/co-final-product-512/last: a break that swaps frame_config's readable-file check for `if not analysis.parent.is_dir(): return {}` leaves test_frame_config_names_the_stored_analysis passing (1 passed). That break would hand a path that names no standing file, which is the rider's forbidden direction. The product code as built answers {\"items\": []} in that world, which the confirmer's probe measured.",
+    "proposed_resolution": "Add to test_frame_config_names_the_stored_analysis a fifth world: survey_plan_project.make, approve_spec, then closure_update(root, CYCLE, 'plan', '', lambda r: r.update({'state': 'closed', 'closed': '<stamp>'})). Assert the survey's scope is 'delta' and that 'change_analysis' is not in config.frame. Add a row to co_final_product_512_breaks.json whose `old` is frame_config's try/open/except block and whose `new` is `if not analysis.parent.is_dir(): return {}`. It must be measured held.",
+    "packages": ["W5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-512-C1-2",
+    "origin": "co-final-product-512, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/workflows/plan.md",
+    "problem": "The plan frame's new value is not on the plan workflow's page. The fix makes the plan survey answer config.frame.change_analysis, and makes every planner task (outline, write, the review's adversary and fixer, the schedule fix and report steps) carry 'The change analysis is at <path>.'. The outline also carries the re-trace sentence. rewrite/spec/workflows/plan.md names neither the frame value nor the sentences. Other workflow pages name their frame values, for example workflows/release.md 'Answers: under config.frame the survey also answers released' and workflows/maintain.md config.frame.{tree, sweeps, skipped}. The round wrote no page, by its notes, and the rider's spec call covers topics/amendments.md alone.",
+    "proposed_resolution": "Widen the spec call that brings topics/amendments.md level with the input's real name, under the orchestrating session's own number, to workflows/plan.md. Its survey stage says that under config.frame the survey answers change_analysis, the path of the cycle's stored change analysis at .factory/cycles/<cycle>/units/feature.json, on a delta scope where it stands, and no such key otherwise. Its outline stage says that every planner task then carries 'The change analysis is at <path>.' and that the outline re-traces the stories the analysis names. Both sentences are written only once the ruling on ORCH-309's stop settles when the value is answered.",
+    "packages": ["W5"],
+    "on_slice_path": false
+  }
+]

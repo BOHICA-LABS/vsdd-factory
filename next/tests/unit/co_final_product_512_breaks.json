@@ -1,0 +1,51 @@
+[
+  {
+    "id": "ORCH-309-path-sentence-dropped",
+    "file": "next/plugins/vsdd-factory/workflows/plan.js",
+    "old": "    changeAnalysis ? `The change analysis is at ${changeAnalysis}.` : '',\n",
+    "new": "",
+    "tests": ["tests/workflows/plan.test.mjs"],
+    "runner": "node",
+    "why": "with the frame's sentence out of the `where` line no planner task of a delta run names the stored change analysis, though the survey handed its path (ORCH-309)"
+  },
+  {
+    "id": "ORCH-309-full-scope-answered",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/plan.py",
+    "old": "    if scope(ctx) != \"delta\":\n        return {}",
+    "new": "    if False and scope(ctx) != \"delta\":\n        return {}",
+    "tests": ["tests/unit/test_co_final_product_512_round.py::test_frame_config_names_the_stored_analysis"],
+    "why": "the delta guard undone, the frame's value is answered on a full scope too — a full-scope plan is handed an analysis the survey must not name"
+  },
+  {
+    "id": "ORCH-309-answer-without-a-file",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/plan.py",
+    "old": "        analysis = stored_delta(ctx.root, ctx.cycle)",
+    "new": "        analysis = stored_delta(ctx.root, ctx.cycle) or {\"undone\": True}",
+    "tests": ["tests/unit/test_co_final_product_512_round.py::test_frame_config_names_the_stored_analysis"],
+    "why": "with the readable-file guard undone the frame's value is answered where no analysis stands — a path handed that names no standing file, ORCH-309's forbidden direction"
+  },
+  {
+    "id": "ORCH-309-open-alone-check",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/plan.py",
+    "old": "        analysis = stored_delta(ctx.root, ctx.cycle)",
+    "new": "        analysis = {\"open\": bool(open(closure_path(ctx.root, ctx.cycle, \"feature\", \"\"), \"rb\"))}",
+    "tests": ["tests/unit/test_co_final_product_512_round.py::test_frame_config_stop_cell_real_order"],
+    "why": "with the open-alone check put back the frame names the cycle's feature closure wherever that file opens, and the stop's cell names a closure that holds no stored analysis — the real order world's planner is told of an analysis the file does not hold"
+  },
+  {
+    "id": "ORCH-309-folder-look",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/plan.py",
+    "old": "        analysis = stored_delta(ctx.root, ctx.cycle)",
+    "new": "        analysis = {\"held\": True} if closure_path(ctx.root, ctx.cycle, \"feature\", \"\").parent.is_dir() else {}",
+    "tests": ["tests/unit/test_co_final_product_512_round.py::test_frame_config_first_plan_made_again"],
+    "why": "with a look at the closure's folder instead of the stored analysis the fifth world answers a path to no standing file — a first plan made again is told of an analysis that is not there"
+  },
+  {
+    "id": "ORCH-309-store-fault-raised",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/plan.py",
+    "old": "    try:\n        analysis = stored_delta(ctx.root, ctx.cycle)\n    except StoreError:\n        return {}",
+    "new": "    analysis = stored_delta(ctx.root, ctx.cycle)",
+    "tests": ["tests/unit/test_co_final_product_512_round.py::test_frame_config_unreadable_closure_answers_empty"],
+    "why": "with the store's fault raised the frame faults where the closure does not parse, where the base answered the empty object — the frame's value is a courtesy to the planners and decides nothing"
+  }
+]
