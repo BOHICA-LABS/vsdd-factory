@@ -96,6 +96,10 @@ a hub the readiness lacks are measured once a `[[repo]]` entry: the item's `need
 lack and its `repo` names the member, so the chore that meets the lack carries `repo:` with the
 member's name."
 
+At a hub a member's `ci` lack ends once that member's own CI chore is delivered: a chore of the
+standing epic E-0, not dropped, of method `ci`, that carries `repo:` with the member's name; another
+member's chore ends nothing.
+
 A limit of 1.0: no route names a story of kind `docs`. A change whose whole deliverable is
 documentation is therefore not delivered by the feature workflow: its fast route writes a `feature`
 or `fix` story, whose implement step is the implementer's, and the implementer may not write a file

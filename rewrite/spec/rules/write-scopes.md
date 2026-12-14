@@ -70,8 +70,8 @@ Enforces the write half of the information walls, keyed on the calling agent's t
    of one `git cat-file --batch` call with no pathspec that the rule hashes itself, each object
    verified by its own hash. A file of the base
    that a call the walls do not refuse has moved to a new path is read
-   as the story's own; the walls' own gap behind it is another round's. This is the one
-   create-only question, and it
+   as the story's own; a directory taken whole: item 18 of
+   [[topic:risks-hooks]]. This is the one create-only question, and it
    is asked a second time from the same tables by [[rule:step-results]], over a result's `artifacts`
    against the state repository: a caller whose row may only create a file cannot name as its
    artifact a file the repository held before the run began (ORCH-182). The survey's set-aside that
@@ -121,8 +121,9 @@ cannot read a stray copy.
 A shell write is blocked only when its target is read (the forms of
 [[rule:tests-first]] and `vsdd.hooks.writes`), also inside what a segment runs within itself, where the parser reads it and a check reaches it: the state directory, a stray
 state path (check 5), a class no tool may write, or a product class the caller's row does not
-grant. A shell write to a path no class matches passes (D4), but not into a git directory (check 8), and every target outside the
-project of a caller other than the main session does too. The spike row's unclassified shell target is instead
+grant. A shell write to a path no class matches passes (D4), but not into a git directory (check 8) and not
+where a walled row's call takes a standing directory of the project whole, which answers as the files
+it holds answer; every target outside the project of a caller other than the main session does too. The spike row's unclassified shell target is instead
 refused unless a form of it lies in the row's own worktrees or the tmp region (WR-spike-bounds-8). The main session's shell write outside the project
 is measured as check 2 measures a file tool, the platform's allowance of probe round 8 (platform
 item 77; D39 answer 6). A `/dev` device is judged form by form: the
@@ -203,9 +204,7 @@ depends on them. Every case's expected block carries the code of the rule's bloc
   refused, unless a form of the target lies in the row's own worktrees or the tmp region (finding
   WR-spike-bounds-8).
 
-Limits of the walls are stated plainly in [[topic:information-walls]] and [[topic:risks-hooks]]: the
-shell is not sandboxed, so the `Bash` checks are heuristics, and tools the runner cannot inspect are
-handled by keeping them off walled agents.
+Limits of the walls are stated plainly in [[topic:information-walls]] and [[topic:risks-hooks]].
 
 Spike containment (the spike runner may write only its own worktree and `tmp`) is part of
 [[rule:spike-bounds]] and the spike row of [[table:walls]].

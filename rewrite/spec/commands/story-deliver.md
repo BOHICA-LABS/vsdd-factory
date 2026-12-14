@@ -29,8 +29,10 @@ force-pushes the integration or release branch. After a rebase it pushes the sto
 
 Conflict repair: before the repair step runs ([[topic:story-script]]), the tool brings the integration
 branch's head into the story branch (a merge on it, pushed `--force-with-lease`
-where the branch has one). So the builder wall rows hold only `git-commit` and `git-read`
-([[table:walls]]): the repair needs no `git-integrate` grant and no new command family, and the
+where the branch has one). The `conflict` answer's `detail` names the files only
+the merged-in branch changed, which need no resolving, and the commits merged in.
+So the builder wall rows hold only `git-commit` and `git-read` ([[table:walls]]):
+the repair needs no `git-integrate` grant and no new command family, and the
 builder rows' least privilege stands.
 
 The target branch is the branch the story's base was read from ([[topic:worktrees]]): the integration
@@ -54,7 +56,8 @@ The tool merges only when all of these hold, and returns `refused` naming the fi
   by `vsdd init`) it does not wait for checks; only then does "no checks" count as a pass.
   `none` stops counting once a chore story whose `impl_method` is `ci` is delivered
   ([[command:gate-plan]] reads the same fact through
-  `vsdd.delivery.checks.ci_required`);
+  `vsdd.delivery.checks.ci_required`; at a hub any member's chore counts, a limit:
+  [[config:delivery]]);
 - the files the story changes against the target can be listed by git (11a), and no `merge.<story>`
   decision of the cycle is stored `rejected` — one that is refuses with
   `<story> was descoped by decision merge.<story>: it is not delivered` (11b);

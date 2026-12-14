@@ -84,32 +84,32 @@ in a file classed as `source` does not count." (Story kinds without a red gate: 
   gives one, else the module read whole from the case's identity (its name, under pytest),
   compared for equality with the holder's dotted path and never by a bare tail (ORCH-1479;
   co-final-product-301-C1-1); an erroring test of the holder's own file, the holder's other
-  tests having run, is no build error of the module (ORCH-1540); an error
-  case the base's report already holds as a build or harness error excuses no holder: a module
-  that did not import at the base held no test that ran at the base (co-final-product-301-C2-2).
-  pytest's collection error
-  stops its run, so the base tests of the modules that did import are named beside the build
-  error, a limit of 1.0. Otherwise the gone test is
-  named. A base test the
-  head's report holds as skipped, when the base's report held it unskipped, is named
-  `red by removal: <identity>: a test of the story's base is skipped`. A flag story's moved
-  test is not gone.
-  The removal lines come
-  after the build or harness errors, the half rule and `no red test`. A stub only adds; a story whose new
-  tests pass on its base is delivered: blocked, kind `conflict`, saying which behaviour stands on the
-  base. The removal line of a path names, directly after its first clause, who wrote the lines taken
-  out: each commit by its first twelve characters and, where exactly one story's delivery record holds
-  it (its `merged_sha`, a commit of its `landed`, or a commit a merged delivery brought in — the third
-  way reads the merged commit's first parent as the integration side), that story; a commit no record
-  holds is named as such; at most two commits are named and the rest are counted; what the gate cannot
-  read it says. The blame of those lines reads with the person's `blame.ignoreRevsFile` set aside, the
-  project's own ignore list included: a commit that only rewrote the lines is named as their writer.
-  Each git read of the naming lists the answers that are its own — an object the repository does not
-  hold answers `<id> missing` to `git cat-file --batch-check`, and `merge-base`'s exit 1 says not an
-  ancestor — and anything else is a fault and is said: a fault of the blame or of the shallowness read
-  as `the gate could not read which commit wrote them`, a fault of a read about one commit as `its
-  delivery record could not be read`, never read as a fact of ancestry or of absence. In a clone whose
-  history is cut (a shallow clone), a commit at the cut is never named as the writer: its part says
+  tests having run, is no build error of the module (ORCH-1540); an error case the
+  base's report already holds as a build or harness error excuses no holder: a module
+  that did not import at the base held no test that ran at the base
+  (co-final-product-301-C2-2). pytest's collection error stops its run, so the base
+  tests of the modules that did import are named beside the build error, a limit of 1.0.
+  Otherwise the gone test is named. A base test the head's report holds as skipped, when
+  the base's report held it unskipped, is named `red by removal: <identity>: a test of
+  the story's base is skipped`. A flag story's moved test is not gone. The removal lines
+  come after the build or harness errors, the half rule and `no red test`. A stub only
+  adds; a story whose new tests pass on its base is delivered: blocked, kind `conflict`,
+  saying which behaviour stands on the base. The removal line of a path names, directly
+  after its first clause, who wrote the lines taken out: each commit by its first twelve
+  characters and, where exactly one story's delivery record holds it (its `merged_sha`,
+  a commit of its `landed`, or a commit a merged delivery brought in — the third way
+  reads the merged commit's first parent as the integration side), that story; a commit
+  no record holds is named as such; at most two commits are named and the rest are
+  counted; what the gate cannot read it says. The blame of those lines reads with the
+  person's `blame.ignoreRevsFile` set aside, the project's own ignore list included: a
+  commit that only rewrote the lines is named as their writer. Each git read of the
+  naming lists the answers that are its own — an object the repository does not hold
+  answers `<id> missing` to `git cat-file --batch-check`, and `merge-base`'s exit 1 says
+  not an ancestor — and anything else is a fault and is said: a fault of the blame or
+  of the shallowness read as `the gate could not read which commit wrote them`, a fault
+  of a read about one commit as `its delivery record could not be read`, never read as a
+  fact of ancestry or of absence. In a clone whose history is cut (a shallow clone), a
+  commit at the cut is never named as the writer: its part says
   that this clone's history is cut at it and the writer cannot be read, and no story is named. A
   history a person cut with the repository's grafts file is read as git shows it: the line
   may name the commit at the cut as the writer, and its story as the delivery. A cut made with a

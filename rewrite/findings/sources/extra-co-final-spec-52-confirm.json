@@ -1,0 +1,32 @@
+[
+  {
+    "id": "co-final-spec-52-C1-1",
+    "origin": "co-final-spec-52, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/information-walls.md",
+    "problem": "Caused by this round's fix (the shared pointer of ORCH-2669, ORCH-2670 and ORCH-2708). The pointer bullet 'What the write walls ask of a directory that a walled agent's shell call takes whole, and what they leave: item 18 of [[topic:risks-hooks]].' appears twice at the end of ## Limits: lines 198-199 inside the list, then a blank line 200, then the same two lines again at 201-202 as a list of its own. /usr/bin/grep -c counts it 2. The page holds 15,013 bytes where the forming agent's lay measured 14,867; the 146 extra bytes are the blank line and the second copy. Notes (8) say a page that takes several riders is written once. The fixer's record says 'one pointer bullet (145 bytes)'. The spec lint does not catch a repeated bullet (0 problems).",
+    "proposed_resolution": "Delete line 200 (the blank line) and lines 201-202 (the second copy) of rewrite/spec/topics/information-walls.md, so the pointer stands once at lines 198-199 and the page ends there at 14,867 bytes. Then check that python3 -B rewrite/tools/spec_lint.py answers 0 problems, that /usr/bin/grep -c 'What the write walls ask of a directory' on the page answers 1, and that tests/lint/test_breaks_rows_stand.py passes through the queue. Correct the walls page's byte count in the outcome record.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-spec-52-C1-2",
+    "origin": "co-final-spec-52, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/story-deliver.md; rewrite/spec/topics/project-configuration.md",
+    "problem": "Caused by this round's fix. Two laid sentences sit outside their page's wrap, the class of ORCH-2716 that the same round cured on three other pages. (1) story-deliver.md line 34: laying ORCH-2637's clause left the 32-character line 'only `git-commit` and `git-read`' between full lines of the Conflict repair paragraph (line 33 has 97 characters, line 35 has 95). (2) project-configuration.md line 62 has 174 characters where the paragraph wraps at 99-109 (lines 56-61). ORCH-2655's rider asked the fixer to wrap as the page wraps. No word is wrong, no line is over 400 characters and no lint fails.",
+    "proposed_resolution": "Whitespace only, no word changed and each page's byte count kept (a line break for a blank and a blank for a line break). Rewrap story-deliver.md lines 31-35 as the page wraps. Line 35 must still end with 'and the' so that the anchored row cfp332-B14-page-holds-a-wrap-token (old 'and the\\nbuilder rows' least privilege stands.') stands exactly once. Rewrap project-configuration.md lines 61-63 near 100 characters a line; the anchored rows cfp396-topic-sample-silent and ftsc-configuration-page-sentence-out lie outside that stretch. Compare the words before and after with every run of blanks read as one; they must be equal. Then the spec lint must answer 0 problems, and tests/lint/test_breaks_rows_stand.py, tests/unit/test_co_final_product_332_round.py and tests/unit/test_fix_toolchain_source_catch_all.py must pass through the queue.",
+    "packages": ["W2", "B7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-spec-52-C1-3",
+    "origin": "co-final-spec-52, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+    "problem": "Not caused by this unit; it is in a product file, not on this round's lines. The docstring of ::_tests_class_applies, lines 899-904, says that 'vsdd config set paths.tests at the hub's root does not reach a member'. That holds only for a member whose [[repo]] entry carries a paths table of its own. hub.py::view lines 142-144 replace a section only where the entry carries that key, config.py::_apply_repo lines 808-810 add none to an entry without one, and gates/repos.py::_append_entries lines 1323-1328 (vsdd repos split) writes name, path and url only. For a split member the hub's root line is its whole class: the confirmer played the plugin's loader and hub.view with such an entry, and it reads the hub's ['tests/**']. The behaviour it explains (neither seat built at a hub) is not wrong; only the stated reason over-reaches. It is the same sentence ORCH-2675's status-page wording over-reaches with.",
+    "proposed_resolution": "For the next round that writes next/plugins/vsdd-factory/py/vsdd/state/preconditions.py: the same round that takes ORCH-2706's docstring half (lines 905-906, the director's term (3)) and ORCH-2675's cure. Narrow the sentence at lines 902-904 to 'does not reach a member whose entry carries a paths table of its own (as init --hub writes one for each member it reads)'. No answer moves and no test is needed for a docstring; read it against hub.py::view.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

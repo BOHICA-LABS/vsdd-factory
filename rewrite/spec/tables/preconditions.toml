@@ -23,12 +23,12 @@ beyond_common = "A cycle is open; the specification is approved; in a cycle that
 [[precondition]]
 workflow = "wave"
 beyond_common = """The plan is ready; the baseline check passed; every earlier wave is closed; [commands] is configured; a wave is refused where a story of it that has a tests stage would be - the tests class of [paths] holds no glob and the toolchain file's plan supplies none (ORCH-523: a single project \
-behind its approved specification, the row listed only where it refuses, a wave of chores never refused, not built at a hub)"""
+behind its approved specification, the row listed only where it refuses, a wave of chores refused only where a record of the store cannot be read, not built at a hub)"""
 
 [[precondition]]
 workflow = "story"
 beyond_common = """The specification is approved; the story is admitted (it is in an open wave, or a fast route or a fix round admitted it); its dependencies are delivered, or a dependency of the cycle a person descoped; [commands] is configured; a story whose kind has a tests stage is refused while the tests class of [paths] holds no glob and the toolchain file's plan supplies none \
-(ORCH-523: a single project behind its approved specification, the row listed only where it refuses, a chore never refused, not built at a hub)"""
+(ORCH-523: a single project behind its approved specification, the row listed only where it refuses, a chore refused only where a record of the store cannot be read, not built at a hub)"""
 note = "standalone"
 
 [[precondition]]
@@ -80,7 +80,7 @@ beyond_common = "None beyond the common one, and it takes no lock"
 # its approved specification, the story's kind carries a tests stage by the shipped story-kind table
 # and the tests class of [paths] holds no glob while the toolchain file's plan supplies none, the
 # person's line as the detail; the row is listed only where it refuses - a chore and a wave of chores
-# are never refused by it, and neither seat is built at a hub - and the wave is refused where a story
+# are refused by it only where a record of the store cannot be read, and neither seat is built at a hub - and the wave is refused where a story
 # of it that has a tests stage would be), `plan_ready` (the plan unit is closed and no `plan`
 # decision is open), `baseline_check` (the plan closure carries `waves`), `earlier_waves_closed` (each
 # key of `waves` sorting before the subject's wave is closed), `verify_ready` (row 17's first clause,

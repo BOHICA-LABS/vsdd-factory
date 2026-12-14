@@ -49,29 +49,29 @@ prompted for reading its own procedure or calling the plugin's own command
 
 ## How a command is read
 
-Every Bash decision after the built-in part is a match of the whole raw command text against one
-positive grammar (`ORCH-3`); nothing is approved because nothing dangerous was found. The text is
-tokens separated by spaces or tabs — words and the fixed tokens `&&`, `|`, `;`, `2>&1` and
-`2>/dev/null` — where a word
-is a bare word of the safe characters `A-Z a-z 0-9 _ @ % + = : , . / -` (not starting `=`), or a
-bare prefix ending `=` followed by one single- or double-quoted literal. Under `git log` and
-`git diff` alone (ORCH-1579) a bare word may also be a HEAD form — `HEAD`, `HEAD~<n>`,
+Every Bash decision after the built-in part is a match of the whole raw command text
+against one positive grammar (`ORCH-3`); nothing is approved because nothing dangerous
+was found. The text is tokens separated by spaces or tabs — words and the fixed
+tokens `&&`, `|`, `;`, `2>&1` and `2>/dev/null` — where a word is a bare word of the
+safe characters `A-Z a-z 0-9 _ @ % + = : , . / -` (not starting `=`), or a bare prefix
+ending `=` followed by one single- or double-quoted literal. Under `git log` and `git
+diff` alone (ORCH-1579) a bare word may also be a HEAD form — `HEAD`, `HEAD~<n>`,
 `HEAD~<a>^2`, `HEAD~<a>^2~<b>`, `HEAD~<a>^2~<b>^2`, `HEAD~<a>^2~<b>^2~<c>`, or a range
-`<one>..<other>` of two of them, standing as an operand of the subcommand before its `--` —
-never as the `-C` folder, the value of `-n`, or a path after `--` — the one place a `~` or `^`
-stands in a word. A single-quoted literal
-holds no `'` and no character below U+0020 or U+007F; a double-quoted one none of `" $ \` \ !` and
-no such control character. A word of quoted runs joined by `\'` is outside the grammar, so a
-command that holds one is asked; a plain `vsdd` call alone is permitted with one, by the hook
-core's own reading of the call. A word also ends where `&&`, `|`, `;` or its quoted literal ends,
-so a
-separator may stand without blanks around it; `2>&1` is a token of its own — never inside a word
-(`pytest -q2>&1`, `x 12>&1` are outside the grammar) and only after a blank (`pytest -q 'x'2>&1`
-is outside too: the shells read the word `x2` with a plain `>&1`) — and it is only the last token of
-a call, where `2>/dev/null` is a token under the same rules, a look call's alone (below). `&&`, `|`
-and `;` separate calls and never stand first, last or together. A call's first token is a bare word
-with no `=`, beginning with a letter, a digit, `_`, `.` or `/`; a text over 8192 characters is
-outside the grammar. One reading of one grammar for every shell.
+`<one>..<other>` of two of them, standing as an operand of the subcommand before its
+`--` — never as the `-C` folder, the value of `-n`, or a path after `--` — the one
+place a `~` or `^` stands in a word. A single-quoted literal holds no `'` and no
+character below U+0020 or U+007F; a double-quoted one none of `" $ \` \ !` and no such
+control character. A word of quoted runs joined by `\'` is outside the grammar, so a
+command that holds one is asked; a plain `vsdd` call alone is permitted with one, by
+the hook core's own reading of the call. A word also ends where `&&`, `|`, `;` or its
+quoted literal ends, so a separator may stand without blanks around it; `2>&1` is a
+token of its own — never inside a word (`pytest -q2>&1`, `x 12>&1` are outside the
+grammar) and only after a blank (`pytest -q 'x'2>&1` is outside too: the shells read
+the word `x2` with a plain `>&1`) — and it is only the last token of a call, where
+`2>/dev/null` is a token under the same rules, a look call's alone (below). `&&`, `|`
+and `;` separate calls and never stand first, last or together. A call's first token is
+a bare word with no `=`, beginning with a letter, a digit, `_`, `.` or `/`; a text over
+8192 characters is outside the grammar. One reading of one grammar for every shell.
 
 The parsed command (`shell.parse`) is the second gate: the parse must agree with the grammar's
 reading call for call — the same programs, arguments and joiners, no assignment, and no redirect

@@ -82,7 +82,7 @@ design (the sources line above).
     (co-final-product-425-C2-1). A named limit of the walls' write reader
     ([[topic:information-walls]]).
 16. **The CDPATH kind of the relative-write clause's move record
-    ([[topic:information-walls]]).** The CDPATH kind is read from a prefix assignment on the move itself, from a
+    ([[topic:relative-write-clause]]).** The CDPATH kind is read from a prefix assignment on the move itself, from a
     plain assignment of an earlier segment, from a prefix assignment on an earlier command, and from a word
     of `export`, `declare`, `typeset`, `readonly` or `local` that holds `=`; `printf -v`, `read` and
     a `${CDPATH:=...}` default are not read. A named limit of the walls' write reader
@@ -96,3 +96,31 @@ design (the sources line above).
     the agent: the runner stores the result at `SubagentStop` from the subagent's transcript
     (`agent_transcript_path`), and ungrounded findings are marked advisory when the tool computes
     the verdict. The weekly conformance tier re-checks the two facts ([[rule:step-results]]).
+18. **A whole directory moved, removed or copied over by a walled agent ([[rule:write-scopes]]).**
+    For a walled row — a row no full grant of the project class covers — a shell call that takes a
+    standing directory whole (the source of a move, the operand of a recursive removal, a copy's
+    destination that stands) is judged by the files the directory holds, each answering as it
+    answers when the call names it. The clause answers only for a directory of the project: one
+    that resolves into the project's root or into a story worktree the product recorded, or that
+    holds one of them, read where the directory resolves to and not as the word is typed; outside
+    it the answer is what it was before the clause, so an agent clears a scratch folder of its own
+    outside the project as before. The walk reads at most 256 files: a directory of the project
+    that holds more is refused whole, a directory of the agent's own files among them, and the
+    refusal names the three ways that work — the files, or the subdirectories of at most the
+    bound, by their own names; build output by the tool that made it; the directory left to the
+    main session. A walk that meets the hook runner's deadline is refused. The main session and an
+    agent of no page meet none of this. As a limit and not a promise, what the clause does not
+    ask, the hole staying open there as before it: a directory named by a name that the command
+    itself gave a value (an agent that first gives a folder's path to a name of its own in the
+    same line and then moves the folder by that name is not asked about the files the folder
+    holds); a directory in a part of the command whose place the reader cannot read; a word whose
+    parent components stand behind a link, which is read where its letters lead and not where the
+    disk leads, so a directory of the project reached that way through a link outside it is not
+    asked (its landed example, the recursive removal of the parent folder typed where the call's
+    place is spelled through a link outside the project that leads into the story worktree, is
+    refused today by the destructive rule's row `bash-destructive/worktree_delete`,
+    [[rule:bash-destructive]]); a directory typed inside the project that resolves outside it; and
+    the programs that take no directory whole — a `find` with an expression, `touch`, a restore, an
+    archiver's extraction over a standing directory, `install -d` — which are judged as the single
+    targets they are. The wider readings are rounds behind measures of their own and are not begun
+    for 1.0 without the owner's word (ORCH-591, ORCH-2669, ORCH-2670, ORCH-2708).

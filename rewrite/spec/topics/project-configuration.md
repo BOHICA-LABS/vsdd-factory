@@ -58,9 +58,10 @@ approval: the architect writes `specs/architecture/toolchain.toml` in `spec` (gr
 `synthesize` stage of `ingest` (existing code), the `spec` decision approves it with the rest of the
 specification, its packet shows the exact lines, and the first survey after the approval writes them into the
 unset keys. A project never needs a person to edit `factory.toml` between `spec` and `wave`. Where the
-commands cannot work yet, a chore story makes them work: the scaffold story for an empty repository, a test
-harness chore story in `E-0` for a codebase with no suite or no JUnit report, and a CI chore story where
-`delivery.ci = "none"`.
+commands cannot work yet, a chore story makes them work: the scaffold story for an
+empty repository, a test harness chore story in `E-0` for a codebase with no suite or no
+JUnit report, and a CI chore story where `delivery.ci = "none"` and no CI chore of the
+repository is delivered (at a hub, the member's own, which carries `repo:` with its name).
 
 ## An annotated example
 

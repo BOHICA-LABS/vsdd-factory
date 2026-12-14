@@ -1,0 +1,8 @@
+[
+  {
+    "id": "ORCH-2675",
+    "outcome": "not-fixed",
+    "what_was_done": "The not-fixed reason holds: notes (4) rule the cure (a status row, precondition and remedy that reach a hub's member) a later product round's (S3). But the limit sentence this round laid on the status page, lines 108-112, says more than the code bears. It says that a member 'whose entry holds no tests glob' is not reached by a [paths].tests line at the hub's root, and that only its own entry's paths table reaches it. That holds only where the entry carries a paths table of its own. hub.py::view lines 142-144 replace a section only where the entry carries that key, and config.py::_apply_repo lines 808-810 add no table to an entry that has none. gates/repos.py::_append_entries lines 1323-1328 (vsdd repos split) writes name, path and url only, and state/cmd_init.py::_member_detected line 922 gives no tables for a member init --hub cannot read. For such a member the hub's [paths] is its whole class. Played by the confirmer with the plugin's loader and hub.view: an entry carrying paths = {tests = []} reads [] (class empty); an entry carrying no paths table reads the hub's ['tests/**']. This is the same over-reach that ORCH-2623's rider corrected for [delivery] on config/delivery.md and methods/ci.md. The record also gets a line wrong: under ORCH-2675 it names 'the untrue docstring of state/preconditions.py lines 905-906', but those lines are ORCH-2706's sentence. The hub sentence of that docstring is lines 899-904, and it has the same over-reach.",
+    "where": "rewrite/spec/commands/status.md"
+  }
+]

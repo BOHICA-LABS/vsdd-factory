@@ -174,7 +174,13 @@ second report ends the run blocked.
 
 - The verdict's binding after a rebase or a repair, and what delivery never does, are
   [[command:story-deliver]]; after a repair the review loop runs once more with a cap of 2 over the
-  new commits.
+  new commits. After a `conflict` the range also holds what the merge brought in. The delivery's
+  answer names the files only the merged-in branch changed and the commits merged in, and the loop's
+  tasks say that this work is not under review: a defect seen in it is a finding of scope
+  `integration`, and no fixer changes it. The patch, the range and the items stay whole. The names
+  are files and commits: in a file the story and the merged-in branch both changed, and in a named
+  file the repair itself changed, the review is not told which lines are whose and tells them apart
+  by reading.
 - Story kinds change single stages, not the playbook ([[table:story-kinds]]). A story's optional
   `impl_method` key picks another method of the implement agent, for example `data-migration`, and its
   optional `tests_method` key another method of the test-writer for the tests stage.

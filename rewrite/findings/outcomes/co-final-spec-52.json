@@ -1,0 +1,74 @@
+[
+  {
+    "id": "ORCH-2623",
+    "outcome": "fixed",
+    "what_was_done": "Candidate (a) laid as its own paragraph behind the readiness quote's closing quote on the feature route's page (the quoted text keeps every byte): at a hub a member's ci lack ends once that member's own CI chore is delivered (a chore of the standing epic E-0, not dropped, of method ci, carrying repo: with the member's name; another member's chore ends nothing), read against gates/gate_plan.py::_drop_delivered_ci. Candidate (b) laid on the delivery page behind the ci-method sentence (which line reaches a member at a hub; the hub's own line only where the entry carries no delivery table of its own), read against hub.py::view, state/cmd_init.py::_hub_repo_text and the ci method's own sentence already on the tree.",
+    "where": "rewrite/spec/commands/feature-route.md (new paragraph behind the readiness quote, page 9259 -> 9486 bytes); rewrite/spec/config/delivery.md (behind the ci-method sentence, page 1043 -> 1676 bytes)"
+  },
+  {
+    "id": "ORCH-2624",
+    "outcome": "fixed",
+    "what_was_done": "The first form's limit sentence laid word for word on the page of the key, behind the 'Delivery does not wait for the line' sentence of config/delivery.md (W3: the deliver page has no room for it beside ORCH-2637); the 66-byte pointer laid on commands/story-deliver.md behind 'vsdd.delivery.checks.ci_required' (at a hub any member's chore counts, a limit: [[config:delivery]]). Read against delivery/checks.py::ci_required (reads every story closure under the handed root, no repo: key) and delivery/pr.py's ci_no_check refusal at ci_wait_minutes. The entry of the named limit beside D9 in U/.orch/leftovers/named-limits-of-1-0/LIST.txt is the orchestrating session's hand, as the form asks; no cure (the round's forbidden direction forbids the reader that takes the member's name).",
+    "where": "rewrite/spec/config/delivery.md (page 1043 -> 1676 bytes); rewrite/spec/commands/story-deliver.md (page 16139 -> 16343 bytes)"
+  },
+  {
+    "id": "ORCH-2636",
+    "outcome": "fixed",
+    "what_was_done": "The candidate stretch (about 585 bytes) laid behind the Details sentence 'after a repair the review loop runs once more with a cap of 2 over the new commits.': what the review behind a conflict's repair is told (the delivery's answer names the files only the merged-in branch changed and the commits merged in; the loop's tasks say the work is not under review, a defect in it is a finding of scope integration, no fixer changes it; the patch, range and items stay whole), with the limit for the lines: inside a shared file the review is not told which lines are whose. Each sentence read against the tree: delivery/deliver.py::bring_detail (ORCH-645's cure) and workflows/story.js's integration scopes; co-final-product-515 is a level of this base.",
+    "where": "rewrite/spec/workflows/story.md (Details bullet, page 14218 -> 14803 bytes)"
+  },
+  {
+    "id": "ORCH-2637",
+    "outcome": "fixed",
+    "what_was_done": "One clause laid in the Conflict repair paragraph behind 'where the branch has one).': the conflict answer's detail names the files only the merged-in branch changed, which need no resolving, and the commits merged in. Read against delivery/deliver.py::bring_detail and ::brought_names (NAMED_FILES 20, NAMED_COMMITS 10) and delivery/pr.py::_conflict_answer on the tree.",
+    "where": "rewrite/spec/commands/story-deliver.md (Conflict repair paragraph, page 16139 -> 16343 bytes)"
+  },
+  {
+    "id": "ORCH-2655",
+    "outcome": "fixed",
+    "what_was_done": "The entry's own candidate laid as a replacement whose old words stood once: 'and a CI chore story where `delivery.ci = \"none\"` and no CI chore of the repository is delivered (at a hub, the member's own, which carries repo: with its name).' Read against gates/gate_plan.py::_drop_delivered_ci and delivery/checks.py::ci_required (in a single project a delivered CI chore already ended the lack); the fuller account stands on the feature route's page by ORCH-2623 and is not said twice here. The scaffold's and harness's clauses (named limit D9) untouched.",
+    "where": "rewrite/spec/topics/project-configuration.md (lines 62-63, page 15780 -> 15893 bytes)"
+  },
+  {
+    "id": "ORCH-2669",
+    "outcome": "fixed",
+    "what_was_done": "Its limit is a clause of risks-hooks item 18, written once from the three riders (ORCH-2669, ORCH-2670, ORCH-2708): the directory clause asks a directory only where the command's own text spells it — a directory named by a name the command itself gave a value (with the one example in words: the agent that gives a folder's path to a name of its own and then moves by that name is not asked about the files it holds) and a directory in a part of the command whose place the reader cannot read are not asked, the hole staying open as before. Read against hooks/writes.py::whole_directory_targets on the tree. The wider reach named as a round behind a measure of its own, not begun for 1.0.",
+    "where": "rewrite/spec/topics/risks-hooks.md (item 18, page 7735 -> 10433 bytes)"
+  },
+  {
+    "id": "ORCH-2670",
+    "outcome": "fixed",
+    "what_was_done": "Item 18 laid on the hooks' risks page (the sweep's words, 2694 bytes as wrapped): the class, the gate to the project, the bound of 256 files with the three ways out, the answer at the hook runner's deadline, who meets none of it, and the limits of ORCH-2669 and ORCH-2708 as clauses. Two replacements on rules/write-scopes.md: line 73's stale clause now names item 18 of [[topic:risks-hooks]]; line 124's sentence made true of a walled row's call that takes a standing directory of the project whole. W2 ruled in by the notes: the limits-pointer paragraph keeps its sentence up to the two links and loses what stands behind its colon (said on the walls' page), 148 bytes leaving; the page then holds 16365 (19 free). One pointer bullet of ## Limits on the walls' page (145 bytes, S1 variant). Read against rules/write_scopes.py (_DIRECTORY_BOUND 256, _over_bound_block, _directory_of_project) and hooks/main.py's deadline block.",
+    "where": "rewrite/spec/topics/risks-hooks.md (item 18, page 7735 -> 10433 bytes); rewrite/spec/rules/write-scopes.md (lines 73, 124, 206-208, page 16381 -> 16365 bytes); rewrite/spec/topics/information-walls.md (pointer bullet in ## Limits)"
+  },
+  {
+    "id": "ORCH-2675",
+    "outcome": "not-fixed",
+    "what_was_done": "Not fixed, by the notes' ruling: the cure is a later product round's. This call lays the limit's sentence only, one sentence behind the parenthesis '(a limit: the harm stands there).' on the status page (390 bytes as laid): a member whose entry holds no tests glob is told nothing there, by this row, by the route or by the surveys of story and wave; its first test file is of the class source and its red gate freezes nothing; a [paths].tests line at the hub's root does not reach it; what reaches it is the paths table of its own [[repo]] entry, a person's edit ([[command:config-set]]) (ORCH-2675). The last clause held by reading hub.py::view lines 127-148 (each override table of the entry replaces its section whole) and state/cmd_init.py::_hub_repo_text lines 944-961 (init --hub writes each member's own detection into its entry). Left for a builder: the status row, the precondition and the remedy that reach a member at a hub, and the untrue docstring sentence of state/preconditions.py lines 899-904 (the cite corrected from 905-906, which holds ORCH-2706's peace sentence, by co-final-spec-52-C1 in the second pass; the hub sentence read at state/preconditions.py 899-904).",
+    "where": "rewrite/spec/commands/status.md (lines 107-112, page 10556 -> 10946 bytes)"
+  },
+  {
+    "id": "ORCH-2705",
+    "outcome": "fixed",
+    "what_was_done": "The owed sentence laid word for word as a bullet of ## Limits behind the tilde's limit bullet (the relative read or recursive search behind a cd or pushd whose word holds a glob or brace, judged at every directory the move's expansion names; refused where more than 200 or the expansion fails; the two remedies in words), read against rules/read_walls.py and hooks/reads.py::_MAX_EXPANDED (200). The split S1 ruled in by the notes: the page's last bullet (the relative-write clause, lines 190-214, 2318 bytes, sha256 9ebe15ed3187bee3f033fe54078f2ca58da0550a3fc92ca99776d051e431e4c5) moved word for word to the new page rewrite/spec/topics/relative-write-clause.md (2623 bytes with the form's 305-byte head; the digest of the moved block behind the move is the same 9ebe15ed...), with the new registry file rewrite/spec/registry.d/relative-write-clause.toml (848 bytes, from forms/the-split-s1/ byte for byte); the page keeps one sentence (223 bytes) naming the new page. risks-hooks item 16's head names the new page (+4 bytes). No test pins a word of the moved bullet on the walls' page (checked: next/tests touches the walls page by name in three files and none pins the bullet; not a stop). Generated spec files: spec_lint answers 0 problems with 122 topics and build --check is current, so nothing needed a generator.",
+    "where": "rewrite/spec/topics/information-walls.md (page 16343 -> 14867 bytes); rewrite/spec/topics/relative-write-clause.md (new, 2623 bytes); rewrite/spec/registry.d/relative-write-clause.toml (new, 848 bytes); rewrite/spec/topics/risks-hooks.md (item 16 head)"
+  },
+  {
+    "id": "ORCH-2706",
+    "outcome": "fixed",
+    "what_was_done": "The table's half: three replacements whose old words each stood once, in the entry's own clause — the wave's beyond_common (line 26), the story's beyond_common (line 31) and the comment on tests_class (lines 82-83) now say a chore and a wave of chores are refused by the row only where a record of the store cannot be read. Read against state/preconditions.py's seats (:: _row_tests_class lines 955-956 and ::_row_tests_class_of_wave lines 1002-1003, whose except answers unmet with the read's error, kind aside). The product half (the untrue docstring sentence of ::_tests_class_applies, lines 905-906) is the next round that writes that file (director's term (3)). The stop did not fire: tools/build.py --check answers 'all generated copies are current' after the change, so no generated file under next/ copies the table's words; no answer moved, nothing under next/ was written.",
+    "where": "rewrite/spec/tables/preconditions.toml (lines 26, 31, 82-83, page 6772 -> 6898 bytes)"
+  },
+  {
+    "id": "ORCH-2708",
+    "outcome": "fixed",
+    "what_was_done": "Its limits are clauses of risks-hooks item 18 (one item written once from three riders): a word whose parent components stand behind a link is read where its letters lead and not where the disk leads, so a directory of the project reached through a link outside it is not asked — with its landed example in words, refused today by the destructive rule's row bash-destructive/worktree_delete ([[rule:bash-destructive]], term (27)); a directory typed inside the project that resolves outside it (term (29)); the wider reading named as a round behind a measure of its own. Shared pointer on the walls' page by ORCH-2670's form. Read against rules/write_scopes.py::_directory_of_project's docstring and its two held tests (tests/unit/test_co_final_product_519_round.py) on the tree.",
+    "where": "rewrite/spec/topics/risks-hooks.md (item 18, page 7735 -> 10433 bytes); rewrite/spec/topics/information-walls.md (pointer bullet in ## Limits)"
+  },
+  {
+    "id": "ORCH-2716",
+    "outcome": "fixed",
+    "what_was_done": "Whitespace only, no word changed: the paragraph holding each short line wrapped again with its line count kept, so each page's byte count is kept exactly (a line break for a blank and a blank for a line break) — rules/auto-allow.md (the paragraph lines 52-74; the 4-character line 67 gone; 16278 -> 16278 bytes), commands/spike-close.md (the paragraph lines 39-45; the 12-character line 44 gone; 1868 -> 1868 bytes), commands/gate-red.md (the bullet's prose from the laid sentence 'an error case the base's report ...' through the line before the anchored row of the breaks table, 26 lines; the 27-character line 90 gone; the row's old left standing verbatim once; 14476 -> 14476 bytes). Words compared before and behind with every run of blanks read as one: equal; no line over 400 characters; no other stretch moved.",
+    "where": "rewrite/spec/rules/auto-allow.md; rewrite/spec/commands/spike-close.md; rewrite/spec/commands/gate-red.md (bytes kept, words equal)"
+  }
+]

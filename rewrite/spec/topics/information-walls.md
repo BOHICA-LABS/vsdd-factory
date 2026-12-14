@@ -114,6 +114,11 @@ Linux has no `/.vol`):
   `cd ~/<project>/.factory && cat holdout/HS-001.md` passes (0), while the tilde word
   `cat ~/<project>/.factory/holdout/HS-001.md` and `cd .factory/holdout && cat HS-001.md` are
   refused (ORCH-35).
+- A relative read or a relative recursive search behind a cd or a pushd whose word holds a glob
+  character or a brace group is judged at every directory the move's expansion names as well; where
+  those directories cannot all be read (more than 200 of them, or an expansion that fails), it is
+  refused for every caller whose row denies a class: a cd to the literal directory in a command of
+  its own, or the directory named in the read's own word, is typed in its place.
 - The word of `case` is not walked as a `for` header's words are, so a substitution inside it is
   not read: `case $(cat .factory/holdout/HS-001.md) in *) echo x;; esac` passes (0) while the same
   read in a `for` or `select` header is refused (ORCH-388).
@@ -187,28 +192,8 @@ Linux has no `/.vol`):
   and the word beside the program: one word is only a cluster whose value is written fused
   (co-final-product-425-C1-1). A word no table knows is read both ways as before
   (the ruling (Q4), co-final-product-357-r2-C1-1).
-- A relative write behind a move the reader cannot read from the command's own text — a
-  substitution, a backtick, a name the command gave no literal value, a tilde spelling, a glob, a
-  brace, an arithmetic word, a default expansion, or a CDPATH the command itself sets — is refused
-  for every caller, which names the two ways that work: the file's absolute path, or a move
-  by a literal directory; each judged as the write rule always judged it (ORCH-2030).
-  The record the walk keeps ends with its subshell and at a later literal-absolute-directory
-  move only where three things hold: the move's own joiner is none, `;`, a newline or `&&`
-  (never `||`, `|` or `&`), every segment from that move to the judged one is joined by `&&`, and
-  every reading of its word is an absolute directory that exists — a relative or unread reading
-  keeps the record; the record stands again behind `cd -`, `popd` and a bare `cd`. The CDPATH
-  kind's readings are named in [[topic:risks-hooks]]. A `for` header's literal words are readings of the record beside the
-  readings the command's own assignments give the name, never in their place: where every reading
-  is a literal and the loop's body assigns the name nothing, the record is not raised; it is raised
-  where one reading is unread — a glob, a substitution, a header without its `in` list — and where
-  the body assigns the name and no literal of that assignment reaches the move: a value the reader
-  cannot read, and also a prefix assignment on a command or an assignment inside a subshell, which
-  the clause refuses though the shell's name keeps the header's word there.
-  What the clause does not read,
-  a limit and not a promise: a write the write reader names no target for — an interpreter's own
-  write (`python3 -c "open('f', 'w')"`), a program whose write the reader does not know
-  (`cargo fmt`, `npm install`) — a write by an unread word, a write by an absolute path, a
-  write behind a move by a literal directory, and, by a reading of the code and not by a play, a
-  value a loop's body gives the loop's name by `read`, `printf -v`, `mapfile`, `getopts`, a
-  `${d:=...}` default or arithmetic; the checks the write rule's page lists answer before
-  the clause, and a call another check refuses keeps that check's code and its remedy.
+- A relative write behind a move the reader cannot read from the command's own text is refused
+  for every caller: the clause, the record its walk keeps and what it does not read stand on
+  [[topic:relative-write-clause]].
+- What the write walls ask of a directory that a walled agent's shell call takes whole, and what
+  they leave: item 18 of [[topic:risks-hooks]].

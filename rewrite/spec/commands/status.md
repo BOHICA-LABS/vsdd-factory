@@ -105,7 +105,13 @@ the approval the minimum names `[paths].manifests`. The `tests` class is named w
 specification is approved, in a single project (ORCH-523): a test file of the project is of the
 class source there, the red gate freezes nothing, and the plan lacks the harness until a glob
 stands. At a hub the row is silent — a member's class is its `[[repo]]` entry's own `paths` table
-(a limit: the harm stands there). While the toolchain file's plan holds the
+(a limit: the harm stands there). A member whose entry carries a `paths` table with no `tests`
+glob, as `vsdd init --hub` writes one for a member with no tests folder, is told nothing there,
+by this row, by the route or by the surveys of story and wave: its first test file is of the
+class source and its red gate freezes nothing. A `[paths].tests` line at the hub's root does
+not reach it; that line reaches only a member whose entry carries no `paths` table, as `vsdd
+repos split` writes an entry. What reaches it is the `paths` table of its own `[[repo]]` entry,
+a person's edit ([[command:config-set]]) (ORCH-2675). While the toolchain file's plan holds the
 `[paths].source` line back, a row (`readiness_source_waits`) says so in the plan's own words, where
 the project's `[paths].ci` holds a glob as where it is empty (ORCH-997). A class the configuration or the plan
 supplies counts as held — a check of the command, not the object. The row starts no network call and

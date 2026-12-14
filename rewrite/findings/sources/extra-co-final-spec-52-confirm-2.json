@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-spec-52-C2-1",
+    "origin": "co-final-spec-52, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/status.md",
+    "problem": "The clause in front of the anchor, lines 107-108, says 'At a hub the row is silent — a member's class is its `[[repo]]` entry's own `paths` table (a limit: the harm stands there).' The base already held these words (co-final-product-508), and this round did not write them. They say too much for a member whose entry carries no `paths` table. The ORCH-2675 sentence the fix narrowed, lines 108-114, now stands right behind the clause and says the opposite for that member: 'that line reaches only a member whose entry carries no `paths` table, as `vsdd repos split` writes an entry'. So the page now says both. Played on this tree with the plugin's loader and hub.view. The hub root has [paths].tests = ['tests/**']. An entry written by the real init --hub writer for a member with no tests folder (cmd_init._member_detected + _hub_repo_text: paths = {..., tests = []}) reads []. An entry with no paths table, as gates/repos.py::_append_entries lines 1324-1327 writes, reads ['tests/**']. An entry with paths = {source = [...]} reads [], because config.py::_apply_repo seeds the section's defaults. hub.py::view lines 142-144 replace a section only where the entry carries the key. No lint fails.",
+    "proposed_resolution": "This call cannot settle it: notes (4) allow the limit's sentence on status.md and nothing else. The next writer of the status page's hub clause settles it, in the S3 round that builds ORCH-2675's cure. Narrow only the dash clause, keeping '(a limit: the harm stands there).' standing once. For example: 'At a hub the row is silent — a member's class is its view's `[paths]`, the `paths` table of its `[[repo]]` entry where the entry carries one (a limit: the harm stands there).' Read it against hub.py::view lines 142-144 and config.py::_apply_repo lines 808-810. Afterwards spec_lint must answer 0 problems and tests/lint/test_breaks_rows_stand.py must pass through the queue.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-spec-52-C2-2",
+    "origin": "co-final-spec-52, confirmation",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/co-final-spec-52-2.json",
+    "problem": "Caused by this fix, in the record only. The ORCH-2675 entry of the second pass's record carries a NOTE for the orchestrating session. The note says 'the same wrong span \"lines 905-906\" for that docstring half stands in this record's ORCH-2706 entry and in the confirm source co-final-spec-52-C1-3'. Both of those cites are right. On this tree, state/preconditions.py lines 905-906 hold 'Before the approval ... A state that cannot be read holds its peace: a row that cannot judge never refuses.', which is ORCH-2706's own docstring half. ORCH-2706's entry and C1-3 both cite 905-906 as ORCH-2706's half. Only ORCH-2675's hub sentence is lines 899-904, and the fixer corrected that cite correctly. If someone acts on the note, a right cite becomes wrong, and the round that takes ORCH-2706's half may narrow the wrong lines.",
+    "proposed_resolution": "Whoever next writes this unit's record replaces the NOTE sentence of ORCH-2675's entry in rewrite/findings/outcomes/co-final-spec-52-2.json with: 'The cites lines 905-906 in ORCH-2706's entry and in co-final-spec-52-C1-3 are right: those lines hold ORCH-2706's sentence.' Read it against awk 'NR>=896 && NR<=906' next/plugins/vsdd-factory/py/vsdd/state/preconditions.py. The S3 round that writes preconditions.py narrows ORCH-2706's half at lines 905-906 and the hub sentence at lines 902-904 (C1-3). It does not move the first onto the second.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

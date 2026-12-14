@@ -1,0 +1,10 @@
+# Registration of the page relative-write-clause (ORCH-2705): the walls' paragraph on a relative write
+# behind a move the reader cannot read stands on a page of its own for room (README rule 4,
+# spec_lint): the one bullet that begins "A relative write behind a move the reader cannot read"
+# moves word for word from rewrite/spec/topics/information-walls.md, which keeps one sentence that
+# names the page. Same format as rewrite/spec/registry.toml.
+
+[topic.relative-write-clause]
+summary = "The relative-write clause of the write walls: a relative write behind a move the reader cannot read from the command's own text is refused for every caller, where the record its walk keeps ends and stands again, and what the clause does not read."
+group = "rules"
+sources = ["agents-skills.md#2.9", "BLUEPRINT.md#4.3", "hooks.md#2.11.2", "hooks.md#2.7"]
