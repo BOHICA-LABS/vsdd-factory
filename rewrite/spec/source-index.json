@@ -97,6 +97,7 @@
   "rules/write-scopes.md",
   "topics/git-wall.md",
   "topics/information-walls.md",
+  "topics/relative-write-clause.md",
   "topics/tool-sets.md"
  ],
  "BLUEPRINT.md#4.4": [
@@ -1114,6 +1115,7 @@
  "agents-skills.md#2.9": [
   "topics/git-wall.md",
   "topics/information-walls.md",
+  "topics/relative-write-clause.md",
   "topics/seams-agents.md"
  ],
  "agents-skills.md#2.10": [
@@ -1202,7 +1204,8 @@
   "rules/read-walls.md",
   "rules/write-scopes.md",
   "topics/git-wall.md",
-  "topics/information-walls.md"
+  "topics/information-walls.md",
+  "topics/relative-write-clause.md"
  ],
  "hooks.md#2.8": [
   "topics/hooks-inert.md"
@@ -1252,7 +1255,8 @@
   "topics/bash-read-grammar.md",
   "topics/git-wall.md",
   "topics/grep-glob-readings.md",
-  "topics/information-walls.md"
+  "topics/information-walls.md",
+  "topics/relative-write-clause.md"
  ],
  "hooks.md#2.11.3": [
   "rules/artifacts.md"
