@@ -25,6 +25,7 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 from tests.unit import story_progress, story_ready
@@ -158,6 +159,78 @@ def _wire_remote(root) -> None:
         encoding="utf-8")
     hook.chmod(0o755)
     set_keys(root, "state", push=True)
+
+
+# The two tests of the flush held at the release lay their world by one
+# helper (ORCH-2769): the holder leaves the hook before it takes the lock --
+# it closes every descriptor it inherited above its three standard streams,
+# puts its three standard streams on the null device and starts a session of
+# its own -- so the push returns when the hook does, on every git. A holder
+# that keeps what it inherits keeps a descriptor of the push itself: git's
+# hook interface (2.56.1) leaves a duplicate of receive-pack's own standard
+# error above the hook's three streams, and the product reads the push's
+# standard error to its end, so the push waited for the holder's minute and
+# the lock was free at the release. The hook therefore hands the holder one
+# more descriptor of its own standard error (`9>&2`), so that the closing is
+# the one thing between the push and the holder's minute on this worker's
+# git as on the hosted legs. PUSH_RETURNS_WITHIN bounds the checkpoint's
+# call in both tests: a push that waited for the holder returns at about the
+# holder's minute and reads red by the sentence that says so, before the
+# assertion on the exit. The proof of the helper is the hosted run of the
+# next check branch: this worker's git cannot play what the hosted legs' does.
+HOLDER_SECONDS = 60
+PUSH_RETURNS_WITHIN = 30.0
+
+
+def _a_holder_of_the_flush_lock_behind_the_remotes_hook(bare: Path,
+                                                        lock_file: Path) -> Path:
+    """The remote's pre-receive hook written again, for both tests of the
+    flush held at the release: the hook starts one holder of the project's
+    flush.lock (fcntl.flock) that leaves the hook first -- every inherited
+    descriptor above its three standard streams closed, its three standard
+    streams on the null device, a session of its own (os.setsid) -- and only
+    then opens the lock file, takes the lock, writes `held` and keeps the
+    lock until the file `let-go` stands (at most a minute), ending by
+    itself; the hook returns when `held` stands and exits 0. Answers the
+    marker both tests read behind the call."""
+    held_marker = bare / "hooks" / "held"
+    holder = bare / "hooks" / "holder.py"
+    holder.write_text(
+        "import fcntl, os, time\n"
+        "for name in os.listdir('/dev/fd'):\n"
+        "    fd = int(name)\n"
+        "    if fd > 2:\n"
+        "        try:\n"
+        "            os.close(fd)\n"
+        "        except OSError:\n"
+        "            pass\n"
+        "null = os.open('/dev/null', os.O_RDWR)\n"
+        "os.dup2(null, 0)\n"
+        "os.dup2(null, 1)\n"
+        "os.dup2(null, 2)\n"
+        "if null > 2:\n"
+        "    os.close(null)\n"
+        "os.setsid()\n"
+        f"fd = os.open({str(lock_file)!r}, os.O_RDWR | os.O_CREAT)\n"
+        "fcntl.flock(fd, fcntl.LOCK_EX)\n"
+        f"open({str(held_marker)!r}, 'w').close()\n"
+        "n = 0\n"
+        f"while not os.path.exists({str(bare / 'hooks' / 'let-go')!r}) "
+        f"and n < {HOLDER_SECONDS * 20}:\n"
+        "    time.sleep(0.05)\n"
+        "    n += 1\n", encoding="utf-8")
+    hook = bare / "hooks" / "pre-receive"
+    hook.write_text(
+        "#!/bin/sh\n"
+        f"'{sys.executable}' -I '{holder}' 9>&2 > /dev/null 2>&1 &\n"
+        "n=0\n"
+        f"while [ ! -f '{held_marker}' ] && [ \"$n\" -lt 100 ]; do\n"
+        "  /bin/sleep 0.1\n"
+        "  n=$((n+1))\n"
+        "done\n"
+        "exit 0\n", encoding="utf-8")
+    hook.chmod(0o755)
+    return held_marker
 
 
 def _wave_base(tmp_path, name: str = "wave-world") -> Path:
@@ -813,37 +886,20 @@ def test_behind_a_flush_held_at_the_release_no_row_carries_the_note(tmp_path, mo
     code, data, err = _survey(root)  # the opener, begun in that same second
     assert code == 0, (code, data, err)
     run_two = data["run_id"]
-    # The remote's pre-receive hook written again: the opener's own push
-    # starts one holder of the project's flush.lock (fcntl.flock) that
-    # writes `held` once it holds the lock, keeps the lock until the file
-    # `let-go` stands (at most a minute) and ends by itself; the hook
-    # returns when `held` stands and exits 0.
+    # The remote's pre-receive hook written again, by the one helper both
+    # tests of the flush held at the release use: the holder leaves the hook
+    # before it takes the lock (ORCH-2769).
     bare = Path(root).parent / "remote.git"
-    held_marker = bare / "hooks" / "held"
-    lock_file = Path(root) / ".factory" / "local" / "flush.lock"
-    holder = bare / "hooks" / "holder.py"
-    holder.write_text(
-        "import fcntl, os, time\n"
-        f"fd = os.open({str(lock_file)!r}, os.O_RDWR | os.O_CREAT)\n"
-        "fcntl.flock(fd, fcntl.LOCK_EX)\n"
-        f"open({str(held_marker)!r}, 'w').close()\n"
-        "n = 0\n"
-        f"while not os.path.exists({str(bare / 'hooks' / 'let-go')!r}) and n < 1200:\n"
-        "    time.sleep(0.05)\n"
-        "    n += 1\n", encoding="utf-8")
-    hook = bare / "hooks" / "pre-receive"
-    hook.write_text(
-        "#!/bin/sh\n"
-        f"'{sys.executable}' -I '{holder}' > /dev/null 2>&1 &\n"
-        "n=0\n"
-        f"while [ ! -f '{held_marker}' ] && [ \"$n\" -lt 100 ]; do\n"
-        "  /bin/sleep 0.1\n"
-        "  n=$((n+1))\n"
-        "done\n"
-        "exit 0\n", encoding="utf-8")
-    hook.chmod(0o755)
+    held_marker = _a_holder_of_the_flush_lock_behind_the_remotes_hook(
+        bare, Path(root) / ".factory" / "local" / "flush.lock")
     try:
+        began = time.monotonic()
         code, answer, err = _checkpoint(root, run_two)  # opens, then misses the release
+        took = time.monotonic() - began
+        assert took < PUSH_RETURNS_WITHIN, (
+            f"the push waited for the holder: the checkpoint's call took "
+            f"{took:.1f}s, over the {PUSH_RETURNS_WITHIN:.0f}s bound, while "
+            f"the holder holds the lock at most {HOLDER_SECONDS}s")
         assert code == 1, (code, answer, err)
         assert answer.get("status") == "blocked", (answer, err)
         assert "LOUD: the lock release could not end the run" \
@@ -1127,37 +1183,20 @@ def test_e_behind_a_held_flush_in_the_openers_own_second_nobody_holds_the_note(t
     code, data, err = _survey(root)  # the opener, begun in that same second
     assert code == 0, (code, data, err)
     run_two = data["run_id"]
-    # The remote's pre-receive hook written again: the opener's own push
-    # starts one holder of the project's flush.lock (fcntl.flock) that
-    # writes `held` once it holds the lock, keeps the lock until the file
-    # `let-go` stands (at most a minute) and ends by itself; the hook
-    # returns when `held` stands and exits 0.
+    # The remote's pre-receive hook written again, by the one helper both
+    # tests of the flush held at the release use: the holder leaves the hook
+    # before it takes the lock (ORCH-2769).
     bare = Path(root).parent / "remote.git"
-    held_marker = bare / "hooks" / "held"
-    lock_file = Path(root) / ".factory" / "local" / "flush.lock"
-    holder = bare / "hooks" / "holder.py"
-    holder.write_text(
-        "import fcntl, os, time\n"
-        f"fd = os.open({str(lock_file)!r}, os.O_RDWR | os.O_CREAT)\n"
-        "fcntl.flock(fd, fcntl.LOCK_EX)\n"
-        f"open({str(held_marker)!r}, 'w').close()\n"
-        "n = 0\n"
-        f"while not os.path.exists({str(bare / 'hooks' / 'let-go')!r}) and n < 1200:\n"
-        "    time.sleep(0.05)\n"
-        "    n += 1\n", encoding="utf-8")
-    hook = bare / "hooks" / "pre-receive"
-    hook.write_text(
-        "#!/bin/sh\n"
-        f"'{sys.executable}' -I '{holder}' > /dev/null 2>&1 &\n"
-        "n=0\n"
-        f"while [ ! -f '{held_marker}' ] && [ \"$n\" -lt 100 ]; do\n"
-        "  /bin/sleep 0.1\n"
-        "  n=$((n+1))\n"
-        "done\n"
-        "exit 0\n", encoding="utf-8")
-    hook.chmod(0o755)
+    held_marker = _a_holder_of_the_flush_lock_behind_the_remotes_hook(
+        bare, Path(root) / ".factory" / "local" / "flush.lock")
     try:
+        began = time.monotonic()
         code, answer, err = _checkpoint(root, run_two)  # opens, misses release
+        took = time.monotonic() - began
+        assert took < PUSH_RETURNS_WITHIN, (
+            f"the push waited for the holder: the checkpoint's call took "
+            f"{took:.1f}s, over the {PUSH_RETURNS_WITHIN:.0f}s bound, while "
+            f"the holder holds the lock at most {HOLDER_SECONDS}s")
         assert code == 1, (code, answer, err)
         assert answer.get("status") == "blocked", (answer, err)
         assert "LOUD: the lock release could not end the run" \
