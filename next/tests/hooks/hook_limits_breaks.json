@@ -45,8 +45,8 @@
   {
     "id": "HOOKLIMITS-5-quarantine-remedy-always",
     "file": "next/plugins/vsdd-factory/py/vsdd/hooks/main.py",
-    "old": "_LOAD_FIX if cause == \"load\" else _QUARANTINE_FIX.format(rule=timed_out_rule.id),",
-    "new": "_QUARANTINE_FIX.format(rule=timed_out_rule.id),",
+    "old": "_LOAD_FIX if cause == \"load\" else _DEADLINE_FIX.format(rule=timed_out_rule.id),",
+    "new": "_DEADLINE_FIX.format(rule=timed_out_rule.id),",
     "tests": [
       "tests/hooks/test_hook_limits_late.py::test_deadline_with_a_late_stamp_is_the_busy_machine"
     ],

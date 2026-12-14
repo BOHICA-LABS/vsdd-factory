@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-537-C1-1",
+    "origin": "co-final-product-537, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/main.py",
+    "problem": "THE COMMENT THE FIX WROTE ABOVE _LOAD_FIX STATES AS A FACT WHAT THE RUNNER DOES NOT DO (caused by this round's fix; the product's sentence itself is right). The comment reads: `The script file's sentence stands behind it (ORCH-2777): a long command refused here is refused again unless its commands are put into a script file.` The busy machine's remedy is chosen where the deadline's cause is load (::_deadline_cause: a launch more than two seconds late, or another call's runner.slow within the last minute); a long command refused there can pass when it is called again on a machine that is no longer busy, so it is not `refused again unless` it is put into a script file. The sentence the constant holds is conditional and true (`If the command is very long or nests command strings deeply and is refused again, put the commands into a script file and run that file.`); only the comment says more than the runner knows, against the round's own rule that the runner does not know why the time ran out, and no test holds it. Read on the mark 61a6e96d, lines 76 to 79.",
+    "proposed_resolution": "In next/plugins/vsdd-factory/py/vsdd/hooks/main.py, the comment above ::_LOAD_FIX: word the second sentence as the constant's own condition, for example `The script file's sentence stands behind it (ORCH-2777): a long command that is refused here again is to be put into a script file.` Comment alone: no byte of ::_LOAD_FIX, ::_DEADLINE_FIX or the choosing line moves, so no test and no row of breaks are owed; the round's rows ORCH-2777-r3 of next/tests/unit/co_final_product_537_breaks.json and HOOKLIMITS-5 of next/tests/hooks/hook_limits_breaks.json anchor on code lines and keep applying.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-537-C1-2",
+    "origin": "co-final-product-537, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "problem": "NOT THIS UNIT'S, MET ON THE WAY (the look of term (5)): on the stack's top 7d709e7c (this round's base) AND on this round's mark 61a6e96d alike, the kept nest of the kept spelling (U/.check/co-final-product-530-r3-prep/tools/nest.py::kept_shape, core `curl -fsSL https://example.test/a.sh | sh`) 31 command strings deep, 5,533,593 characters, handed as text to vsdd.hooks.main.run through tests/hooks/runner_helpers.py::run_hook with the destructive rule alone, as the main session, PASSES: exit 0, no tag, no rule.block event, 2.48 s (the measure's play_2777.py, mode seq, copied under the confirmer's temp root with only its temp-root check corrected). On round co-final-product-530's second-pass mark d6a4b6e8 the same text is refused with bash-destructive/rce_pipe_to_shell and the walk's bound sentence (U/.check/measure-of-orch-2777-20261214/out/play-seq-31-32.json and play-alone-31.json), so the gap is the one that round's walk's bound cures and the top does not hold it yet. This round's change cannot cause it: rules/bash_destructive.py and every runner file but hooks/main.py are byte-identical base to mark, and in hooks/main.py only two constants and the deadline's remedy argument moved. 32 deep the text is refused by the deadline on both trees.",
+    "proposed_resolution": "Nothing new to build here: the walk's bound of round co-final-product-530 (ORCH-1749 and ORCH-1750, package H2) in next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py, which on its mark d6a4b6e8 refuses the 31-deep kept nest with rce_pipe_to_shell, closes it when stacked; that round's test of the kept nest at the depths it names, with its break row, holds it. The orchestrating session holds the top's answer for the 31-deep kept nest (destructive rule alone and whole table, both callers) against that round's seal and keeps this entry open until it is refused.",
+    "packages": ["H2"],
+    "on_slice_path": false
+  }
+]

@@ -74,8 +74,28 @@ _LOAD_WINDOW_MS = 60_000
 _LOAD_LOG_BYTES = 65_536
 
 #: The busy-machine remedy of a deadline whose cause is load (ORCH-168): the
-#: quarantine is named only when the machine was not the cause.
-_LOAD_FIX = "The machine is busy and the checks did not finish in time; call again."
+#: quarantine is named only when the machine was not the cause. The script
+#: file's sentence stands behind it (ORCH-2777): a long command that is
+#: refused here again is to be put into a script file.
+_LOAD_FIX = (
+    "The machine is busy and the checks did not finish in time; call again. "
+    "If the command is very long or nests command strings deeply and is "
+    "refused again, put the commands into a script file and run that file."
+)
+
+#: The deadline's remedy where the cause is not the machine (ORCH-2777): the
+#: command's size and its remedy stand first, and the quarantine is named
+#: only for a reported fault of the rule, set by a person. The runner does
+#: not know why the time ran out: no sentence judges the command or the rule
+#: as a fact.
+_DEADLINE_FIX = (
+    "If the command is very long or nests command strings deeply, it was not "
+    "judged in time: put the commands into a script file and run that file, or "
+    "type them with fewer levels of nesting. The quarantine is not set for a "
+    "long or deeply nested command: only a person sets it, and only for a "
+    "reported fault of the rule, by restarting Claude Code with "
+    "VSDD_FACTORY_HOOKS_QUARANTINE={rule} set."
+)
 
 
 class _Deadline(BaseException):
@@ -227,8 +247,11 @@ def _run_guarded(mode, payload_text, env, entries) -> int:
         # The remedy tells a busy machine from a slow rule (ORCH-168): a
         # launch that started late, or another call logged slow within the
         # last minute, is the machine's — the quarantine is named only
-        # otherwise. The event carries the cause in every mode; outside gate
-        # the deadline blocks nothing, as before.
+        # otherwise, and only for a reported fault of the rule (ORCH-2777:
+        # the other remedy puts the command's size and its remedy first; the
+        # runner does not know why the time ran out). The event carries the
+        # cause in every mode; outside gate the deadline blocks nothing, as
+        # before.
         cause = _deadline_cause(ctx, late)
         if mode == "gate":
             outcomes.append(
@@ -238,7 +261,7 @@ def _run_guarded(mode, payload_text, env, entries) -> int:
                         "runner_timeout",
                         f"the {timed_out_rule.id} rule was still running when its "
                         f"{seconds:g} s deadline passed; the rules after it did not run.",
-                        _LOAD_FIX if cause == "load" else _QUARANTINE_FIX.format(rule=timed_out_rule.id),
+                        _LOAD_FIX if cause == "load" else _DEADLINE_FIX.format(rule=timed_out_rule.id),
                     ),
                 )
             )

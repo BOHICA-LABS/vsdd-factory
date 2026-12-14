@@ -40,6 +40,22 @@ HOOKS_JSON = PLUGIN / "hooks" / "hooks.json"
 #: The busy machine's remedy, as the ruling words it (ORCH-168).
 BUSY_REMEDY = "The machine is busy and the checks did not finish in time; call again."
 
+#: The sentence the deadline's remedy gained behind the busy machine's
+#: (ORCH-2777): a long or deeply nested command is refused again unless its
+#: commands are put into a script file.
+SCRIPT_FILE_AGAIN = (
+    "If the command is very long or nests command strings deeply and is "
+    "refused again, put the commands into a script file and run that file."
+)
+
+#: The size's sentence of the deadline's own remedy, where the cause is not
+#: the machine (ORCH-2777): it stands before the quarantine's sentence.
+SCRIPT_FILE_FIRST = (
+    "If the command is very long or nests command strings deeply, it was not "
+    "judged in time: put the commands into a script file and run that file, or "
+    "type them with fewer levels of nesting."
+)
+
 
 def spec_of(name: str):
     return next(spec for spec in registry.EVENTS if spec.name == name)
@@ -577,6 +593,7 @@ def test_deadline_with_a_late_stamp_is_the_busy_machine(clock, tmp_path, shorten
     assert code == 10, err
     assert "runner_timeout" in err, err
     assert BUSY_REMEDY in err, err
+    assert SCRIPT_FILE_AGAIN in err, err  # ORCH-2777: the sentence behind it
     assert "VSDD_FACTORY_HOOKS_QUARANTINE" not in err, err
     timeouts = _events_of_type(read_events(project), "rule.timeout")
     assert len(timeouts) == 1, timeouts
@@ -594,6 +611,7 @@ def test_deadline_with_a_recent_slow_call_is_load(clock, tmp_path, shortened_dea
     )
     assert code == 10, err
     assert BUSY_REMEDY in err, err
+    assert SCRIPT_FILE_AGAIN in err, err  # ORCH-2777: the sentence behind it
     timeouts = _events_of_type(read_events(project), "rule.timeout")
     assert any(event.get("cause") == "load" for event in timeouts), timeouts
 
@@ -602,8 +620,8 @@ def test_deadline_with_a_recent_slow_call_is_load(clock, tmp_path, shortened_dea
 def test_deadline_without_load_names_the_quarantine(
     clock, tmp_path, shortened_deadline, age
 ):
-    """No slow event, or one two minutes old: the quarantine remedy as before,
-    and cause rule."""
+    """No slow event, or one two minutes old: the deadline's own remedy, the
+    size's sentence before the quarantine's, and cause rule (ORCH-2777)."""
     project = helpers.make_project(tmp_path)
     if age is not None:
         _seed_slow(project)
@@ -613,6 +631,10 @@ def test_deadline_without_load_names_the_quarantine(
     )
     assert code == 10, err
     assert "runner_timeout" in err, err
+    assert SCRIPT_FILE_FIRST in err, err  # ORCH-2777: the size's sentence
+    assert err.index(SCRIPT_FILE_FIRST) < err.index(
+        "VSDD_FACTORY_HOOKS_QUARANTINE=slowpoke"
+    ), err  # ORCH-2777: the size's remedy stands before the quarantine's
     assert "VSDD_FACTORY_HOOKS_QUARANTINE=slowpoke" in err, err
     timeouts = _events_of_type(read_events(project), "rule.timeout")
     assert timeouts and all(event.get("cause") == "rule" for event in timeouts), timeouts
