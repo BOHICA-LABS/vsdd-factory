@@ -2,8 +2,8 @@
  {
   "id": "B1-the-retry-source-dropped",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py",
-  "old": "    if revise:  # a person's direct: its note rides, and wins where both stand\n        guidance = blocking[\"note\"]\n    else:\n        # ORCH-790: the note of the story's newest settled `retry` reaches\n        # the task the packet promises, through the one reader a frame\n        # answers its config.guidance from — the call, never a copied rule.\n        from .surveys.done import retry_guidance\n\n        guidance = retry_guidance(root, cycle, story, story, \"story\")\n",
-  "new": "    if revise:  # a person's direct: its note rides, and wins where both stand\n        guidance = blocking[\"note\"]\n    else:\n        guidance = \"\"\n",
+  "old": "    if revise:  # a person's direct: its note rides, and wins where both stand\n        guidance = blocking[\"note\"]\n        own_at = blocking[\"settled\"]\n    else:\n        # ORCH-790: the note of the story's newest settled `retry` reaches\n        # the task the packet promises, through the one reader a frame\n        # answers its config.guidance from — the call, never a copied rule.\n        from .surveys.done import retry_guidance\n\n        guidance = retry_guidance(root, cycle, story, story, \"story\")\n        own_at = _story_retry_stamp(root, cycle, story)\n        if guidance and finding_block:\n            guidance = \"\"  # the script reads (guidance, finding) as a direct\n",
+  "new": "    if revise:  # a person's direct: its note rides, and wins where both stand\n        guidance = blocking[\"note\"]\n        own_at = blocking[\"settled\"]\n    else:\n        own_at = \"\"\n        guidance = \"\"\n",
   "tests": [
    "tests/unit/test_co_final_product_196_round.py::test_the_note_of_a_retry_stands_in_a_story_run_unit",
    "tests/unit/test_co_final_product_196_round.py::test_the_note_of_a_retry_stands_in_a_wave_run_unit",
@@ -14,7 +14,7 @@
  {
   "id": "B2-the-finding-guard-dropped",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py",
-  "old": "        if guidance and blocking is not None and blocking[\"kind\"] == \"finding\":\n            guidance = \"\"  # the script reads (guidance, finding) as a direct\n",
+  "old": "        if guidance and finding_block:\n            guidance = \"\"  # the script reads (guidance, finding) as a direct\n",
   "new": "",
   "tests": [
    "tests/unit/test_co_final_product_196_round.py::test_a_settled_retry_hands_nothing_while_a_finding_blocks"
@@ -34,8 +34,8 @@
  {
   "id": "B4-the-finding-guard-narrowed-to-an-open-finding",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py",
-  "old": "        if guidance and blocking is not None and blocking[\"kind\"] == \"finding\":\n",
-  "new": "        if guidance and blocking is not None and blocking[\"kind\"] == \"finding\" and blocking[\"status\"] == \"open\":\n",
+  "old": "        if guidance and finding_block:\n",
+  "new": "        if guidance and finding_block and blocking is not None and blocking[\"status\"] == \"open\":\n",
   "tests": [
    "tests/unit/test_co_final_product_196_round.py::test_a_settled_retry_hands_nothing_beside_a_waived_finding_the_closure_names"
   ],
@@ -44,8 +44,8 @@
  {
   "id": "B5-the-finding-guard-only-where-the-closure-names-the-finding",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py",
-  "old": "        if guidance and blocking is not None and blocking[\"kind\"] == \"finding\":\n",
-  "new": "        if guidance and blocking is not None and blocking[\"kind\"] == \"finding\" and blocking[\"id\"] == named:\n",
+  "old": "        if guidance and finding_block:\n",
+  "new": "        if guidance and finding_block and blocking is not None and blocking[\"id\"] == named:\n",
   "tests": [
    "tests/unit/test_co_final_product_196_round.py::test_a_settled_retry_hands_nothing_beside_an_open_finding_the_closure_does_not_name"
   ],
@@ -54,8 +54,8 @@
  {
   "id": "B6-the-finding-guard-only-where-the-record-holds-a-reason",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py",
-  "old": "        if guidance and blocking is not None and blocking[\"kind\"] == \"finding\":\n",
-  "new": "        if guidance and blocking is not None and blocking[\"kind\"] == \"finding\" and blocking[\"reason\"]:\n",
+  "old": "        if guidance and finding_block:\n",
+  "new": "        if guidance and finding_block and blocking is not None and blocking[\"reason\"]:\n",
   "tests": [
    "tests/unit/test_co_final_product_196_round.py::test_a_settled_retry_hands_nothing_beside_a_finding_opened_the_products_way"
   ],

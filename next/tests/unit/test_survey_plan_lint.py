@@ -143,10 +143,17 @@ ALLOWED: dict[tuple[str, str], tuple[int, str]] = {
         "a packet row's fault becomes its named line, never a broken packet "
         "(5.1's row)",
     ),
-    ("packet.py", "_blocked_step"): (
+    ("packet.py", "_picked_blocked_record"): (
         1,
-        "a blocked step record that cannot be read leaves the packet to the "
-        "detail's own words; the record read is advisory (ORCH-166, 5.1)",
+        "a blocked step record that cannot be read gives no pick to either "
+        "of its readers: for the printed step _blocked_step leaves the "
+        "packet to the detail's own words, the record read advisory "
+        "(ORCH-166, 5.1); asked whether the wave's stuck packet names a "
+        "story's step, _names_story_step answers no, so the packet says no "
+        "task hears a retry's note and a direct's stands in the wave's "
+        "review tasks alone; nothing reports the unreadable record at this "
+        "place (ORCH-1486, ORCH-2726; the named limit's third order, "
+        "ORCH-2728)",
     ),
     ("brief.py", "_next"): (
         1,

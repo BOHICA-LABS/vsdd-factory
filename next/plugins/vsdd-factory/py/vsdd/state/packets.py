@@ -761,7 +761,8 @@ _SPEC_GAP_LINES = {
 
 
 def _choices(kind: str, ident: str, reason: str = "", *, skips: bool = False,
-             nothing_changed: bool = False) -> list[str]:
+             nothing_changed: bool = False,
+             names_story_step: bool | None = None) -> list[str]:
     """The kind's built choice lines from records' ``KINDS``, then the decide
     line. A choice whose reasons exclude the decision's own is left out, since
     ``settle_decision`` would refuse it (S4R-survey-2-6); ``skip`` of a
@@ -797,6 +798,19 @@ def _choices(kind: str, ident: str, reason: str = "", *, skips: bool = False,
                 # the frame's next step once more.
                 line = ("runs the frame's next step once more with your note "
                         "as guidance and keeps every stage that is done")
+            if (line and kind == "blocked" and reason == "stuck"
+                    and names_story_step is False and choice.verb == "retry"):
+                # ORCH-1486 part (o3): the wave's stuck packet that names no
+                # story's step promises the frame's next step alone — no
+                # task of it hears the person's note.
+                line = ("runs the frame's next step once more and keeps "
+                        "every stage that is done; no task hears the note")
+            if (kind == "blocked" and reason == "stuck"
+                    and names_story_step is False and choice.verb == "direct"):
+                # ORCH-1486 part (o3): the note stands in the wave's review
+                # tasks alone — the frame reads config.revise.note there.
+                line = ("runs the unit once more; the note stands in the "
+                        "wave's review tasks alone")
             if kind == "blocked" and choice.verb == "retry" and nothing_changed:
                 # ORCH-684 and ORCH-1798: the story has nothing that merges;
                 # another run meets the delivery's words again. The choice

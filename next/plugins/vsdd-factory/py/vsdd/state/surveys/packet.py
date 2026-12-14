@@ -97,8 +97,17 @@ def open_unit_decision(root, *, cycle: str, kind: str, unit: str = "", detail: d
     # cut; the sections share the bytes that are left (packets.render's
     # rule), so no packet crosses the store's cap and faults the checkpoint.
     settle = _settle_line(ident) + "\n"
+    # ORCH-1486 part (o3): the wave's stuck packet that names no story's
+    # step says where the person's note goes. The keyword rides the same tie
+    # the hand-over reads, at the opening exact — the run is the one in
+    # hand — and is passed for a wave's stuck blocked decision alone, so
+    # every other packet keeps every byte (``None`` is the default).
+    names_story_step = None
+    if kind == "blocked" and reason == "stuck":
+        names_story_step = _names_story_step(root, cycle, unit, run, detail)
     choice = _choice_block(_choices(kind, ident, reason,
-                                    skips=bool(detail.get("skips"))))
+                                    skips=bool(detail.get("skips")),
+                                    names_story_step=names_story_step))
     budget = _BUDGET - _bytes(head) - _bytes(pre) - _bytes(choice) - _bytes(tail) \
         - _bytes(settle)
     body, _evidence = _fit(lines, [], max(budget, 0))
@@ -590,16 +599,14 @@ def _last_pass_ids(project, workflow: str, subject: str, cycle: str = ""
     return [key for key, _places in found]
 
 
-def _blocked_step(root, run: str, detail: str = ""):
+def _picked_blocked_record(root, run: str, detail: str = ""):
     """The record of the step the decision was opened for, as ``(name,
-    method, reason, walled)`` — the step
-    :func:`vsdd.state.unit_outcome.blocked_row` chose, named by the detail's
-    own ``step <name>:`` marker, needs_spike included; its record gives the
-    method and the reason (ORCH-166: one reading, not two), and ``walled``
-    says whether the record is a walled review loop's
-    (:func:`_walled_loop`, C1-2). A detail that names no step falls back to
-    the run's first final record whose status is ``blocked``. ``None`` when
-    the run is unknown or holds neither."""
+    record)`` — the step :func:`vsdd.state.unit_outcome.blocked_row` chose,
+    named by the detail's own ``step <name>:`` marker, needs_spike included;
+    a detail that names no step falls back to the run's first final record
+    whose status is ``blocked``. ``None`` when the run is unknown or holds
+    neither. The one pick :func:`_blocked_step` reads, shared with
+    :func:`_names_story_step` (ORCH-1486: one reading, not two)."""
     if not run:
         return None
     from ..steps import final_records
@@ -617,6 +624,47 @@ def _blocked_step(root, run: str, detail: str = ""):
                 break
     if record is None:
         return None
+    return wanted, record
+
+
+def _names_story_step(root, cycle: str, unit: str, run: str, detail: dict):
+    """Whether the wave's stuck packet names a story's step — the keyword of
+    :func:`vsdd.state.packets._choices` (ORCH-1486 part (o3)), read from the
+    same tie the hand-over reads, at the opening exact: the run being the
+    one in hand. ``None`` when the decision is no wave's — the unit named by
+    no wave of the plan closure, a hub part's ``W-NN.<repo>`` read by
+    :func:`vsdd.hub.split_subject` as the wave survey reads its own subject
+    — so no keyword moves any other packet. ``False`` where the record the
+    packet's reader picks is none or carries no story of the wave as its
+    ``step.subject``, ``True`` where it carries one."""
+    from ..cycles import closure_read
+    from ...hub import split_subject
+
+    waves = (closure_read(root, cycle, "plan", "") or {}).get("waves") or {}
+    listed = waves.get(split_subject(unit)[0]) if isinstance(waves, dict) else None
+    if not isinstance(listed, list):
+        return None
+    picked = _picked_blocked_record(root, run, str(detail.get("detail", "") or ""))
+    if picked is None:
+        return False
+    _name, record = picked
+    subject = str((record.get("step") or {}).get("subject", "") or "")
+    return subject in [str(item) for item in listed]
+
+
+def _blocked_step(root, run: str, detail: str = ""):
+    """The record of the step the decision was opened for, as ``(name,
+    method, reason, walled)`` — the step
+    :func:`vsdd.state.unit_outcome.blocked_row` chose, named by the detail's
+    own ``step <name>:`` marker, needs_spike included; its record gives the
+    method and the reason (ORCH-166: one reading, not two), and ``walled``
+    says whether the record is a walled review loop's
+    (:func:`_walled_loop`, C1-2). ``None`` when the run is unknown or holds
+    neither."""
+    got = _picked_blocked_record(root, run, detail)
+    if got is None:
+        return None
+    wanted, record = got
     step = record.get("step") or {}
     blocked = record.get("blocked") or {}
     return (

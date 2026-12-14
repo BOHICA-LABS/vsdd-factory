@@ -1,0 +1,265 @@
+[
+  {
+    "id": "ORCH-1486-the-hand-over-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py",
+    "old": "    wave_at, wave_note = _wave_guidance(root, cycle, story)\n",
+    "new": "    wave_at, wave_note = \"\", \"\"\n",
+    "tests": [
+      "tests/unit/test_co_final_product_511_round.py::test_the_note_of_a_wave_retry_reaches_the_named_story",
+      "tests/unit/test_co_final_product_511_round.py::test_the_note_of_a_wave_direct_reaches_the_named_story"
+    ],
+    "why": "the hand-over is dropped: the note a person types at a wave's stuck decision reaches no task of the story step the packet names again, and the survey's unit row answers the empty guidance of the base"
+  },
+  {
+    "id": "ORCH-1486-the-once-rule-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py",
+    "old": "    if latest > newest:\n        return \"\", \"\"  # the once rule: a later stage entry or a newer\n    return newest, note  # decision of the story or of the wave ends the note\n",
+    "new": "    if False:\n        return \"\", \"\"  # the once rule: a later stage entry or a newer\n    return newest, note  # decision of the story or of the wave ends the note\n",
+    "tests": [
+      "tests/unit/test_co_final_product_511_round.py::test_a_second_survey_after_the_story_next_stage_drops_the_note"
+    ],
+    "why": "the once rule is dropped, so the wave's settled note is handed again after the story's next stage entry instead of ending at it (a note handed after its ending is the handed-twice defect)"
+  },
+  {
+    "id": "ORCH-1486-the-reader-replaced-by-any-story-of-the-wave",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py",
+    "old": "        return fitting == {story}\n",
+    "new": "        return True\n",
+    "tests": [
+      "tests/unit/test_co_final_product_511_round.py::test_the_note_of_a_wave_retry_reaches_the_named_story"
+    ],
+    "why": "the packet's own reader is replaced by any story of the wave, so the other story's unit row carries the note the packet named for one story only"
+  },
+  {
+    "id": "ORCH-1486-the-finding-guard-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py",
+    "old": "    if finding_block:\n        wave_note = \"\"\n",
+    "new": "    if False:\n        wave_note = \"\"\n",
+    "tests": [
+      "tests/unit/test_co_final_product_511_round.py::test_a_wave_note_stands_beside_no_finding_block"
+    ],
+    "why": "the finding guard is dropped, so the wave's note stands beside a finding block of the story, whose pair (guidance, blocked.kind 'finding') the story script reads as a person's direct"
+  },
+  {
+    "id": "ORCH-1486-C1-1-the-opener-read-by-its-end-again",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py",
+    "old": "    live = [record for record in closed\n            if str(record.get(\"start\", \"\") or \"\") <= opened\n            <= str(record.get(\"ended\", \"\") or \"\")]\n",
+    "new": "    live = [record for record in closed\n            if str(record.get(\"ended\", \"\") or \"\") <= opened]\n",
+    "tests": [
+      "tests/unit/test_co_final_product_511_round.py::test_behind_the_remote_the_retry_note_reaches_the_story_whose_step_the_packet_names"
+    ],
+    "why": "the opener is read by its end again, so the run whose checkpoint opened the decision — which ends behind the opening whenever a push runs — is shut out and an older run is read, handing the note to a story the packet did not name"
+  },
+  {
+    "id": "ORCH-1486-C1-1-the-guard-of-the-equal-seconds-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py",
+    "old": "    candidates = [\n        record for record in live\n        if not [other for other in closed\n                if str(other.get(\"id\", \"\")) != str(record.get(\"id\", \"\"))\n                and not (str(other.get(\"ended\", \"\") or \"\")\n                         <= str(record.get(\"start\", \"\") or \"\")\n                         or (str(other.get(\"start\", \"\") or \"\")\n                             >= str(record.get(\"ended\", \"\") or \"\")\n                             and str(other.get(\"start\", \"\") or \"\") >= settled))]\n    ]\n",
+    "new": "    top = max((str(record.get(\"start\", \"\") or \"\") for record in live),\n              default=\"\")\n    candidates = [record for record in live\n                  if str(record.get(\"start\", \"\") or \"\") == top]\n",
+    "tests": [
+      "tests/unit/test_co_final_product_511_round.py::test_equal_seconds_the_retry_run_in_the_second_of_the_opening",
+      "tests/unit/test_co_final_product_511_round.py::test_h_equal_seconds_the_retry_runs_record_in_the_pages_own_words"
+    ],
+    "why": "the guard of the equal seconds is dropped and the newest start alone decides, so where two runs share the opening's second the runs' random id suffix decides and the note reaches the story whose step the retry run, not the packet, blocked"
+  },
+  {
+    "id": "ORCH-1486-o3-the-where-the-note-goes-lines-ignored",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/packets.py",
+    "old": "            if (line and kind == \"blocked\" and reason == \"stuck\"\n                    and names_story_step is False and choice.verb == \"retry\"):\n                # ORCH-1486 part (o3): the wave's stuck packet that names no\n                # story's step promises the frame's next step alone — no\n                # task of it hears the person's note.\n                line = (\"runs the frame's next step once more and keeps \"\n                        \"every stage that is done; no task hears the note\")\n            if (kind == \"blocked\" and reason == \"stuck\"\n                    and names_story_step is False and choice.verb == \"direct\"):\n                # ORCH-1486 part (o3): the note stands in the wave's review\n                # tasks alone — the frame reads config.revise.note there.\n                line = (\"runs the unit once more; the note stands in the \"\n                        \"wave's review tasks alone\")\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_co_final_product_511_round.py::test_the_wave_packet_that_names_no_step_promises_no_unheard_task"
+    ],
+    "why": "the keyword is ignored in the choices, so the wave's stuck packet that names no story's step keeps the base's two lines and still tells the person that the note will be guidance or stands in every task, where no task hears it"
+  },
+  {
+    "id": "ORCH-1486-o3-the-keyword-forced-false-where-a-step-is-named",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "    if kind == \"blocked\" and reason == \"stuck\":\n        names_story_step = _names_story_step(root, cycle, unit, run, detail)\n",
+    "new": "    if kind == \"blocked\" and reason == \"stuck\":\n        names_story_step = False\n",
+    "tests": [
+      "tests/unit/test_co_final_product_511_round.py::test_the_packet_that_names_a_step_keeps_its_effect_lines"
+    ],
+    "why": "the keyword is forced False for every stuck decision, so the packet of the wave's stuck decision that names a story's step loses the base's own two effect lines, though there the note does reach the named story's tasks"
+  },
+  {
+    "id": "ORCH-1486-r2-C1-1-the-settled-clause-of-the-guard-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py",
+    "old": "                             >= str(record.get(\"ended\", \"\") or \"\")\n                             and str(other.get(\"start\", \"\") or \"\") >= settled))]\n",
+    "new": "                             >= str(record.get(\"ended\", \"\") or \"\")))]\n",
+    "tests": [
+      "tests/unit/test_co_final_product_511_round.py::test_equal_seconds_the_run_before_ends_in_the_second_of_the_opening"
+    ],
+    "why": "the guard's settled clause is dropped, so where the run before ends in the second the opener begins and opens the decision in, and the opener ends later, the run before stays a candidate beside the opener, the two name two stories, and the story whose step the packet names is handed nothing where the stamps tell the opener"
+  },
+  {
+    "id": "ORCH-2665-the-run-with-no-end-stamp-passed-over",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py",
+    "old": "    return (all(names_the_story(record) for record in candidates)\n            and all(names_the_story(record) for record in still_live))\n",
+    "new": "    return all(names_the_story(record) for record in candidates)\n",
+    "tests": [
+      "tests/unit/test_co_final_product_511_round.py::test_behind_a_flush_held_at_the_release_no_row_carries_the_note"
+    ],
+    "why": "the runs with no end stamp are passed over again, so where the opener's lock release failed and the run before it ended in the second of the opening, that run before is read as the opener and S-9.01 is handed the note of a decision whose packet names no step"
+  },
+  {
+    "id": "ORCH-2731-a-the-pages-reason-ignored",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py",
+    "old": "                    fitted = said == shown\n",
+    "new": "                    fitted = True\n",
+    "tests": [
+      "tests/unit/test_co_final_product_511_round.py::test_a_two_stories_one_step_name_the_other_storys_file_written_again"
+    ],
+    "why": "the page's reason line is read no more, so every blocked record of the run whose step line the page prints fits it, records of two subjects fit one page, and the note the page named for one story is handed to nobody"
+  },
+  {
+    "id": "ORCH-2731-b-the-pages-step-line-lost",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py",
+    "old": "            at = printed.find(head_line)\n",
+    "new": "            at = -1\n",
+    "tests": [
+      "tests/unit/test_co_final_product_511_round.py::test_b_two_step_names_the_named_storys_own_file_written_again"
+    ],
+    "why": "the page's step line is found no more, no record fits the page, and the note is withheld from the named story where exactly its record fits the page"
+  },
+  {
+    "id": "ORCH-2731-c-the-empty-page-hands-the-times-answer",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py",
+    "old": "        if not fitting:\n            return False  # no record fits the page: nobody is handed the note\n",
+    "new": "        if not fitting:\n            return True  # the files' times answer where the page names no step\n",
+    "tests": [
+      "tests/unit/test_co_final_product_511_round.py::test_c_page_names_no_step_beside_a_failed_record_the_blocked_file_written_again"
+    ],
+    "why": "where no record fits the page the files' times answer again, so the note reaches the story the newest record names although the page names no step and says that no task hears it"
+  },
+  {
+    "id": "ORCH-2731-d-the-pages-record-swapped-for-the-story",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py",
+    "old": "                fitting.add(str(step.get(\"subject\", \"\") or \"\"))\n",
+    "new": "                fitting.add(story)\n",
+    "tests": [
+      "tests/unit/test_co_final_product_511_round.py::test_d_page_names_the_waves_own_step_a_failed_record_written_again"
+    ],
+    "why": "every record the page fits is read as the story's own, so the wave's own blocked record that the page prints hands the story the note where no story's task hears it"
+  },
+  {
+    "id": "ORCH-2731-e-the-empty-page-holds-nobody",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py",
+    "old": "        if not fitting:\n            return False  # no record fits the page: nobody is handed the note\n",
+    "new": "        if not fitting:\n            return True  # the stamps' answer, the page unread\n",
+    "tests": [
+      "tests/unit/test_co_final_product_511_round.py::test_e_behind_a_held_flush_in_the_openers_own_second_nobody_holds_the_note"
+    ],
+    "why": "the reader's answer is yes whatever the page prints, so in the order of ORCH-2684, where the page names no step and only the run before the opener can be the opener, S-9.01 holds the note of a decision whose page names no story's step"
+  },
+  {
+    "id": "ORCH-2731-f-alike-records-split-by-nothing",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py",
+    "old": "        return fitting == {story}\n",
+    "new": "        return bool(fitting & {story})\n",
+    "tests": [
+      "tests/unit/test_co_final_product_511_round.py::test_f_two_alike_records_hand_nobody"
+    ],
+    "why": "a story is named where any record of the wave fits the page, so two blocked stories alike in step, method and reason both hold the note where records of more than one subject fit it and nobody should"
+  },
+  {
+    "id": "ORCH-2731-f-the-cut-page-answers",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py",
+    "old": "        if not fitting:\n            return False  # no record fits the page: nobody is handed the note\n",
+    "new": "        if not fitting:\n            return True  # a page cut for length still answers\n",
+    "tests": [
+      "tests/unit/test_co_final_product_511_round.py::test_f_the_pages_writer_under_a_lowered_budget_hands_nobody"
+    ],
+    "why": "the silenced page of the lowered budget answers by the files' times again, so a note the page's cut lines cannot name reaches the newest record's story"
+  },
+  {
+    "id": "ORCH-2731-g-the-step-line-words",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "        lines.append(f\"- the blocked step is {name} (method {method})\")\n",
+    "new": "        lines.append(f\"- the wave's blocked step is {name} (method {method})\")\n",
+    "tests": [
+      "tests/unit/test_co_final_product_511_round.py::test_g_the_reader_holds_the_pages_own_wording"
+    ],
+    "why": "the page's step line no longer stands as the wording test copies it, the very line the reader spells, so the test's own copy of the line reads red before the reader's answer is asked"
+  },
+  {
+    "id": "ORCH-2731-g-the-reason-line-words",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "old": "            lines.append(f\"- the step's whole reason: \"\n                         f\"{_cut_word(WALL_LINE if walled else shown, 600)}\")\n",
+    "new": "            lines.append(f\"- the step's reason: \"\n                         f\"{_cut_word(WALL_LINE if walled else shown, 600)}\")\n",
+    "tests": [
+      "tests/unit/test_co_final_product_511_round.py::test_g_the_reader_holds_the_pages_own_wording"
+    ],
+    "why": "the page's reason line no longer stands as the wording test copies it, the very line the reader spells, so the test's own copy of the line reads red before the reader's answer is asked"
+  },
+  {
+    "id": "ORCH-2731-g-the-stuck-sentences-words",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py",
+    "old": "            \"detail\": f\"the {unit} unit is at {count} runs without progress\",\n",
+    "new": "            \"detail\": f\"the {unit} unit is at {count} runs without any progress\",\n",
+    "tests": [
+      "tests/unit/test_co_final_product_511_round.py::test_g_the_reader_holds_the_pages_own_wording"
+    ],
+    "why": "the stuck rule's sentence no longer stands in the page's reason line as the wording test copies it, the sentence the reader's check of a record with no reason reads, so the test's own copy reads red before the reader's answer is asked"
+  },
+  {
+    "id": "ORCH-2731-r4-C1-2-the-status-filter-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py",
+    "old": "            if str(record.get(\"status\", \"\") or \"\") != \"blocked\":\n",
+    "new": "            if False:\n",
+    "tests": [
+      "tests/unit/test_co_final_product_511_round.py::test_h_a_failed_record_of_the_pages_step_fits_nothing"
+    ],
+    "why": "a failed record of the page's step, which carries no reason, then fits the page's stuck sentence beside the named record, records of two stories fit and the named story's note is withheld"
+  },
+  {
+    "id": "ORCH-2731-r4-C1-2-a-record-with-no-reason-fits-every-page",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py",
+    "old": "                    fitted = (said.startswith(mark) and said.endswith(tail)\n                              and said[len(mark):-len(tail)].isdigit())\n",
+    "new": "                    fitted = True\n",
+    "tests": [
+      "tests/unit/test_co_final_product_511_round.py::test_h_a_record_with_no_reason_fits_the_stuck_sentence_alone"
+    ],
+    "why": "a record with no reason then fits a page that prints another story's reason, records of two stories fit and the named story's note is withheld"
+  },
+  {
+    "id": "ORCH-2731-r4-C1-2-the-counts-digit-check-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py",
+    "old": "                              and said[len(mark):-len(tail)].isdigit())\n",
+    "new": "                              )\n",
+    "tests": [
+      "tests/unit/test_co_final_product_511_round.py::test_h_a_reason_in_the_stuck_sentences_words_with_no_count_is_no_count"
+    ],
+    "why": "a record with no reason then fits a page whose reason line reads like the stuck rule's sentence with a word for its count, records of two stories fit and the named story's note is withheld"
+  },
+  {
+    "id": "ORCH-2731-r4-C1-2-alike-records-with-no-reason-split-by-their-order",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py",
+    "old": "                fitting.add(str(step.get(\"subject\", \"\") or \"\"))\n",
+    "new": "                fitting = {str(step.get(\"subject\", \"\") or \"\")}\n",
+    "tests": [
+      "tests/unit/test_co_final_product_511_round.py::test_h_two_alike_records_with_no_reason_hand_nobody",
+      "tests/unit/test_co_final_product_511_round.py::test_h_a_reason_in_the_stuck_sentences_very_words_beside_no_reason_hands_nobody"
+    ],
+    "why": "the last record that fits is read alone, so of two alike records with no reason the later one's story is handed the note the page cannot give to either"
+  },
+  {
+    "id": "ORCH-2731-r4-C1-2-the-waves-own-record-not-read",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py",
+    "old": "            records = steps_list(root, run_id)\n",
+    "new": "            records = steps_list(root, run_id, workflow=\"story\")\n",
+    "tests": [
+      "tests/unit/test_co_final_product_511_round.py::test_h_the_waves_own_record_beside_a_storys_alike_record_hands_nobody"
+    ],
+    "why": "the run's records are read for the story workflow alone, so beside the wave's own record of the page's step a story's alike record is the only fit and that story is handed the note the page printed for the wave's own step"
+  },
+  {
+    "id": "ORCH-2731-r4-S2-the-second-search-for-the-step-line-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py",
+    "old": "                at = printed.find(head_line, at + 1)\n",
+    "new": "                at = -1\n",
+    "tests": [
+      "tests/unit/test_co_final_product_511_round.py::test_h_a_reason_that_spells_another_records_lines_hands_nobody"
+    ],
+    "why": "the reader stops at the page's first step line, so where the reason the page prints spells another record's step line and reason line that record no longer fits and the story whose record the page printed is handed the note though two records fit the page"
+  }
+]

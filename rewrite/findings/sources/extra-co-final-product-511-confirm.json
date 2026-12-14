@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-511-C1-1",
+    "origin": "co-final-product-511, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py (_decision_names_story)",
+    "problem": "The fix introduced this. The hand-over takes as the decision's opener 'the newest wave run the checkpoint had closed by the record's opened stamp' and drops every run whose ended stamp is later than opened (`if not ended or ended > opened: continue`). The checkpoint opens the decision at its step decide and ends the run only at its step release, after closure, notify, flush and push (surveys/__init__.py CHECKPOINT_STEPS). Stamps are whole seconds, so whenever that tail crosses a second (always with a push to a remote, state.push being on by default; sometimes without one) the run whose records print the packet's 'the blocked step is' line is skipped and an older run is read in its place. Reproduced on an export of the mark through the real survey, checkpoint and decide, with no stamp written by hand: state.push = true and a bare remote whose pre-receive hook runs /bin/sleep 2; run 1 blocks S-9.02's tests step, run 2 blocks S-9.01's; the decision blocked.W-01 opened at 12:11:05Z, run 2 ended at 12:11:07Z; the packet prints '- the step's whole reason: REASON-OF-S-9.01'; after 'vsdd decide blocked.W-01 retry -- <note>' the survey's S-9.02 row carries the note and S-9.01's row carries ''. That is the ruling's forbidden direction (a note reaching a task of another story). With run 2's end stamped 2 s late and no blocked step in run 1, neither row carries it (the original defect again). The round's tests do not see this: in their world both runs block the same story's step, so reading the older run gives the same answer.",
+    "proposed_resolution": "In _decision_names_story, take as the opener the newest ended wave run of the unit in the cycle whose start is at or before the record's opened stamp. The checkpoint that opened the decision ends that run after the opening, and the retry run starts after the settlement. Do not exclude a run whose ended stamp is later than opened. Test in next/tests/unit/test_co_final_product_511_round.py: the world above (state.push on, a bare remote with a two-second pre-receive hook, run 1 blocking S-9.02's step, run 2 blocking S-9.01's); after the person's retry with a note, S-9.01's row carries the note and S-9.02's carries ''. Break row in next/tests/unit/co_final_product_511_breaks.json: restore `if not ended or ended > opened:`.",
+    "packages": ["W9", "S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "co-final-product-511-C1-2",
+    "origin": "co-final-product-511, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/co_final_product_196_breaks.json",
+    "problem": "The fix wrote a file outside the round's lines in rewrite/plans/widen/wave-3/paths.txt: round 196's table of breaks. Its rows B1, B2, B4, B5 and B6 were re-anchored because the cure moved the text of unit_decisions. The fixer named the file and its reason in the outcome. All 6 rows are held by the breaks tool, and every landed row on story_unit.py still applies (16 rows, 0 that cannot apply). But B1's new text does more than move the anchor. The base row kept `guidance = blocking[\"note\"]` in the revise branch; the new one also writes `guidance = \"\"` there. So the break named 'the retry source dropped' now drops a direct's note too. That part does nothing for its three retry-note tests.",
+    "proposed_resolution": "The orchestrating session rules on the off-lines edit. Either keep the re-anchored rows, with B1's new text keeping `guidance = blocking[\"note\"]` in the revise branch as the base row had; or write the product so the base's anchored texts stand byte for byte (the line `if guidance and blocking is not None and blocking[\"kind\"] == \"finding\":` and the retry-source block) and return the 196 table to the base. Either way, run the breaks tool over the 196 table, all 6 rows held.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

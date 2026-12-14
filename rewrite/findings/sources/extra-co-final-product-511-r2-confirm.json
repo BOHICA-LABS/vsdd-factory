@@ -1,0 +1,52 @@
+[
+  {
+    "id": "co-final-product-511-r2-C1-1",
+    "origin": "co-final-product-511-r2, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_co_final_product_511_round.py; next/tests/unit/co_final_product_511_breaks.json (the guard it leaves unheld: next/plugins/vsdd-factory/py/vsdd/state/story_unit.py::_decision_names_story)",
+    "problem": "Brought in by the fix's tests: the settled clause of the guard of the equal seconds, `and str(other.get(\"start\", \"\") or \"\") >= settled` in the candidates of ::_decision_names_story, is held by no test that reads red for certain. Broken in a scratch export of the last mark 64f1f64e by dropping that clause alone: the round's file read 16 passed in one play, and over the ten unit files of the line 1 failed, 316 passed in another (T1, test_behind_the_remote_the_retry_note_reaches_the_story_whose_step_the_packet_names, at its assertion on S-9.01's row); so its verdict on the break rests on the clock. The clause decides on the ordinary path behind a push: in the kept cells of the finding's own reproduction played on the mark, c11[second] and c11[sleep2], run 1's end, run 2's start and the opening stood in one second (15:22:57 three times; 15:22:50 three times) and run 2 ended one or two seconds later; with the clause run 1 is no candidate (run 2 began before the settlement) and S-9.01's row carries the note; with the clause dropped run 1 stays a candidate, the two candidates name two stories and S-9.01's row is empty in 3 plays of 3 (c11[second] twice, c11[sleep2] once): the note is lost for the story the packet names where the stamps tell the opener. T1-T3 meet that order by chance only: the round's hook sleeps one whole second a turn and returns at the fraction of the next second it began at, so run 2's opening mostly falls a second behind run 1's end.",
+    "proposed_resolution": "In next/tests/unit/test_co_final_product_511_round.py add a test in world (W-c) that lays the order for certain: run 1's end, run 2's start and the decision's opening in one second and run 2's end in a later one (as the push's tail behind the opening lays it); the retry run's own survey then hands S-9.01 the note and S-9.02 nothing. Lay it under the stepped clock of (N2)(C) with a stand-in that moves one second between the opening and the run's release (the ticking form of tests/unit/test_team_sync_outcomes.py), the real survey, checkpoint and decide laying every stamp; and add a row to next/tests/unit/co_final_product_511_breaks.json whose `new` drops `\\n                             and str(other.get(\"start\", \"\") or \"\") >= settled` from the candidates, red in that test by its assertion on S-9.01's row, measured by the main checkout's breaks tool.",
+    "packages": ["W9", "S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "co-final-product-511-r2-C1-2",
+    "origin": "co-final-product-511-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_511_round.py::test_the_packet_that_names_a_step_keeps_its_effect_lines",
+    "problem": "Read, a possible stop of the notes' (N1)(9) (a world beyond (N2)), returned to the orchestrating session: the test's second half lays a story's own stuck decision by calling vsdd.state.surveys.packet.open_unit_decision directly (kind blocked, unit S-9.01, reason stuck) with the WAVE's run id run_two: a decision record written by the product's writer outside the real command that lays a story's stuck decision (the story's checkpoint), over a run that is no run of the story. The branch it holds (::_names_story_step answers None for a unit that is no wave, so the keyword is not passed) is held also by a landed test in a real world: with `if not isinstance(listed, list): return None` made `return False` in a scratch export, tests/unit/test_packet_sections_units.py::test_the_stuck_packet_cuts_the_ids_and_names_the_retry read red on `# blocked.spec` beside T6 (2 failed, 182 passed).",
+    "proposed_resolution": "For the session's ruling, no build over it: either take the direct open_unit_decision call and its two assertions out of T6 (the landed spec-packet test holds the branch, measured red under the break above), or lay the story's own stuck decision through the landed builders and the real `vsdd checkpoint story` of a story run and read that packet; the first half of T6 (the wave's packet that names a step keeps the base's two lines) and row ORCH-1486-o3-the-keyword-forced-false-where-a-step-is-named stay.",
+    "packages": ["W9", "S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-511-r2-C1-3",
+    "origin": "co-final-product-511-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py (::_blocked_step, ::_picked_blocked_record, ::_names_story_step)",
+    "problem": "Read, a possible stop of the notes' STOP FILES paragraph, returned to the orchestrating session: the notes give this file to ::open_unit_decision's one call of the choices and ONE helper of the pass's own for the keyword, with '::_blocked_step, ::_blocked_lines, ::_stuck_lines and the rest: NO BYTE'. The pass rewrote ::_blocked_step (its record pick and the docstring's fallback sentence moved into a second new helper ::_picked_blocked_record, which ::_blocked_step now calls) beside the helper ::_names_story_step. Read against since line by line, ::_blocked_step answers the same tuple on every path (no run, the `except Exception` on final_records, the detail's own step, the fallback to the first blocked final record with `wanted` updated and used for the name and ::_detail_reason, none found), and no row of any table lies in the moved text (103 rows on the file, each standing exactly once; none between ::_picked_blocked_record and ::_walled_loop). The fixer's account names 'the shared pick _picked_blocked_record' but not as a departure from the ruled scope.",
+    "proposed_resolution": "For the session's ruling, no build over it: either the refactor stands as a departure recorded in the pass's record, or ::_names_story_step reads the picked record itself (::_blocked_step for the step's name, then the run's final_records for that name's step.subject, as story_unit.py::_decision_names_story's inner names_the_story does) and ::_blocked_step returns to since's bytes; T4, T6 and rows ORCH-1486-o3-the-where-the-note-goes-lines-ignored and ORCH-1486-o3-the-keyword-forced-false-where-a-step-is-named stay red on their breaks.",
+    "packages": ["W9", "S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-511-r2-C1-4",
+    "origin": "co-final-product-511-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_511_round.py (test_the_tasks_that_hear_the_note_where_no_step_is_named; test_equal_seconds_the_retry_run_in_the_second_of_the_opening)",
+    "problem": "Two of the new tests hold less than their words and the ruling's (T5) and (T7) say. (1) T5's retry half asserts that no call's prompt holds `Direction from the person: <note>`, not that no call holds the note; the packet's new line says 'no task hears the note' and the ruling 'no call of the wave script holds the note'; a call that typed config.guidance under another prefix would pass (the kept cell reads prompt.includes(note)). Today it holds in the stronger form: in the kept cell nostep[retry] on the mark no call of 12 holds the note. (2) The first T7 test's docstring says the retry run 'begins and ends in the second of the opening', but the test steps the held clock one second before the retry run's step and checkpoint, so the retry run ends a second behind the opening; the cell the ruling names (the retry run begun and ended in the opening's second, where since hands S-9.02 the note at a later survey) is laid by no test. On since the test read red at the retry run's own survey in this play (line 622: run 1 and run 2 begun by the real clock, the runs' ids deciding); R8 (the guard dropped) is red in it as laid.",
+    "proposed_resolution": "(1) In T5's retry half assert `NOTE not in call[\"prompt\"]` for every call of the harness's answer. (2) In the first T7 test lay the retry run's blocked step and its checkpoint in the held second of the opening (no step of the clock before them) and assert S-9.01's and S-9.02's rows empty at the later survey, or word the docstring to the world it lays; row ORCH-1486-C1-1-the-guard-of-the-equal-seconds-dropped stays red in it.",
+    "packages": ["W9", "S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-511-r2-C1-5",
+    "origin": "co-final-product-511-r2, confirmation",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/co-final-product-511-r2.json",
+    "problem": "The pass's record lacks two things the ruling's (P7) asks it to say: the figures of the cells on the base, on since and on the mark, and the old and new of every row added or anchored again (it names the rows by id). Measured here with the kept cells, 12 a tree, on an export of the mark and on the same export with since's three product files: on the mark no row of a story the packet did not name carries the note in any cell (since: S-9.02 in c11[sleep2] and c11[second], S-9.01 in nostep_hooked[retry] and nostep_hooked[direct]); the named story's row carries it in c11[sleep2], c11[second], c11[none], step[retry], step[direct] and later; the wave's stuck packet that names no step is 768 bytes for since's 774 (785 for 791 behind the hook), its two lines 95 and 73 bytes for 98 and 76; every other stored packet equals since's byte for byte; config.guidance and config.revise equal since's in every cell.",
+    "proposed_resolution": "Words only, at the levelling mark: add to the ORCH-1486 and co-final-product-511-C1-1 entries of rewrite/findings/outcomes/co-final-product-511-r2.json the cells' figures of the bound (B) on the base, since and the mark, and for each of the rows ORCH-1486-the-reader-replaced-by-any-story-of-the-wave (anchored again), ORCH-1486-C1-1-the-opener-read-by-its-end-again, ORCH-1486-C1-1-the-guard-of-the-equal-seconds-dropped, ORCH-1486-o3-the-where-the-note-goes-lines-ignored, ORCH-1486-o3-the-keyword-forced-false-where-a-step-is-named and B1-the-retry-source-dropped its old and new; no earlier record is edited.",
+    "packages": ["W9", "S3"],
+    "on_slice_path": false
+  }
+]

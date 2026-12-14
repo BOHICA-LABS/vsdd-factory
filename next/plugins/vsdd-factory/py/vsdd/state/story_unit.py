@@ -285,6 +285,13 @@ def unit_decisions(root, cycle: str, story: str) -> dict:
     ``blocked`` decision, by :func:`surveys.done.retry_guidance`'s one rule
     (ORCH-790, ORCH-206) — never beside a ``finding`` block, whose note the
     story script would read as a person's direct.
+
+    Beside the story's own, the note of the newest settled ``retry`` or
+    ``direct`` of a ``blocked`` decision of the story's WAVE whose blocked
+    step the decision's packet names — ORCH-1486, the wave stuck
+    decision's promise — joins the guidance, the newer first; never beside
+    a ``finding`` block of the story, and never to a story the packet did
+    not name (:func:`_wave_guidance`).
     """
     root = root_of(root)
     from .cycles import closure_read
@@ -321,8 +328,10 @@ def unit_decisions(root, cycle: str, story: str) -> dict:
         if named == ident:
             break
     revise = blocking is not None and blocking["status"] == "revise"
+    finding_block = blocking is not None and blocking["kind"] == "finding"
     if revise:  # a person's direct: its note rides, and wins where both stand
         guidance = blocking["note"]
+        own_at = blocking["settled"]
     else:
         # ORCH-790: the note of the story's newest settled `retry` reaches
         # the task the packet promises, through the one reader a frame
@@ -330,13 +339,261 @@ def unit_decisions(root, cycle: str, story: str) -> dict:
         from .surveys.done import retry_guidance
 
         guidance = retry_guidance(root, cycle, story, story, "story")
-        if guidance and blocking is not None and blocking["kind"] == "finding":
+        own_at = _story_retry_stamp(root, cycle, story)
+        if guidance and finding_block:
             guidance = ""  # the script reads (guidance, finding) as a direct
+    # ORCH-1486: the note of the wave's settled retry or direct whose
+    # blocked step the decision's packet names rides beside the story's own
+    # (the newer first), guarded off beside a finding block.
+    wave_at, wave_note = _wave_guidance(root, cycle, story)
+    if finding_block:
+        wave_note = ""
+    if wave_note:
+        newer, older = ((wave_note, guidance)
+                        if not own_at or wave_at > own_at else (guidance, wave_note))
+        guidance = "\n".join(part for part in (newer, older) if part)
     return {
         "blocking": blocking,
         "guidance": guidance,
         "owed_pass": revise,
     }
+
+
+def _story_retry_stamp(root, cycle: str, story: str) -> str:
+    """The settle stamp of the story's newest settled ``retry`` of a
+    ``blocked`` decision — the word the wave's note is weighed against in
+    the join of ORCH-1486; ``""`` where none stands."""
+    from .decisions import decisions_list
+
+    stamp = ""
+    for _qualified, record in decisions_list(root, cycle=cycle, kind="blocked"):
+        if str(record.get("id", "")) != f"blocked.{story}":
+            continue
+        if str(record.get("choice", "")) != "retry":
+            continue
+        settled = str(record.get("settled", "") or "")
+        if settled > stamp:
+            stamp = settled
+    return stamp
+
+
+def _wave_guidance(root, cycle: str, story: str) -> tuple[str, str]:
+    """ORCH-1486: the note of the newest settled ``retry`` or ``direct`` of
+    a ``blocked`` decision of the story's WAVE whose blocked step is a step
+    of THIS story, as ``(settled, note)`` — ``("", "")`` where none stands
+    or where the once rule :func:`surveys.done.retry_guidance` holds ends
+    it: a stage entry of the story's closure stamped after the settlement,
+    or a newer decision of the story or of the wave settled.
+
+    The tie is the decision's own page: the wave run whose stop opened the
+    decision (the wave's newest run begun by the record's ``opened`` stamp),
+    and the page the opening wrote beside the decision's record — the
+    reader reads the page's ``the blocked step is`` line and, behind it,
+    its ``the step's whole reason:`` line against every blocked step record
+    of the run (ORCH-2731), and no file's time — where every record the
+    page fits carries the story as its ``step.subject``. The decisions of
+    the wave are the cycle's
+    ``blocked.<wave>`` records, a wave being an id of the plan closure's
+    ``waves`` (a hub part's ``W-NN.<repo>`` read by :func:`hub.split_subject`,
+    as the wave survey reads its own subject)."""
+    from ..hub import split_subject
+    from .cycles import closure_read
+    from .decisions import decisions_list
+    from .surveys.done import revise_records
+
+    waves = (closure_read(root, cycle, "plan", "") or {}).get("waves") or {}
+    if not isinstance(waves, dict):
+        return "", ""
+    newest, note, wave_unit = "", "", ""
+    for _qualified, record in decisions_list(root, cycle=cycle, kind="blocked"):
+        bare = str(record.get("id", "") or "")
+        unit = bare[len("blocked."):] if bare.startswith("blocked.") else ""
+        listed = waves.get(split_subject(unit)[0])
+        if not isinstance(listed, list):
+            continue  # a story's own decision, or another frame's
+        if str(record.get("choice", "")) not in ("retry", "direct"):
+            continue
+        settled = str(record.get("settled", "") or "")
+        text = str(record.get("note", "") or "")
+        if not settled or not text.strip() or settled <= newest:
+            continue
+        if not _decision_names_story(root, cycle, story, unit,
+                                     str(record.get("opened", "") or ""), settled):
+            continue
+        newest, note, wave_unit = settled, text, unit
+    if not note:
+        return "", ""
+    latest = newest
+    closure = closure_read(root, cycle, "story", story) or {}
+    for entry in (closure.get("stages") or {}).values():
+        at = str((entry or {}).get("at", "") or "") if isinstance(entry, dict) else ""
+        if at > latest:
+            latest = at
+    for unit_id in (story, wave_unit):
+        for _qualified, record in revise_records(root, cycle, unit_id, "story"):
+            settled = str(record.get("settled", "") or "")
+            if settled > latest:
+                latest = settled
+    if latest > newest:
+        return "", ""  # the once rule: a later stage entry or a newer
+    return newest, note  # decision of the story or of the wave ends the note
+
+
+def _decision_names_story(root, cycle: str, story: str, unit: str, opened: str,
+                          settled: str = "") -> bool:
+    """Whether the packet of the wave's ``blocked.<unit>`` decision names a
+    step of THIS story (ORCH-2731): the decision's own page — the file
+    ``blocked.<unit>.md`` the opening wrote beside the record — prints the
+    blocked step's name, method and reason, and the run's blocked step
+    record that the page printed carries the story as its
+    ``step.subject``.
+
+    The opener is read from the ENDED wave runs of the unit in the cycle,
+    and beside them — ORCH-2665 — from a wave run of the unit with no end
+    stamp: the run whose lock release failed because a flush held the
+    store, which a later survey of the same session enters again
+    (:func:`state.locks.run_begin`). Such a run counts among the possible
+    openers where its begin stamp is not later than the opened stamp and
+    earlier than the settled one — a run begun at or behind the
+    settlement (a survey's fresh run) never counts — and it can only
+    take the note away: the answer stands where the ended runs alone
+    answer True, and beside them where every such run names the story
+    by the same reader.
+    A run can be the opener where the whole-second stamps allow
+    it: it was live at the opening — its start at or before the opened
+    stamp and its end at or behind it, both ends counted, the reading of
+    :func:`state.decisions._cap_opening_runs` (ORCH-1153) — and every other
+    ended run of the unit either ended at or before its start or began at
+    or behind both its end and the decision's settled stamp. The
+    checkpoint opens the decision at its step decide and ends the run only
+    at release, behind closure, notify, flush and push, so the run whose
+    records print the packet's step line may end a second or more behind
+    the opening: the opener is therefore read by its start, never by its
+    end. One run that can be the opener is it; where several can be (an
+    equal second, and nothing else), the story is named only where every
+    one of them names it — never to a story one of them does not name."""
+    from .decisions import _decision_path
+    from .packets import _cut_word
+    from .steps import steps_list
+    from .store import StoreCorrupt
+    from .surveys.packet import WALL_LINE, _walled_loop
+
+    if not opened:
+        return False
+    from .runs import runs_list
+
+    closed, unended = [], []
+    for record in runs_list(root, workflow="wave"):
+        if str(record.get("cycle", "")) != cycle:
+            continue
+        if str(record.get("subject", "")) != unit:
+            continue
+        # The run whose checkpoint opened the decision is ended by its own
+        # release — or, where that release failed because a flush held the
+        # store, it stayed live with no end stamp (ORCH-2665) and is kept
+        # beside the ended ones, to weigh by its begin stamp below.
+        if not str(record.get("ended", "") or ""):
+            unended.append(record)
+            continue
+        closed.append(record)
+    live = [record for record in closed
+            if str(record.get("start", "") or "") <= opened
+            <= str(record.get("ended", "") or "")]
+    # The guard of the equal seconds: where the stamps cannot order two
+    # runs apart, neither is trusted alone. A run keeps its candidacy only
+    # where every other ended run of the unit lies wholly before it or
+    # wholly after it and the settlement.
+    candidates = [
+        record for record in live
+        if not [other for other in closed
+                if str(other.get("id", "")) != str(record.get("id", ""))
+                and not (str(other.get("ended", "") or "")
+                         <= str(record.get("start", "") or "")
+                         or (str(other.get("start", "") or "")
+                             >= str(record.get("ended", "") or "")
+                             and str(other.get("start", "") or "") >= settled))]
+    ]
+    if not candidates:
+        return False
+
+    def names_the_story(opener) -> bool:
+        """Whether the decision's own page, as it stands beside the
+        decision's record at this survey, prints the blocked step of THIS
+        story (ORCH-2731): every blocked step record of the opener's run
+        is matched against the page's two lines, ``the blocked step is``
+        and, behind it, ``the step's whole reason:`` — the record's own
+        step name and method, and the record's own reason as the page cuts
+        it, the wall's line for a walled review loop's record, the stuck
+        rule's sentence where the record carries no reason — and the story
+        is named only where every record the page fits is the story's own.
+        A record whose reason is the first line of the page's printed
+        reason fits nothing, for the page's kind line stands behind the
+        reason. No file's time is read. The page cannot be read, or a
+        record of the run cannot be read: nobody, and nothing raised."""
+        run_id = str(opener.get("id", "") or "")
+        try:
+            printed = _decision_path(  # the page beside the record
+                root, cycle, f"blocked.{unit}").with_suffix(
+                ".md").read_text(encoding="utf-8")
+        except (OSError, ValueError):
+            return False  # the page cannot be read: nobody is handed the note
+        try:
+            records = steps_list(root, run_id)
+        except (OSError, StoreCorrupt):
+            return False  # a record of the run that cannot be read: nobody
+        fitting: set[str] = set()
+        for record in records:
+            if str(record.get("status", "") or "") != "blocked":
+                continue  # a record of another status fits nothing
+            step = record.get("step") or {}
+            head_line = (f"\n- the blocked step is "
+                         f"{str(step.get('name', '') or '')} "
+                         f"(method {str(step.get('method', '') or '')})\n")
+            reason = str((record.get("blocked") or {}).get("reason", "") or "")
+            shown = _cut_word(WALL_LINE if _walled_loop(step, record) else reason,
+                              600)  # the cut the page's own writer makes
+            fitted = False
+            at = printed.find(head_line)
+            while at >= 0 and not fitted:
+                body = printed[at + len(head_line):]
+                said = ""
+                if body.startswith("- the step's whole reason: "):
+                    body = body[len("- the step's whole reason: "):]
+                    kind = body.find("\n- the kind is ")
+                    if kind >= 0:
+                        said = body[:kind]
+                if not reason:
+                    # the record carries no reason: the page prints the
+                    # stuck rule's own sentence in the reason's place
+                    mark = f"the {unit} unit is at "
+                    tail = " runs without progress"
+                    fitted = (said.startswith(mark) and said.endswith(tail)
+                              and said[len(mark):-len(tail)].isdigit())
+                else:
+                    fitted = said == shown
+                at = printed.find(head_line, at + 1)
+            if fitted:
+                fitting.add(str(step.get("subject", "") or ""))
+        if not fitting:
+            return False  # no record fits the page: nobody is handed the note
+        return fitting == {story}
+
+    # ORCH-2665: a run with no end stamp counts among the possible openers
+    # where its begin stamp is not later than the opening and earlier than
+    # the settlement — a run begun at or behind the settlement (a survey's
+    # fresh run) never counts. It can only take the note away: the answer
+    # stands where the ended runs alone stand, and beside them where every
+    # such run names the story by the same reader.
+    still_live = [record for record in unended
+                  # The clause on the opening's stamp is defensive and
+                  # turns no test when dropped: a wave survey stops on
+                  # its wave's open decision before it begins a run
+                  # (tests/unit/test_route_blocked_waiting.py::
+                  # test_g_no_named_survey_refuses_for_a_waiting_decision).
+                  if str(record.get("start", "") or "") <= opened
+                  and str(record.get("start", "") or "") < settled]
+    return (all(names_the_story(record) for record in candidates)
+            and all(names_the_story(record) for record in still_live))
 
 
 def _passes_cap(root: Path) -> int:
