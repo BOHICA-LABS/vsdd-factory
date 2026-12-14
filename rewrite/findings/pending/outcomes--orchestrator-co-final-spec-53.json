@@ -1,0 +1,80 @@
+[
+ {
+  "id": "co-final-product-517-r2-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The gate guard's open list on rewrite/spec/rules/gate-guard.md no longer names every group inside a subshell or a substitution as passing: it names a function body there, a group behind a move of the same list or whose first command is a for header, an eval or xargs, an exec with a redirect and no program or a word holding a substitution, and a group in a subshell or substitution that holds a move the reader cannot place (lines 151 to 155, the first confirmer's words as the second pass laid them); each kind held by reading hooks/shell.py and rules/gate_guard.py on the levelled mark f163fa388cc39399d220fd93506d3ccfb310cc40; no other line of the page moved; 15,916 bytes. The whole account stands in rewrite/findings/outcomes/co-final-spec-53-levelling.json. THE WHOLE SUITE OF THE JOINED TREE b69febf0e73b4685362f114be67468f065b715a6 (co-final-spec-53-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 36187, 'skipped': 58, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/rules/gate-guard.md lines 151 to 155"
+ },
+ {
+  "id": "ORCH-2632",
+  "outcome": "fixed",
+  "what_was_done": "The pages say that at a wave a direct's note stands in the wave's review tasks and in the tasks of the story whose blocked step the packet names, and no other story's (topics/human-stops.md lines 111 to 113, topics/decisions.md lines 30 to 32, the note of tables/decision-kinds.toml line 86, no key or choice list moved); and that a wave script hands config.guidance to no task, with the two lines of a wave's stuck packet that names no story's step quoted in the words state/packets.py prints (human-stops.md lines 128 to 131; packets.py lines 806, 807, 812 and 813), on the levelled mark f163fa388cc39399d220fd93506d3ccfb310cc40. THE WHOLE SUITE OF THE JOINED TREE b69febf0e73b4685362f114be67468f065b715a6 (co-final-spec-53-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 36187, 'skipped': 58, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/topics/human-stops.md, rewrite/spec/topics/decisions.md, rewrite/spec/tables/decision-kinds.toml"
+ },
+ {
+  "id": "ORCH-2633",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not fixed, as the call's ruling orders: the product defect stands (at a wave's blocked decision of reason environment, reviewer or spike_limit whose packet names the wave's own step, the packet still prints that a retry runs with the note as guidance and that a direct puts it in every task; after retry no task hears the note, after direct the wave's review task alone). This call laid the limit's sentence alone, the last sentence of the paragraph on topics/decisions.md (lines 62 to 66 of the levelled mark f163fa388cc39399d220fd93506d3ccfb310cc40). The cure is a product round's with a ruling of its own: state/packets.py::_choices, state/surveys/packet.py::open_unit_decision and the choice table of state/decisions.py, red first in a world a landed builder lays, the landed pins read first; the limit's sentence leaves the page when the cure lands. THE WHOLE SUITE OF THE JOINED TREE b69febf0e73b4685362f114be67468f065b715a6 (co-final-spec-53-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 36187, 'skipped': 58, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/topics/decisions.md lines 62 to 66 (the limit, named); next/plugins/vsdd-factory/py/vsdd/state/packets.py::_choices, state/surveys/packet.py::open_unit_decision, state/decisions.py (the cure)"
+ },
+ {
+  "id": "ORCH-2639",
+  "outcome": "fixed",
+  "what_was_done": "The release gate's page says that a stored finding carries the check that raised it, that a round stores eight findings at most, that a later call at the same head and run replaces the findings of the checks it measured and keeps of each failed check it did not measure the first stored finding in a held place, that findings stored before this rule keep one held place together only while a failed check goes unmeasured, and that this call's findings stand first (rewrite/spec/commands/gate-release.md lines 86 and 88 to 94, unit 516's report's words with one clause of co-final-spec-53-C1-1); held by gates/gate_release.py::record_round and ROUND_FINDINGS on the levelled mark f163fa388cc39399d220fd93506d3ccfb310cc40; 10,922 bytes; its three anchored rows stand once. The whole account stands in rewrite/findings/outcomes/co-final-spec-53-levelling.json. THE WHOLE SUITE OF THE JOINED TREE b69febf0e73b4685362f114be67468f065b715a6 (co-final-spec-53-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 36187, 'skipped': 58, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/commands/gate-release.md lines 86 and 88 to 94"
+ },
+ {
+  "id": "ORCH-2640",
+  "outcome": "fixed",
+  "what_was_done": "The verdicts page says that a failed round that stores no finding answers the pass not ok (rewrite/spec/topics/verdicts.md lines 87 to 89), as state/verdicts.py::_measured_review does on the levelled mark f163fa388cc39399d220fd93506d3ccfb310cc40 (lines 954 to 965); its three anchored rows stand once. THE WHOLE SUITE OF THE JOINED TREE b69febf0e73b4685362f114be67468f065b715a6 (co-final-spec-53-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 36187, 'skipped': 58, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/topics/verdicts.md lines 87 to 89"
+ },
+ {
+  "id": "ORCH-2657",
+  "outcome": "fixed",
+  "what_was_done": "The decisions page says that where more than one run of the wave could, by their whole-second stamps, have opened the decision, the note goes to a story only where every one of them names a blocked step of that story, and otherwise to nobody (rewrite/spec/topics/decisions.md lines 50 to 52, in the paragraph the call's ruling N1 places there); held by state/story_unit.py::_decision_names_story on the levelled mark f163fa388cc39399d220fd93506d3ccfb310cc40. THE WHOLE SUITE OF THE JOINED TREE b69febf0e73b4685362f114be67468f065b715a6 (co-final-spec-53-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 36187, 'skipped': 58, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/topics/decisions.md lines 50 to 52"
+ },
+ {
+  "id": "ORCH-2688",
+  "outcome": "fixed",
+  "what_was_done": "The human stops' page says that at a wave's blocked decision whose packet names a blocked step of one of its stories, the note of retry or of direct is handed once to that story as its unit's guidance, beside the story's own direction, and points at the decisions page for who is handed nothing and what stays as a limit (rewrite/spec/topics/human-stops.md lines 113 to 116; the rider's last half-sentence dropped for the pointer, as ruled); held by state/story_unit.py::_wave_guidance on the levelled mark f163fa388cc39399d220fd93506d3ccfb310cc40; the page's six anchored rows stand once. THE WHOLE SUITE OF THE JOINED TREE b69febf0e73b4685362f114be67468f065b715a6 (co-final-spec-53-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 36187, 'skipped': 58, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/topics/human-stops.md lines 113 to 116"
+ },
+ {
+  "id": "ORCH-2725",
+  "outcome": "fixed",
+  "what_was_done": "The verdicts page says what a person meets where a release round stands failed with no stored finding: the verify verdict reads failed, no_result, nothing blocking and nothing for the fix loop, and the release gate is run whole again (rewrite/spec/topics/verdicts.md lines 93 to 96); held by state/verdicts.py lines 954 to 965 and the failed, no_result verdict on the levelled mark f163fa388cc39399d220fd93506d3ccfb310cc40. THE WHOLE SUITE OF THE JOINED TREE b69febf0e73b4685362f114be67468f065b715a6 (co-final-spec-53-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 36187, 'skipped': 58, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/topics/verdicts.md lines 93 to 96"
+ },
+ {
+  "id": "ORCH-2732",
+  "outcome": "fixed",
+  "what_was_done": "The hooks' risks page says in a new item 19 against which worktree a walled agent's shell target is classed behind a planted .git entry, what the ordered checks then answer, that a fault is answered by the refusal, and as a limit what the anchor does not cover (the plant itself, a hub member's tree, a git submodule nobody measured) (rewrite/spec/topics/risks-hooks.md lines 127 to 139); the walls' page points at it (rewrite/spec/topics/information-walls.md lines 200 and 201); the write rule's page names both items in ten bytes and loses no word (rewrite/spec/rules/write-scopes.md line 73, 16,375 bytes, 9 free); held by rules/write_scopes.py lines 546 to 569 and ::_planted_class on the levelled mark f163fa388cc39399d220fd93506d3ccfb310cc40. THE WHOLE SUITE OF THE JOINED TREE b69febf0e73b4685362f114be67468f065b715a6 (co-final-spec-53-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 36187, 'skipped': 58, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/topics/risks-hooks.md lines 127 to 139; rewrite/spec/topics/information-walls.md lines 200 and 201; rewrite/spec/rules/write-scopes.md line 73"
+ },
+ {
+  "id": "ORCH-2751",
+  "outcome": "fixed",
+  "what_was_done": "The decisions page holds one paragraph on a note typed at a wave's blocked decision, as limits and not promises: which run opened the decision is read from whole-second stamps; two blocked stories that fit the packet alike hand the note to nobody; the note follows the packet as it stands when the wave next runs; on a team's other machine nobody is handed it; a blocked step behind another story's later record of the same step's name is not named; nothing the product prints says which story took the note (rewrite/spec/topics/decisions.md lines 47 to 66, the six sentences word for word with page said as packet, ORCH-2657's and ORCH-2633's in their places); no sentence promises more than USER row 253's terms (19), (21), (22), (26) and (29) or calls a case rare; on the levelled mark f163fa388cc39399d220fd93506d3ccfb310cc40. THE WHOLE SUITE OF THE JOINED TREE b69febf0e73b4685362f114be67468f065b715a6 (co-final-spec-53-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 36187, 'skipped': 58, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/topics/decisions.md lines 47 to 66"
+ },
+ {
+  "id": "ORCH-2756",
+  "outcome": "fixed",
+  "what_was_done": "The read wall's page says, inside its quoted paragraph on the Bash grammar, that a read the reader places nowhere is judged also at every directory a move's word with a glob character or a brace group names, at every place the walk holds, with the dotted spellings up to 256 of one word and both words of a cd, and that a word needing more than 256 spellings makes the move one the wall cannot measure, the read behind it refused for a row that denies a class (rewrite/spec/rules/read-walls.md lines 49 to 54, the rider's letter); held by rules/read_walls.py (_BRACE_CAP at line 62, the walk's functions from line 1644, the refusal at line 1466) on the levelled mark f163fa388cc39399d220fd93506d3ccfb310cc40; no other line of the page moved; 14,223 bytes. THE WHOLE SUITE OF THE JOINED TREE b69febf0e73b4685362f114be67468f065b715a6 (co-final-spec-53-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 36187, 'skipped': 58, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/rules/read-walls.md lines 49 to 54"
+ },
+ {
+  "id": "co-final-spec-53-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's entry: the clause laid for ORCH-2639 said that findings stored before the rule keep one held place together, where the code keeps them only while a failed check goes unmeasured. The second pass laid the confirmer's words (rewrite/spec/commands/gate-release.md lines 91 to 93), held by gates/gate_release.py::record_round::_merged lines 1782, 1801 and 1802 and 1815 to 1824 and the landed test tests/unit/test_co_final_product_516_round.py::test_a_legacy_entry_s_findings_leave_when_every_failed_check_is_measured; confirmed by the second confirmer; on the levelled mark f163fa388cc39399d220fd93506d3ccfb310cc40. THE WHOLE SUITE OF THE JOINED TREE b69febf0e73b4685362f114be67468f065b715a6 (co-final-spec-53-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 36187, 'skipped': 58, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/commands/gate-release.md lines 91 to 93"
+ },
+ {
+  "id": "co-final-spec-53-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's entry: the first pass's clause on the gate guard's page named fewer groups inside a subshell or a substitution than still pass. The second pass laid the confirmer's proposed words, held by reading hooks/shell.py alone, no form made (rewrite/spec/rules/gate-guard.md lines 151 to 155); confirmed by the second confirmer; on the levelled mark f163fa388cc39399d220fd93506d3ccfb310cc40. THE WHOLE SUITE OF THE JOINED TREE b69febf0e73b4685362f114be67468f065b715a6 (co-final-spec-53-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 36187, 'skipped': 58, 'xfailed': 12} failed 0.",
+  "where": "rewrite/spec/rules/gate-guard.md lines 151 to 155"
+ }
+]
