@@ -12066,3 +12066,7 @@ co-final-product-541  hunk next/tests/unit/test_co_final_product_424_round.py
 co-final-product-541  hunk next/tests/hooks/test_shell.py
 co-final-product-541  hunk next/tests/hooks/test_writes.py
 co-final-product-541  hunk next/tests/unit/test_co_final_product_108_round.py
+
+# co-final-product-535, PATH LINES OWED FOR ITS ONE LEVELLING MARK OF TESTS AND WORDS (added by the orchestrating session at 15:51 on 2026-12-14; the director's second answer on USER row 272, term 9): two landed test files hold the five landed assertions that the cure of ORCH-772 turns toward refused: two rows of the landed table of passing twins, each for two callers, and the reader's own test of a case header's segments; ruled beside co-final-product-530 (a level of the stack, which changed other rows of the first file) and beside co-final-product-541 (at work on other tests of the second): the later of each pair is replayed over the earlier at its join.
+co-final-product-535  hunk next/tests/hooks/test_co_final_product_4_bash.py
+co-final-product-535  hunk next/tests/hooks/test_shell.py
