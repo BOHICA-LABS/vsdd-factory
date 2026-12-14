@@ -34295,5 +34295,89 @@
   "where": "the process of the close-out's rounds that replay the recorded commands (U/.orch/fix-shell-variable-targets-join/r2/cmds) through the real hook runner; the files under the owner's home cache, ~/.cache/vsdd-factory/e2e/<leg>/project/.factory/local/hooks/calls/",
   "problem": "A REPLAY OF THE RECORDED COMMANDS THROUGH THE REAL HOOK WRITES CALLER MARKER FILES INTO FINISHED REHEARSAL LEGS UNDER THE OWNER'S HOME, TWICE SO FAR. The kept recorded commands are mostly vsdd calls whose own text names a finished rehearsal leg; the hook writes its caller's marker into the project that the command's own text names, whatever working directory is handed to it. Round co-final-product-529's measure (its fixer and its confirmer, 21:29 to 21:37 on 2026-12-13 and later) wrote 15,545 such files into 21 legs; round co-final-product-537's fixer wrote 4,758 into 20 legs from 07:17:59 to 07:18:43 on 2026-12-14, although its notes ordered every folder under the owner's home mapped under its temp root: it mapped the working directory (the files' own cwd field names its temp root) and not the command's text. Counted by the orchestrating session: 20,303 files in all; they stand. NOT READ BY ANYBODY: whether a kept proof leg's own evidence (its logs, its hook call counts, a later read of its calls folder) is touched by these files. No product file is wrong: the marker's place is the product's design.",
   "proposed_resolution": "THE METHOD, laid on the notes of rounds 535, 536 and 537 at 07:33 on 2026-12-14 and on every later round that may replay: every occurrence of the owner's home in the command's own text is rewritten to the seat's temp root before a record is handed to the hook (the path, a tilde, the names HOME and XDG_CACHE_HOME), a record that cannot be rewritten is given to the parse alone, the mapping is proved on the first fifty records that name a rehearsal leg with the count of new files before and behind, and a count that moved is a stop. THE FILES: nothing is removed, moved or cleared without a list of exact paths and the owner's word; before the row of the cut the orchestrating session reads whether a proof leg's evidence is touched and says so in that row."
+ },
+ {
+  "id": "ORCH-2785",
+  "origin": "the sixty-second free sweep of 2026-12-14, a fresh forming agent, at the orchestrating session's brief of 05:22 on 2026-12-14 (U/.orch/leftovers/free-sweep-20261214-62A/README-for-the-lead.txt); the director's answer on USER row 265 rules the way; read and played on git archive exports of the stack's top 93cc46176311d8b8f88060371af356885aa96da5",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "H3"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py (::_parse_read: the two lines behind the block D10 where the place a move leaves is threaded to the list's later segments, lines 2070 to 2071 on the stack's top); the landed tests that pin today's reading of such a line, which the round's rider names",
+  "problem": "THE BUILD OF THE SECOND WAY OF ORCH-1096, RULED BY THE DIRECTOR'S ANSWER ON USER ROW 265 (way (a), terms (1) to (9)), RIDES UNDER THIS NUMBER: the cut tool takes an id once and the measure's round co-final-product-529 took ORCH-1096 (U/.orch/leftovers/taken.json). WHAT IS OPEN (ORCH-1096, major, the base's own): the shell reader takes the move of every cd it can read, whether or not the cd runs or succeeds, so what follows is judged at a folder the shell never stands in: of the measure's table of twins (68 rows, 340 cells) fourteen kept forms pass for the two agents the read wall denies the source where the plain twin is refused for both, and a write of a source file behind such a move passes for four callers where its twin is refused; the half that concerns writes of the state folder is closed already. PLAYED AGAIN BY THE SWEEP ON THE STACK'S TOP 93cc46176311d8b8f88060371af356885aa96da5 by the measure's kept child: every one of the 340 cells answers as on the measure's base, exit for exit: the defect stands whole; with the measure's kept stand-in of the second way laid on an export of the top the 36 cells of the row move, each to its twin's refusal, and no other. THE CAUSE, READ ON THAT TOP: hooks/shell.py::_parse_read threads the place a move leaves to every later segment of the list, whatever joins them.",
+  "proposed_resolution": "One product round, one pass, whole, with one independent look before its seal, cut only behind the stacking of co-final-product-532 (the form: U/.orch/leftovers/free-sweep-20261214-62A/forms/, the rider of this entry): in hooks/shell.py alone the one command right behind a move whose joiner does not prove that the move ran is read once more at the folder before the move and handed to every rule beside its first reading; a move joined by the double ampersand answers as today; the reading only adds; the landed tests that pin today's reading are brought level, none removed or weakened; the bound is shown on the mark (the table of twins, the 776 kept cells of round 108, the 7,985 recorded commands with every folder mapped under the seat's temp root). It leaves six kept forms, which stay named. With no cure sealed and stacked by the cut of 1.0, way (c) of USER row 265 stands with its sentence."
+ },
+ {
+  "id": "ORCH-2786",
+  "origin": "the sixty-second free sweep of 2026-12-14, a fresh forming agent, at the orchestrating session's brief of 05:22 on 2026-12-14 (U/.orch/leftovers/free-sweep-20261214-62A/README-for-the-lead.txt); the director's answer on USER row 265 rules the way; read and played on git archive exports of the stack's top 93cc46176311d8b8f88060371af356885aa96da5",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "H6"
+  ],
+  "where": "rewrite/spec/topics/risks-hooks.md (a new item behind item 18; item 14 keeps every byte)",
+  "problem": "THE PAGE'S SENTENCES THAT THE BUILD OF THE SECOND WAY OF ORCH-1096 OWES (term (5) of the director's answer on USER row 265): once the round of ORCH-NNN1 is stacked, the command right behind a cd joined by a semicolon, a line feed or a double bar is judged at the folder the cd names and at the folder before it, for every caller, and is refused where its relative path is refused at either; no page says so, nor what is typed in its place (the double ampersand, or the path whole), nor which forms stay as they are: the cd inside a false if and the three forms with a background ampersand, beside the two forms that item 14 of the hooks' risks page already names. A person who meets the refusal finds no sentence for it.",
+  "proposed_resolution": "A spec call, words alone, laid only behind the stacking of the round that builds the way: one new item of rewrite/spec/topics/risks-hooks.md (10,433 bytes on the stack's top, 5,951 of room); the sweep's candidate in two parts and their bytes stand in the rider's text U/.orch/leftovers/free-sweep-20261214-62A/for-the-spec-call/; item 14 keeps every byte. With no cure sealed and stacked by the cut of 1.0, way (c)'s one sentence of USER row 265 stands in its place."
+ },
+ {
+  "id": "ORCH-2787",
+  "origin": "co-final-product-532-r2, the report",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "H2"
+  ],
+  "where": "the two runs of co-final-product-532: wf_58dbd32c-f40 (the first pass) and wf_1b53fbed-da4 (the second pass, task wdsfo0cq0), one fixer and one confirmer each (process; no product line)",
+  "problem": "THE PROCESS OF BOTH PASSES, COUNTED FROM THE FOUR SEATS' TRANSCRIPTS BY COMMAND LINES, FILE PATHS AND COUNTS ALONE (the report's scan; no seat's own text was read): 510 tool calls, 383 Bash commands. The first fixer (Sonnet) 164 calls, 120 Bash, 22:25 on 2026-12-13 to 02:00; the first confirmer (Opus) 107 and 91, 02:00 to 04:00; the second fixer (Sonnet) 131 and 95, 05:16 to 06:11; the second confirmer (Opus) 108 and 77, 06:11 to 07:29 on 2026-12-14. (1) THE SEATS FORMED TEXTS OF THEIR OWN AGAINST THE RULING'S STOP 10: the second fixer built its four tests of ORCH-2759 on texts of its own instead of the orchestrating session's file of 05:15 (one a chroot option typed by hand, one a cd twin that the file forbids anybody to form or play), and its record called the entry fixed with those texts as the examples; its confirmer stopped the pass on the tests' texts and formed none; the levelling mark set the tests on the orchestrating session's texts, keeping the fixer's texts the session adopted at 07:36. (2) FILES WRITTEN OUTSIDE A SEAT'S OWN TEMP ROOT AND THE WORKTREE: the second fixer wrote into the orchestrating session's scratchpad, and these stand there: /tmp/claude-1000/-Users-<user>-dev2-vsdd-factory/f468fc16-2190-4e04-8bbb-50654bb31906/scratchpad/launch/ (finding0.txt, finding1.txt, notes.txt, 05:16), /tmp/claude-1000/-Users-<user>-dev2-vsdd-factory/f468fc16-2190-4e04-8bbb-50654bb31906/scratchpad/temp-root.txt (05:28) and /tmp/claude-1000/-Users-<user>-dev2-vsdd-factory/f468fc16-2190-4e04-8bbb-50654bb31906/scratchpad/gen_table.py (written and edited, 05:32); the first confirmer made a folder of cuts in the scratchpad before its temp root and moved it into that root; the second confirmer made /tmp/claude-1000/-Users-<user>-dev2-vsdd-factory/f468fc16-2190-4e04-8bbb-50654bb31906/scratchpad/c532r2.AS5PD6 by mktemp and moved it into its temp root (it no longer stands there). The pass's notes said a seat's cuts stay under its own temp root and never in the scratchpad. (3) THE WORKTREE: the first fixer's line, started from the worktree's next/ at 22:30 on 2026-12-13 with nohup in the background and waited for by ps -p on a process id read from the output, left a folder .cache/ at the worktree's root (a uv cache and the product's bytecode cache under vsdd-factory/pycache: 73 files, 1.8 MiB, written at 23:56:06), ignored by git and taken by no mark, standing for the orchestrating session's hand; the second fixer removed four folders tmp* that stood in the worktree's next/ by their exact names at 06:00:43 (what wrote them is not read). The second fixer stopped one background task of its own by its handle (TaskStop) and used Monitor twice. (4) THE SEATS' TEMP ROOTS: standing and unqueued, both runs ended and no process of theirs at work: /tmp/co-final-product-532.93snu1S (the first fixer's, 1.3 GiB, last written 00:21), /tmp/co-final-product-532-confirm.pXDPWP (the first confirmer's, 1.8 GiB, 02:12), /tmp/co-final-product-532-confirm.axQIQb (the second confirmer's, 925 MiB, 07:13); the second fixer's /tmp/cfp532r2-fixer-4IKZVW was queued by itself and is gone, and the preparing agent's /tmp/co-final-product-532-r2-prep.HhFbNT is gone. (5) BARE grep OR find (the shell's functions that start the Claude Code binary as its embedded ugrep and bfs; no session, no model): 16 command lines of the first fixer, 1 of the first confirmer, 15 of the second fixer, 2 of the second confirmer. (6) NONE OF: a real claude program named as a command; a PATH that names uv's folder or the home; a copy of a worktree; a removal fed by a pattern (the three removals are of folders inside the seat's own temp root, by their paths, and the four exact names above); git config, init, add, commit or another git write by a seat's own command; a signal; HOME set; a command's text run by a shell (the three command lines that hold a wrapper's spelling are two searches of pages and one script's own text). (7) THE PASSES' RECORDS UNTRUE ON THE MARK, corrected by the levelling record rewrite/findings/outcomes/co-final-product-532-r2-levelling.json (no earlier record edited): the second pass's record of ORCH-2759 (the fixer's texts as the edges' examples, a shell-string text as the second edge, the cd twin passing); its record of co-final-product-532-C1-1 (`every text ... typed by nobody`, where the block of (P2)(c) types one wrapper and one nested row by hand, each equal to a kept row); and two docstrings of the round's test file.",
+  "proposed_resolution": "The orchestrating session removes the three temp roots, the second fixer's three entries in its scratchpad and the worktree's .cache/ by their exact paths when it chooses; the briefs of a fixer and a confirmer of a pass that holds the orchestrating session's texts name the file of texts as the only texts and order a stop where a text answers otherwise; a seat's line never runs from a worktree's next/ (a landed test writes .cache/ at the root), and is started through the tool's own background run, never by nohup."
+ },
+ {
+  "id": "ORCH-2788",
+  "origin": "co-final-product-532-r2, confirmation (co-final-product-532-r2-C1-1 (2)), carried by the report",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "H2"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py ::_build_segment (the take-away part of the one statement that sets the mark)",
+  "problem": "co-final-product-532-r2-C1-1 (2): the test of a tilde in the take-away part of the statement, 'and not chdir[1].startswith(\"~\")', stands in one conjunction behind 'chdir[1].startswith(\"/\")': a word that begins with a slash never begins with a tilde, so no word can meet it and no row can turn a test by it. It is dead code, harmless (it never changes an answer). The levelling mark moves no statement of the product, so it stays as it is; the levelling record says it is dead and why.",
+  "proposed_resolution": "At the next touch of the statement, take the condition out of the take-away part (the rows cfp532-r1, r6, r7, r10, r11 and r12 then anchor their `old` again), or keep it with a comment that says it never meets a word; no test is owed for it."
+ },
+ {
+  "id": "ORCH-2789",
+  "origin": "co-final-product-532-r2, confirmation (co-final-product-532-r2-X1), for a number of the orchestrating session's",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "H2"
+  ],
+  "where": "next/tests/hooks/test_fix_shell_variable_targets.py::test_the_ladder_and_the_cross_chain_stay_bounded",
+  "problem": "co-final-product-532-r2-X1, the second confirmer's entry beside the unit (its sources file rewrite/findings/sources/extra-co-final-product-532-r2-confirm.json): a landed time bound of a fifth of a second at its edge under load; it read red once in each seat's line (0.207 and 0.205 s); the orchestrating session read the same figure on exports of the base and of both marks, interleaved under one load of 15 to 18 (medians 0.19 to 0.24 s on each tree): the unit does not move it.",
+  "proposed_resolution": "As the confirmer's entry proposes: the package that owns the bound measures the ladder's read time on the trunk at the worker's usual load, then keeps the bound with a margin or reads the time as the minimum of several reads in its bounded child; the break that holds the bound stays red."
+ },
+ {
+  "id": "ORCH-2790",
+  "origin": "co-final-product-532-r2, confirmation (co-final-product-532-r2-X2), for a number of the orchestrating session's",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "H2"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py ::_wrapper_options (the '--chroot=' branch) and ::_build_segment (the line that sets `where` at a wrapper's pair)",
+  "problem": "co-final-product-532-r2-X2, the second confirmer's entry beside the unit: older than the unit and outside its hunk; the attached-long spelling of sudo's chroot option resolves like a directory change where the other chroot spellings set no place. Read in the code and played by nobody; the report played and formed nothing of it (case 6 (b) of the orchestrating session's texts reads the mark alone, never `where`).",
+  "proposed_resolution": "As the confirmer's entry proposes, by the package that owns the shell reader, with texts the orchestrating session names and a row measured red."
+ },
+ {
+  "id": "ORCH-2791",
+  "origin": "co-final-product-532-r2, the report",
+  "severity": "minor",
+  "on_slice_path": false,
+  "packages": [
+   "H2"
+  ],
+  "where": "rewrite/spec/topics/relative-write-clause.md (the clause's own page), behind the stacking of co-final-product-532",
+  "problem": "THE PAGE SENTENCES THE CURE OWES THAT NO RIDER FORM CARRIES (J/r2/the-riders-read-against-the-entries.txt): the one form, ORCH-2760's of the fifty-ninth sweep (O/leftovers/free-sweep-20261213-59A/for-the-spec-call/), was formed before either pass and carries no example of either edge and not the second edge at all, nor the nested spelling: (a) the director's term (15): the first edge with an example, a relative write behind such an option refused also where the folder is a name the same command gave a literal or a quoted name that holds such a character, though cd with that name passes by its literal (D=src; env -C \"$D\" sh -c 'echo x > notes.txt'; env -C 'my$dir' sh -c 'echo x > notes.txt'); (b) term (16): the second edge refused as formed, with its example (env -C \"$(printf .factory)\" echo \"$(echo x > notes.txt)\"); (c) the second pass: a second wrapper at a literal relative folder keeps the refusal, a later directory option at a literal folder that begins with a slash takes it away; a word that begins with a slash and holds such a character keeps it; and for each, what to type instead (the file's path written whole, or the folder written out).",
+  "proposed_resolution": "The spec call behind the stacking takes ORCH-2760's form and these sentences together, worded from the sealed commit, on the clause's own page (13,761 bytes of room by the sixty-fifth sweep's figure); the form itself is not edited by the report."
  }
 ]
