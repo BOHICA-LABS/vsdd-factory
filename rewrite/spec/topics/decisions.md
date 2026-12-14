@@ -27,7 +27,9 @@ and only when its reasons admit the decision's own; `skip` of a
 `blocked` decision is listed only where the step is one the script may leave out, and refused with the
 packet's own words otherwise. The `direct` of a `blocked` decision runs the unit once more with the note
 in every task of the run that follows: the frame from its first stage, the story with every stage it has
-delivered kept, and the passes already used still count toward the cap. A `waive` of a `finding` decision
+delivered kept, and the passes already used still count toward the cap. At a wave the note of a direct
+stands in the wave's review tasks, and in the tasks of the story whose blocked step the packet names
+where it names one; the stories' other tasks do not hold it. A `waive` of a `finding` decision
 names keys the unit's verdicts still hold open, and a `waive-coverage` its uncovered items — the story's
 verdict, and for a judged frame's decision every review loop of the frame whose waivers the decision's
 own are (the fixed `scenarios` loop is read with `finding.scenarios`'s waivers): the settle refuses a word
@@ -41,6 +43,27 @@ settled there stays among the unit's waivers and waives
 a finding of that key raised later. Every
 decision packet ends with "A person settles this: type
 `/vsdd-factory:decide <id> <choice>` in the session, or run `vsdd decide <id> <choice>` in a terminal."
+
+**A note typed at a wave's `blocked` decision.** What it reaches is in [[topic:human-stops]]; the packet below
+is the decision's packet as the opening wrote it. What stays in 1.0, as limits and not promises: Which run
+opened the decision is read from the runs' and the decision's whole-second stamps; where they cannot tell, the
+note is handed to nobody. Where more than one run of the wave could, by their whole-second stamps, have opened
+the decision, the note is handed to a story only where every one of them names a blocked step of that story,
+and otherwise to nobody. Where two blocked stories of that run fit the packet's lines alike, nobody is handed
+the note: the same step, method and reason; the same step and method and no reason; one story's reason word for
+word the sentence the packet prints for a record with no reason beside another's record with none; or one
+story's reason, over several lines, spelling the packet's step line and reason line for another story's record.
+The note follows the packet as it stands when the wave next runs: where the packet was removed or changed after
+the decision opened, the note is handed to nobody, or to the story whose blocked step the changed packet
+prints. On another machine of a team the run's step records are not there, and the note is handed to nobody.
+Where more than one story of the wave stood blocked in that run, the packet names one blocked step, the one the
+product picked when the decision opened; a blocked step that stands behind another story's later record of the
+same step's name is not named. Nothing you read from the product's own commands says which story's tasks took
+the note, or that none did. A limit of 1.0 beside these: where a wave's `blocked` decision is of another reason
+than `stuck` (`environment`, `reviewer`, `spike_limit`) and its packet names the wave's own step, the packet
+still prints the two lines of every frame, that a retry runs the blocked step with the note as guidance and
+that a direct puts it in every task of the run that follows; after `retry` no task of the wave's run hears the
+note, and after `direct` the wave's review task hears it alone (ORCH-2633).
 
 ## Qualified identifiers
 

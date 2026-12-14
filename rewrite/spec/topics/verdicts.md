@@ -85,11 +85,15 @@ with these inputs:
 - **A pass** is the review records that share a run, a loop and a pass number. Its findings, claim checks
   and coverage are theirs joined in the row's method order; its head is their `reviewed_sha`, which must be
   one commit. At a measured row a pass takes the round with its run and number: none answers not ok; a
-  failed round gives the pass the round's findings and head and skips the pass's own reviewer records; a
+  failed round gives the pass the round's findings and head and skips the pass's own reviewer records, and
+  one that stores no finding answers not ok; a
   passed round is ok only with the row's first review method, the `security-review` and `ui-review` records
   the round's `needs` ask for, and the round's `batches` scores records, none blocked or invalid, each at
   the round's head — the findings then are the review records' in row order, then the holdout findings
-  built from the scores at the row's thresholds and the round's seed and contracts.
+  built from the scores at the row's thresholds and the round's seed and contracts. A failed round of the
+  release gate that stores no finding — one a second run at the same head, the cut within one whole call or
+  an earlier tree left so — reads `failed`, `no_result` with nothing blocking and nothing for the fix loop:
+  the release gate is run whole again, which measures the failed check and stores its findings.
 - **Items to account for.** In the first loop, the items the perimeter's sources name, joined in order
   (the story's acceptance criteria; at spec and plan what the gates name), `[]` at a measured row; a
   source that is missing, fails or answers nothing makes the loop's passes not ok. In a later loop, the

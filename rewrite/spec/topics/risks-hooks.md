@@ -124,3 +124,16 @@ design (the sources line above).
     archiver's extraction over a standing directory, `install -d` — which are judged as the single
     targets they are. The wider readings are rounds behind measures of their own and are not begun
     for 1.0 without the owner's word (ORCH-591, ORCH-2669, ORCH-2670, ORCH-2708).
+19. **A `.git` entry planted between a walled agent's shell target and the worktree the product
+    recorded ([[rule:write-scopes]]).** For a walled row, as item 18 names it, a shell write the reader
+    reads, to a path that no class matches where it stands because an entry named `.git`, a file or a
+    folder, stands between the path and the governing worktree, is classed again against that worktree:
+    the story worktree the product recorded where one holds the path, the project's root otherwise. The
+    ordered checks then answer for the class the path has there: a class the row may not write is
+    refused, a class the row's grants cover passes as before, and a fault of the anchor's own readings
+    is answered by the refusal, never by the pass. The main session and an agent of no page meet none of
+    this. As a limit and not a promise, what the anchor does not cover: the plant itself, which the
+    anchor does not refuse and which is still made wherever the git-directory clause (check 8 of
+    [[rule:write-scopes]]) reads no target; a `.git` entry planted inside a hub member's tree, which is
+    not read, that member's own root governing its tree; and a git submodule, which nobody measured
+    (fix-create-own-file-C1-7, ORCH-2732).

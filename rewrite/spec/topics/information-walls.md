@@ -197,3 +197,5 @@ Linux has no `/.vol`):
   [[topic:relative-write-clause]].
 - What the write walls ask of a directory that a walled agent's shell call takes whole, and what
   they leave: item 18 of [[topic:risks-hooks]].
+- Against which worktree a walled agent's shell target is classed behind a planted `.git` entry, and
+  what that does not cover: item 19 of [[topic:risks-hooks]].

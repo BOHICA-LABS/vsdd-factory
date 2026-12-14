@@ -108,7 +108,12 @@ holds the waves after it ([[workflow:wave]]).
   note is the next run's `config.guidance`, and for a story the story unit's `guidance`, which the story
   script hands every builder and reviewer of the run as the person's direction — never beside a
   `finding` decision, whose pair the script reads as a direct); `direct -- <guidance>` runs the unit once more with
-  your note in every task of the run that follows; `descope` takes the unit out of the cycle. On the feature
+  your note in every task of the run that follows; `descope` takes the unit out of the cycle. At a wave the note of
+  a direct stands in the wave's review tasks, and in the tasks of the story whose blocked step the packet names
+  where it names one; the stories' other tasks do not hold it. At a wave's blocked decision whose packet names a
+  blocked step of one of its stories, the note of retry or of direct is handed once to that story, as its unit's
+  guidance, beside the story's own direction where both stand; who is handed nothing there, and what stays as a
+  limit of 1.0, is in [[topic:decisions]]. On the feature
   frame's `blocked.feature` decision of a fast route (trivial, bugfix, hotfix), or of a cycle whose
   route was never written, `descope` takes the cycle's undelivered stories out by the story rule at
   the next feature survey; a story already merged goes on to its release, and a cycle whose every
@@ -120,7 +125,10 @@ holds the waves after it ([[workflow:wave]]).
   the last review pass, the first eight and the count of the rest, as the store holds them and the
   judged cycle's own where another cycle's runs stand in the store, and its
   `retry` runs the frame's next step once more — there is no blocked step (ORCH-390), but for the
-  red-gate stop below the packet holds the blocked step's reason and question. The packet ends with
+  red-gate stop below the packet holds the blocked step's reason and question. A wave script hands the run's
+  `config.guidance` to no task: where a wave's stuck packet names no blocked step of a story, its retry line is
+  "runs the frame's next step once more and keeps every stage that is done; no task hears the note" and its
+  direct line "runs the unit once more; the note stands in the wave's review tasks alone". The packet ends with
   the who-settles sentence ([[topic:decisions]]).
 
 The four reasons are one decision kind, because their choices are the same; the identifier is

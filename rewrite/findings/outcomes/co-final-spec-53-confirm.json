@@ -1,0 +1,8 @@
+[
+  {
+    "id": "ORCH-2633",
+    "outcome": "not-fixed",
+    "what_was_done": "Confirmed as the ruling (7) of the round orders it: the limit's sentence is laid as the last sentence of the new paragraph of rewrite/spec/topics/decisions.md ('A limit of 1.0 beside these: ... (ORCH-2633)'), in the rider's words with page said as packet, and it holds by reading: state/decisions.py KINDS lines 164-181 (the effect lines of retry and direct), state/packets.py::_choices lines 763-813 (the two lines are replaced only where reason == 'stuck' and names_story_step is False), state/surveys/packet.py lines 100-106 (the keyword is computed for a stuck blocked decision alone), workflows/wave.js (config.guidance read nowhere below the prelude; config.revise.note read at line 4854 and handed to the review at line 5045) and state/story_unit.py::_decision_names_story (a record whose step.subject is the wave's own fits no story). The product defect stays: at a wave's blocked decision of reason environment, reviewer or spike_limit whose packet names the wave's own step, the packet still promises that a retry's note is guidance and that a direct's note stands in every task. Left for a builder (W9, S3): a product round with a ruling of its own, as the entry's proposed resolution gives it (state/packets.py::_choices keyword passed False for every wave blocked decision that names no story's step, the retry line of the other reasons reworded, state/surveys/packet.py::open_unit_decision widened; red first in a world a landed builder lays; the landed pins read first).",
+    "where": "rewrite/spec/topics/decisions.md (limit named); next/plugins/vsdd-factory/py/vsdd/state/packets.py::_choices and state/decisions.py KINDS (the cure, a product round's)"
+  }
+]

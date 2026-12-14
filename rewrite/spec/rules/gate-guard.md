@@ -148,8 +148,12 @@ flags a script-running `-m` module takes before it (`python3 -m pdb -c continue 
 on it against an agent that sets out to get round it: a person-only command also refuses a caller
 without a terminal, and `vsdd survey` refuses to start a run when the hooks are off. The open list
 names kinds of one class, what the reader does not read passes (the wave's question 9), and
-is no complete list of spellings: the program `"$(which vsdd)"`, a quoted mention, a group or
-function body inside a subshell or a substitution, an opaque word beside a call in a subshell, a
+is no complete list of spellings: the program `"$(which vsdd)"`, a quoted mention, a function
+body inside a subshell or a substitution, a group there that stands behind a move of the same list
+or whose first command is a `for` header, an `eval` or `xargs`, an `exec` with a redirect and no
+program or a word holding a substitution, or a group in a subshell or substitution that holds a move
+the reader cannot place, an opaque
+word beside a call in a subshell, a
 subshell whose interior an ANSI-C word `$'...'` leaves unread, with `<(...)` beside
 it, a call after a here-document in a subshell, a piped body read
 by a shell, a here-string fed to a shell, the tool's name or subcommand written through an

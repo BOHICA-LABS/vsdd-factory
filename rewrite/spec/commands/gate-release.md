@@ -83,9 +83,15 @@ the cycle's `verify` closure when it answers a measured or served call and a req
 where that is not the first, and `review_rounds` answers the entries of the loop the closure judges
 alone; a closure that names no loop is judged at loop 1 and read whole.
 Where the caller names the judged cycle (`cycle`) the closure read is that cycle's own; with none named, the one the open cycles hold (ORCH-2311). A failed round stores its findings cut — key, severity, category, scope,
-owner, the location path, 80 characters of title and, that the verdict's judge rates a stored finding as
-the gate raised it, the spec_ref and the repro kept to 512 characters, and grounded where the finding
-carries one. The round's own entry carries
+owner, the check that raised it (`check`), the location path, 80 characters of title and, that the verdict's
+judge rates a stored finding as the gate raised it, the spec_ref and the repro kept to 512 characters, and
+grounded where the finding carries one. A round stores eight findings at most. A later call at the same head
+and run replaces the findings of the checks it measured; of each failed check it did not measure the round
+keeps the first stored finding in a place of the eight held for it, and the others as far as places are left,
+until a call measures that check; findings stored before this rule carry no check and, while a failed check goes
+unmeasured, keep one held place together; a call that measures every failed check
+keeps none of them. This call's findings stand first, and the kept findings behind them in the order the round stored
+them (fix-measured-verdicts-C2-1). The round's own entry carries
 `proven` as a list of ids, and freezes nothing — the closure's frozen `proven` key is survey-build's to write (plan 1.3).
 
 What the gate asks of the cycle's story units — the refusal while a story a run admitted stands

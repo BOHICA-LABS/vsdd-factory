@@ -70,7 +70,7 @@ Enforces the write half of the information walls, keyed on the calling agent's t
    of one `git cat-file --batch` call with no pathspec that the rule hashes itself, each object
    verified by its own hash. A file of the base
    that a call the walls do not refuse has moved to a new path is read
-   as the story's own; a directory taken whole: item 18 of
+   as the story's own; the walled rows' two clauses: items 18, 19 of
    [[topic:risks-hooks]]. This is the one create-only question, and it
    is asked a second time from the same tables by [[rule:step-results]], over a result's `artifacts`
    against the state repository: a caller whose row may only create a file cannot name as its
