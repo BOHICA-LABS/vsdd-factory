@@ -357,7 +357,6 @@ def test_the_roads_the_word_does_not_name_stay_as_today(project):
         assert asked == [0, ""], (agent, asked)
 
 
-@pytest.mark.xfail(strict=True, reason="ORCH-978")
 def test_a_group_in_a_subshell_or_substitution_is_refused(project):
     """ORCH-978: a brace group inside a subshell or inside a substitution's
     span, bare or inside a string, is judged by no wall — today it passes
@@ -375,7 +374,6 @@ def test_a_group_in_a_subshell_or_substitution_is_refused(project):
             assert asked == [10, "read-walls/class_denied"], (command, agent, asked)
 
 
-@pytest.mark.xfail(strict=True, reason="ORCH-978")
 def test_a_state_write_behind_a_shell_string_first_command_is_refused(project):
     """ORCH-978's write road: a state write in a shell string that is itself
     a plain group's first command passes for the two walled reviewers

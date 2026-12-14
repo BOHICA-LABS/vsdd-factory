@@ -2091,7 +2091,15 @@ def _inner_command(text: str, where: str, depth: int,
         return None
     command = parse(text, where, depth + 1, _base, _joined)
     for sub in command.segments:
+        # ORCH-978, the gift round 108 gave a shell's command string, made
+        # for the subshell's interior: an opaque leaf that is only a plain
+        # brace group's first command (its `compound` mark: no function
+        # body, no for header, nothing opaque of its own, the place the
+        # group stands at), with every move of the interior placeable, does
+        # not leave the interior unread whole. The leaf's own interior
+        # stays unread (decision D2).
         if sub.opaque and sub.inner is None and not _data_heredoc_only(sub) \
+                and not (sub.compound and _moves_are_literal(command.segments)) \
                 and depth + 1 < INNER_DEPTH:
             return None
     return command.segments
@@ -2420,7 +2428,9 @@ def _build_segment(joiner: str, tokens: list[object], where: str,
             opaque=opaque,
             inner=_own_inner(program, args, assignments, redirects, held,
                              where, depth, joiner, header, body_group,
-                             wrapper_unread, unquoted, _base, _joined),
+                             wrapper_unread, unquoted, _base, _joined,
+                             function_body=function_body,
+                             group_after_move=group_after_move),
             # A brace group's first command alone (never a function body's,
             # never a for header's, never one opaque of its own) marks the
             # interior that holds it readable (ORCH-946, part (a)).
@@ -2436,7 +2446,8 @@ def _build_segment(joiner: str, tokens: list[object], where: str,
 
 def _own_inner(program, args, assignments, redirects, held, where, depth,
                joiner, header, body_group, wrapper_unread, unquoted_held="",
-               _base: bool = False, _joined: bool = False):
+               _base: bool = False, _joined: bool = False,
+               function_body=False, group_after_move=False):
     """What the segment runs inside itself (decision D2), or ``None``: the
     ``$(...)`` and backtick spans of its words, assignment values and
     redirect targets, and a shell interpreter's command string or
@@ -2449,8 +2460,21 @@ def _own_inner(program, args, assignments, redirects, held, where, depth,
     does not enter — ``eval``, ``xargs``, a function body, ``<(…)``, a
     pipe-fed shell, an unparsed wrapper option, the depth spent — leave it
     unread."""
-    if depth + 1 > INNER_DEPTH or wrapper_unread or body_group:
+    if depth + 1 > INNER_DEPTH or wrapper_unread:
         return None
+    if body_group:
+        # ORCH-978 (W6): a shell's command string that is itself a plain
+        # brace group's first command is given its interior, the group's
+        # own place standing: no function body, no header, and no move
+        # before the group in the same list (`group_after_move` —
+        # _build_segment then keeps the first command's string unread, the
+        # unplaced reading of ORCH-1097), the string's parse held to the
+        # same gift the walk below applies to every span. Every other
+        # group first command reads no interior of its own (decision D2).
+        if function_body or header or group_after_move \
+                or os.path.basename(program) not in HEREDOC_SHELL_READERS \
+                or shell_command_string(args) is None:
+            return None
     if program in _OPAQUE_PROGRAMS or "<(" in program:
         return None
     reader = os.path.basename(program) in HEREDOC_SHELL_READERS
@@ -2469,12 +2493,9 @@ def _own_inner(program, args, assignments, redirects, held, where, depth,
     for redirect in redirects:
         texts.extend(span for span in spans(redirect.target) if span.strip())
     string = shell_command_string(args) if reader else None
-    shell_at = -1  # the place of a shell's command string or here-document among the texts
     if string:
-        shell_at = len(texts)
         texts.append(string)
     elif reader and held:
-        shell_at = len(texts)
         texts.append(held)
     elif unquoted_held:
         texts.extend(span for span in spans(unquoted_held) if span.strip())
@@ -2484,12 +2505,23 @@ def _own_inner(program, args, assignments, redirects, held, where, depth,
     for at, text in enumerate(texts):
         command = parse(text, where, depth + 1, _base, _joined)
         for sub in command.segments:
+            # ORCH-978: round 108's gift, widened from the shell's command
+            # string (its `shell_at` text) to every span the segment runs,
+            # a substitution's span above all. An opaque leaf that is only
+            # a plain brace group's first command, every move of the
+            # interior placeable, does not leave the span unread whole.
             if sub.opaque and sub.inner is None and not _data_heredoc_only(sub) \
-                    and not (at == shell_at and sub.compound
+                    and not (sub.compound
                              and _moves_are_literal(command.segments)) \
                     and depth + 1 < INNER_DEPTH:
                 return None
         collected.extend(command.segments)
+    if body_group and not _moves_are_literal(collected):
+        # round 108's condition on the moves, read once more and not
+        # changed: the interior is given only where every move of what the
+        # branch collected can be placed; where one cannot, the group's
+        # first command stays the unread leaf the base holds.
+        return None
     return tuple(collected)
 
 

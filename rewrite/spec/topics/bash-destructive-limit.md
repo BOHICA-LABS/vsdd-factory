@@ -115,7 +115,7 @@ substitution among them — any `$(…)` or backtick — or a parameter expansio
 | eval jq .` passes. The reader a following `< <(…)` names is any stage of the evaluated command
 that reads eval's own standard input — `eval 'sh | cat' < <(curl …)` blocks — while a stage that
 reads as data (`jq`, `paste`) and a stage whose own standard input comes from elsewhere do not:
-`eval jq . < <(curl …)` passes. Four readings of the reader's own side stay open, named so that
+`eval jq . < <(curl …)` passes. Three readings of the reader's own side stay open, named so that
 a person knows what the rule does not see: the parser loses a `case` head and its joiner, so a
 flattened `case` body is read as its own command and whether the stage joins the pipe cannot be
 read — `curl … | { case x in x) sh;; esac; }` and the bare `curl … | case x in x) sh;; esac`
@@ -133,9 +133,8 @@ case y in y) echo;; esac; sh )` and `( sh; case y in y) :;; esac ) < <(curl …)
 `curl … | { sh; case y in y) echo;; esac; }`, `curl … | ( sh; case y in y) echo;; esac )` and
 `curl … | { echo; case y in y) echo;; esac; sh; }` block; a descriptor opened `n<` straight from
 a download's process substitution is read as one from elsewhere, so `{ sh <&3; } 3< <(curl …)`
-passes though the member reads the download through `<&3`; and a brace group inside the process
-substitution a reader that is no shell feeder takes is left unread, so `cat <(curl … | { cat; })
-| sh` passes. One reading is the shell reader's own and reaches every rule that rests on it:
+passes though the member reads the download through `<&3`. One reading is the shell reader's own
+and reaches every rule that rests on it:
 where a double-quoted command substitution holds a quoted parenthesis or an apostrophe, the
 reader can lose where the word ends, the commands after that word are then not seen as commands,
 and the reader marks the whole command as not read; this rule judges what the reader did hold

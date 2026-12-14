@@ -1,0 +1,52 @@
+[
+  {
+    "id": "co-final-product-517-C1-1",
+    "origin": "co-final-product-517, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py::_own_inner (the (W6) branch under `if body_group:`)",
+    "problem": "STOP, caused by the fix: the forbidden direction is crossed. The (W6) branch gives a shell's command string that is a plain brace group's first command its interior with no check of round 108's condition `every move in it can be placed` (the branch tests function_body, header, the shell reader and the string; `_moves_are_literal` runs only for an opaque compound leaf inside the parse, which such a string need not hold; the `group_after_move` parameter it adds is never read, though its comment names `no move before the group` as a condition). On the base the group's first command was unread whole, and the read wall refused the unread text that holds a move; on the mark the string's moves are walked as given and the refusal is lifted. Measured through the real hook entry in process, whole registry (tests/hooks/test_walls_read_rule.py make/fire, entries=None; nothing executed), seven callers main, implementer, code-reviewer, holdout-evaluator, scenario-reviewer, adversary, ui-reviewer, base b2928800 -> mark 3f67ffd4, each interior one of the landed rows of tests/unit/test_co_final_product_108_round.py::test_a_move_that_cannot_be_placed_keeps_its_refusal and ::test_an_option_before_the_cd_operand_keeps_its_refusal: `{ sh -c 'true; cd; cat lib.rs'; }` AAARRAA -> AAAAAAA; `( { sh -c 'true; cd; cat lib.rs'; } )` AAARRAA -> AAAAAAA; the same two frames of `D=src; popd; cat lib.rs`, `true; cd -P; cat lib.rs` and `true; cd -P -; cat lib.rs` AAARRAA -> AAAAAAA; `{ sh -c 'D=.factory; cd -P $D; cd holdout; cat HS-001.md'; }` and `( { sh -c 'D=.factory; cd -P $D; cd holdout; cat HS-001.md'; } )` RRRRRRR -> AAAAAAA (read-walls/class_denied lifted for the main session, the implementer, the code-reviewer, the adversary and the ui-reviewer: the holdout scenario read); `echo $( { sh -c 'D=.factory; cd -P $D; cd holdout; cat HS-001.md'; } )` RRRAARR -> AAAAAAA. 35 cells refused -> allowed in all, 15 of them a read of the holdout scenario by a caller walled from the holdout. The landed string forms `sh -c '{ <same interior>; }'` keep their refusal on the mark (AAARRAA, RRRRRRR), so the (W6) road is weaker than round 108's own. The bare twins (`sh -c 'true; cd; cat lib.rs'` etc.) answer AAAAAAA on the base: the moved cells answer as the bare twin, which is the reason round 108 kept such interiors unread. The fixer's record says no cell moved from refused to allowed anywhere; its 161 cells held no such row.",
+    "proposed_resolution": "The orchestrating session's to rule (a stop). The build it would take: in shell.py::_own_inner, in the (W6) case alone (body_group true and the shell-reader string checks passed), return None unless `_moves_are_literal(collected)` holds after the texts are parsed (round 108's condition read once more, not changed), and either return None when `group_after_move` holds, as the comment says, or drop the parameter and the comment's clause. Test, in next/tests/unit/test_co_final_product_517_round.py: the 35 cells above asserted as on the base (AAARRAA rows [10, 'read-walls/class_denied'] for the two walled readers and [0, ''] for the five others; the holdout rows refused for the five holdout-walled callers), beside the landed (W6) state-write row that must stay refused. Break row in next/tests/unit/co_final_product_517_breaks.json: drop the new move check; the new test turns red.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-517-C1-2",
+    "origin": "co-final-product-517, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py::_inner_command (the (W1) gift)",
+    "problem": "STOP-class cell for the orchestrating session's ruling, caused by the fix within the ruled design: the (W1) gift's condition is round 108's word for word (moves alone), while the read wall refuses an unread interior for a product-denying row when it holds a move OR a recursive search (rules/read_walls.py::_string_reader_refused). An interior given by the gift that holds a recursive search is judged at its root, and a fail-closed refusal is lifted. Measured as above: `( { true; }; grep -rn x .factory/holdout )` RRRRRRR -> RRRAARR (the holdout-evaluator and the scenario-reviewer, both granted the holdout, now pass; base read-walls/class_denied). It answers as its twin `( true; grep -rn x .factory/holdout )` (RRRAARR) and as round 108's landed string road `sh -c '{ true; }; grep -rn x .factory/holdout'` (RRRAARR on the base), so the read itself is one the callers may make; but the notes' bound reads `no cell from refused to allowed` and `no refusal is lifted` for any input, and the fixer's table of twins does not name the cell.",
+    "proposed_resolution": "The orchestrating session rules one of two: (a) accept the cell as the ruled design (round 108's conditions word for word, its landed string road answering the same) and name it, with its twin, on the table of twins of the round's record; or (b) add the reader's recursive predicate to the gift's condition in ::_inner_command and the span walk of ::_own_inner (an interior that holds a recursive search keeps the unread reading), with a row in next/tests/unit/test_co_final_product_517_round.py asserting the base's RRRRRRR and a break row that drops the predicate.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-517-C1-3",
+    "origin": "co-final-product-517, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_co_final_product_517_round.py::test_a_group_read_answers_as_its_twin_with_no_group (READ_PAIRS)",
+    "problem": "The test replaces `%ABS%` and never `%SRC%`, though its comment says `%SRC%` is the project's source file as typed. Seven of the nine pairs therefore hand the hook the literal `cat %SRC%` (a file named %SRC%, in no class) against a twin that reads the same nothing: measured AAAAAAA on the base and on the mark for `( { cat %SRC%; } )`, `( cat %SRC% )`, ``echo `{ cat %SRC%; }` ``, ``echo `cat %SRC%` ``, `cat <( { cat %SRC%; } )` and `cat <( cat %SRC% )` as typed. The rows of the finding that only this test was to hold — the backtick form, the process substitution `cat <( { cat src/lib.rs; } )` (the rider's o5), `( { true; cat src/lib.rs; } )` (the read in the group's second command) — have no test that fails without the cure; the test is red on the base by its two `%ABS%` rows alone. The cure itself reads them (measured AAAAAAA -> AAARRAA with the path typed).",
+    "proposed_resolution": "In the test, type `%SRC%` as `src/lib.rs` (typed_twin and typed_group each `.replace(\"%SRC%\", \"src/lib.rs\")` beside the `%ABS%` replacement), so that every pair reads the project's source file; the test then fails on the base on every row and on the breaks cfp517-a and cfp517-b. Optionally assert, for each pair, that the twin itself is refused for the two walled readers, so a vacuous pair cannot pass again.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-517-C1-4",
+    "origin": "co-final-product-517, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/bash-destructive-limit.md (the sentence `Four readings of the reader's own side stay open`)",
+    "problem": "Caused by the fix of (W2): the clause removed (`a brace group inside the process substitution a reader that is no shell feeder takes is left unread, so cat <(curl … | { cat; }) | sh passes`) was the fourth of the sentence's readings (commit 7c86aee0e raised the count from Three to Four when it added that clause; 00d933b8d kept the four: the case head, the subshell's case, the descriptor opened n<, the brace group). The sentence still says `Four readings` and now names three.",
+    "proposed_resolution": "In the same sentence, `Four readings of the reader's own side stay open` becomes `Three readings of the reader's own side stay open`; spec_lint stays at 0 problems.",
+    "packages": ["H2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-517-C1-5",
+    "origin": "co-final-product-517, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/co_final_product_517_breaks.json; next/plugins/vsdd-factory/py/vsdd/hooks/shell.py::_own_inner",
+    "problem": "The (W6) lines of ::_own_inner (the `if body_group:` branch that lets a group-first shell string through) have no row in the round's table of breaks, against the round's rule that a changed product line has a row of breaks. A break of the confirmer's own (the branch put back to `if body_group: return None`) is held: tests/unit/test_co_final_product_108_round.py::test_a_state_write_behind_a_shell_string_first_command_is_refused and tests/unit/test_co_final_product_517_round.py::test_a_group_write_answers_as_its_plain_twin fail. Beside it, the parameter `group_after_move` is passed to ::_own_inner and never read there.",
+    "proposed_resolution": "Add the row cfp517-d-w6-string-unread to next/tests/unit/co_final_product_517_breaks.json (old: the (W6) branch, new: `    if body_group:\\n        return None\\n`; tests: the two above) and run it red with the breaks tool; settle `group_after_move` with co-final-product-517-C1-1.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  }
+]

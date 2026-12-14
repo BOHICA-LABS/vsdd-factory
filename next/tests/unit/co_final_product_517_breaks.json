@@ -1,0 +1,55 @@
+[
+  {
+    "id": "cfp517-a-subshell-interior-unread",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+    "old": "        if sub.opaque and sub.inner is None and not _data_heredoc_only(sub) \\\n                and not (sub.compound and _moves_are_literal(command.segments)) \\\n                and depth + 1 < INNER_DEPTH:",
+    "new": "        if sub.opaque and sub.inner is None and not _data_heredoc_only(sub) \\\n                and depth + 1 < INNER_DEPTH:",
+    "tests": [
+      "tests/unit/test_co_final_product_517_round.py::test_a_group_read_answers_as_its_twin_with_no_group",
+      "tests/unit/test_co_final_product_517_round.py::test_a_group_write_answers_as_its_plain_twin"
+    ],
+    "why": "taking the gift out of the subshell's interior leaves a read or a write inside a brace group that stands in a subshell judged by no wall again: the group's rows answer their twins with no group no more (ORCH-978)"
+  },
+  {
+    "id": "cfp517-b-span-interior-unread",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+    "old": "            if sub.opaque and sub.inner is None and not _data_heredoc_only(sub) \\\n                    and not (sub.compound\n                             and _moves_are_literal(command.segments)) \\\n                    and depth + 1 < INNER_DEPTH:",
+    "new": "            if sub.opaque and sub.inner is None and not _data_heredoc_only(sub) \\\n                    and depth + 1 < INNER_DEPTH:",
+    "tests": [
+      "tests/unit/test_co_final_product_517_round.py::test_a_group_read_answers_as_its_twin_with_no_group",
+      "tests/unit/test_co_final_product_517_round.py::test_a_group_write_answers_as_its_plain_twin"
+    ],
+    "why": "taking the gift out of the span walk leaves a read or a write inside a brace group that stands in a substitution's span judged by no wall again (ORCH-978)"
+  },
+  {
+    "id": "cfp517-c-moves-guard",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+    "old": "                and not (sub.compound and _moves_are_literal(command.segments)) \\",
+    "new": "                and not (sub.compound) \\",
+    "tests": [
+      "tests/unit/test_co_final_product_517_round.py::test_the_moves_guard_of_the_subshell_s_gift_at_the_reader"
+    ],
+    "why": "dropping the placeable-move condition gives a subshell interior whose group first command holds a cd the reader cannot place; the reader's own walk pins the guard: the unplaceable interior stays unread, the placeable one is given (ORCH-978, the landed form of a group with an unplaceable move stays as on the base)"
+  },
+  {
+    "id": "cfp517-d-second-road-moves-condition",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+    "old": "        collected.extend(command.segments)\n    if body_group and not _moves_are_literal(collected):\n        # round 108's condition on the moves, read once more and not\n        # changed: the interior is given only where every move of what the\n        # branch collected can be placed; where one cannot, the group's\n        # first command stays the unread leaf the base holds.\n        return None\n    return tuple(collected)",
+    "new": "        collected.extend(command.segments)\n    return tuple(collected)",
+    "tests": [
+      "tests/unit/test_co_final_product_517_round.py::test_the_second_road_keeps_round_108_s_condition_on_the_moves"
+    ],
+    "why": "dropping the condition on the moves from the second road gives a shell string that is a plain group's first command its interior where a move cannot be placed: the 35 kept cells of the round's own test move from refused to allowed, the reads of the holdout by callers walled from it among them (the first pass's stop two; the director's term (6))"
+  },
+  {
+    "id": "cfp517-e-second-road-row",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+    "old": "        if function_body or header or group_after_move \\\n                or os.path.basename(program) not in HEREDOC_SHELL_READERS \\\n                or shell_command_string(args) is None:\n            return None",
+    "new": "        return None",
+    "tests": [
+      "tests/unit/test_co_final_product_108_round.py::test_a_state_write_behind_a_shell_string_first_command_is_refused",
+      "tests/unit/test_co_final_product_517_round.py::test_a_group_write_answers_as_its_plain_twin"
+    ],
+    "why": "taking the second road's branch out of ::_own_inner leaves a shell's command string that is itself a plain brace group's first command unread whole again, and a state write behind such a string then answers as on the base: allowed for the holdout-evaluator and the scenario-reviewer, refused for the five other callers by the read wall's rule on the state directory's name alone, where its plain twin with no group is refused for all seven callers with write-scopes/shell_state_write among the tags of each (the round's row for the second road's lines)"
+  }
+]

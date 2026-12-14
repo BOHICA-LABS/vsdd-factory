@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-517-r2-C1-1",
+    "origin": "co-final-product-517-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/co_final_product_517_breaks.json (row cfp517-e-second-road-row, its `why`); rewrite/findings/outcomes/co-final-product-517-r2.json (the entries co-final-product-517-C1-5 and co-final-product-517-C1-3)",
+    "problem": "Caused by this round's fix, in words alone; the code and the tests are right. (1) The `why` of the new row cfp517-e-second-road-row says that with the branch taken out 'a state write behind such a string and a group write in a subshell answer the base's refusals'. The record's entry co-final-product-517-C1-5 says the same writes 'answer the base's refusals again ... whichever caller typed it'. Measured by applying the row by hand in an export of refs/widen/co-final-product-517/last (02215a80), through the queue: tests/unit/test_co_final_product_108_round.py::test_a_state_write_behind_a_shell_string_first_command_is_refused fails with ('vsdd-factory:holdout-evaluator', [0, '']). That is an allowance for the walled reader, the base's gap, and not a refusal. tests/unit/test_co_final_product_517_round.py::test_a_group_write_answers_as_its_plain_twin fails only at its fourth pair, `{ sh -c 'echo x > .factory/factory.toml'; }` (main session: tags ['read-walls/class_denied'] where the twin's code is write-scopes/shell_state_write). Its three subshell and span pairs pass under the row, so 'a group write in a subshell' is not touched by it. (2) The record's entry co-final-product-517-C1-3 lacks the one line that (P5) asks of every entry: what an agent a wall denies, an agent it admits and a person's own session meet.",
+    "proposed_resolution": "In the round's own table, reword the `why` of cfp517-e-second-road-row: taking the branch out leaves the shell's string that is a plain group's first command unread again. A state write behind such a string then answers the base's answer, allowed for the holdout-evaluator and the scenario-reviewer and refused for the other five by the read wall's rule on the state directory's name, where its plain twin is refused write-scopes/shell_state_write for all seven. Leave `id`, `old`, `new` and `tests` as they are, and rerun the table whole through run_breaks.py (5 held). Have the report's taker correct the two record sentences in the owner's entry at stacking, so that no earlier record is edited.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-517-r2-C1-2",
+    "origin": "co-final-product-517-r2, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/rules/gate-guard.md (the sentence at line 150 ff. of the mark that lists what the reader does not read and what therefore passes)",
+    "problem": "A page sentence the unit's cure (ORCH-978, the first pass) probably made stale. The page is not on the unit's lines and the ruling forbids writing it. The sentence lists 'a group or function body inside a subshell or a substitution' among the forms the reader does not read, which therefore pass the gate guard. Under the cure the reader reads a plain group's first command inside a subshell or a substitution's span wherever every move is placeable. The round's own landed test pins this: tests/unit/test_co_final_product_517_round.py::test_the_moves_guard_of_the_subshell_s_gift_at_the_reader asserts that `( { cat src/lib.rs; } )` and `echo $( { cat src/lib.rs; } )` have an interior. rules/gate_guard.py::tool_call reads an opaque segment the same way, and ::_bash walks every interior. So a call of the tool in such a group is now judged where the page says it passes. Nothing was played: no form was made for the gate guard, and the ruling forbids one. Only the function body's case still stands as written (test_a_function_body_in_a_subshell_stays_unread).",
+    "proposed_resolution": "The owner of rules/gate-guard.md (H6), at the stacking or at the next pass on that page: narrow the clause to 'a function body inside a subshell or a substitution, a group there whose first command holds a move the reader cannot place or a for header'. Hold it by a landed row of the gate guard's own tests, measured on the trunk behind the cure through the queue, with the row's twin with no group asked in the same test.",
+    "packages": ["H6"],
+    "on_slice_path": false
+  }
+]

@@ -2,7 +2,7 @@
   {
     "id": "cfp108-a-interior-unread",
     "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
-    "old": "            if sub.opaque and sub.inner is None and not _data_heredoc_only(sub) \\\n                    and not (at == shell_at and sub.compound\n                             and _moves_are_literal(command.segments)) \\\n                    and depth + 1 < INNER_DEPTH:",
+    "old": "            if sub.opaque and sub.inner is None and not _data_heredoc_only(sub) \\\n                    and not (sub.compound\n                             and _moves_are_literal(command.segments)) \\\n                    and depth + 1 < INNER_DEPTH:",
     "new": "            if sub.opaque and sub.inner is None and not _data_heredoc_only(sub) \\\n                    and depth + 1 < INNER_DEPTH:",
     "tests": [
       "tests/unit/test_co_final_product_108_round.py::test_a_group_string_is_refused_as_its_bare_twin",
@@ -15,8 +15,8 @@
   {
     "id": "cfp108-b-moves-guard",
     "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
-    "old": "                    and not (at == shell_at and sub.compound\n                             and _moves_are_literal(command.segments)) \\",
-    "new": "                    and not (at == shell_at and sub.compound) \\",
+    "old": "                    and not (sub.compound\n                             and _moves_are_literal(command.segments)) \\",
+    "new": "                    and not (sub.compound) \\",
     "tests": [
       "tests/unit/test_co_final_product_108_round.py::test_a_move_that_cannot_be_placed_keeps_its_refusal",
       "tests/hooks/test_shell.py::test_a_group_in_a_shell_string_is_entered"
