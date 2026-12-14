@@ -695,6 +695,7 @@ def build(root, cycle: str, story: str, *, note_unrecorded: str = "") -> dict:
         "demo_required": bool(meta.get("demo", False)),
         "waived": verdicts.waivers(root, story),
         "guidance": decisions["guidance"],
+        "descope_notes": _descope_lines(root, cycle, meta),
         "deferred": _deferred_findings(root, story),
         "diff_patch": str(green.get("diff_patch", "") or ""),
         "test_output": _test_output(root, green),
@@ -723,6 +724,32 @@ def build(root, cycle: str, story: str, *, note_unrecorded: str = "") -> dict:
         )
     _validate(unit)
     return unit
+
+
+def _descope_lines(root, cycle: str, meta: dict) -> list[str]:
+    """The lines a unit carries for the dependencies the person took out
+    (D2 of ORCH-1467): one line for each ``depends_on`` story of the unit's
+    cycle that :func:`catalogue.story_descoped` answers true for, and none
+    otherwise — a dependency that is delivered, open, or descoped outside
+    the cycle lays no line, and ``guidance`` stays the person's word alone.
+    The reader is the dependents sentence's own
+    (:func:`surveys.units.dependents_sentence`), so a line and the sentence
+    name the same world."""
+    deps = [str(one) for one in (meta.get("depends_on") or [])]
+    if not deps:
+        return []
+    from .catalogue import entries, story_descoped
+
+    of_cycle = {}
+    for one in entries(root, "story"):
+        if one.id in deps and str(one.frontmatter.get("cycle", "") or "") == str(cycle):
+            of_cycle[one.id] = one
+    return [
+        f"admitted over a descoped dependency: {one} was descoped by the "
+        f"person's settled decision, and this story stands by its own gates."
+        for one in deps
+        if one in of_cycle and story_descoped(root, of_cycle[one])
+    ]
 
 
 def _flag_items(root, story: str, head: str) -> list:

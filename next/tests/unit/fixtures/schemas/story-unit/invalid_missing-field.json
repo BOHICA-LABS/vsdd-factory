@@ -32,5 +32,6 @@
   "dirty": false,
   "open_pr": "",
   "rounds_used": 0,
-  "fixes": []
+  "fixes": [],
+  "descope_notes": []
 }

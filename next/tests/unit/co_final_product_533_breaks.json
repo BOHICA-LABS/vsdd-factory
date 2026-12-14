@@ -1,0 +1,48 @@
+[
+  {
+    "id": "c16-b01",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py",
+    "old": "        \"descope_notes\": _descope_lines(root, cycle, meta),",
+    "new": "",
+    "tests": [
+      "tests/unit/test_co_final_product_533_round.py::test_the_dependents_unit_carries_the_line",
+      "tests/unit/test_co_final_product_533_round.py::test_the_rejected_merge_road_answers_ok_and_the_dependent_carries_the_line"
+    ],
+    "runner": "pytest",
+    "why": "the line dropped from ::build: the unit the survey hands the story script no longer says it stands over a descoped dependency"
+  },
+  {
+    "id": "c16-b02",
+    "file": "next/plugins/vsdd-factory/workflows/story.js",
+    "old": "    ...(Array.isArray(u.descope_notes) ? u.descope_notes : []),",
+    "new": "",
+    "tests": [
+      "tests/workflows/story.test.mjs"
+    ],
+    "runner": "node",
+    "why": "the hand-over dropped: the unit's lines never reach the builder's and reviewer's task, and the descope case of story.test.mjs reads nothing"
+  },
+  {
+    "id": "c16-b04",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py",
+    "old": "        if one in of_cycle and story_descoped(root, of_cycle[one])",
+    "new": "        if one in of_cycle",
+    "tests": [
+      "tests/unit/test_co_final_product_533_round.py::test_a_delivered_dependency_lays_no_line",
+      "tests/unit/test_co_final_product_533_round.py::test_an_open_dependency_lays_no_line_before_the_mark"
+    ],
+    "runner": "pytest",
+    "why": "the line laid for a dependency that is delivered or open: the mark's own reader is asked no more, so a line stands where the person settled nothing"
+  },
+  {
+    "id": "c16-b05",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py",
+    "old": "        if one.id in deps and str(one.frontmatter.get(\"cycle\", \"\") or \"\") == str(cycle):",
+    "new": "        if one.id in deps:",
+    "tests": [
+      "tests/unit/test_co_final_product_533_round.py::test_an_outside_cycle_descoped_dependency_lays_no_line"
+    ],
+    "runner": "pytest",
+    "why": "the cycle guard dropped: a dependency descoped in another cycle lays the line, though the unit's cycle is the one the packet speaks of"
+  }
+]

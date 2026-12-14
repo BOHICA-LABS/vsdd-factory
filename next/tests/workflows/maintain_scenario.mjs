@@ -99,7 +99,8 @@ export const unit = (id, extra = {}) => ({
   tests_method: 'regression-test', impl_agent: 'implementer', impl_method: 'fix-findings',
   red_gate: true, repo: '', security: false, ui: false, demo_required: false, waived: [],
   guidance: '', deferred: [], diff_patch: '', test_output: '', review_rules: '', dirty: false,
-  open_pr: '', rounds_used: 0, blocked: {}, fixes: [], review_items: [], ...extra,
+  open_pr: '', rounds_used: 0, blocked: {}, fixes: [], review_items: [], descope_notes: [],
+  ...extra,
 })
 
 // A new-fix answer: the fix stories the sweep's fixable findings draft.

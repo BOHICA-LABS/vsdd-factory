@@ -45,5 +45,6 @@
   "review_items": [
     "flag-off:checkout_v2",
     "not-a-flag"
-  ]
+  ],
+  "descope_notes": []
 }

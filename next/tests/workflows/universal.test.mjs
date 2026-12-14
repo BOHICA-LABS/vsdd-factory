@@ -114,7 +114,7 @@ const storyUnit = (id, extra = {}) => ({
   impl_method: 'tdd', red_gate: true, repo: '', security: false, ui: false,
   demo_required: false, waived: [], guidance: '', deferred: [], diff_patch: '', test_output: '',
   review_rules: '', dirty: false, open_pr: '', rounds_used: 0, blocked: {}, fixes: [],
-  review_items: [], ...extra,
+  review_items: [], descope_notes: [], ...extra,
 })
 
 // An agent stub that answers every step from the prompt's own identity line

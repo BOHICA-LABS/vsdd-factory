@@ -1062,6 +1062,14 @@ const S_STORY_UNIT = {
     "guidance": {
       "type": "string"
     },
+    "descope_notes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "description": "The one-line notices the unit carries for dependencies of its cycle a person descoped; empty where the story stands on no descoped dependency."
+    },
     "deferred": {
       "type": "array",
       "items": {
@@ -1145,6 +1153,7 @@ const S_STORY_UNIT = {
     "demo_required",
     "waived",
     "guidance",
+    "descope_notes",
     "deferred",
     "diff_patch",
     "test_output",
@@ -2475,6 +2484,14 @@ const S_SURVEY = {
           "guidance": {
             "type": "string"
           },
+          "descope_notes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "description": "The one-line notices the unit carries for dependencies of its cycle a person descoped; empty where the story stands on no descoped dependency."
+          },
           "deferred": {
             "type": "array",
             "items": {
@@ -2558,6 +2575,7 @@ const S_SURVEY = {
           "demo_required",
           "waived",
           "guidance",
+          "descope_notes",
           "deferred",
           "diff_patch",
           "test_output",
@@ -3339,6 +3357,14 @@ const S_WAVE_GATE = {
           "guidance": {
             "type": "string"
           },
+          "descope_notes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "description": "The one-line notices the unit carries for dependencies of its cycle a person descoped; empty where the story stands on no descoped dependency."
+          },
           "deferred": {
             "type": "array",
             "items": {
@@ -3422,6 +3448,7 @@ const S_WAVE_GATE = {
           "demo_required",
           "waived",
           "guidance",
+          "descope_notes",
           "deferred",
           "diff_patch",
           "test_output",
@@ -3594,6 +3621,14 @@ const S_WAVE_GATE = {
           "guidance": {
             "type": "string"
           },
+          "descope_notes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "description": "The one-line notices the unit carries for dependencies of its cycle a person descoped; empty where the story stands on no descoped dependency."
+          },
           "deferred": {
             "type": "array",
             "items": {
@@ -3677,6 +3712,7 @@ const S_WAVE_GATE = {
           "demo_required",
           "waived",
           "guidance",
+          "descope_notes",
           "deferred",
           "diff_patch",
           "test_output",
@@ -4790,7 +4826,8 @@ try { // everything after a run id is known is inside try, so the checkpoint alw
   // The dictated commands below take the prelude's shellWord (WR-story-rest-1): a word of the safe
   // set as it is, any other single-quoted, so the run directory survives the clerk's shell as one word.
   // Where every builder and reviewer works: the story, its worktree, file and contracts (an empty
-  // bc_paths member derives to no project file and is skipped), the conventions, the person's word.
+  // bc_paths member derives to no project file and is skipped), the conventions, the unit's descope
+  // lines, the person's word.
   const contracts = (u.bcs || []).map((bc, i) => ((u.bc_paths || [])[i] ? `${bc} at ${u.bc_paths[i]}` : '')).filter(Boolean)
   const where = [
     `Story ${sid}.`,
@@ -4798,6 +4835,7 @@ try { // everything after a run id is known is inside try, so the checkpoint alw
     `Story file: ${u.story_path}.`,
     `Contracts: ${contracts.length ? contracts.join(', ') : 'none'}.`,
     `Conventions: ${u.conventions || 'none'}.`,
+    ...(Array.isArray(u.descope_notes) ? u.descope_notes : []),
     u.guidance ? `Direction from the person: ${u.guidance}.` : '',
   ].filter(Boolean).join(' ')
   // F-ITEMS: the flag items the unit names, renewed by every passing green entry. A flag item is

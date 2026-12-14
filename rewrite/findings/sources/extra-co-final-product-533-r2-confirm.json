@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-533-r2-C1-1",
+    "origin": "co-final-product-533-r2, confirmation",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/co-final-product-533-r2.json (entry co-final-product-533-C1-1, what_was_done, the reason part (2) is left for a builder)",
+    "problem": "Caused by this pass's record. The reason it gives for leaving part (2) of co-final-product-290-C1-6 to a builder names the five frames the child_stories row serves as '(discover, feature, multi, story, verify in their end())'. The code says otherwise. next/plugins/vsdd-factory/py/vsdd/state/surveys/row_units.py::_SERVES is (\"story\", \"wave\", \"maintain\", \"feature\", \"verify\"), and child_stories returns at once for any other frame. discover and multi are not served, and wave and maintain are missing from the list. The same sentence then names 'wave, maintain and verify' for their end(), so the record contradicts itself. The claim the sentence carries still holds for the right five frames: a grep of '.notes' in story.js, wave.js, maintain.js, feature.js and verify.js finds only feature.js reading the survey's config.notes and no script reading a close's notes. No product file and no test is wrong. A builder who takes up the left-over would be sent to the wrong scripts' end() bodies.",
+    "proposed_resolution": "No product change and no earlier record edited. The report-taker's levelling record for this pass (ruling H4), or the orchestrating session's left-for-builder entry for part (2) (ruling W4), names the five frames as row_units._SERVES gives them: story, wave, maintain, feature (on a fast route) and verify. Check by reading: the frame list in that record equals _SERVES, word for word.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

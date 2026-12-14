@@ -394,6 +394,35 @@ test('the where text reaches every non-clerk step', async () => {
   }
 })
 
+test('the descope line reaches every non-clerk step', async () => {
+  // co-final-product-290-C1-6: the unit's lines for dependencies the person descoped ride in
+  // where, behind the conventions and before the person's direction.
+  const line = "admitted over a descoped dependency: S-9.01 was descoped by the person's " +
+    'settled decision, and this story stands by its own gates.'
+  const run = await runStory({ unit: unit({ descope_notes: [line], guidance: 'Mind the edges.' }) })
+  assert.equal(run.error, null, String(run.error && run.error.message))
+  assert.ok(run.calls.length > 0, 'the run made no calls')
+  for (const call of run.calls) {
+    if (call.agentType === 'vsdd-factory:clerk') continue
+    const prompt = String(call.prompt)
+    assert.ok(prompt.includes(line), `${call.label}: the descope line lost`)
+    const atConventions = prompt.indexOf('Conventions:')
+    const atLine = prompt.indexOf('admitted over a descoped dependency')
+    const atDirection = prompt.indexOf('Direction from the person:')
+    assert.ok(atLine > atConventions, `${call.label}: the descope line stood before the conventions`)
+    assert.ok(atDirection < 0 || atLine < atDirection, `${call.label}: the descope line stood after the person's direction`)
+  }
+})
+
+test('a unit without the descope line adds nothing to the tasks', async () => {
+  const run = await runStory({ unit: unit() })
+  assert.equal(run.error, null, String(run.error && run.error.message))
+  for (const call of run.calls) {
+    assert.ok(!String(call.prompt).includes('admitted over a descoped dependency'),
+      `${call.label}: the task carries a descope line the unit does not hold`)
+  }
+})
+
 test('paths reach the steps', async () => {
   // The loop-1 identity carries loop and pass; the repair loop's own names carry l2.
   const run = await story('conflictRepaired')

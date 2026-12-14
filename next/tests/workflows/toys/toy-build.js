@@ -1058,6 +1058,14 @@ const S_STORY_UNIT = {
     "guidance": {
       "type": "string"
     },
+    "descope_notes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "description": "The one-line notices the unit carries for dependencies of its cycle a person descoped; empty where the story stands on no descoped dependency."
+    },
     "deferred": {
       "type": "array",
       "items": {
@@ -1141,6 +1149,7 @@ const S_STORY_UNIT = {
     "demo_required",
     "waived",
     "guidance",
+    "descope_notes",
     "deferred",
     "diff_patch",
     "test_output",
@@ -2471,6 +2480,14 @@ const S_SURVEY = {
           "guidance": {
             "type": "string"
           },
+          "descope_notes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "description": "The one-line notices the unit carries for dependencies of its cycle a person descoped; empty where the story stands on no descoped dependency."
+          },
           "deferred": {
             "type": "array",
             "items": {
@@ -2554,6 +2571,7 @@ const S_SURVEY = {
           "demo_required",
           "waived",
           "guidance",
+          "descope_notes",
           "deferred",
           "diff_patch",
           "test_output",
@@ -3335,6 +3353,14 @@ const S_WAVE_GATE = {
           "guidance": {
             "type": "string"
           },
+          "descope_notes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "description": "The one-line notices the unit carries for dependencies of its cycle a person descoped; empty where the story stands on no descoped dependency."
+          },
           "deferred": {
             "type": "array",
             "items": {
@@ -3418,6 +3444,7 @@ const S_WAVE_GATE = {
           "demo_required",
           "waived",
           "guidance",
+          "descope_notes",
           "deferred",
           "diff_patch",
           "test_output",
@@ -3590,6 +3617,14 @@ const S_WAVE_GATE = {
           "guidance": {
             "type": "string"
           },
+          "descope_notes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "description": "The one-line notices the unit carries for dependencies of its cycle a person descoped; empty where the story stands on no descoped dependency."
+          },
           "deferred": {
             "type": "array",
             "items": {
@@ -3673,6 +3708,7 @@ const S_WAVE_GATE = {
           "demo_required",
           "waived",
           "guidance",
+          "descope_notes",
           "deferred",
           "diff_patch",
           "test_output",

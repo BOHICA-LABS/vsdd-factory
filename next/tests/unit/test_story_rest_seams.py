@@ -102,6 +102,7 @@ def _unit(root, story: str) -> dict:
         "waived": [], "guidance": "", "deferred": [], "diff_patch": "", "test_output": "",
         "review_rules": "", "dirty": False, "open_pr": "", "rounds_used": 0, "blocked": {},
         "fixes": [], "review_items": [],
+        "descope_notes": [],
     }
 
 

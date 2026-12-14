@@ -44,6 +44,11 @@
     "demo_required": {"type": "boolean"},
     "waived": {"type": "array", "items": {"type": "string"}},
     "guidance": {"type": "string"},
+    "descope_notes": {
+      "type": "array",
+      "items": {"type": "string", "maxLength": 200},
+      "description": "The one-line notices the unit carries for dependencies of its cycle a person descoped; empty where the story stands on no descoped dependency."
+    },
     "deferred": {"type": "array", "items": {"type": "object"}},
     "diff_patch": {"type": "string", "description": "Path of the latest diff patch; empty before the first green gate."},
     "test_output": {"type": "string"},
@@ -93,6 +98,7 @@
     "demo_required",
     "waived",
     "guidance",
+    "descope_notes",
     "deferred",
     "diff_patch",
     "test_output",
