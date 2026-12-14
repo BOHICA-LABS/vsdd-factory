@@ -1,0 +1,104 @@
+[
+ {
+  "id": "ORCH-2623",
+  "outcome": "fixed",
+  "what_was_done": "At a hub, the feature route's page says what ends a member's ci lack (its own CI chore of the standing epic delivered, carrying repo: with its name), and the delivery key's page says which line reaches a member (its entry's own delivery table; the hub's line only where the entry carries none, as vsdd repos split writes an entry); each to the rider's letter, the readiness quote keeping every byte. on the levelled mark 8f847671b705d1a73bd1f09d6cef30c7e3195f63 (spec call co-final-spec-52, two passes and the levelling mark; the call's record rewrite/findings/outcomes/co-final-spec-52-levelling.json, the latest of each id it names, carries the whole account). THE WHOLE SUITE OF THE JOINED TREE f21b208d0920f20e0bf67d45535933ffe35b34be (co-final-spec-52-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 36120, 'skipped': 58, 'xfailed': 14} failed 0.",
+  "where": "rewrite/spec/commands/feature-route.md (lines 99 to 101); rewrite/spec/config/delivery.md (lines 17 to 20)"
+ },
+ {
+  "id": "ORCH-2624",
+  "outcome": "fixed",
+  "what_was_done": "The delivery key's page names the limit of 1.0 at a hub: once any member's CI chore is delivered, every member's delivery waits for its checks, and a member with no pipeline is refused ci_no_check at the end of ci_wait_minutes until its own pipeline runs; the deliver command's page points to it. on the levelled mark 8f847671b705d1a73bd1f09d6cef30c7e3195f63 (spec call co-final-spec-52, two passes and the levelling mark; the call's record rewrite/findings/outcomes/co-final-spec-52-levelling.json, the latest of each id it names, carries the whole account). THE WHOLE SUITE OF THE JOINED TREE f21b208d0920f20e0bf67d45535933ffe35b34be (co-final-spec-52-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 36120, 'skipped': 58, 'xfailed': 14} failed 0.",
+  "where": "rewrite/spec/config/delivery.md (lines 22 to 24); rewrite/spec/commands/story-deliver.md (lines 59 to 60)"
+ },
+ {
+  "id": "ORCH-2636",
+  "outcome": "fixed",
+  "what_was_done": "The story workflow's page says what the review behind a conflict's repair is told (the files only the merged-in branch changed and the commits merged in; that work is not under review and no fixer changes it), with the limit for the lines inside a shared file. on the levelled mark 8f847671b705d1a73bd1f09d6cef30c7e3195f63 (spec call co-final-spec-52, two passes and the levelling mark; the call's record rewrite/findings/outcomes/co-final-spec-52-levelling.json, the latest of each id it names, carries the whole account). THE WHOLE SUITE OF THE JOINED TREE f21b208d0920f20e0bf67d45535933ffe35b34be (co-final-spec-52-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 36120, 'skipped': 58, 'xfailed': 14} failed 0.",
+  "where": "rewrite/spec/workflows/story.md (lines 177 to 183)"
+ },
+ {
+  "id": "ORCH-2637",
+  "outcome": "fixed",
+  "what_was_done": "The deliver command's page says what the conflict answer's detail names: the files only the merged-in branch changed, which need no resolving, and the commits merged in. on the levelled mark 8f847671b705d1a73bd1f09d6cef30c7e3195f63 (spec call co-final-spec-52, two passes and the levelling mark; the call's record rewrite/findings/outcomes/co-final-spec-52-levelling.json, the latest of each id it names, carries the whole account). THE WHOLE SUITE OF THE JOINED TREE f21b208d0920f20e0bf67d45535933ffe35b34be (co-final-spec-52-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 36120, 'skipped': 58, 'xfailed': 14} failed 0.",
+  "where": "rewrite/spec/commands/story-deliver.md (lines 32 to 33)"
+ },
+ {
+  "id": "ORCH-2655",
+  "outcome": "fixed",
+  "what_was_done": "The project configuration's page says the CI chore is asked only while no CI chore of the repository is delivered (at a hub, the member's own). on the levelled mark 8f847671b705d1a73bd1f09d6cef30c7e3195f63 (spec call co-final-spec-52, two passes and the levelling mark; the call's record rewrite/findings/outcomes/co-final-spec-52-levelling.json, the latest of each id it names, carries the whole account). THE WHOLE SUITE OF THE JOINED TREE f21b208d0920f20e0bf67d45535933ffe35b34be (co-final-spec-52-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 36120, 'skipped': 58, 'xfailed': 14} failed 0.",
+  "where": "rewrite/spec/topics/project-configuration.md (lines 61 to 64)"
+ },
+ {
+  "id": "ORCH-2669",
+  "outcome": "fixed",
+  "what_was_done": "Item 18 of the hooks' risks page names, as a limit and not a promise, what the directory clause of the write wall does not ask (a directory named by a name the command itself gave a value; one in a part of the command whose place the reader cannot read), with one example in words. on the levelled mark 8f847671b705d1a73bd1f09d6cef30c7e3195f63 (spec call co-final-spec-52, two passes and the levelling mark; the call's record rewrite/findings/outcomes/co-final-spec-52-levelling.json, the latest of each id it names, carries the whole account). THE WHOLE SUITE OF THE JOINED TREE f21b208d0920f20e0bf67d45535933ffe35b34be (co-final-spec-52-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 36120, 'skipped': 58, 'xfailed': 14} failed 0.",
+  "where": "rewrite/spec/topics/risks-hooks.md (item 18, lines 99 to 126); rewrite/spec/topics/information-walls.md (lines 198 to 199)"
+ },
+ {
+  "id": "ORCH-2670",
+  "outcome": "fixed",
+  "what_was_done": "Item 18 of the hooks' risks page says, in one item written once from three riders, what the directory rule of the write wall refuses for a walled agent (a standing directory of the project taken whole is judged by its files), its gate to the project, its bound of 256 files with the three ways out, its answer at the hook runner's deadline, and what it does not ask; the write rule's page names the item and its line on shell writes is made true; the walls' page points to the item. on the levelled mark 8f847671b705d1a73bd1f09d6cef30c7e3195f63 (spec call co-final-spec-52, two passes and the levelling mark; the call's record rewrite/findings/outcomes/co-final-spec-52-levelling.json, the latest of each id it names, carries the whole account). THE WHOLE SUITE OF THE JOINED TREE f21b208d0920f20e0bf67d45535933ffe35b34be (co-final-spec-52-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 36120, 'skipped': 58, 'xfailed': 14} failed 0.",
+  "where": "rewrite/spec/topics/risks-hooks.md (lines 99 to 126); rewrite/spec/rules/write-scopes.md (lines 73 to 74, 124 to 126, 207); rewrite/spec/topics/information-walls.md (lines 198 to 199)"
+ },
+ {
+  "id": "ORCH-2675",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT FIXED: the status page names the limit in one sentence (a hub member whose entry carries a paths table with no tests glob is told nothing, and the hub root's [paths].tests line does not reach it; what reaches it is its own entry's table); the cure (a status row, a precondition and a remedy that reach the member) is a later product round's. on the levelled mark 8f847671b705d1a73bd1f09d6cef30c7e3195f63 (spec call co-final-spec-52, two passes and the levelling mark; the call's record rewrite/findings/outcomes/co-final-spec-52-levelling.json, the latest of each id it names, carries the whole account). Left for the later product round that builds ORCH-2675's cure at a hub (package S3; its form: U/.orch/co-final-product-508-join/r2/for-leftovers/, ROUND: product): no round is cut for it. THE WHOLE SUITE OF THE JOINED TREE f21b208d0920f20e0bf67d45535933ffe35b34be (co-final-spec-52-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 36120, 'skipped': 58, 'xfailed': 14} failed 0.",
+  "where": "rewrite/spec/commands/status.md (lines 108 to 114); the cure: a later product round (S3)"
+ },
+ {
+  "id": "ORCH-2705",
+  "outcome": "fixed",
+  "what_was_done": "The walls' page, at its cap, is split: its bullet on relative writes moves word for word to a page of its own (rewrite/spec/topics/relative-write-clause.md, with its registry file), one sentence naming it in its place; the walls' page then says at which directories a relative read behind a move spelled with a glob or a brace is judged, and that it is refused where they cannot all be read. on the levelled mark 8f847671b705d1a73bd1f09d6cef30c7e3195f63 (spec call co-final-spec-52, two passes and the levelling mark; the call's record rewrite/findings/outcomes/co-final-spec-52-levelling.json, the latest of each id it names, carries the whole account). THE WHOLE SUITE OF THE JOINED TREE f21b208d0920f20e0bf67d45535933ffe35b34be (co-final-spec-52-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 36120, 'skipped': 58, 'xfailed': 14} failed 0.",
+  "where": "rewrite/spec/topics/information-walls.md (lines 117 to 121, 195 to 199); rewrite/spec/topics/relative-write-clause.md (new); rewrite/spec/registry.d/relative-write-clause.toml (new); rewrite/spec/topics/risks-hooks.md (item 16, line 85); rewrite/spec/source-index.json: four rows owed at the landing"
+ },
+ {
+  "id": "ORCH-2706",
+  "outcome": "fixed",
+  "what_was_done": "The preconditions table says, in its three places, that a chore and a wave of chores are refused by the tests row only where a record of the store cannot be read; the docstring half in state/preconditions.py (lines 905 and 906) is the next product round's that writes that file. on the levelled mark 8f847671b705d1a73bd1f09d6cef30c7e3195f63 (spec call co-final-spec-52, two passes and the levelling mark; the call's record rewrite/findings/outcomes/co-final-spec-52-levelling.json, the latest of each id it names, carries the whole account). THE WHOLE SUITE OF THE JOINED TREE f21b208d0920f20e0bf67d45535933ffe35b34be (co-final-spec-52-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 36120, 'skipped': 58, 'xfailed': 14} failed 0.",
+  "where": "rewrite/spec/tables/preconditions.toml (lines 26, 31, 82 to 83); the docstring: the next product round that writes state/preconditions.py"
+ },
+ {
+  "id": "ORCH-2708",
+  "outcome": "fixed",
+  "what_was_done": "Item 18 names, as a limit, a word whose parent components stand behind a link (read where its letters lead, not where the disk leads), with its landed example in words and the destructive rule's row that refuses it today, and a directory typed inside the project that resolves outside it. on the levelled mark 8f847671b705d1a73bd1f09d6cef30c7e3195f63 (spec call co-final-spec-52, two passes and the levelling mark; the call's record rewrite/findings/outcomes/co-final-spec-52-levelling.json, the latest of each id it names, carries the whole account). THE WHOLE SUITE OF THE JOINED TREE f21b208d0920f20e0bf67d45535933ffe35b34be (co-final-spec-52-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 36120, 'skipped': 58, 'xfailed': 14} failed 0.",
+  "where": "rewrite/spec/topics/risks-hooks.md (item 18, lines 99 to 126); rewrite/spec/topics/information-walls.md (lines 198 to 199)"
+ },
+ {
+  "id": "ORCH-2716",
+  "outcome": "fixed",
+  "what_was_done": "Whitespace alone on three pages (auto-allow, spike close, red gate): no word, no byte count changed; the anchored row of the red gate's page stands once. on the levelled mark 8f847671b705d1a73bd1f09d6cef30c7e3195f63 (spec call co-final-spec-52, two passes and the levelling mark; the call's record rewrite/findings/outcomes/co-final-spec-52-levelling.json, the latest of each id it names, carries the whole account). THE WHOLE SUITE OF THE JOINED TREE f21b208d0920f20e0bf67d45535933ffe35b34be (co-final-spec-52-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 36120, 'skipped': 58, 'xfailed': 14} failed 0.",
+  "where": "rewrite/spec/rules/auto-allow.md; rewrite/spec/commands/spike-close.md; rewrite/spec/commands/gate-red.md (bytes, lines and words kept)"
+ },
+ {
+  "id": "co-final-spec-52-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The pointer bullet the first pass laid twice on the walls' page stands once (the second pass). on the levelled mark 8f847671b705d1a73bd1f09d6cef30c7e3195f63 (spec call co-final-spec-52, two passes and the levelling mark; the call's record rewrite/findings/outcomes/co-final-spec-52-levelling.json, the latest of each id it names, carries the whole account). THE WHOLE SUITE OF THE JOINED TREE f21b208d0920f20e0bf67d45535933ffe35b34be (co-final-spec-52-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 36120, 'skipped': 58, 'xfailed': 14} failed 0.",
+  "where": "rewrite/spec/topics/information-walls.md (lines 198 to 199)"
+ },
+ {
+  "id": "co-final-spec-52-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Two laid sentences wrapped again as their pages wrap, words and bytes kept (the second pass). on the levelled mark 8f847671b705d1a73bd1f09d6cef30c7e3195f63 (spec call co-final-spec-52, two passes and the levelling mark; the call's record rewrite/findings/outcomes/co-final-spec-52-levelling.json, the latest of each id it names, carries the whole account). THE WHOLE SUITE OF THE JOINED TREE f21b208d0920f20e0bf67d45535933ffe35b34be (co-final-spec-52-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 36120, 'skipped': 58, 'xfailed': 14} failed 0.",
+  "where": "rewrite/spec/commands/story-deliver.md (lines 31 to 35); rewrite/spec/topics/project-configuration.md (lines 61 to 64)"
+ },
+ {
+  "id": "co-final-spec-52-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "The second pass's note that called two right cites of state/preconditions.py lines 905 and 906 wrong is replaced in the levelling record: those cites are right. on the levelled mark 8f847671b705d1a73bd1f09d6cef30c7e3195f63 (spec call co-final-spec-52, two passes and the levelling mark; the call's record rewrite/findings/outcomes/co-final-spec-52-levelling.json, the latest of each id it names, carries the whole account). THE WHOLE SUITE OF THE JOINED TREE f21b208d0920f20e0bf67d45535933ffe35b34be (co-final-spec-52-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 36120, 'skipped': 58, 'xfailed': 14} failed 0.",
+  "where": "this record (the entry ORCH-2675); next/plugins/vsdd-factory/py/vsdd/state/preconditions.py lines 896 to 906, read and not changed"
+ },
+ {
+  "id": "co-final-spec-52-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not this call's (a product docstring): the hub sentence of state/preconditions.py::_tests_class_applies, lines 899 to 904, says the hub root's `vsdd config set paths.tests` reaches no member, which holds only for a member whose entry carries a paths table of its own; the narrowing at lines 902 to 904 goes to the later product round that writes that file with ORCH-2675's cure and ORCH-2706's docstring half (package S3; no answer moves). The first confirmer's entry, in its sources file alone; it reached no fixer, by the notes' line (4); read on the levelled mark 8f847671b705d1a73bd1f09d6cef30c7e3195f63 (spec call co-final-spec-52, two passes and the levelling mark; the call's record rewrite/findings/outcomes/co-final-spec-52-levelling.json, the latest of each id it names, carries the whole account). THE WHOLE SUITE OF THE JOINED TREE f21b208d0920f20e0bf67d45535933ffe35b34be (co-final-spec-52-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 36120, 'skipped': 58, 'xfailed': 14} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py lines 899 to 904 (read, not changed); the later product round of ORCH-2675's cure"
+ },
+ {
+  "id": "co-final-spec-52-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT LAID BY THE CALL, on the orchestrating session's word: the status page's clause before the limit's anchor (`At a hub the row is silent — a member's class is its `[[repo]]` entry's own `paths` table`) is the base's and says too much for a member whose entry carries no paths table, so the page says both beside the limit's sentence; the notes' line (4) kept the page to that sentence. Under the number the orchestrating session gives it (the second entry of U/.orch/co-final-spec-52-join/waits-for-number-the-findings-of-the-report.json) with a rider form for the product round of ORCH-2675's cure (U/.orch/co-final-spec-52-join/for-leftovers/, ROUND: product) on the levelled mark 8f847671b705d1a73bd1f09d6cef30c7e3195f63 (spec call co-final-spec-52, two passes and the levelling mark; the call's record rewrite/findings/outcomes/co-final-spec-52-levelling.json, the latest of each id it names, carries the whole account). THE WHOLE SUITE OF THE JOINED TREE f21b208d0920f20e0bf67d45535933ffe35b34be (co-final-spec-52-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 36120, 'skipped': 58, 'xfailed': 14} failed 0.",
+  "where": "rewrite/spec/commands/status.md lines 107 to 108 (unchanged by the call); the later product round of ORCH-2675's cure (package S3)"
+ }
+]
