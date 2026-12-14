@@ -72,8 +72,8 @@
     {
         "id": "cfp506-dot-expansion-dropped",
         "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
-        "old": "        if part.startswith(\"*\"):\n            dotted = \"/\".join(parts[:index] + [\".\" + part] + parts[index + 1:])\n            if dotted not in variants:\n                variants.append(dotted)\n",
-        "new": "        if part.startswith(\"*\"):\n            pass\n",
+        "old": "    for dotted in _dotted_spellings(single):\n        if len(variants) >= _BRACE_CAP:\n            break\n        variants.append(dotted)\n",
+        "new": "    pass\n",
         "tests": [
             "tests/unit/test_co_final_product_506_round.py::test_the_hidden_directory_a_brace_group_names_is_among_the_hits"
         ],

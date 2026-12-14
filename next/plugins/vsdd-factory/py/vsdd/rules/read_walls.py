@@ -22,6 +22,7 @@ import fcntl
 import functools
 import fnmatch
 import glob as _glob
+import itertools
 import os
 import re
 import unicodedata
@@ -1658,25 +1659,106 @@ def _widened_patterns(word):
 
 
 def _widened_variants(word):
-    """ORCH-864 (W4): the spellings a move's word takes for the widened
-    candidate placements — :func:`_widened_patterns`'s reading and, where the
-    star that a brace group is read as begins a path part, the same reading
-    with that part's star spelled again under a dot: the :mod:`glob` module
-    reads a star at a part's start over the visible names alone, so a hidden
-    directory the group names would never be among the hits. Nothing else of
-    the expansion moves; empty when the word adds no widened reading. Held by
-    tests/unit/test_co_final_product_506_round.py."""
+    """ORCH-864 (W4) and the round of ORCH-2662: the spellings a move's word
+    takes for the widened candidate placements — :func:`_widened_patterns`'s
+    reading first and, where stars begin path parts, that reading with the
+    dot laid before every set of those parts: the sets of one part in the
+    parts' order, then the larger sets (the round's (Q1)). The :mod:`glob`
+    module reads a star at a part's start over the visible names alone, so a
+    hidden directory a part names is among the hits only where that part is
+    spelled under its dot. The base's own spellings stand at the head for a
+    word of any number of parts, and the cap ``_BRACE_CAP`` bounds only the
+    larger sets the cure adds; nothing
+    else of the expansion moves; empty when the word adds no widened reading.
+    Held by tests/unit/test_co_final_product_506_round.py and
+    tests/unit/test_co_final_product_528_round.py."""
     single = _widened_patterns(word)
     if single is None:
         return ()
     variants = [single]
-    parts = single.split("/")
-    for index, part in enumerate(parts):
-        if part.startswith("*"):
-            dotted = "/".join(parts[:index] + ["." + part] + parts[index + 1:])
-            if dotted not in variants:
-                variants.append(dotted)
+    for dotted in _dotted_spellings(single):
+        if len(variants) >= _BRACE_CAP:
+            break
+        variants.append(dotted)
+    if len(variants) >= _BRACE_CAP:
+        variants.extend(
+            dotted
+            for pieces in [single.split("/")]
+            for index, part in enumerate(pieces)
+            if part.startswith("*")
+            for dotted in ["/".join(pieces[:index] + ["." + part]
+                                     + pieces[index + 1:])]
+            if dotted not in variants
+        )
     return tuple(variants)
+
+
+def _dotted_spellings(single):
+    """ORCH-2662 (Q1): the readings of :func:`_widened_patterns`'s spelling
+    with the dot laid before every set of the path parts that begin with a
+    star — the sets of one part first, in the parts' order, then the larger
+    sets. A generator; its callers bound how much of it they read."""
+    parts = single.split("/")
+    starred = [index for index, part in enumerate(parts) if part.startswith("*")]
+    for size in range(1, len(starred) + 1):
+        for chosen in itertools.combinations(starred, size):
+            dotted = list(parts)
+            for index in chosen:
+                dotted[index] = "." + dotted[index]
+            yield "/".join(dotted)
+
+
+def _widened_spellings_cut(word):
+    """ORCH-2662 (Q2): whether the word's spellings number more than
+    ``_BRACE_CAP`` — a word whose sets number more is not spelled short in
+    silence: the walk reads its move as one it could not measure, and the
+    read wall refuses what it cannot judge behind the move."""
+    single = _widened_patterns(word)
+    if single is None:
+        return False
+    count = 1
+    for _ in _dotted_spellings(single):
+        count += 1
+        if count > _BRACE_CAP:
+            return True
+    return False
+
+
+def _cd_move_word(args):
+    """ORCH-2707: the word a ``cd`` is moved by, for the widened walk alone —
+    the shell reader's own rule read again, as :mod:`vsdd.hooks.shell` reads
+    it twice (``_cd_target`` and ``_moves_are_literal``): a word that begins
+    with a dash and is longer than one character is an option, the two dashes
+    end the options, the next word is the word, and no word left is no
+    word."""
+    end_of_options = False
+    for word in args:
+        if not end_of_options and word == "--":
+            end_of_options = True
+            continue
+        if not end_of_options and word.startswith("-") and len(word) > 1:
+            continue  # an option; the operand comes later
+        return word
+    return ""
+
+
+def _move_words(segment):
+    """The words the widened walk reads for a move's segment, the union of
+    the pass of ORCH-2707 (co-final-product-528-r2, ruling (P1)): none where
+    the segment is no move; a ``pushd``'s or a ``popd``'s first argument, as
+    the base reads it; a ``cd``'s first argument, as the base reads it, and
+    behind it, where it is another word, the word past the option words by
+    :func:`_cd_move_word` — the widened places are the union of the two
+    readings, the base's first and in the base's order, and where both are
+    one word it is one reading."""
+    if segment.program not in _MOVE_BUILTINS:
+        return ()
+    first = segment.args[0] if segment.args else ""
+    if segment.program == "cd":
+        past = _cd_move_word(segment.args)
+        if past != first:
+            return (first, past)
+    return (first,)
 
 
 def _walked_wide(segments, placed=(), moves=(), whole=True):
@@ -1698,7 +1780,14 @@ def _walked_wide(segments, placed=(), moves=(), whole=True):
     each place, a directory that exists), a word that holds a glob
     character or a brace group expanded as :func:`_widened_variants` spells
     it (the glob module, sorted, at most ``reads._MAX_EXPANDED``) — and
-    every directory so named joins the widened state, which only grows.
+    every directory so named joins the widened state, which only grows. For
+    a ``cd`` the walk reads BOTH words — the first argument, as on the base,
+    and, where it is another word, the word past the option words by the
+    reader's own rule read again (:func:`_cd_move_word`, ORCH-2707), the
+    widened places the union of the two readings, the base's first and in
+    the base's order (:func:`_move_words`); a word
+    whose spellings ``_BRACE_CAP`` would exceed is read as one the walk
+    could not measure, as a move whose hits the cap cut is (ORCH-2662).
     ``wide_whole`` is false where the base's ``whole`` is, and from a move
     whose hits the cap cut or whose expansion raised until the reader places
     a segment again — set and reset where ``cut`` is — as R2 reads it;
@@ -1719,8 +1808,10 @@ def _walked_wide(segments, placed=(), moves=(), whole=True):
             cut = False
             if segment.where not in places:
                 places.append(segment.where)
-        if segment.program in _MOVE_BUILTINS:
-            word = segment.args[0] if segment.args else ""
+        for word in _move_words(segment):
+            if _widened_spellings_cut(word):
+                wide_whole = False
+                cut = True
             grounds: dict[str, None] = {}
             for one in tuple(places) + tuple(wide_places):
                 if one:

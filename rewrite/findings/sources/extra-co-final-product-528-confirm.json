@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-528-C1-2",
+    "origin": "co-final-product-528, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_528_round.py",
+    "problem": "No test holds two parts of the rule that next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py::_cd_move_word reads again from the shell reader. The rider's (Q4) asks the round's test to hold the read wall's reading level with the reader's. (1) 'The two dashes end the options': the confirmer's own break, which drops the `--` branch of ::_cd_move_word so that end_of_options is never set, leaves the round's test green (1 passed through the queue on the mark export). The reason: test_a_cd_s_option_words_leave_the_widened_reading lays `--` only before the kept row's word, which does not begin with a dash, so `--` is skipped as an option word with or without the branch. Behind that break, a cd whose directory word after `--` begins with a dash and holds a glob would take no widened reading (read in the code, played by nobody). (2) The rider's 'a cluster of two of them' is laid as two words ('-L', '-P'), never as one clustered word ('-LP'). The cure reads '-LP' right: in the confirmer's play over E1's parse, the read's widened candidates are <root> and <root>/.factory, equal to the control. But a helper that skipped only the four named words would pass the test. A lone '-' and an argument list of options alone ('no word left is no word') are not held either; both answer as on the base.",
+    "proposed_resolution": "In next/tests/unit/test_co_final_product_528_round.py, beside the option words' test, add a test of read_walls._cd_move_word over argument tuples alone: values only, no segment and no command text, with W the kept row's own move word (move.args[0] of E1's parse). It holds that ('--', '-L', W) gives '-L', ('-LP', W) gives W, ('-L', '-P', W) gives W, ('-',) gives '-' and ('-L',) gives ''. Also add ('-LP',) to the laid words of test_a_cd_s_option_words_leave_the_widened_reading. Break: drop the `--` branch of ::_cd_move_word, which turns the new test red at its first assertion; a row of next/tests/unit/co_final_product_528_breaks.json holds that break.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  }
+]

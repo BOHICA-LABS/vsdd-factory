@@ -1,0 +1,105 @@
+[
+  {
+    "id": "cfp528-dot-sets-beyond-one-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "    variants = [single]\n    for dotted in _dotted_spellings(single):\n        if len(variants) >= _BRACE_CAP:\n            break\n        variants.append(dotted)\n    if len(variants) >= _BRACE_CAP:\n        variants.extend(\n            dotted\n            for pieces in [single.split(\"/\")]\n            for index, part in enumerate(pieces)\n            if part.startswith(\"*\")\n            for dotted in [\"/\".join(pieces[:index] + [\".\" + part]\n                                     + pieces[index + 1:])]\n            if dotted not in variants\n        )\n    return tuple(variants)\n",
+    "new": "    variants = [single]\n    parts = single.split(\"/\")\n    for index, part in enumerate(parts):\n        if part.startswith(\"*\"):\n            dotted = \"/\".join(parts[:index] + [\".\" + part] + parts[index + 1:])\n            if dotted not in variants:\n                variants.append(dotted)\n    return tuple(variants)\n",
+    "tests": [
+      "tests/unit/test_co_final_product_528_round.py::test_the_innermost_hidden_directory_of_two_brace_parts_is_among_the_hits"
+    ],
+    "why": "ORCH-2662: with the spellings' sets of two or more parts dropped from the spelling, the dot is laid before one part at a time again, no spelling of a word of two brace parts carries both dots, and the innermost hidden directory is never among the hits — the pattern function's test is red."
+  },
+  {
+    "id": "cfp528-base-spellings-past-the-cap",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "    if len(variants) >= _BRACE_CAP:\n        variants.extend(\n            dotted\n            for pieces in [single.split(\"/\")]\n            for index, part in enumerate(pieces)\n            if part.startswith(\"*\")\n            for dotted in [\"/\".join(pieces[:index] + [\".\" + part]\n                                     + pieces[index + 1:])]\n            if dotted not in variants\n        )\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_co_final_product_528_round.py::test_the_base_s_spellings_stand_at_the_head_past_the_cap[256-parts]",
+      "tests/unit/test_co_final_product_528_round.py::test_the_base_s_spellings_stand_at_the_head_past_the_cap[257-parts]",
+      "tests/unit/test_co_final_product_528_round.py::test_behind_a_placed_move_the_widened_places_keep_the_base_s_directories[256-parts]",
+      "tests/unit/test_co_final_product_528_round.py::test_behind_a_placed_move_the_widened_places_keep_the_base_s_directories[257-parts]"
+    ],
+    "why": "ORCH-2662 (the narrow third pass, (P1)): with the statement that adds the one-part spellings the loop did not reach taken out, the function is the levelled mark's, the cap cuts the base's own spellings for a word of 256 parts and more, and the two new tests of the words of 256 and 257 parts are red by their assertions."
+  },
+  {
+    "id": "cfp528-spelling-cap-not-cut",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "            if _widened_spellings_cut(word):\n                wide_whole = False\n                cut = True\n",
+    "new": "            if False:\n                wide_whole = False\n                cut = True\n",
+    "tests": [
+      "tests/unit/test_co_final_product_528_round.py::test_the_innermost_hidden_directory_of_two_brace_parts_is_among_the_hits"
+    ],
+    "why": "ORCH-2662 (Q2): with the walk's cut read as no cut, a word whose spellings the cap of 256 would exceed is spelled short in silence instead of read as a move the walk could not measure, and the read behind it is judged instead of refused — the walk's cut, asserted behind the move's own yield, is red."
+  },
+  {
+    "id": "cfp528-cd-word-first-arg",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "        for word in _move_words(segment):\n",
+    "new": "        for word in _move_words(segment)[:1]:\n",
+    "tests": [
+      "tests/unit/test_co_final_product_528_round.py::test_a_cd_s_option_words_leave_the_widened_reading"
+    ],
+    "why": "ORCH-2707: with the walk's word taken as the first argument again, a cd that carries an option word before a word that holds a glob is widened by the option word, which holds no glob, and the read behind it is judged at the seed alone — the option words' test is red."
+  },
+  {
+    "id": "cfp528-two-dashes-not-the-end",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "        if not end_of_options and word == \"--\":\n            end_of_options = True\n            continue\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_co_final_product_528_round.py::test_the_word_past_a_cd_s_option_words_over_argument_tuples"
+    ],
+    "why": "ORCH-2707 (the second pass, (L2)): with the branch of the two dashes dropped, the dashes are read as an option word like any other and do not end the options, so the word behind them that begins with a dash is never taken as the word — the argument tuples' test is red at its assertion."
+  },
+  {
+    "id": "cfp528-first-word-reading-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "    first = segment.args[0] if segment.args else \"\"\n",
+    "new": "    first = \"\"\n",
+    "tests": [
+      "tests/unit/test_co_final_product_528_round.py::test_a_cd_s_first_word_that_begins_with_a_dash_keeps_the_base_s_widened_places"
+    ],
+    "why": "ORCH-2707 (the second pass, (L3), the union): with the reading of a cd's first argument taken out of the words the walk reads, the places the base read from the first argument are no longer expanded or resolved — the dash word's directory behind a later move by glob and the glob-hit of a dash word with a glob character are lost, and the union test is red at its assertions."
+  },
+  {
+    "id": "cfp528-move-words-no-move-read",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "    if segment.program not in _MOVE_BUILTINS:\n        return ()\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_co_final_product_528_round.py::test_a_segment_that_is_no_move_gives_the_widened_walk_no_word"
+    ],
+    "why": "ORCH-2707 (the levelling mark of the second pass, co-final-product-528-r2-C1-1 (1)): with the guard of ::_move_words dropped, a segment that is no move gives its first argument as a move's word and the widened walk reads a read's word as a move's, beyond what the cut named — the no-move test is red at its assertion."
+  },
+  {
+    "id": "cfp528-move-words-one-word-twice",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "        if past != first:\n",
+    "new": "        if True:\n",
+    "tests": [
+      "tests/unit/test_co_final_product_528_round.py::test_a_cd_of_one_word_gives_the_widened_walk_that_word_once"
+    ],
+    "why": "ORCH-2707 (the levelling mark of the second pass, co-final-product-528-r2-C1-1 (2)): with the two readings of a cd never held to be one word, a cd of one word gives that word twice and the walk reads it a second time at its own hits — the one-word test is red at its assertion."
+  },
+  {
+    "id": "cfp528-move-words-pushd-past-options",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "    if segment.program == \"cd\":\n",
+    "new": "    if True:\n",
+    "tests": [
+      "tests/unit/test_co_final_product_528_round.py::test_a_pushd_gives_the_widened_walk_its_first_argument_alone"
+    ],
+    "why": "ORCH-2707 (the levelling mark of the second pass, co-final-product-528-r2-C1-1 (3)): with the cd's second reading taken for every move, a pushd is also read past its option words and no longer keeps the base's word alone — the pushd test is red at its assertion."
+  },
+  {
+    "id": "cfp528-move-words-base-reading-second",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "            return (first, past)\n",
+    "new": "            return (past, first)\n",
+    "tests": [
+      "tests/unit/test_co_final_product_528_round.py::test_the_base_s_reading_comes_first_in_the_widened_places"
+    ],
+    "why": "ORCH-2707 (the levelling mark of the second pass, co-final-product-528-r2-C1-1 (4)): with the two readings given the other way round, the word past the option words is read before the base's first argument and the widened places no longer hold the base's places first and in the base's order — the order test is red at its assertion."
+  }
+]
