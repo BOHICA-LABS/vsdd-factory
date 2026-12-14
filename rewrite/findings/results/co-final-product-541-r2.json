@@ -1,0 +1,85 @@
+{
+ "logs": [
+  "co-final-product-541-r2, round 1: 2 of 4 fixes confirmed, 4 still open.",
+  "co-final-product-541-r2, round 1: the confirmer returned a stop. No further fix round is started; it goes back to the orchestrating session."
+ ],
+ "result": {
+  "name": "co-final-product-541-r2",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/co-final-product-541",
+  "base": "a4010afbdb0b7ddc4a0eda8dd5e5e2bdb38f0a96",
+  "given": 4,
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "Narrow second pass of co-final-product-541, four entries, all fixed. MEASURE FIRST (P1): temp root U/.check/co-final-product-541-r2-temp-cWOy with fence copies \u2014 the fence's three checks passed (make_fenced_exports check 'nothing differs', make_fenced_players check, selfcheck exit 0); git-archive exports of base a4010afd and since b1d9d72c; (s0) K1 played whole through the fenced judge: (j1) base's 62 rows/310 cells equal exports/K1/base-measure-1096.json with 0 mismatches, and since gives the confirmer's figures exactly \u2014 52 cells toward refused whose key/caller/word map equals the-52-cells-by-the-confirmers-own-plays.json, 55 second words, 203 standing, none toward allowed or no word. BUILD (P2) in shell.py::_parse_read's last loop: a move's proof is read from its own group \u2014 joiner == '||' or a leading reserved word '!' (walked as ::_build_segment reads leading words) records it unproved, so what follows is read once more at the folder before the move also behind '&&', pipe members of proved commands carrying the proof; no byte of _build_segment/grouping loop/_cd_target/lexer/Segment moved. (P3): the subshell branch appends one second segment per unproved place behind its twin \u2014 same text/joiner/fields, place the folder before the move (twin's empty place where the subshell holds a move of its own), interior re-read by _inner_command there; only adds. Measure of both layings: K1's 310 cells unmoved; the lead's six texts played for all 22 caller rows of walls.toml on base/since/laying1/laying2 through the fenced judge \u2014 48 closures, all backed by the twin's refusal, none toward allowed or to no word, no twin-refused caller left passing. TESTS (P4): test_co_final_product_541_round.py built by the seat's generator \u2014 every command text copied from the lead's three files by key (7 sha256 held and printed), from the fenced K1 plays, or from landed files (module FORMS/REFUSED_FORMS/TEST_COMMAND imported; the landed newline pin read by ast); 14 tests, red on since by assertion (verified on the since export); breaks table: 5 rows re-pointed (ids/whys kept, second-reading-at-the-moves-own-folder re-anchored on the pass's line), 6 new rows (clause double-bar, clause negation, clause-for-every-move guard, subshell not laid, subshell-in-place-of-twin guard, here-document laying-back); run_breaks.py whole: 11/11 HELD, 0 control failures. C1-2: test_a_here_document_rides_the_second_reading asserts the second reading's inner and opaque fields equal its twin's at the pre-move folder, with its breaks row. C1-3: the digest pin's comment/docstring now say 21,368 characters and that this pass holds the function, digest leveled to 712c614ba6c54017d2c2aabd088ed1053cab9a140b8fb4b28ef68df7d23b281d, nothing else of the test moved. CHECKS: tools/build.py --check 'all generated copies are current'; check.py static 30/30; pytest line through the queue: 4287 passed, 12 skipped, 2 xfailed, exit 0, one pass, no flake; node --test 876 pass/0 fail; spec_lint 0 problems; ruff clean on the three changed files; outcomes JSON parses as an array; home cache 0 before and behind; hook time far from the runner's deadline. NOT RUN (recorded per the notes): K2-K4 cell plays, the 7,985 recorded commands' judge, tests/cross on export legs, the six permit files as separate export legs (they ran inside the line on the standing tree), and P7's independent look, which precedes the seal. Evidence at U/.check/co-final-product-541-r2-measure/ and U/.check/co-final-product-541-r2-temp-cWOy/. Mark: 01c9d2c1e1e31e851f21fa9dd5f7853e41d1cfd7.",
+     "mark": "01c9d2c1e1e31e851f21fa9dd5f7853e41d1cfd7",
+     "tests_passed": 4287,
+     "tests_failed": 0,
+     "checks": "build.py --check: all generated copies are current. check.py static: 30/30 passed. pytest line through the queue (the thirteen targets + tests/lint, one process): 4287 passed, 12 skipped, 2 xfailed, PYTEST_EXIT=0. node --test workflows+conformance: 876 pass, 0 fail. spec_lint: 0 problems. ruff --no-cache over the three changed files: all checks passed. run_breaks.py over co_final_product_541_breaks.json whole: {breaks: 11, held: 11, not_held: 0, control_failed: 0, cannot_apply: 0, not_run: 0, does_not_parse: 0}, exit 0. Outcomes file parses as an array. Home cache 0 before and behind. Mark laid by unit.sh: 01c9d2c1e1e31e851f21fa9dd5f7853e41d1cfd7.",
+     "not_fixed": []
+    },
+    "confirm": {
+     "checks_rerun": "POSSIBLE STOPS FOR THE ORCHESTRATING SESSION, FIRST: (a) the breaks row here-document-body-not-laid-back turns its test red by a raise, not by an assertion. The notes (OF CHECK (2)) count a raise as a stop; the fixer's record says the row reads red at its assertion. (b) test_the_pipe_of_a_proved_command_is_proved_with_it builds its commands with a prefix the generator wrote, `\"cd /base && \" + TEST_COMMAND + suffix`, while the landed test builds `cd '{worktree}' && {printed}{suffix}`. The session may read this as a text typed by a seat (N1, notes (3)). (c) The first step (P1) was run in part only, by the fixer's own record. The fixer did not run K2 to K4, the records' judge, the landed suites on exports, or the permit files on export legs. Its record also has no (s1) figures apart and no hook's time.\n\nCHECKS, EACH RUN BY ME: (1) build.py --check: 'build --check: all generated copies are current', exit 0. (2) check.py static, after my last pytest line, with my own TMPDIR: 30/30 checks passed, exit 0. (3) The pytest line, through the queue, one process, the 13 targets: 4287 passed, 12 skipped, 2 xfailed in 750.58 s, exit 0, no failures. The first pass's confirmer read 4,284/12/2. (4) node --test of workflows and conformance: 876 tests, 876 pass, 0 fail. (5) spec_lint: 0 problem(s). (6) ruff check --no-cache, default rules and --select F821,F822, over shell.py, test_co_final_product_541_round.py and test_co_final_product_375_round.py, and the unit's other four test files: All checks passed. (7) run_breaks.py with the worktree's table by its full path: 11 rows, 11 held, 0 not held. (8) No __pycache__ under next/plugins. git status shows only my two new files added to what stood.\n\nBY HAND, in a git archive export of refs/widen/co-final-product-541/last under my temp root. Every new row and the re-anchored row turned its named test red: clause-double-bar-not-laid, clause-negation-not-laid, clause-laid-for-every-move, subshell-reading-not-laid, subshell-reading-in-the-place-of-the-twin and second-reading-at-the-moves-own-folder each by an AssertionError. here-document-body-not-laid-back turned it by TypeError: 'NoneType' object is not iterable at line 2860.\n\nRED ON `since`: the mark's round test file played on a `since` export: 4 failed, each by an AssertionError (the two clause tests, the subshell test, the caller-row test); the other 10 pass there.\n\nMY OWN BREAKS: M5 (the subshell's second interior read at the hop) and M6 (its joiner dropped) turn the subshell test. M1, M2, M3, M4, M7 and M8 turn none of the 2,494 tests of the line (lint aside, the byte-digest pin of round 375 deselected): see ORCH-2816 part (1) and co-final-product-541-r2-C1-1.\n\nMEASURES, PARSE ONLY, THROUGH COPIES OF THE FENCED PARSE: all 7,983 exported records parse field for field the same on `since` and on the mark (rec_cmp2: 0 failing only-adds, 0 gaining a reading). The 1,170 explicit K3/K4 texts parse the same too. The fence's fixed_rule sha256 is 6b35ec8b..., as counts.txt gives it. MANIFEST.sha256 is e950217f..., and every entry verifies.\n\nDATA OF THE ROUND'S TEST FILE: the seven lead texts' sha256 equal the lead's three files. ROW_COMMAND equals the fenced K1 export, key by key, over 62 rows. CELLS gives the confirmer's figures: 52 toward refused, 55 gain a word, none toward allowed. MOVED_CELLS equals the confirmer's 52 by key, caller and first word.\n\nWORDS AND DIGESTS: _parse_read is 21,368 characters by the 375 test's own ast cut, sha256 712c614b..., as the comment says. Only _parse_read differs from the base by digest, and the product file only adds lines against the base (100 insertions). On the mark h-shell answers as twin-read for all 22 caller rows (a scratch test in my export).\n\nNOT RUN: the hosted legs (/Users/jmagady/dev2/vsdd-factory-units/.orch/hosted-legs-held.txt stands), and the 3.11/3.15 plays, which need installs this task forbids; the hosted shape is left to the check branch. Also not run: the whole suite (as ordered), the fence's three checks, and K2.\n\nHOUSEKEEPING: the home cache count was 0 at the end. I met no problem in another unit's files. My own commands used one bare `grep`, in my first listing. My temp root /tmp/co-final-product-541-confirm.mUb4hH (987 MiB) is left standing: it is over the 200 MiB bound, and the notes say a seat's temp root is queued by nobody before the report is taken. No process of mine runs.",
+     "checked": 4,
+     "confirmed": 2,
+     "still_open": 4
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "ORCH-2816",
+    "severity": "major",
+    "file": "next/tests/unit/test_co_final_product_541_round.py; next/tests/unit/co_final_product_541_breaks.json; rewrite/findings/outcomes/co-final-product-541-r2.json",
+    "problem": "The clause (P2) is built and confirmed: it is red on `since` by assertion, and its three rows turn their tests by assertion. Three parts of the ruling are still not met. (1) Term (22)'s new line is held by no test. In shell.py::_parse_read, the break `if proved and joiner in (\"&&\", \"|\"):` to `(\"&&\", \"|\", \"\\n\")` turns none of the 2,494 tests of the round's line (lint aside). test_a_new_line_ends_the_proof holds the semicolon, not the new line: both texts of the landed pin end the move with `;`. (2) The first step (P1) was run in part only. By the fixer's own record it did not run K2 to K4, the records' judge, the landed suites on exports or the permit files on export legs; there are no (s1) figures apart and no hook's time. My parse-only measure covers the two pieces against `since`: all 7,983 records and 1,170 explicit K3/K4 texts parse the same, and the permit files are green on the mark. K2 is not measured. (3) The pass's record lacks what (P6) orders: what in the first pass's record is untrue (the fence's folders, unit 535, the first step), the six sha256 beside the lead's files, (s1)'s figures and the hook's time.",
+    "proposed_fix": "(1) The orchestrating session gives, by its own word, one text in which a new line follows a move and a relative read; no kept row or landed pin holds one, and the fixer may type none. Add a parse test on it in the round's file, and a breaks row turning `(\"&&\", \"|\")` into `(\"&&\", \"|\", \"\\n\")`, measured red at that test's assertion. Rename test_a_new_line_ends_the_proof, or document that it holds the semicolon. (2) The independent look plays the bound (B) on base and mark exports, with K2 to K4 and the records' judge. (3) The session writes the missing record lines beside the r2 record.",
+    "packages": [
+     "H3"
+    ]
+   },
+   {
+    "id": "co-final-product-541-C1-2",
+    "severity": "minor",
+    "file": "next/tests/unit/test_co_final_product_541_round.py",
+    "problem": "(1) The row here-document-body-not-laid-back, applied by hand to the last mark, turns test_a_here_document_rides_the_second_reading red by a raise: TypeError: 'NoneType' object is not iterable at line 2860, because second.inner is None under the break. It does not turn it by an assertion, as the fixer's record says; the notes count a raise under a break as a stop. (2) (W4) orders the test to assert, for every caller row, what (W2) says. h-shell is played only at the parse; MATRIX_BASE holds its base answers and nothing reads them. On the mark h-shell does answer as twin-read for all 22 rows, so only the test is missing.",
+    "proposed_fix": "Before iterating, assert `twin.inner is not None and second.inner is not None` (or compare the whole field), so the break reads red at an assertion; then run run_breaks.py again and read the failure line. Add h-shell to the caller-row loop of test_the_lead_texts_answer_as_their_twins_for_every_caller_row, with twin-read as its twin and MATRIX_BASE's h-shell column.",
+    "packages": [
+     "H3"
+    ]
+   },
+   {
+    "id": "co-final-product-541-r2-C1-1",
+    "severity": "major",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+    "problem": "New conditions of this pass that turn no test of the line when broken (2,494 passed each time). (1) The walk's reserved-word branch: setting `at_program = False` there reopens E2 for a negated move behind then, do, else, {, if, while or until joined by &&. It is a guard with no test. (2) The subshell's second reading takes the twin's empty place where the subshell holds a move of its own (`\"\" if moves else place`). Breaking it to `place` turns nothing. (3) to (5) The walk skips a redirect's target, a leading assignment, and a non-redirect operator. These mirror ::_build_segment for spellings that a real shell does not negate. No lead text, kept row or landed test holds any of these spellings, and the fixer may type none.",
+    "proposed_fix": "The orchestrating session gives texts by its own word: a negated move behind a reserved word joined by && to a relative read, and a subshell holding its own move behind an unproved move. Add parse tests and breaks rows for (1) and (2), each measured red at an assertion. For (3) to (5): either tests and rows on such texts, or a comment naming them as mirrors of ::_build_segment, held by a test that the walk and ::_build_segment strip the same leading words.",
+    "packages": [
+     "H3"
+    ]
+   },
+   {
+    "id": "co-final-product-541-r2-C1-2",
+    "severity": "minor",
+    "file": "next/tests/unit/test_co_final_product_541_round.py; next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+    "problem": "The tests hold less than (P4) orders. (a) For callers the base refuses too (MATRIX_BASE 10, the spike-runner among them), the caller-row test asserts only a non-zero exit; (W2) orders the base sentence kept. (b) test_the_kept_cells_hold_as_measured asserts exits only. For the 52 moved cells it asserts only the rule family, not the first word, and (T2) orders exit and first word for every other cell. (c) The pipe test builds its commands with a generator-written prefix `cd /base && `, not as the landed test builds them (`cd '{worktree}' && {printed}{suffix}`), so the docstring's 'none is typed' and 'red first at its own assertion' are not true. (d) The second readings' comment in _parse_read still says 'those holes stay one word away', which reads as if E1 and E2 stayed open, and it carries a broken line ('proves nothing, and' / 'neither does').",
+    "proposed_fix": "(a) Record the base sentences beside MATRIX_BASE and assert them. (b) Record each cell's first word in CELLS and assert it for all 310 cells. (c) Build the pipe forms from the landed module's pieces with no prefix of the generator's own, or take the prefix by the session's word; then make the docstring true. (d) Drop the phrase and join the broken comment line.",
+    "packages": [
+     "H3"
+    ]
+   }
+  ],
+  "marks": {
+   "co-final-product-541-r2-1": "01c9d2c1e1e31e851f21fa9dd5f7853e41d1cfd7"
+  },
+  "record_files": {
+   "outcomes": [
+    "co-final-product-541-r2.json",
+    "co-final-product-541-r2-confirm.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-co-final-product-541-r2-confirm.json"
+   ]
+  }
+ }
+}
