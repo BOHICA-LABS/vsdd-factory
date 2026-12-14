@@ -329,8 +329,8 @@
   {
     "id": "co-final-product-292-C1-1-pairing-consumed-away",
     "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
-    "old": "        cut, pending = shell._cut_heredocs(text)\n        _HELD_PENDING.extend(pending)\n        here_strings = _here_string_words(cut)\n        for segment in shell.walk(command.segments):\n            for position, redirect in enumerate(segment.redirects):\n                if redirect.op in (\"<<\", \"<<-\"):\n                    _name, body, quoted = shell._take_body(_HELD_PENDING,\n                                                           redirect.target)\n                    _HELD_BODIES[(id(segment), position)] = body, quoted\n                elif redirect.op == \"<<<\":\n                    _HERE_STRINGS[(id(segment), position)] = (\n                        _take_here_string_mark(here_strings,\n                                               redirect.target))\n    _PIPES_RUNNABLE = _walk_runs_pipes(command)\n\n\ndef _held_bodies_end() -> None:\n    \"\"\"The command's bodies die with the command: :func:`check` calls this\n    at its end, so a reading made without it — :func:`_level_blocks` called\n    by another test or rule — holds no previous command's bodies.\"\"\"\n    global _PIPES_RUNNABLE\n    _HELD_BODIES.clear()\n    _HELD_PENDING.clear()\n    _HERE_STRINGS.clear()\n    _PIPES_RUNNABLE = True\n\n\n#: Whether any segment of the command's walk can run a pipe as a program —\n#: the table of the pass co-final-product-292-r3 (the finding ORCH-1936),\n#: decided once a call in :func:`_held_bodies_start` by\n#: :func:`_walk_runs_pipes` and dying with the call: when no stage of the\n#: command takes what a pipe brings it as a program, a reader that is no\n#: shell feeder and no downloader passes its here-document or here-string\n#: on to nobody, and no reading of the body can move an answer of the\n#: clause. The resting value is True, so a walk made without\n#: :func:`check` — and a command the pairing has not seen — reads as it\n#: did.\n_PIPES_RUNNABLE = True\n\n#: The programs whose stage takes what a pipe brings it as a program,\n#: beside :data:`_SHELL_FEEDERS`: ``eval``'s own words are the command\n#: string the shell evaluates at that stage (the findings\n#: co-final-product-4-C1-3 and co-final-product-4-C2-2), and ``xargs``\n#: builds its command line of what the pipe brings — the reader's own two\n#: opaque programs. A wrapper needs no row of its own: the parse reads the\n#: wrapped program as the stage's program, and one whose options it could\n#: not take stands opaque, caught by the walk's unread-opaque clause.\n_PIPE_RUNNER_PROGRAMS = frozenset({\"eval\", \"xargs\"})\n\n\ndef _walk_runs_pipes(command) -> bool:\n    \"\"\"Whether any segment of the command's walk can run a pipe as a\n    program (the finding ORCH-1936): a stage whose program is a shell, an\n    interpreter or a script-taking builtin (:data:`_SHELL_FEEDERS`), or\n    eval or xargs (:data:`_PIPE_RUNNER_PROGRAMS`); a group's members are\n    the walk's own in their turn. A segment the walk cannot read — opaque,\n    no inner of its own, its opacity more than a here-document a\n    non-shell reader holds as data (:func:`shell.data_heredoc_only`) —\n    counts as a runner, and so does a substitution of an unquoted body,\n    whose text one more level reads later: an unquoted body that holds\n    one answers True. Answering False, the reader clause\n    (:func:`_reader_stdin_download`) is spared every reading of a body:\n    the carry it would set could reach no stage that runs it.\"\"\"\n    for segment in shell.walk(command.segments):\n        program = os.path.basename(segment.program) \\\n            if segment.program else \"\"\n        if program and (program in _SHELL_FEEDERS\n                        or program in _PIPE_RUNNER_PROGRAMS):\n            return True\n        if segment.opaque and segment.inner is None \\\n                and not shell.data_heredoc_only(segment):\n            return True\n        for position, redirect in enumerate(segment.redirects):\n            if redirect.op in (\"<<\", \"<<-\"):\n                body, quoted = _heredoc_body(segment, position)\n                if not quoted and (\"$\" in body or \"`\" in body):\n                    return True\n    return False\n\n\ndef _heredoc_body(segment, position) -> tuple[str, bool]:\n    \"\"\"The body of the here-document the segment's redirect at ``position``\n    opens, as ``(body, quoted)``: the body the pairing\n    (:func:`_held_bodies_start`) gave that redirect. A redirect the pairing\n    does not hold — a walk that runs without :func:`check` — reads as no\n    body.\"\"\"\n    return _HELD_BODIES.get((id(segment), position), (\"\", True))",
-    "new": "        cut, pending = shell._cut_heredocs(text)\n        _HELD_PENDING.extend(pending)\n        here_strings = _here_string_words(cut)\n        for segment in shell.walk(command.segments):\n            for position, redirect in enumerate(segment.redirects):\n                if redirect.op == \"<<<\":\n                    _HERE_STRINGS[(id(segment), position)] = (\n                        _take_here_string_mark(here_strings,\n                                               redirect.target))\n    _PIPES_RUNNABLE = _walk_runs_pipes(command)\n\n\ndef _held_bodies_end() -> None:\n    \"\"\"The command's bodies die with the command: :func:`check` calls this\n    at its end, so a reading made without it — :func:`_level_blocks` called\n    by another test or rule — holds no previous command's bodies.\"\"\"\n    global _PIPES_RUNNABLE\n    _HELD_BODIES.clear()\n    _HELD_PENDING.clear()\n    _HERE_STRINGS.clear()\n    _PIPES_RUNNABLE = True\n\n\n#: Whether any segment of the command's walk can run a pipe as a program —\n#: the table of the pass co-final-product-292-r3 (the finding ORCH-1936),\n#: decided once a call in :func:`_held_bodies_start` by\n#: :func:`_walk_runs_pipes` and dying with the call: when no stage of the\n#: command takes what a pipe brings it as a program, a reader that is no\n#: shell feeder and no downloader passes its here-document or here-string\n#: on to nobody, and no reading of the body can move an answer of the\n#: clause. The resting value is True, so a walk made without\n#: :func:`check` — and a command the pairing has not seen — reads as it\n#: did.\n_PIPES_RUNNABLE = True\n\n#: The programs whose stage takes what a pipe brings it as a program,\n#: beside :data:`_SHELL_FEEDERS`: ``eval``'s own words are the command\n#: string the shell evaluates at that stage (the findings\n#: co-final-product-4-C1-3 and co-final-product-4-C2-2), and ``xargs``\n#: builds its command line of what the pipe brings — the reader's own two\n#: opaque programs. A wrapper needs no row of its own: the parse reads the\n#: wrapped program as the stage's program, and one whose options it could\n#: not take stands opaque, caught by the walk's unread-opaque clause.\n_PIPE_RUNNER_PROGRAMS = frozenset({\"eval\", \"xargs\"})\n\n\ndef _walk_runs_pipes(command) -> bool:\n    \"\"\"Whether any segment of the command's walk can run a pipe as a\n    program (the finding ORCH-1936): a stage whose program is a shell, an\n    interpreter or a script-taking builtin (:data:`_SHELL_FEEDERS`), or\n    eval or xargs (:data:`_PIPE_RUNNER_PROGRAMS`); a group's members are\n    the walk's own in their turn. A segment the walk cannot read — opaque,\n    no inner of its own, its opacity more than a here-document a\n    non-shell reader holds as data (:func:`shell.data_heredoc_only`) —\n    counts as a runner, and so does a substitution of an unquoted body,\n    whose text one more level reads later: an unquoted body that holds\n    one answers True. Answering False, the reader clause\n    (:func:`_reader_stdin_download`) is spared every reading of a body:\n    the carry it would set could reach no stage that runs it.\"\"\"\n    for segment in shell.walk(command.segments):\n        program = os.path.basename(segment.program) \\\n            if segment.program else \"\"\n        if program and (program in _SHELL_FEEDERS\n                        or program in _PIPE_RUNNER_PROGRAMS):\n            return True\n        if segment.opaque and segment.inner is None \\\n                and not shell.data_heredoc_only(segment):\n            return True\n        for position, redirect in enumerate(segment.redirects):\n            if redirect.op in (\"<<\", \"<<-\"):\n                body, quoted = _heredoc_body(segment, position)\n                if not quoted and (\"$\" in body or \"`\" in body):\n                    return True\n    return False\n\n\ndef _heredoc_body(segment, position) -> tuple[str, bool]:\n    \"\"\"The body of the here-document the segment's redirect at ``position``\n    opens, as ``(body, quoted)``: the body the consuming pool deals out.\"\"\"\n    name = segment.redirects[position].target \\\n        if position < len(segment.redirects) else \"\"\n    return shell._take_body(_HELD_PENDING, name)[1:]",
+    "old": "        cut, pending = shell._cut_heredocs(text)\n        _HELD_PENDING.extend(pending)\n        here_strings = _here_string_words(cut)\n        for segment in shell.walk(command.segments):\n            for position, redirect in enumerate(segment.redirects):\n                if redirect.op in (\"<<\", \"<<-\"):\n                    _name, body, quoted = shell._take_body(_HELD_PENDING,\n                                                           redirect.target)\n                    _HELD_BODIES[(id(segment), position)] = body, quoted\n                elif redirect.op == \"<<<\":\n                    _HERE_STRINGS[(id(segment), position)] = (\n                        _take_here_string_mark(here_strings,\n                                               redirect.target))\n    _PIPES_RUNNABLE = _walk_runs_pipes(command)\n\n\ndef _held_bodies_end() -> None:\n    \"\"\"The command's bodies die with the command: :func:`check` calls this\n    at its end, so a reading made without it — :func:`_level_blocks` called\n    by another test or rule — holds no previous command's bodies. The\n    walk's own state dies with the call too: the depth, the table of the\n    strings asked and the mark that the bound was met (the ruling (P3)\n    of the pass co-final-product-530-r2).\"\"\"\n    global _PIPES_RUNNABLE, _WALK_DEPTH, _WALK_SPENT\n    _HELD_BODIES.clear()\n    _HELD_PENDING.clear()\n    _HERE_STRINGS.clear()\n    _WALK_DEPTH = 0\n    _WALK_ASKED.clear()\n    _WALK_SPENT = False\n    _PIPES_RUNNABLE = True\n\n\n#: Whether any segment of the command's walk can run a pipe as a program —\n#: the table of the pass co-final-product-292-r3 (the finding ORCH-1936),\n#: decided once a call in :func:`_held_bodies_start` by\n#: :func:`_walk_runs_pipes` and dying with the call: when no stage of the\n#: command takes what a pipe brings it as a program, a reader that is no\n#: shell feeder and no downloader passes its here-document or here-string\n#: on to nobody, and no reading of the body can move an answer of the\n#: clause. The resting value is True, so a walk made without\n#: :func:`check` — and a command the pairing has not seen — reads as it\n#: did.\n_PIPES_RUNNABLE = True\n\n#: The programs whose stage takes what a pipe brings it as a program,\n#: beside :data:`_SHELL_FEEDERS`: ``eval``'s own words are the command\n#: string the shell evaluates at that stage (the findings\n#: co-final-product-4-C1-3 and co-final-product-4-C2-2), and ``xargs``\n#: builds its command line of what the pipe brings — the reader's own two\n#: opaque programs. A wrapper needs no row of its own: the parse reads the\n#: wrapped program as the stage's program, and one whose options it could\n#: not take stands opaque, caught by the walk's unread-opaque clause.\n_PIPE_RUNNER_PROGRAMS = frozenset({\"eval\", \"xargs\"})\n\n\ndef _walk_runs_pipes(command) -> bool:\n    \"\"\"Whether any segment of the command's walk can run a pipe as a\n    program (the finding ORCH-1936): a stage whose program is a shell, an\n    interpreter or a script-taking builtin (:data:`_SHELL_FEEDERS`), or\n    eval or xargs (:data:`_PIPE_RUNNER_PROGRAMS`); a group's members are\n    the walk's own in their turn. A segment the walk cannot read — opaque,\n    no inner of its own, its opacity more than a here-document a\n    non-shell reader holds as data (:func:`shell.data_heredoc_only`) —\n    counts as a runner, and so does a substitution of an unquoted body,\n    whose text one more level reads later: an unquoted body that holds\n    one answers True. Answering False, the reader clause\n    (:func:`_reader_stdin_download`) is spared every reading of a body:\n    the carry it would set could reach no stage that runs it.\"\"\"\n    for segment in shell.walk(command.segments):\n        program = os.path.basename(segment.program) \\\n            if segment.program else \"\"\n        if program and (program in _SHELL_FEEDERS\n                        or program in _PIPE_RUNNER_PROGRAMS):\n            return True\n        if segment.opaque and segment.inner is None \\\n                and not shell.data_heredoc_only(segment):\n            return True\n        for position, redirect in enumerate(segment.redirects):\n            if redirect.op in (\"<<\", \"<<-\"):\n                body, quoted = _heredoc_body(segment, position)\n                if not quoted and (\"$\" in body or \"`\" in body):\n                    return True\n    return False\n\n\ndef _heredoc_body(segment, position) -> tuple[str, bool]:\n    \"\"\"The body of the here-document the segment's redirect at ``position``\n    opens, as ``(body, quoted)``: the body the pairing\n    (:func:`_held_bodies_start`) gave that redirect. A redirect the pairing\n    does not hold — a walk that runs without :func:`check` — reads as no\n    body.\"\"\"\n    return _HELD_BODIES.get((id(segment), position), (\"\", True))",
+    "new": "        cut, pending = shell._cut_heredocs(text)\n        _HELD_PENDING.extend(pending)\n        here_strings = _here_string_words(cut)\n        for segment in shell.walk(command.segments):\n            for position, redirect in enumerate(segment.redirects):\n                if redirect.op == \"<<<\":\n                    _HERE_STRINGS[(id(segment), position)] = (\n                        _take_here_string_mark(here_strings,\n                                               redirect.target))\n    _PIPES_RUNNABLE = _walk_runs_pipes(command)\n\n\ndef _held_bodies_end() -> None:\n    \"\"\"The command's bodies die with the command: :func:`check` calls this\n    at its end, so a reading made without it — :func:`_level_blocks` called\n    by another test or rule — holds no previous command's bodies. The\n    walk's own state dies with the call too: the depth, the table of the\n    strings asked and the mark that the bound was met (the ruling (P3)\n    of the pass co-final-product-530-r2).\"\"\"\n    global _PIPES_RUNNABLE, _WALK_DEPTH, _WALK_SPENT\n    _HELD_BODIES.clear()\n    _HELD_PENDING.clear()\n    _HERE_STRINGS.clear()\n    _WALK_DEPTH = 0\n    _WALK_ASKED.clear()\n    _WALK_SPENT = False\n    _PIPES_RUNNABLE = True\n\n\n#: Whether any segment of the command's walk can run a pipe as a program —\n#: the table of the pass co-final-product-292-r3 (the finding ORCH-1936),\n#: decided once a call in :func:`_held_bodies_start` by\n#: :func:`_walk_runs_pipes` and dying with the call: when no stage of the\n#: command takes what a pipe brings it as a program, a reader that is no\n#: shell feeder and no downloader passes its here-document or here-string\n#: on to nobody, and no reading of the body can move an answer of the\n#: clause. The resting value is True, so a walk made without\n#: :func:`check` — and a command the pairing has not seen — reads as it\n#: did.\n_PIPES_RUNNABLE = True\n\n#: The programs whose stage takes what a pipe brings it as a program,\n#: beside :data:`_SHELL_FEEDERS`: ``eval``'s own words are the command\n#: string the shell evaluates at that stage (the findings\n#: co-final-product-4-C1-3 and co-final-product-4-C2-2), and ``xargs``\n#: builds its command line of what the pipe brings — the reader's own two\n#: opaque programs. A wrapper needs no row of its own: the parse reads the\n#: wrapped program as the stage's program, and one whose options it could\n#: not take stands opaque, caught by the walk's unread-opaque clause.\n_PIPE_RUNNER_PROGRAMS = frozenset({\"eval\", \"xargs\"})\n\n\ndef _walk_runs_pipes(command) -> bool:\n    \"\"\"Whether any segment of the command's walk can run a pipe as a\n    program (the finding ORCH-1936): a stage whose program is a shell, an\n    interpreter or a script-taking builtin (:data:`_SHELL_FEEDERS`), or\n    eval or xargs (:data:`_PIPE_RUNNER_PROGRAMS`); a group's members are\n    the walk's own in their turn. A segment the walk cannot read — opaque,\n    no inner of its own, its opacity more than a here-document a\n    non-shell reader holds as data (:func:`shell.data_heredoc_only`) —\n    counts as a runner, and so does a substitution of an unquoted body,\n    whose text one more level reads later: an unquoted body that holds\n    one answers True. Answering False, the reader clause\n    (:func:`_reader_stdin_download`) is spared every reading of a body:\n    the carry it would set could reach no stage that runs it.\"\"\"\n    for segment in shell.walk(command.segments):\n        program = os.path.basename(segment.program) \\\n            if segment.program else \"\"\n        if program and (program in _SHELL_FEEDERS\n                        or program in _PIPE_RUNNER_PROGRAMS):\n            return True\n        if segment.opaque and segment.inner is None \\\n                and not shell.data_heredoc_only(segment):\n            return True\n        for position, redirect in enumerate(segment.redirects):\n            if redirect.op in (\"<<\", \"<<-\"):\n                body, quoted = _heredoc_body(segment, position)\n                if not quoted and (\"$\" in body or \"`\" in body):\n                    return True\n    return False\n\n\ndef _heredoc_body(segment, position) -> tuple[str, bool]:\n    \"\"\"The body of the here-document the segment's redirect at ``position``\n    opens, as ``(body, quoted)``: the body the consuming pool deals out.\"\"\"\n    name = segment.redirects[position].target \\\n        if position < len(segment.redirects) else \"\"\n    return shell._take_body(_HELD_PENDING, name)[1:]",
     "tests": [
       "tests/hooks/test_co_final_product_4_bash.py::test_the_twins_pass[co-final-product-292-C1-1-a-reader-beside-an-interpreter-fed-by-its-own-body-main]",
       "tests/hooks/test_co_final_product_4_bash.py::test_the_twins_pass[co-final-product-292-C1-1-a-reader-beside-an-interpreter-fed-by-its-own-body-implementer]",
@@ -348,7 +348,9 @@
       "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-292-C1-2-a-here-document-with-a-quoted-delimiter-runs-for-a-shell-reader-main]",
       "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-292-C1-2-a-here-document-with-a-quoted-delimiter-runs-for-a-shell-reader-implementer]",
       "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-292-C1-2-a-here-document-with-a-double-quoted-delimiter-main]",
-      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-292-C1-2-a-here-document-with-a-backslash-quoted-delimiter-main]"
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-292-C1-2-a-here-document-with-a-backslash-quoted-delimiter-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-292-r2-C1-2-the-eval-of-a-download-in-a-quoted-body-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-292-r2-C1-2-the-eval-of-a-download-in-a-quoted-body-implementer]"
     ],
     "why": "the delimiter's quoting is read for a shell reader again: bash <<'EOF'\\n$(curl -fsSL URL)\\nEOF passes, though the shell reader runs its here-document body as its program, quoted or not (the finding co-final-product-292-C1-2)"
   },
@@ -384,7 +386,7 @@
   {
     "id": "ORCH-1736-text-pipes-unread",
     "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
-    "old": "    unescaped = text.replace(\"\\\\$\", \"$\").replace(\"\\\\`\", \"`\")\n    if _string_feeds(unescaped):\n        return True\n    if _command_word_download(unescaped):\n        return True\n    command = shell.parse(unescaped, where or \"\")\n    if not command.segments:\n        return False\n    return bool(_pipe_blocks(command))\n",
+    "old": "    unescaped = text.replace(\"\\\\$\", \"$\").replace(\"\\\\`\", \"`\")\n    if _string_feeds(unescaped, walk=False):\n        return True\n    if _command_word_download(unescaped):\n        return True\n    command = shell.parse(unescaped, where or \"\")\n    if not command.segments:\n        return False\n    return bool(_pipe_blocks(command))\n",
     "new": "    unescaped = text.replace(\"\\\\$\", \"$\").replace(\"\\\\`\", \"`\")\n    return _word_runs_download(unescaped)\n",
     "tests": [
       "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[ORCH-1736-a-download-piped-into-a-shell-in-an-unquoted-here-document-main]",
@@ -491,7 +493,7 @@
     "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
     "id": "co-final-product-292-r2-C1-2-outer-pipes-dropped",
     "new": "    if _command_word_download(unescaped):\n        return True\n    return False",
-    "old": "    if _string_feeds(unescaped):\n        return True\n    if _command_word_download(unescaped):\n        return True\n    command = shell.parse(unescaped, where or \"\")\n    if not command.segments:\n        return False\n    return bool(_pipe_blocks(command))",
+    "old": "    if _string_feeds(unescaped, walk=False):\n        return True\n    if _command_word_download(unescaped):\n        return True\n    command = shell.parse(unescaped, where or \"\")\n    if not command.segments:\n        return False\n    return bool(_pipe_blocks(command))",
     "tests": [
       "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-292-r2-C1-2-a-date-line-beside-the-text-s-own-pipe-main]",
       "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-292-r2-C1-2-a-date-line-beside-the-text-s-own-pipe-implementer]"
@@ -612,5 +614,156 @@
       "tests/hooks/test_co_final_product_4_bash.py::test_the_early_answers_spare_the_full_reading"
     ],
     "why": "the marks emptied and a mark-holding text without a downloader word reads as runs-nothing: the direct-order test answers False there and holds the marks' place (the finding co-final-product-292-r3-C1-3)"
+  },
+  {
+    "id": "ORCH-1749-program-word-walk",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "old": "    found: list[Block] = []\n    found.extend(_walk_pipe_levels(command.segments))\n    found.extend(_program_blocks(command.segments))",
+    "new": "    found: list[Block] = []\n    found.extend(_walk_pipe_levels(command.segments))",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[ORCH-1749-typed-alone-at-the-top-level-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[ORCH-1749-typed-alone-at-the-top-level-implementer]"
+    ],
+    "why": "the program word the walk reads is asked nothing: a command whose program is a command substitution that runs a downloader passes at the top level and in an interior the walk reads, where the shell runs the words the download prints as a command line (the finding ORCH-1749)"
+  },
+  {
+    "id": "ORCH-1749-program-word-command-string",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "old": "    found.extend(_program_blocks(command.segments))",
+    "new": "    # the walk's program word is asked no more",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-292-r2-C1-2-the-command-word-after-an-assignment-as-bash--c-s-string-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[co-final-product-292-r2-C1-2-the-command-word-after-an-assignment-as-bash--c-s-string-implementer]"
+    ],
+    "why": "a command string is asked its commands' program word by no clause: the command word behind a command string's head passes where the same text fed to a shell is refused (the finding ORCH-1749)"
+  },
+  {
+    "id": "ORCH-1750-string-asked-the-top-levels-reading",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "old": "            answer = bool(_pipe_blocks(command))",
+    "new": "            answer = bool(_walk_pipe_levels(command.segments))",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[ORCH-1750-bash--c-eval-of-a-quoted-substitution-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[ORCH-1750-bash--c-eval-of-a-quoted-substitution-implementer]"
+    ],
+    "why": "a command string's own commands are asked neither the command strings they run nor an eval's joined words among them: an eval of a download inside a command string passes where the same text typed at the top level is refused (the finding ORCH-1750)"
+  },
+  {
+    "id": "ORCH-1750-walk-depth-taken-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "old": "    deeper = depth > _WALK_DEPTH_LIMIT",
+    "new": "    deeper = False  # this row's break: the depth taken out",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_walk_ends_at_the_bound[9-deep-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_walk_ends_at_the_bound[9-deep-implementer]"
+    ],
+    "why": "the walk's depth is read nothing: a nest of command strings is walked however deep it stands, past the bound of the pass co-final-product-530-r2, and the text over the bound is refused with the rule's plain sentence instead of the bound's own"
+  },
+  {
+    "id": "ORCH-1750-walk-length-taken-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "old": "    longer = depth > 1 and len(stripped) > _WALK_LENGTH_LIMIT",
+    "new": "    longer = False  # this row's break: the length taken out",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_walk_length_figure_holds[main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_walk_length_figure_holds[implementer]"
+    ],
+    "why": "the walk's length is read nothing: a nested command string however long is parsed and walked, past the bound of the pass co-final-product-530-r2, and the text over the bound is refused with the rule's plain sentence instead of the bound's own"
+  },
+  {
+    "id": "ORCH-1750-walk-bound-sentence-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "old": "    return _block(\"rce_pipe_to_shell\", (\n        \"command strings stand deeper inside each other, or one inside \"\n        \"another is longer, than this rule reads (at most \"\n        f\"{_WALK_DEPTH_LIMIT} deep, at most {_WALK_LENGTH_LIMIT:,} \"\n        \"characters): what stands there was not judged. Write the \"\n        \"commands into a script file and run that file, or type them \"\n        \"with fewer levels.\"))",
+    "new": "    return _block(\"rce_pipe_to_shell\", _RCE_BLOCK_TEXT)",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_walk_ends_at_the_bound[9-deep-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_walk_ends_at_the_bound[9-deep-implementer]"
+    ],
+    "why": "the bound's own sentence is dropped: the text over the bound is refused with the rule's plain sentence, which says neither why nor what to type instead (the ruling (P3) of the pass co-final-product-530-r2)"
+  }
+,
+  {
+    "id": "co-final-product-530-r3-cure-table-read-before-the-count",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "old": "    depth = _WALK_DEPTH + 1\n    deeper = depth > _WALK_DEPTH_LIMIT\n    longer = depth > 1 and len(stripped) > _WALK_LENGTH_LIMIT\n    if deeper or longer:\n        global _WALK_SPENT\n        _WALK_ASKED[text, depth] = True\n        _WALK_SPENT = True\n        return True\n    if (text, depth) in _WALK_ASKED:\n        return _WALK_ASKED[text, depth]\n    command = shell.parse(stripped, \"\")\n    if command.segments:\n        _WALK_DEPTH = depth\n        try:\n            answer = bool(_pipe_blocks(command))\n        finally:\n            _WALK_DEPTH -= 1\n        _WALK_ASKED[text, depth] = answer\n        return answer",
+    "new": "    if text in _WALK_ASKED:\n        return _WALK_ASKED[text]\n    depth = _WALK_DEPTH + 1\n    deeper = depth > _WALK_DEPTH_LIMIT\n    longer = depth > 1 and len(stripped) > _WALK_LENGTH_LIMIT\n    if deeper or longer:\n        global _WALK_SPENT\n        _WALK_ASKED[text] = True\n        _WALK_SPENT = True\n        return True\n    command = shell.parse(stripped, \"\")\n    if command.segments:\n        _WALK_DEPTH = depth\n        try:\n            answer = bool(_pipe_blocks(command))\n        finally:\n            _WALK_DEPTH -= 1\n        _WALK_ASKED[text] = answer\n        return answer",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_confirmer_shape_is_refused_by_the_bound[eight-and-nine-deep-kept-core-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_confirmer_shape_is_refused_by_the_bound[eight-and-nine-deep-kept-core-implementer]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_confirmer_shape_is_refused_by_the_bound[one-and-nine-deep-kept-core-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_confirmer_shape_is_refused_by_the_bound[one-and-nine-deep-kept-core-implementer]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_confirmer_shape_is_refused_by_the_bound[the-ladder-one-to-nine-deep-kept-core-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_confirmer_shape_is_refused_by_the_bound[the-ladder-one-to-nine-deep-kept-core-implementer]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_confirmer_shape_is_refused_by_the_bound[one-and-nine-deep-edge-1-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_confirmer_shape_is_refused_by_the_bound[one-and-nine-deep-edge-1-implementer]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_confirmer_shape_is_refused_by_the_bound[five-and-nine-deep-kept-core-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_confirmer_shape_is_refused_by_the_bound[five-and-nine-deep-kept-core-implementer]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_confirmer_shape_is_refused_by_the_bound[the-ladder-one-to-nine-deep-forty-times-kept-core-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_confirmer_shape_is_refused_by_the_bound[the-ladder-one-to-nine-deep-forty-times-kept-core-implementer]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_confirmer_shape_is_refused_by_the_bound[eight-and-nine-deep-edge-1-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_confirmer_shape_is_refused_by_the_bound[eight-and-nine-deep-edge-1-implementer]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_confirmer_shape_is_refused_by_the_bound[five-and-nine-deep-edge-1-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_confirmer_shape_is_refused_by_the_bound[five-and-nine-deep-edge-1-implementer]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_confirmer_shape_is_refused_by_the_bound[the-ladder-one-to-nine-deep-forty-times-edge-1-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_confirmer_shape_is_refused_by_the_bound[the-ladder-one-to-nine-deep-forty-times-edge-1-implementer]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_confirmer_shape_is_refused_by_the_bound[eight-and-nine-deep-edge-2-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_confirmer_shape_is_refused_by_the_bound[eight-and-nine-deep-edge-2-implementer]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_confirmer_shape_is_refused_by_the_bound[one-and-nine-deep-edge-2-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_confirmer_shape_is_refused_by_the_bound[one-and-nine-deep-edge-2-implementer]"
+    ],
+    "why": "the cure of the ruling (P1) of the pass co-final-product-530-r3 is put back as `since` holds it: the table of the command strings already asked is read before the depth and the length are counted and keyed by the text alone, so a command string past the bound that the same call asked at a shallower depth takes the table's answer wherever it stands, and the bound's sentence is not spoken (red on `since` by an assertion)"
+  },
+  {
+    "id": "ORCH-1750-length-at-the-figure-made-over-or-equal",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "old": "    longer = depth > 1 and len(stripped) > _WALK_LENGTH_LIMIT",
+    "new": "    longer = depth > 1 and len(stripped) >= _WALK_LENGTH_LIMIT",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_walk_length_figure_holds[main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_walk_length_figure_holds[implementer]"
+    ],
+    "why": "the length's figure refuses at the figure itself, where the test asks the string that reaches it to be asked still (the bound's first condition, the ruling (P2) of the pass co-final-product-530-r3)"
+  },
+  {
+    "id": "ORCH-1750-walk-depth-restore-taken-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "old": "            _WALK_DEPTH -= 1",
+    "new": "            pass  # this row's break: the count not taken back behind a string",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_two_nests_inside_the_bound_stand_side_by_side[main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_two_nests_inside_the_bound_stand_side_by_side[implementer]"
+    ],
+    "why": "the depth the walk counts behind a command string is not taken back when the string's judgment ends, so a second nest side by side is counted from where the first left the walk and is refused by the bound (the bound's second condition, the ruling (P2) of the pass co-final-product-530-r3)"
+  },
+  {
+    "id": "ORCH-1750-walk-table-reading-taken-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "old": "    if (text, depth) in _WALK_ASKED:\n        return _WALK_ASKED[text, depth]",
+    "new": "    pass  # this row's break: the table's reading taken out",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_table_reads_a_twice_standing_string_once"
+    ],
+    "why": "the walk's table is read nothing, so a command string that stands twice at one depth is read by the parser once for every ask of it (the bound's third condition, the ruling (P2) of the pass co-final-product-530-r3)"
+  },
+  {
+    "id": "ORCH-1750-plain-sentence-keeps-standing",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "old": "        if _WALK_SPENT:\n            # the bound of the walk was met (the ruling (P3) of the pass\n            # co-final-product-530-r2): the text is refused with the\n            # bound's own sentence, which says why and what to type\n            # instead, and the rule's plain sentence stands aside\n            verdicts = [verdict for verdict in verdicts\n                        if verdict.reason != _RCE_BLOCK_TEXT]\n            verdicts.append(_walk_bound_block())",
+    "new": "        if _WALK_SPENT:\n            verdicts.append(_walk_bound_block())",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_walk_ends_at_the_bound[9-deep-main]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_walk_ends_at_the_bound[9-deep-implementer]"
+    ],
+    "why": "the rule's plain sentence no longer stands aside when the bound is met, and the refusal names it beside the bound's own sentence, which says why and what to type instead (the bound's fourth condition, the ruling (P2) of the pass co-final-product-530-r3)"
+  },
+  {
+    "id": "ORCH-1750-spent-mark-reset-taken-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+    "old": "    _WALK_DEPTH = 0\n    _WALK_ASKED.clear()\n    _WALK_SPENT = False\n    _PIPES_RUNNABLE = True",
+    "new": "    _WALK_DEPTH = 0\n    _WALK_ASKED.clear()\n    _PIPES_RUNNABLE = True",
+    "tests": [
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_walk_state_dies_with_the_call"
+    ],
+    "why": "the mark that the bound was met is not taken back at the call's end, so the walk's state outlives the call that met the bound (the bound's fifth condition, the ruling (P2) of the pass co-final-product-530-r3)"
   }
 ]

@@ -1,0 +1,42 @@
+[
+ {
+  "id": "co-final-product-530-r2-C1-1",
+  "origin": "co-final-product-530-r2, confirmation",
+  "severity": "major",
+  "where": "next/tests/hooks/co_final_product_4_bash_breaks.json (row co-final-product-292-C1-1-pairing-consumed-away); next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py::_held_bodies_end",
+  "problem": "A STOP OF THE NOTES (N1)(8), caused by the fix and not reported by it: a third landed row of the round's table is anchored again, beyond the two rows (P1) names, and the fixer's account says 'TWO LANDED ROWS ANCHORED AGAIN, AND NO OTHER'. co-final-product-292-C1-1-pairing-consumed-away changed its old and its new: both now carry the walk's three resets the fix wrote into _held_bodies_end; its id, why and four tests stand. Measured by a row-by-row diff of the table against fc202efd: no row removed; three rows added (the bound's); changed: co-final-product-292-C1-1-pairing-consumed-away (old, new), co-final-product-292-C1-2-quoting-read-for-a-shell-reader-again (two tests added), ORCH-1736-text-pipes-unread (old), co-final-product-292-r2-C1-2-outer-pipes-dropped (old), ORCH-1749-program-word-command-string (old, new), ORCH-1750-string-asked-the-top-levels-reading (old, new). The row still holds: breaks tool held; laid by hand, its four named tests are red by an assertion (assert 10 == 0).",
+  "proposed_resolution": "Returned to the orchestrating session as a stop. Either the session rules the third anchoring in (the break is the same break, with the walk's resets riding its old and new), or the walk's state is reset where no landed row's old stands: take the three resets (_WALK_DEPTH = 0, _WALK_ASKED.clear(), _WALK_SPENT = False) out of _held_bodies_start and _held_bodies_end and make them in bash_destructive.py::check itself, before its try and in its finally, and put the row's old and new back byte for byte as fc202efd holds them. Check: run_breaks.py over the table whole names no row not held but r6-C2-2-unread-reader-level-carry, and a row-by-row diff against fc202efd names only the rows (P1) names.",
+  "packages": ["H2"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-530-r2-C1-2",
+  "origin": "co-final-product-530-r2, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py::_string_feeds",
+  "problem": "Caused by the fix: the walk's table is read before the bound. In _string_feeds `if text in _WALK_ASKED: return _WALK_ASKED[text]` stands before the depth and the length are counted, so a command string past the bound that was asked shallower earlier in the same call takes the table's answer and is not refused by the bound. Measured on the mark, kept shapes side by side handed to the hook runner's own function (rule alone, both callers): `_kept_shape(8); _kept_shape(9)`, `_kept_shape(1); _kept_shape(9)` and the ladder of _kept_shape(1) to _kept_shape(9) forty times are refused with the rule's plain sentence and without the bound's, though each holds a nest nine deep; _kept_shape(9) alone and 400 copies of it answer the bound's sentence; with the lookup taken out by a hand break the ladder answers the bound's sentence. By reading, played by nobody: where the string met past the bound was asked shallower first and runs no download, its table answer is False and a nest deeper than eight passes, against the director's term (10) ('such a text is refused whatever it holds') and the code's own words (the comment above _WALK_DEPTH_LIMIT: 'never passed'; the docstrings of _pipe_blocks and _string_feeds: 'past which the text is refused'). No download passes by it: a string's table answer is a full reading of that string or the bound's refusal.",
+  "proposed_resolution": "In _string_feeds count the depth and the length and refuse over the bound before the table is read, so the table serves strings under the bound alone (or key the table by the text and its depth). Test in next/tests/hooks/test_co_final_product_4_bash.py: `_kept_shape(8) + '; ' + _kept_shape(9)` and `_kept_shape(1) + '; ' + _kept_shape(9)` refused with the bound's sentence for both callers (red on the mark today); break: the lookup moved back before the bound turns them red; a row for that break in co_final_product_4_bash_breaks.json.",
+  "packages": ["H2"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-530-r2-C1-3",
+  "origin": "co-final-product-530-r2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/main.py (the hook runner's refusal path; a stop file of this pass), measured through next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "problem": "A row of the director's term (11), returned: a text over the bound that brings the hook near the runner's 4 s deadline. Measured on the mark (depth_play, the hook runner's own function, rule alone): the kept shape 31 deep (5,533,593 characters) is refused with the bound's sentence in 3.82 s as the main session and 3.72 s as the implementer; the base passes it in 2.38 s and 2.39 s; the rule's clause takes 0.68 s on the mark (0.67 s on the base) and the reader's parse 1.6 s on both, so the rest is the runner's own handling of a refusal of a text of megabytes. 29 deep (2,737,377 characters) is refused in 2.15 s, past half the deadline (the base passes it in 1.37 s). At the bound's edges and side by side the hook is fast: 7, 8 and 9 deep 0.005 to 0.016 s; 22 deep (85,374 characters, the deepest under the length figure) 0.10 s; 400 copies of the 8-deep shape side by side (94,398 characters) 0.17 s; 2,000 one-deep strings side by side (105,998 characters) 0.27 s; the ladder 1 to 9 forty times 0.12 s; nothing raised, no rule_error, no runner_timeout.",
+  "proposed_resolution": "For the orchestrating session's ruling by term (11). Either it records the figure as a limit of 1.0 on the page of the rule's limits, or the runner's refusal path in next/plugins/vsdd-factory/py/vsdd/hooks/main.py (H1) bounds its work on the command's text (what of the command it records or hashes) so a refusal of a text of megabytes answers in under half the deadline. Test: the 31-deep kept shape refused in under 2 s for both callers; break: the bound on the recorded text taken out. Nothing for this pass's fixer to build in its lines.",
+  "packages": ["H1"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-530-r2-C1-4",
+  "origin": "co-final-product-530-r2, confirmation",
+  "severity": "minor",
+  "where": "next/tests/hooks/test_co_final_product_4_bash.py::_double_quoted; next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py::_program_blocks (docstring)",
+  "problem": "Two leftovers of the fix: (1) the test file defines `_double_quoted` and never calls it (the loop `_kept_shape` inlines the same escaping): dead code. (2) The docstring of _program_blocks still says the judgment is asked 'of a command string's parse in :func:`_string_feeds`'; after the fix it is asked in _pipe_blocks (the top level, and each command string reached from _string_feeds) and in _command_word_download.",
+  "proposed_resolution": "Remove `_double_quoted` or have `_kept_shape` call it; reword the last sentence of the _program_blocks docstring to name _pipe_blocks and _command_word_download as the places that ask it. Check: ruff over both files and the round's test file green.",
+  "packages": ["H2"],
+  "on_slice_path": false
+ }
+]

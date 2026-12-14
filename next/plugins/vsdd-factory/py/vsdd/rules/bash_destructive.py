@@ -191,6 +191,14 @@ def check(ctx, cfg):
             if key not in seen:
                 seen.add(key)
                 verdicts.append(verdict)
+        if _WALK_SPENT:
+            # the bound of the walk was met (the ruling (P3) of the pass
+            # co-final-product-530-r2): the text is refused with the
+            # bound's own sentence, which says why and what to type
+            # instead, and the rule's plain sentence stands aside
+            verdicts = [verdict for verdict in verdicts
+                        if verdict.reason != _RCE_BLOCK_TEXT]
+            verdicts.append(_walk_bound_block())
     finally:
         # no state outlives the call, a raised error among them (the ruling
         # (Z4) of the pass co-final-product-292-r2): the tables die with
@@ -455,18 +463,41 @@ def _pipe_blocks(command):
     a process substitution a shell reader takes its input from is the
     download run as a command. Plan 5.4's change of approach: the text of
     every command string a shell runs is scanned too, even where the inner
-    reading is opaque."""
+    reading is opaque. A stage whose program is itself a command
+    substitution that runs a downloader blocks by its program word, at the
+    top level and in an interior the walk reads (the finding ORCH-1749).
+    The one home of what the top level asks of a command: a command string
+    the parse reads is asked by this function itself, one level deeper —
+    its commands' program word on the line the top level's is asked by, its
+    pipes, and the command strings its commands run, an eval's joined words
+    among them — and so is every command string inside it, down to the
+    bound of the walk, past which the text is refused with the bound's own
+    sentence, never passed (the ruling (P3) of the pass
+    co-final-product-530-r2)."""
     found: list[Block] = []
     found.extend(_walk_pipe_levels(command.segments))
+    found.extend(_program_blocks(command.segments))
     for segment in shell.walk(command.segments):
         for text in _command_strings(segment):
-            if _string_feeds(text):
-                found.append(_block(
-                    "rce_pipe_to_shell",
-                    "the output of the network is run as a shell command.",
-                ))
+            block = _walked_block(text)
+            if block is not None:
+                found.append(block)
                 break
     return found
+
+
+def _walked_block(text: str) -> Block | None:
+    """A command string of the walk asked what the top level asks of it,
+    once a call at each depth it stands at — the walk's own table holds the
+    answer and dies with the call (the ruling (P3) of the pass
+    co-final-product-530-r2). A string
+    over the bound is refused before the reader parses it, and the bound's
+    own sentence joins the verdicts at :func:`check`; a string that runs a
+    download answers the rule's plain block; a string that runs nothing
+    answers ``None``."""
+    if not _string_feeds(text):
+        return None
+    return _block("rce_pipe_to_shell", _RCE_BLOCK_TEXT)
 
 
 def _command_strings(segment) -> list[str]:
@@ -559,7 +590,7 @@ _STRING_KEYWORDS = frozenset({"do", "done", "then", "fi", "else", "elif",
                               "esac", "in"})
 
 
-def _string_feeds(text: str) -> bool:
+def _string_feeds(text: str, walk: bool = True) -> bool:
     """Whether a command string runs a download as commands, read from its
     text alone (the finding WR-rules-bash-17, plan 5.4): a downloader before
     a pipe whose other side is a shell or an interpreter
@@ -573,7 +604,20 @@ def _string_feeds(text: str) -> bool:
     from the parser's tokenizer, the shell keywords dropped — and only a
     downloader stage followed by ``|`` and a reader or interpreter stage
     blocks, as at the top level: everything else of the string is data (the
-    finding WR-rules-bash-C2-1)."""
+    finding WR-rules-bash-C2-1). A string the parse reads is asked what the
+    top level asks of each of its commands — its program word (the finding
+    ORCH-1749), the walk of its pipes, and the command strings its commands
+    run, an eval's joined words among them (the finding ORCH-1750) — and so
+    is every command string inside it, down to the bound of the walk
+    (:data:`_WALK_DEPTH_LIMIT`, :data:`_WALK_LENGTH_LIMIT`), past which the
+    text is refused with the bound's own sentence before the reader parses
+    the string that is over. The walk asks a string once a call at each
+    depth it stands at, the answer dying with the call. The reader's own
+    first question asks the
+    string's pipes alone, as it did before that pass (``walk=False``): the
+    command-word line and the tail behind it answer what they answered, and
+    the wider asking reaches the fed text through the tail."""
+    global _WALK_DEPTH
     stripped = text.strip()
     if not stripped:
         return False
@@ -581,9 +625,30 @@ def _string_feeds(text: str) -> bool:
         for word in gitcmd.chunks(stripped):
             if os.path.basename(word) in _DOWNLOADERS:
                 return True
+    if not walk:
+        command = shell.parse(stripped, "")
+        if command.segments:
+            return bool(_walk_pipe_levels(command.segments))
+        return _text_feeds(stripped)
+    depth = _WALK_DEPTH + 1
+    deeper = depth > _WALK_DEPTH_LIMIT
+    longer = depth > 1 and len(stripped) > _WALK_LENGTH_LIMIT
+    if deeper or longer:
+        global _WALK_SPENT
+        _WALK_ASKED[text, depth] = True
+        _WALK_SPENT = True
+        return True
+    if (text, depth) in _WALK_ASKED:
+        return _WALK_ASKED[text, depth]
     command = shell.parse(stripped, "")
     if command.segments:
-        return bool(_walk_pipe_levels(command.segments))
+        _WALK_DEPTH = depth
+        try:
+            answer = bool(_pipe_blocks(command))
+        finally:
+            _WALK_DEPTH -= 1
+        _WALK_ASKED[text, depth] = answer
+        return answer
     return _text_feeds(stripped)
 
 
@@ -636,6 +701,39 @@ def _text_feeds(text: str) -> bool:
 #: The shell strings a stage's own program is judged against below, said
 #: once: the block the pipe walk answers wherever the download is run.
 _RCE_BLOCK_TEXT = "the output of the network is run as a shell command."
+
+#: The bound of the walk into command strings (the ruling (P3) of the pass
+#: co-final-product-530-r2), one rule with two figures, each said once, by
+#: name: a command string inside a command string is asked while it stands
+#: at most eight deep and is at most 100,000 characters long. A text nested
+#: deeper or longer is refused, before the reader parses the string that is
+#: over, with the bound's own sentence (:func:`_walk_bound_block`), never
+#: passed, and the walk reads no string it will not ask.
+_WALK_DEPTH_LIMIT = 8
+_WALK_LENGTH_LIMIT = 100000
+
+#: The walk's own state for one call of :func:`check` (the ruling (P3) of
+#: the pass co-final-product-530-r2), reset with the pairing's tables at
+#: the call's start and at its end, a raised error among them: the depth
+#: the walk stands at — how many command strings enclose the command being
+#: judged — the strings asked and their answers, and the mark that the
+#: bound was met. The resting values serve a reading made without
+#: :func:`check`, as the pairing's own tables do.
+_WALK_DEPTH = 0
+_WALK_ASKED: dict = {}
+_WALK_SPENT = False
+
+
+def _walk_bound_block() -> Block:
+    """The bound's own block: why, the two figures, and what to type
+    instead (the ruling (P3) of the pass co-final-product-530-r2)."""
+    return _block("rce_pipe_to_shell", (
+        "command strings stand deeper inside each other, or one inside "
+        "another is longer, than this rule reads (at most "
+        f"{_WALK_DEPTH_LIMIT} deep, at most {_WALK_LENGTH_LIMIT:,} "
+        "characters): what stands there was not judged. Write the "
+        "commands into a script file and run that file, or type them "
+        "with fewer levels."))
 
 
 def _pipe_level_blocks(segments):
@@ -1401,10 +1499,13 @@ def _held_bodies_start(command) -> None:
     The pairing over, the walk decides :data:`_PIPES_RUNNABLE` — once a
     call, the table dying with it (:func:`_walk_runs_pipes`, the finding
     ORCH-1936)."""
-    global _PIPES_RUNNABLE
+    global _PIPES_RUNNABLE, _WALK_DEPTH, _WALK_SPENT
     _HELD_BODIES.clear()
     _HELD_PENDING.clear()
     _HERE_STRINGS.clear()
+    _WALK_DEPTH = 0
+    _WALK_ASKED.clear()
+    _WALK_SPENT = False
     text = command.text or ""
     if "<<" in text:
         cut, pending = shell._cut_heredocs(text)
@@ -1426,11 +1527,17 @@ def _held_bodies_start(command) -> None:
 def _held_bodies_end() -> None:
     """The command's bodies die with the command: :func:`check` calls this
     at its end, so a reading made without it — :func:`_level_blocks` called
-    by another test or rule — holds no previous command's bodies."""
-    global _PIPES_RUNNABLE
+    by another test or rule — holds no previous command's bodies. The
+    walk's own state dies with the call too: the depth, the table of the
+    strings asked and the mark that the bound was met (the ruling (P3)
+    of the pass co-final-product-530-r2)."""
+    global _PIPES_RUNNABLE, _WALK_DEPTH, _WALK_SPENT
     _HELD_BODIES.clear()
     _HELD_PENDING.clear()
     _HERE_STRINGS.clear()
+    _WALK_DEPTH = 0
+    _WALK_ASKED.clear()
+    _WALK_SPENT = False
     _PIPES_RUNNABLE = True
 
 
@@ -1750,7 +1857,7 @@ def _reader_text_download(text, where) -> bool:
     if _runs_nothing(stripped):
         return False
     unescaped = text.replace("\\$", "$").replace("\\`", "`")
-    if _string_feeds(unescaped):
+    if _string_feeds(unescaped, walk=False):
         return True
     if _command_word_download(unescaped):
         return True
@@ -1762,15 +1869,14 @@ def _reader_text_download(text, where) -> bool:
 
 def _command_word_download(text) -> bool:
     """A command of the text whose program is a command substitution that
-    runs a downloader — the first command and every other the parse gives.
-    A wrapper's operand is the program it runs already: the parse unwraps
+    runs a downloader — the first command and every other the parse gives,
+    the judgment asked of the text's parse at its one home,
+    :func:`_program_blocks` (the ruling (P1) of the pass
+    co-final-product-530-r2). A wrapper's operand is the program it runs
+    already: the parse unwraps
     ``sudo $(curl …)`` to the substitution itself, so no wrapper table of
     this rule's own stands here."""
-    command = shell.parse(text, "")
-    for segment in shell.walk(command.segments):
-        if _word_runs_download(segment.program):
-            return True
-    return False
+    return bool(_program_blocks(shell.parse(text, "").segments))
 
 
 def _word_runs_download(word) -> bool:
@@ -1779,6 +1885,23 @@ def _word_runs_download(word) -> bool:
     if not word or not (word.startswith("$(") or word.startswith("`")):
         return False
     return _spans_download(word, "")
+
+
+def _program_blocks(segments) -> list[Block]:
+    """The program word the walk reads, held against the download (the
+    finding ORCH-1749, with ORCH-1750 its string side): a stage whose
+    program — the wrapper words the parse takes off itself, ``sudo`` and
+    ``exec`` among them — is a command substitution that runs a downloader
+    blocks. The shell runs the words the download prints as a command
+    line: a line ``$(echo echo X)`` prints X. Asked of the top level's
+    segments and of each command string that :func:`_string_feeds` hands
+    it, in :func:`_pipe_blocks`, and of a command word's parse in
+    :func:`_command_word_download`."""
+    found: list[Block] = []
+    for segment in shell.walk(segments):
+        if _word_runs_download(segment.program):
+            found.append(_block("rce_pipe_to_shell", _RCE_BLOCK_TEXT))
+    return found
 
 
 def _spans_download(text: str, where: str) -> bool:

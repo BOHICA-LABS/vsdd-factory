@@ -1,0 +1,32 @@
+[
+  {
+    "id": "co-final-product-530-C1-1",
+    "origin": "co-final-product-530, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py::_pipe_blocks, ::_string_feeds, ::_reader_text_download; next/tests/hooks/co_final_product_4_bash_breaks.json",
+    "problem": "CAUSED BY THE FIX: three landed break rows that held on the base no longer hold. The rows are of next/tests/hooks/co_final_product_4_bash_breaks.json; the base is 7b3ad8b5; the mark is fc202efd. The breaks tool over the table on the mark gives 53 rows, 48 held and 5 not held. The same rows were applied by hand to a git archive export of the base, each through the queue. The cure's new clauses answer the same texts as the lines these rows break, so a break of the landed line alone turns no test red. (1) co-final-product-292-C1-2-quoting-read-for-a-shell-reader-again: on the base 3 of its 4 tests fail; on the mark all 4 pass. With ORCH-1749-program-word-walk applied as well, 3 fail again, so the top-level program-word walk of _pipe_blocks shadows it (the walk reaches the parse's reading of the quoted body). (2) co-final-product-292-r2-C1-2-command-word-dropped: on the base 14 of 16 fail; on the mark all 16 pass. With ORCH-1749-program-word-command-string applied as well, 4 fail again: _string_feeds now asks _program_blocks before _reader_text_download asks _command_word_download, so that call answers nothing new. (3) co-final-product-292-r2-C1-2-pipe-blocks-tail-dropped: on the base 2 of 2 fail; on the mark both pass. With ORCH-1750-string-asked-the-top-levels-reading applied as well, both fail again: _string_walk_blocks now reads the eval of the quoted body before the _pipe_blocks tail does. The round's notes ask that every row hold, the rows that stood before among them. The other five tables anchored on the rule's file hold whole on the mark: rules_bash_breaks 75 of 75, fix_shell_interior_quoting_breaks 46 of 46, glob_target_delete_breaks 4 of 4, unit/co_final_product_442_breaks 1 of 1, unit/co_final_product_56_breaks 1 of 1.",
+    "proposed_resolution": "For the orchestrating session with the stop on ORCH-1750, since the shape of the cure decides it. Each guarded judgment gets one home, so that each landed row and each of the round's rows turns its own tests red again by an assertion. Either the cure's new calls are placed so that they do not answer before the landed lines (for example, the fed reading of _reader_text_download keeps its own _command_word_download and _pipe_blocks tail, and _string_feeds' new clauses are not reached from it), or the landed lines the cure makes redundant are re-anchored, `old` and `new` alone, with their ids, whys and tests standing, onto the line that now carries the judgment. No row is removed or weakened. Check: the breaks tool over next/tests/hooks/co_final_product_4_bash_breaks.json whole gives 0 not held beyond the pre-existing r6-C2-2-unread-reader-level-carry.",
+    "packages": ["H2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-530-C1-2",
+    "origin": "co-final-product-530, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py::_program_blocks and ::_command_word_download",
+    "problem": "A second definition that agrees today. The new _program_blocks(segments) judges `shell.walk(segments)` by `_word_runs_download(segment.program)`, the same predicate _command_word_download(text) applies to `shell.walk(shell.parse(text, '').segments)`. The one call of _command_word_download, in _reader_text_download, now stands behind _string_feeds(unescaped), which asks _program_blocks of the same parse first. The landed row co-final-product-292-r2-C1-2-command-word-dropped therefore no longer holds (co-final-product-530-C1-1, part 2).",
+    "proposed_resolution": "One home for the program-word judgment: define _command_word_download(text) as bool(_program_blocks(shell.parse(text, '').segments)), or call _program_blocks in its place. Re-anchor any landed break row whose `old` holds the moved text (its `old` and `new` alone), and keep each `old` standing exactly once. Test: the rows of co-final-product-292-r2-C1-2 and ORCH-1749 in next/tests/hooks/test_co_final_product_4_bash.py. Break: the one home's predicate made False turns both sets red.",
+    "packages": ["H2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-530-C1-3",
+    "origin": "co-final-product-530, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/co_final_product_4_bash_breaks.json (row r6-C2-2-unread-reader-level-carry)",
+    "problem": "NOT CAUSED BY THIS ROUND, AND ON THE BASE ALREADY: the landed break row r6-C2-2-unread-reader-level-carry does not hold. Applied by hand to a git archive export of the base 7b3ad8b5, its two named tests pass (test_the_repair_blocks_the_spelling[r6-C2-2-a-brace-inside-a-fed-substitution-main] and [-implementer]: 2 passed). The breaks tool over the table on the mark gives NOT HELD as well. The tests do not guard the reading the row breaks, the unread interior of a fed substitution's level.",
+    "proposed_resolution": "The package that owns the table's row (H2, the close-out's bash-rule rounds) re-anchors the row on the line that now carries the judgment, or names a test that fails on its break. Check: run_breaks.py co-final-product-<round> next/tests/hooks/co_final_product_4_bash_breaks.json --only r6-C2-2-unread-reader-level-carry is held.",
+    "packages": ["H2"],
+    "on_slice_path": false
+  }
+]
