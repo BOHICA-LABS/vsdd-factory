@@ -12024,3 +12024,5 @@ co-final-product-537  own  next/tests/unit/co_final_product_537_breaks.json
 co-final-product-537  hunk next/plugins/vsdd-factory/py/vsdd/hooks/main.py
 co-final-product-537  hunk next/tests/hooks/test_hook_limits_late.py
 co-final-product-537  hunk next/tests/hooks/hook_limits_breaks.json
+
+co-final-product-533  hunk  next/tests/unit/test_story_rest_seams.py
