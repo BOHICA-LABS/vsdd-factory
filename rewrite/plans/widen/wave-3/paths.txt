@@ -11970,3 +11970,13 @@ co-final-product-534  own  next/tests/unit/test_co_final_product_534_round.py
 co-final-product-534  own  next/tests/unit/co_final_product_534_breaks.json
 co-final-product-534  hunk next/tests/unit/test_co_final_product_511_round.py
 co-final-product-534  hunk next/tests/unit/co_final_product_511_breaks.json
+
+co-final-product-533  hunk next/tests/unit/fixtures/schemas/story-unit/invalid_missing-field.json
+co-final-product-533  hunk next/tests/unit/fixtures/schemas/story-unit/valid_empty-contract-path.json
+co-final-product-533  hunk next/tests/unit/fixtures/schemas/story-unit/valid_minimal.json
+co-final-product-533  hunk next/tests/unit/fixtures/schemas/story-unit/valid_review-items.json
+co-final-product-533  hunk next/tests/workflows/feature_scenario.mjs
+co-final-product-533  hunk next/tests/workflows/maintain_scenario.mjs
+co-final-product-533  hunk next/tests/workflows/multi_scenario.mjs
+co-final-product-533  hunk next/tests/workflows/universal.test.mjs
+co-final-product-533  hunk next/tests/workflows/verify_scenario.mjs
