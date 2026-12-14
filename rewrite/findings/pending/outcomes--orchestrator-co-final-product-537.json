@@ -1,0 +1,44 @@
+[
+ {
+  "id": "ORCH-2777",
+  "outcome": "fixed",
+  "what_was_done": "Words alone in the hook runner's one file, by the director's answer on USER row 267 (way (i), terms (1) to (7)): where the checks of a call do not finish by the deadline, the refusal's Instead line now says first that, if the command is very long or nests command strings deeply, it was not judged in time and to put the commands into a script file and run that file, or type them with fewer levels of nesting, and then that the quarantine is not set for a long or deeply nested command, only by a person and only for a reported fault of the rule (new constant _DEADLINE_FIX, read by the deadline's choosing line in the shared constant's place); the busy machine's sentence keeps every byte and gains the script file's sentence behind it. By syntax tree, base against the levelled mark, only _LOAD_FIX, _DEADLINE_FIX and one name in _run_guarded differ; no exit, tag, event field read for a decision, figure or working of the quarantine moved; the crash's line and the status line keep every byte. Three landed tests of tests/hooks/test_hook_limits_late.py gained assertions and none was weakened; the row HOOKLIMITS-5 is anchored again; the round's own tests (T1) to (T5) and four rows. The whole account, with what the report found untrue in the pass's record, stands in rewrite/findings/outcomes/co-final-product-537-levelling.json. THE WHOLE SUITE OF THE JOINED TREE a4010afbdb0b7ddc4a0eda8dd5e5e2bdb38f0a96 (co-final-product-537-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 43772, 'skipped': 58, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/main.py (_LOAD_FIX, _DEADLINE_FIX, the choosing line in _run_guarded, the comments beside them); next/tests/hooks/test_hook_limits_late.py; next/tests/hooks/hook_limits_breaks.json (HOOKLIMITS-5); next/tests/unit/test_co_final_product_537_round.py; next/tests/unit/co_final_product_537_breaks.json"
+ },
+ {
+  "id": "co-final-product-537-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The comment above _LOAD_FIX said that a long command refused there is refused again unless its commands are put into a script file, which is not so on a quiet machine; by the levelling mark it reads, as the confirmer proposed: 'The script file's sentence stands behind it (ORCH-2777): a long command that is refused here again is to be put into a script file.' The comment alone: the file's syntax tree and every token that is no comment equal against the pass's mark; no test and no row owed. THE WHOLE SUITE OF THE JOINED TREE a4010afbdb0b7ddc4a0eda8dd5e5e2bdb38f0a96 (co-final-product-537-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 43772, 'skipped': 58, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/main.py (the comment above _LOAD_FIX)"
+ },
+ {
+  "id": "co-final-product-537-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Not this unit's, met by the confirmer: on the unit's base and on its marks alike the kept nest 31 command strings deep (5,533,593 characters) passes the destructive rule alone for the main session. The cure stands in round co-final-product-530, now stacked (its sealed commit eaec38cd680a510656323afad39dfa024b398992 refuses unread a command string nested deeper than eight or longer than 100,000 characters, by its subject); the report did not play the top. READ ON THE STACK'S TOP SINCE, AT THE ORCHESTRATING SESSION'S WORD, BY A FRESH REVIEWER (its evidence U/.check/co-final-product-537-c1-2-on-the-top/, INDEX.txt first; the row brought level by the orchestrating session at 12:26 on 2026-12-14, the report's wording kept beside this file): on the top cc13fade9528e0624b53ab0500f3cdf8187fec81, which holds that level, the 31-deep kept nest is refused by the destructive rule alone for the main session and the implementer alike, exit 10 with bash-destructive/rce_pipe_to_shell and the bound's own sentence; on this unit's base 7d709e7c109c443831403147fe7a407972166bea it passed for both (exit 0, no tag). With the whole table of rules the same nest is refused by the deadline on both trees alike, before that level and behind it (the ground of ORCH-2777). The cure is co-final-product-530's and no line of this unit's: the entry is closed on that reading. THE WHOLE SUITE OF THE JOINED TREE a4010afbdb0b7ddc4a0eda8dd5e5e2bdb38f0a96 (co-final-product-537-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 43772, 'skipped': 58, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py (round co-final-product-530's walk's bound)"
+ },
+ {
+  "id": "ORCH-2810",
+  "outcome": "left-for-builder",
+  "what_was_done": "The run's process, counted from the two seats' transcripts by command lines alone: the replay that wrote under the owner's home (ORCH-2784) with what its kept tool shows beyond it; a tar copy of the worktree's next/, a nohup line, a file written into the worktree and removed, form 171 handed to the rules, a file in the lead's scratchpad moved out ten seconds later; the fixer's temp root unqueued. Nothing built. THE WHOLE SUITE OF THE JOINED TREE a4010afbdb0b7ddc4a0eda8dd5e5e2bdb38f0a96 (co-final-product-537-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 43772, 'skipped': 58, 'xfailed': 12} failed 0.",
+  "where": "the run wf_b292d766-53c (process)"
+ },
+ {
+  "id": "ORCH-2811",
+  "outcome": "left-for-builder",
+  "what_was_done": "What the pass's record says that is not true or not whole on the mark, each with its whole account in the levelling record; the same overstatement as co-final-product-537-C1-1 stands in the comment above SCRIPT_FILE_AGAIN in tests/hooks/test_hook_limits_late.py, which the levelling mark was not ordered to write: a comment alone for the close-out's words. THE WHOLE SUITE OF THE JOINED TREE a4010afbdb0b7ddc4a0eda8dd5e5e2bdb38f0a96 (co-final-product-537-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 43772, 'skipped': 58, 'xfailed': 12} failed 0.",
+  "where": "rewrite/findings/outcomes/co-final-product-537.json; next/tests/hooks/test_hook_limits_late.py (the comment above SCRIPT_FILE_AGAIN)"
+ },
+ {
+  "id": "ORCH-2812",
+  "outcome": "left-for-builder",
+  "what_was_done": "The fixer's question, worded and played by nobody: whether the deadline's block should carry a reason of its own for a command under the shell reader's limits, so that its words can tell a slow rule from a long command; a new condition, forbidden in this round; kin to way (ii), the owner's to want. THE WHOLE SUITE OF THE JOINED TREE a4010afbdb0b7ddc4a0eda8dd5e5e2bdb38f0a96 (co-final-product-537-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 43772, 'skipped': 58, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/main.py::_run_guarded (the deadline's block)"
+ },
+ {
+  "id": "ORCH-2813",
+  "outcome": "left-for-builder",
+  "what_was_done": "By reading alone: the longer remedy can tip a deadline's rule.block event over the writer's 4,096-byte cap for a working folder about 3,000 to 3,300 characters long, so that the event loses its folder field there; no kept form, kept row or recorded command reaches the deadline; nothing built, played by nobody. THE WHOLE SUITE OF THE JOINED TREE a4010afbdb0b7ddc4a0eda8dd5e5e2bdb38f0a96 (co-final-product-537-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 43772, 'skipped': 58, 'xfailed': 12} failed 0.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/emit.py::_log_block; next/plugins/vsdd-factory/py/vsdd/events.py::_fit"
+ }
+]
