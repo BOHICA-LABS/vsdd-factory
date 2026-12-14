@@ -11935,3 +11935,30 @@ co-final-product-532  own  next/tests/unit/test_co_final_product_532_round.py
 co-final-product-532  own  next/tests/unit/co_final_product_532_breaks.json
 co-final-product-532  hunk next/plugins/vsdd-factory/py/vsdd/hooks/shell.py
 co-final-product-532  hunk next/plugins/vsdd-factory/py/vsdd/hooks/writes.py
+
+# The round co-final-product-533 (2026-12-14; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-533  own  rewrite/findings/outcomes/co-final-product-533*.json
+co-final-product-533  own  next/tests/unit/test_co_final_product_533_round.py
+co-final-product-533  own  next/tests/unit/co_final_product_533_breaks.json
+co-final-product-533  hunk next/plugins/vsdd-factory/py/vsdd/state/story_unit.py
+co-final-product-533  hunk next/plugins/vsdd-factory/schemas/story-unit.schema.json
+co-final-product-533  hunk next/workflow-lib/prelude.js
+co-final-product-533  hunk next/plugins/vsdd-factory/workflows/discover.js
+co-final-product-533  hunk next/plugins/vsdd-factory/workflows/feature.js
+co-final-product-533  hunk next/plugins/vsdd-factory/workflows/ingest.js
+co-final-product-533  hunk next/plugins/vsdd-factory/workflows/maintain.js
+co-final-product-533  hunk next/plugins/vsdd-factory/workflows/multi.js
+co-final-product-533  hunk next/plugins/vsdd-factory/workflows/plan.js
+co-final-product-533  hunk next/plugins/vsdd-factory/workflows/release.js
+co-final-product-533  hunk next/plugins/vsdd-factory/workflows/spec.js
+co-final-product-533  hunk next/plugins/vsdd-factory/workflows/spike.js
+co-final-product-533  hunk next/plugins/vsdd-factory/workflows/story.js
+co-final-product-533  hunk next/plugins/vsdd-factory/workflows/verify.js
+co-final-product-533  hunk next/plugins/vsdd-factory/workflows/wave.js
+co-final-product-533  hunk next/tests/workflows/toys/toy-build.js
+co-final-product-533  hunk next/tests/workflows/toys/toy-story.js
+co-final-product-533  hunk next/tests/workflows/toys/toy-verdict.js
+co-final-product-533  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/row_units.py
+co-final-product-533  hunk next/tests/workflows/story_scenario.mjs
+co-final-product-533  hunk next/tests/workflows/story.test.mjs
