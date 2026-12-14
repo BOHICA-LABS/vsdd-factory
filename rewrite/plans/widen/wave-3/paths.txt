@@ -12041,3 +12041,7 @@ co-final-product-539  own  rewrite/findings/outcomes/co-final-product-539*.json
 co-final-product-539  own  next/tests/unit/test_co_final_product_539_round.py
 co-final-product-539  own  next/tests/unit/co_final_product_539_breaks.json
 co-final-product-539  hunk next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py
+
+co-final-product-535  hunk next/tests/unit/test_co_final_product_375_round.py
+co-final-product-535  hunk rewrite/spec/topics/bash-destructive-limit.md
+co-final-product-535  hunk rewrite/spec/rules/tests-first.md
