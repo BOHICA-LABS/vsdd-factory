@@ -1,0 +1,125 @@
+[
+  {
+    "id": "cfp532-r1-the-mark-never-set",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+    "old": "                        chdir_unread = (\n                            (chdir_unread\n                             or (chdir[0] in _WRAPPER_CHDIR_OPTIONS.get(wrapper, ())\n                                 and (any(mark in chdir[1] for mark in \"$`*?[{\")\n                                      or chdir[1].startswith(\"~\"))))\n                            and not (chdir[0] in _WRAPPER_CHDIR_OPTIONS.get(wrapper, ())\n                                     and chdir[1].startswith(\"/\")\n                                     and not any(mark in chdir[1] for mark in \"$`*?[{\")\n                                     and not chdir[1].startswith(\"~\")))",
+    "new": "                        chdir_unread = False  # the mark never set (ORCH-2759 broken)",
+    "tests": [
+      "tests/unit/test_co_final_product_532_round.py::test_the_mark_stands_on_the_wrapped_segment",
+      "tests/unit/test_co_final_product_532_round.py::test_the_wrapped_segments_own_redirects_stay_out_of_the_relative_targets"
+    ],
+    "why": "Row (r1): the mark never set. The shell reader applies a wrapper's directory option at a word it cannot read and marks nothing, so a relative write behind the wrapped program passes every rule with no word, and the mark's own assertions turn red."
+  },
+  {
+    "id": "cfp532-r2-the-record-not-raised",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+    "old": "            unread_move=move_record or marked,",
+    "new": "            unread_move=move_record,  # the record not raised (ORCH-2759 broken)",
+    "tests": [
+      "tests/unit/test_co_final_product_532_round.py::test_the_record_stands_over_the_wrapped_program_and_its_interior"
+    ],
+    "why": "Row (r2): the record not raised over a marked segment. The built segment of a marked wrapped program carries no unread-move record, the wrapped program's own relative writes pass with no word, and the record's assertions turn red."
+  },
+  {
+    "id": "cfp532-r3-the-interior-opened-without-the-record",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+    "old": "            if marked:\n                # the mark raises the record over the wrapped program's own\n                # commands (ORCH-2759); behind the segment the level's record\n                # is what the walk left\n                walk.record = True\n                walk.record_ever = True",
+    "new": "            if False:  # the interior opened without the record (ORCH-2759 broken)\n                # the mark raises the record over the wrapped program's own\n                # commands (ORCH-2759); behind the segment the level's record\n                # is what the walk left\n                walk.record = True\n                walk.record_ever = True",
+    "tests": [
+      "tests/unit/test_co_final_product_532_round.py::test_the_record_stands_over_the_wrapped_program_and_its_interior"
+    ],
+    "why": "Row (r3): the interior of a marked segment opened without the record. The commands inside the wrapped program (a wrapped sh -c's command string among them) are built with the level's own record, a relative write inside the string passes, and the interior's assertion turns red."
+  },
+  {
+    "id": "cfp532-r4-the-guard",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+    "old": "            relocated = replace(seg, where=_RELATIVE_SENTINEL, redirects=())",
+    "new": "            relocated = replace(seg, where=_RELATIVE_SENTINEL)  # the guard broken (ORCH-2759)",
+    "tests": [
+      "tests/unit/test_co_final_product_532_round.py::test_the_wrapped_segments_own_redirects_stay_out_of_the_relative_targets"
+    ],
+    "why": "Row (r4), the guard: where the record stands by the mark alone, the wrapped segment's own redirects are read among its relative targets, although the calling shell opens them before the wrapper moves; the kept cells of shape .1 turn red."
+  },
+  {
+    "id": "cfp532-r5-the-walls-read-no-mark",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+    "old": "        marked = getattr(segment, \"chdir_unread\", False)",
+    "new": "        marked = False  # the walls read no mark (ORCH-2759 broken)",
+    "tests": [
+      "tests/unit/test_co_final_product_532_round.py::test_the_mark_stands_on_the_wrapped_segment"
+    ],
+    "why": "Row (r5): the write walls read the reader's mark through no field of their own class, so the mark is set and never heard, and the record's assertions turn red."
+  },
+  {
+    "id": "cfp532-r6-the-keeping-lost",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+    "old": "                        chdir_unread = (\n                            (chdir_unread\n                             or (chdir[0] in _WRAPPER_CHDIR_OPTIONS.get(wrapper, ())\n                                 and (any(mark in chdir[1] for mark in \"$`*?[{\")\n                                      or chdir[1].startswith(\"~\"))))\n                            and not (chdir[0] in _WRAPPER_CHDIR_OPTIONS.get(wrapper, ())\n                                     and chdir[1].startswith(\"/\")\n                                     and not any(mark in chdir[1] for mark in \"$`*?[{\")\n                                     and not chdir[1].startswith(\"~\")))",
+    "new": "                        chdir_unread = chdir[0] in _WRAPPER_CHDIR_OPTIONS.get(wrapper, ()) and (\n                            any(mark in chdir[1] for mark in \"$`*?[{\")\n                            or chdir[1].startswith(\"~\"))",
+    "tests": [
+      "tests/unit/test_co_final_product_532_round.py::test_a_later_literal_relative_directory_leaves_the_mark_standing",
+      "tests/unit/test_co_final_product_532_round.py::test_a_later_literal_relative_directory_is_refused"
+    ],
+    "why": "Row (r6), the guard for the keeping: the statement put back to the plain assignment of the mark's first pass overwrites the mark at every wrapper's directory option, so a second wrapper whose option names a literal relative directory sets the mark back behind an unread word, the wrapped program's relative write passes with no word, and the nested spellings' tests of (P2)(a) turn red by their assertions."
+  },
+  {
+    "id": "cfp532-r7-the-absolute-taking-lost",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+    "old": "                        chdir_unread = (\n                            (chdir_unread\n                             or (chdir[0] in _WRAPPER_CHDIR_OPTIONS.get(wrapper, ())\n                                 and (any(mark in chdir[1] for mark in \"$`*?[{\")\n                                      or chdir[1].startswith(\"~\"))))\n                            and not (chdir[0] in _WRAPPER_CHDIR_OPTIONS.get(wrapper, ())\n                                     and chdir[1].startswith(\"/\")\n                                     and not any(mark in chdir[1] for mark in \"$`*?[{\")\n                                     and not chdir[1].startswith(\"~\")))",
+    "new": "                        chdir_unread = (\n                            (chdir_unread\n                             or (chdir[0] in _WRAPPER_CHDIR_OPTIONS.get(wrapper, ())\n                                 and (any(mark in chdir[1] for mark in \"$`*?[{\")\n                                      or chdir[1].startswith(\"~\"))))\n)",
+    "tests": [
+      "tests/unit/test_co_final_product_532_round.py::test_a_later_literal_absolute_directory_takes_the_mark_away",
+      "tests/unit/test_co_final_product_532_round.py::test_a_later_literal_absolute_directory_is_judged_as_its_plain_twin"
+    ],
+    "why": "Row (r7), the guard for the taking away: a mark once set is never taken away, so the mark stands behind a later literal absolute directory whose word sets the place whole, and the nested spellings' tests of (P2)(b) turn red by their assertions."
+  },
+  {
+    "id": "cfp532-r8-the-walks-record-silenced",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+    "old": "            unread_move_by_mark=marked and not move_record,",
+    "new": "            unread_move_by_mark=marked,  # the walk's own record silenced (ORCH-2759 broken)",
+    "tests": [
+      "tests/unit/test_co_final_product_532_round.py::test_the_walks_own_record_holds_the_redirect"
+    ],
+    "why": "Row (r8), the guard for the walk's own record: where the walk's record also stands over a marked segment, the mark's own record is raised as well, and the wrapped segment's own redirects are dropped from its relative targets although the calling shell opens them before the wrapper moves; the redirect passes where the base refused it, and the test turns red."
+  },
+  {
+    "id": "cfp532-r9-the-record-leaks-behind",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+    "old": "            walk.record = _record_outside",
+    "new": "            walk.record = _record_outside or marked  # the record leaks behind the segment (ORCH-2759 broken)",
+    "tests": [
+      "tests/unit/test_co_final_product_532_round.py::test_nothing_raised_behind_the_marked_segment"
+    ],
+    "why": "Row (r9), the guard for the segment's end: the walk's record restored after the marked interior keeps the mark, so the record of an unread move is raised behind the marked segment too, a relative write there is refused where the base let it pass, and the test turns red."
+  },
+  {
+    "id": "cfp532-r10-the-chroot-marked",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+    "old": "                        chdir_unread = (\n                            (chdir_unread\n                             or (chdir[0] in _WRAPPER_CHDIR_OPTIONS.get(wrapper, ())\n                                 and (any(mark in chdir[1] for mark in \"$`*?[{\")\n                                      or chdir[1].startswith(\"~\"))))\n                            and not (chdir[0] in _WRAPPER_CHDIR_OPTIONS.get(wrapper, ())\n                                     and chdir[1].startswith(\"/\")\n                                     and not any(mark in chdir[1] for mark in \"$`*?[{\")\n                                     and not chdir[1].startswith(\"~\")))",
+    "new": "                        chdir_unread = (\n                            (chdir_unread\n                             or (True\n                                 and (any(mark in chdir[1] for mark in \"$`*?[{\")\n                                      or chdir[1].startswith(\"~\"))))\n                            and not (True\n                                     and chdir[1].startswith(\"/\")\n                                     and not any(mark in chdir[1] for mark in \"$`*?[{\")\n                                     and not chdir[1].startswith(\"~\")))",
+    "tests": [
+      "tests/unit/test_co_final_product_532_round.py::test_a_chroot_option_carries_no_mark"
+    ],
+    "why": "Row (r10), the guard for the table's own pair: the reader's test of the directory option made True, so the word of sudo's chroot option -- which rides the same pair and is no directory option of the reader's table -- sets the mark, and the chroot's test turns red."
+  },
+  {
+    "id": "cfp532-r11-the-chroot-takes-the-mark-away",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+    "old": "                        chdir_unread = (\n                            (chdir_unread\n                             or (chdir[0] in _WRAPPER_CHDIR_OPTIONS.get(wrapper, ())\n                                 and (any(mark in chdir[1] for mark in \"$`*?[{\")\n                                      or chdir[1].startswith(\"~\"))))\n                            and not (chdir[0] in _WRAPPER_CHDIR_OPTIONS.get(wrapper, ())\n                                     and chdir[1].startswith(\"/\")\n                                     and not any(mark in chdir[1] for mark in \"$`*?[{\")\n                                     and not chdir[1].startswith(\"~\")))",
+    "new": "                        chdir_unread = (\n                            (chdir_unread\n                             or (chdir[0] in _WRAPPER_CHDIR_OPTIONS.get(wrapper, ())\n                                 and (any(mark in chdir[1] for mark in \"$`*?[{\")\n                                      or chdir[1].startswith(\"~\"))))\n                            and not (True\n                                     and chdir[1].startswith(\"/\")\n                                     and not any(mark in chdir[1] for mark in \"$`*?[{\")\n                                     and not chdir[1].startswith(\"~\")))",
+    "tests": [
+      "tests/unit/test_co_final_product_532_round.py::test_a_later_chroot_option_neither_sets_the_mark_nor_takes_it_away"
+    ],
+    "why": "Row (r11), the guard for the take-away part's own pair: the take-away part's test of the reader's table made True, so a later wrapper's chroot option -- which rides the same pair and is no directory option of the table -- at a literal word that begins with a slash takes away the mark that an earlier directory option at an unread word set, the wrapped program's relative write passes as the gap passed on the base, and the reader test of case 6 (b) turns red by its assertion."
+  },
+  {
+    "id": "cfp532-r12-the-marked-slash-word-takes-the-mark-away",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+    "old": "                        chdir_unread = (\n                            (chdir_unread\n                             or (chdir[0] in _WRAPPER_CHDIR_OPTIONS.get(wrapper, ())\n                                 and (any(mark in chdir[1] for mark in \"$`*?[{\")\n                                      or chdir[1].startswith(\"~\"))))\n                            and not (chdir[0] in _WRAPPER_CHDIR_OPTIONS.get(wrapper, ())\n                                     and chdir[1].startswith(\"/\")\n                                     and not any(mark in chdir[1] for mark in \"$`*?[{\")\n                                     and not chdir[1].startswith(\"~\")))",
+    "new": "                        chdir_unread = (\n                            (chdir_unread\n                             or (chdir[0] in _WRAPPER_CHDIR_OPTIONS.get(wrapper, ())\n                                 and (any(mark in chdir[1] for mark in \"$`*?[{\")\n                                      or chdir[1].startswith(\"~\"))))\n                            and not (chdir[0] in _WRAPPER_CHDIR_OPTIONS.get(wrapper, ())\n                                     and chdir[1].startswith(\"/\")\n                                     and not chdir[1].startswith(\"~\")))",
+    "tests": [
+      "tests/unit/test_co_final_product_532_round.py::test_an_unread_word_that_begins_with_a_slash_never_takes_the_mark_away"
+    ],
+    "why": "Row (r12), the guard for the word's marks in the take-away part: the take-away part loses its test of the word's marks, so a directory option whose word begins with a slash but holds a part the reader cannot read takes the mark away (behind one wrapper or two), the wrapped program's relative write passes every rule with no word for an agent, and the test of case 7 turns red by its assertion."
+  }
+]

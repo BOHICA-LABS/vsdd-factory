@@ -109,7 +109,12 @@ def relative_write_targets(seg: Segment) -> tuple[str, ...]:
     of user row 126 judges exactly what the walls judge (ORCH-2030). Never
     raises."""
     try:
-        relocated = replace(seg, where=_RELATIVE_SENTINEL)
+        if getattr(seg, "unread_move_by_mark", False):
+            # the record stands by the mark alone: the calling shell opens
+            # the segment's own redirects before the wrapper moves (ORCH-2759)
+            relocated = replace(seg, where=_RELATIVE_SENTINEL, redirects=())
+        else:
+            relocated = replace(seg, where=_RELATIVE_SENTINEL)
         mark = _RELATIVE_SENTINEL + os.sep
         return tuple(path[len(mark):] for path in write_targets(relocated)
                      if path.startswith(mark))
@@ -214,6 +219,11 @@ class ThreadedSegment(Segment):
     folders: tuple[str, ...] = ()
     unread_links: tuple[str, ...] = ()
     unread_move: bool = False
+    #: the record stands over the segment by the wrapped place's mark alone
+    #: (ORCH-2759): the calling shell opens the segment's own redirects
+    #: before the wrapper moves, so the relative reading of the wrapped
+    #: program's own writes leaves them out.
+    unread_move_by_mark: bool = False
 
 
 def thread_names(command):
@@ -341,6 +351,7 @@ def _built(level, walk):
         (placements, links, folders, unread, move_record) = walk.annotate(
             segment, _literals(held))
         inner = segment.inner
+        marked = getattr(segment, "chdir_unread", False)
         if index in level.inner:
             # the record the segment leaves is what its interior opens with,
             # and the record is the enclosing level's own again once the
@@ -348,6 +359,12 @@ def _built(level, walk):
             # of user row 126, ORCH-2030)
             _record_outside = walk.record
             _record_ever_outside = walk.record_ever
+            if marked:
+                # the mark raises the record over the wrapped program's own
+                # commands (ORCH-2759); behind the segment the level's record
+                # is what the walk left
+                walk.record = True
+                walk.record_ever = True
             inner = _built(level.inner[index], walk)
             walk.record = _record_outside
             walk.record_ever = _record_ever_outside
@@ -368,7 +385,9 @@ def _built(level, walk):
             links=links,
             folders=folders,
             unread_links=unread,
-            unread_move=move_record,
+            unread_move=move_record or marked,
+            chdir_unread=marked,
+            unread_move_by_mark=marked and not move_record,
         ))
     return tuple(built)
 

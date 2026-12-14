@@ -1,0 +1,32 @@
+[
+  {
+    "id": "co-final-product-532-r2-C1-1",
+    "origin": "co-final-product-532-r2, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+    "problem": "Caused by this pass's fix. Two conditions of the take-away part of the one statement in ::_build_segment ('and not (chdir[0] in _WRAPPER_CHDIR_OPTIONS.get(wrapper, ()) and chdir[1].startswith(\"/\") and not any(mark in chdir[1] for mark in \"$`*?[{\") and not chdir[1].startswith(\"~\"))') are held by no test. (1) The test of the word's marks, 'and not any(mark in chdir[1] for mark in \"$`*?[{\")', is the one thing that keeps a directory option whose word begins with a slash but holds a part the reader cannot read from taking the mark away. Without it such a word sets the mark and takes it away in the same statement, so the wrapped program's relative write passes with no word, behind one wrapper as well as behind two. The confirmer's break that drops this condition passes all 7,434 tests of next/tests/unit/test_co_final_product_532_round.py. None of the eight unread words of UNREAD_MOVES begins with a slash, so no kept row reaches the condition, and by (N2) no seat may form such a text. The fixer's record does not say this in words. (2) The test 'and not chdir[1].startswith(\"~\")' in the same part is dead: a word that begins with '/' never begins with '~'. Its break turns no test and cannot. Read in the code; the break was measured in a scratch export; no text was formed.",
+    "proposed_resolution": "The orchestrating session names a text for (1): a wrapper's directory option whose word begins with a slash and holds a character the reader cannot read, before a relative write, alone and behind a first unread wrapper. With that text, add in next/tests/unit/test_co_final_product_532_round.py a reader test (the mark stands; read by getattr with a default) and a hook test (write-scopes/unread_move for the main session, the implementer and the test-writer, by the row alone and by the whole registry). Add a row in next/tests/unit/co_final_product_532_breaks.json that drops 'and not any(mark in chdir[1] for mark in \"$`*?[{\")' from the take-away part, measured red by assertion. Until the text is named, the condition is said in words as unheld. For (2): drop the dead tilde test in the same statement the next time the statement is anchored again (rows r1, r6, r7 and r10 then re-anchor their `old`), or keep it and say so.",
+    "packages": ["H2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-532-r2-X1",
+    "origin": "co-final-product-532-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_fix_shell_variable_targets.py",
+    "problem": "Not this unit's file, and not caused by its change. tests/hooks/test_fix_shell_variable_targets.py::test_the_ladder_and_the_cross_chain_stay_bounded failed in the round's line (AssertionError: ('the ladder of 300 typed literals and 30 steps', 0.205, 26472); bound read < 0.2). Run alone through the queue in the unit's worktree it failed three times out of three at 0.205 s. In a git archive export of refs/widen/co-final-product-532/last it failed once at 0.205 and passed once. With the statement of `since` put back (row cfp532-r6), it read 0.200 (failed), passed once, and read 0.202 (failed). The load average was about 10 to 12. The ladder holds no wrapper, so the statement this pass changed is never run for it. A time bound of 0.2 s sits at the edge of what this worker reads.",
+    "proposed_resolution": "The package that owns the test (the shell reader's cost bound of round fix-shell-variable-targets) measures the ladder's read time on the trunk at the worker's usual load. Then it either keeps the bound with a margin over the measured figure, or has the test read the time as the minimum of several reads in its bounded child. The break that holds the bound (the newer-whole union compounding the ladder, 3.15 s at thirty steps) stays red.",
+    "packages": ["H2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-532-r2-X2",
+    "origin": "co-final-product-532-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+    "problem": "Older than this unit and outside its hunk; read in the code, spelled and played by nobody. ::_wrapper_options hands on sudo's chroot option in two forms. The attached-long spelling ('--chroot=' with its value) gives ('--chroot', value). The separate, hugged and cluster spellings give ('', value). ::_build_segment then sets `where = _chdir_target(chdir, where) if chdir[0] else \"\"`, so the attached-long spelling is resolved like a cd, while every other spelling sets no place. The comment over that line says a chroot is 'a leap into another tree'. The mark of this unit is not touched by it: '--chroot' is no directory option of _WRAPPER_CHDIR_OPTIONS, so it neither sets the mark nor takes it away.",
+    "proposed_resolution": "The package that owns the shell reader hands on the attached-long chroot spelling as ('', value), like the other spellings, in ::_wrapper_options (the '--chroot=' branch). It holds that with a reader test that every chroot spelling of the reader sets no place, using texts the orchestrating session names, and with a row that puts the '--chroot' flag back, measured red.",
+    "packages": ["H2"],
+    "on_slice_path": false
+  }
+]

@@ -256,6 +256,11 @@ class Segment:
     #: carried here where ::_build_segment knows the operand of a
     #: c-carrying option. The rule's whole-command refusal reads it.
     ansi_c: bool = False
+    #: a wrapper's directory option of the reader's own table set this
+    #: segment's place at a word the reader cannot read (ORCH-2759): the
+    #: write walls raise their record of an unread move over the wrapped
+    #: program's own writes and its commands. ``where`` keeps its value.
+    chdir_unread: bool = False
 
 
 @dataclass(frozen=True)
@@ -2285,6 +2290,7 @@ def _build_segment(joiner: str, tokens: list[object], where: str,
     index = 0
     count = len(tokens)
     wrapper_unread = False
+    chdir_unread = False
     while index < count:
         kind, value = tokens[index]
         if kind == "op" and _is_redirect(value):
@@ -2352,6 +2358,34 @@ def _build_segment(joiner: str, tokens: list[object], where: str,
                         # --chdir resolves like a cd, --chroot like a leap
                         # into another tree (S4R-rules-C2-2).
                         where = _chdir_target(chdir, where) if chdir[0] else ""
+                        # ONE MARK, KEPT WITHIN ITS SEGMENT (ORCH-2759): a
+                        # directory option of the reader's own table applied
+                        # at a word the reader cannot read -- a word the
+                        # lexer flags ($, a backtick, a glob, a brace), a
+                        # tilde spelling, a quoted name that holds one of
+                        # them (the quotes are read off above), or a name the
+                        # command itself gave a value -- sets the mark, and
+                        # the segment keeps a mark it already carries: the
+                        # place still hangs on the earlier unread word once
+                        # ::_resolve joins a later literal relative
+                        # directory, so the mark is taken away only where the
+                        # option is a directory option of the table and its
+                        # word is literal and begins with a slash, the one
+                        # word that sets the place whole. Any other word of
+                        # the pair -- a chroot option's among them, which is
+                        # no directory option of the table -- neither sets
+                        # the mark nor takes it away, and the write walls
+                        # raise their record of an unread move over the
+                        # wrapped program's own writes and its commands.
+                        chdir_unread = (
+                            (chdir_unread
+                             or (chdir[0] in _WRAPPER_CHDIR_OPTIONS.get(wrapper, ())
+                                 and (any(mark in chdir[1] for mark in "$`*?[{")
+                                      or chdir[1].startswith("~"))))
+                            and not (chdir[0] in _WRAPPER_CHDIR_OPTIONS.get(wrapper, ())
+                                     and chdir[1].startswith("/")
+                                     and not any(mark in chdir[1] for mark in "$`*?[{")
+                                     and not chdir[1].startswith("~")))
                     index = skip
                     continue
             program = word.text  # type: ignore[attr-defined]
@@ -2438,6 +2472,7 @@ def _build_segment(joiner: str, tokens: list[object], where: str,
                           and not group_after_move and not header
                           and not plain_opaque and not (held and reader)),
             ansi_c=marked_string,
+            chdir_unread=chdir_unread,
         ),
         move,
         held,
