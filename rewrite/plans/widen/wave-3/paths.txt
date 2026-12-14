@@ -11991,3 +11991,13 @@ co-final-product-535  hunk next/plugins/vsdd-factory/py/vsdd/hooks/shell.py
 co-final-product-535  hunk next/tests/hooks/fix_shell_interior_quoting_breaks.json
 co-final-product-535  hunk next/tests/unit/co_final_product_108_breaks.json
 co-final-product-535  hunk next/tests/unit/co_final_product_461_breaks.json
+
+# The round co-final-product-536 (2026-12-14; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+# BUT, RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-531: this round changes next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py in the lines its notes name and no other; whichever is joined second is replayed over the other.
+co-final-product-536  own  rewrite/findings/outcomes/co-final-product-536*.json
+co-final-product-536  own  next/tests/unit/test_co_final_product_536_round.py
+co-final-product-536  own  next/tests/unit/co_final_product_536_breaks.json
+co-final-product-536  hunk next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py
+co-final-product-536  hunk next/tests/hooks/walls_rule_breaks.json
+co-final-product-536  hunk next/tests/unit/test_co_final_product_517_round.py
