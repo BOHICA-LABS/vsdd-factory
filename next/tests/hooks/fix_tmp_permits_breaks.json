@@ -28,7 +28,8 @@
     "new": "    if not forms or any(\n        not str(form.path).startswith(str(paths.tmp_root())) for form in forms\n    ):\n        return False\n",
     "tests": [
       "tests/hooks/test_fix_tmp_permits.py::test_a_file_of_a_second_project_gets_no_permit",
-      "tests/hooks/test_auto_allow_rows.py::test_row[edit-main-file]"
+      "tests/hooks/test_auto_allow_rows.py::test_row[edit-main-file]",
+      "tests/hooks/test_fix_tmp_permits.py::test_the_write_of_a_new_scratch_file_is_permitted"
     ],
     "why": "the temporary directory read as a bare prefix of the temp root: every test world's project stands under it, so a file of the caller's own root reads as scratch — edit-main-file and the second project turn (the region test is load-bearing)"
   },
@@ -45,7 +46,8 @@
     "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
     "old": "    if not forms or any(form.region != \"tmp\" for form in forms):\n        return False\n",
     "new": "    literal = Path(os.path.abspath(str(ctx.target_literal)))\n    if paths._region(\n        literal, ctx.project, ctx.env.get(\"CLAUDE_PLUGIN_ROOT\", \"\") or \"\"\n    ) != \"tmp\":\n        return False\n",
-    "tests": ["tests/hooks/test_fix_tmp_permits.py::test_a_link_to_elsewhere_gets_no_permit"],
+    "tests": ["tests/hooks/test_fix_tmp_permits.py::test_a_link_to_elsewhere_gets_no_permit",
+      "tests/hooks/test_fix_tmp_permits.py::test_the_write_of_a_new_scratch_file_is_permitted"],
     "why": "the resolved form not judged, the literal alone: a link under the scratch folder whose destination is the project's own file reads of region `tmp` on its own name and is approved — the resolved form is what keeps the link cases shut (ORCH-468 (a1); measured: `_forms` gives that link the resolved form alone, so the literal must be judged by name for the case to turn)"
   },
   {

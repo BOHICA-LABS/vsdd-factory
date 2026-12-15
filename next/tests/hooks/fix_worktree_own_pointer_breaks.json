@@ -92,7 +92,8 @@
   "old": "    if walked != found or not _project._real_linked_worktree(walked, project.root):\n        return None\n    return found\n",
   "new": "    if walked != found:\n        return None\n    return found\n",
   "tests": [
-   "tests/hooks/test_fix_worktree_own_pointer.py::test_a_slot_that_is_a_link_to_a_forged_folder_gets_no_permit"
+   "tests/hooks/test_fix_worktree_own_pointer.py::test_a_slot_that_is_a_link_to_a_forged_folder_gets_no_permit",
+   "tests/hooks/test_fix_worktree_own_pointer.py::test_case_folded_entry_is_seen_and_judged"
   ],
   "why": "a worktree SLOT that is a link to a forged folder whose .git names another story's git directory is a story's place by its name and no worktree of the project: with the condition taken out of the finder the folder the walk finds is answered and git status, add and commit there are permitted while git itself moves the other story's branch (fix-worktree-by-place-r2-C1-4)"
  },

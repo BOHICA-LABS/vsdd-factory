@@ -122,7 +122,8 @@
   "new": "    if not any(option in _TRAILER_OPTIONS for option, _value in call.values):",
   "tests": [
    "tests/hooks/test_fix_hosted_8.py::test_a_rebase_that_carries_a_trailer_is_refused[interior-newline]",
-   "tests/hooks/test_fix_hosted_8.py::test_a_rebase_that_carries_a_trailer_is_refused[interior-semicolon]"
+   "tests/hooks/test_fix_hosted_8.py::test_a_rebase_that_carries_a_trailer_is_refused[interior-semicolon]",
+   "tests/hooks/test_fix_hosted_8.py::test_a_rebase_that_carries_a_trailer_is_refused[no-value]"
   ],
   "why": "with the clause reading the pairs again, an interior's reader splits a value that begins with a newline or an operator at it, so the option stands last in its segment with no value and no pair: the interior cases pass (exit 0) where they must be refused"
  },

@@ -746,7 +746,8 @@
     "old": "        elif key == \"source\" and held == [\"**\"] and list(value) != [\"**\"]:",
     "new": "        elif key == \"source\" and held == [\"**\"]:",
     "tests": [
-      "tests/unit/test_packet_sections_units.py::test_the_catch_all_source_is_replaced_in_place"
+      "tests/unit/test_packet_sections_units.py::test_the_catch_all_source_is_replaced_in_place",
+      "tests/unit/test_fix_toolchain_source_catch_all.py::test_the_cells_of_the_clause"
     ],
     "runner": "pytest",
     "why": "r4-C1-2: a toolchain file whose own [paths].source is the catch-all replaces nothing; the value check gone, every plan rewrites the same bytes and never reads current, and the catch-all test's fourth case is red."

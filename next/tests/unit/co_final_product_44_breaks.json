@@ -202,7 +202,8 @@
   "old": "    if len(clause) <= room:\n        budget = room - len(clause)\n        if len(text) > budget:",
   "new": "    if len(clause) <= room:\n        budget = room - len(clause)\n        if False:",
   "tests": [
-   "tests/unit/test_co_final_product_44_round.py::test_the_line_stays_within_600_characters_with_a_long_root"
+   "tests/unit/test_co_final_product_44_round.py::test_the_line_stays_within_600_characters_with_a_long_root",
+   "tests/unit/test_co_final_product_44_round.py::test_the_shortening_table"
   ],
   "why": "the helper's cut is taken out: the line grows with the project root's own length — the store's error names the record's absolute path twice for the folder and mode-000 forms — and the workflow scripts' cut at 600 characters falls inside the clause, so the named command reaches the reader cut short (co-final-product-101-C2-2, the r2 ruling N5)"
  },

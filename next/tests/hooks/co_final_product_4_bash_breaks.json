@@ -39,7 +39,8 @@
     "new": "    inner = segment.inner or ()\n    return any(os.path.basename(sub.program or \"\") in _DOWNLOADERS\n               for sub in inner)",
     "tests": [
       "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[r6-C2-2-a-brace-inside-a-fed-substitution-main]",
-      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[r6-C2-2-a-brace-inside-a-fed-substitution-implementer]"
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[r6-C2-2-a-brace-inside-a-fed-substitution-implementer]",
+      "tests/hooks/test_co_final_product_4_bash.py::test_the_repair_blocks_the_spelling[r6-C2-2-a-nested-reader-carries-the-download-main]"
     ],
     "why": "the substitution's unread interior is judged by no level at all, and bash <(curl ... | { cat; }) passes where the group passes the download on to the substitution's end"
   },

@@ -218,7 +218,8 @@
     "old": "    return 0 if not failed else 1",
     "new": "    return 1",
     "tests": [
-      "tests/team/test_proof_team_run.py::test_n_exit_zero"
+      "tests/team/test_proof_team_run.py::test_n_exit_zero",
+      "tests/team/test_proof_team_run.py::test_n_assert_only"
     ],
     "why": "the run exits 1 on its success path, so the report's exit no longer follows the checks (WR-proof-team-1-9's 'exit 1 on success')"
   },

@@ -132,7 +132,8 @@
   "old": "    if any(part.casefold() == \".git\" for spelling in spellings for part in Path(spelling).parts):\n        return False\n    if _scratch_file(ctx):\n",
   "new": "    if _scratch_file(ctx):\n",
   "tests": [
-   "tests/hooks/test_fix_worktree_by_place.py::test_b1_the_pointers_write_in_a_classed_folder_of_the_own_worktree_gets_no_permit"
+   "tests/hooks/test_fix_worktree_by_place.py::test_b1_the_pointers_write_in_a_classed_folder_of_the_own_worktree_gets_no_permit",
+   "tests/hooks/test_fix_worktree_by_place.py::test_c1_2_the_edit_permit_refuses_a_dot_git_only_a_resolved_form_holds"
   ],
   "why": "the edit permit answers allow for a test-writer's Write of a .git entry in a classed folder of its own worktree again (the probe's rows A01, B01)"
  },
