@@ -12112,3 +12112,14 @@ co-final-product-544  own  rewrite/findings/outcomes/co-final-product-544*.json
 co-final-product-544  own  next/tests/unit/test_co_final_product_544_round.py
 co-final-product-544  own  next/tests/unit/co_final_product_544_breaks.json
 co-final-product-544  hunk next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py
+
+# The round co-final-product-545 (2026-12-15; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+# BUT, RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-539: this round changes next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py in the lines its notes name and no other; whichever is joined second is replayed over the other. RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-544: this round changes next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py in the lines its notes name and no other; whichever is joined second is replayed over the other.
+co-final-product-545  own  rewrite/findings/outcomes/co-final-product-545*.json
+co-final-product-545  own  next/tests/unit/test_co_final_product_545_round.py
+co-final-product-545  own  next/tests/unit/co_final_product_545_breaks.json
+co-final-product-545  hunk next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py
+co-final-product-545  hunk next/tests/hooks/co_final_product_4_bash_breaks.json
+co-final-product-545  hunk rewrite/spec/topics/bash-destructive-fed-shells.md
+co-final-product-545  hunk rewrite/spec/topics/bash-destructive-limit.md
