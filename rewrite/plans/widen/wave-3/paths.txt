@@ -12134,3 +12134,18 @@ co-final-product-546  hunk next/plugins/vsdd-factory/py/vsdd/rules/bash_destruct
 co-final-product-546  hunk next/tests/hooks/co_final_product_4_bash_breaks.json
 co-final-product-546  hunk rewrite/spec/topics/bash-destructive-fed-shells.md
 co-final-product-546  hunk rewrite/spec/topics/bash-destructive-limit.md
+
+# The round co-final-product-547 (2026-12-15; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+# BUT, RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-545: this round changes next/tests/hooks/co_final_product_4_bash_breaks.json in the lines its notes name and no other; whichever is joined second is replayed over the other. RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-546: this round changes next/tests/hooks/co_final_product_4_bash_breaks.json in the lines its notes name and no other; whichever is joined second is replayed over the other.
+co-final-product-547  own  rewrite/findings/outcomes/co-final-product-547*.json
+co-final-product-547  own  next/tests/unit/test_co_final_product_547_round.py
+co-final-product-547  own  next/tests/unit/co_final_product_547_breaks.json
+co-final-product-547  hunk next/tests/hooks/co_final_product_4_bash_breaks.json
+co-final-product-547  hunk next/tests/hooks/fix_hosted_8_breaks.json
+co-final-product-547  hunk next/tests/unit/packet_sections_breaks.json
+co-final-product-547  hunk next/tests/unit/proof_team_1_breaks.json
+co-final-product-547  hunk next/tests/hooks/fix_tmp_permits_breaks.json
+co-final-product-547  hunk next/tests/hooks/fix_worktree_by_place_breaks.json
+co-final-product-547  hunk next/tests/hooks/fix_worktree_own_pointer_breaks.json
+co-final-product-547  hunk next/tests/unit/co_final_product_44_breaks.json
