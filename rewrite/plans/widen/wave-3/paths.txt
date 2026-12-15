@@ -12093,3 +12093,14 @@ co-final-spec-54  hunk rewrite/spec/topics/decisions.md
 co-final-spec-54  hunk rewrite/spec/rules/read-walls.md
 co-final-spec-54  hunk rewrite/spec/rules/tests-first.md
 co-final-spec-54  hunk rewrite/spec/topics/information-walls.md
+
+# The round co-final-product-543 (2026-12-15; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+# BUT, RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-526: this round changes next/plugins/vsdd-factory/py/vsdd/hooks/writes.py in the lines its notes name and no other; whichever is joined second is replayed over the other. RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-540: this round changes next/plugins/vsdd-factory/py/vsdd/hooks/writes.py in the lines its notes name and no other; whichever is joined second is replayed over the other. RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-spec-54: this round changes rewrite/spec/topics/relative-write-clause.md in the lines its notes name and no other; whichever is joined second is replayed over the other.
+co-final-product-543  own  rewrite/findings/outcomes/co-final-product-543*.json
+co-final-product-543  own  next/tests/unit/test_co_final_product_543_round.py
+co-final-product-543  own  next/tests/unit/co_final_product_543_breaks.json
+co-final-product-543  hunk next/plugins/vsdd-factory/py/vsdd/hooks/writes.py
+co-final-product-543  hunk next/tests/unit/co_final_product_532_breaks.json
+co-final-product-543  hunk next/tests/unit/test_co_final_product_536_round.py
+co-final-product-543  hunk rewrite/spec/topics/relative-write-clause.md
