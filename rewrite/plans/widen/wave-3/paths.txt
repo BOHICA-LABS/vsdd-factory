@@ -12166,3 +12166,5 @@ co-final-product-548  hunk next/tests/hooks/rules_bash_breaks.json
 co-final-product-548  hunk rewrite/spec/topics/bash-read-grammar.md
 co-final-product-548  hunk rewrite/spec/topics/relative-write-clause.md
 co-final-product-548  hunk rewrite/spec/topics/bash-destructive-limit.md
+# co-final-product-548, one path line more by the orchestrating session at 13:41 on 2026-12-15 (the director's term 51 on USER row 273: the one keyword that passes the new field of a segment through is ruled in)
+co-final-product-548  hunk next/plugins/vsdd-factory/py/vsdd/hooks/writes.py
