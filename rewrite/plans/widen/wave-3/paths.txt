@@ -12077,3 +12077,19 @@ co-final-product-542  own  rewrite/findings/outcomes/co-final-product-542*.json
 co-final-product-542  own  next/tests/unit/test_co_final_product_542_round.py
 co-final-product-542  own  next/tests/unit/co_final_product_542_breaks.json
 co-final-product-542  hunk next/plugins/vsdd-factory/py/vsdd/hooks/main.py
+
+# The round co-final-spec-54 (2026-12-15; a last round of the close-out, cut from the stack's top): sentences of rewrite/spec that say what 1.0 is: the read walls' named limits, the latency bound said once, and what the riders of this hour give; no product line and no test.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-spec-54  own  rewrite/findings/outcomes/co-final-spec-54*.json
+co-final-spec-54  hunk rewrite/spec/workflows/story.md
+co-final-spec-54  hunk rewrite/spec/commands/gate-wave.md
+co-final-spec-54  hunk rewrite/spec/topics/relative-write-clause.md
+co-final-spec-54  hunk rewrite/spec/topics/bash-destructive-fed-shells.md
+co-final-spec-54  hunk rewrite/spec/topics/bash-read-grammar.md
+co-final-spec-54  hunk rewrite/spec/topics/hook-failure.md
+co-final-spec-54  hunk rewrite/spec/topics/rule-tuning.md
+co-final-spec-54  hunk rewrite/spec/topics/risks-hooks.md
+co-final-spec-54  hunk rewrite/spec/topics/decisions.md
+co-final-spec-54  hunk rewrite/spec/rules/read-walls.md
+co-final-spec-54  hunk rewrite/spec/rules/tests-first.md
+co-final-spec-54  hunk rewrite/spec/topics/information-walls.md
