@@ -36,7 +36,10 @@ refuse otherwise. A garbled unit therefore stops at the first gate and delivers 
 
 Position order: `ready`, `red`, `green`, `reviewed`, `evidenced`, `delivered`; what puts a story at each
 is defined in [[topic:story-life]]. Each stage runs when the position is before the named position. The
-script skeleton is [[topic:story-script]].
+script skeleton is [[topic:story-script]]. A story admitted over a dependency of its cycle that a person
+descoped carries one `descope_notes` line for each such dependency in its unit, and the script hands the
+line to every builder and reviewer of the story beside the conventions; a unit with no such dependency
+carries none.
 
 ### survey (standalone only)
 

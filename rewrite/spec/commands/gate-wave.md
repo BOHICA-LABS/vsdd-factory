@@ -69,6 +69,12 @@ tests step (the red gate asks it of the tests step alone, [[command:gate-red]]).
 the review is read the diff of the tests files against the story's base and compare the count of tests
 in the two reports.
 
+A second limit of 1.0, not a promise: a test report in which every case is skipped is read as passed,
+here, at the green gate of a chore and in the release gate's `suite` row: a skipped case is neither
+failed nor a harness error, so, where the test command exits 0 and nothing else fails it, the suite check passes with the cases counted under `tests` and nothing
+says that none ran. A story's own frozen tests are refused at its green gate where they did not pass
+([[command:gate-green]]).
+
 ## Mutation, clone fidelity and the UI check
 
 Mutation is due when `commands.mutation` is set and the wave's range changed a file of a module of the

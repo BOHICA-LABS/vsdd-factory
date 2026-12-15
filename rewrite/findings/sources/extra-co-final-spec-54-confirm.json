@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-spec-54-C1-1",
+    "origin": "co-final-spec-54, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/risks-hooks.md",
+    "problem": "The fix of ORCH-2786 brought item 14 level, and its new words judge the command 'as behind every move that may not have run, at the place before it (item 20)'. The same page's item 20 names a move that may not have run and is not read at the place before it: a negated move behind the shell's timing word is recorded as proved where its own joiner is no double bar (hooks/shell.py 2398-2405, named open as ORCH-2827). So 'every' is not borne in every case, against the round's notes (00:32, (1): no universal word the code does not bear in every case). Found by reading; not played.",
+    "proposed_resolution": "Words alone, in rewrite/spec/topics/risks-hooks.md item 14: 'as behind every move that may not have run' becomes 'as behind a move that may not have run'. Nothing else of the item moves. The spec lint answers 0 problems.",
+    "packages": ["H6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-spec-54-C1-2",
+    "origin": "co-final-spec-54, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/story-script.md",
+    "problem": "The story script page's skeleton spells the `where` array that every builder and reviewer is handed (lines 62-66) without the unit's descope lines. workflows/story.js:4832-4840 spreads u.descope_notes between the Conventions element and the person's direction. co-final-spec-54 did not cause this: the page is not on its lines, and the skeleton predates the round. It was met while holding ORCH-2690's sentence on rewrite/spec/workflows/story.md, which is true.",
+    "proposed_resolution": "Spec words alone, on rewrite/spec/topics/story-script.md: behind the Conventions element of the skeleton's where array, add the element story.js:4838 holds (u.descope_notes spread when it is an array). The spec lint answers 0 problems.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

@@ -119,9 +119,8 @@ Linux has no `/.vol`):
   those directories cannot all be read (more than 200 of them, or an expansion that fails), it is
   refused for every caller whose row denies a class: a cd to the literal directory in a command of
   its own, or the directory named in the read's own word, is typed in its place.
-- The word of `case` is not walked as a `for` header's words are, so a substitution inside it is
-  not read: `case $(cat .factory/holdout/HS-001.md) in *) echo x;; esac` passes (0) while the same
-  read in a `for` or `select` header is refused (ORCH-388).
+- A substitution inside the word of `case` is read as a `for` or `select` header's words are: a
+  read of a walled file there is refused for a row that denies its class (ORCH-388, ORCH-2825).
 - On macOS a file named by its volfs spelling (`/.vol/<device>/<inode>`, a directory's entry as
   `/.vol/<device>/<inode of the directory>/<name>`) has no ancestor that is the project root, so
   every wall that classifies a path through the path helper classes it outside the project (ORCH-30).

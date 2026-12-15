@@ -1,0 +1,26 @@
+[
+  {
+    "id": "ORCH-2712",
+    "outcome": "not-fixed",
+    "what_was_done": "Confirmed as recorded: the limit is named and the entry is not fixed, as the round ordered. The product still reads a report whose every case is skipped as passed: gates/gatelib.py::_green_commands (lines 2104-2106: failed_cases are failed or harness_error, tests = len(cases)), gates/gate_wave.py::_suite_judge (1965-1967), and the release gate's suite row through _WAVE['suite'] (gate_release.py:62); a skipped Case is neither failed nor a harness error (gates/junit.py:42-64). The paragraph laid on gate-wave.md (lines 71-75) is true by that reading. It says less than the code: it names the green gate of a chore, where every kind with no red gate (facade, docs, chore, harness: policy/artifacts.toml) reads so (gatelib.py:1515-1541). Left for a builder, package G5.",
+    "where": "rewrite/spec/commands/gate-wave.md (the limit); next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py::_green_commands and gates/gate_wave.py::_suite_judge (the cure)"
+  },
+  {
+    "id": "ORCH-2808",
+    "outcome": "not-fixed",
+    "what_was_done": "Confirmed as recorded: the limit is named and the entry is not fixed, as the round ordered. rules/bash_destructive.py::_walk_pipe_levels (549-568) descends into an unread interior from the segment's text. hooks/shell.py builds a subshell segment's text from its words rejoined, with the here-document bodies appended (2228-2236), so an interior that is refused typed alone is read flattened. The paragraph at the end of bash-destructive-fed-shells.md (lines 69-73) holds by that reading. Its 'passes' stands in the page's own frame of lines 13-16 (what this rule itself reads), as the measure's word; it was not played. bash-destructive-limit.md kept every byte (16,344). Left for a builder, package H3.",
+    "where": "rewrite/spec/topics/bash-destructive-fed-shells.md (the limit); next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py::_walk_pipe_levels and hooks/shell.py (the subshell segment's build) (the cure)"
+  },
+  {
+    "id": "ORCH-2783",
+    "outcome": "not-fixed",
+    "what_was_done": "The quote of the runner's _DEADLINE_FIX on hook-failure.md (lines 65-69) spells the rule's place as `slowpoke`. That is the landed tests' stand-in rule id (tests/unit/test_co_final_product_537_round.py:40); no product rule bears it. The form ordered 'the page writes the rule's place as its other lines write it', and the page's other line writes `VSDD_FACTORY_HOOKS_QUARANTINE=<rule>` (hook-failure.md:57; status-report.md:96 quotes it the same way). So a reader is told to set the quarantine for a rule that does not exist. The rest is true word for word against hooks/main.py:80-98 and 255-267: the table cell, the paragraph, the _LOAD_FIX quote, the late-launch sentence and the rule-tuning.md sentence.",
+    "where": "rewrite/spec/topics/hook-failure.md"
+  },
+  {
+    "id": "ORCH-2837",
+    "outcome": "not-fixed",
+    "what_was_done": "The laid sentence says more than the code in one corner. rules/bash_destructive.py::_level_blocks asks the reader limb (_reader_stdin_download, lines 873-879) before the eval limb (883-895). The reader limb answers true only where the stage's own here-document or here-string leaves a download standing (its docstring and lines 1974-1989). Where an eval stage's own text leaves none, the reader limb answers false and the eval limb judges the stage. With a download in play before it in the pipe and a command substitution or a parameter expansion among eval's words (_eval_substitution, 1177-1187), the rule refuses there. So 'is read as such a reader of that text alone' and 'this rule answers nothing there' hold only for an eval whose own here-text leaves a download standing. The fixer's record ('never judged there') is untrue by reading. This was read, not played, as the round's notes require. The sentence's other words and its link hold; ORCH-2340 stays open as named.",
+    "where": "rewrite/spec/topics/bash-destructive-fed-shells.md"
+  }
+]

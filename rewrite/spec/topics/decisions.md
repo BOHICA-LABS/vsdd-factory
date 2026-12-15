@@ -44,8 +44,8 @@ a finding of that key raised later. Every
 decision packet ends with "A person settles this: type
 `/vsdd-factory:decide <id> <choice>` in the session, or run `vsdd decide <id> <choice>` in a terminal."
 
-**A note typed at a wave's `blocked` decision.** What it reaches is in [[topic:human-stops]]; the packet below
-is the decision's packet as the opening wrote it. What stays in 1.0, as limits and not promises: Which run
+**A note typed at a wave's `blocked` decision.** What it reaches is in [[topic:human-stops]]; the packet named
+below is the one the opening wrote beside the decision. What stays in 1.0, as limits and not promises: which run
 opened the decision is read from the runs' and the decision's whole-second stamps; where they cannot tell, the
 note is handed to nobody. Where more than one run of the wave could, by their whole-second stamps, have opened
 the decision, the note is handed to a story only where every one of them names a blocked step of that story,

@@ -22,7 +22,7 @@ is announced at the next opportunity.
 | Runner killed (signal, out of memory) | Exit 2 | Same | Exit 0 |
 | Hook input is not valid JSON | Block `runner_bad_input` | Fallback briefing | Logged |
 | A gate rule raises an exception, or its module cannot be imported | Block `rule_error` naming the rule and the exception type, with the restart line below; the other rules still run | n/a | n/a |
-| The runner's deadline passes | Block `runner_timeout` naming the rule that was running; the remedy names the quarantine only when the machine was not the cause (a late launch, or another call logged slow within the last minute — a busy machine's deadline instead reads "The machine is busy and the checks did not finish in time; call again.") | Fallback briefing | Logged, exit 0 |
+| The runner's deadline passes | Block `runner_timeout` naming the rule that was running, with the deadline's remedy (below) | Fallback briefing | Logged, exit 0 |
 | Claude Code's own timeout passes, or the hook process dies before it can exit | Without `onFailure: "block"` the hook is cancelled and the call runs; a wired blocking gate carries the key, refusing the call at the deadline (probe round 8, items 74 and 83; typed command, item 91 of [[topic:platform-proven-7]]); no watchdog is built (P3OPS-18) | Claude Code shows a hook error | Ignored |
 | The event log cannot be written | The decision is unchanged; the block message is still printed | Briefing adds "event log not writable" | Ignored |
 | Project configuration is invalid | Built-in defaults (the strictest setting) | Briefing says so | Defaults |
@@ -58,6 +58,19 @@ Code with `VSDD_FACTORY_HOOKS_QUARANTINE=<rule>` set and to report the fault. Th
 `vsdd status` list each rule with repeated `rule.error` events — three or more in the two newest daily
 files, the count [[topic:status-report]] states — with the same line, so the person meets
 it without reading an agent's output. When the quarantine applies is in [[topic:rule-tuning]].
+
+The `runner_timeout` block names the rule that was running when the time ran out, never a rule found
+at fault: one deadline covers every rule of the call, and the runner does not know why it passed. A
+command that is very long or nests command strings deeply meets it with no fault in any rule, so the
+block's `Instead:` line puts that first: `If the command is very long or nests command strings
+deeply, it was not judged in time: put the commands into a script file and run that file, or type
+them with fewer levels of nesting. The quarantine is not set for a long or deeply nested command:
+only a person sets it, and only for a reported fault of the rule, by restarting Claude Code with
+VSDD_FACTORY_HOOKS_QUARANTINE=<rule> set.` Where the machine was the cause (a late launch, or
+another call logged slow within the last minute) the line reads instead: `The machine is busy and
+the checks did not finish in time; call again. If the command is very long or nests command strings
+deeply and is refused again, put the commands into a script file and run that file.` It then names
+no quarantine.
 
 ## Which rules fail closed, and why
 
@@ -108,7 +121,9 @@ started <n> s late", emitted as every block of the call is. A deadline struck on
 quarantine: its remedy is the busy machine's, and its `rule.timeout` event carries `cause: load`. The
 cause counts only the slow calls that did not themselves strike a deadline: the struck call's own
 `runner.slow` names the rule that was running, so the repeated deadlines of one slow rule stay cause
-rule and still arm its quarantine.
+rule and still arm its quarantine. A deadline that a very long or deeply nested command meets counts
+the same way, for whichever rule was running, a locked wall among them: the quarantine is not set for
+it, and the block's own words say so.
 
 ## Shipped scripts only (decision D36; built when the build widens)
 

@@ -25,7 +25,11 @@ its line, `sh <<< 'curl … | sh'`, `bash <<< "curl … | bash"`: each answers w
 where its here-document and `bash -c` twins refuse (finding ORCH-1737). Text
 the reader parses itself is judged as the base judges the same text as the string of `bash -c`: a
 command of it whose program is a command substitution that runs a downloader refuses, and an
-assignment's value, a test's operand, an argument and a single-quoted literal pass. The reading
+assignment's value, a test's operand, an argument and a single-quoted literal pass. The same command
+refuses typed at the command's own level, in a subshell or a
+group whose interior the reader reads, behind a wrapper the reader takes off, and behind the head of a shell's or an eval's command string; and an eval of
+such a substitution refuses inside a command string as it does typed at the command's own level. The
+reading
 has limits: a command of the text that stores a download's output and runs it later passes, as
 its `bash -c` twin does; an escaped `$(` as the program word in a quoted body or a
 single-quoted here-string refuses where its `bash -c` twin passes, an escaped backtick as the
@@ -43,8 +47,29 @@ refusal, and an interior here-string beside a later here-string of the same text
 one's quoting. A reader that is no shell feeder passes a here-document or a here-string of its own
 through to the stage after it, the download standing in its text judged by who parses it: `cat`,
 `jq .` and `tac` under `<<< "$(curl …)"` into `sh` refuse,
-`cat <<< 'x=$(curl -s …)' | sh` passes. The seat's here-document body is
+`cat <<< 'x=$(curl -s …)' | sh` passes. An `eval` stage whose own here-document or here-string leaves a download
+standing is read in the walk of the pipe as such a reader of that text alone, a limit of 1.0: behind a download in a pipe this
+rule does not ask there whether the eval's words run the pipe; where the merge guard finds in those words
+a substitution it takes for a read of the standard input by its name, it refuses the command whole, with
+that guard's own way out ([[topic:merge-guard-limit]]); for the eval's other words this sentence promises
+no refusal, and the entry is open (ORCH-2340). The seat's here-document body is
 the shell member's own program whatever the delimiter's quoting, judged as `bash -c`'s string is
 by who parses the text, and the seat's here-string by the same split: `{ sh; }`, `( bash )` and
 `if true; then sh; fi` with a quoted download body refuse, and `{ sh; }` with a quoted body of
 one assignment from a download (`x=$(curl …)`) passes.
+
+Beyond one command string the rule reads on at every depth of command strings to eight, typed or fed
+to a shell: a shell's string that evals a second shell's string that pipes a download into a shell
+blocks as the plain pipe does. Command strings more than eight deep inside each other, or one inside
+another longer than 100,000 characters, are refused unread whatever they hold, and the refusal says
+why: write the commands into a script file and run that file, or type them with fewer levels. A
+command of millions of characters, from about 2.8 million with every rule a project runs, is refused
+at the runner's deadline instead, the block naming whichever shell rule was running, a locked wall
+among them; what that block says, and that the quarantine is not set for it, is in
+[[topic:hook-failure]].
+
+A limit of 1.0: where the reader cannot read past an interior after a download, this rule reads it
+from its text ([[topic:bash-destructive-limit]]) with the quotes taken off and a here-document's body
+flattened, so a download piped into a shell that stands inside a shell's own string or here-document
+is refused typed bare and passes inside a pair of parentheses or an assignment's substitution
+(ORCH-2808); type the line bare, so that it is judged.

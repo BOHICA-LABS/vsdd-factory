@@ -52,10 +52,10 @@ design (the sources line above).
 11. **Scope pressure.** `artifacts.toml` could regrow the old validator family one check at a time.
     Mitigation: a check is added only for a stored fact that cannot be derived, and each kind has a
     size cap so the table itself stays small.
-12. **A `cd` before a background `&` is read as a move.** The command after it is placed at the cd's
-    target while the shell runs it where it stands, so the merge guard can pass a commit made in a
-    checkout on a guarded branch (`cd /tmp & git commit -m x`, a single `&` typed where `&&`
-    belongs). The reader's other unplaced forms — a `pushd -n`, a tilde after `HOME` is set,
+12. **A `cd` before a background `&`.** A `cd` that ends no pipe and that a real `&` sends to the
+    background runs in a child and moves nothing: the command after it is judged where the list
+    stands, as its plain twin is (ORCH-1095); where the `&` is read as joined to an operator beside
+    it, the move is taken as any move's (item 14 names one such reading). The reader's other unplaced forms — a `pushd -n`, a tilde after `HOME` is set,
     `git -C ~` — are answered unknown, and refused.
 13. **A repository whose refs are kept in the reftable format is not supported in 1.0.** Its `HEAD`
     holds a placeholder (`ref: refs/heads/.invalid`) the branch reader does not read, so the merge
@@ -66,11 +66,11 @@ design (the sources line above).
     rejoined words, where the blanks between the two cannot be told apart from the joined
     spelling, so the commands behind the move are judged at its target as well: a refusal where
     the plain twin may pass (`( cd X & >/dev/null; echo x > f )` beside `( cd X & echo x > f )`).
-    As a limit and not a promise, what passes there: inside a span the reader declines (a
+    Inside a span the reader declines (a
     double-quoted substitution that holds a lone parenthesis) a command behind a backgrounded cd
-    with a spaced redirect behind the `&` is judged at the place the cd names, so a source read or
-    a source write passes there as on the trunk before (180 of 38,900 cells of the fourth report's
-    forms; no cell of the state file or of the holdout).
+    with a spaced redirect behind the `&` is read the same way: it is judged at the place the cd
+    names and, as behind a move that may not have run, at the place before it (item 20), so a
+    caller a wall denies is refused there where its plain twin is.
     A named limit of the walls' shell reader, recorded before cutover
     ([[rule:read-walls]], [[rule:write-scopes]]).
 15. **`cp`'s link-keeping.** `cp`'s link-keeping is read from one setting, in the order written —
@@ -137,3 +137,38 @@ design (the sources line above).
     [[rule:write-scopes]]) reads no target; a `.git` entry planted inside a hub member's tree, which is
     not read, that member's own root governing its tree; and a git submodule, which nobody measured
     (fix-create-own-file-C1-7, ORCH-2732).
+20. **Behind a move that may not have run, a command is judged at both folders.** A `cd`, a `pushd`
+    or a `popd` may fail or not run, and the shell then stays where it was. For a caller a wall
+    keeps from a class of files (the holdout-evaluator and the scenario-reviewer from the source, a
+    writer caller from the source files it is not given), a read or a write by a relative name that
+    a semicolon, a line feed or `||` joins to such a move is judged at the folder the move names
+    and at the folder before it, and is refused wherever its plain twin is refused, also where the
+    move did run: the hook cannot tell whether it ran. For example, the holdout-evaluator that
+    moves into a folder that does not exist, types a semicolon and reads a source file by its
+    relative name is refused. A command that `&&` joins to the move is trusted, and so is a pipe
+    behind such a command, so the method's filtered test run (a move into the worktree, `&&`, the
+    test command and a pipe into `tail`, `head`, `grep` or `wc`) keeps its automatic allowance. A
+    move that another element of a pipe follows, or that ends no pipe and a single `&` sends to the
+    background, moves nothing (item 12); a move that ends a pipe leaves the place unknown, also
+    where a single `&` sends that pipe to the background, and what follows it by anything but `&&`
+    is judged there and at the folder before the move, what `&&` joins to it there alone; where a
+    line feed stands between the pipe's bar and the move, the move is read as a plain one. As a limit and not
+    a promise, a move whose word the reader cannot read whole keeps the limits it had
+    ([[rule:read-walls]], [[rule:write-scopes]]). The same holds behind a move that itself stands
+    behind `||`, behind a move with the word of negation before it (not where the shell's timing
+    word stands before that word: below), and for a command inside a pair of parentheses behind
+    such a move: a relative read or write there is judged at both folders also where `&&` joins it.
+    The refusal is the wall's own sentence about the file and does not name the way out; where the
+    command in the parentheses itself changes into the source folder, the refusal names that folder
+    rather than the file. Type the move and the command joined by `&&`, with no `||` before the
+    move and no word of negation, and the command outside parentheses; or write the path whole. Two
+    shapes of the same class stay open, each a major whose cure is a round of its own: where the
+    shell's timing word stands before the word of negation, a negated move is still trusted unless
+    the move itself stands behind `||`, so a command `&&` joins to it is judged at the folder the
+    move names and not where the shell stands when the move fails (ORCH-2827); and behind a move
+    that may not have run, a further move by a relative name is followed only from the first move's
+    folder, so what follows it is judged where the shell stands when the first move fails and the
+    second runs only where that folder is one the hook judges anyway (ORCH-2828). In both a walled
+    caller's relative read or write can pass where its plain twin is refused: such a caller writes
+    the path whole, or, behind the second shape, joins every move by `&&` with no `||` and no word
+    of negation before it (ORCH-1096, ORCH-2786, ORCH-2817).

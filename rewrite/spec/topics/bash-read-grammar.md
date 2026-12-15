@@ -49,3 +49,21 @@ components, a tilde spelling of the home, a `cd` or `pushd` inside the string, t
 word, an absolute word through a symbolic link, a brace sequence (`{a..b}`, read as its literal
 text) and an extended glob (`@(...)`, cut at its parenthesis). The rule over-approximates,
 following no descriptor.
+
+For a row whose joined list denies a product class — the holdout-evaluator's and the
+scenario-reviewer's, and a spike-runner's while the entry of its admission denies it one — a
+substitution's span in a word, an assignment's value or a redirect's target of such opaque text is
+cut out and read the same way, and so is the text of an interior the reader left unread, in turn,
+four levels deep: a move or a recursive search found there refuses the command whatever file the
+read beside it names, as the same small shell typed outside a substitution is refused; the read
+itself is not judged there. A text nested deeper than those four levels is not read: for such a row
+the command is refused with a sentence that it nests substitutions or shell strings deeper than the
+wall reads and that the reads are to be written out in commands of their own, unless an answer the
+wall gives before it comes first, the sentence of a move or a recursive search found among them.
+Such a caller types the read as a command of its own at the top level, the move made first by the
+folder's own name, or writes the file's path whole: for example, where it had asked for the printed
+output of a small shell that moves into the source folder by way of a variable and then reads a file
+there, it moves by the folder's name and reads the file in a command of its own, and the read is
+judged by the file it reads. What is left, a limit and not a promise: a write hidden in such a span
+is seen by no write wall for a caller the read wall admits, neither its target nor the move before
+it; the read wall's other half still refuses such a line where its words name the state directory.

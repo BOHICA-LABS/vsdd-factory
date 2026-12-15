@@ -57,7 +57,8 @@ One rule can be quarantined: `VSDD_FACTORY_HOOKS_QUARANTINE=<rule id>`, an envir
 person can set, skips that rule, locked or not, but only when the event log shows repeated
 `rule.error` events for it. It exists so that a crash in one rule (for example `step-results`, which
 would stop every workflow step) does not force a person to switch every gate off. Every briefing
-announces it.
+announces it. It is not set for a call refused at the runner's deadline for a very long or deeply
+nested command: that command goes into a script file ([[topic:hook-failure]]).
 
 An unknown rule id, an unknown key or a bad value under `[hooks]` does not disable anything: the
 runner uses the built-in defaults for that rule, logs `config.invalid`, and says so in the briefing.

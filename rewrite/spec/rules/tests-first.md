@@ -158,7 +158,9 @@ parameters, `trap`, `python3 -c`, the folded statement's own words of a `functio
 assignment inside a loop, a `case` inside a subshell (lost by the
 parse), `source` of a file that sets the name, a `cd` or `pushd` to a word the reader cannot read whole before a relative target (ORCH-879),
 and a value that names an unset name beside a walled literal (`X="$P$EMPTY"`: the unset name
-resolves to nothing and the reading is dropped with it). The reading is bounded: a made literal
+resolves to nothing and the reading is dropped with it). Of these, a `case` inside a subshell is
+lost by today's reading alone: the reader's own reading, which the parse carries beside it, reads
+that case (ORCH-2825). The reading is bounded: a made literal
 is never longer than a path can be — 4,096 characters, the largest of the platforms' PATH_MAX;
 the kernel refuses a longer path, so no write reaches it — while a literal the command gives as
 typed text is kept whatever its length (ORCH-1037). The readings

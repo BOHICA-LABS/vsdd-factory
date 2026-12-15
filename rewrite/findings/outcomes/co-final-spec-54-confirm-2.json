@@ -1,0 +1,14 @@
+[
+  {
+    "id": "ORCH-2712",
+    "outcome": "not-fixed",
+    "what_was_done": "Checked by reading on the last mark (4e8ea187), not played, as the round's notes require. The entry is not fixed, as the round ordered (notes 00:32, (14)), and the limit is named. The product still reads a report whose every case is skipped as passed. In gates/gatelib.py::_green_commands (lines 2104-2106), failed_cases are cases that failed or hit a harness error, and tests = len(cases). gates/gate_wave.py::_suite_judge (1965-1967) does the same. The release gate's baseline suite row reuses it through _WAVE['suite'] (gate_release.py:62). The paragraph on gate-wave.md (lines 72-76 on the tree) is true by that reading, and this pass left it unchanged. LEFT FOR A BUILDER, package G5, behind the owner's or the director's word, because the cure makes three gates fail where they pass today. The cure: in _green_commands and _suite_judge, a report with cases none of which ran fails the suite check with a line saying no case ran. Test: a JUnit report of two skipped cases with exit 0 fails the wave gate, the green gate of a chore and the release gate's baseline suite row. Break: drop the new check, and the test passes.",
+    "where": "rewrite/spec/commands/gate-wave.md (the limit, laid and true); next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py::_green_commands and gates/gate_wave.py::_suite_judge (the cure)"
+  },
+  {
+    "id": "ORCH-2808",
+    "outcome": "not-fixed",
+    "what_was_done": "Checked by reading on the last mark (4e8ea187), not played. The entry is not fixed, as the round ordered (notes 00:32, (5) and (14)), and the limit is named. rules/bash_destructive.py::_walk_pipe_levels (lines 549-568) reads an unread interior from the segment's text. hooks/shell.py builds a subshell segment's text from its words rejoined, with the here-document bodies appended (2228-2236). The paragraph at the end of bash-destructive-fed-shells.md (lines 69-73) holds by that reading, and this pass left it unchanged. bash-destructive-limit.md is byte for byte the base's (git diff 7ea23164 on it is empty), and nothing under next/ changed. LEFT FOR A BUILDER, package H3, in a round after 1.0, as USER row 273 rules. The cure: the subshell segment carries its interior as typed beside the rejoined words (hooks/shell.py, the subshell branch of the grouping loop), and _walk_pipe_levels judges an unread interior by that text, as it judges the same interior typed alone. Test: the sweep's kept forms (keys 106 to 111) are refused for the main session and the implementer, and the 11,425 kept rows and 7,985 recorded commands do not move. Break: hand the rule the rejoined words again, and the test passes.",
+    "where": "rewrite/spec/topics/bash-destructive-fed-shells.md (the limit, laid and true); next/plugins/vsdd-factory/py/vsdd/hooks/shell.py and rules/bash_destructive.py::_walk_pipe_levels (the cure)"
+  }
+]

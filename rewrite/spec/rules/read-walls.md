@@ -47,11 +47,13 @@ How "the paths the call would read" is found:
   thirty-two readings, a `file:` address; for a row denied `holdout`: [[topic:git-wall]]. For every row a recursive search rooted in the state directory or below, or at or below a kept worktree's parent, above a denied class with globs, is `ancestor_search`, naming the directory below; a search the reader places nowhere is
   judged at its candidate placements, every directory placed in so far and every literal move
   target since, and every directory that a move's word holding a glob character or a brace group
-  names at every place the walk holds (the word spelled as written and with the dot before each
+  names at every place the walk holds (the word spelled as written, a brace group in it read as a
+  star, and with the dot before each
   path part that begins with a star, for a word of any number of such parts, and before every
   larger set of them up to 256 spellings of one word; for a `cd`, its first argument and the word
   past its option words both read), a move whose word would need more than 256 spellings being one
-  the wall cannot measure, the read right behind it refused for a row that denies a class, and a
+  the wall cannot measure, every read behind it that the reader cannot place refused for a row that
+  denies a class, until it places one again, and a
   recursive search whose candidates are not whole, a move by a substitution, a variable or a tilde spelling, which only the shell expands, is refused for a row that denies a product class, a row denying none never refused for being unplaced; a root at or above the project root stays that limit, the `Grep` tool reading the ignore line. The line is an allowance only for a
   program reading it (`rg` without `--unrestricted`, `--no-ignore`, a `u` cluster or a `-g`/`--glob`/`--iglob` glob). The rule refuses what its reader can positively read: it follows no shell function's body to its call, no variable used as a directory, no program its reader does not know as a reader of files, no archiver, no stream tool after a pipe, no command given to `xargs` or `eval`. Give
   a walled agent no general shell. `vsdd refs` and `coverage` print the paths and titles of files in the caller's denied classes save `holdout` and `reviews`; `vsdd path` prints the path of any identified artifact, a holdout scenario's included." The grammar and its stated limits stand on

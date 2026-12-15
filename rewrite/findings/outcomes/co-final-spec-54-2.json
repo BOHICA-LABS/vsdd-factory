@@ -1,0 +1,32 @@
+[
+  {
+    "id": "ORCH-2783",
+    "outcome": "fixed",
+    "what_was_done": "Words alone, in rewrite/spec/topics/hook-failure.md: inside the quoted Instead line of the runner_timeout paragraph, `VSDD_FACTORY_HOOKS_QUARANTINE=slowpoke set.` became `VSDD_FACTORY_HOOKS_QUARANTINE=<rule> set.` — the stand-in `slowpoke` is the landed deadline tests' rule id (next/tests/unit/test_co_final_product_537_round.py: RULE = \"slowpoke\"), and no product rule bears it. Every other byte of the quote was checked flattened against hooks/main.py's _DEADLINE_FIX (ending `... restarting Claude Code with VSDD_FACTORY_HOOKS_QUARANTINE={rule} set.`) with {rule} read as <rule>: identical. The page now writes the rule's place as its other lines write it (hook-failure.md line 57) and as status-report.md:96 quotes it.",
+    "where": "rewrite/spec/topics/hook-failure.md (the quoted Instead line, lines 65-69); rewrite/tools/spec_lint.py: 0 problems. No test: a spec round (the notes' ruling (3))."
+  },
+  {
+    "id": "ORCH-2837",
+    "outcome": "fixed",
+    "what_was_done": "Words alone, in rewrite/spec/topics/bash-destructive-fed-shells.md line 50: `An `eval` stage that takes a here-document or a here-string of its own` became `An `eval` stage whose own here-document or here-string leaves a download standing`; the rest of the sentence, its link ([[topic:merge-guard-limit]]) and (ORCH-2340) stay. Held against the code on the tree: rules/bash_destructive.py::_level_blocks asks the reader limb (_reader_stdin_download, lines 873-879, body 1953-1989) before the eval limb (883-895); the reader limb answers true only where the stage's own here-document or here-string leaves a download standing, so where an eval's own here-text leaves none the eval limb judges the stage (with a download in play and a substitution or parameter expansion among eval's words, _eval_substitution 1177-1187, the rule refuses there). The sentence now says no more than that reading. ORCH-2340 stays open and not fixed, as named.",
+    "where": "rewrite/spec/topics/bash-destructive-fed-shells.md (the ORCH-2340 sentence); rewrite/tools/spec_lint.py: 0 problems. No test: a spec round (the notes' ruling (3))."
+  },
+  {
+    "id": "co-final-spec-54-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Words alone, in rewrite/spec/topics/risks-hooks.md item 14 (line 72): `as behind every move that may not have run` became `as behind a move that may not have run`. The universal word was not borne in every case: item 20 on the same page names a move that may not have run and is not read at the place before it — hooks/shell.py's walk records a negated move behind the shell's timing word as proved where its own joiner is no double bar (the walk's comment, named open as ORCH-2827). Items 12, 14 and 20 otherwise unmoved; no other sentence of the item moved.",
+    "where": "rewrite/spec/topics/risks-hooks.md (item 14); rewrite/tools/spec_lint.py: 0 problems. No test: a spec round (the notes' ruling (3))."
+  },
+  {
+    "id": "ORCH-2712",
+    "outcome": "not-fixed",
+    "what_was_done": "Left for a builder, package G5, behind the owner's or director's word (the cure makes three gates fail where they pass today); this unit's part, the limit's sentence, is laid and true (gate-wave.md lines 71-75; the release gate's suite row and the kinds with no red gate named). WHAT ITS OWNER MUST DO: in gates/gatelib.py::_green_commands (lines 2104-2106: failed_cases are failed or harness_error, tests = len(cases)) and gates/gate_wave.py::_suite_judge (1965-1967; the release gate's suite row reuses it through _WAVE['suite'], gate_release.py:62), a report with cases none of which ran fails the suite check with a line saying no case ran. Test: a JUnit report of two skipped cases with exit 0 fails the wave gate, the green gate of a chore and the release gate's baseline suite row. Break: drop the new check, and the test passes.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py::_green_commands and gates/gate_wave.py::_suite_judge (the cure); rewrite/spec/commands/gate-wave.md (the limit, laid and true)"
+  },
+  {
+    "id": "ORCH-2808",
+    "outcome": "not-fixed",
+    "what_was_done": "Left for a builder, package H3, a round after 1.0 as USER row 273 rules; this unit's part, the limit's paragraph, is laid at the fed shells page's end (bash-destructive-fed-shells.md lines 69-73) and bash-destructive-limit.md kept every byte. WHAT ITS OWNER MUST DO: the subshell segment carries its interior as typed beside the rejoined words (hooks/shell.py, the subshell branch of the grouping loop), and rules/bash_destructive.py::_walk_pipe_levels (549-568) judges an unread interior by that as-typed text, as the same interior typed alone; a new refusal comes only where the interior typed alone is refused. Test: the sweep's kept forms (keys 106 to 111) refused for the main session and the implementer, with the 11,425 kept rows and 7,985 recorded commands unmoved. Break: hand the rule the rejoined words again, and the test passes.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py and rules/bash_destructive.py::_walk_pipe_levels (the cure); rewrite/spec/topics/bash-destructive-fed-shells.md (the limit, laid and true)"
+  }
+]
