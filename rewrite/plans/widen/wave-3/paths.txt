@@ -12070,3 +12070,10 @@ co-final-product-541  hunk next/tests/unit/test_co_final_product_108_round.py
 # co-final-product-535, PATH LINES OWED FOR ITS ONE LEVELLING MARK OF TESTS AND WORDS (added by the orchestrating session at 15:51 on 2026-12-14; the director's second answer on USER row 272, term 9): two landed test files hold the five landed assertions that the cure of ORCH-772 turns toward refused: two rows of the landed table of passing twins, each for two callers, and the reader's own test of a case header's segments; ruled beside co-final-product-530 (a level of the stack, which changed other rows of the first file) and beside co-final-product-541 (at work on other tests of the second): the later of each pair is replayed over the earlier at its join.
 co-final-product-535  hunk next/tests/hooks/test_co_final_product_4_bash.py
 co-final-product-535  hunk next/tests/hooks/test_shell.py
+
+# The round co-final-product-542 (2026-12-15; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-542  own  rewrite/findings/outcomes/co-final-product-542*.json
+co-final-product-542  own  next/tests/unit/test_co_final_product_542_round.py
+co-final-product-542  own  next/tests/unit/co_final_product_542_breaks.json
+co-final-product-542  hunk next/plugins/vsdd-factory/py/vsdd/hooks/main.py
