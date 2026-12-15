@@ -168,6 +168,10 @@ def spans(word: str) -> tuple[str, ...]:
     """The inner texts of the ``$(...)`` and backtick spans of one word, the
     here-document bodies cut out first, so a message's own punctuation is
     never read as span syntax (step4-rules-fix-4-C1-3)."""
+    return _spans_scanned(word, _span_substitution)
+
+
+def _spans_scanned(word: str, scan) -> tuple[str, ...]:
     if "$" not in word and "`" not in word:
         return ()
     word, _bodies = _cut_heredocs(word)
@@ -176,7 +180,7 @@ def spans(word: str) -> tuple[str, ...]:
     size = len(word)
     while index < size:
         if word.startswith("$(", index):
-            end = _span_substitution(word, index)
+            end = scan(word, index)
             found.append(word[index + 2 : end - 1] if end > index + 2 else "")
             index = end
             continue
@@ -190,6 +194,13 @@ def spans(word: str) -> tuple[str, ...]:
             continue
         index += 1
     return tuple(found)
+
+
+def _spans_case(word: str) -> tuple[str, ...]:
+    """:func:`spans` with the case-aware scan (ORCH-772): the reader's own
+    reading's extractor alone — the public :func:`spans` keeps the base's
+    scan for every caller (co-final-product-535-r2-C1-2)."""
+    return _spans_scanned(word, _span_substitution_case)
 
 
 def without_spans(word: str) -> str:
@@ -506,8 +517,8 @@ def _read_word(text: str, index: int,
                         # never looser than the base read it.
                         subst = True
                         if not _base:
-                            end = _span_substitution(text, index)
-                            quoted_end = _span_substitution_quoted(text, index)
+                            end = _span_substitution_case(text, index)
+                            quoted_end = _span_substitution_quoted_case(text, index)
                             if (
                                 end < size
                                 and quoted_end == end
@@ -569,7 +580,11 @@ def _read_word(text: str, index: int,
                         subst = True
                 else:
                     subst = True
-                end = _span_substitution(text, index)
+                # today's reading rides the base's scan byte for byte; the
+                # case-aware scan is the reader's own reading's
+                # (co-final-product-535-r2-C1-2)
+                end = _span_substitution_case(text, index) if not _base \
+                    else _span_substitution(text, index)
                 parts.append(text[index:end])
                 index = end
                 continue
@@ -736,6 +751,113 @@ def _parameter_plain(span: str) -> bool:
     return True
 
 
+def _substitution_span_end(text: str, start: int, quoted: bool) -> int:
+    """The index past the ``$(...)`` that opens at ``start``, the span's end
+    read with a ``case`` construct known (ORCH-772): from the word ``case``
+    at a command's start to its ``esac``, a ``)`` that closes a pattern list
+    closes no parenthesis — the arms' commands stand inside the span, and
+    the span ends at its own closing parenthesis, past ``esac``. The header
+    is taken only where the word ``in`` stood (POSIX's ``case word in``), so
+    a text a case word only passes through scans as it did. Quote awareness
+    rides the ``quoted`` flag: a single-quoted string always, a backslash
+    and a double-quoted string only when asked. A span with no ``case`` at
+    a command's start is read parenthesis by parenthesis, as before. The
+    case-aware scan of the reader's own reading alone, reached through
+    :func:`_span_substitution_case` and
+    :func:`_span_substitution_quoted_case`: today's reading rides
+    :func:`_span_substitution` alone, the base's scan byte for byte
+    (co-final-product-535-r2-C1-2), and never called
+    :func:`_span_substitution_quoted`, whose one caller on the base was
+    the reader's own reading: that function is kept byte for byte and
+    has no caller since this cure. The ``else`` under a ``)`` that closes
+    no frame cannot be reached: the frames are emptied only where the
+    span returns (co-final-product-535-r2-C1-1)."""
+    frames = ["("]  # the span's own opener
+    cases: list[dict] = []  # open case constructs, innermost last
+    index, size = start + 2, len(text)
+    command = True  # a word here may open a case construct
+    while index < size:
+        char = text[index]
+        if char == "'":
+            close = text.find("'", index + 1)
+            index = size if close < 0 else close + 1
+            command = False
+            continue
+        if quoted and char == "\\":
+            index += 2
+            command = False
+            continue
+        if quoted and char == '"':
+            index += 1
+            while index < size and text[index] != '"':
+                step = 2 if text[index] == "\\" else 1
+                index += step
+            index += 1
+            command = False
+            continue
+        if char in " \t":
+            index += 1
+            continue
+        if char == "(":
+            previous = text[index - 1] if index else ""
+            # a pattern's paren, `case x in (a)`, opens no frame — but the
+            # `(` of a substitution in the case's own word does
+            # (`case $(...) in`, the finding WR-rules-bash-17's form), and
+            # so does the `(` of a process substitution in its header
+            if not (cases and cases[-1]["await"]) or previous in "$<>":
+                frames.append("(")
+            command = True
+            index += 1
+            continue
+        if char == ")":
+            if cases and cases[-1]["await"] and cases[-1]["armed"]:
+                cases[-1]["await"] = False  # the arm's pattern list ends
+                command = True  # a command position again: the arm's own
+                # first word may open a case of its own (a nested case)
+            elif frames:
+                frames.pop()
+                if not frames:
+                    return index + 1
+                command = False
+            else:
+                command = False
+            index += 1
+            continue
+        if char in ";&|<>{}\n`":
+            if char == ";" and text[index + 1 : index + 2] == ";" and cases:
+                # `;;` ends an arm: the next `)` closes the new arm's pattern,
+                # and no `in` stands in a later arm's head
+                cases[-1]["await"] = True
+                cases[-1]["armed"] = True
+            command = char != "`"
+            index += 1
+            continue
+        if char.isalnum() or char in "_$.-/":
+            if char.isalpha():
+                run = index
+                while run < size and (text[run].isalnum() or text[run] == "_"):
+                    run += 1
+                word = text[index:run]
+                if word == "case" and command:
+                    cases.append({"await": True, "armed": False})
+                elif word == "esac" and command and cases:
+                    cases.pop()
+                elif word == "in" and cases and cases[-1]["await"]:
+                    cases[-1]["armed"] = True
+                index = run
+                # an introducer of a compound command keeps a command
+                # position for the word behind it (`then case`, `do case`)
+                command = command and word in ("then", "do", "else", "elif")
+                continue
+            else:
+                index += 1
+            command = False
+            continue
+        command = False
+        index += 1
+    return size
+
+
 def _span_substitution(text: str, start: int) -> int:
     """The index past the ``$(...)`` that opens at ``start``."""
     depth = 0
@@ -788,6 +910,28 @@ def _span_substitution_quoted(text: str, start: int) -> int:
                 return index + 1
         index += 1
     return size
+
+
+def _span_substitution_case(text: str, start: int) -> int:
+    """The index past the ``$(...)`` that opens at ``start``, a ``case``'s
+    pattern list closing no parenthesis there (ORCH-772): the case-aware
+    scan of the reader's own reading alone — today's reading rides
+    :func:`_span_substitution`, byte for byte as the base read it
+    (co-final-product-535-r2-C1-2)."""
+    return _substitution_span_end(text, start, False)
+
+
+def _span_substitution_quoted_case(text: str, start: int) -> int:
+    """The index past the ``$(...)`` that opens at ``start``, scanned with
+    quote awareness and a ``case`` construct known (ORCH-772): the
+    case-aware scan of the reader's own reading alone, called where the
+    reader's own reading called :func:`_span_substitution_quoted` on the
+    base. Today's reading calls neither: it rides
+    :func:`_span_substitution`, byte for byte as the base read it
+    (co-final-product-535-r2-C1-2); :func:`_span_substitution_quoted` is
+    kept byte for byte and has no caller since this cure
+    (co-final-product-535-r2-C1-1)."""
+    return _substitution_span_end(text, start, True)
 
 
 def _span_reading_exact(text: str, start: int, end: int) -> bool:
@@ -1717,15 +1861,16 @@ def _reading(text: str, cwd: str, base: bool) -> Command:
 def _united(text: str, cwd: str) -> Command:
     """The union of the two readings (the first entry's clauses (a) to (f)).
     Today's reading is made first and is never altered afterwards; the
-    reader's own is made only when the text holds a ``(`` — a subshell, a
+    reader's own is made when the text holds a ``(`` — a subshell, a
     process substitution and a double-quoted substitution each need one —
-    and an error in it never drops today's. The result is today's reading
-    itself when the text holds no ``(``, when either reading is the parse
-    fault's single opaque segment, or when the two readings' segment tuples
-    are equal (the dataclass's own equality over every field, the text
-    included). Otherwise today's segments, the same objects in the same
-    order, then ONE carrier shaped as the reader shapes a subshell, its
-    interior the second reading whole: the command reads as
+    or the word ``case``, whose construct the reader's own reading reads
+    (ORCH-772), and an error in it never drops today's. The result is
+    today's reading itself when the text holds neither, when either reading
+    is the parse fault's single opaque segment, or when the two readings'
+    segment tuples are equal (the dataclass's own equality over every
+    field, the text included). Otherwise today's segments, the same objects
+    in the same order, then ONE carrier shaped as the reader shapes a
+    subshell, its interior the second reading whole: the command reads as
     ``<today's commands> ; ( <the second reading's commands> )``. The
     carrier's text is empty so no rule reads it again, its joiner ``;`` so
     no rule reads today's last segment as piped into it, and the command's
@@ -1733,7 +1878,8 @@ def _united(text: str, cwd: str) -> Command:
     the result by the depth-0 arm of :func:`parse`, the carrier riding
     beside it (ORCH-1883)."""
     today = _reading(text, cwd, True)
-    carrier_possible = "(" in text
+    carrier_possible = "(" in text \
+        or re.search(r"\bcase\b", text) is not None
     if not carrier_possible:
         return today
     try:
@@ -1784,6 +1930,26 @@ def _parse(text: str, cwd: str, _depth: int = 0,
     return _parse_read(text, cwd, _depth, _base, False)
 
 
+def _case_head_starter(current: list[object]) -> bool:
+    """Whether the tokens since the last separator stand for a command's
+    start: a `case` behind reserved words or none at all opens its
+    construct there (`{ case`, `then case`, `do case`), and the header
+    keeps them at its head (ORCH-772). Judged by the tokens since the last
+    `;`, `&&`, `||`, `|`, `&`, line feed or `(` at that depth — not by the
+    whole `current` a subshell's interior gathers (a case that is not the
+    first command of its subshell opens its construct all the same)."""
+    start = 0
+    for index in range(len(current) - 1, -1, -1):
+        kind, value = current[index]
+        if kind == "op" and value in (";", "&&", "||", "|", "&", "\n", "("):
+            start = index + 1
+            break
+    return all(
+        kind == "word" and getattr(value, "text", "") in _RESERVED_WORDS
+        for kind, value in current[start:]
+    )
+
+
 def _parse_read(text: str, cwd: str, _depth: int, _base: bool,
                 _joined: bool) -> Command:
     cleaned, bodies = _cut_heredocs(text)
@@ -1826,6 +1992,14 @@ def _parse_read(text: str, cwd: str, _depth: int, _base: bool,
     amp_pending = False
     last_was_op = False
     prev_op = ""
+    # A `case` construct open in the grouping (ORCH-772), innermost last:
+    # from the word `case` at a command's start to the `)` that closes its
+    # first pattern list, a `)` closes no subshell, the header's tokens stand
+    # as a segment of their own (the reserved words before the case at its
+    # head), and the arms' statements are read at the construct's own level.
+    # Today's reading — `_base` — is never moved by this: the state is kept
+    # and the routes fire only in the reader's own reading.
+    case_open: list[dict] = []
     for number, (kind, value) in enumerate(tokens):
         if kind == "op" and value == "&" and depth == 0 \
                 and number > 0 and tokens[number - 1] == ("op", "|"):
@@ -1846,6 +2020,20 @@ def _parse_read(text: str, cwd: str, _depth: int, _base: bool,
             joiner = "|"
             fed_across = False
             continue
+        if kind == "word" and not _base and value.text == "case" \
+                and _case_head_starter(current):
+            case_open.append({"base": depth, "await": True, "armed": False})
+        elif kind == "word" and not _base and case_open \
+                and case_open[-1]["await"] and value.text == "in":
+            case_open[-1]["armed"] = True
+        elif kind == "word" and not _base and case_open \
+                and value.text == "esac":
+            case_open.pop()
+        if kind == "op" and value == "(" and not _base and case_open \
+                and case_open[-1]["await"]:
+            # a pattern's paren: `case x in (a)` — no subshell opens there
+            current.append((kind, value))
+            continue
         if kind == "op" and value == "(":
             depth += 1
             if depth == 1:
@@ -1860,6 +2048,25 @@ def _parse_read(text: str, cwd: str, _depth: int, _base: bool,
                     at <= starts[number] < stop for at, stop in declined)
                 joiner = ""
                 continue
+        if kind == "op" and value == ")" and not _base and case_open \
+                and depth == case_open[-1]["base"]:
+            # A `)` of the construct at its own depth closes no subshell
+            # (ORCH-772): while the header waits, an armed `)` ends it — the
+            # header stands as a segment of its own at the top level, the
+            # reserved words before the case at its head — and inside a
+            # subshell the token only drops: the interior's own parse, from
+            # the text as typed, reads the construct whole. Past the header,
+            # a later arm's `)` drops too, and `esac` spends the frame.
+            if case_open[-1]["await"] and case_open[-1]["armed"]:
+                case_open[-1]["await"] = False
+                if depth == 0:
+                    if current:
+                        if joiner == "&" and amp_pending:
+                            joined_amps.add(len(groups))
+                        groups.append((joiner, current, False))
+                    current = []
+                    joiner = ""
+            continue
         if kind == "op" and value == ")" and depth == 0:
             # A close of no subshell — a case arm's ``x)``. The tokens before
             # it are a case header: they stay a segment of their own when
@@ -1892,6 +2099,23 @@ def _parse_read(text: str, cwd: str, _depth: int, _base: bool,
                 current = []
                 joiner = ""
                 continue
+        if kind == "op" and value == "|" and not _base and case_open \
+                and case_open[-1]["await"]:
+            # an alternation of the header's patterns, no pipeline's joiner:
+            # the header stays one segment (`case x in a|b)`)
+            current.append((kind, value))
+            continue
+        if kind == "op" and value == ";" and not _base and case_open \
+                and depth == 0 and case_open[-1]["base"] == 0 \
+                and cleaned[starts[number] + 1 : starts[number] + 2] \
+                in (";", "&"):
+            # `;;` (and `;&`, and `;;&`) ends an arm: the frame waits for
+            # a pattern list again, and no `in` stands in a later arm's
+            # head — at the next armed `)` the later arm's pattern tokens
+            # stand as the header did, never carried into the arm's own
+            # first command (ORCH-772, the later arm)
+            case_open[-1]["await"] = True
+            case_open[-1]["armed"] = True
         if kind == "op" and value in (";", "&&", "||", "|", "&", "\n") and depth == 0:
             if current:
                 if fed_across and joiner == "|":
@@ -2426,6 +2650,7 @@ def _build_segment(joiner: str, tokens: list[object], where: str,
     opaque = False
     at_program = True
     header = False  # a for/case header: not a command, judged by no program
+    case_header = False  # a case's header segment: holds no commands at all
     body_group = False  # a { ... } group or function body: runs where it is called
 
     index = 0
@@ -2469,6 +2694,8 @@ def _build_segment(joiner: str, tokens: list[object], where: str,
         if at_program and word.text in _RESERVED_WORDS:
             if word.text in ("for", "case"):
                 header = True  # the header of a compound command, no command
+            if word.text == "case":
+                case_header = True
             if word.text == "{":
                 # A group or function body: its commands run wherever the
                 # group is called, a place the definition's directory does
@@ -2605,7 +2832,8 @@ def _build_segment(joiner: str, tokens: list[object], where: str,
                              where, depth, joiner, header, body_group,
                              wrapper_unread, unquoted, _base, _joined,
                              function_body=function_body,
-                             group_after_move=group_after_move),
+                             group_after_move=group_after_move,
+                             case_header=case_header),
             # A brace group's first command alone (never a function body's,
             # never a for header's, never one opaque of its own) marks the
             # interior that holds it readable (ORCH-946, part (a)).
@@ -2623,7 +2851,8 @@ def _build_segment(joiner: str, tokens: list[object], where: str,
 def _own_inner(program, args, assignments, redirects, held, where, depth,
                joiner, header, body_group, wrapper_unread, unquoted_held="",
                _base: bool = False, _joined: bool = False,
-               function_body=False, group_after_move=False):
+               function_body=False, group_after_move=False,
+               case_header=False):
     """What the segment runs inside itself (decision D2), or ``None``: the
     ``$(...)`` and backtick spans of its words, assignment values and
     redirect targets, and a shell interpreter's command string or
@@ -2632,7 +2861,12 @@ def _own_inner(program, args, assignments, redirects, held, where, depth,
     — ``git commit -F - <<EOF`` among them — and are read as the segment's
     own (the finding WR-rules-bash-5). A ``for`` or ``case`` header is no
     command, but the substitutions in its words run as commands of the
-    segment's own and are read (WR-rules-order-7). The opacities the parse
+    segment's own and are read (WR-rules-order-7). In the reader's own
+    reading a ``case`` header with no substitution in its words holds no
+    commands at all: its inner is the empty reading, not ``None`` — the
+    header hides nothing behind it (ORCH-772); under the base keyword the
+    inner is ``None`` as the base read it (co-final-product-535-r2-C1-2).
+    The opacities the parse
     does not enter — ``eval``, ``xargs``, a function body, ``<(…)``, a
     pipe-fed shell, an unparsed wrapper option, the depth spent — leave it
     unread."""
@@ -2657,26 +2891,33 @@ def _own_inner(program, args, assignments, redirects, held, where, depth,
     if joiner == "|" and reader and _reads_stdin(args):
         return None  # a pipe-fed shell runs the text fed to it
     texts: list[str] = []
+    # the reader's own reading extracts the spans of the words with the
+    # case-aware scan; today's reading rides the base's
+    # (co-final-product-535-r2-C1-2)
+    scanned = _spans_case if not _base else spans
     if program:
         # a substitution in the program word itself — a case header's
         # ``case $(...) in`` among them — runs as a command of the
         # segment's own (the finding WR-rules-bash-17)
-        texts.extend(span for span in spans(program) if span.strip())
+        texts.extend(span for span in scanned(program) if span.strip())
     for word in args:
-        texts.extend(span for span in spans(word) if span.strip())
+        texts.extend(span for span in scanned(word) if span.strip())
     for _name, value in assignments:
-        texts.extend(span for span in spans(value) if span.strip())
+        texts.extend(span for span in scanned(value) if span.strip())
     for redirect in redirects:
-        texts.extend(span for span in spans(redirect.target) if span.strip())
+        texts.extend(span for span in scanned(redirect.target) if span.strip())
     string = shell_command_string(args) if reader else None
     if string:
         texts.append(string)
     elif reader and held:
         texts.append(held)
     elif unquoted_held:
-        texts.extend(span for span in spans(unquoted_held) if span.strip())
+        texts.extend(span for span in scanned(unquoted_held) if span.strip())
     if not texts:
-        return None
+        # the reader's own reading alone holds the empty reading; under the
+        # base keyword the header's inner is None as the base read it
+        # (co-final-product-535-r2-C1-2)
+        return () if case_header and not _base else None
     collected: list[Segment] = []
     for at, text in enumerate(texts):
         command = parse(text, where, depth + 1, _base, _joined)

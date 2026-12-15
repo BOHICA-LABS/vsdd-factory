@@ -1,0 +1,215 @@
+[
+ {
+  "id": "cfp535-case-close-route",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "        if kind == \"op\" and value == \")\" and not _base and case_open \\\n                and depth == case_open[-1][\"base\"]:\n            # A `)` of the construct at its own depth closes no subshell\n            # (ORCH-772): while the header waits, an armed `)` ends it — the\n            # header stands as a segment of its own at the top level, the\n            # reserved words before the case at its head — and inside a\n            # subshell the token only drops: the interior's own parse, from\n            # the text as typed, reads the construct whole. Past the header,\n            # a later arm's `)` drops too, and `esac` spends the frame.\n            if case_open[-1][\"await\"] and case_open[-1][\"armed\"]:\n                case_open[-1][\"await\"] = False\n                if depth == 0:\n                    if current:\n                        if joiner == \"&\" and amp_pending:\n                            joined_amps.add(len(groups))\n                        groups.append((joiner, current, False))\n                    current = []\n                    joiner = \"\"\n            continue\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_co_final_product_535_round.py::test_a_case_is_read_as_its_plain_twin",
+   "tests/unit/test_co_final_product_535_round.py::test_a_source_read_in_a_case_arm_is_denied_like_its_twins",
+   "tests/unit/test_co_final_product_535_round.py::test_a_nested_case_and_the_pattern_forms_are_read"
+  ],
+  "why": "the reader's own grouping closes the subshell at a case's pattern `)` again and drops the tokens after `esac`: a command behind a case statement inside a subshell or a substitution is read by no Bash rule (ORCH-772)."
+ },
+ {
+  "id": "cfp535-span-scan-naive",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "    return _substitution_span_end(text, start, False)",
+  "new": "    depth = 0\n    index, size = start, len(text)\n    while index < size:\n        char = text[index]\n        if char == \"'\":\n            close = text.find(\"'\", index + 1)\n            index = size if close < 0 else close + 1\n            continue\n        if char == \"(\":\n            depth += 1\n        elif char == \")\":\n            depth -= 1\n            if depth == 0:\n                return index + 1\n        index += 1\n    return size",
+  "tests": [
+   "tests/unit/test_co_final_product_535_round.py::test_a_source_read_in_a_case_arm_is_denied_like_its_twins"
+  ],
+  "why": "the substitution span's end is counted parenthesis by parenthesis again: a case's pattern list closes the span, and the arm's commands stand in no span the rules read (ORCH-772, co-final-spec-40-C1-3)."
+ },
+ {
+  "id": "cfp535-case-header-leaf-unread",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "        return () if case_header and not _base else None",
+  "new": "        return None",
+  "tests": [
+   "tests/unit/test_co_final_product_535_round.py::test_a_source_read_in_a_case_arm_is_denied_like_its_twins"
+  ],
+  "why": "a case header with no substitution in its words blinds the span's inner again — an opaque leaf with no inner of its own leaves the whole unread — and the arm's read passes the wall (ORCH-772)."
+ },
+ {
+  "id": "cfp535-r2-todays-reading-base-scans",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "                # today's reading rides the base's scan byte for byte; the\n                # case-aware scan is the reader's own reading's\n                # (co-final-product-535-r2-C1-2)\n                end = _span_substitution_case(text, index) if not _base \\\n                    else _span_substitution(text, index)",
+  "new": "                end = _span_substitution_case(text, index)",
+  "tests": [
+   "tests/unit/test_co_final_product_535_round.py::test_today_s_first_reading_is_the_base_s"
+  ],
+  "why": "the base keyword's scan is case-aware again: the unquoted substitution of today's reading rides the reader's own scan and the first reading moves off the base's (co-final-product-535-r2-C1-2)."
+ },
+ {
+  "id": "cfp535-r2-starter-last-separator",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "        for kind, value in current[start:]\n    )",
+  "new": "        for kind, value in current\n    )",
+  "tests": [
+   "tests/unit/test_co_final_product_535_round.py::test_a_case_behind_another_command_in_its_subshell_is_read"
+  ],
+  "why": "the case head is judged by the whole of the subshell's words again: a case behind another command of its subshell opens no construct and the command behind `esac` is read by no rule (ORCH-772)."
+ },
+ {
+  "id": "cfp535-r2-union-gate-opens-for-case",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "    carrier_possible = \"(\" in text \\\n        or re.search(r\"\\bcase\\b\", text) is not None",
+  "new": "    carrier_possible = \"(\" in text",
+  "tests": [
+   "tests/unit/test_co_final_product_535_round.py::test_the_reserved_head_reaches_a_text_that_holds_no_parenthesis"
+  ],
+  "why": "the reader's own reading is made only where a `(` stands: a reserved head in a text that holds no parenthesis (`{ case`) reaches no construct (ORCH-772)."
+ },
+ {
+  "id": "cfp535-r2-scan-arm-command-position",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "                cases[-1][\"await\"] = False  # the arm's pattern list ends\n                command = True  # a command position again: the arm's own\n                # first word may open a case of its own (a nested case)",
+  "new": "                cases[-1][\"await\"] = False  # the arm's pattern list ends\n                command = False",
+  "tests": [
+   "tests/unit/test_co_final_product_535_round.py::test_the_span_scan_reads_a_nested_case_and_a_case_word"
+  ],
+  "why": "a pattern list's `)` leaves the scan off a command position again: a nested case inside a substitution ends the span at its own pattern list (ORCH-772)."
+ },
+ {
+  "id": "cfp535-r2-scan-case-word-frame",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "            if not (cases and cases[-1][\"await\"]) or previous in \"$<>\":\n                frames.append(\"(\")",
+  "new": "            if not (cases and cases[-1][\"await\"]):\n                frames.append(\"(\")  # a pattern's paren, `case x in (a)`, does not",
+  "tests": [
+   "tests/unit/test_co_final_product_535_round.py::test_the_span_scan_reads_a_nested_case_and_a_case_word"
+  ],
+  "why": "a `(` that follows `$`, `<` or `>` while the header waits opens no frame: the `)` of the substitution in the case's own word pops the span's own opener (ORCH-772, the shape of WR-rules-bash-17)."
+ },
+ {
+  "id": "cfp535-r2-quoted-scan-case",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "    return _substitution_span_end(text, start, True)",
+  "new": "    depth = 0\n    index, size = start, len(text)\n    while index < size:\n        char = text[index]\n        if char == \"\\\\\":\n            index += 2\n            continue\n        if char == \"'\":\n            close = text.find(\"'\", index + 1)\n            index = size if close < 0 else close + 1\n            continue\n        if char == '\"':\n            index += 1\n            while index < size and text[index] != '\"':\n                index += 2 if text[index] == \"\\\\\" else 1\n            index += 1\n            continue\n        if char == \"(\":\n            depth += 1\n        elif char == \")\":\n            depth -= 1\n            if depth == 0:\n                return index + 1\n        index += 1\n    return size",
+  "tests": [
+   "tests/unit/test_co_final_product_535_round.py::test_the_span_scan_reads_a_nested_case_and_a_case_word"
+  ],
+  "why": "the quoted scan counts parenthesis by parenthesis again: a quoted `)` of the case's own header ends the span early and the word's whole-span reading is lost (co-final-product-535-C1-1, the quoted scan's case knowledge)."
+ },
+ {
+  "id": "cfp535-r2-parse-arm-rearm",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "        if kind == \"op\" and value == \";\" and not _base and case_open \\\n                and depth == 0 and case_open[-1][\"base\"] == 0 \\\n                and cleaned[starts[number] + 1 : starts[number] + 2] \\\n                in (\";\", \"&\"):\n            # `;;` (and `;&`, and `;;&`) ends an arm: the frame waits for\n            # a pattern list again, and no `in` stands in a later arm's\n            # head — at the next armed `)` the later arm's pattern tokens\n            # stand as the header did, never carried into the arm's own\n            # first command (ORCH-772, the later arm)\n            case_open[-1][\"await\"] = True\n            case_open[-1][\"armed\"] = True\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_co_final_product_535_round.py::test_a_later_arm_s_pattern_never_joins_its_command"
+  ],
+  "why": "the frame waits for no pattern list past `;;` again: a later arm's pattern tokens are carried into the arm's own first command (`a cp ...` read with the program `a`) (co-final-product-535-C1-6)."
+ },
+ {
+  "id": "cfp535-r2-header-alternation",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "        if kind == \"op\" and value == \"|\" and not _base and case_open \\\n                and case_open[-1][\"await\"]:\n            # an alternation of the header's patterns, no pipeline's joiner:\n            # the header stays one segment (`case x in a|b)`)\n            current.append((kind, value))\n            continue\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_co_final_product_535_round.py::test_the_header_alternation_stays_one_header"
+  ],
+  "why": "the `|` of the case's header is a pipeline's joiner again: the header splits and the arm's command reads as a piped stage of the alternation's tail (co-final-product-535-C1-1)."
+ },
+ {
+  "id": "cfp535-r2-pattern-paren",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "        if kind == \"op\" and value == \"(\" and not _base and case_open \\\n                and case_open[-1][\"await\"]:\n            # a pattern's paren: `case x in (a)` — no subshell opens there\n            current.append((kind, value))\n            continue\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_co_final_product_535_round.py::test_a_pattern_s_parenthesis_opens_no_subshell"
+  ],
+  "why": "a pattern's `(` opens a subshell of its own again: the arm's commands stand in a subshell the reader closes at the pattern's list (co-final-product-535-C1-1)."
+ },
+ {
+  "id": "cfp535-r2-reserved-head",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "        kind == \"word\" and getattr(value, \"text\", \"\") in _RESERVED_WORDS\n        for kind, value in current[start:]",
+  "new": "        False\n        for kind, value in current[start:]",
+  "why": "a case behind reserved words opens no construct again: the kept row k14's `{ case` header loses its reserved head and the reader's own reading reads no `{` at its head (ORCH-772, the reserved head).",
+  "tests": [
+   "tests/unit/test_co_final_product_535_round.py::test_the_reserved_head_reaches_a_text_that_holds_no_parenthesis"
+  ]
+ },
+ {
+  "id": "cfp535-r2-parse-esac-pop",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "                and value.text == \"esac\":\n            case_open.pop()",
+  "new": "                and value.text == \"esac\":\n            pass",
+  "why": "`esac` no longer spends the parse's frame: the construct stays open behind it and the command behind `esac` in a subshell is read as part of the case again, by no rule as its own command (ORCH-772, the parse's esac).",
+  "tests": [
+   "tests/unit/test_co_final_product_535_round.py::test_a_case_is_read_as_its_plain_twin",
+   "tests/unit/test_co_final_product_535_round.py::test_today_s_segments_stand_beside_the_cured_reading"
+  ]
+ },
+ {
+  "id": "cfp535-r2-scan-esac-pop",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "                elif word == \"esac\" and command and cases:\n                    cases.pop()",
+  "new": "                elif word == \"esac\" and command and cases:\n                    pass",
+  "why": "`esac` no longer spends the scan's frame: a nested case's `esac` leaves its frame open and the outer arm's pattern-list close is misread, so the nested form's span ends short of its own closing parenthesis (ORCH-772, the scan's esac).",
+  "tests": [
+   "tests/unit/test_co_final_product_535_round.py::test_the_span_scan_reads_a_nested_case_and_a_case_word"
+  ]
+ },
+ {
+  "id": "cfp535-r2-own-inner-base-extractor",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "    scanned = _spans_case if not _base else spans",
+  "new": "    scanned = _spans_case",
+  "why": "today's reading extracts a segment's spans with the case-aware scan again: the first reading of the kept row k15 moves off the base's (co-final-product-535-r2-C1-2, the extractor).",
+  "tests": [
+   "tests/unit/test_co_final_product_535_round.py::test_today_s_first_reading_is_the_base_s"
+  ]
+ },
+ {
+  "id": "cfp535-r2-own-inner-base-inner",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "        return () if case_header and not _base else None",
+  "new": "        return () if case_header else None",
+  "why": "under the base keyword a case header's inner is the empty reading again and not None: today's first reading of the kept rows k02, k10, k11, k12, k15 and k16 moves off the base's (co-final-product-535-r2-C1-2, the base inner).",
+  "tests": [
+   "tests/unit/test_co_final_product_535_round.py::test_today_s_first_reading_is_the_base_s"
+  ]
+ },
+ {
+  "id": "cfp535-r2-scan-rearm-double-semicolon",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "            if char == \";\" and text[index + 1 : index + 2] == \";\" and cases:",
+  "new": "            if False and char == \";\" and text[index + 1 : index + 2] == \";\" and cases:",
+  "why": "the case-aware scan no longer waits for a pattern list behind `;;`: a later arm's `)` closes the substitution's span and the read the second arm holds is judged by nobody (ORCH-772, L2 (a)).",
+  "tests": [
+   "tests/unit/test_co_final_product_535_round.py::test_the_scan_re_arms_behind_a_double_semicolon"
+  ]
+ },
+ {
+  "id": "cfp535-r2-scan-command-behind-then",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "                command = command and word in (\"then\", \"do\", \"else\", \"elif\")",
+  "new": "                command = command and word in (\"do\", \"else\", \"elif\")",
+  "why": "the scan keeps no command position behind `then`: a case standing there opens no construct, its pattern list's `)` closes the span and the arm's read is judged by nobody (ORCH-772, L2 (b)).",
+  "tests": [
+   "tests/unit/test_co_final_product_535_round.py::test_the_scan_keeps_a_command_position_behind_then"
+  ]
+ },
+ {
+  "id": "cfp535-r2-scan-command-behind-do",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "                command = command and word in (\"then\", \"do\", \"else\", \"elif\")",
+  "new": "                command = command and word in (\"then\", \"else\", \"elif\")",
+  "why": "the scan keeps no command position behind `do`: a case standing there opens no construct and the span ends at its pattern list (ORCH-772, L2 (b)).",
+  "tests": [
+   "tests/unit/test_co_final_product_535_round.py::test_the_scan_keeps_a_command_position_behind_do"
+  ]
+ },
+ {
+  "id": "cfp535-r2-parse-rearm-fall-through",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "                in (\";\", \"&\"):",
+  "new": "                in (\";\",):",
+  "why": "the parse no longer waits for a pattern list behind `;&`: the later arm's pattern is carried into the arm's first command again (`a cp ...` read with the program `a`) (co-final-product-535-C1-6, L3).",
+  "tests": [
+   "tests/unit/test_co_final_product_535_round.py::test_the_other_terminators_re_arm_the_parse"
+  ]
+ }
+]

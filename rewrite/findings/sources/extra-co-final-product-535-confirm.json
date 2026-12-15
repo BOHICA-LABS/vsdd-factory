@@ -1,0 +1,62 @@
+[
+  {
+    "id": "co-final-product-535-C1-1",
+    "origin": "co-final-product-535, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; next/tests/unit/test_co_final_product_535_round.py",
+    "problem": "No test guards five parts of the cure. I broke each one in a scratch export of the mark, ran it through the queue, and the round's own 26 tests plus 1,675 landed reader tests (test_co_final_product_4_bash, test_fix_git_write_rows, test_fix_shell_interior_quoting, test_fix_shell_variable_targets, test_rules_bash_hunks, test_shell, test_walls_read_rule, test_co_final_product_108_round, test_co_final_product_56_round) stayed green: (1) the header-alternation `|` route of ::_parse_read removed; the test's 'pattern with |' row spells `a\\|b`, an escaped bar, which is no alternation; (2) the pattern-paren `(` route of ::_parse_read removed; (3) ::_span_substitution_quoted returned to its naive base body (the quoted scan's case knowledge); (4) ::_case_head_starter reduced to `not current` (the reserved-word head, the finding's second loss); (5) the scan's `;;` re-arm removed (a later arm of a case inside a substitution). Removing the `esac` pop alone turned 4 tests red.",
+    "proposed_resolution": "If the orchestrating session keeps this build: in tests/unit/test_co_final_product_535_round.py add one row per part, through the reader's parse and the second_reading walk (or the hook, where a cell differs): an unescaped `case a in a|b)` header that stays one segment; `case x in (a)` whose second reading holds no subshell segment for `(a)`; a quoted substitution whose span the quoted scan ends past `esac`; `{ case ...` whose header segment keeps `{` at its head (in a text that reaches the reader's own reading); and a read in the second arm of a case in a double-quoted substitution, denied for the holdout evaluator. Add one row of breaks to next/tests/unit/co_final_product_535_breaks.json for each, measured red. Otherwise remove the unguarded routes.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-535-C1-2",
+    "origin": "co-final-product-535, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py (::_substitution_span_end through ::spans, ::without_spans and the lexer; ::_own_inner's case-header empty inner); rewrite/findings/outcomes/co-final-product-535.json; next/tests/unit/test_co_final_product_535_round.py docstring",
+    "problem": "Today's reading moves wherever a case stands inside a substitution or a subshell, against the ruled term 'every segment of today's reading stands in the reading behind the cure, with its place and its text'. The fixer's record, the test file's docstring ('Today's reading is never moved') and the comment in ::_parse_read all say it does not move. The span scans and the empty inner of a case header serve both readings, the base keyword's included. Measured as the first_reading walk, base export against mark export, on 51 kept and landed forms: 14 differ. Examples: `echo $(case a in a) :;; esac; cat src/lib.rs)` reads as top-level segments [`echo $(case a in a) :`, `esac`] on the base and as one segment [`echo $(case a in a) :;; esac; cat src/lib.rs)`] on the mark; `( case a in a) :;; esac; rm -rf .factory )` keeps its texts, but the subshell segment's inner goes from None to a tuple. No cell lifts: 0 of 51 forms move from refused to allowed. No recorded command moves: 7,985 commands, 0 hold a case, 0 readings differ.",
+    "proposed_resolution": "For the orchestrating session's ruling: either rule that a reading added inside a span may change today's segments, as measured here, and correct the record, the docstring and the comment to say what moves; or keep the base scans and the None inner under the base keyword, so that only the reader's own reading uses the case-aware scan and the empty header inner. Test: test_today_s_segments_stand_beside_the_cured_reading compares the first_reading of every kept row with the base's reading, field by field. Break: the base keyword's scan made case-aware again.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-535-C1-3",
+    "origin": "co-final-product-535, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/bash-destructive-limit.md (the paragraph on what the parser loses of a case); rewrite/findings/outcomes/co-final-product-535.json",
+    "problem": "The amended page says that since co-final-product-535 `curl … | case x in x) cat;; esac | sh` and `case x in x) curl …;; esac | sh` are refused by the merge guard's unnamed stdin. The fixer's outcome calls this a cell turned on the tree. Both answer 10 merge-guard/opaque_stdin on the base too (my play, main session and holdout evaluator), and the cure cannot reach them: neither text holds a `(`, so _united returns today's reading alone. The same sentence keeps 'while the head is lost altogether when a download is what the case's own body runs', which is the second form it has just called refused.",
+    "proposed_resolution": "Reword the sentence: those two forms are refused by merge-guard/opaque_stdin, on the base already, and the destructive rule alone passes them. Drop the 'since co-final-product-535' attribution and the clause that contradicts it. Correct the outcome record's 'named cell turn'.",
+    "packages": ["H2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-535-C1-4",
+    "origin": "co-final-product-535, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/co_final_product_303_breaks.json; next/tests/hooks/fix_shell_interior_quoting_breaks.json; rewrite/spec/rules/tests-first.md",
+    "problem": "(1) next/tests/unit/co_final_product_303_breaks.json is not on co-final-product-535's lines (wave-3/paths.txt), yet it was changed to re-anchor row orch-1514-marker-clause-words. The page edit of tests-first.md moved that row's anchored phrase, and the notes make that a stop for the wording ('keep the anchored text standing, or name the row'). (2) Both changed tables were serialized again at indent 2 where the base has indent 1: every line of the 46-row and 84-row files changed (968 and 1,726 diff lines) for one row's old and new each. The replay beside co-final-product-529, which holds fix_shell_interior_quoting_breaks.json, will then meet a whole-file conflict.",
+    "proposed_resolution": "Restore next/tests/unit/co_final_product_303_breaks.json to the base. Write the tests-first.md sentence outside the anchored span (`a `case` inside a subshell (lost by the\\nparse), `source` of ... (ORCH-879),`), or leave it out. Write fix_shell_interior_quoting_breaks.json back with the base's serialization (json indent 1, ensure_ascii false, trailing newline), so that only row fsiq-dq-outside-backslash-removed's old and new differ.",
+    "packages": ["H5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-535-C1-5",
+    "origin": "co-final-product-535, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_535_round.py:28",
+    "problem": "The default ruff rules fail the new test file: F401, `tests.hooks.test_walls_read_rule.tool_payload` is imported and never used (`uv run --no-sync ruff check --no-cache` exits 1).",
+    "proposed_resolution": "Drop `tool_payload` from the import. Re-run ruff with the default rules and with --select F821,F822 over the file.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-535-C1-6",
+    "origin": "co-final-product-535, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py (::_parse_read, the route of a `)` at the construct's depth)",
+    "problem": "The reader's own reading joins a later arm's pattern words to that arm's first command. The comment says a later arm's `)` drops, and it does, but the pattern tokens before it stay in `current`, because ::_parse_read never waits for a header again on `;;` (the span scan does). Kept row k12 `( case a in b) :;; a) cp /tmp/x <gate file>;; esac )` has `a cp /tmp/x <gate file>` in its second reading, with program `a`; `curl … | (case x in y) :;; x) sh;; esac)` has `x sh`. Today's reading masks it in the kept rows, but the cured reading misreads every later arm.",
+    "proposed_resolution": "In ::_parse_read, on `;;` (and `;&`, `;;&`) at the construct's own depth, set the frame's await and armed again, as the scan does. At the next armed `)`, drop the pattern's tokens, or keep them as a header-like opaque segment, instead of carrying them into the arm's command. Test: the second_reading walk of k12 holds `cp` as its own segment's program. Break: the re-arm removed.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  }
+]

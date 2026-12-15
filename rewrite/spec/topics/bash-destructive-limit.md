@@ -106,8 +106,9 @@ sh` passes, while `( while true; do curl …; done ) | sh`, `( if true; then cur
 and `( case x in x) curl …;; esac ) | sh` block. A compound that stands first in the first arm
 behind the unread `case` head a flattening keeps as one word, in a subshell, with a command for
 its condition, is seeded from the stage's carry: `curl … | (case x in x) if true; then sh; fi;;
-esac)` blocks; a compound whose condition is a redirect alone, a run behind a `;`, `&&` or `||`
-inside the arm and every later arm pass, a reading the Limit names. An `eval` standing as the
+esac)` blocks; since co-final-product-535 the reader's own reading reads that arm's statements as commands of
+their own, so a compound whose condition is a redirect alone, a run behind a `;`, `&&` or `||`
+inside the arm and a shell in a later arm block too, for every caller. An `eval` standing as the
 stage is read as the command it evaluates: its words are the command string the shell runs
 there, judged as one more level of this same walk, and with a download in play a command
 substitution among them — any `$(…)` or backtick — or a parameter expansion runs the pipe —
@@ -115,25 +116,27 @@ substitution among them — any `$(…)` or backtick — or a parameter expansio
 | eval jq .` passes. The reader a following `< <(…)` names is any stage of the evaluated command
 that reads eval's own standard input — `eval 'sh | cat' < <(curl …)` blocks — while a stage that
 reads as data (`jq`, `paste`) and a stage whose own standard input comes from elsewhere do not:
-`eval jq . < <(curl …)` passes. Three readings of the reader's own side stay open, named so that
-a person knows what the rule does not see: the parser loses a `case` head and its joiner, so a
-flattened `case` body is read as its own command and whether the stage joins the pipe cannot be
-read — `curl … | { case x in x) sh;; esac; }` and the bare `curl … | case x in x) sh;; esac`
-pass though the shell the case runs reads the download, and what such a case's arm passes on to
-a later stage is not followed either, so `curl … | case x in x) cat;; esac | sh` passes, and the
-head is lost altogether when a download is what the case's own body runs, so `case x in x) curl
-…;; esac | sh` passes; in a subshell's `case` only the first arm's first command is read as
-joined to the pipe: a compound whose condition is a redirect alone, a run behind `;`, `&&` or
-`||` in the arm, and every later arm pass, so `curl … | (case x in y) :;; x) sh;; esac)` passes
-— and so does every member that follows a `case` in a subshell, for the case pattern's `)` ends
-the subshell for the reader, a member that follows a `case` standing first in a brace group, and
-any member of a subshell that holds a `case` and is fed through its closer, for the case's
-extent is lost with its head: `curl … | { case y in y) echo;; esac; sh; }`, `curl … | ( echo;
-case y in y) echo;; esac; sh )` and `( sh; case y in y) :;; esac ) < <(curl …)` pass, while
-`curl … | { sh; case y in y) echo;; esac; }`, `curl … | ( sh; case y in y) echo;; esac )` and
-`curl … | { echo; case y in y) echo;; esac; sh; }` block; a descriptor opened `n<` straight from
-a download's process substitution is read as one from elsewhere, so `{ sh <&3; } 3< <(curl …)`
-passes though the member reads the download through `<&3`. One reading is the shell reader's own
+`eval jq . < <(curl …)` passes. The reader reads a `case`'s arms — a case in a subshell, in a
+command substitution, its later arms among them but for the open form named below — in the reader's own reading since
+co-final-product-535, and a stage an arm feeds is judged where the shell runs it: `curl … |
+{ case x in x) sh;; esac; }`, the bare `curl … | case x in x) sh;; esac`, `curl … | (case x in
+y) :;; x) sh;; esac)`, `curl … | { case y in y) echo;; esac; sh; }`, `curl … | ( echo;
+case y in y) echo;; esac; sh )` and `( sh; case y in y) :;; esac ) < <(curl …)` block, as
+`curl … | ( sh )` does, for the download runs through the arm's own shell — while `curl … |
+case x in x) cat;; esac | sh` and `case x in x) curl …;; esac | sh` are refused by the merge
+guard's unnamed stdin. What stays beside the cure is today's reading itself: the union keeps
+today's segments and their refusals and carries the cured reading in one carrier beside them,
+so the cure only adds refusals: a form today's reading passes may now be refused, as the six
+above are. Two things of the cure stay to after the cut of 1.0, each graded minor: in the
+reader's own reading the pattern word of a case's later arm is read as a program of its own,
+an over-reading that lifts no refusal and can refuse a rare spelling, and the reader keeps a
+scan of a double-quoted substitution that no reading calls, beside one statement of the
+case-aware scan that cannot be reached. One more stays open, graded major (ORCH-2829): inside a
+command substitution the case-aware scan waits for a pattern list again behind `;;` alone, so behind
+the fall-through terminator `;&` the span can end at the `)` that closes a later arm's pattern list,
+and that arm's commands are then not read as part of the substitution by the reader's own reading. A descriptor opened `n<` straight from a download's
+process substitution is read as one from elsewhere, so `{ sh <&3; } 3< <(curl …)` passes though
+the member reads the download through `<&3`. One reading is the shell reader's own
 and reaches every rule that rests on it:
 where a double-quoted command substitution holds a quoted parenthesis or an apostrophe, the
 reader can lose where the word ends, the commands after that word are then not seen as commands,

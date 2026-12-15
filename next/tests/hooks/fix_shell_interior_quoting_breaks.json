@@ -14,7 +14,7 @@
  {
   "id": "fsiq-dq-span-branch-dropped",
   "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
-  "old": "                        subst = True\n                        if not _base:\n                            end = _span_substitution(text, index)\n                            quoted_end = _span_substitution_quoted(text, index)\n                            if (\n                                end < size\n                                and quoted_end == end\n                                and _span_reading_exact(text, index, end)\n                            ):\n                                parts.append(text[index:end])\n                                index = end\n                                continue\n                            if declined is not None and quoted_end < size:\n                                # The span's end as the quote-aware scan gives\n                                # it: a '(' the lexer later opens at an offset\n                                # inside it sat inside the substitution,\n                                # whatever the base's reading of the word made\n                                # of it (fix-shell-interior-quoting-r2-C1-1).\n                                declined.append((index, quoted_end))\n",
+  "old": "                        subst = True\n                        if not _base:\n                            end = _span_substitution_case(text, index)\n                            quoted_end = _span_substitution_quoted_case(text, index)\n                            if (\n                                end < size\n                                and quoted_end == end\n                                and _span_reading_exact(text, index, end)\n                            ):\n                                parts.append(text[index:end])\n                                index = end\n                                continue\n                            if declined is not None and quoted_end < size:\n                                # The span's end as the quote-aware scan gives\n                                # it: a '(' the lexer later opens at an offset\n                                # inside it sat inside the substitution,\n                                # whatever the base's reading of the word made\n                                # of it (fix-shell-interior-quoting-r2-C1-1).\n                                declined.append((index, quoted_end))\n",
   "new": "                        subst = True\n",
   "tests": [
    "tests/hooks/test_fix_shell_interior_quoting.py::test_interior_words_match_the_plain_twin[echo \"$(echo \"a b\" c)\"]",
@@ -36,7 +36,7 @@
  {
   "id": "fsiq-dq-span-agreement-removed",
   "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
-  "old": "                            quoted_end = _span_substitution_quoted(text, index)\n                            if (\n                                end < size\n                                and quoted_end == end\n                                and _span_reading_exact(text, index, end)\n                            ):\n                                parts.append(text[index:end])\n                                index = end\n                                continue\n",
+  "old": "                            quoted_end = _span_substitution_quoted_case(text, index)\n                            if (\n                                end < size\n                                and quoted_end == end\n                                and _span_reading_exact(text, index, end)\n                            ):\n                                parts.append(text[index:end])\n                                index = end\n                                continue\n",
   "new": "",
   "tests": [
    "tests/hooks/test_fix_shell_interior_quoting.py::test_interior_words_match_the_plain_twin[echo \"$(echo \"a b\" c)\"]"
@@ -87,7 +87,7 @@
  {
   "id": "fsiq-dq-instring-escape-removed",
   "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
-  "old": "                index += 2 if text[index] == \"\\\\\" else 1",
+  "old": "                step = 2 if text[index] == \"\\\\\" else 1\n                index += step",
   "new": "                index += 1",
   "tests": [
    "tests/hooks/test_fix_shell_interior_quoting.py::test_an_escape_rides_or_de_escapes_as_the_reading_leaves_it[in-string-escape]"
@@ -97,8 +97,8 @@
  {
   "id": "fsiq-dq-outside-backslash-removed",
   "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
-  "old": "        if char == \"\\\\\":\n            index += 2\n            continue\n        if char == \"'\":",
-  "new": "        if char == \"'\":",
+  "old": "        if quoted and char == \"\\\\\":\n            index += 2\n            command = False\n            continue\n        if quoted and char == '\"':",
+  "new": "        if quoted and char == '\"':",
   "tests": [
    "tests/hooks/test_fix_shell_interior_quoting.py::test_an_escape_rides_or_de_escapes_as_the_reading_leaves_it[outside-backslash]"
   ],

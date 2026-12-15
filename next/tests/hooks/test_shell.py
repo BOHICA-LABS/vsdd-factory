@@ -373,7 +373,7 @@ def test_for_and_case_headers_are_opaque():
     assert command.segments[1].program == "rm"
 
     case = parse("case $1 in a) go ;; esac", "/base")
-    assert [s.program for s in case.segments] == ["go", ""]
+    assert [s.program for s in case.segments] == ["go", "", ""]
 
 
 def test_ampersand_redirect_ops():

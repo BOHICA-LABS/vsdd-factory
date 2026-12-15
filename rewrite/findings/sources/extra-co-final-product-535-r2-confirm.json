@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-535-r2-C1-1",
+  "origin": "co-final-product-535-r2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py (::_span_substitution_quoted, ::_substitution_span_end, ::_span_substitution_quoted_case)",
+  "problem": "Caused by this pass: ::_span_substitution_quoted has no caller at the mark 9e473f79. A search of next/plugins, next/tests and next/tools finds only its definition and two docstrings. On the base its one caller was the reader's own `if not _base:` branch of ::_read_word, and that branch now calls ::_span_substitution_quoted_case, so the base body kept byte for byte is dead code. The docstrings of ::_substitution_span_end (`today's reading rides :func:`_span_substitution` and :func:`_span_substitution_quoted``) and ::_span_substitution_quoted_case (`today's reading rides :func:`_span_substitution_quoted`, byte for byte as the base read it`) are untrue: today's reading never called the quoted scan. The pass also added `else: command = False` to the `)` branch of ::_substitution_span_end, which cannot be reached: `frames` starts as [\"(\"] and is emptied only on the `return index + 1` path, so `elif frames:` is always true there.",
+  "proposed_resolution": "The orchestrating session first rules whether (P2)'s `keep the base's bodies byte for byte as today's scans` covers a function no reading calls. If not, remove ::_span_substitution_quoted: no landed row anchors in it now, since fsiq-dq-instring-escape-removed and fsiq-dq-outside-backslash-removed were re-anchored on ::_substitution_span_end. If it stays, the two docstrings say that it has no caller and why it is kept. In both cases correct the two docstrings and remove the unreachable `else: command = False` in ::_substitution_span_end. Check that each row on hooks/shell.py still has its `old` exactly once, and that tests/unit/test_co_final_product_375_round.py's pin of ::_parse_read is untouched (the function does not change).",
+  "packages": ["H1"],
+  "on_slice_path": false
+ }
+]
