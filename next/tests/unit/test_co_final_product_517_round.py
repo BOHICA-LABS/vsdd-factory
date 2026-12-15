@@ -249,13 +249,18 @@ def test_the_second_road_keeps_round_108_s_condition_on_the_moves(project):
     are refused `read-walls/class_denied` for the holdout-evaluator and
     the scenario-reviewer; frames 0 and 3 of the fifth answer
     `read-walls/class_denied` for all seven callers; frame 4 of the fifth
-    answers `read-walls/class_denied` for the five callers the read wall
-    denies the holdout and exit 0 for the two it admits. Red on the first
-    pass's mark 3f67ffd4 in exactly these 35 cells (the road was built
-    without the condition and lifted them), green on the base. Frame 4 of
-    the four other interiors answers exit 0 for every caller on every
-    tree and is not asserted: a test pins no allowance of a walled
-    read."""
+    answers `read-walls/class_denied` for all seven callers — the read
+    wall's cure ORCH-2778 turns the two the base admitted to the twin's
+    answer, refused for the two walled readers as the same interior typed
+    alone in a command string is refused. Red on the first pass's mark
+    3f67ffd4 in exactly these 35 cells (the road was built without the
+    condition and lifted them), green on the base as that round measured
+    it; the turned assertion is red on ORCH-2778's base 7d709e7c and green
+    on its mark. Frame 4 of the four other interiors answered exit 0 for
+    every caller on every tree before the cure and is not asserted here:
+    a test pins no allowance of a walled read; under the cure the two
+    walled readers are refused there too, as on the base they alone were
+    not."""
     landed = (Path(__file__).resolve().parent
               / "test_co_final_product_108_round.py").read_text(
                   encoding="utf-8")
@@ -277,10 +282,10 @@ def test_the_second_road_keeps_round_108_s_condition_on_the_moves(project):
         if last:
             for agent in SEVEN:
                 asked = _ask(project, frame4, agent)
-                if agent in WALLED:
-                    wanted = [0, ""]
-                else:
-                    wanted = [10, "read-walls/class_denied"]
+                # ORCH-2778: the span's unread text holds a move nobody can
+                # place, and the read wall refuses it for the two walled
+                # readers as the twin in frames 0 and 3 is refused.
+                wanted = [10, "read-walls/class_denied"]
                 assert asked == wanted, (frame4, agent, asked, wanted)
 
 

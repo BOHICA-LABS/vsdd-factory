@@ -1548,6 +1548,13 @@ _STRING_CUT_WORDS = ("do", "then", "else", "done")
 #: for (finding fix-walls-rule-C2-1).
 _STRING_MOVES = ("cd", "pushd", "popd")
 
+#: How deep a text nobody read is read (ORCH-2778, the read wall's cure of
+#: ORCH-2673): the segment's own text and the spans of its words stand at
+#: depth nought, a text read in turn stands one depth below the text it was
+#: cut from, and texts down to this fourth depth are read; a text that
+#: would stand deeper is not read, and the command is refused.
+_UNREAD_SPAN_DEPTH = 4
+
 #: The short flags of ripgrep that take a value (rg --help, ripgrep
 #: 15.2.0): inside a short cluster such a letter takes the rest of the
 #: cluster, or the next word, as its value; every other letter stands alone
@@ -1874,6 +1881,14 @@ def _unreadable_strings(ctx, row, command, classes) -> Block | None:
                     "class_denied",
                     "the shell string cannot be read, and it holds a move or "
                     "a recursive search: what it reads cannot be judged.",
+                    "Write the reads out in commands of their own.",
+                )
+            if _unread_text_refuses(segment, 0) == "deep":
+                return _block(
+                    "class_denied",
+                    "the command nests substitutions or shell strings deeper "
+                    "than the wall reads: what the innermost reads cannot be "
+                    "judged.",
                     "Write the reads out in commands of their own.",
                 )
         return None
@@ -2212,7 +2227,39 @@ def _string_reader_refused(segment) -> bool:
     refusal is one simple command that is a move or that the reader's one
     recursive predicate holds for. No word list of the rule's stands in
     between: ``xargs -r`` is not ``grep -r``, and ``sort -rn`` or
-    ``ls -lrt`` beside a grep walks nothing."""
+    ``ls -lrt`` beside a grep walks nothing. Since ORCH-2778 the walk reads
+    in turn the substitution spans of the segment's own words, assignment
+    values and redirect targets, and the text of every unread interior
+    their parse hands back, to the bound of :data:`_UNREAD_SPAN_DEPTH`."""
+    return _unread_text_refuses(segment, 0) == "move"
+
+
+def _unread_text_refuses(segment, standing: int) -> str:
+    """The verdict on a text nobody read, at its depth ``standing``
+    (ORCH-2778, the read wall's cure of ORCH-2673): ``"move"`` when the
+    text, the substitution spans of the segment's own words, assignment
+    values and redirect targets, or an unread interior's text read in turn
+    holds a move or a recursive walk; ``"deep"`` when an interior would
+    stand deeper than :data:`_UNREAD_SPAN_DEPTH` and is left unread; and
+    ``""`` otherwise. A span of the segment's words stands at the
+    segment's own depth; a text read in turn stands one depth below the
+    text it was cut from; a text that reads again as the text it was cut
+    from — the reader hands a piece back as one unread segment whose text
+    is the piece, its blanks retyped (a for header, an exec, a function
+    body, a span that does not close) — is not read again and refuses
+    nothing; a piece whose quotes the parse dissolved reads as a new text,
+    the cuts its closing quotes had hidden now standing bare."""
+    def _the_text_returns(the_text, from_text) -> bool:
+        return the_text.split() == from_text.split()
+
+    def _spans_of(seg) -> list[str]:
+        words = [seg.program, *(value for _name, value in seg.assignments),
+                 *seg.args]
+        words.extend(one.target for one in seg.redirects)
+        return [span for word in words if word
+                for span in shell.spans(word) if span.strip()]
+
+    verdict = ""
     for piece in _string_pieces(segment.text):
         parsed = shell.parse(piece, segment.where)
         for sub in parsed.segments:
@@ -2220,12 +2267,44 @@ def _string_reader_refused(segment) -> bool:
             while stack:
                 one = stack.pop()
                 if one.program in _STRING_MOVES:
-                    return True
+                    return "move"
                 if _reader_is_recursive(one):
-                    return True
+                    return "move"
                 if one.inner:
                     stack.extend(one.inner)
-    return False
+                    continue
+                if not (one.opaque and one.text):
+                    continue
+                deeper = standing + 1
+                if deeper > _UNREAD_SPAN_DEPTH:
+                    if not _the_text_returns(one.text, piece) or _spans_of(one):
+                        verdict = "deep"
+                    continue
+                if not _the_text_returns(one.text, piece):
+                    answer = _unread_text_refuses(one, deeper)
+                    if answer == "move":
+                        return "move"
+                    if answer == "deep":
+                        verdict = "deep"
+                for span in _spans_of(one):
+                    answer = _unread_text_refuses(
+                        shell.Segment(text=span, joiner="", assignments=(),
+                                      program="", args=(), redirects=(),
+                                      where=one.where, opaque=True), deeper)
+                    if answer == "move":
+                        return "move"
+                    if answer == "deep":
+                        verdict = "deep"
+    for span in _spans_of(segment):
+        answer = _unread_text_refuses(
+            shell.Segment(text=span, joiner="", assignments=(),
+                          program="", args=(), redirects=(),
+                          where=segment.where, opaque=True), standing)
+        if answer == "move":
+            return "move"
+        if answer == "deep":
+            verdict = "deep"
+    return verdict
 
 
 def _string_pieces(text: str) -> tuple[str, ...]:

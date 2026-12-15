@@ -1,0 +1,83 @@
+[
+  {
+    "id": "co-final-product-536-r1",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "        return [span for word in words if word\n                for span in shell.spans(word) if span.strip()]",
+    "new": "        return []",
+    "tests": [
+      "tests/unit/test_co_final_product_536_round.py::test_the_twenty_eight_kept_cells_answer_their_twin_s_refusal"
+    ],
+    "why": "ORCH-2778, the cure's first statement: with the substitution spans of the segment's own words, assignment values and redirect targets no longer cut and read, the twenty-eight kept cells of the fourteen span frames answer exit 0 again, the gap the wall existed for."
+  },
+  {
+    "id": "co-final-product-536-r2",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "                if not _the_text_returns(one.text, piece):\n                    answer = _unread_text_refuses(one, deeper)\n                    if answer == \"move\":\n                        return \"move\"\n                    if answer == \"deep\":\n                        verdict = \"deep\"",
+    "new": "                if not _the_text_returns(one.text, piece):\n                    answer = \"\"\n                    if answer == \"move\":\n                        return \"move\"\n                    if answer == \"deep\":\n                        verdict = \"deep\"",
+    "tests": [
+      "tests/unit/test_co_final_product_536_round.py::test_the_twenty_eight_kept_cells_answer_their_twin_s_refusal"
+    ],
+    "why": "ORCH-2778, the cure's second statement: an unread interior whose text the parse hands back with its quotes dissolved is a new text, and where it is not read in turn the move its now bare cuts hid stays unreached \u2014 the twenty-eight kept cells answer exit 0 again."
+  },
+  {
+    "id": "co-final-product-536-r3",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "            if _unread_text_refuses(segment, 0) == \"deep\":\n                return _block(\n                    \"class_denied\",\n                    \"the command nests substitutions or shell strings deeper \"\n                    \"than the wall reads: what the innermost reads cannot be \"\n                    \"judged.\",\n                    \"Write the reads out in commands of their own.\",\n                )",
+    "new": "            if _unread_text_refuses(segment, 0) == \"never\":\n                return _block(\n                    \"class_denied\",\n                    \"the command nests substitutions or shell strings deeper \"\n                    \"than the wall reads: what the innermost reads cannot be \"\n                    \"judged.\",\n                    \"Write the reads out in commands of their own.\",\n                )",
+    "tests": [
+      "tests/unit/test_co_final_product_536_round.py::test_the_depth_s_edge_refuses_and_names_itself"
+    ],
+    "why": "ORCH-2778, term (4)'s edge: where the depth's refusal is turned into a pass, as the measure's stand-in had it, a text nested past the fourth depth passes for the two walled readers, and the deep side of the edge's test finds no refusal and no depth's sentence."
+  },
+  {
+    "id": "co-final-product-536-r4",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "    def _the_text_returns(the_text, from_text) -> bool:\n        return the_text.split() == from_text.split()",
+    "new": "    def _the_text_returns(the_text, from_text) -> bool:\n        return False",
+    "tests": [
+      "tests/unit/test_co_final_product_536_round.py::test_the_landed_limits_stay_as_the_base_holds_them"
+    ],
+    "why": "ORCH-2778, the guard on the same text: a text that reads again as the text it was cut from is not read again as itself and is not counted a depth: below the bound the spans of its words are read one depth below the text it was cut from, and at the bound, where its words hold a span, it sets the depth's verdict; where its words hold no span it refuses nothing. Where it is counted as a depth instead, the landed limits \u2014 the function body in a subshell, the for header in a subshell's group, the substitution in a group's string \u2014 are refused past the bound, and the limits' test turns red."
+  },
+  {
+    "id": "co-final-product-536-r5",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "                    if not _the_text_returns(one.text, piece) or _spans_of(one):\n",
+    "new": "                    if not _the_text_returns(one.text, piece):\n",
+    "tests": [
+      "tests/unit/test_co_final_product_536_round.py::test_the_bound_refuses_a_returning_leaf_whose_words_hold_spans"
+    ],
+    "why": "ORCH-2778's open part, the bound's own line: at the bound a leaf whose text reads again as the piece it was cut from and whose words hold a span is refused, with the depth's sentence unless an answer the wall gives before it comes first, the move's among them; with the clause taken out the bound's test, which plays the edge's nests at the figure lowered to 0, finds the nests 1 and 4 answering exit 0, and fails at its own assertion at nest 1."
+  },
+  {
+    "id": "co-final-product-536-r6",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "    for span in _spans_of(segment):\n        answer = _unread_text_refuses(\n            shell.Segment(text=span, joiner=\"\", assignments=(),\n                          program=\"\", args=(), redirects=(),\n                          where=segment.where, opaque=True), standing)\n        if answer == \"move\":\n            return \"move\"\n        if answer == \"deep\":\n            verdict = \"deep\"\n    return verdict\n",
+    "new": "    return verdict\n",
+    "tests": [
+      "tests/unit/test_co_final_product_536_round.py::test_the_segment_s_own_span_loop_holds_the_kept_frames"
+    ],
+    "why": "The cure's segment-level span loop: no kept or landed text judged changes its answer without it at the product's figure, so the loop's own test lowers the figure to 1 inside itself and holds the frames of the kept rows 04, 19 and 24 to the move's sentence; with the loop taken out the sentence is the depth's and the test fails (measured on the mark 9130cb79 and on the bound's one line laid by hand, 2026-12-14)."
+  },
+  {
+    "id": "co-final-product-536-r7",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "old": "_UNREAD_SPAN_DEPTH = 4",
+    "new": "_UNREAD_SPAN_DEPTH = 3",
+    "tests": [
+      "tests/unit/test_co_final_product_536_round.py::test_the_product_figure_is_four_by_name",
+      "tests/unit/test_co_final_product_536_round.py::test_the_depth_s_edge_refuses_and_names_itself"
+    ],
+    "why": "The product's figure of four, held by name beside the edge's loop (term (20)) and at the edge's first deep nest: with the figure at 3 the first deep nest is 15, and the edge's test fails its assertion that the first deep nest is 19 (measured on the mark and on the bound's one line laid by hand, 2026-12-14)."
+  },
+  {
+    "id": "co-final-product-536-r8",
+    "file": "next/tests/unit/test_co_final_product_536_round.py",
+    "old": "        \"other\": [[0, []], [0, []], [0, []], [0, []], [0, []], [0, []], [0, []], [0, []], [0, []], [0, []], [0, []], [0, []], [10, ['read-walls/class_denied']], [10, ['read-walls/class_denied']]],\n        \"vsdd-factory:product-owner\": [[10, ['gate-guard/tool_only']], [10, ['gate-guard/tool_only']], [10, ['gate-guard/tool_only']], [10, ['gate-guard/tool_only']], [10, ['gate-guard/tool_only']], [10, ['gate-guard/tool_only']], [10, ['gate-guard/tool_only']], [10, ['gate-guard/tool_only']], [10, ['gate-guard/tool_only']], [10, ['gate-guard/tool_only']], [10, ['gate-guard/tool_only']], [10, ['gate-guard/tool_only']], [10, ['gate-guard/tool_only', 'read-walls/class_denied']], [10, ['gate-guard/tool_only', 'read-walls/class_denied']]],",
+    "new": "        \"other\": [[10, ['gate-guard/tool_only']], [10, ['gate-guard/tool_only']], [10, ['gate-guard/tool_only']], [10, ['gate-guard/tool_only']], [10, ['gate-guard/tool_only']], [10, ['gate-guard/tool_only']], [10, ['gate-guard/tool_only']], [10, ['gate-guard/tool_only']], [10, ['gate-guard/tool_only']], [10, ['gate-guard/tool_only']], [10, ['gate-guard/tool_only']], [10, ['gate-guard/tool_only']], [10, ['gate-guard/tool_only', 'read-walls/class_denied']], [10, ['gate-guard/tool_only', 'read-walls/class_denied']]],\n        \"vsdd-factory:product-owner\": [[0, []], [0, []], [0, []], [0, []], [0, []], [0, []], [0, []], [0, []], [0, []], [0, []], [0, []], [0, []], [10, ['read-walls/class_denied']], [10, ['read-walls/class_denied']]],",
+    "tests": [
+      "tests/unit/test_co_final_product_536_round.py::test_the_callers_the_read_wall_admits_keep_the_base_s_answers"
+    ],
+    "why": "The listing test's grid is keyed by the caller's name: where two callers' answers stand exchanged in the grid, the test's own assertion fails at the first kept frame, so the grid is read by name and not by a caller's position (co-final-product-536-C1-2)."
+  }
+]

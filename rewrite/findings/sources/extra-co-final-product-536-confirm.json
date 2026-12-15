@@ -1,0 +1,32 @@
+[
+  {
+    "id": "co-final-product-536-C1-1",
+    "origin": "co-final-product-536, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_536_round.py",
+    "problem": "The round's own tests leave parts of the cure and of the rider's tests unheld, and the fixer's return does not say so as the rider asked ('where none does, you say so in your return's first lines'). (1) Four breaks of mine in a scratch export of the mark leave the round's file and the turned 517 test green (8 passed each): B1 the segment-level loop `for span in _spans_of(segment): ...` at the end of ::_unread_text_refuses removed; B4 `_the_text_returns` compared by raw equality in place of `.split()`; B5 `_UNREAD_SPAN_DEPTH = 3`; B8 the returning check below the bound replaced by `if True:`. (2) T4 fires only the two walled readers, though the rider's (T4) orders 'for the callers the read wall admits every nest answers as on your base' (measured by me: the main session answers exit 0 on all twenty nests on the mark). (3) T2's docstring says the landed rows of round 108's move-guard tests are played as they stand, but its walk plays only the group and subshell twins of the thirteen interiors (26 rows of _BASE_TWINS_GRID); the landed rows themselves are held by round 108's own test and by p2's landed group, not by T2.",
+    "proposed_resolution": "In next/tests/unit/test_co_final_product_536_round.py: a row of next/tests/unit/co_final_product_536_breaks.json for each statement kept, measured red at a test that needs it (for B1 a kept or landed text whose move only the segment-level span loop reaches, else say in the record that the loop is held by no text and why it stays); for the figure, hold `read_walls._UNREAD_SPAN_DEPTH == 4` by name beside T4's loop or hold the first deep nest at the measured index; in T4 assert the base's answers for the main session and the caller rows that deny no product class on every nest; in T2 either play the landed rows (the `sh -c '{ ...; }'` strings of lines 168 to 199 of test_co_final_product_108_round.py) for the two walled readers or take the sentence out of its docstring.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-536-C1-2",
+    "origin": "co-final-product-536, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_536_round.py",
+    "problem": "T3 (test_the_callers_the_read_wall_admits_keep_the_base_s_answers) reads every `vsdd-factory:` row of plugins/vsdd-factory/py/vsdd/policy/walls.toml in file order and asserts `_BASE_ADMITTING_GRID[at][column]` by column position (twenty columns). A later unit that adds a caller row to that table turns the test red at its join (IndexError at column 20 for a row added at the end; a row inserted earlier shifts every later column onto another caller's answer). The notes' rule (ORCH-69): a test never asserts a whole listing of a table that a later unit adds to; it names the rows it means, or reads the table and holds by name that its walk is not empty.",
+    "proposed_resolution": "Key the grid by caller name ({'main': [...], 'other': [...], 'vsdd-factory:architect': [...], ...}), assert each named caller's fourteen answers, and hold that every named caller is still a row of the table and that the walk is not empty; a caller row the grid does not name is not asserted. Its break: a row that swaps two callers' columns in the grid, red at T3.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-536-C1-3",
+    "origin": "co-final-product-536, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/walls_rule_breaks.json",
+    "problem": "NOT THIS UNIT'S: the breaks tool over next/tests/hooks/walls_rule_breaks.json on this unit's tree gives 36 of 40 held; four rows are NOT HELD (every named test passes on the break): c1-2-oserror-return-none (tests/hooks/test_walls_read_rule.py::test_resolved_parts_text_and_identity), identity-c1-1-form-fold (::test_unicode_form_hand_rows), identity-c2-1-both-out and identity-c2-1-listing-refusal (::test_product_ancestry_reads_spelled_worktrees). The same four rows applied by me to an export of the base 7d709e7c are NOT HELD there too, so this round did not cause them; their rows anchor outside the cure's lines. They are plausibly rows that only a macOS file system exercises (Unicode form folding, an OSError of the resolver), which this Linux worker cannot show.",
+    "proposed_resolution": "The read walls' owner measures the four rows on a hosted macOS leg; where they hold there, mark them in the table as macOS-only (or give each a Linux-reachable test of the same condition) so that the table is held whole on both systems; where they do not hold there either, give each named test the assertion its row's why names.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  }
+]
