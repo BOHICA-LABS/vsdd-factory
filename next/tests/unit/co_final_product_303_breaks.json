@@ -293,7 +293,8 @@
   "tests": [
    "tests/hooks/test_walls_write_shell.py::test_every_branch_of_the_walk_keeps_its_refusal[every_placed_directory]",
    "tests/hooks/test_walls_write_shell.py::test_every_branch_of_the_walk_keeps_its_refusal[cd_into_a_folder_nothing_makes]",
-   "tests/unit/test_co_final_product_357_round.py::test_the_walk_records_the_placed_directories"
+   "tests/unit/test_co_final_product_357_round.py::test_the_walk_records_the_placed_directories",
+   "tests/unit/test_co_final_product_549_round.py::test_walk_one_placed_directory_both_folders_among_candidates"
   ],
   "why": "the walk keeps the first placed directory alone: a directory a literal cd placed the command in later, one the command itself makes and no move resolves at the judging, is no candidate, and the state write behind a move away passes. the landed test cannot see the break: its judged write is refused at the first placed directory the bounded walk keeps, so its refusal stands; the round's added test reads the placements a move makes, which the bounded walk keeps, so it passes under the row too; the test that fails under the row is test_every_branch_of_the_walk_keeps_its_refusal[cd_into_a_folder_nothing_makes], whose later literal cd joins no placed set."
  },

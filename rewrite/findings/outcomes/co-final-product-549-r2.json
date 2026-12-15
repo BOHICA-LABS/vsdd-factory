@@ -1,0 +1,8 @@
+[
+ {
+  "id": "ORCH-2859",
+  "outcome": "fixed",
+  "what_was_done": "A CORRECTION OF WORDS ALONE, laid on 2026-12-15 by a fork of the orchestrating session that took the round's report: no test, no row, no table and no earlier record moved; the builder's record rewrite/findings/outcomes/co-final-product-549.json stands as it was written. TWO SENTENCES OF THAT RECORD ARE NOT EXACT, AND THESE ARE THE WORDS THAT ARE TRUE. (a) Its first sentence calls the round the close-out's last round: THE ROUND IS A LAST ROUND OF THE CLOSE-OUT, NOT THE CLOSE-OUT'S LAST ROUND: rounds behind it are at work or still to be cut. (b) Its sentence on the row walk-one-placed-directory, the part it marks R3, says of the three segments built by hand that the place alone is set: IN THE WALK'S TEST THE PLACE IS SET IN THE FIRST TWO SEGMENTS BUILT BY HAND AND IS THE EMPTY TEXT IN THE THIRD, which is how the third annotation is asked for the candidates.",
+  "where": "rewrite/findings/outcomes/co-final-product-549-r2.json, this record; the two sentences it corrects in words stand in rewrite/findings/outcomes/co-final-product-549.json, which is not edited"
+ }
+]

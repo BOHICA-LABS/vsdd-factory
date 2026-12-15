@@ -37,7 +37,8 @@
   "old": "    for path, numbers in SC.added_lines(repo, base, head).items():",
   "new": "    whole = gitrun.git(repo, \"diff\", \"--no-color\", \"--no-ext-diff\", \"-U1\",\n                       str(base), str(head))\n    named = [one[len(\"+++ \"):].partition(\"/\")[2] for one in whole.splitlines()\n             if one.startswith(\"+++ \")]\n    for path, numbers in {p: n for p, n in SC.added_lines(repo, base, head).items()\n                          if p in named}.items():",
   "tests": [
-   "tests/unit/test_co_final_product_73_round.py::test_an_honest_marker_keeps_its_excuse_under_noprefix"
+   "tests/unit/test_co_final_product_73_round.py::test_an_honest_marker_keeps_its_excuse_under_noprefix",
+   "tests/unit/test_co_final_product_549_round.py::test_orch_880_prefix_left_to_the_person_marked_line_survives"
   ],
   "why": "the path of the head blob read by hand out of a patch header's prefix: under diff.noprefix there is no a/ and b/ to strip and under diff.mnemonicPrefix the prefix is no a/ and b/, so no name matches and no line is marked -- ORCH-880's fourth constellation"
  },

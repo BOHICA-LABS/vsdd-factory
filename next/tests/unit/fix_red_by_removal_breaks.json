@@ -83,7 +83,8 @@
   "old": "        patch = gitrun.git_bytes(\n            tree, \"diff\", \"--no-color\", \"--no-ext-diff\", \"--no-renames\", \"--text\",",
   "new": "        patch = gitrun.git_bytes(\n            tree, \"diff\", \"--no-ext-diff\", \"--no-renames\", \"--text\",",
   "tests": [
-   "tests/unit/test_fix_red_by_removal.py::test_git_settings_do_not_change_the_reading"
+   "tests/unit/test_fix_red_by_removal.py::test_git_settings_do_not_change_the_reading",
+   "tests/unit/test_co_final_product_549_round.py::test_fixredbyremoval_no_color_dropped_removal_named"
   ],
   "why": "The per-file patch taken with the person's colour settings: under color.ui=always every hunk line leads with an ANSI escape, so the @@ counts read no hunk lines and the removal is never named."
  },
@@ -93,7 +94,8 @@
   "old": "        patch = gitrun.git_bytes(\n            tree, \"diff\", \"--no-color\", \"--no-ext-diff\", \"--no-renames\", \"--text\",",
   "new": "        patch = gitrun.git_bytes(\n            tree, \"diff\", \"--no-color\", \"--no-renames\", \"--text\",",
   "tests": [
-   "tests/unit/test_fix_red_by_removal.py::test_git_settings_do_not_change_the_reading"
+   "tests/unit/test_fix_red_by_removal.py::test_git_settings_do_not_change_the_reading",
+   "tests/unit/test_co_final_product_549_round.py::test_fixredbyremoval_no_ext_diff_dropped_removal_named"
   ],
   "why": "The per-file patch open to the person's diff.external: the external program answers nothing, so the patch is empty and the removal is never named."
  },
@@ -304,7 +306,8 @@
   "id": "fixredbyremoval-no-textconv-line-dropped",
   "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
   "tests": [
-   "tests/unit/test_fix_red_by_removal.py::test_a_removal_is_named_when_a_textconv_converts_the_source"
+   "tests/unit/test_fix_red_by_removal.py::test_a_removal_is_named_when_a_textconv_converts_the_source",
+   "tests/unit/test_co_final_product_549_round.py::test_fixredbyremoval_no_textconv_dropped_removal_named"
   ],
   "why": "The per-file patch open to a textconv on the source files: the converted diff says nothing, no hunk is read, and the removal is never named -- the gate passes a removal as its base did.",
   "old": "            \"--no-textconv\", \"-U0\", \"--inter-hunk-context=0\", base, head,\n",

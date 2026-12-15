@@ -163,7 +163,8 @@
   "old": "    rel_posix = str(rel).replace(\"\\\\\", \"/\")\n    if behind_holdout(rel_posix):\n        return True",
   "new": "    rel_posix = str(rel).replace(\"\\\\\", \"/\")",
   "tests": [
-   "tests/unit/test_co_final_product_275_round.py::test_the_holdout_link_out_folds"
+   "tests/unit/test_co_final_product_275_round.py::test_the_holdout_link_out_folds",
+   "tests/unit/test_co_final_product_549_round.py::test_cp275_r2_name_arm_out_the_link_out_folds_by_its_name"
   ],
   "why": "The pass's (G1), the name's arm out: a holdout file that is a link to a file outside the holdout is judged by where it resolves alone, and the round's leak stands again -- the walled caller reads 'HS-82' and its problems. RED with the name's arm out, through the real bin/vsdd."
  },

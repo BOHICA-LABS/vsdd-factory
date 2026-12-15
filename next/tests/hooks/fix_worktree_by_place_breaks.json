@@ -143,7 +143,8 @@
   "old": "    if any(part.casefold() == \".git\" for spelling in spellings for part in Path(spelling).parts):\n        return False\n    if _scratch_file(ctx):\n",
   "new": "    if any(part == \".git\" for spelling in spellings for part in Path(spelling).parts):\n        return False\n    if _scratch_file(ctx):\n",
   "tests": [
-   "tests/hooks/test_fix_worktree_by_place.py::test_b1_the_pointers_write_in_a_classed_folder_of_the_own_worktree_gets_no_permit"
+   "tests/hooks/test_fix_worktree_by_place.py::test_b1_the_pointers_write_in_a_classed_folder_of_the_own_worktree_gets_no_permit",
+   "tests/unit/test_co_final_product_549_round.py::test_fwbp_c4_case_a_capital_dot_git_part_is_no_edit_target"
   ],
   "why": "the edit permit's part is compared with regard to case: a Write of tests/fc/.GIT is permitted"
  },
