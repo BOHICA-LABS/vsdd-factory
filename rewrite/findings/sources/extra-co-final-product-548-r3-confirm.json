@@ -1,0 +1,12 @@
+[
+ {
+  "id": "co-final-product-548-r3-C1-1",
+  "origin": "co-final-product-548-r3, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_548_round.py lines 616, 632-633 and 671",
+  "problem": "Caused by this turn's fix: three assertion messages of the new tests print laid texts whenever they fail. Line 616 and line 671 (assert len(carried) == 1, carried) print the carried interiors as typed of c-heredoc-plain-in-parens; lines 632-633 (assert bash_destructive._HELD_PENDING == pool, (bash_destructive._HELD_PENDING, pool)) print the seeded pool, whose body is the reader's cut of the laid text m12, a download piped into a shell. Measured: under a break of my own on my scratch export (the pool cleared by the battery) the test failed at line 632, and its message printed that body into my log and my view. The round's rule is that no text of a command is printed, and that a diagnostic prints kinds, counts and code words alone. Every other message of the file names keys and caller rows alone. No assertion's condition is wrong.",
+  "proposed_resolution": "In test_the_interiors_own_pairing_leaves_the_pool_unpopped and test_no_reader_parse_of_a_read_subshells_interior, change the three messages alone and no condition: line 616 and line 671 to len(carried); lines 632-633 to (len(bash_destructive._HELD_PENDING), len(pool)). The test is the same file run through the queue. Its break is the round's own rows r7-548-the-pool-pairing and r7-548-the-read-subshell-branch-gone, which must still read held, with no text in their output.",
+  "packages": ["H3"],
+  "on_slice_path": false
+ }
+]

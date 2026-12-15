@@ -68,8 +68,19 @@ at the runner's deadline instead, the block naming whichever shell rule was runn
 among them; what that block says, and that the quarantine is not set for it, is in
 [[topic:hook-failure]].
 
-A limit of 1.0: where the reader cannot read past an interior after a download, this rule reads it
-from its text ([[topic:bash-destructive-limit]]) with the quotes taken off and a here-document's body
-flattened, so a download piped into a shell that stands inside a shell's own string or here-document
-is refused typed bare and passes inside a pair of parentheses or an assignment's substitution
-(ORCH-2808); type the line bare, so that it is judged.
+Where the reader leaves an interior unread, inside a pair of parentheses or inside a command substitution
+among an assignment's or an argument's words, this rule judges it from its text ([[topic:bash-destructive-limit]]) as the same line typed alone
+(ORCH-2853, the cure of ORCH-2808): a download piped into a shell that stands inside a shell's own string is refused
+there as it is refused typed bare, and so is one that stands inside a shell's own here-document within a pair of
+parentheses; within a command substitution a shell's own here-document is not this rule's to judge: the merge guard
+refuses such a command whole for every caller ([[topic:merge-guard-limit]]), and there the refusal rests on that guard
+alone. Instead of such a line: download to a file, read the file, and run it by name.
+
+Two limits of 1.0 stand inside a pair of parentheses (ORCH-2808, open in this part; measured for the 22 caller rows of
+the walls table). Where one group holds more than one here-document and a program that is no shell reads the first, a
+shell further down the group that is fed a download piped into a shell is not read by this rule: the group passes it
+for every caller row, and 16 callers are let through, where the same lines typed alone are refused for every row. And
+where a group opens two here-documents on one line under one delimiter name, the first read by a program that is no
+shell, this rule judges the shell by the other reader's body: a group whose shell is fed a harmless body is refused
+for every caller row when the first body holds such a pipe, though no line of it typed alone is refused; written on
+separate lines, the same group passes as its lines typed alone do.

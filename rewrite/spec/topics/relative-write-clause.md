@@ -46,11 +46,12 @@ read; the walls' other limits stand on that page.
   What the clause does not read,
   a limit and not a promise: a write the write reader names no target for — an interpreter's own
   write (`python3 -c "open('f', 'w')"`), a program whose write the reader does not know
-  (`cargo fmt`, `npm install`) — a write by an unread word, a write by an absolute path, a
-  write behind a move by a literal directory, and, by a reading of the code and not by a play, a
-  value a loop's body gives the loop's name by `read`, `printf -v`, `mapfile`, `getopts`, a
-  `${d:=...}` default or arithmetic; the checks the write rule's page lists answer before
-  the clause, and a call another check refuses keeps that check's code and its remedy. Behind a
+  (`cargo fmt`, `npm install`), a write inside a shell's command string that the reader cannot parse
+  as a whole (ORCH-2838) — a write by an unread word, a write by an absolute path, a write behind a
+  move by a literal directory, and, by a reading of the code and not by a play, a value a loop's
+  body gives the loop's name by `read`, `printf -v`, `mapfile`, `getopts`, a `${d:=...}` default or
+  arithmetic; the checks the write rule's page lists answer before the clause, and a call another
+  check refuses keeps that check's code and its remedy. Behind a
   wrapper's directory option the clause does not read: a redirect written on the command that carries
   the wrapper, which the calling shell opens before the wrapper moves; a wrapper or an option the
   reader's table does not hold, `--chroot` among them; and, not measured, a subshell or a chain

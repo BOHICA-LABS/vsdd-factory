@@ -141,11 +141,14 @@ def story_worktree(story_parts):
 #: levelling mark of co-final-product-541 with the change of the levelling
 #: mark of co-final-product-535 laid above it (co-final-product-375-r2-C1-2:
 #: the field's computing stands outside the read, in ::_parse and in
-#: :func:`parse`'s joined arm). Measured on the joined tree with the ast cut
-#: of the function's own source: 27,868 characters, sha256 as pinned (the
-#: statements of both units; co-final-product-541's mark alone gives 24,512
-#: characters, co-final-product-535's mark alone 19,261).
-_PARSE_READ_SHA = "cd41783bdc314090f9ff7cc637a0e3b2a249daf57e14b03bc7d66cb03139a2ed"
+#: :func:`parse`'s joined arm), and with the cure of ORCH-2808 laid beside
+#: its builds (the round co-final-product-548: one field of the class
+#: Segment and the one statement behind the builds). Measured on the joined
+#: tree with the ast cut of the function's own source: 28,263 characters,
+#: sha256 as pinned (the statements of both units; co-final-product-541's
+#: mark alone gives 24,512 characters, co-final-product-535's mark alone
+#: 19,261; the top before the cure gave 27,868).
+_PARSE_READ_SHA = "c57323d7987418992a7e8d64958c096f1b4a51fc4f344b1665c2c7e182057f31"
 
 
 def test_the_read_function_stands_as_the_base_has_it():

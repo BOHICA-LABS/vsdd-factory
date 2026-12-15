@@ -378,6 +378,7 @@ def _built(level, walk):
             where=segment.where,
             opaque=segment.opaque,
             inner=inner,
+            interior_as_typed=getattr(segment, "interior_as_typed", None),
             names=tuple((name, text) for name, values in held.items()
                         if name != _FROZEN
                         for text in dict.fromkeys(head for head, _made in values)),

@@ -1,0 +1,62 @@
+[
+ {
+  "id": "co-final-product-548-C1-1",
+  "origin": "co-final-product-548, confirmation",
+  "severity": "major",
+  "where": "next/tests/unit/test_co_final_product_375_round.py",
+  "problem": "The fix caused this. The digest pin of the reader's read function is wrong on the mark 107c57b6. Cut by ast as test_the_read_function_stands_as_the_base_has_it cuts it, next/plugins/vsdd-factory/py/vsdd/hooks/shell.py::_parse_read is 28,263 characters with sha256 c57323d7987418992a7e8d64958c096f1b4a51fc4f344b1665c2c7e182057f31, measured on the worktree and on a git archive export of the mark. The pin _PARSE_READ_SHA holds 940508d5b9136cef0c3bd168a6c9a8e9fad5f6318adb0e4d51d725d4ff3d70d7 and its comment says 28,095 characters (the base gives 27,868, cd41783b..., equal to the old pin). The landed test will be red at the orchestrating session's whole-suite play. The outcome file and the record both state the wrong figure.",
+  "proposed_resolution": "Set _PARSE_READ_SHA to c57323d7987418992a7e8d64958c096f1b4a51fc4f344b1665c2c7e182057f31 and the comment's figure to 28,263 characters, recomputed by ast on the final mark, with no other byte of that file changed. The break is the landed test itself: it is red on the mark as pinned now.",
+  "packages": ["H3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-548-C1-2",
+  "origin": "co-final-product-548, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "problem": "The fix caused this. In _walk_pipe_levels, mark lines 589 to 596, a branch handles a subshell whose interior the reader read (segment.inner is not None). It parses segment.interior_as_typed again, asks _typed_blocks, and adds the parsed segments to the next level beside segment.inner. No test and no row of breaks holds it. Break B1, which removes those lines in an export of the mark, leaves all 6 tests of test_co_final_product_548_round.py green, and none of the 6 rows of co_final_product_548_breaks.json anchors there. The fixer's record says 'the ask at the reader's own inner level was withdrawn', but the mark equals the played export byte for byte and holds it. The branch is reached on ordinary use: every subshell segment now carries the slice, so every parenthesised group the reader reads is parsed and walked a second time, and a shell's here-document there takes a body from the rule's call-wide pool _HELD_PENDING. Break B3 (the _text_feeds narrowing taken out) refuses c-heredoc-plain-in-parens, whose interior the reader reads, and only this branch can reach it.",
+  "proposed_resolution": "Remove lines 589 to 596 of _walk_pipe_levels (the record says the cure stands without them: 28 of 28 and the same two movers), then rerun the player's compare. Or keep them with a test of the round's file that fails without them and a row of co_final_product_548_breaks.json whose break is their removal.",
+  "packages": ["H3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-548-C1-3",
+  "origin": "co-final-product-548, confirmation",
+  "severity": "minor",
+  "where": "rewrite/findings/outcomes/co-final-product-548.json",
+  "problem": "The fix caused this. The pass's outcome and record say things the mark does not hold. (1) 'Stop: none of the round's stops fired', though the player's compare exits 4 with 4 STOP lines on x4-kept-0443-m and x4-round-0282-m. (2) 'the statements held by no text of the 62 -- none', though the statement's laying of the slice on the second readings of a subshell behind a move the joiners do not prove (kind x3) is held by no text: break B2, which lays the slice on the last segment built alone, leaves the round's 6 tests green. The notes order such a statement named in the record's first lines with the kind of text that would hold it, and order the words that kind x3 is shown by no text; neither stands. (3) The inner-level ask is said to be withdrawn (see C1-2). (4) The pin figure is wrong (see C1-1). (5) The reason given for the 11,338 kept-row parse digests that differ ('the new field's own discovery baked into the second file's digests') is not the cause. The cause is the export path: base and mark moved to one folder parse alike in every base field, 0 of 7,983, 0 of 11,425 and 0 of 62.",
+  "proposed_resolution": "Rewrite the outcome entry and the record's first lines so they say what the mark holds. Name the stops. Name the x3 statement in words as one no text of the 62 can hold, held by no test. Drop the withdrawn sentence or the branch (C1-2). Give the pin's true figure (C1-1). Give the parse digests' cause as the export path, with the one-folder measure. Words only; no product line.",
+  "packages": ["H3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-548-C1-4",
+  "origin": "co-final-product-548, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_548_round.py",
+  "problem": "The fix caused this. The first assertion of test_the_here_string_kind_outside_the_bound (T7), assert BLOCK in TEXTS[key][1] or TEXTS[key][1].strip() != '', holds for every non-empty text and checks nothing. Its second assertion is the test.",
+  "proposed_resolution": "Remove the assertion, or replace it with what T7 means: that each of the three keys is a laid text of the further file. Its break: an empty text for one key fails it.",
+  "packages": ["H3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-548-C1-5",
+  "origin": "co-final-product-548, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "problem": "Open list for H3, read in the code and played by nobody, with no text formed. _typed_blocks pairs a shell's here-document in an interior it reads again from the rule's call-wide pool _HELD_PENDING through shell._take_body: the first pending body of the delimiter's name, else the first at all, popped. The walk asks _typed_blocks level by level, and through the inner-level branch (C1-2) also over interiors the reader read, so it does not follow the command's text order. In words, the shape is a shell reading a plain here-document in one frame, beside an unread place whose reader is no shell and takes a here-document of the same delimiter whose words describe a download piped into a shell. That command would be refused where no part of it typed alone is refused: a cell toward refused outside the bound. Not on the path of ordinary use: the unread place needs a second opacity besides the data here-document.",
+  "proposed_resolution": "Pair an interior's bodies by the interior's own place, for example the bodies the reader consumed for that subshell's build (the held of shell.py::_parse_read), and not from the call-wide pool in walk order. Hold it with a text of the orchestrating session's word for that shape, behind both fences, before a line is built.",
+  "packages": ["H3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-548-C1-6",
+  "origin": "co-final-product-548, confirmation",
+  "severity": "minor",
+  "where": "/Users/jmagady/dev2/vsdd-factory-units/.orch/leftovers/free-sweep-20261215-73A/tools/parse_digest.py",
+  "problem": "Not this unit's file, and not caused by its change. The sweep's parse digest tool reports a false stop when the two exports stand at different paths. play_lead_texts.py::load_tree does os.chdir into the export's next folder. Every kept row's where is the relative word 'root' or 'worktree', and the reader sets where with os.path.abspath. So each kept row's Segment.where holds the export's own path, and compare names 11,338 of 11,425 kept texts as parsing otherwise ('A STOP') between any two exports. Measured: base against base at one path, 0 differ. Base and mark each moved to the same folder of the confirmer's root, 0 recorded, 0 kept and 0 lead texts differ.",
+  "proposed_resolution": "In parse_digest.py make, resolve a kept row's relative where against one fixed folder, or chdir to one fixed folder outside both exports before the parse, so that two exports of different paths digest alike. Hold it by a base-against-base compare of two exports at two paths ending in 0.",
+  "packages": ["orchestration"],
+  "on_slice_path": false
+ }
+]

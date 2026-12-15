@@ -48,7 +48,7 @@ from __future__ import annotations
 
 import os
 import re
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 
 __all__ = ["Redirect", "Segment", "Command", "parse", "second_reading",
            "first_reading",
@@ -272,6 +272,13 @@ class Segment:
     #: write walls raise their record of an unread move over the wrapped
     #: program's own writes and its commands. ``where`` keeps its value.
     chdir_unread: bool = False
+    #: the subshell's interior as typed, between the delimiters, quotes and
+    #: escapes kept (ORCH-2853): where the reader leaves the interior
+    #: unread, the segment's text is the rejoined words, and this slice is
+    #: what the same interior reads as typed. Outside the class's equality
+    #: and its hash: two readings that differ in the slice alone are the
+    #: same segment, and today's reading still wins the union.
+    interior_as_typed: str | None = field(default=None, compare=False)
 
 
 @dataclass(frozen=True)
@@ -2286,6 +2293,13 @@ def _parse_read(text: str, cwd: str, _depth: int, _base: bool,
                                 _inner_command(as_typed, place, _depth, _base,
                                                _joined or rejoined))
                     )
+            segments[len(segments) - len(unproved) - 1:] = [
+                replace(one, interior_as_typed=(
+                    (f"{typed.get(position, inner_text)} {held}"
+                     if typed.get(position, inner_text) else held) if held
+                    else typed.get(position, inner_text)))
+                for one in segments[len(segments) - len(unproved) - 1:]
+            ]
             fed = inner_text
             continue
         # A `{` group right behind an empty `()` is a function's body: its

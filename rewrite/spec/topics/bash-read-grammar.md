@@ -65,5 +65,7 @@ folder's own name, or writes the file's path whole: for example, where it had as
 output of a small shell that moves into the source folder by way of a variable and then reads a file
 there, it moves by the folder's name and reads the file in a command of its own, and the read is
 judged by the file it reads. What is left, a limit and not a promise: a write hidden in such a span
-is seen by no write wall for a caller the read wall admits, neither its target nor the move before
-it; the read wall's other half still refuses such a line where its words name the state directory.
+is seen by no write wall for any caller, neither its target nor the move before it (ORCH-2774); for
+a row of this paragraph the command is refused only where the span itself holds a move or a
+recursive search or nests deeper than those four levels; the read wall's other half still refuses
+such a line where its words name the state directory.

@@ -513,6 +513,58 @@ def _command_strings(segment) -> list[str]:
     return found
 
 
+def _unseen_blocks(segments) -> list[Block]:
+    """What an interior the reader left unread answers as the same command
+    typed alone (the finding ORCH-2853), beside its walk: the program word
+    of every stage, and the command strings its commands run, each through
+    :func:`_walked_block` -- the walk of its pipes is the walk's own next
+    level, where the descent hands the interior's segments. The walk's own
+    bound of eight depths and 100,000 characters holds as it stands."""
+    found: list[Block] = []
+    found.extend(_program_blocks(segments))
+    for segment in shell.walk(segments):
+        for text in _command_strings(segment):
+            block = _walked_block(text)
+            if block is not None:
+                found.append(block)
+                break
+    return found
+
+
+def _typed_blocks(command) -> list[Block]:
+    """The battery of a command typed alone, asked of an interior the walk
+    reads as typed (the finding ORCH-2853): the walk of its pipes with the
+    program words and the command strings of :func:`_unseen_blocks`, and a
+    shell's own here-document among what the reader's parse of the interior
+    gives -- the rule pairs the interior's bodies from the text of the very
+    command the function is handed, by the reader's own cut of that text
+    alone (the pool of the whole command is neither read nor popped here),
+    with the block and the sentence the rule gives today."""
+    found: list[Block] = []
+    found.extend(_unseen_blocks(command.segments))
+    text = command.text or ""
+    if "<<" not in text:
+        return found
+    # the interior's own pairing: the bodies are cut from the text of the
+    # command the function is handed and from nothing else -- a
+    # here-document is paired from that interior's own text alone
+    pending = shell._cut_heredocs(text)[1]
+    for segment in shell.walk(command.segments):
+        if os.path.basename(segment.program or "") not in _SHELL_FEEDERS:
+            continue
+        for position, redirect in enumerate(segment.redirects):
+            if redirect.op not in ("<<", "<<-"):
+                continue
+            _name, body, _quoted = shell._take_body(pending, redirect.target)
+            # the ruling's own subject: a download piped into a shell, as
+            # :func:`_text_feeds reads it from the body alone -- a body that
+            # downloads to a file and pipes into no shell is data here, as
+            # it is typed alone
+            if body and _text_feeds(body):
+                found.append(_block("rce_pipe_to_shell", _RCE_BLOCK_TEXT))
+    return found
+
+
 def _walk_pipe_levels(segments):
     """The blocks of every pipeline level the parser reads: each level's own
     run of segments, then what its segments run inside them. A parenthesised
@@ -545,8 +597,13 @@ def _walk_pipe_levels(segments):
                     continue
                 judged.add(text)
                 deeper = shell.parse(text, segment.where or "")
+                # a substitution's interior takes no here-document from this
+                # rule: inside a substitution that judgement rests on the
+                # merge guard alone, so the descent asks only the program
+                # words and the command strings (the finding ORCH-2853)
+                found.extend(_unseen_blocks(deeper.segments))
                 following.extend(deeper.segments)
-            text = segment.text
+            text = segment.interior_as_typed or segment.text
             if not text or text in judged:
                 continue
             if segment.program or segment.args or segment.redirects \
@@ -565,6 +622,7 @@ def _walk_pipe_levels(segments):
                         "command.",
                     ))
                 continue
+            found.extend(_typed_blocks(deeper))
             following.extend(inner)
         level = following
     return found

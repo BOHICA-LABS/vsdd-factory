@@ -1,0 +1,75 @@
+[
+ {
+  "id": "r7-548-the-read-subshell-branch-gone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "            if segment.inner is not None:\n                following.extend(segment.inner)\n                continue",
+  "new": "            if segment.inner is not None:\n                following.extend(segment.inner)\n                if segment.opaque and not segment.program \\\n                        and segment.interior_as_typed \\\n                        and segment.interior_as_typed not in judged:\n                    judged.add(segment.interior_as_typed)\n                    deeper = shell.parse(segment.interior_as_typed,\n                                         segment.where or \"\")\n                    found.extend(_typed_blocks(deeper))\n                    following.extend(deeper.segments)\n                continue",
+  "tests": [
+   "tests/unit/test_co_final_product_548_round.py::test_the_twelve_are_the_merge_guards_refusal",
+   "tests/unit/test_co_final_product_548_round.py::test_no_reader_parse_of_a_read_subshells_interior"
+  ],
+  "why": "the branch that read a subshell the reader had read again is gone and that place reads as on the base: put back, the destructive rule answers the twelve otherwise than on the base -- inside a substitution a shell's own here-document is not this rule's to judge"
+ },
+ {
+  "id": "r7-548-no-heredoc-battery-at-the-substitution-descent",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "                deeper = shell.parse(text, segment.where or \"\")\n                # a substitution's interior takes no here-document from this\n                # rule: inside a substitution that judgement rests on the\n                # merge guard alone, so the descent asks only the program\n                # words and the command strings (the finding ORCH-2853)\n                found.extend(_unseen_blocks(deeper.segments))\n                following.extend(deeper.segments)",
+  "new": "                deeper = shell.parse(text, segment.where or \"\")\n                found.extend(_typed_blocks(deeper))\n                following.extend(deeper.segments)",
+  "tests": [
+   "tests/unit/test_co_final_product_548_round.py::test_the_twelve_are_the_merge_guards_refusal",
+   "tests/unit/test_co_final_product_548_round.py::test_no_typed_battery_at_the_substitutions_descent"
+  ],
+  "why": "the descent over a substitution's spans asks what the rule asks of a command typed alone bar the here-document battery, whose place inside a substitution is the merge guard's: on the laid texts the span's own parse carries no shell-fed heredoc, and the battery there is answered by no text of the round"
+ },
+ {
+  "id": "r7-548-the-interior-read-as-typed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "            text = segment.interior_as_typed or segment.text",
+  "new": "            text = segment.text",
+  "tests": [
+   "tests/unit/test_co_final_product_548_round.py::test_the_wrapped_lines_are_refused_as_typed_alone"
+  ],
+  "why": "without the carried slice the descent reads the rejoined words, whose quoting is lost, and a shell's own command string inside a pair of parentheses passes unread"
+ },
+ {
+  "id": "r7-548-typed-blocks-at-the-unread-interior",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "                continue\n            found.extend(_typed_blocks(deeper))\n            following.extend(inner)",
+  "new": "                continue\n            following.extend(inner)",
+  "tests": [
+   "tests/unit/test_co_final_product_548_round.py::test_the_wrapped_lines_are_refused_as_typed_alone"
+  ],
+  "why": "without the typed battery at the unread-interior descent, the interior's own pipes, program words and command strings are judged by the level run alone and the piped download inside a pair of parentheses passes"
+ },
+ {
+  "id": "r7-548-the-pool-pairing",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "    pending = shell._cut_heredocs(text)[1]",
+  "new": "    pending = _HELD_PENDING or shell._cut_heredocs(text)[1]",
+  "tests": [
+   "tests/unit/test_co_final_product_548_round.py::test_the_controls_and_the_x4_x6_kinds_answer_as_on_the_base",
+   "tests/unit/test_co_final_product_548_round.py::test_the_interiors_own_pairing_leaves_the_pool_unpopped"
+  ],
+  "why": "the pairing is had from the text of the command the function is handed alone and the pool of the whole command is neither read nor popped there: put the pool back first and a second opacity -- two same-named here-document delimiters in two unread places of different carriage, whose command-order pairing differs from the interior's own -- is refused where no line typed alone is refused (no laid text holds one)"
+ },
+ {
+  "id": "r7-548-the-statement-behind-the-builds",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "            segments[len(segments) - len(unproved) - 1:] = [\n                replace(one, interior_as_typed=(\n                    (f\"{typed.get(position, inner_text)} {held}\"\n                     if typed.get(position, inner_text) else held) if held\n                    else typed.get(position, inner_text)))\n                for one in segments[len(segments) - len(unproved) - 1:]\n            ]",
+  "new": "            pass",
+  "tests": [
+   "tests/unit/test_co_final_product_548_round.py::test_the_wrapped_lines_are_refused_as_typed_alone"
+  ],
+  "why": "without the statement behind the builds no subshell segment carries its interior as typed, and every frame of the cure reads the rejoined words alone"
+ },
+ {
+  "id": "r7-548-the-thread-carry",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+  "old": "            interior_as_typed=getattr(segment, \"interior_as_typed\", None),",
+  "new": "",
+  "tests": [
+   "tests/unit/test_co_final_product_548_round.py::test_the_wrapped_lines_are_refused_as_typed_alone"
+  ],
+  "why": "the threaded parse rebuilds every segment field by field: without the carry the carried slice never reaches the rule's check through the command's own context, and the cure is inert"
+ }
+]
