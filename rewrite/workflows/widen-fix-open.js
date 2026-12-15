@@ -233,7 +233,7 @@ When your work is on disk and your checks have run, record the mark: cd ${WT} &&
     `You are confirming fixes in code already written for vsdd-factory 1.0. ${WHERE}
 
 THE WORK: ${ABOUT}
-
+${NOTES ? `\n${NOTES}\n` : ''}
 Read ${WT}/rewrite/plans/widen/REVIEW-CHECKLIST.md and follow the confirmer's steps in it: every check with the ruff line of reviewer step 3, the break of step 2, the look beside the fix of step 3, the rows of 1.4 of the plan again (which file the plan is, and what to do when there is none, is said under "Where things are" above), and search no further (step 5). The stop rule in one sentence: after the fix rounds only a blocker or a major on the path of ordinary use stays open for another round, and everything else still open is assigned to the package that must settle it as left-for-builder with a concrete resolution, so nothing is dropped and nothing stays open without an owner.
 
 ${round === 1 ? 'These findings were given to the fixer:' : 'An earlier check found these problems still open:'}
