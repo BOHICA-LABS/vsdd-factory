@@ -1970,8 +1970,30 @@ def _parse_read(text: str, cwd: str, _depth: int, _base: bool,
     where_start = where_now
     segments: list[Segment] = []
     fed = ""
+    # ORCH-1096, the other reach (USER row 265, way (a1), term (22)): a move
+    # takes the list's place on trust — the cd may fail, or never run at all
+    # behind a `||` or a negation. Every later command the joiners do not
+    # prove is read once more at the folder the move came from, so it must
+    # pass at both places. The proof rides the `&&` chain alone and the pipe
+    # a proved command begins; a `;`, a newline, a `||` and a lone `&` end
+    # it, and nothing behind them is proved again. A move whose own joiner
+    # is the double bar, or whose leading words hold the word of negation
+    # where the walk at a taken move finds it (below; it does not find it
+    # behind a wrapper word, ORCH-2827, open), starts the chain unproved
+    # (USER row 265, edges (E1) and (E2)). Each entry holds the folder
+    # before its move and whether the chain from it still stands.
+    moves_owed: list[list] = []
     for position, (joiner, group, subshell) in enumerate(groups):
         last = position == len(groups) - 1
+        unproved: list[str] = []
+        still_owed: list[list] = []
+        for place, proved in moves_owed:
+            if proved and joiner in ("&&", "|"):
+                still_owed.append([place, True])
+            else:
+                unproved.append(place)
+                still_owed.append([place, False])
+        moves_owed = still_owed
         if subshell:
             # The segment carries the text the subshell stands for — its own
             # words and operators — so a rule judges what it holds and never
@@ -2024,6 +2046,22 @@ def _parse_read(text: str, cwd: str, _depth: int, _base: bool,
                         _inner_command(as_typed, where_now, _depth, _base,
                                        _joined or rejoined))
             )
+            if unproved:
+                # A subshell behind a move the joiners do not prove is read
+                # once more at each folder the move may have left (USER row
+                # 265, term (34)): it hands its twin's text, joiner and
+                # fields, its place the folder before the move — the twin's
+                # empty place where the subshell holds a move of its own —
+                # and its interior is read again at that folder from the
+                # same as-typed text and the same here-document bodies. The
+                # reading only adds.
+                for place in unproved:
+                    segments.append(
+                        Segment(inner_text, joiner, (), "", (), (),
+                                "" if moves else place, True,
+                                _inner_command(as_typed, place, _depth, _base,
+                                               _joined or rejoined))
+                    )
             fed = inner_text
             continue
         # A `{` group right behind an empty `()` is a function's body: its
@@ -2040,10 +2078,18 @@ def _parse_read(text: str, cwd: str, _depth: int, _base: bool,
         # the flag stops here and they read with it off
         # (co-final-product-279-C1-2): only a subshell's own commands, the
         # ::_inner_command branch above, ride the rejoined reading.
+        # A here-document body the primary reading consumes must be there
+        # for the second readings again, and the pending list must come back
+        # to the primary's state for the groups behind: saved and laid back
+        # around the builds (ORCH-1096, the second readings below).
+        documents = any(kind == "op" and value in ("<<", "<<-")
+                        for kind, value in group)
+        saved = list(pending) if documents and unproved else None
         segment, hop, held = _build_segment(joiner, group, where_now, pending, fed,
                                             _depth, _base, function_body,
                                             where_now != where_start,
                                             False)
+        after = list(pending) if saved is not None else None
         # D10: a `cd` — and the directory-stack builtins with it — that is an
         # element of a pipeline moves no later segment when another element
         # follows it, and leaves the directory unknown when it is the last
@@ -2072,7 +2118,102 @@ def _parse_read(text: str, cwd: str, _depth: int, _base: bool,
         # A configuration key's value is typed text too: the flag stops
         # here, as it stops at ::_build_segment (co-final-product-279-C1-2).
         segments.append(_with_config_values(segment, _depth, _base, False))
+        # The second readings, one per move this group's joiners do not
+        # prove (ORCH-1096): each is built by the same ::_build_segment the
+        # primary came from, at the folder before its move, and rides right
+        # behind its twin. A subshell behind an unproved move takes its own
+        # second readings in the branch above, its interior read again at
+        # the folder before the move. A move whose own joiner is the double
+        # bar, or whose leading words hold the word of negation where the
+        # walk at a taken move finds it (below), proves nothing, nor does the
+        # chain behind it: what follows such a move is read once more here
+        # also where a double ampersand joins it (USER row 265, edges (E1)
+        # and (E2); the clause stands where a taken move is recorded, below).
+        # The hop ::_build_segment hands back for a second reading's own move
+        # is dropped, kept nowhere: it adds no folder to those later commands
+        # are read at. Those stay the list's place, which follows the primary
+        # reading's moves, and the folders before the moves the joiners do not
+        # prove. So what follows a second move behind an unproved move is read
+        # at the second move's folder as reached from the folder before the
+        # first move only where that folder is one of those: a second move that
+        # names its folder whole comes to the same place from either start, and
+        # a relative name can lead back to one of them. Where it is none of
+        # them, which a second move by a relative name can make it, that
+        # reading is missing, though a shell stands there when the first move
+        # fails and the second runs. Named open as ORCH-2828, a major (USER row
+        # 265, term (35)), not built in this unit.
+        if unproved and group:
+            for place in unproved:
+                if saved is not None:
+                    pending[:] = saved
+                second, _its_move, _its_held = _build_segment(
+                    joiner, group, place, pending, fed, _depth, _base,
+                    function_body, place != where_start, False)
+                segments.append(_with_config_values(second, _depth, _base,
+                                                    False))
+            if saved is not None:
+                pending[:] = after
         if hop is not None:
+            # The move is taken: the commands behind it that the joiners do
+            # not prove owe a reading at the folder it came from. A move
+            # whose own joiner is the double bar, or whose leading words
+            # hold the word of negation where the walk below finds it,
+            # proves nothing (USER row 265, edges (E1) and (E2)): what
+            # follows it is read once more at the folder before the move
+            # also where a double ampersand joins it.
+            proved = joiner != "||"
+            # The walk over the move's leading words passes over every
+            # operator (a redirect together with the word right behind it,
+            # its target, and an operator that is no redirect) and, while no
+            # other word has come, every leading assignment and every other
+            # reserved word of ::_RESERVED_WORDS; the word of negation, one of
+            # them, met there marks the move as proving nothing and ends the
+            # walk. The first other word ends the walk's reading of the
+            # leading words: it clears at_program, and the loop runs on to the
+            # group's end with no later word able to mark the move.
+            # ::_build_segment, where it can read a wrapper's options, passes
+            # over a wrapper word of the reader's table (::_WRAPPER_PROGRAMS)
+            # and those options and stays at the program's place; the walk
+            # does not pass over a wrapper word (one is a first other word),
+            # so a word of negation behind one marks nothing: a negated move
+            # that stands behind the shell's timing word is recorded as proved
+            # where its own joiner is no double bar: named open as ORCH-2827,
+            # a major (USER row 265, term (35)), not built in this unit.
+            # Three of the walk's skips mirror that builder and no test holds
+            # them (co-final-product-541-r2-C1-1, a minor): a
+            # redirect's target, a leading assignment and an operator that is
+            # no redirect, each passed over before a word of negation. No
+            # shell runs such a spelling as a negated move, and no kept,
+            # landed or orchestrating-session text holds one; a text a shell
+            # runs that reaches one comes back to the director (USER row 265,
+            # term (40)).
+            if proved:
+                at_program = True
+                walk = 0
+                while walk < len(group):
+                    kind, value = group[walk]
+                    if kind == "op":
+                        if _is_redirect(value):
+                            if walk + 1 < len(group) \
+                                    and group[walk + 1][0] == "word":
+                                walk += 2
+                            else:
+                                walk += 1
+                            continue
+                        walk += 1
+                        continue
+                    if at_program and _ASSIGNMENT_RE.match(value.text):
+                        walk += 1
+                        continue
+                    if at_program and value.text in _RESERVED_WORDS:
+                        if value.text == "!":
+                            proved = False
+                            break
+                        walk += 1
+                        continue
+                    at_program = False
+                    walk += 1
+            moves_owed.append([where_now, proved])
             where_now = hop
         fed = " ".join(segment.args)
         if held:

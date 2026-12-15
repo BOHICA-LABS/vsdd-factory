@@ -1,0 +1,32 @@
+[
+ {
+  "id": "co-final-product-541-C1-1",
+  "origin": "co-final-product-541, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "problem": "Read from the code; no text of the confirmer's own was played. A subshell group that a move's joiners do not prove gets no second reading. In ::_parse_read's last loop the `if subshell:` branch builds the segment, parses its interior with _inner_command at where_now (the place after the move) and then hits `continue` before the second-readings block. The class ORCH-2816 closes therefore stays open for a later command that is a subshell. For a caller a wall denies, a relative read or write inside a subshell behind a move that failed or did not run is judged at the move's folder alone, where the same read alone is refused. The fixer's record names this choice as the measure's own shape; it stands on no risks page and in no limit's sentence.",
+  "proposed_resolution": "For the orchestrating session to rule, as part of the ORCH-1096 reach. Way 1: in the subshell branch of shell.py::_parse_read, append one more segment behind the twin for each place in `unproved`, with the interior read by _inner_command at that place. This only adds. It must first be measured under term (21) on the fenced exports and the landed permit files, with a test from a kept row of this shape and a breaks row. Way 2: name it as a limit on the hooks risks page and in the owner's entry, by the last spec call (the rider of ORCH-2786).",
+  "packages": ["H3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-541-C1-2",
+  "origin": "co-final-product-541, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_541_round.py",
+  "problem": "No test fails when the here-document laying-back lines of the second readings are broken (shell.py::_parse_read: `saved`/`after`, `if saved is not None: pending[:] = saved`). The confirmer broke them in a scratch tree of the mark, replacing that condition with `if False:`. All 11 tests of the round's file stayed green through the queue. test_a_here_document_rides_the_second_reading compares only the redirects, and those do not carry the body. A second reading of a here-document fed to a shell behind an unproved move could therefore lose its body unseen.",
+  "proposed_resolution": "Add a test to the round's file from a kept or landed row that feeds a here-document to a shell behind an unproved move. It asserts the second reading's interior (inner/opaque) is its twin's, read at the folder before the move. Add a breaks row in next/tests/unit/co_final_product_541_breaks.json that turns `if saved is not None:` into `if False:`, measured red at that test's assertion.",
+  "packages": ["H3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-541-C1-3",
+  "origin": "co-final-product-541, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_375_round.py",
+  "problem": "The digest pin of ::_parse_read got its new sha256, but its comment and docstring were not brought level as the rider asks. The comment still says 15,905 characters, while the function as built is 18,752 characters by the test's own ast cut. Both the comment and the docstring still say the function stands as the second pass of co-final-product-461 holds it.",
+  "proposed_resolution": "Change the comment above _PARSE_READ_SHA and the docstring of test_the_read_function_stands_as_the_base_has_it to say 18,752 characters and that round co-final-product-541 (ORCH-1096's second readings) holds the function. The assertion stays byte for byte.",
+  "packages": ["H3"],
+  "on_slice_path": false
+ }
+]

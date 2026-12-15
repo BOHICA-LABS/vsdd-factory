@@ -137,18 +137,19 @@ def story_worktree(story_parts):
 
 # --- the cut is the base's own (r2 (T3)) ----------------------------------------
 
-#: The read ::_parse_read stands as the second pass of co-final-product-461
-#: holds it, byte for byte (co-final-product-375-r2-C1-2: the field's
-#: computing stands outside the read, in ::_parse and in :func:`parse`'s
-#: joined arm). Measured on the pass's mark with the ast cut of the
-#: function's own source: 15,905 characters, sha256 as pinned.
-_PARSE_READ_SHA = "ffcf447d31abfcec22eb58be35321ada5467f91fe5b91a119e59944d3fc48715"
+#: The read ::_parse_read stands as the levelling mark of
+#: co-final-product-541 holds it, byte for byte (co-final-product-375-r2-C1-2:
+#: the field's computing stands outside the read, in ::_parse and in
+#: :func:`parse`'s joined arm). Measured on the levelling mark with the ast
+#: cut of the function's own source: 24,512 characters, sha256 as
+#: pinned (the second pass's statements; the levelling moved comments alone).
+_PARSE_READ_SHA = "73d30cf1deb32bafd5e70a6ce076bbb0276ad304cae24110fdca86d3bdece882"
 
 
 def test_the_read_function_stands_as_the_base_has_it():
-    """``_parse_read`` is another unit's function and stands as the second
-    pass of co-final-product-461 holds it, byte for byte; the grammar's
-    field is computed outside it."""
+    """``_parse_read`` is another unit's function and stands as the
+    levelling mark of co-final-product-541 holds it, byte for byte; the
+    grammar's field is computed outside it."""
     source = Path(shell.__file__).read_text(encoding="utf-8")
     for node in ast.walk(ast.parse(source)):
         if isinstance(node, ast.FunctionDef) and node.name == "_parse_read":

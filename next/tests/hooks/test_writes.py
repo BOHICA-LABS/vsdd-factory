@@ -555,7 +555,11 @@ def test_the_walk_records_the_unread_move():
 
     threaded = _threaded(
         'cd "$(printf .factory)"; cd /nonexistent-cfp424; echo hi > out.txt')
-    assert [seg.unread_move for seg in threaded.segments] == [False, True, True]
+    # beside them, the second readings (ORCH-1096, co-final-product-541):
+    # the second cd and the echo join the moves by no double ampersand, and
+    # are read once more at the folder before each move
+    assert [seg.unread_move for seg in threaded.segments] == [
+        False, True, True, True, True, True]
 
 
 def test_the_record_ends_with_its_subshell():

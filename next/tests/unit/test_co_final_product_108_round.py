@@ -666,7 +666,6 @@ def test_the_kept_pipe_s_class_beyond_the_report_s_forms(project):
                 (agent, asked)
 
 
-@pytest.mark.xfail(strict=True, reason="ORCH-1096")
 def test_a_read_behind_a_kept_pipe_cd_is_judged_at_candidate_places(project):
     """ORCH-1096, the price of the third pass's ruling: the hop of a cd
     that does not move the list is taken again, so a read behind it stands
@@ -675,7 +674,9 @@ def test_a_read_behind_a_kept_pipe_cd_is_judged_at_candidate_places(project):
     judged the read at its candidate placements and refused it. Asserted
     here as that refusal, the plain twin's own answer; the round that
     settles where a pipeline's last cd leaves its followers sees an XPASS
-    and drops the marker."""
+    and drops the marker. Round co-final-product-541 settled it (ORCH-1096,
+    the second readings at the folder before each move): the marker is
+    dropped, the assertion stands every byte."""
     for agent in (HOLDOUT_EVALUATOR, SCENARIO_REVIEWER):
         asked = _ask(project, "true |\ncd /tmp; cat src/lib.rs", agent)
         assert asked == [10, "read-walls/class_denied"], (agent, asked)
@@ -919,7 +920,6 @@ def test_backgrounded_cd_pins_behind_a_comment_and_a_heredoc_pipe(project):
                     (command, agent, asked)
 
 
-@pytest.mark.xfail(strict=True, reason="ORCH-1096")
 def test_a_backgrounded_move_beside_a_joined_redirection_answers_as_the_base(
         project):
     """ORCH-1096, the price of the fourth pass's ruling (T1), one form of
@@ -930,8 +930,11 @@ def test_a_backgrounded_move_beside_a_joined_redirection_answers_as_the_base(
     child, and the read stands at the list's own place, refused as its
     plain twin. Asserted here as that refusal; the round that settles the
     hop of a move that does not run in that shell sees an XPASS and drops
-    the marker. On the tree before the pass (23019da1) the form answered
-    as the shells do by accident of the backgrounded-move clause."""
+    the marker. Round co-final-product-541 settled it (ORCH-1096, the
+    second readings at the folder before each move): the marker is dropped,
+    the assertion stands every byte. On the tree before the pass (23019da1)
+    the form answered as the shells do by accident of the backgrounded-move
+    clause."""
     for agent in (HOLDOUT_EVALUATOR, SCENARIO_REVIEWER):
         asked = _ask(project, "cd /tmp &\\\n>/dev/null; cat src/lib.rs", agent)
         assert asked == [10, "read-walls/class_denied"], (agent, asked)
@@ -1039,7 +1042,6 @@ def test_a_joined_amp_shape_inside_a_declined_span_keeps_its_guard(project):
                 assert asked == twinned, (joined, agent, asked, twinned)
 
 
-@pytest.mark.xfail(strict=True, reason="ORCH-1096")
 def test_the_price_of_the_ahead_token_reading_is_named(project):
     """ORCH-1096's class, the price of the ahead-token reading, brought
     level by co-final-product-108-r4-C2-1 (the reading kept to an interior
@@ -1051,7 +1053,10 @@ def test_the_price_of_the_ahead_token_reading_is_named(project):
     stands at the list's own place, refused `read-walls/class_denied` as a
     plain backgrounded cd's is. Asserted here as that refusal; the round
     that settles the hop of a move that does not run in that shell sees an
-    XPASS and drops the marker. (The top-level form the test pinned before
+    XPASS and drops the marker. Round co-final-product-541 settled it
+    (ORCH-1096, the second readings at the folder before each move): the
+    marker is dropped, the assertion stands every byte. (The top-level form
+    the test pinned before
     — the base's false refusal `write-scopes/shell_state_write` of `cd
     .factory & >/dev/null; echo x > factory.toml` — answers the base's
     allowance since this round, and is pinned beside its twins in

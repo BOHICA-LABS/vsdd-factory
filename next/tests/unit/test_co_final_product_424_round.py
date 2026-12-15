@@ -237,11 +237,17 @@ def test_the_walk_records_the_unread_move():
     assert [seg.unread_move for seg in threaded.segments] == [False, False]
 
     # a move by a literal directory the command itself failed to name: the
-    # record stands (the move fails, the shell keeps the unread place)
+    # record stands (the move fails, the shell keeps the unread place).
+    # Beside them, the second readings (ORCH-1096, co-final-product-541):
+    # the second cd and the echo join the moves by no double ampersand,
+    # and are read once more at the folder before each move
     threaded = thread_names(parse(
         'cd "$(printf .factory)"; cd /nonexistent-cfp424; echo hi > out.txt',
         "/proj"))
-    assert [seg.unread_move for seg in threaded.segments] == [False, True, True]
+    assert [(seg.program, seg.where, seg.unread_move)
+            for seg in threaded.segments] == [
+        ("cd", "/proj", False), ("cd", "", True), ("cd", "/proj", True),
+        ("echo", "", True), ("echo", "/proj", True), ("echo", "", True)]
 
 
 def test_the_record_ends_with_its_subshell():
@@ -325,7 +331,14 @@ def test_the_record_stands_at_a_joiner_that_may_not_run():
     else than ``&&`` ends the record for no segment behind it."""
     threaded = thread_names(parse(
         'cd "$(printf .factory)" && cd /tmp; echo hi > out.txt', "/proj"))
-    assert [seg.unread_move for seg in threaded.segments] == [False, True, True]
+    # the second readings beside them (ORCH-1096, co-final-product-541):
+    # the echo is proved behind neither move, and is read at each folder
+    # the moves came from
+    flags = [seg.unread_move for seg in threaded.segments]
+    assert flags[:3] == [False, True, True]
+    assert flags[3:] == [True, True]
+    assert [(seg.program, seg.where) for seg in threaded.segments[3:]] == [
+        ("echo", "/proj"), ("echo", "")]
 
 
 def test_a_cdpath_the_command_sets_anywhere_raises_the_record():
@@ -347,8 +360,14 @@ def test_a_for_loops_words_are_readings_of_the_move():
     inside what the body runs; a header without its ``in`` list raises it."""
     threaded = thread_names(parse(
         'for d in src; do cd "$d" && echo hi > out.txt; done', "/proj"))
-    assert [seg.unread_move for seg in threaded.segments] == [
-        False, False, False, False]
+    # the list's end is read once more at the folder before the move
+    # (ORCH-1096, co-final-product-541): the done group joins the body by
+    # no double ampersand
+    flags = [seg.unread_move for seg in threaded.segments]
+    assert flags[:4] == [False, False, False, False]
+    assert flags[4:] == [False]
+    assert [(seg.program, seg.where) for seg in threaded.segments[4:]] == [
+        ("", "/proj")]
     threaded = thread_names(parse(
         'for d in src; do (cd "$d" && echo hi > out.txt); done', "/proj"))
     assert [seg.unread_move for seg in threaded.segments] == [False, False,
@@ -416,8 +435,13 @@ def test_a_loop_body_assignment_reads_beside_the_headers_words():
         'for d in src; do d=.factory; cd "$d" && echo hi > out.txt; done',
         "/proj"))
     assert threaded.segments[2].names == (("d", ".factory"),)
-    assert [seg.unread_move for seg in threaded.segments] == [
-        False, False, False, False, False]
+    # the list's end is read once more at the folder before the move
+    # (ORCH-1096, co-final-product-541)
+    flags = [seg.unread_move for seg in threaded.segments]
+    assert flags[:5] == [False, False, False, False, False]
+    assert flags[5:] == [False]
+    assert [(seg.program, seg.where) for seg in threaded.segments[5:]] == [
+        ("", "/proj")]
 
 
 #: A later literal absolute move one reading does not settle (ORCH-2030,
@@ -626,8 +650,13 @@ def test_a_value_the_body_gives_that_the_reader_cannot_read_raises():
     threaded = thread_names(parse(
         'for d in src; do d="$(printf holdout)"; '
         'cd "$d" && echo x >> holdout/HS-001.md; done', "/proj"))
-    assert [seg.unread_move for seg in threaded.segments] == [
-        False, False, False, True, True]
+    # the list's end is read once more at the folder before the move
+    # (ORCH-1096, co-final-product-541), the record standing behind it
+    flags = [seg.unread_move for seg in threaded.segments]
+    assert flags[:5] == [False, False, False, True, True]
+    assert flags[5:] == [True]
+    assert [(seg.program, seg.where) for seg in threaded.segments[5:]] == [
+        ("", "/proj")]
 
 
 def test_the_pop_ends_the_loops_own_record():
@@ -666,8 +695,13 @@ def test_a_move_joined_by_a_pipe_or_the_background_ends_no_record():
     threaded = thread_names(parse(
         'cd "$(printf .factory)" && true & cd /tmp && echo hi > out.txt',
         "/proj"))
-    assert [seg.unread_move for seg in threaded.segments] == [
-        False, True, True, True]
+    # behind the real `&` the move is proved no longer (ORCH-1096,
+    # co-final-product-541): the cd is read once more at the folder the
+    # first move came from, and the echo with it
+    assert [(seg.program, seg.where, seg.unread_move)
+            for seg in threaded.segments] == [
+        ("cd", "/proj", False), ("true", "", True), ("cd", "", True),
+        ("cd", "/proj", True), ("echo", "/tmp", True), ("echo", "/proj", True)]
 
 
 def test_a_reading_that_names_no_existing_place_ends_no_record():

@@ -1,0 +1,22 @@
+[
+ {
+  "id": "co-final-product-541-r2-C1-1",
+  "origin": "co-final-product-541-r2, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py::_parse_read (the clause's walk of the move's leading words; the subshell branch's second segment)",
+  "problem": "Five new conditions of this pass turn no test when broken in a scratch export of the last mark. Each break was played against the round's whole file and against the 12 other non-lint targets of the line (2,494 passed every time, the byte-digest pin of round 375 deselected). (1) A reserved word other than the negation ends the walk: `at_program = False` before the reserved word's `continue`. This reopens E2 for a negated move behind `then`, `do`, `else`, `{`, `if`, `while` or `until`, joined by `&&`, so it is a guard with no test. (2) The subshell's second reading takes `place` where the twin's empty place is ruled (`\"\" if moves else place` to `place`): a subshell holding a move of its own behind an unproved move. (3) A redirect's target word is not skipped (`walk += 2` to `walk += 1`). (4) The leading assignment is not skipped (`if at_program and _ASSIGNMENT_RE.match(value.text):` to `if False:`). (5) A non-redirect operator in the move's group unproves the move. Parts (3) to (5) mirror ::_build_segment for spellings in which a real shell does not negate, so nothing they decide changes what runs. No lead text, kept row or landed test holds any of these spellings, and the fixer may type none.",
+  "proposed_resolution": "The orchestrating session gives, by its own word as for the lead's seven texts: a negated move behind a reserved word joined by `&&` to a relative read, and a subshell holding a move of its own behind an unproved move. A test on each at the parse goes in next/tests/unit/test_co_final_product_541_round.py, beside breaks rows (1) and (2) in co_final_product_541_breaks.json, each measured red at an assertion. For (3) to (5), either a test with a row each on texts of the session's word, or a comment beside the walk naming them as mirrors of ::_build_segment with no effect on what a shell runs, held by a test that the walk and ::_build_segment strip the same leading words.",
+  "packages": ["H3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-final-product-541-r2-C1-2",
+  "origin": "co-final-product-541-r2, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_co_final_product_541_round.py; next/plugins/vsdd-factory/py/vsdd/hooks/shell.py::_parse_read (the second readings' comment)",
+  "problem": "The round's tests hold less than (P4) orders, and some words are not true. (a) test_the_lead_texts_answer_as_their_twins_for_every_caller_row asserts only a non-zero exit for a caller the base refuses too (the six rows of MATRIX_BASE with 10, the spike-runner among them). (W2) orders that such a caller keeps its base sentence. (b) test_the_kept_cells_hold_as_measured asserts each cell's exit. Of the 52 moved cells it asserts only the rule family, not the first word, and of the other cells no word at all, where (T2) orders exit and first word. (c) test_the_pipe_of_a_proved_command_is_proved_with_it builds its command as `\"cd /base && \" + TEST_COMMAND + suffix`, a prefix the generator wrote. The landed test builds `cd '{worktree}' && {printed}{suffix}`, so the text is neither held by a landed file nor built as that file's own test builds it. The module docstring's 'none is typed' and 'Each test is red first at its own assertion' are therefore not true of it, nor of the here-document row (see co-final-product-541-C1-2). Under (N1) and notes (3) the session may read this as a typed text. (d) The second readings' comment in _parse_read still ends 'those holes stay one word away', which reads as if E1 and E2 stayed open, and it carries a broken line ('proves nothing, and' / 'neither does').",
+  "proposed_resolution": "In next/tests/unit/test_co_final_product_541_round.py: (a) assert the base sentence for the rows MATRIX_BASE refuses, from a base play the generator records beside MATRIX_BASE; (b) record each cell's first word in CELLS and assert it for every cell; (c) build the pipe forms from the landed module's own pieces with no prefix of the generator's, or have the orchestrating session give the prefix by its word; then make the docstring true. In shell.py, drop 'those holes stay one word away' and join the broken line. A breaks row is not needed for words.",
+  "packages": ["H3"],
+  "on_slice_path": false
+ }
+]

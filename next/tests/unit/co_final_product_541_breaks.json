@@ -1,0 +1,153 @@
+[
+ {
+  "id": "second-readings-never-built",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "        if unproved and group:",
+  "new": "        if False and group:",
+  "tests": [
+   "tests/unit/test_co_final_product_541_round.py::test_a_semicolon_ends_the_proof",
+   "tests/unit/test_co_final_product_541_round.py::test_a_new_line_ends_the_proof",
+   "tests/unit/test_co_final_product_541_round.py::test_a_double_bar_ends_the_proof",
+   "tests/unit/test_co_final_product_541_round.py::test_a_lone_ampersand_ends_the_proof",
+   "tests/unit/test_co_final_product_541_round.py::test_the_second_reading_is_beside_the_first_not_in_its_place",
+   "tests/unit/test_co_final_product_541_round.py::test_the_clause_lays_a_move_behind_a_double_bar_open",
+   "tests/unit/test_co_final_product_541_round.py::test_the_clause_lays_a_negated_move_open",
+   "tests/unit/test_co_final_product_541_round.py::test_the_subshell_behind_an_unproved_move_is_read_again",
+   "tests/unit/test_co_final_product_541_round.py::test_a_here_document_rides_the_second_reading",
+   "tests/unit/test_co_final_product_541_round.py::test_the_lead_texts_answer_as_their_twins_for_every_caller_row",
+   "tests/unit/test_co_final_product_541_round.py::test_the_kept_cells_hold_as_measured"
+  ],
+  "why": "ORCH-1096: with no second reading the reader trusts the move's hop again, and a wall denies nothing behind a move that failed or never ran."
+ },
+ {
+  "id": "second-reading-behind-a-proved-chain-too",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "            if proved and joiner in (\"&&\", \"|\"):\n                still_owed.append([place, True])",
+  "new": "            if proved and joiner in (\"&&\", \"|\"):\n                unproved.append(place)\n                still_owed.append([place, True])",
+  "tests": [
+   "tests/unit/test_co_final_product_541_round.py::test_a_move_joined_by_the_double_ampersand_is_proved"
+  ],
+  "why": "The guard of the proof (term (22)): a command joined by the double ampersand is proved and answers as today; a reading behind a proved chain asks twice where once is owed."
+ },
+ {
+  "id": "proof-ends-at-a-pipe",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "            if proved and joiner in (\"&&\", \"|\"):",
+  "new": "            if proved and joiner == \"&&\":",
+  "tests": [
+   "tests/unit/test_co_final_product_541_round.py::test_the_pipe_of_a_proved_command_is_proved_with_it"
+  ],
+  "why": "The guard of the pipe (term (22)): the proof is carried over the pipe of a proved command; a proof that ends at a pipe, as the measure's stand-in ended it, takes the method's own filtered run its automatic allowance."
+ },
+ {
+  "id": "second-reading-at-the-moves-own-folder",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "            moves_owed.append([where_now, proved])",
+  "new": "            moves_owed.append([hop, proved])",
+  "tests": [
+   "tests/unit/test_co_final_product_541_round.py::test_a_semicolon_ends_the_proof"
+  ],
+  "why": "The second reading must stand at the folder before the move: a reading at the hop's own folder repeats the primary's and denies nothing the failed move leaves."
+ },
+ {
+  "id": "second-reading-in-the-place-of-the-first",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "        segments.append(_with_config_values(segment, _depth, _base, False))",
+  "new": "        if not unproved:\n            segments.append(_with_config_values(segment, _depth, _base, False))",
+  "tests": [
+   "tests/unit/test_co_final_product_541_round.py::test_a_semicolon_ends_the_proof",
+   "tests/unit/test_co_final_product_541_round.py::test_a_here_document_rides_the_second_reading"
+  ],
+  "why": "The guard of only-adds (term (2)): the base's segments are handed still; a second reading that takes the first's place drops a command the caller typed from the reading the rules count."
+ },
+ {
+  "id": "clause-double-bar-not-laid",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "            proved = joiner != \"||\"",
+  "new": "            proved = True",
+  "tests": [
+   "tests/unit/test_co_final_product_541_round.py::test_the_clause_lays_a_move_behind_a_double_bar_open"
+  ],
+  "why": "USER row 265, edge (E1): a move whose own joiner is the double bar proves nothing; without the clause the commands behind it are read at the hop alone and pass where their twin alone is refused."
+ },
+ {
+  "id": "clause-negation-not-laid",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "                        if value.text == \"!\":\n                            proved = False\n                            break",
+  "new": "                        if False:\n                            proved = False\n                            break",
+  "tests": [
+   "tests/unit/test_co_final_product_541_round.py::test_the_clause_lays_a_negated_move_open"
+  ],
+  "why": "USER row 265, edge (E2): a move whose leading words hold the word of negation proves nothing; without the clause the chain behind it answers at the hop alone."
+ },
+ {
+  "id": "clause-laid-for-every-move",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "            proved = joiner != \"||\"",
+  "new": "            proved = False",
+  "tests": [
+   "tests/unit/test_co_final_product_541_round.py::test_a_move_joined_by_the_double_ampersand_is_proved"
+  ],
+  "why": "The guard of the clause (terms (25) to (29)): a move joined by a double ampersand, behind no double bar and under no negation, keeps its proof; a clause laid for every move costs the proved chain its reading and asks twice where once is owed."
+ },
+ {
+  "id": "subshell-reading-not-laid",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "            if unproved:\n                # A subshell behind a move the joiners do not prove is read",
+  "new": "            if False:\n                # A subshell behind a move the joiners do not prove is read",
+  "tests": [
+   "tests/unit/test_co_final_product_541_round.py::test_the_subshell_behind_an_unproved_move_is_read_again"
+  ],
+  "why": "USER row 265, term (34) (co-final-product-541-C1-1): a subshell behind an unproved move takes no second reading, and a denied caller's relative command inside it is judged at the move's folder alone."
+ },
+ {
+  "id": "subshell-reading-in-the-place-of-the-twin",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "            segments.append(\n                Segment(inner_text, joiner, (), \"\", (), (),\n                        \"\" if moves else where_now, True,\n                        _inner_command(as_typed, where_now, _depth, _base,\n                                       _joined or rejoined))\n            )\n            if unproved:",
+  "new": "            if not unproved:\n                segments.append(\n                    Segment(inner_text, joiner, (), \"\", (), (),\n                            \"\" if moves else where_now, True,\n                            _inner_command(as_typed, where_now, _depth, _base,\n                                           _joined or rejoined))\n                    )\n            if unproved:",
+  "tests": [
+   "tests/unit/test_co_final_product_541_round.py::test_the_subshell_behind_an_unproved_move_is_read_again"
+  ],
+  "why": "The guard of only adds (term (34)): the second reading rides right behind its twin; a reading that takes the twin's place drops the segment the base handed."
+ },
+ {
+  "id": "here-document-body-not-laid-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "                if saved is not None:\n                    pending[:] = saved",
+  "new": "                if False:\n                    pending[:] = saved",
+  "tests": [
+   "tests/unit/test_co_final_product_541_round.py::test_a_here_document_rides_the_second_reading"
+  ],
+  "why": "co-final-product-541-C1-2: the body of a here-document a later command reads is laid back around the second readings; without the laying-back the second reading runs with the body spent and sees nothing of what the caller fed the shell."
+ },
+ {
+  "id": "new-line-carries-the-proof",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "            if proved and joiner in (\"&&\", \"|\"):",
+  "new": "            if proved and joiner in (\"&&\", \"|\", \"\\n\"):",
+  "tests": [
+   "tests/unit/test_co_final_product_541_round.py::test_a_new_line_behind_a_move_ends_the_proof"
+  ],
+  "why": "Term (22), the new line (ORCH-2816 part (1)): a new line ends the proof as a semicolon does; a new line that carried it would leave a read behind a failed move judged at the move's folder alone."
+ },
+ {
+  "id": "walk-reserved-word-ends-the-leading-words",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "                    if at_program and value.text in _RESERVED_WORDS:\n                        if value.text == \"!\":\n                            proved = False\n                            break\n                        walk += 1\n                        continue\n",
+  "new": "                    if at_program and value.text in _RESERVED_WORDS:\n                        if value.text == \"!\":\n                            proved = False\n                            break\n                        at_program = False\n                        walk += 1\n                        continue\n",
+  "tests": [
+   "tests/unit/test_co_final_product_541_round.py::test_a_negated_move_behind_a_reserved_word_proves_nothing"
+  ],
+  "why": "Edge (E2) behind a reserved word (co-final-product-541-r2-C1-1 part (1)): the walk passes every reserved word before the move's program; a walk that stopped at the first would let a negated move behind one prove what follows."
+ },
+ {
+  "id": "subshell-second-place-ignores-own-move",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "old": "                                \"\" if moves else place, True,",
+  "new": "                                place, True,",
+  "tests": [
+   "tests/unit/test_co_final_product_541_round.py::test_a_subshell_that_holds_its_own_move_takes_the_twins_place"
+  ],
+  "why": "Term (34), the place (co-final-product-541-r2-C1-1 part (2)): a subshell that holds a move of its own takes its twin's empty place in its second reading; a place given there would judge its interior's relative paths at a folder the subshell's own move leaves."
+ }
+]

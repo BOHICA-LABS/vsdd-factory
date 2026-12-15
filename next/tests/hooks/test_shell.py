@@ -499,8 +499,13 @@ def test_a_group_in_a_shell_string_is_entered():
     assert fed.segments[0].inner[0].compound
     # a literal cd inside the group is threaded: the later command sits in it
     moved = parse("sh -c '{ cd src; cat lib.rs; }'", "/base")
-    assert [s.program for s in moved.segments[0].inner] == ["cd", "cat", "}"]
+    # the group's `cat` and its closer join the move by no double ampersand,
+    # so each is read once more at the folder before it (ORCH-1096,
+    # co-final-product-541)
+    assert [s.program for s in moved.segments[0].inner] == [
+        "cd", "cat", "cat", "}", "}"]
     assert moved.segments[0].inner[1].where == "/base/src"
+    assert moved.segments[0].inner[2].where == "/base"
 
     # the page's limit stands: a for header in the string, also inside the
     # group; a function body; a substitution in the group's first command;
@@ -610,13 +615,18 @@ def test_a_cd_kept_after_a_line_feed_takes_its_hop():
     pipeline's last element stood before a line feed, the cd's hop is taken
     as a plain cd's, and the command after the list runs at the hop. Typed
     on one line the same shapes keep D10's last-element reading: the place
-    behind a pipeline's last cd is unknown on every tree."""
+    behind a pipeline's last cd is unknown on every tree. Last in every
+    list stands the second reading (ORCH-1096, co-final-product-541): the
+    command behind the `;` is proved behind no move, and is read once more
+    at the folder the move came from."""
     crossed = parse("a |\ncd d; b", "/base")
     assert [(s.joiner, s.program, s.where) for s in crossed.segments] == [
-        ("", "a", "/base"), ("|", "cd", "/base"), (";", "b", "/base/d")]
+        ("", "a", "/base"), ("|", "cd", "/base"), (";", "b", "/base/d"),
+        (";", "b", "/base")]
     oneline = parse("a | cd d; b", "/base")
     assert [(s.joiner, s.program, s.where) for s in oneline.segments] == [
-        ("", "a", "/base"), ("|", "cd", "/base"), (";", "b", "")]
+        ("", "a", "/base"), ("|", "cd", "/base"), (";", "b", ""),
+        (";", "b", "/base")]
     # The remembering ends with the group the line feed ends: a one-line
     # pipeline later in the same command is no kept pipe, and its last cd
     # takes D10's last-element reading, which leaves the place behind it
@@ -624,12 +634,12 @@ def test_a_cd_kept_after_a_line_feed_takes_its_hop():
     cleared = parse("a |\nb; c | cd d; e", "/base")
     assert [(s.joiner, s.program, s.where) for s in cleared.segments] == [
         ("", "a", "/base"), ("|", "b", "/base"), (";", "c", "/base"),
-        ("|", "cd", "/base"), (";", "e", "")]
+        ("|", "cd", "/base"), (";", "e", ""), (";", "e", "/base")]
     cleared_once_more = parse("a |\nb | cd d; e", "/base")
     assert [(s.joiner, s.program, s.where)
             for s in cleared_once_more.segments] == [
         ("", "a", "/base"), ("|", "b", "/base"), ("|", "cd", "/base"),
-        (";", "e", "")]
+        (";", "e", ""), (";", "e", "/base")]
 
 
 def test_an_amp_joined_by_continuations_takes_the_move_s_hop():
@@ -644,11 +654,16 @@ def test_an_amp_joined_by_continuations_takes_the_move_s_hop():
     is read exactly as its one-line twin is — two segments, `b`'s behind
     the joined `&`."""
     crossed = parse("cd d &\\\n& b", "/base")
-    assert [s.joiner for s in crossed.segments] == ["", "&"]
-    assert crossed.segments[-1].program == "b"
+    assert [s.joiner for s in crossed.segments[:2]] == ["", "&"]
+    assert crossed.segments[1].program == "b"
     oneline = parse("cd d && b", "/base")
     assert oneline.segments[-1].where == "/base/d"
-    assert crossed.segments[-1].where == "/base/d"
+    assert crossed.segments[1].where == "/base/d"
+    # the second reading beside them (ORCH-1096, co-final-product-541):
+    # the joined-& spelling is no double ampersand to the reader, so the
+    # command behind it is read once more at the folder before the move
+    assert [(s.joiner, s.program, s.where) for s in crossed.segments[2:]] == [
+        ("&", "b", "/base")]
 
 
 def test_a_subshell_s_last_joined_group_places_cat_like_its_twin():
@@ -686,7 +701,13 @@ def test_leading_reserved_words_strip():
     reserved word that introduces it."""
     command = parse("if cd /tmp; then git commit; fi", "/base")
     programs = [segment.program for segment in command.segments]
-    assert programs == ["cd", "git", ""]
+    # the second readings of `git commit` and of the closer stand beside
+    # them (ORCH-1096, co-final-product-541): each joins the move by no
+    # double ampersand, and is read once more at the folder before it
+    assert programs == ["cd", "git", "git", "", ""]
+    assert [(s.program, s.where) for s in command.segments] == [
+        ("cd", "/base"), ("git", "/tmp"), ("git", "/base"),
+        ("", "/tmp"), ("", "/base")]
     assert command.segments[1].where == "/tmp"  # the cd is threaded through
 
     negated = parse("! git push", "/base")
