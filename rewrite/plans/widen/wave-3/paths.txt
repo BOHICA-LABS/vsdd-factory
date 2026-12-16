@@ -12179,3 +12179,18 @@ co-final-product-549  hunk next/tests/unit/co_final_product_275_breaks.json
 co-final-product-549  hunk next/tests/unit/co_final_product_303_breaks.json
 co-final-product-549  hunk next/tests/unit/co_final_product_73_breaks.json
 co-final-product-549  hunk next/tests/unit/fix_red_by_removal_breaks.json
+
+# The round co-final-product-550 (2026-12-15; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+# BUT, RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-526: this round changes next/plugins/vsdd-factory/py/vsdd/hooks/writes.py in the lines its notes name and no other; whichever is joined second is replayed over the other. RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-529: this round changes next/plugins/vsdd-factory/py/vsdd/hooks/shell.py in the lines its notes name and no other; whichever is joined second is replayed over the other. RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-531: this round changes next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py in the lines its notes name and no other; whichever is joined second is replayed over the other. RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-538: this round changes next/plugins/vsdd-factory/py/vsdd/hooks/shell.py in the lines its notes name and no other; whichever is joined second is replayed over the other. RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-540: this round changes next/plugins/vsdd-factory/py/vsdd/hooks/writes.py in the lines its notes name and no other; whichever is joined second is replayed over the other. RULED BESIDE A UNIT AT WORK (CLL_BESIDE): co-final-product-543: this round changes next/plugins/vsdd-factory/py/vsdd/hooks/writes.py in the lines its notes name and no other; whichever is joined second is replayed over the other.
+co-final-product-550  own  rewrite/findings/outcomes/co-final-product-550*.json
+co-final-product-550  own  next/tests/unit/test_co_final_product_550_round.py
+co-final-product-550  own  next/tests/unit/co_final_product_550_breaks.json
+co-final-product-550  hunk next/plugins/vsdd-factory/py/vsdd/hooks/shell.py
+co-final-product-550  hunk next/plugins/vsdd-factory/py/vsdd/hooks/writes.py
+co-final-product-550  hunk next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py
+co-final-product-550  hunk next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py
+co-final-product-550  hunk next/tests/unit/test_co_final_product_541_round.py
+co-final-product-550  hunk next/tests/unit/test_co_final_product_375_round.py
+co-final-product-550  hunk next/tests/hooks/walls_rule_breaks.json
+co-final-product-550  hunk rewrite/spec/topics/risks-hooks.md
